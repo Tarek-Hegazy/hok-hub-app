@@ -1,0 +1,241 @@
+import React, { useState, useMemo } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { supabase } from "../../lib/supabaseClient";
+import { useSelector, useDispatch } from "react-redux"; // ١. استيراد useDispatch
+import { RootState, AppDispatch } from "../../store/store"; // ١. استيراد AppDispatch
+import { useNavigation } from "@react-navigation/native";
+import { OnboardingNavigationProp } from "../../navigation/types";
+import { setAge, setGender } from "../../store/slices/onboardingSlice"; // ٢. استيراد Actions
+import AlertModal from "../../components/shared/AlertModal"; // استيراد المودال الجديد
+export default function PersonalQuestionsScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<OnboardingNavigationProp>();
+  const dispatch = useDispatch<AppDispatch>(); // ٣. تعريف dispatch
+
+  const user = useSelector((state: RootState) => state.auth.session?.user);
+
+  // ٤. قراءة البيانات من Redux بدلاً من useState
+  const { age, gender } = useSelector((state: RootState) => state.onboarding);
+
+  // الحالة المحلية فقط للتحميل
+  const [loading, setLoading] = useState(false);
+
+  // حالة جديدة للتحكم في المودال
+  const [isAlertVisible, setAlertVisible] = useState(false);
+  const [alertInfo, setAlertInfo] = useState({ title: "", message: "" });
+
+  const handleNext = async () => {
+    // ٥. القراءة من Redux عند التحقق
+    const ageNumber = parseInt(age, 10);
+
+    if (
+      !user ||
+      !gender ||
+      !age.trim() ||
+      isNaN(ageNumber) ||
+      ageNumber < 13 ||
+      ageNumber > 99
+    ) {
+      setAlertInfo({
+        title: "بيانات غير مكتملة",
+        message: "الرجاء إدخال عمر صحيح واختيار الجنس.",
+      });
+      setAlertVisible(true);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // ٦. تحديث البيانات من Redux
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          age: ageNumber,
+          gender: gender,
+        })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      setLoading(false);
+      navigation.navigate("GameplayQuestions");
+    } catch (err: any) {
+      setLoading(false);
+      console.error("❌ خطأ أثناء تحديث البيانات الشخصية:", err.message);
+      setAlertInfo({
+        title: "خطأ",
+        message: "حدث خطأ أثناء حفظ البيانات.",
+      });
+      setAlertVisible(true);
+    }
+  };
+
+  return (
+    <ScreenContainer>
+      <View style={styles.container}>
+        <Text style={styles.title}>بعض المعلومات عنك</Text>
+        <Text style={styles.subtitle}>
+          هذه المعلومات تساعدنا في تخصيص تجربتك.
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          value={age} // ٧. القيمة مقروءة من Redux
+          onChangeText={(text) => dispatch(setAge(text))} // ٨. التحديث يذهب إلى Redux
+          placeholder="كم عمرك؟"
+          placeholderTextColor={theme.textSecondary}
+          keyboardType="number-pad"
+          maxLength={2}
+        />
+
+        <View style={styles.genderContainer}>
+          <TouchableOpacity
+            style={[
+              styles.genderButton,
+              gender === "male" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
+            ]}
+            onPress={() => dispatch(setGender("male"))} // ١٠. التحديث يذهب إلى Redux
+          >
+            <Text style={styles.genderButtonText}>ذكر</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.genderButton,
+              gender === "female" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
+            ]}
+            onPress={() => dispatch(setGender("female"))} // ١٠. التحديث يذهب إلى Redux
+          >
+            <Text style={styles.genderButtonText}>أنثى</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* ✨✨✨ التعديل هنا: إضافة أزرار التالي والرجوع ✨✨✨ */}
+        <View style={styles.buttonsContainer}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleNext}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color={theme.navbar} />
+            ) : (
+              <Text style={styles.buttonText}>التالي</Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            disabled={loading}
+          >
+            <Text style={styles.backButtonText}>رجوع</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <AlertModal
+        visible={isAlertVisible}
+        title={alertInfo.title}
+        message={alertInfo.message}
+        onClose={() => setAlertVisible(false)}
+      />
+    </ScreenContainer>
+  );
+}
+
+// الستايلات بدون تغيير
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+      backgroundColor: theme.background,
+    },
+    title: { ...TYPOGRAPHY.h1, color: theme.textPrimary, marginBottom: 10 },
+    subtitle: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      marginBottom: 40,
+      textAlign: "center",
+    },
+    input: {
+      ...TYPOGRAPHY.h3,
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.surface,
+      borderRadius: 4,
+      paddingHorizontal: 15,
+      textAlign: "center",
+      color: theme.textPrimary,
+      borderWidth: 1,
+      borderColor: theme.border,
+      marginBottom: 20,
+    },
+    genderContainer: {
+      flexDirection: "row-reverse",
+      justifyContent: "space-around",
+      width: "100%",
+      marginBottom: 30,
+    },
+    genderButton: {
+      paddingVertical: 15,
+      paddingHorizontal: 40,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+    },
+    genderSelected: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+    },
+    genderButtonText: {
+      ...TYPOGRAPHY.h3,
+      color: theme.textPrimary,
+    },
+    // ✨✨✨ الستايلات الجديدة هنا ✨✨✨
+    buttonsContainer: {
+      width: "100%",
+      marginTop: "auto", // لدفع الأزرار لأسفل الشاشة
+      paddingBottom: 20,
+    },
+    button: {
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.primary,
+      borderRadius: 4,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    buttonText: {
+      ...TYPOGRAPHY.h3,
+      color: theme.navbar,
+      fontFamily: "Cairo-Bold",
+    },
+    backButton: {
+      width: "100%",
+      height: 50,
+      borderRadius: 4,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 10,
+    },
+    backButtonText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+    },
+  });

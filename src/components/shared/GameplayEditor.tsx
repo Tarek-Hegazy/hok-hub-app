@@ -1,0 +1,206 @@
+// src/components/shared/GameplayEditor.tsx
+
+import React, { useState, useMemo, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+  FlatList,
+  TextInput,
+  Image,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../../context/ThemeContext";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { ThemeColors } from "../../theme/theme";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import { Hero } from "../../store/slices/heroesSlice";
+
+const ROLES = ["مدرع", "مقاتل", "سفاح", "ساحر", "رامي", "داعم"];
+
+interface Props {
+  initialHero: Hero | null;
+  initialRoles: string[];
+  onSelectionChange: (data: { hero: Hero | null; roles: string[] }) => void;
+}
+
+export default function GameplayEditor({
+  initialHero,
+  initialRoles,
+  onSelectionChange,
+}: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+
+  const [selectedHero, setSelectedHero] = useState<Hero | null>(initialHero);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(initialRoles);
+  const [isHeroListVisible, setHeroListVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    onSelectionChange({ hero: selectedHero, roles: selectedRoles });
+  }, [selectedHero, selectedRoles]);
+
+  const handleSelectRole = (role: string) => {
+    setSelectedRoles((prev) =>
+      prev.includes(role)
+        ? prev.filter((r) => r !== role)
+        : prev.length < 2
+          ? [...prev, role]
+          : prev,
+    );
+  };
+
+  const filteredHeroes = useMemo(
+    () =>
+      allHeroes.filter((hero) =>
+        hero.name?.ar.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [allHeroes, searchQuery],
+  );
+
+  return (
+    <>
+      <Text style={styles.label}>بطلك المفضل؟</Text>
+      <TouchableOpacity
+        style={styles.selectorBox}
+        onPress={() => setHeroListVisible(true)}
+      >
+        <Text style={styles.selectorText}>
+          {selectedHero ? selectedHero.name?.ar : "اختر بطل..."}
+        </Text>
+      </TouchableOpacity>
+
+      <Text style={styles.label}>أدوارك المفضلة؟ (اختر حتى 2)</Text>
+      <View style={styles.rolesContainer}>
+        {ROLES.map((role) => (
+          <TouchableOpacity
+            key={role}
+            style={[
+              styles.roleChip,
+              selectedRoles.includes(role) && styles.roleChipSelected,
+            ]}
+            onPress={() => handleSelectRole(role)}
+          >
+            <Text style={styles.roleChipText}>{role}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <Modal
+        visible={isHeroListVisible}
+        animationType="slide"
+        onRequestClose={() => setHeroListVisible(false)}
+      >
+        <SafeAreaView
+          style={[
+            styles.heroListContainer,
+            { backgroundColor: theme.background },
+          ]}
+        >
+          <TextInput
+            style={styles.searchInput}
+            placeholder="ابحث عن بطل..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholderTextColor={theme.textSecondary}
+          />
+          <FlatList
+            data={filteredHeroes}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.heroListItem}
+                onPress={() => {
+                  setSelectedHero(item);
+                  setHeroListVisible(false);
+                  setSearchQuery("");
+                }}
+              >
+                <Image
+                  source={{ uri: item.image_url || undefined }}
+                  style={styles.heroIcon}
+                />
+                <Text style={styles.heroName}>{item.name?.ar}</Text>
+              </TouchableOpacity>
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
+    </>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    label: {
+      ...TYPOGRAPHY.h4,
+      color: theme.textSecondary,
+      marginBottom: 10,
+      //   textAlign: "right",
+    },
+    selectorBox: {
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.surface,
+      borderRadius: 4,
+      paddingHorizontal: 15,
+      borderWidth: 1,
+      borderColor: theme.border,
+      justifyContent: "center",
+      marginBottom: 30,
+    },
+    selectorText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      //   textAlign: "right",
+    },
+    rolesContainer: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      justifyContent: "center",
+    },
+    roleChip: {
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 20,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      margin: 5,
+    },
+    roleChipSelected: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+    },
+    roleChipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
+    heroListContainer: { flex: 1, padding: 20 },
+    searchInput: {
+      fontFamily: "Cairo-Regular",
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.surface,
+      borderRadius: 4,
+      paddingHorizontal: 15,
+      borderWidth: 1,
+      borderColor: theme.border,
+      color: theme.textPrimary,
+      marginBottom: 15,
+      textAlign: "right",
+    },
+    heroListItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+    },
+    heroIcon: { width: 40, height: 40, borderRadius: 20 },
+    heroName: { ...TYPOGRAPHY.body, color: theme.textPrimary, marginRight: 15 },
+  });

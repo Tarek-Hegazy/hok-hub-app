@@ -1,0 +1,262 @@
+import React, { useMemo, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+
+import { Hero } from "../../store/slices/heroesSlice";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+import CollapsibleSection from "../shared/CollapsibleSection";
+import ImageWithFallback from "../shared/ImageWithFallback";
+
+interface Props {
+  skills: Hero["skills"];
+}
+
+export default function HeroSkillsSection({ skills }: Props) {
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  if (!skills?.length) {
+    return null;
+  }
+
+  const selectedSkill = skills[selectedIndex];
+
+  const getSkillLabel = (index: number) => {
+    if (index === 0) return "كامنة";
+
+    if (index === skills.length - 1) {
+      return "قصوى";
+    }
+
+    return String(index);
+  };
+
+  return (
+    <CollapsibleSection title="المهارات">
+      <View style={styles.container}>
+        {/* Skills Tabs */}
+
+        <View style={styles.tabsContainer}>
+          {skills.map((skill, index) => {
+            const active = selectedIndex === index;
+
+            return (
+              <TouchableOpacity
+                key={skill.id}
+                activeOpacity={0.9}
+                style={[styles.skillTab, active && styles.skillTabActive]}
+                onPress={() => setSelectedIndex(index)}
+              >
+                <ImageWithFallback
+                  uri={skill.image_url}
+                  // style={styles.skillTabImage}
+                  style={[
+                    styles.skillTabImage,
+                    active && styles.skillBadgeActive,
+                  ]}
+                  contentFit="cover"
+                />
+
+                <View
+                  style={[styles.skillBadge, active && styles.skillBadgeActive]}
+                >
+                  <Text
+                    style={[
+                      styles.skillBadgeText,
+                      active && styles.skillBadgeTextActive,
+                    ]}
+                  >
+                    {getSkillLabel(index)}
+                  </Text>
+                </View>
+
+                {/* <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.skillTabName,
+                    active && styles.skillTabNameActive,
+                  ]}
+                >
+                  {skill.name?.ar}
+                </Text> */}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <View style={styles.separator} />
+
+        {/* Selected Skill */}
+
+        <View style={styles.skillDetails}>
+          {/* <ImageWithFallback
+            uri={selectedSkill.image_url}
+            style={styles.mainSkillImage}
+            contentFit="cover"
+          /> */}
+
+          <Text style={styles.skillName}>{selectedSkill.name?.ar}</Text>
+
+          {!!selectedSkill.tags?.length && (
+            <View style={styles.tagsContainer}>
+              {selectedSkill.tags.map((tag, index) => (
+                <View key={index} style={styles.tag}>
+                  <Text style={styles.tagText}>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <Text style={styles.skillDescription}>
+            {selectedSkill.description?.ar}
+          </Text>
+        </View>
+      </View>
+    </CollapsibleSection>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: theme.surface,
+
+      // borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 16,
+
+      paddingHorizontal: 5,
+      // paddingVertical: 8,
+    },
+
+    tabsContainer: {
+      flexDirection: "row-reverse",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+
+    skillTab: {
+      flex: 1,
+      alignItems: "center",
+      opacity: 0.65,
+    },
+
+    skillTabActive: {
+      opacity: 1,
+      transform: [{ scale: 1.05 }],
+    },
+
+    skillTabImage: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+
+    skillBadge: {
+      marginTop: 4,
+
+      backgroundColor: theme.surface,
+
+      borderWidth: 1,
+      borderColor: theme.border,
+
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+
+    skillBadgeActive: {
+      backgroundColor: theme.badgeBackground,
+      borderColor: theme.primary,
+    },
+
+    skillBadgeText: {
+      ...TYPOGRAPHY.badge,
+      color: theme.textSecondary,
+    },
+
+    skillBadgeTextActive: {
+      color: theme.textPrimary,
+    },
+
+    skillTabName: {
+      ...TYPOGRAPHY.badge,
+
+      marginTop: 4,
+
+      color: theme.textSecondary,
+
+      textAlign: "center",
+    },
+
+    skillTabNameActive: {
+      color: theme.textPrimary,
+    },
+
+    separator: {
+      height: 1,
+
+      backgroundColor: theme.separator,
+
+      marginVertical: 14,
+    },
+
+    skillDetails: {
+      alignItems: "flex-start",
+    },
+
+    mainSkillImage: {
+      width: 72,
+      height: 72,
+
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+
+    skillName: {
+      ...TYPOGRAPHY.bigCaption,
+
+      color: theme.textHighlight,
+
+      marginTop: 10,
+    },
+
+    tagsContainer: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      justifyContent: "center",
+
+      gap: 6,
+
+      marginTop: 8,
+      marginBottom: 10,
+    },
+
+    tag: {
+      backgroundColor: theme.badgeBackground,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.border,
+
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+    },
+
+    tagText: {
+      ...TYPOGRAPHY.badge,
+      color: theme.textPrimary,
+    },
+
+    skillDescription: {
+      ...TYPOGRAPHY.caption,
+
+      color: theme.textSecondary,
+
+      // textAlign: "",
+    },
+  });

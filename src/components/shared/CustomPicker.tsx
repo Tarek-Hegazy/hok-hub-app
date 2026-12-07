@@ -1,0 +1,335 @@
+// src/components/shared/CustomPicker.tsx
+
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  FlatList,
+  Animated,
+  Dimensions,
+  TouchableWithoutFeedback,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../context/ThemeContext";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { ThemeColors } from "../../theme/theme";
+
+export interface PickerItem {
+  label: string;
+  value: string | null;
+}
+
+interface Props {
+  placeholder: string;
+  items: PickerItem[];
+  selectedValue: string | null;
+  onValueChange: (value: string | null) => void;
+  modalTitle?: string;
+}
+
+const windowHeight = Dimensions.get("window").height;
+
+export default function CustomPicker({
+  placeholder,
+  items,
+  selectedValue,
+  onValueChange,
+  modalTitle = "اختر",
+}: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const slideAnim = useRef(new Animated.Value(windowHeight)).current;
+  const firstItem = items[0];
+  const remainingItems = items.slice(1);
+  useEffect(() => {
+    if (modalVisible) {
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: windowHeight,
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [modalVisible]);
+
+  const selectedLabel =
+    items.find((item) => item.value === selectedValue)?.label || placeholder;
+
+  const handleSelect = (value: string | null) => {
+    onValueChange(value);
+    setModalVisible(false);
+  };
+
+  return (
+    <>
+      <TouchableOpacity
+        style={styles.pickerButton}
+        onPress={() => setModalVisible(true)}
+      >
+        <Text style={styles.pickerButtonText}>{selectedLabel}</Text>
+        <Ionicons name="chevron-down" size={20} color={theme.textSecondary} />
+      </TouchableOpacity>
+
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="none"
+        onRequestClose={() => setModalVisible(false)}
+        statusBarTranslucent={true}
+      >
+        <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+          <View style={styles.overlay}>
+            <TouchableWithoutFeedback>
+              <Animated.View
+                style={[
+                  styles.bottomSheet,
+                  { transform: [{ translateY: slideAnim }] },
+                ]}
+              >
+                <SafeAreaView edges={["bottom"]}>
+                  <View style={styles.handle} />
+                  <Text style={styles.modalTitle}>{modalTitle}</Text>
+                  {/* <FlatList
+                    data={items}
+                    keyExtractor={(item) => String(item.value)}
+                    renderItem={({ item }) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.optionButton,
+                          selectedValue === item.value && styles.selectedOption,
+                        ]}
+                        onPress={() => handleSelect(item.value)}
+                      >
+                        <Text
+                          style={[
+                            styles.optionText,
+                            selectedValue === item.value &&
+                              styles.selectedOptionText,
+                          ]}
+                        >
+                          {item.label}
+                        </Text>
+                        {selectedValue === item.value && (
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={20}
+                            color={theme.primary}
+                          />
+                        )}
+                      </TouchableOpacity>
+                    )}
+                  /> */}
+                  <View style={styles.optionsContainer}>
+                    {/* أول عنصر بعرض كامل */}
+                    <TouchableOpacity
+                      style={[
+                        styles.fullWidthChip,
+                        selectedValue === firstItem.value &&
+                          styles.optionChipSelected,
+                      ]}
+                      onPress={() => handleSelect(firstItem.value)}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          selectedValue === firstItem.value &&
+                            styles.selectedOptionText,
+                        ]}
+                      >
+                        {firstItem.label}
+                      </Text>
+
+                      {/* {selectedValue === firstItem.value && (
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={16}
+                          color={theme.primary}
+                        />
+                      )} */}
+                    </TouchableOpacity>
+
+                    {/* باقي العناصر */}
+                    <View style={styles.gridContainer}>
+                      {remainingItems.map((item) => {
+                        const isSelected = selectedValue === item.value;
+
+                        return (
+                          <TouchableOpacity
+                            key={String(item.value)}
+                            style={[
+                              styles.optionChip,
+                              isSelected && styles.optionChipSelected,
+                            ]}
+                            onPress={() => handleSelect(item.value)}
+                          >
+                            <Text
+                              style={[
+                                styles.optionText,
+                                isSelected && styles.selectedOptionText,
+                              ]}
+                            >
+                              {item.label}
+                            </Text>
+
+                            {isSelected && (
+                              <Ionicons
+                                name="checkmark-circle"
+                                size={16}
+                                color={theme.primary}
+                              />
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                </SafeAreaView>
+              </Animated.View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+    </>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    pickerButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: theme.background,
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: theme.border,
+      paddingHorizontal: 12,
+      height: 45,
+      flex: 1,
+    },
+    pickerButtonText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textPrimary,
+    },
+    overlay: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: "rgba(0,0,0,0.5)",
+    },
+    bottomSheet: {
+      backgroundColor: theme.background,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+      maxHeight: "50%", // لا يتجاوز نصف الشاشة
+      marginBottom: 10,
+    },
+    handle: {
+      width: 40,
+      height: 4,
+
+      borderRadius: 999,
+
+      backgroundColor: theme.border,
+
+      alignSelf: "center",
+
+      marginTop: 10,
+      marginBottom: 10,
+    },
+    modalTitle: {
+      ...TYPOGRAPHY.h4,
+      color: theme.textPrimary,
+      padding: 20,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+    },
+
+    optionText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textPrimary,
+    },
+    selectedOptionText: {
+      color: theme.primary,
+    },
+    row: {
+      gap: 8,
+      paddingHorizontal: 12,
+    },
+
+    optionsContainer: {
+      paddingHorizontal: 12,
+      paddingBottom: 12,
+    },
+
+    gridContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+    },
+
+    fullWidthChip: {
+      width: "100%",
+
+      flexDirection: "row",
+
+      alignItems: "center",
+
+      justifyContent: "center",
+
+      gap: 6,
+
+      paddingVertical: 12,
+
+      marginBottom: 10,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: 8,
+
+      backgroundColor: theme.surface,
+    },
+
+    optionChip: {
+      width: "48%",
+
+      flexDirection: "row-reverse",
+
+      alignItems: "center",
+
+      justifyContent: "center",
+
+      gap: 6,
+
+      paddingVertical: 12,
+
+      marginBottom: 8,
+
+      borderWidth: 1,
+
+      borderColor: theme.border,
+
+      borderRadius: 8,
+
+      backgroundColor: theme.surface,
+    },
+
+    optionChipSelected: {
+      borderColor: theme.primary,
+      backgroundColor: theme.badgeBackground,
+
+      borderWidth: 1.5,
+    },
+  });

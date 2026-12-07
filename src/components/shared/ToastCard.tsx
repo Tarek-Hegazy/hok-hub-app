@@ -1,0 +1,111 @@
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { BaseToastProps } from "react-native-toast-message";
+
+import { useTheme } from "../../context/ThemeContext";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { SPACING, RADIUS, ICON_SIZE } from "../../theme/layout";
+import { SHADOWS } from "../../theme/shadows";
+import { ThemeColors } from "../../theme/theme";
+
+interface ToastCardProps extends BaseToastProps {
+  type: "success" | "error" | "info";
+}
+
+export const ToastCard = (props: ToastCardProps) => {
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const { type, text1, text2 } = props;
+
+  const config = {
+    success: {
+      icon: "checkmark-circle",
+      color: theme.success,
+    },
+    error: {
+      icon: "close-circle",
+      color: theme.error,
+    },
+    info: {
+      icon: "information-circle",
+      color: theme.primary,
+    },
+  };
+
+  const { icon, color } = config[type];
+
+  return (
+    <View style={[styles.card, { borderColor: color }]}>
+      <Ionicons
+        name={icon as any}
+        size={ICON_SIZE.lg}
+        color={color}
+        style={styles.icon}
+      />
+
+      <View style={styles.textContainer}>
+        <Text numberOfLines={1} style={styles.title}>
+          {text1}
+        </Text>
+
+        {!!text2 && (
+          <Text numberOfLines={2} style={styles.message}>
+            {text2}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+};
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      width: "92%",
+
+      backgroundColor: theme.surfaceElevated,
+
+      borderRadius: RADIUS.lg,
+
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.lg,
+
+      marginHorizontal: "4%",
+      marginTop: SPACING.md,
+
+      flexDirection: "row-reverse",
+      alignItems: "center",
+
+      borderLeftWidth: 4,
+
+      ...SHADOWS.card,
+    },
+
+    icon: {
+      marginHorizontal: SPACING.sm,
+    },
+
+    textContainer: {
+      flex: 1,
+      alignItems: "flex-start",
+    },
+
+    title: {
+      ...TYPOGRAPHY.h4,
+
+      color: theme.textPrimary,
+    },
+
+    message: {
+      ...TYPOGRAPHY.caption,
+
+      color: theme.textSecondary,
+
+      marginTop: SPACING.xs,
+
+      lineHeight: 18,
+    },
+  });

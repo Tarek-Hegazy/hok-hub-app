@@ -1,0 +1,171 @@
+// src/screens/auth/GameplayQuestionsScreen.tsx
+
+import React, { useState, useMemo } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
+import { useTheme } from "../../context/ThemeContext";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { supabase } from "../../lib/supabaseClient";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState, AppDispatch } from "../../store/store";
+import { useNavigation } from "@react-navigation/native";
+import { AppNavigationProp } from "../../navigation/types";
+import { fetchProfile } from "../../store/slices/profileSlice";
+import {
+  setSelectedHero,
+  setSelectedRoles,
+  resetOnboardingState,
+} from "../../store/slices/onboardingSlice";
+import AlertModal from "../../components/shared/AlertModal";
+import GameplayEditor from "../../components/shared/GameplayEditor"; // ١. استيراد المكون الجديد
+import { Hero } from "../../store/slices/heroesSlice";
+import { ThemeColors } from "../../theme/theme";
+
+export default function GameplayQuestionsScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<AppNavigationProp>();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const user = useSelector((state: RootState) => state.auth.session?.user);
+  const onboardingState = useSelector((state: RootState) => state.onboarding);
+  const { selectedHero, selectedRoles } = onboardingState;
+
+  const [isAlertVisible, setAlertVisible] = useState(false);
+  const [alertInfo, setAlertInfo] = useState({ title: "", message: "" });
+  const [loading, setLoading] = useState(false);
+
+  const handleFinish = async () => {
+    if (!user || !selectedHero || selectedRoles.length === 0) {
+      setAlertInfo({
+        title: "بيانات ناقصة",
+        message: "الرجاء اختيار بطلك المفضل ودور واحد على الأقل.",
+      });
+      setAlertVisible(true);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const finalTags = {
+        ...onboardingState, // يتضمن الجنس من الشاشة السابقة
+        main_hero_id: selectedHero.id,
+        roles: selectedRoles,
+      };
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({ tags: finalTags })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      await dispatch(fetchProfile({ user, lastSync: null }));
+      dispatch(resetOnboardingState());
+      navigation.replace("MainApp");
+    } catch (err: any) {
+      setLoading(false);
+      setAlertInfo({
+        title: "خطأ",
+        message: err.message || "حدث خطأ أثناء حفظ البيانات.",
+      });
+      setAlertVisible(true);
+    }
+  };
+
+  return (
+    <ScreenContainer>
+      <View style={styles.container}>
+        <Text style={styles.title}>تفضيلات اللعب</Text>
+        <Text style={styles.subtitle}>
+          اختر بطلك وأدوارك المفضلة لبدء رحلتك.
+        </Text>
+
+        {/* ٢. استخدام المكون الجديد هنا بدلاً من الكود المكرر */}
+        <GameplayEditor
+          initialHero={selectedHero}
+          initialRoles={selectedRoles}
+          onSelectionChange={({ hero, roles }) => {
+            // ٣. تحديث حالة الـ Onboarding في Redux مباشرةً مع كل تغيير
+            dispatch(setSelectedHero(hero));
+            dispatch(setSelectedRoles(roles));
+          }}
+        />
+
+        <View style={styles.buttonsContainer}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleFinish}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color={theme.navbar} />
+            ) : (
+              <Text style={styles.buttonText}>إنهاء وبدء التصفح</Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            disabled={loading}
+          >
+            <Text style={styles.backButtonText}>رجوع</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <AlertModal
+        visible={isAlertVisible}
+        title={alertInfo.title}
+        message={alertInfo.message}
+        onClose={() => setAlertVisible(false)}
+      />
+    </ScreenContainer>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, padding: 20 },
+    title: {
+      ...TYPOGRAPHY.h1,
+      color: theme.textPrimary,
+      marginBottom: 10,
+      textAlign: "center",
+    },
+    subtitle: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      marginBottom: 40,
+      textAlign: "center",
+    },
+    buttonsContainer: { width: "100%", marginTop: "auto", paddingBottom: 20 },
+    button: {
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.primary,
+      borderRadius: 4,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    buttonText: {
+      ...TYPOGRAPHY.h3,
+      color: theme.navbar,
+      fontFamily: "Cairo-Bold",
+    },
+    backButton: {
+      width: "100%",
+      height: 50,
+      borderRadius: 4,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 10,
+    },
+    backButtonText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
+  });

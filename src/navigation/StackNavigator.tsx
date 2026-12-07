@@ -1,0 +1,128 @@
+// src/navigation/StackNavigator.tsx
+
+import React from "react";
+import {
+  createNativeStackNavigator,
+  NativeStackHeaderProps,
+} from "@react-navigation/native-stack";
+import TabNavigator from "./TabNavigator";
+import CustomHeader from "../components/shared/CustomHeader";
+
+// 1. استيراد شاشات الدرج هنا أيضًا
+import AboutScreen from "../screens/AboutScreen";
+import ContactScreen from "../screens/ContactScreen";
+import SuggestionsScreen from "../screens/SuggestionsScreen";
+
+import HeroesListScreen from "../screens/heroes/HeroesListScreen";
+import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
+import SpellsListScreen from "../screens/spells/SpellsListScreen";
+import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
+import EmblemsListScreen from "../screens/emblems/EmblemsListScreen";
+import EquipmentDetailScreen from "../screens/equipments/EquipmentDetailScreen";
+import BackgroundStoreScreen from "../screens/BackgroundStoreScreen";
+import MyBackgroundsScreen from "../screens/MyBackgroundsScreen"; // استيراد
+import ShopManagementScreen from "../screens/ShopManagementScreen";
+import OffersListScreen from "../screens/OffersListScreen";
+import OfferDetailScreen from "../screens/OfferDetailScreen";
+const Stack = createNativeStackNavigator();
+
+export default function StackNavigator() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        header: (props: NativeStackHeaderProps) => {
+          const title = props.options.title;
+          const canGoBack = props.navigation.canGoBack();
+          return (
+            <CustomHeader
+              title={title}
+              // showMenu={!canGoBack}
+              canGoBack={canGoBack}
+            />
+          );
+        },
+      }}
+    >
+      <Stack.Screen
+        name="Tabs"
+        component={TabNavigator}
+        // options={{ headerShown: false }}
+      />
+
+      {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
+      <Stack.Screen
+        name="About"
+        component={AboutScreen}
+        options={{ title: "من نحن" }}
+      />
+      <Stack.Screen
+        name="Contact"
+        component={ContactScreen}
+        options={{ title: "تواصل معنا" }}
+      />
+      <Stack.Screen
+        name="Suggestions"
+        component={SuggestionsScreen}
+        options={{ title: "الاقتراحات" }}
+      />
+
+      {/* V-- إضافة الشاشات الجديدة هنا --V */}
+      <Stack.Screen
+        name="HeroesList"
+        component={HeroesListScreen}
+        options={{ title: "الأبطال" }}
+      />
+      <Stack.Screen
+        name="ItemsList"
+        component={ItemsListScreen}
+        options={{ title: "المعدات" }}
+      />
+      <Stack.Screen
+        name="SpellsList"
+        component={SpellsListScreen}
+        options={{ title: "التعويذات" }}
+      />
+      <Stack.Screen
+        name="EmblemsList"
+        component={EmblemsListScreen}
+        options={{ title: "الشعارات" }}
+      />
+      <Stack.Screen
+        name="HeroDetail"
+        component={HeroDetailScreen}
+        // يمكننا إضافة هيدر مخصص هنا لاحقًا
+        options={{ headerShown: false, headerTitle: "تفاصيل البطل" }}
+      />
+      <Stack.Screen
+        name="EquipmentDetail"
+        component={EquipmentDetailScreen}
+        options={{ headerShown: false }} // 👈 مهم لإخفاء الهيدر الافتراضي (لأنك عملت هيدر ثابت بنفسك)
+      />
+      <Stack.Screen
+        name="BackgroundStore"
+        component={BackgroundStoreScreen}
+        options={{ headerShown: true, headerTitle: "متجر الخلفيات" }}
+      />
+      <Stack.Screen
+        name="MyBackgrounds"
+        component={MyBackgroundsScreen}
+        options={{ headerShown: true }}
+      />
+      <Stack.Screen
+        name="OffersList"
+        component={OffersListScreen}
+        options={{ title: "عروض الشحن" }}
+      />
+      <Stack.Screen
+        name="OfferDetail"
+        component={OfferDetailScreen}
+        options={{ title: "تفاصيل العرض" }}
+      />
+      <Stack.Screen
+        name="ShopManagement"
+        component={ShopManagementScreen}
+        options={{ title: "إدارة عرضي" }}
+      />
+    </Stack.Navigator>
+  );
+}

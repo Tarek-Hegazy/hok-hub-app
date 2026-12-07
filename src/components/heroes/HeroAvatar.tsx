@@ -1,0 +1,99 @@
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { useSelector } from "react-redux";
+
+import { RootState } from "../../store/store";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { ThemeColors } from "../../theme/theme";
+import ImageWithFallback from "../shared/ImageWithFallback";
+import { useTheme } from "../../context/ThemeContext";
+
+const ROLE_COLORS: { [key: string]: string } = {
+  Tank: "#D97706",
+  Fighter: "#DC2626",
+  Assassin: "#A855F7",
+  Mage: "#3B82F6",
+  Marksman: "#CA8A04",
+  Support: "#16A34A",
+  Default: "#7F8C8D",
+};
+
+interface Props {
+  heroId: string;
+  showName?: boolean;
+
+  borderColor?: string;
+}
+
+export default function HeroAvatar({
+  heroId,
+  showName = true,
+  borderColor,
+}: Props) {
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+
+  const hero = allHeroes.find((h) => h.id === heroId);
+
+  const role = hero?.role?.[0]?.en || "Default";
+
+  const finalBorderColor =
+    borderColor || ROLE_COLORS[role] || ROLE_COLORS.Default;
+
+  const heroName = hero
+    ? hero.name?.ar
+    : heroId.charAt(0).toUpperCase() + heroId.slice(1);
+
+  return (
+    <View style={styles.container}>
+      <ImageWithFallback
+        uri={hero?.image_url}
+        style={[
+          styles.avatar,
+          {
+            borderColor: finalBorderColor,
+          },
+        ]}
+      />
+
+      {showName && (
+        <Text numberOfLines={1} style={styles.name}>
+          {heroName}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      width: 64,
+
+      alignItems: "center",
+    },
+
+    avatar: {
+      width: 52,
+      height: 52,
+
+      borderRadius: 26,
+
+      borderWidth: 2.5,
+    },
+
+    name: {
+      ...TYPOGRAPHY.badge,
+
+      color: theme.textPrimary,
+
+      marginTop: 5,
+
+      textAlign: "center",
+
+      width: "100%",
+    },
+  });

@@ -1,0 +1,358 @@
+// src/screens/Onboarding/UsernameScreen.tsx
+
+import React, { useState, useMemo, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Image,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { supabase } from "../../lib/supabaseClient";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState, AppDispatch } from "../../store/store";
+import { useNavigation } from "@react-navigation/native";
+import { OnboardingNavigationProp } from "../../navigation/types";
+import { setUsername, setAvatarUrl } from "../../store/slices/onboardingSlice";
+import * as ImagePicker from "expo-image-picker";
+import { Ionicons } from "@expo/vector-icons";
+
+import Toast from "react-native-toast-message";
+import AppLoader from "../../components/shared/AppLoader";
+
+const DEFAULT_AVATAR = "https://i.postimg.cc/SNqPMc4h/Moba-Hub-Logo.png";
+
+const USERNAME_MAX_LENGTH = 16;
+const REGEX_ALLOWED_CHARS = /^[a-zA-Z_ ]*$/;
+
+export default function UsernameScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<OnboardingNavigationProp>();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const user = useSelector((state: RootState) => state.auth.session?.user);
+  const { username: reduxUsername, avatarUrl } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
+
+  const [localUsername, setLocalUsername] = useState(reduxUsername);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const [loading, setLoading] = useState(false);
+  const [isPickerOpening, setIsPickerOpening] = useState(false);
+
+  const handlePickImage = async () => {
+    // 1. طلب صلاحية
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert(
+        "صلاحية مرفوضة",
+        "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.",
+      );
+      return;
+    }
+
+    setIsPickerOpening(true);
+    let result;
+
+    try {
+      // 2. فتح المعرض
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+      });
+    } catch (e) {
+      console.error("Picker Error:", e);
+      Toast.show({
+        type: "error",
+        text1: "خطأ",
+        text2: "لم نتمكن من فتح المعرض",
+      });
+    } finally {
+      setIsPickerOpening(false);
+    }
+
+    if (!result || result.canceled || !user) {
+      return;
+    }
+
+    const image = result.assets[0];
+    const maxSizeInBytes = 1 * 1024 * 1024; // 1 MB
+
+    if (image.fileSize && image.fileSize > maxSizeInBytes) {
+      Toast.show({
+        type: "error",
+        text1: "حجم الصورة كبير جدًا",
+        text2: "الرجاء اختيار صورة بحجم أقل من 1 ميجابايت.",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // --- حذف الصورة القديمة ---
+      const oldAvatarUrl = avatarUrl;
+      if (oldAvatarUrl && oldAvatarUrl !== DEFAULT_AVATAR) {
+        try {
+          const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
+          await supabase.storage.from("avatars").remove([oldFilePath]);
+        } catch (deleteError) {
+          console.error("Failed to delete old avatar:", deleteError);
+        }
+      }
+
+      // --- رفع الصورة الجديدة ---
+      const fileExt = image.uri.split(".").pop();
+      const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
+
+      const formData = new FormData();
+      formData.append("file", {
+        uri: image.uri,
+        name: `photo.${fileExt}`,
+        type: `image/${fileExt}`,
+      } as any);
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(newFilePath, formData);
+
+      if (uploadError) throw uploadError;
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("avatars").getPublicUrl(newFilePath);
+
+      if (!publicUrl) throw new Error("لم يتم العثور على رابط الصورة العام.");
+
+      dispatch(setAvatarUrl(publicUrl));
+    } catch (err: any) {
+      console.error(
+        "❌ An error occurred during the image process:",
+        err.message,
+      );
+      Toast.show({
+        type: "error",
+        text1: "خطأ",
+        text2: "حدث خطأ أثناء معالجة الصورة.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!localUsername && user?.email) {
+      const initialUsername = user.email
+        .split("@")[0]
+        .replace(/[^a-zA-Z_ ]/g, "")
+        .slice(0, USERNAME_MAX_LENGTH);
+      setLocalUsername(initialUsername);
+    }
+  }, [user, localUsername]);
+
+  const handleUsernameChange = (text: string) => {
+    if (text === "" || REGEX_ALLOWED_CHARS.test(text)) {
+      if (text.length > USERNAME_MAX_LENGTH) {
+        setValidationError(`الحد الأقصى ${USERNAME_MAX_LENGTH} حرف`);
+      } else {
+        setLocalUsername(text);
+        if (validationError) setValidationError(null);
+      }
+    } else {
+      setValidationError("حروف إنجليزية، مسافات، أو _ فقط");
+    }
+  };
+
+  const handleNext = async () => {
+    const cleanedUsername = localUsername.trim();
+
+    if (!user) return;
+
+    if (!cleanedUsername || cleanedUsername.length < 3) {
+      setValidationError("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
+      return;
+    }
+    if (!REGEX_ALLOWED_CHARS.test(cleanedUsername)) {
+      setValidationError("يحتوي على حروف غير مسموحة (فقط A-Z, _, ومسافة)");
+      return;
+    }
+
+    setLoading(true);
+    H: setValidationError(null);
+
+    try {
+      // --- 🔹 (هنا التعديل الوحيد) 🔹 ---
+      const { data: existingUsers, error: selectError } = await supabase
+        .from("profiles")
+        .select("id")
+        .filter("username", "ilike", cleanedUsername) // (استبدلنا .ilike بـ .filter)
+        .neq("id", user.id);
+      // --- ----------------------- ---
+
+      if (selectError) throw selectError;
+
+      if (existingUsers && existingUsers.length > 0) {
+        setLoading(false);
+        setValidationError("اسم المستخدم موجود بالفعل، اختر اسمًا آخر.");
+        return;
+      }
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ username: cleanedUsername, avatar_url: avatarUrl })
+        .eq("id", user.id);
+
+      if (updateError) throw updateError;
+
+      dispatch(setUsername(cleanedUsername));
+
+      setLoading(false);
+      navigation.navigate("PersonalQuestions");
+    } catch (err: any) {
+      setLoading(false);
+      console.error("❌ خطأ أثناء التحديث:", err.message);
+      Toast.show({
+        type: "error",
+        text1: "خطأ",
+        text2: "حدث خطأ أثناء تحديث البيانات.",
+      });
+    }
+  };
+
+  return (
+    <ScreenContainer>
+      <View style={styles.container}>
+        <Text style={styles.title}>أوشكت على الانتهاء!</Text>
+        <Text style={styles.subtitle}>اختر اسم مستخدم وصورة شخصية فريدة.</Text>
+
+        <TouchableOpacity
+          style={styles.avatarContainer}
+          onPress={handlePickImage}
+          disabled={loading || isPickerOpening}
+        >
+          <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+          <View style={styles.cameraIconContainer}>
+            <Ionicons name="camera-outline" size={24} color={theme.navbar} />
+          </View>
+        </TouchableOpacity>
+
+        <TextInput
+          style={[styles.input, validationError && styles.errorInput]}
+          value={localUsername}
+          onChangeText={handleUsernameChange}
+          placeholder="اسم المستخدم"
+          placeholderTextColor={theme.textSecondary}
+          autoCapitalize="none"
+        />
+        {validationError && (
+          <Text style={styles.errorText}>{validationError}</Text>
+        )}
+
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleNext}
+          disabled={loading || isPickerOpening}
+        >
+          <Text style={styles.buttonText}>التالي</Text>
+        </TouchableOpacity>
+      </View>
+
+      <AppLoader
+        visible={isPickerOpening || loading}
+        mode="fullscreen"
+        text={isPickerOpening ? "جاري فتح المعرض..." : "جاري حفظ بياناتك..."}
+      />
+    </ScreenContainer>
+  );
+}
+
+// الستايلات (زي ما هي بالظبط)
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+      backgroundColor: theme.background,
+    },
+    title: { ...TYPOGRAPHY.h1, color: theme.textPrimary, marginBottom: 10 },
+    subtitle: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      marginBottom: 30,
+      textAlign: "center",
+    },
+    avatarContainer: {
+      marginBottom: 20,
+      position: "relative",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    avatar: {
+      width: 120,
+      height: 120,
+      borderRadius: 60,
+      borderWidth: 2,
+      borderColor: theme.border,
+    },
+    cameraIconContainer: {
+      position: "absolute",
+      bottom: 0,
+      right: 0,
+      backgroundColor: theme.primary,
+      borderRadius: 20,
+      padding: 8,
+      borderWidth: 2,
+      borderColor: theme.surface,
+      transform: [{ translateX: 10 }, { translateY: 10 }],
+    },
+    input: {
+      ...TYPOGRAPHY.h3,
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.surface,
+      borderRadius: 4,
+      paddingHorizontal: 15,
+      textAlign: "center",
+      color: theme.textPrimary,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    button: {
+      width: "100%",
+      height: 50,
+      backgroundColor: theme.primary,
+      borderRadius: 4,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 20,
+    },
+    buttonText: {
+      ...TYPOGRAPHY.h3,
+      color: theme.navbar,
+      fontFamily: "Cairo-Bold",
+    },
+    errorInput: {
+      borderColor: theme.error,
+      borderWidth: 1.5,
+    },
+    errorText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.error,
+      alignSelf: "flex-start",
+      marginTop: 5,
+      marginLeft: 5,
+    },
+  });

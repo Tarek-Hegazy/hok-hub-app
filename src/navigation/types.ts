@@ -1,0 +1,59 @@
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { NavigatorScreenParams } from "@react-navigation/native";
+
+// 1. تعريف الشاشات اللي جوه رحلة استكمال البيانات (زي ما هي)
+export type OnboardingStackParamList = {
+  Username: undefined;
+  PersonalQuestions: undefined;
+  GameplayQuestions: undefined;
+};
+
+export type OnboardingNavigationProp =
+  NativeStackNavigationProp<OnboardingStackParamList>;
+
+// 2. تم التعديل على الـ RootStackParamList الأصلي بتاعك
+export type RootStackParamList = {
+  Splash: undefined;
+  MainApp: undefined; // هذه هي الشاشة التي تحتوي على TabNavigator
+
+  // --- 👇 الإضافات الجديدة هنا 👇 ---
+  // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
+  Auth: undefined;
+  Login: undefined;
+  SignUp: undefined;
+
+  // شاشات استكمال البيانات (بتظهر فوق التطبيق عند الحاجة)
+  Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
+  // --- 👆 نهاية الإضافات 👆 ---
+
+  // شاشات الأقسام الفرعية (زي ما كانت)
+  HeroesList: undefined;
+  ItemsList: undefined;
+  SpellsList: undefined;
+  EmblemsList: undefined;
+  HeroDetail: { heroId: string };
+  EquipmentDetail: { itemId: string };
+  OffersList: undefined; // 🔹 إضافة
+  OfferDetail: { offerId: string }; // 🔹 إضافة
+  ShopManagement: undefined; // 🔹 إضافة (دي شاشة الخطوة 3)
+  AccountMarket: undefined; // 🔹 إضافة جديدة لسوق الحسابات
+
+  EditProfile: undefined; // ✅ أضف هذا السطر
+
+  BackgroundStore: undefined; // ✅ أضف هذا السطر
+  MyBackgrounds: undefined; // ✨ أضف هذا السطر
+
+  // الشاشات التي كانت في الدرج (زي ما كانت)
+  About: undefined;
+  Contact: undefined;
+  Suggestions: undefined;
+};
+
+// نوع خاص بشاشة البداية (زي ما كان)
+export type SplashScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  "Splash"
+>;
+
+// نوع عام يمكن استخدامه في معظم الشاشات الداخلية (زي ما كان)
+export type AppNavigationProp = NativeStackNavigationProp<RootStackParamList>;

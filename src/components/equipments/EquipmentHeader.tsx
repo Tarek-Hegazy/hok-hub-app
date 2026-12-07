@@ -1,0 +1,143 @@
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { Equipment } from "../../store/slices/equipmentSlice";
+import ImageWithFallback from "../shared/ImageWithFallback";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { RADIUS, SPACING } from "../../theme/layout";
+import { SHADOWS } from "../../theme/shadows";
+
+const HEADER_HEIGHT = 65;
+
+interface Props {
+  item: Equipment;
+}
+
+export default function EquipmentHeader({ item }: Props) {
+  const navigation = useNavigation();
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  return (
+    <View
+      style={[
+        styles.header,
+        { height: HEADER_HEIGHT + insets.top, paddingTop: insets.top },
+      ]}
+    >
+      {/* الجزء الأيمن: زر الرجوع */}
+      <View style={styles.sideContainer}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons
+            name="chevron-forward-outline"
+            size={24}
+            color={theme.primary}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* الجزء الأوسط: الاسم */}
+      <View style={styles.titleContainer}>
+        <Text style={styles.headerItemName} numberOfLines={1}>
+          {item.name?.ar}
+        </Text>
+        <Text style={styles.headerEnglishName}>{item.name?.en}</Text>
+      </View>
+
+      {/* الجزء الأيسر: الصورة */}
+      <View style={styles.sideContainer}>
+        <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+      </View>
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    header: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+
+      zIndex: 5,
+
+      flexDirection: "row",
+      alignItems: "center",
+
+      paddingHorizontal: SPACING.sm,
+      // paddingBottom: SPACING.sm,
+
+      backgroundColor: theme.navbar,
+
+      borderBottomWidth: 1,
+      borderBottomColor: theme.separator,
+
+      ...SHADOWS.card,
+    },
+
+    sideContainer: {
+      width: 56,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    titleContainer: {
+      flex: 1,
+
+      justifyContent: "center",
+      alignItems: "center",
+
+      paddingHorizontal: SPACING.sm,
+    },
+
+    headerItemName: {
+      ...TYPOGRAPHY.body,
+
+      color: theme.textPrimary,
+
+      textAlign: "center",
+    },
+
+    headerEnglishName: {
+      ...TYPOGRAPHY.caption,
+
+      color: theme.textSecondary,
+
+      textAlign: "center",
+
+      marginTop: 2,
+    },
+
+    itemImage: {
+      width: 48,
+      height: 48,
+
+      borderRadius: RADIUS.pill,
+
+      borderWidth: 1.5,
+      borderColor: theme.primary,
+
+      backgroundColor: theme.surface,
+
+      ...SHADOWS.card,
+    },
+
+    backButton: {
+      width: 40,
+      height: 40,
+
+      borderRadius: RADIUS.pill,
+
+      justifyContent: "center",
+      alignItems: "center",
+    },
+  });

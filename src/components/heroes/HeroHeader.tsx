@@ -1,0 +1,274 @@
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet, ImageBackground } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+
+import { Hero } from "../../store/slices/heroesSlice";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+
+interface Props {
+  hero: Hero;
+}
+
+const getTierColor = (tier?: string) => {
+  switch (tier) {
+    case "S":
+      return "#D4AF37";
+
+    case "A":
+      return "#57C84D";
+
+    case "B":
+      return "#F59E0B";
+
+    case "C":
+      return "#9CA3AF";
+
+    default:
+      return "#EF4444";
+  }
+};
+
+export default function HeroHeader({ hero }: Props) {
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const difficulty = hero.difficulty || 0;
+
+  return (
+    <View style={styles.container}>
+      <ImageBackground
+        source={{
+          uri: hero.full_image_url || hero.image_url || "",
+        }}
+        style={styles.heroImage}
+        resizeMode="cover"
+      >
+        <LinearGradient
+          colors={["transparent", "rgba(0,0,0,0.25)", theme.background]}
+          style={styles.gradient}
+        />
+      </ImageBackground>
+
+      <View style={styles.content}>
+        <View style={styles.nameRow}>
+          <View
+            style={[
+              styles.tierBadge,
+              {
+                borderColor: getTierColor(hero.tier),
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.tierText,
+                {
+                  color: getTierColor(hero.tier),
+                },
+              ]}
+            >
+              {hero.tier || "-"}
+            </Text>
+          </View>
+
+          <View style={styles.heroInfo}>
+            <Text style={styles.heroName}>{hero.name?.ar}</Text>
+
+            {!!hero.hero_title?.ar && (
+              <Text style={styles.heroTitle}>{hero.hero_title.ar}</Text>
+            )}
+          </View>
+        </View>
+
+        {/* <View style={styles.roleContainer}>
+          <Text style={styles.roleText}>
+            {hero.role?.map((r) => r.ar).join(" • ")}
+          </Text>
+
+          <Text style={styles.separator}>•</Text>
+
+          <Text style={styles.roleText}>
+            {hero.lane?.map((l) => l.ar).join(" • ")}
+          </Text>
+        </View> */}
+
+        {/* {!!hero.hero_tags?.length && (
+          <View style={styles.tagsContainer}>
+            {hero.hero_tags.map((tag) => (
+              <View key={tag} style={styles.tag}>
+                <Text style={styles.tagText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        )} */}
+
+        <View style={styles.tagsContainer}>
+          {hero.role?.map((role) => (
+            <View key={role.en} style={styles.tag}>
+              <Text style={styles.tagText}>{role.ar}</Text>
+            </View>
+          ))}
+
+          {hero.lane?.map((lane) => (
+            <View key={lane.en} style={styles.tag}>
+              <Text style={styles.tagText}>{lane.ar}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.difficultySection}>
+          <Text style={styles.difficultyLabel}>الصعوبة</Text>
+
+          <View style={styles.difficultyBar}>
+            {[1, 2, 3, 4, 5].map((item) => (
+              <View
+                key={item}
+                style={[
+                  styles.difficultySegment,
+
+                  item <= difficulty
+                    ? {
+                        backgroundColor:
+                          difficulty <= 2
+                            ? "#57C84D"
+                            : difficulty <= 3
+                              ? theme.primary
+                              : "#EF4444",
+                      }
+                    : {
+                        backgroundColor: theme.surfaceElevated,
+                      },
+                ]}
+              />
+            ))}
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function createStyles(theme: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      marginBottom: 12,
+    },
+
+    heroImage: {
+      height: 180,
+      justifyContent: "flex-end",
+      overflow: "hidden",
+    },
+
+    gradient: {
+      ...StyleSheet.absoluteFillObject,
+    },
+
+    content: {
+      paddingHorizontal: 16,
+      marginTop: -18,
+    },
+
+    nameRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 12,
+    },
+
+    tierBadge: {
+      minWidth: 38,
+      height: 38,
+
+      paddingHorizontal: 10,
+
+      borderRadius: 8,
+
+      borderWidth: 1.5,
+
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    tierText: {
+      color: "#fff",
+      fontSize: 24,
+      fontWeight: "800",
+    },
+
+    heroInfo: {
+      flex: 1,
+    },
+
+    heroName: {
+      ...TYPOGRAPHY.h1,
+      color: "#fff",
+    },
+
+    heroTitle: {
+      ...TYPOGRAPHY.caption,
+      color: theme.primary,
+      marginTop: 2,
+    },
+
+    roleContainer: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      marginTop: 10,
+      gap: 8,
+    },
+
+    roleText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+    },
+
+    separator: {
+      color: theme.primary,
+    },
+
+    difficultySection: {
+      marginTop: 10,
+    },
+
+    difficultyLabel: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      marginBottom: 8,
+    },
+
+    difficultyBar: {
+      flexDirection: "row-reverse",
+      gap: 3,
+    },
+
+    difficultySegment: {
+      flex: 1,
+      height: 4,
+      borderRadius: 999,
+    },
+
+    tagsContainer: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 6,
+      marginTop: 10,
+    },
+
+    tag: {
+      backgroundColor: theme.surfaceElevated,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+
+    tagText: {
+      ...TYPOGRAPHY.chip,
+      color: theme.textPrimary,
+    },
+  });
+}

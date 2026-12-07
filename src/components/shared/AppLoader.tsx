@@ -1,0 +1,182 @@
+import React, { useEffect, useMemo, useRef } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  Animated,
+  Easing,
+  Image,
+} from "react-native";
+import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+
+interface Props {
+  visible: boolean;
+  mode?: "fullscreen" | "boxed" | "inline";
+  text?: string;
+}
+
+const LOADER_SIZE = 60;
+const LOGO_SIZE = LOADER_SIZE * 0.6;
+const STROKE_WIDTH = 4;
+const RADIUS = (LOADER_SIZE - STROKE_WIDTH) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
+  const spinValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(spinValue, {
+        toValue: 1,
+        duration: 1200,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, [spinValue]);
+
+  const spin = spinValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
+  });
+
+  return (
+    <View style={styles.spinnerContainer}>
+      <Image
+        source={require("../../assets/images/MobaLogo.png")}
+        style={styles.logo}
+      />
+      <Animated.View
+        style={{
+          ...StyleSheet.absoluteFillObject,
+          transform: [{ rotate: spin }],
+        }}
+      >
+        <Svg
+          width={LOADER_SIZE}
+          height={LOADER_SIZE}
+          viewBox={`0 0 ${LOADER_SIZE} ${LOADER_SIZE}`}
+        >
+          <Defs>
+            <LinearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <Stop offset="0%" stopColor={theme.accent} stopOpacity="1" />
+              <Stop offset="70%" stopColor={theme.primary} stopOpacity="0.8" />
+              <Stop offset="100%" stopColor={theme.primary} stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Circle
+            cx={LOADER_SIZE / 2}
+            cy={LOADER_SIZE / 2}
+            r={RADIUS}
+            stroke={theme.separator}
+            strokeWidth={STROKE_WIDTH - 1}
+            fill="transparent"
+            opacity={0.3}
+          />
+          <Circle
+            cx={LOADER_SIZE / 2}
+            cy={LOADER_SIZE / 2}
+            r={RADIUS}
+            stroke="url(#grad)"
+            strokeWidth={STROKE_WIDTH}
+            fill="transparent"
+            strokeDasharray={`${CIRCUMFERENCE * 0.4} ${CIRCUMFERENCE * 0.6}`}
+            strokeLinecap="round"
+            rotation="-90"
+            origin={`${LOADER_SIZE / 2}, ${LOADER_SIZE / 2}`}
+          />
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+};
+
+export default function AppLoader({ visible, mode = "inline", text }: Props) {
+  const { theme, mode: themeMode } = useTheme();
+  const styles = useMemo(
+    () => createStyles(theme, themeMode),
+    [theme, themeMode]
+  );
+
+  const content = (
+    <View style={styles.contentContainer}>
+      <Spinner theme={theme} styles={styles} />
+      {text && <Text style={styles.text}>{text}</Text>}
+    </View>
+  );
+
+  if (mode === "fullscreen") {
+    return (
+      <Modal
+        transparent={true}
+        animationType="fade"
+        visible={visible}
+        statusBarTranslucent={true} // <-- مهم للسماح بالرسم تحت الـ status bar
+      >
+        <View style={styles.fullscreenContainer}>{content}</View>
+      </Modal>
+    );
+  }
+
+  if (mode === "boxed") {
+    return (
+      <Modal transparent={true} animationType="fade" visible={visible}>
+        <View style={styles.boxedOverlay}>
+          <View style={styles.boxedContainer}>{content}</View>
+        </View>
+      </Modal>
+    );
+  }
+
+  return visible ? content : null;
+}
+
+const createStyles = (theme: ThemeColors, themeMode: "light" | "dark") =>
+  StyleSheet.create({
+    fullscreenContainer: {
+      ...StyleSheet.absoluteFillObject, // <-- السر هنا
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: "rgba(0, 0, 0, 0.85)",
+    },
+    boxedOverlay: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: "transparent",
+    },
+    boxedContainer: {
+      backgroundColor:
+        themeMode === "dark"
+          ? "rgba(22, 29, 48, 0.95)"
+          : "rgba(255, 255, 255, 0.9)",
+      borderRadius: 12,
+      padding: 15,
+      borderWidth: 1,
+      borderColor: theme.border,
+      alignItems: "center",
+    },
+    contentContainer: {
+      alignItems: "center",
+    },
+    spinnerContainer: {
+      width: LOADER_SIZE,
+      height: LOADER_SIZE,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    logo: {
+      width: LOGO_SIZE,
+      height: LOGO_SIZE,
+      resizeMode: "contain",
+    },
+    text: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      marginTop: 20,
+    },
+  });

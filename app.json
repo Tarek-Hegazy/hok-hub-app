@@ -1,12 +1,16 @@
 {
   "expo": {
-    "name": "MobaHub",
-    "slug": "MobaHub",
+    "notification": {
+      "icon": "./assets/images/notification-icon.png",
+      "color": "#3b82f6"
+    },
+    "scheme": "hokhub",
+    "name": "HokHub",
+    "slug": "HokHub",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -20,11 +24,12 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "package": "com.tarekhegazy.MobaHub",
+      "edgeToEdgeEnabled": true
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": ["expo-font", "expo-web-browser"]
   }
 }

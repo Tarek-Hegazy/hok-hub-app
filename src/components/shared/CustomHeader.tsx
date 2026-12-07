@@ -1,0 +1,235 @@
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+
+import { APP_CONFIG } from "../../constants/app";
+import { SPACING, RADIUS, ICON_SIZE, HEADER } from "../../theme/layout";
+
+interface CustomHeaderProps {
+  title?: string;
+
+  canGoBack?: boolean;
+
+  showSearch?: boolean;
+  isSearchActive?: boolean;
+  onSearchPress?: () => void;
+
+  rightIcon?: keyof typeof Ionicons.glyphMap;
+  onRightIconPress?: () => void;
+
+  showNotifications?: boolean;
+  notificationCount?: number;
+  onNotificationPress?: () => void;
+}
+
+export default function CustomHeader({
+  title,
+
+  canGoBack = false,
+
+  showSearch = false,
+  isSearchActive = false,
+  onSearchPress,
+
+  rightIcon,
+  onRightIconPress,
+
+  showNotifications = false,
+  notificationCount = 0,
+  onNotificationPress,
+}: CustomHeaderProps) {
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top,
+          height: HEADER.height + insets.top,
+        },
+      ]}
+    >
+      <View style={styles.contentContainer}>
+        {/* Left Side */}
+        <View style={styles.sideComponent}>
+          {canGoBack ? (
+            <TouchableOpacity
+              style={styles.iconButton}
+              activeOpacity={0.7}
+              onPress={() => navigation.goBack()}
+            >
+              <Ionicons
+                name="chevron-forward"
+                size={28}
+                color={theme.primary}
+              />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.placeholder} />
+          )}
+        </View>
+        {/* Center */}
+        <View style={styles.titleContainer}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title || APP_CONFIG.APP_NAME}
+          </Text>
+        </View>
+
+        {/* Right Side */}
+
+        <View style={styles.sideComponent}>
+          {showSearch ? (
+            <TouchableOpacity
+              style={styles.iconButton}
+              activeOpacity={0.7}
+              onPress={onSearchPress}
+            >
+              <Ionicons
+                name={isSearchActive ? "close-outline" : "search-outline"}
+                size={ICON_SIZE.lg}
+                color={theme.primary}
+              />
+            </TouchableOpacity>
+          ) : showNotifications ? (
+            <TouchableOpacity
+              style={styles.iconButton}
+              activeOpacity={0.7}
+              onPress={onNotificationPress}
+            >
+              <Ionicons
+                name="notifications-outline"
+                size={ICON_SIZE.lg}
+                color={theme.primary}
+              />
+
+              {notificationCount > 0 && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.notificationBadgeText}>
+                    {notificationCount > 99 ? "99+" : notificationCount}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          ) : rightIcon ? (
+            <TouchableOpacity
+              style={styles.iconButton}
+              activeOpacity={0.7}
+              onPress={onRightIconPress}
+            >
+              <Ionicons
+                name={rightIcon}
+                size={ICON_SIZE.lg}
+                color={theme.primary}
+              />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.placeholder} />
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: theme.navbar,
+
+      borderBottomWidth: 1,
+      borderBottomColor: theme.separator,
+
+      shadowColor: "#000",
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+
+      elevation: 3,
+    },
+
+    contentContainer: {
+      flex: 1,
+
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+
+      // paddingHorizontal: SPACING.sm,
+    },
+
+    sideComponent: {
+      width: 56,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    placeholder: {
+      width: 40,
+      height: 40,
+    },
+
+    iconButton: {
+      width: 40,
+      height: 40,
+
+      borderRadius: RADIUS.pill,
+
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    titleContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+
+      paddingHorizontal: SPACING.sm,
+    },
+
+    title: {
+      ...TYPOGRAPHY.h2,
+      fontSize: 22,
+      color: theme.textPrimary,
+      fontFamily: "Alexandria-Bold",
+    },
+
+    notificationBadge: {
+      position: "absolute",
+
+      top: 0,
+      right: 0,
+
+      minWidth: 18,
+      height: 18,
+
+      borderRadius: 9,
+
+      backgroundColor: theme.error,
+
+      justifyContent: "center",
+      alignItems: "center",
+
+      paddingHorizontal: 4,
+    },
+
+    notificationBadgeText: {
+      color: "#FFF",
+      fontSize: 10,
+      fontFamily: "Alexandria-Bold",
+    },
+  });

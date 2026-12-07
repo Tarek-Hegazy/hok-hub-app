@@ -1,0 +1,36 @@
+// src/theme/layout.ts
+
+export const SPACING = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+};
+
+export const RADIUS = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+};
+
+export const ICON_SIZE = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+  xl: 32,
+  xxl: 40,
+};
+
+export const HEADER = {
+  height: 52,
+  compact: 48,
+  large: 64,
+};
+
+export const CARD = {
+  elevation: 4,
+};
