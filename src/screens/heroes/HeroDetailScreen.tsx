@@ -1,4 +1,4 @@
-// src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
+﻿// src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
 import React, { useState, useMemo } from "react";
 import {
@@ -33,6 +33,7 @@ import VideoPlayerModal from "../../components/heroes/VideoPlayerModal"; // ✨ 
 import { GuideVideo } from "../../store/slices/heroesSlice"; // ✨ ٢. استيراد نوع الفيديو
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
+import { getHeroVideos, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -41,7 +42,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 type HeroDetailRouteProp = RouteProp<RootStackParamList, "HeroDetail">;
-const getTierColor = (tier: string | undefined, theme: ThemeColors): string => {
+const getTierColor = (tier: string | null | undefined, theme: ThemeColors): string => {
   switch (tier) {
     case "S":
       return "#D4A84F";
@@ -68,9 +69,11 @@ export default function HeroDetailScreen() {
   const insets = useSafeAreaInsets();
   const { heroId } = route.params;
   const scrollY = useSharedValue(0);
-  const hero = useSelector((state: RootState) =>
-    state.heroes.data.find((h) => h.id === heroId),
-  );
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const hero = allHeroes.find((h) => String(h.id) === String(heroId));
+  const roleLabels = hero ? getRoleLabels(hero.role) : [];
+  const laneLabels = hero ? getLaneLabels(hero.lane) : [];
+  const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
 
   // حالة المودال الجديد
   const [videoModal, setVideoModal] = useState<{
@@ -82,7 +85,7 @@ export default function HeroDetailScreen() {
   // ✨✨✨ هذا هو الجزء الذي تم تعديله بالكامل ✨✨✨
   const handleVideoPress = (videoId: string) => {
     // 1. ابحث عن الفيديو الكامل باستخدام الـ ID الذي وصل
-    const videoItem = hero?.guideVideos?.find((v) => v.youtubeId === videoId);
+    const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
 
     // 2. إذا لم يتم العثور عليه، لا تفعل شيئًا
     if (!videoItem) return;
@@ -92,7 +95,7 @@ export default function HeroDetailScreen() {
       visible: true,
       video: {
         videoId: videoItem.youtubeId,
-        title: videoItem.title?.ar || "شرح",
+        title: localizedText(videoItem.title, "شرح"),
         channelName: videoItem.channelName || "غير معروف",
       },
     });
@@ -220,7 +223,7 @@ export default function HeroDetailScreen() {
             </View>
 
             <Text numberOfLines={1} style={styles.collapsedRole}>
-              {hero.role?.[0]?.ar} • {hero.lane?.[0]?.ar}
+              {[...roleLabels, ...laneLabels].map((label) => localizedText(label)).filter(Boolean).join(" • ")}
             </Text>
           </View>
 
@@ -242,21 +245,22 @@ export default function HeroDetailScreen() {
           <HeroStoryAndGuide hero={hero} />
           <HeroSkillsSection skills={hero.skills} />
           <HeroComboSection hero={hero} />
-          <HeroBuildsSection builds={hero.builds} />
+          <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
           <HeroCountersSection
             goodAgainst={hero.goodAgainstHeroIds}
             weakAgainst={hero.weakAgainstHeroIds}
             partnerHeroIds={hero.partnerHeroIds}
+            allHeroes={allHeroes}
           />
           <HeroAdvancedTipsSection
-            playstyleTips={hero.playstyle_tips}
-            pickWhen={hero.pick_when}
-            avoidWhen={hero.avoid_when}
-            powerSpikes={hero.power_spikes}
-            commonMistakes={hero.common_mistakes}
+            playstyleTips={hero.playstyle_tips || undefined}
+            pickWhen={hero.pick_when || undefined}
+            avoidWhen={hero.avoid_when || undefined}
+            powerSpikes={hero.power_spikes || undefined}
+            commonMistakes={hero.common_mistakes || undefined}
           />
           <HeroVideosSection
-            videos={hero.guideVideos}
+            videos={guideVideos}
             // ✨ ٤. استخدام اسم الدالة الصحيح هنا
             onPlayVideo={handleVideoPress}
           />

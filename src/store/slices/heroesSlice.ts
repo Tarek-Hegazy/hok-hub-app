@@ -11,9 +11,10 @@ export interface HeroSkill {
 }
 export interface BuildArcana { arcanaId: string; count: number }
 export interface HeroBuild { name?: LocalizedText | null; source?: LocalizedText | null; itemIds?: string[]; spellId?: string | null; arcanas?: BuildArcana[]; description?: LocalizedText | null }
-export interface GuideVideo { title?: LocalizedText | null; youtubeId?: string | null; channelName?: string | null }
+export interface GuideVideo { title?: LocalizedText | string | null; youtubeId?: string | null; videoId?: string | null; channelName?: string | null; [key: string]: unknown }
 export interface ComboStep { type: "skill" | "basic_attack"; skillId?: string | number }
 export interface HeroCombo { name?: LocalizedText | null; steps?: ComboStep[] }
+export interface RecommendedEmblem { emblemId: string; talents: string[] }
 export type HeroRole = LocalizedText | (LocalizedText[] & { all?: string[] });
 export type HeroLane = LocalizedText | LocalizedText[];
 export interface Hero {
@@ -25,7 +26,7 @@ export interface Hero {
   hero_tags?: string[] | null; strengths?: string[] | null; weaknesses?: string[] | null; partnerHeroIds?: string[] | null;
   recommended_arcana?: { red?: string[]; blue?: string[]; green?: string[] } | null;
   playstyle_tips?: string[] | LocalizedText | null; pick_when?: string[] | null; avoid_when?: string[] | null; power_spikes?: string[] | null; common_mistakes?: string[] | null; tier?: string | null;
-  stats?: unknown; patch_history?: unknown; wallpapers?: unknown; arabic_comments?: unknown;
+  stats?: unknown; patch_history?: unknown; wallpapers?: unknown; arabic_comments?: unknown; recommendedEmblems?: RecommendedEmblem[] | null;
   [key: string]: unknown;
 }
 interface HeroesState { data: Hero[]; status: "idle" | "loading" | "succeeded" | "failed"; error: string | null; lastSync: string | null }

@@ -18,6 +18,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { SHADOWS } from "../../theme/shadows";
+import { localizedText } from "./heroData";
 
 interface Props {
   video: GuideVideo;
@@ -56,7 +57,7 @@ export default function VideoCard({ video, onPress }: Props) {
 
       <View style={styles.infoContainer}>
         <Text style={styles.title} numberOfLines={2}>
-          {video.title?.ar}
+          {localizedText(video.title)}
         </Text>
 
         {/* <Text style={styles.creatorName} numberOfLines={1}>

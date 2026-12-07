@@ -1,5 +1,6 @@
 import { ZHIPU_API_KEY } from "@env";
 import { Hero } from "../store/slices/heroesSlice";
+import { getRoleLabels } from "../components/heroes/heroData";
 import { Equipment } from "../store/slices/equipmentSlice";
 
 const API_KEY = ZHIPU_API_KEY;
@@ -37,7 +38,7 @@ const buildPrompt = (
     ### بيانات التحليل:
     1.  **البطل:**
         - الاسم: ${hero.name?.ar}
-        - الدور (الأدوار): ${hero.role?.map((r) => r.ar).join(" / ")}
+        - الدور (الأدوار): ${getRoleLabels(hero.role).map((r) => r.ar || r.en).join(" / ")}
     2.  **طلب المستخدم (بالعربية، قم بترجمته وفهمه بدقة):** "${userPrompt}"
     3.  **قائمة المعدات المتاحة لك للاختيار منها (تمت فلترة معدات التجول مسبقًا):**
         ${equipmentListString}

@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { SHADOWS } from "../../theme/shadows";
 import { RADIUS } from "../../theme/layout";
 import { SPACING } from "../../theme/layout";
+import { getRoleLabels } from "../heroes/heroData";
 
 const ROLE_ORDER = [
   "Marksman",
@@ -55,7 +56,7 @@ export default function EquipmentGoodAgainst({
       (heroId): { id: string; role: string } => {
         const heroData = allHeroes.find((h) => h.id === heroId);
         if (heroData) {
-          return { id: heroId, role: heroData.role?.[0]?.en || "Default" };
+          return { id: heroId, role: getRoleLabels(heroData.role)[0]?.en || "Default" };
         }
         return { id: heroId, role: "Default" };
       },

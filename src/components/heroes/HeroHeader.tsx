@@ -6,12 +6,13 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { getLaneLabels, getRoleLabels } from "./heroData";
 
 interface Props {
   hero: Hero;
 }
 
-const getTierColor = (tier?: string) => {
+const getTierColor = (tier?: string | null) => {
   switch (tier) {
     case "S":
       return "#D4AF37";
@@ -36,6 +37,7 @@ export default function HeroHeader({ hero }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const difficulty = hero.difficulty || 0;
+  const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
 
   return (
     <View style={styles.container}>
@@ -106,15 +108,9 @@ export default function HeroHeader({ hero }: Props) {
         )} */}
 
         <View style={styles.tagsContainer}>
-          {hero.role?.map((role) => (
-            <View key={role.en} style={styles.tag}>
-              <Text style={styles.tagText}>{role.ar}</Text>
-            </View>
-          ))}
-
-          {hero.lane?.map((lane) => (
-            <View key={lane.en} style={styles.tag}>
-              <Text style={styles.tagText}>{lane.ar}</Text>
+          {labels.map((label, index) => (
+            <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
+              <Text style={styles.tagText}>{label.ar || label.en}</Text>
             </View>
           ))}
         </View>

@@ -16,6 +16,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { SHADOWS } from "../../theme/shadows";
+import { getRoleLabels } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -74,10 +75,10 @@ export default function HeroCard({ hero, onPress }: Props) {
       {/* Roles + Lanes */}
       <View style={styles.topBadgesContainer}>
         <View style={styles.badgeColumn}>
-          {hero.role?.slice(0, 2).map((role, index) => (
+          {getRoleLabels(hero.role).slice(0, 2).map((role, index) => (
             <View key={index} style={styles.badge}>
               <Image
-                source={ROLE_ICONS[role.en] || ROLE_ICONS.Assassin}
+                source={ROLE_ICONS[role.en || ""] || ROLE_ICONS.Assassin}
                 style={styles.badgeIcon}
               />
             </View>

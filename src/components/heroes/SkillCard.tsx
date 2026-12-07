@@ -25,7 +25,7 @@ const getSkillTypeFromId = (id: string | null): string | null => {
 export default function SkillCard({ skill }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme]);
-  const skillType = getSkillTypeFromId(skill.id);
+  const skillType = getSkillTypeFromId(skill.id || null);
 
   return (
     <View style={styles.container}>

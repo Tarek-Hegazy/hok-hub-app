@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ColorValue } from "react-native";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Hero } from "../../store/slices/heroesSlice";
+import { getRoleLabels } from "./heroData";
 
 // 1. تعريف تدرجات لونية لكل دور
 const ROLE_COLORS: { [key: string]: [ColorValue, ColorValue] } = {
@@ -21,7 +22,7 @@ interface Props {
 }
 
 export default function RoleBadge({ hero }: Props) {
-  const mainRole = hero.role?.[0]?.en || "Default";
+  const mainRole = getRoleLabels(hero.role)[0]?.en || "Default";
   const gradientColors = ROLE_COLORS[mainRole] || ROLE_COLORS.Default;
 
   return (

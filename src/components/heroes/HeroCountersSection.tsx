@@ -13,20 +13,29 @@ interface Props {
   goodAgainst: Hero["goodAgainstHeroIds"];
   weakAgainst: Hero["weakAgainstHeroIds"];
   partnerHeroIds?: Hero["partnerHeroIds"];
+  allHeroes: Hero[];
 }
 
 export default function HeroCountersSection({
   goodAgainst,
   weakAgainst,
   partnerHeroIds,
+  allHeroes,
 }: Props) {
   const { theme } = useTheme();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const hasPartners = !!partnerHeroIds?.length;
-  const hasGoodAgainst = !!goodAgainst?.length;
-  const hasWeakAgainst = !!weakAgainst?.length;
+  const resolveIds = (ids: Hero["goodAgainstHeroIds"]) => (ids || [])
+    .map(String)
+    .filter((id, index, list) => list.indexOf(id) === index && allHeroes.some((hero) => String(hero.id) === id));
+  const resolvedPartners = resolveIds(partnerHeroIds);
+  const resolvedGoodAgainst = resolveIds(goodAgainst);
+  const resolvedWeakAgainst = resolveIds(weakAgainst);
+
+  const hasPartners = resolvedPartners.length > 0;
+  const hasGoodAgainst = resolvedGoodAgainst.length > 0;
+  const hasWeakAgainst = resolvedWeakAgainst.length > 0;
 
   if (!hasPartners && !hasGoodAgainst && !hasWeakAgainst) {
     return null;
@@ -65,10 +74,10 @@ export default function HeroCountersSection({
             </Text>
 
             <View style={styles.heroesContainer}>
-              {partnerHeroIds?.map((heroId) => (
+              {resolvedPartners.map((heroId) => (
                 <HeroAvatar
-                  key={heroId}
-                  heroId={heroId}
+                  key={String(heroId)}
+                  heroId={String(heroId)}
                   borderColor={theme.primary}
                 />
               ))}
@@ -106,10 +115,10 @@ export default function HeroCountersSection({
             </Text>
 
             <View style={styles.heroesContainer}>
-              {goodAgainst?.map((heroId) => (
+              {resolvedGoodAgainst.map((heroId) => (
                 <HeroAvatar
-                  key={heroId}
-                  heroId={heroId}
+                  key={String(heroId)}
+                  heroId={String(heroId)}
                   borderColor={theme.success}
                 />
               ))}
@@ -147,10 +156,10 @@ export default function HeroCountersSection({
             </Text>
 
             <View style={styles.heroesContainer}>
-              {weakAgainst?.map((heroId) => (
+              {resolvedWeakAgainst.map((heroId) => (
                 <HeroAvatar
-                  key={heroId}
-                  heroId={heroId}
+                  key={String(heroId)}
+                  heroId={String(heroId)}
                   borderColor={theme.error}
                 />
               ))}

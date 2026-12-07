@@ -1,6 +1,7 @@
-import { GEMINI_API_KEY } from "@env";
+﻿import { GEMINI_API_KEY } from "@env";
 import { Hero } from "../store/slices/heroesSlice";
 import { Equipment } from "../store/slices/equipmentSlice";
+import { getRoleLabels } from "../components/heroes/heroData";
 
 console.log("--- Checking GEMINI_API_KEY ---");
 console.log("GEMINI API KEY LOADED:", GEMINI_API_KEY);
@@ -38,8 +39,8 @@ const buildPrompt = (
 
     معلومات البطل:
     - الاسم: ${hero.name?.ar}
-    - الدور: ${hero.role?.map((r) => r.ar).join(" / ")} 
-    - الوصف: ${hero.description?.ar}
+    - الدور: ${getRoleLabels(hero.role).map((role) => role.ar || role.en).join(" / ")}
+    - الوصف: ${typeof hero.description === "string" ? hero.description : hero.description?.ar}
 
     ---
     مهارات البطل (Active & Passive):

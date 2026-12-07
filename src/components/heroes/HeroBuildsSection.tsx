@@ -13,35 +13,41 @@ import { RootState } from "../../store/store";
 
 import { Hero, HeroBuild } from "../../store/slices/heroesSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { getHeroBuilds, localizedText } from "./heroData";
 
 interface Props {
   builds: Hero["builds"];
+  recommendedArcana?: Hero["recommended_arcana"];
   onOpenAIModal?: () => void;
 }
 
-export default function HeroBuildsSection({ builds, onOpenAIModal }: Props) {
+export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIModal }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [selectedBuildIndex, setSelectedBuildIndex] = useState(0);
 
-  if (!builds?.length) return null;
-
-  const selectedBuild: HeroBuild = builds[selectedBuildIndex];
-
   const allArcana = useSelector((state: RootState) => state.talents.data);
-
   const allSpells = useSelector((state: RootState) => state.spells.data);
+  const arcanaRows = [
+    ...(recommendedArcana?.red || []),
+    ...(recommendedArcana?.blue || []),
+    ...(recommendedArcana?.green || []),
+  ];
+  const normalizedBuilds = getHeroBuilds(builds);
+  if (!normalizedBuilds.length) return null;
 
-  const spell = allSpells.find((s) => s.id === selectedBuild.spellId);
+  const selectedBuild: HeroBuild = normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
+
+  const spell = allSpells.find((s) => String(s.id) === String(selectedBuild.spellId));
 
   return (
     <CollapsibleSection title="بناء المعدات">
       {/* Build Tabs */}
-      {builds.length > 1 && (
+      {normalizedBuilds.length > 1 && (
         <View style={styles.tabsContainer}>
-          {builds.map((build, index) => {
-            const isActive = selectedBuildIndex === index;
+          {normalizedBuilds.map((build, index) => {
+            const isActive = Math.min(selectedBuildIndex, normalizedBuilds.length - 1) === index;
 
             return (
               <TouchableOpacity
@@ -53,7 +59,7 @@ export default function HeroBuildsSection({ builds, onOpenAIModal }: Props) {
                 <Text
                   style={[styles.tabText, isActive && styles.tabTextActive]}
                 >
-                  {build.name?.ar}
+                  {localizedText(build.name)}
                 </Text>
               </TouchableOpacity>
             );
@@ -69,7 +75,7 @@ export default function HeroBuildsSection({ builds, onOpenAIModal }: Props) {
                 <EquipmentAvatar itemId={itemId} />
               </View>
 
-              {index < selectedBuild.itemIds.length - 1 && (
+              {index < (selectedBuild.itemIds?.length || 0) - 1 && (
                 <Ionicons
                   name="chevron-forward-outline"
                   size={18}
@@ -81,13 +87,13 @@ export default function HeroBuildsSection({ builds, onOpenAIModal }: Props) {
           ))}
         </View>
 
-        {!!selectedBuild.arcanas?.length && (
+        {!!(selectedBuild.arcanas?.length || arcanaRows.length) && (
           <View style={styles.arcanaContainer}>
             <Text style={styles.sectionLabel}>الأركانا</Text>
 
             <View style={styles.arcanaList}>
-              {selectedBuild.arcanas.map((arcana) => {
-                const talent = allArcana.find((a) => a.id === arcana.arcanaId);
+              {(selectedBuild.arcanas?.length ? selectedBuild.arcanas : arcanaRows.map((arcanaId) => ({ arcanaId: String(arcanaId), count: 1 }))).map((arcana) => {
+                const talent = allArcana.find((a) => String(a.id) === String(arcana.arcanaId));
 
                 if (!talent) return null;
 
@@ -126,10 +132,8 @@ export default function HeroBuildsSection({ builds, onOpenAIModal }: Props) {
 
         {/* Optional Description */}
 
-        {selectedBuild.description?.ar && (
-          <Text style={styles.buildDescription}>
-            {selectedBuild.description.ar}
-          </Text>
+        {localizedText(selectedBuild.description) && (
+          <Text style={styles.buildDescription}>{localizedText(selectedBuild.description)}</Text>
         )}
       </View>
       {/* زر الذكاء الاصطناعي */}

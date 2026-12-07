@@ -13,7 +13,7 @@ interface Props {
   onPress: () => void;
 }
 
-const getTierColor = (tier: string | undefined, theme: ThemeColors): string => {
+const getTierColor = (tier: string | null | undefined, theme: ThemeColors): string => {
   switch (tier) {
     case "S":
       return "#D4A84F";

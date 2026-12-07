@@ -59,7 +59,7 @@ export default function GameplayEditor({
   const filteredHeroes = useMemo(
     () =>
       allHeroes.filter((hero) =>
-        hero.name?.ar.toLowerCase().includes(searchQuery.toLowerCase()),
+        (hero.name?.ar || hero.name?.en || "").toLowerCase().includes(searchQuery.toLowerCase()),
       ),
     [allHeroes, searchQuery],
   );

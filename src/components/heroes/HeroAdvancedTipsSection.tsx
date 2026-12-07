@@ -6,20 +6,18 @@ import CollapsibleSection from "../shared/CollapsibleSection";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
+import { getHeroTextList } from "./heroData";
 
 type Props = {
-  playstyleTips?: {
-    ar?: string;
-    en?: string;
-  };
+  playstyleTips?: unknown;
 
-  pickWhen?: string[];
+  pickWhen?: unknown;
 
-  avoidWhen?: string[];
+  avoidWhen?: unknown;
 
-  powerSpikes?: string[];
+  powerSpikes?: unknown;
 
-  commonMistakes?: string[];
+  commonMistakes?: unknown;
 };
 function TipsCard({
   title,
@@ -103,27 +101,27 @@ export default function HeroAdvancedTipsSection({
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const hasContent =
-    playstyleTips?.ar ||
-    pickWhen?.length ||
-    avoidWhen?.length ||
-    powerSpikes?.length ||
-    commonMistakes?.length;
+  const tips = getHeroTextList(playstyleTips);
+  const picks = getHeroTextList(pickWhen);
+  const avoids = getHeroTextList(avoidWhen);
+  const spikes = getHeroTextList(powerSpikes);
+  const mistakes = getHeroTextList(commonMistakes);
+  const hasContent = tips.length || picks.length || avoids.length || spikes.length || mistakes.length;
 
   if (!hasContent) return null;
 
   return (
     <CollapsibleSection title="نصائح متقدمة">
       <View style={styles.container}>
-        {!!playstyleTips?.ar && (
+        {!!tips.length && (
           <TipsCard title="🧠 نصائح اللعب" color="#3B82F6">
-            <Text style={styles.longText}>{playstyleTips.ar}</Text>
+            <Text style={styles.longText}>{tips.join("\n")}</Text>
           </TipsCard>
         )}
 
-        {!!pickWhen?.length && (
+        {!!picks.length && (
           <TipsCard title="✅ اختر البطل عندما" color="#22C55E">
-            {pickWhen.map((item, index) => (
+            {picks.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
               </Text>
@@ -131,9 +129,9 @@ export default function HeroAdvancedTipsSection({
           </TipsCard>
         )}
 
-        {!!avoidWhen?.length && (
+        {!!avoids.length && (
           <TipsCard title="❌ تجنب البطل عندما" color="#EF4444">
-            {avoidWhen.map((item, index) => (
+            {avoids.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
               </Text>
@@ -141,9 +139,9 @@ export default function HeroAdvancedTipsSection({
           </TipsCard>
         )}
 
-        {!!powerSpikes?.length && (
+        {!!spikes.length && (
           <TipsCard title="⚡ ذروة القوة" color={theme.primary}>
-            {powerSpikes.map((item, index) => (
+            {spikes.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
               </Text>
@@ -151,9 +149,9 @@ export default function HeroAdvancedTipsSection({
           </TipsCard>
         )}
 
-        {!!commonMistakes?.length && (
+        {!!mistakes.length && (
           <TipsCard title="⚠️ أخطاء شائعة" color="#F59E0B">
-            {commonMistakes.map((item, index) => (
+            {mistakes.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
               </Text>

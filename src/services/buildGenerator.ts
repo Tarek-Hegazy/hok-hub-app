@@ -1,6 +1,7 @@
 import { Hero } from "../store/slices/heroesSlice";
 import { Equipment } from "../store/slices/equipmentSlice";
 import { Emblem } from "../store/slices/emblemsSlice";
+import { getRoleLabels } from "../components/heroes/heroData";
 
 // --- أنواع البيانات المستخدمة ---
 type LocalizedText = { [languageCode: string]: string };
@@ -25,7 +26,7 @@ const normalizeArabic = (text: string): string => {
 };
 
 const buildHeroProfile = (hero: Hero, allEmblems: Emblem[]): HeroProfile => {
-  const roles = hero.role?.map((r) => r.en) || [];
+  const roles = getRoleLabels(hero.role).map((role) => role.en || role.ar || "");
   let physicalScore = 0;
   let magicScore = 0;
 

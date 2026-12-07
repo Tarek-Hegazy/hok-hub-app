@@ -11,6 +11,7 @@ import { ThemeColors } from "../../theme/theme";
 import { SHADOWS } from "../../theme/shadows";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
+import { getRoleLabels } from "../heroes/heroData";
 
 const ROLE_ORDER = [
   "Marksman",
@@ -59,7 +60,7 @@ export default function EquipmentSuitableFor({
       (heroId): { id: string; role: string } => {
         const heroData = allHeroes.find((h) => h.id === heroId);
         if (heroData) {
-          return { id: heroId, role: heroData.role?.[0]?.en || "Default" };
+          return { id: heroId, role: getRoleLabels(heroData.role)[0]?.en || "Default" };
         }
         return { id: heroId, role: "Default" };
       },

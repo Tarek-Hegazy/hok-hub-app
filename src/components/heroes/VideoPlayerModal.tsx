@@ -44,7 +44,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
 
   useEffect(() => {
     // هذا التأثير يعمل عند فتح أو إغلاق المودال
-    if (visible && video) {
+    if (visible && video && isConnected) {
       // عند الفتح، نقوم بجلب عدد المشاهدات الحالي فقط
       const fetchInitialViews = async () => {
         const { data, error } = await supabase
@@ -65,7 +65,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
       setViewCount(null);
       viewIncremented.current = false;
     }
-  }, [visible, video]);
+  }, [visible, video, isConnected]);
 
   // 2. ✨ دالة يتم استدعاؤها عند تغيير حالة مشغل الفيديو
   const onStateChange = useCallback(
@@ -112,7 +112,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.playerWrapper}>
+        {isConnected ? <View style={styles.playerWrapper}>
           <YoutubeIframe
             height={VIDEO_HEIGHT}
             play={true}
@@ -120,7 +120,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
             onChangeState={onStateChange} // 3. ✨ ربط الدالة الجديدة هنا
             webViewStyle={{ opacity: 0.99 }}
           />
-        </View>
+        </View> : <View style={styles.playerWrapper}><Text style={[styles.title, { padding: 20 }]}>Connect to the internet to play this video.</Text></View>}
 
         <View style={styles.channelInfoCard}>
           <View style={styles.channelRow}>

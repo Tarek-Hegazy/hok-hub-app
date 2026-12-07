@@ -13,6 +13,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { getHeroCombos, getHeroSkills } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -56,11 +57,11 @@ function ComboStep({
   }
 
   if (step.type === "skill" && step.skillId) {
-    const skill = heroSkills.find((s) => s.id === step.skillId);
+    const skill = heroSkills.find((s) => String(s.id) === String(step.skillId) || String(s.skillId) === String(step.skillId));
 
     if (!skill) return null;
 
-    const tag = getSkillTag(skill.id);
+    const tag = getSkillTag(skill.id || "");
 
     return (
       <View style={styles.comboStepContainer}>
@@ -88,11 +89,14 @@ export default function HeroComboSection({ hero }: Props) {
 
   const [selectedCombo, setSelectedCombo] = useState(0);
 
-  if (!hero.combo?.length) {
+  const combos = getHeroCombos(hero.combo);
+  const skills = getHeroSkills(hero.skills);
+  if (!combos.length) {
     return null;
   }
 
-  const combo = hero.combo[selectedCombo];
+  const safeComboIndex = Math.min(selectedCombo, combos.length - 1);
+  const combo = combos[safeComboIndex];
 
   return (
     <CollapsibleSection title="كومبو المهارات">
@@ -100,8 +104,8 @@ export default function HeroComboSection({ hero }: Props) {
         {/* Tabs */}
 
         <View style={styles.tabsContainer}>
-          {hero.combo.map((item, index) => {
-            const active = selectedCombo === index;
+          {combos.map((item, index) => {
+            const active = safeComboIndex === index;
 
             return (
               <TouchableOpacity
@@ -129,15 +133,15 @@ export default function HeroComboSection({ hero }: Props) {
 
         <View style={styles.comboContent}>
           <View style={styles.stepsContainer}>
-            {combo.steps.map((step, index) => (
+            {(combo.steps || []).map((step, index) => (
               <React.Fragment key={index}>
                 <ComboStep
                   step={step}
-                  heroSkills={hero.skills || []}
+                  heroSkills={skills}
                   styles={styles}
                 />
 
-                {index < combo.steps.length - 1 && (
+                {index < (combo.steps || []).length - 1 && (
                   <Ionicons
                     name="chevron-forward"
                     size={16}

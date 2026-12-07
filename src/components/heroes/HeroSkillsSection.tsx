@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, Linking } from "react-native";
 
 import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
@@ -7,6 +7,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { getHeroSkills } from "./heroData";
 
 interface Props {
   skills: Hero["skills"];
@@ -18,17 +19,19 @@ export default function HeroSkillsSection({ skills }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const normalizedSkills = getHeroSkills(skills);
 
-  if (!skills?.length) {
+  if (!normalizedSkills.length) {
     return null;
   }
 
-  const selectedSkill = skills[selectedIndex];
+  const safeIndex = Math.min(selectedIndex, normalizedSkills.length - 1);
+  const selectedSkill = normalizedSkills[safeIndex];
 
   const getSkillLabel = (index: number) => {
     if (index === 0) return "كامنة";
 
-    if (index === skills.length - 1) {
+    if (index === normalizedSkills.length - 1) {
       return "قصوى";
     }
 
@@ -41,18 +44,18 @@ export default function HeroSkillsSection({ skills }: Props) {
         {/* Skills Tabs */}
 
         <View style={styles.tabsContainer}>
-          {skills.map((skill, index) => {
-            const active = selectedIndex === index;
+          {normalizedSkills.map((skill, index) => {
+            const active = safeIndex === index;
 
             return (
               <TouchableOpacity
-                key={skill.id}
+                key={`${skill.id}-${index}`}
                 activeOpacity={0.9}
                 style={[styles.skillTab, active && styles.skillTabActive]}
                 onPress={() => setSelectedIndex(index)}
               >
                 <ImageWithFallback
-                  uri={skill.image_url}
+                  uri={skill.image_url || undefined}
                   // style={styles.skillTabImage}
                   style={[
                     styles.skillTabImage,
@@ -114,6 +117,23 @@ export default function HeroSkillsSection({ skills }: Props) {
           <Text style={styles.skillDescription}>
             {selectedSkill.description?.ar}
           </Text>
+          {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType) && (
+            <Text style={styles.skillDescription}>
+              {selectedSkill.isPassive ? "Passive" : selectedSkill.isUlt ? "Ultimate" : selectedSkill.skillType}
+              {selectedSkill.cooldown || selectedSkill.skillCd ? ` • CD ${selectedSkill.cooldown || selectedSkill.skillCd}` : ""}
+            </Text>
+          )}
+          {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
+            <TouchableOpacity
+              onPress={() => {
+                const video = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
+                const url = /^https?:\/\//i.test(video) ? video : `https://www.youtube.com/watch?v=${video}`;
+                void Linking.openURL(url);
+              }}
+            >
+              <Text style={styles.skillDescription}>Play skill video</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </CollapsibleSection>

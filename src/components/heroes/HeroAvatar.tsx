@@ -7,6 +7,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
+import { getRoleLabels } from "./heroData";
 
 const ROLE_COLORS: { [key: string]: string } = {
   Tank: "#D97706",
@@ -36,16 +37,16 @@ export default function HeroAvatar({
 
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
 
-  const hero = allHeroes.find((h) => h.id === heroId);
+  const hero = allHeroes.find((h) => String(h.id) === String(heroId));
 
-  const role = hero?.role?.[0]?.en || "Default";
+  const role = getRoleLabels(hero?.role)[0]?.en || "Default";
 
   const finalBorderColor =
     borderColor || ROLE_COLORS[role] || ROLE_COLORS.Default;
 
   const heroName = hero
     ? hero.name?.ar
-    : heroId.charAt(0).toUpperCase() + heroId.slice(1);
+    : "Unknown hero";
 
   return (
     <View style={styles.container}>
