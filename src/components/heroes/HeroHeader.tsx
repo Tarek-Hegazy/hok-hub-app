@@ -38,7 +38,7 @@ export default function HeroHeader({ hero }: Props) {
 
   const difficulty = hero.difficulty || 0;
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
-  const stats = getTopHeroStats(hero.stats);
+  const stats = getTopHeroStats(hero);
 
   return (
     <View style={styles.container}>

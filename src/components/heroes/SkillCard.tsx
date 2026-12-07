@@ -6,7 +6,8 @@ import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
 import { HeroSkill } from "../../store/slices/heroesSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getSkillTagPresentation } from "./heroData";
+import { getHeroSkills, getSkillTagPresentation } from "./heroData";
+import SkillDescriptionText from "./SkillDescriptionText";
 
 interface Props {
   skill: HeroSkill;
@@ -26,12 +27,13 @@ const getSkillTypeFromId = (id: string | null): string | null => {
 export default function SkillCard({ skill }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme]);
-  const skillType = getSkillTypeFromId(skill.id || null);
+  const normalizedSkill = getHeroSkills([skill])[0] || skill;
+  const skillType = getSkillTypeFromId(normalizedSkill.id || null);
 
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <ImageWithFallback uri={skill.image_url} style={styles.skillImage} />
+        <ImageWithFallback uri={normalizedSkill.image_url} style={styles.skillImage} />
         {skillType && (
           <View style={styles.skillTypeTag}>
             <Text style={styles.skillTypeText}>{skillType}</Text>
@@ -42,14 +44,14 @@ export default function SkillCard({ skill }: Props) {
       <View style={styles.skillDetails}>
         <View style={styles.skillHeader}>
           <View style={styles.skillNameContainer}>
-            <Text style={styles.skillName}>{skill.name?.ar}</Text>
-            <Text style={styles.skillNameEn}>{skill.name?.en}</Text>
+            <Text style={styles.skillName}>{normalizedSkill.name?.ar}</Text>
+            <Text style={styles.skillNameEn}>{normalizedSkill.name?.en}</Text>
           </View>
         </View>
 
-        <Text style={styles.skillDescription}>{skill.description?.ar}</Text>
+        <SkillDescriptionText description={normalizedSkill.description} style={styles.skillDescription} />
 
-        {skill.tags && skill.tags.length > 0 && (
+        {normalizedSkill.tags && normalizedSkill.tags.length > 0 && (
           <View
             style={{
               display: "flex",
@@ -59,7 +61,7 @@ export default function SkillCard({ skill }: Props) {
             }}
           >
             <View style={styles.tagsContainer}>
-              {skill.tags.map((tag, index) => {
+              {normalizedSkill.tags.map((tag, index) => {
                 const presentation = getSkillTagPresentation(tag, theme.textPrimary, theme.badgeBackground);
                 if (!presentation.label) return null;
                 return (

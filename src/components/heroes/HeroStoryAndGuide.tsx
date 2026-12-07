@@ -1,10 +1,11 @@
-import React, { useMemo } from "react";
+﻿import React, { useMemo } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Hero } from "../../store/slices/heroesSlice";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { Ionicons } from "@expo/vector-icons";
 
 interface Props { hero: Hero }
 type RecordValue = Record<string, unknown>;
@@ -34,7 +35,7 @@ function getVideoTarget(value: unknown): string | null {
   if (typeof parsed === "string") return parsed.trim() || null;
   if (!parsed || typeof parsed !== "object") return null;
   const record = parsed as RecordValue;
-  const target = record.youtubeId ?? record.youtube_id ?? record.videoId ?? record.video_id ?? record.url ?? record.videoUrl;
+  const target = record.youtubeId ?? record.youtube_id ?? record.videoId ?? record.video_id ?? record.url ?? record.videoUrl ?? record.video_url ?? record.playUrl;
   if (typeof target === "string" && target.trim()) return target.trim();
   for (const key of ["video", "storyVideo", "youtube"]) {
     const nested = getVideoTarget(record[key]);
@@ -59,10 +60,27 @@ function mediaEntries(value: unknown) {
   });
 }
 
+function mediaUri(value: unknown): string | null {
+  const parsed = parseRecord(value);
+  if (!parsed || typeof parsed !== "object") return null;
+  const record = parsed as RecordValue;
+  const uri = [record.cover, record.coverUrl, record.cover_url, record.image, record.imageUrl, record.image_url, record.thumbnail, record.thumbnailUrl].find((item) => typeof item === "string" && /^https?:\/\//i.test(item));
+  return typeof uri === "string" ? uri : null;
+}
+
+function combinedMedia(skins: unknown, wallpapers: unknown) {
+  const byUri = new Map<string, ReturnType<typeof mediaEntries>[number]>();
+  [...mediaEntries(skins), ...mediaEntries(wallpapers)].forEach((entry) => {
+    const previous = byUri.get(entry.uri);
+    byUri.set(entry.uri, previous ? { ...previous, title: previous.title || entry.title } : entry);
+  });
+  return Array.from(byUri.values());
+}
+
 function videoEntries(value: unknown) {
   const parsed = parseRecord(value);
-  if (!Array.isArray(parsed)) return [];
-  return parsed.flatMap((raw, index) => {
+  const videos = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
+  return videos.flatMap((raw, index) => {
     const target = getVideoTarget(raw);
     if (!target) return [];
     return [{ key: String(index), target, title: cleanText(raw) || `Video ${index + 1}` }];
@@ -83,13 +101,19 @@ export default function HeroStoryAndGuide({ hero }: Props) {
   const storyRecord = story && typeof story === "object" && !Array.isArray(story) ? story as RecordValue : null;
   const storyText = storyRecord ? cleanText(storyRecord.cg) : cleanText(story);
   const worldText = storyRecord ? cleanText(storyRecord.world) : "";
-  const storyVideo = storyRecord ? getVideoTarget(storyRecord.cgVideo ?? storyRecord.storyVideo ?? storyRecord.video ?? storyRecord.cg) : null;
+  const storyDetails = storyRecord ? ["title", "region", "identity", "description"].flatMap((key) => {
+    const text = cleanText(storyRecord[key]);
+    return text ? [{ key, text }] : [];
+  }) : [];
+  const cgRecord = storyRecord?.cg && typeof storyRecord.cg === "object" ? storyRecord.cg as RecordValue : null;
+  const storyVideoData = storyRecord?.cgVideo ?? storyRecord?.storyVideo ?? storyRecord?.video ?? cgRecord?.video;
+  const storyVideo = getVideoTarget(storyVideoData) ?? (cgRecord ? getVideoTarget(cgRecord) : null);
+  const storyVideoCover = mediaUri(storyVideoData);
   const techVideos = storyRecord ? videoEntries(storyRecord.techVideos) : [];
-  const skins = mediaEntries(hero.skins);
-  const wallpapers = mediaEntries(hero.wallpapers);
+  const galleryItems = combinedMedia(hero.skins, hero.wallpapers);
   const strengths = hero.strengths || [];
   const weaknesses = hero.weaknesses || [];
-  const hasContent = !!(description || playstyle || storyText || worldText || storyVideo || techVideos.length || skins.length || wallpapers.length || strengths.length || weaknesses.length);
+  const hasContent = !!(description || playstyle || storyText || worldText || storyDetails.length || storyVideo || techVideos.length || galleryItems.length || strengths.length || weaknesses.length);
 
   if (!hasContent) return null;
 
@@ -112,11 +136,14 @@ export default function HeroStoryAndGuide({ hero }: Props) {
       {!!description && <><Text style={styles.sectionTitle}>نبذة</Text><Text style={styles.descriptionText}>{description}</Text></>}
       {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><Text style={styles.descriptionText}>{playstyle}</Text></>}
       {!!storyText && <><Text style={styles.sectionTitle}>القصة</Text><Text style={styles.descriptionText}>{storyText}</Text></>}
-      {!!storyVideo && <TouchableOpacity style={styles.videoAction} onPress={() => openVideo(storyVideo)}><Text style={styles.videoActionText}>مشاهدة فيديو القصة</Text></TouchableOpacity>}
+      {!!storyDetails.length && <View style={styles.storyDetails}>{storyDetails.map(({ key, text }) => <Text key={key} style={styles.descriptionText}><Text style={styles.detailLabel}>{key === "title" ? "Story: " : key === "region" ? "Region: " : key === "identity" ? "Identity: " : "Description: "}</Text>{text}</Text>)}</View>}
+      {!!storyVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => openVideo(storyVideo)} activeOpacity={0.85}>
+        {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View>}
+        <Text style={styles.videoActionText}>Watch story video</Text>
+      </TouchableOpacity>}
       {!!worldText && <><Text style={styles.sectionTitle}>العالم</Text><Text style={styles.descriptionText}>{worldText}</Text></>}
       {!!techVideos.length && <View style={styles.gallerySection}><Text style={styles.sectionTitle}>فيديوهات تقنية</Text>{techVideos.map((video) => <TouchableOpacity key={video.key} style={styles.videoAction} onPress={() => openVideo(video.target)}><Text style={styles.videoActionText}>{video.title}</Text></TouchableOpacity>)}</View>}
-      {renderGallery("الأزياء", skins)}
-      {renderGallery("الخلفيات", wallpapers)}
+      {renderGallery("الأزياء والخلفيات", galleryItems)}
       {!!strengths.length && <><Text style={styles.sectionTitle}>نقاط القوة</Text><View style={styles.tagsContainer}>{strengths.map((item, index) => <Text key={index} style={styles.strengthText}>✓ {item}</Text>)}</View></>}
       {!!weaknesses.length && <><Text style={styles.sectionTitle}>نقاط الضعف</Text><View style={styles.tagsContainer}>{weaknesses.map((item, index) => <Text key={index} style={styles.weaknessText}>⚠ {item}</Text>)}</View></>}
     </View>
@@ -127,8 +154,14 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   container: { marginBottom: 15, backgroundColor: theme.surface, borderWidth: 0.7, borderColor: theme.border, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 12, gap: 8 },
   sectionTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, writingDirection: "rtl", marginTop: 4 },
   descriptionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, writingDirection: "rtl" },
+  storyDetails: { gap: 4 },
+  detailLabel: { color: theme.textHighlight },
   videoAction: { alignSelf: "flex-start", borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.badgeBackground, paddingHorizontal: 12, paddingVertical: 8 },
   videoActionText: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
+  storyVideoCard: { alignSelf: "flex-start", gap: 6, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceElevated },
+  storyVideoCover: { width: 220, height: 124, borderRadius: 8, overflow: "hidden" },
+  storyVideoPlaceholder: { justifyContent: "center", alignItems: "center", backgroundColor: "#111827" },
+  playOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.2)" },
   gallerySection: { gap: 8 },
   gallery: { gap: 10, paddingVertical: 2 },
   galleryItem: { width: 150 },

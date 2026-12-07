@@ -17,6 +17,23 @@ export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string,
   };
 }
 
+export function parseSkillDescription(value: unknown): Array<{ text: string; color?: string }> {
+  const source = localizedText(value);
+  const token = /<color(?:=([^>]+))?>|<\/color>|<color\s*\/>/gi;
+  const segments: Array<{ text: string; color?: string }> = [];
+  let currentColor: string | undefined;
+  let cursor = 0;
+  for (const match of source.matchAll(token)) {
+    const index = match.index ?? 0;
+    if (index > cursor) segments.push({ text: source.slice(cursor, index), color: currentColor });
+    if (match[0].toLowerCase().startsWith("</") || /<color\s*\/>/i.test(match[0])) currentColor = undefined;
+    else currentColor = /^#[\da-f]{3,8}$/i.test(match[1]?.trim() || "") ? match[1].trim() : undefined;
+    cursor = index + match[0].length;
+  }
+  if (cursor < source.length) segments.push({ text: source.slice(cursor), color: currentColor });
+  return segments.length ? segments : [{ text: source }];
+}
+
 function jsonValue(value: unknown): unknown {
   if (typeof value !== "string") return value;
   try { return JSON.parse(value) as unknown; } catch { return value; }
@@ -99,15 +116,18 @@ export function getHeroVideos(value: Hero["guideVideos"]): GuideVideo[] {
   }).filter((video): video is GuideVideo => video !== null);
 }
 
-export function getTopHeroStats(value: Hero["stats"]): Array<{ label: string; value: string }> {
-  const parsed = jsonValue(value);
-  if (!parsed || typeof parsed !== "object") return [];
-  const root = parsed as Record<string, unknown>;
-  const source = root.rates && typeof root.rates === "object" ? root.rates as Record<string, unknown> : root;
+export function getTopHeroStats(hero: Hero): Array<{ label: string; value: string }> {
+  const parsedStats = jsonValue(hero.stats);
+  const parsedMeta = jsonValue(hero.metaBaseData);
+  const stats = parsedStats && typeof parsedStats === "object" ? parsedStats as Record<string, unknown> : {};
+  const meta = parsedMeta && typeof parsedMeta === "object" ? parsedMeta as Record<string, unknown> : {};
+  const nestedMeta = stats.metaBaseData && typeof stats.metaBaseData === "object" ? stats.metaBaseData as Record<string, unknown> : {};
+  const root = { ...nestedMeta, ...stats, ...meta };
+  const source = root.rates && typeof root.rates === "object" ? { ...root, ...(root.rates as Record<string, unknown>) } : root;
   const fields = [
-    { label: "Win Rate", keys: ["winrate", "win_rate", "win rate"] },
-    { label: "Pick Rate", keys: ["pickrate", "pick_rate", "pick rate"] },
-    { label: "Ban Rate", keys: ["banrate", "ban_rate", "ban rate"] },
+    { label: "نسبة الفوز", keys: ["winrate", "win_rate", "win rate"] },
+    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate"] },
+    { label: "نسبة الحظر", keys: ["banrate", "ban_rate", "ban rate"] },
   ];
   return fields.flatMap(({ label, keys }) => {
     const key = Object.keys(source).find((candidate) => keys.includes(candidate.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/__/g, "_").replace(/_/g, " ")) || keys.includes(candidate.toLowerCase()));
@@ -115,7 +135,8 @@ export function getTopHeroStats(value: Hero["stats"]): Array<{ label: string; va
     const raw = source[key];
     const nested = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
     const statValue = nested?.value ?? nested?.rate ?? nested?.percent ?? raw;
-    const valueText = typeof statValue === "number" ? `${statValue}%` : localizedText(statValue);
+    const numeric = typeof statValue === "number" ? statValue : typeof statValue === "string" && /^\d*\.?\d+$/.test(statValue.trim()) ? Number(statValue) : null;
+    const valueText = numeric !== null ? `${(numeric >= 0 && numeric <= 1 ? numeric * 100 : numeric).toFixed(2)}%` : localizedText(statValue);
     return valueText ? [{ label, value: valueText }] : [];
   });
 }

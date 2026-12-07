@@ -8,6 +8,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { getHeroSkills, getSkillTagPresentation } from "./heroData";
+import SkillDescriptionText from "./SkillDescriptionText";
 
 interface Props {
   skills: Hero["skills"];
@@ -118,9 +119,7 @@ export default function HeroSkillsSection({ skills }: Props) {
             </View>
           )}
 
-          <Text style={styles.skillDescription}>
-            {selectedSkill.description?.ar}
-          </Text>
+          <SkillDescriptionText description={selectedSkill.description} style={styles.skillDescription} />
           {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType) && (
             <Text style={styles.skillDescription}>
               {selectedSkill.isPassive ? "Passive" : selectedSkill.isUlt ? "Ultimate" : selectedSkill.skillType}
