@@ -1,181 +1,89 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 
-// --- 1. تعريف شكل البيانات (Interfaces) ---
-
-type LocalizedText = { [languageCode: string]: string };
-
-export interface PlaystyleGuide {
-  earlyGame: LocalizedText;
-  midGame: LocalizedText;
-  lateGame: LocalizedText;
-}
-
-// تم تعديل شكل HeroSkill ليكون مطابقًا للبيانات الحقيقية
+export type LocalizedText = { ar?: string; en?: string };
+export interface PlaystyleGuide { earlyGame: LocalizedText; midGame: LocalizedText; lateGame: LocalizedText }
 export interface HeroSkill {
-  id: string;
-  name: LocalizedText | null;
-  description: LocalizedText | null;
-  image_url: string | null;
-  tags: string[] | null;
-  cooldown?: string | null; // أصبح اختياريًا
+  id?: string; name?: LocalizedText | null; description?: LocalizedText | null; image_url?: string | null; tags?: string[] | null; cooldown?: string | null;
+  skillId?: string | number; skillName?: LocalizedText | string | null; skillDesc?: LocalizedText | string | null; skillIcon?: string | null; skillTag?: string[] | string | null;
+  isUlt?: boolean; isPassive?: boolean; skillCd?: string | number | null; skillVideo?: string | null; defaultSkillVideo?: string | null; skillIndex?: number; skillType?: string | null;
+  [key: string]: unknown;
 }
-export interface BuildArcana {
-  arcanaId: string;
-  count: number;
-}
-
-export interface HeroBuild {
-  name: LocalizedText | null;
-
-  source?: LocalizedText | null;
-
-  itemIds: string[];
-
-  spellId?: string | null;
-
-  arcanas?: BuildArcana[];
-
-  description?: LocalizedText | null;
-}
-
-export interface GuideVideo {
-  title: LocalizedText | null;
-  youtubeId: string | null; // تم تصحيح الاسم هنا لـ youtubeId
-  channelName: string | null; // تم إضافة channelName
-}
-
-export interface ComboStep {
-  type: "skill" | "basic_attack";
-  skillId?: string;
-}
-
-// تعريف شكل الكومبو الواحد
-export interface HeroCombo {
-  name: LocalizedText | null;
-  steps: ComboStep[];
-}
-
-// التعريف الرئيسي والنهائي لشكل البطل
+export interface BuildArcana { arcanaId: string; count: number }
+export interface HeroBuild { name?: LocalizedText | null; source?: LocalizedText | null; itemIds?: string[]; spellId?: string | null; arcanas?: BuildArcana[]; description?: LocalizedText | null }
+export interface GuideVideo { title?: LocalizedText | null; youtubeId?: string | null; channelName?: string | null }
+export interface ComboStep { type: "skill" | "basic_attack"; skillId?: string | number }
+export interface HeroCombo { name?: LocalizedText | null; steps?: ComboStep[] }
+export type HeroRole = LocalizedText | (LocalizedText[] & { all?: string[] });
+export type HeroLane = LocalizedText | LocalizedText[];
 export interface Hero {
-  id: string;
-  created_at: string;
-  updated_at: string;
-  name: LocalizedText | null;
-  role: { ar: string; en: string }[] | null;
-  lane: { ar: string; en: string }[] | null;
-  image_url: string | null;
-  full_image_url: string | null;
-  description: LocalizedText | null;
-  playstyleGuide: LocalizedText | null;
-  skills: HeroSkill[] | null;
-  combo: HeroCombo[] | null;
-  builds: HeroBuild[] | null;
-  goodAgainstHeroIds: string[] | null;
-  weakAgainstHeroIds: string[] | null;
-  guideVideos: GuideVideo[] | null;
-  heartsCount: number | null;
-  difficulty?: number;
+  id: string; created_at?: string; updated_at?: string; name?: LocalizedText | null; role?: HeroRole | null; lane?: HeroLane | null;
+  image_url?: string | null; full_image_url?: string | null; description?: LocalizedText | string | null; playstyleGuide?: LocalizedText | string | null;
+  skills?: HeroSkill[] | null; combo?: HeroCombo[] | null; builds?: HeroBuild[] | null; goodAgainstHeroIds?: string[] | null; weakAgainstHeroIds?: string[] | null;
+  guideVideos?: GuideVideo[] | null; heartsCount?: number | null; difficulty?: number | null; hero_title?: LocalizedText | null;
+  hero_story?: LocalizedText | { cg?: unknown; world?: unknown; techVideos?: unknown } | null; skins?: unknown[] | null;
+  hero_tags?: string[] | null; strengths?: string[] | null; weaknesses?: string[] | null; partnerHeroIds?: string[] | null;
+  recommended_arcana?: { red?: string[]; blue?: string[]; green?: string[] } | null;
+  playstyle_tips?: string[] | LocalizedText | null; pick_when?: string[] | null; avoid_when?: string[] | null; power_spikes?: string[] | null; common_mistakes?: string[] | null; tier?: string | null;
+  stats?: unknown; patch_history?: unknown; wallpapers?: unknown; arabic_comments?: unknown;
+  [key: string]: unknown;
+}
+interface HeroesState { data: Hero[]; status: "idle" | "loading" | "succeeded" | "failed"; error: string | null; lastSync: string | null }
+const initialState: HeroesState = { data: [], status: "idle", error: null, lastSync: null };
 
-  hero_title?: {
-    ar: string;
-    en: string;
-  };
-
-  hero_story?: {
-    ar: string;
-    en: string;
-  };
-
-  skins?: any[];
-
-  hero_tags?: string[];
-
-  strengths?: string[];
-
-  weaknesses?: string[];
-
-  partnerHeroIds?: string[];
-
-  recommended_arcana?: {
-    red?: string[];
-    blue?: string[];
-    green?: string[];
-  };
-
-  playstyle_tips?: {
-    ar: string;
-    en: string;
-  };
-
-  pick_when?: string[];
-
-  avoid_when?: string[];
-
-  power_spikes?: string[];
-
-  common_mistakes?: string[];
-  tier?: string;
+// Supabase JSON columns and older cached/API payloads can arrive as JSON text.
+function parseJson(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try { return JSON.parse(value) as unknown; } catch { return value; }
+}
+function normalizeHero(value: unknown): Hero | null {
+  const parsed = parseJson(value);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const record = { ...(parsed as Record<string, unknown>) };
+  if (record.id == null) return null;
+  record.id = String(record.id);
+  for (const key of ["name", "role", "lane", "skills", "combo", "builds", "hero_story", "recommended_arcana", "goodAgainstHeroIds", "weakAgainstHeroIds", "partnerHeroIds", "hero_tags", "strengths", "weaknesses", "guideVideos", "pick_when", "avoid_when", "power_spikes", "common_mistakes", "playstyle_tips", "stats", "patch_history", "wallpapers", "arabic_comments", "hero_title", "description", "playstyleGuide"]) {
+    if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = parseJson(record[key]);
+  }
+  return record as unknown as Hero;
 }
 
-interface HeroesState {
-  data: Hero[];
-  status: "idle" | "loading" | "succeeded" | "failed";
-  error: string | null;
-  lastSync: string | null;
-}
-
-// --- 2. تحديد الحالة الأولية (Initial State) ---
-const initialState: HeroesState = {
-  data: [],
-  status: "idle",
-  error: null,
-  lastSync: null,
-};
-
-// --- 3. إنشاء الـ Thunk الذكي لجلب البيانات ---
 export const fetchHeroes = createAsyncThunk(
   "heroes/fetchHeroes",
   async (lastSyncTimestamp: string | null) => {
     let query = supabase.from("heroes").select("*");
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
+    if (lastSyncTimestamp) query = query.gt("updated_at", lastSyncTimestamp);
     const { data, error } = await query;
     if (error) throw new Error(error.message);
-    return { heroes: data as Hero[], syncTime: new Date().toISOString() };
+    const heroes = (data ?? []).map(normalizeHero).filter((hero): hero is Hero => hero !== null);
+    return { heroes, syncTime: new Date().toISOString() };
   },
 );
 
-// --- 4. إنشاء الـ Slice مع منطق الدمج ---
+function mergeHero(existing: Hero, incoming: Hero): Hero {
+  const merged: Record<string, unknown> = { ...existing };
+  for (const [key, value] of Object.entries(incoming)) {
+    // Null/missing values in partial sync payloads do not erase offline data;
+    // empty arrays/objects and other concrete values remain explicit updates.
+    if (value !== null && value !== undefined) merged[key] = value;
+  }
+  return merged as Hero;
+}
+
 const heroesSlice = createSlice({
-  name: "heroes",
-  initialState,
-  reducers: {},
+  name: "heroes", initialState, reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchHeroes.pending, (state) => {
-        if (state.data.length === 0) {
-          state.status = "loading";
-        }
-      })
+    builder.addCase(fetchHeroes.pending, (state) => { if (state.data.length === 0) state.status = "loading"; })
       .addCase(fetchHeroes.fulfilled, (state, action) => {
         state.status = "succeeded";
-        const existingHeroesMap = new Map(
-          state.data.map((hero) => [hero.id, hero]),
-        );
-        action.payload.heroes.forEach((newHero) => {
-          existingHeroesMap.set(newHero.id, newHero);
+        const existingHeroesMap = new Map(state.data.map((hero) => [String(hero.id), hero]));
+        action.payload.heroes.forEach((hero) => {
+          const id = String(hero.id); const existing = existingHeroesMap.get(id);
+          existingHeroesMap.set(id, existing ? mergeHero(existing, hero) : hero);
         });
-        state.data = Array.from(existingHeroesMap.values());
-        state.lastSync = action.payload.syncTime;
-        state.error = null;
+        state.data = Array.from(existingHeroesMap.values()); state.lastSync = action.payload.syncTime; state.error = null;
       })
-      .addCase(fetchHeroes.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.error.message || "An unknown error occurred";
-      });
+      .addCase(fetchHeroes.rejected, (state, action) => { state.status = "failed"; state.error = action.error.message || "An unknown error occurred"; });
   },
 });
-
 export default heroesSlice.reducer;

@@ -42,6 +42,7 @@ const persistConfig = {
 
   // whitelist: نحدد هنا كل الـ slices اللي عايزين نحفظها
   whitelist: [
+    // Keep the hero cache available offline after the first successful sync.
     "heroes",
     "emblems",
     "equipment",
