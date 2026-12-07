@@ -6,7 +6,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { getLaneLabels, getRoleLabels } from "./heroData";
+import { getLaneLabels, getRoleLabels, getTopHeroStats } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -38,6 +38,7 @@ export default function HeroHeader({ hero }: Props) {
 
   const difficulty = hero.difficulty || 0;
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
+  const stats = getTopHeroStats(hero.stats);
 
   return (
     <View style={styles.container}>
@@ -114,6 +115,17 @@ export default function HeroHeader({ hero }: Props) {
             </View>
           ))}
         </View>
+
+        {!!stats.length && (
+          <View style={styles.statsRow}>
+            {stats.map((stat) => (
+              <View key={stat.label} style={styles.statChip}>
+                <Text style={styles.statValue}>{stat.value}</Text>
+                <Text style={styles.statLabel}>{stat.label}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         <View style={styles.difficultySection}>
           <Text style={styles.difficultyLabel}>الصعوبة</Text>
@@ -227,6 +239,33 @@ function createStyles(theme: ThemeColors) {
 
     difficultySection: {
       marginTop: 10,
+    },
+
+    statsRow: {
+      flexDirection: "row-reverse",
+      gap: 8,
+      marginTop: 10,
+    },
+
+    statChip: {
+      alignItems: "center",
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+      borderRadius: 10,
+      borderWidth: 1,
+      flex: 1,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+    },
+
+    statValue: {
+      ...TYPOGRAPHY.bigCaption,
+      color: theme.textHighlight,
+    },
+
+    statLabel: {
+      ...TYPOGRAPHY.chip,
+      color: theme.textSecondary,
     },
 
     difficultyLabel: {

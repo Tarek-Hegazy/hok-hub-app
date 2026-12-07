@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
 import { HeroSkill } from "../../store/slices/heroesSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { getSkillTagPresentation } from "./heroData";
 
 interface Props {
   skill: HeroSkill;
@@ -58,11 +59,15 @@ export default function SkillCard({ skill }: Props) {
             }}
           >
             <View style={styles.tagsContainer}>
-              {skill.tags.map((tag) => (
-                <View key={tag} style={styles.tag}>
-                  <Text style={styles.tagText}>{tag}</Text>
-                </View>
-              ))}
+              {skill.tags.map((tag, index) => {
+                const presentation = getSkillTagPresentation(tag, theme.textPrimary, theme.badgeBackground);
+                if (!presentation.label) return null;
+                return (
+                  <View key={`${presentation.label}-${index}`} style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}>
+                    <Text style={[styles.tagText, { color: presentation.textColor }]}>{presentation.label}</Text>
+                  </View>
+                );
+              })}
             </View>
             <View>
               {/* --- تم إضافة عرض الـ Cooldown هنا --- */}

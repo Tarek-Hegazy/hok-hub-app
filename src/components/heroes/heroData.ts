@@ -1,10 +1,20 @@
-import { ComboStep, GuideVideo, Hero, HeroBuild, HeroCombo, HeroSkill, LocalizedText } from "../../store/slices/heroesSlice";
+import { ComboStep, GuideVideo, Hero, HeroBuild, HeroCombo, HeroSkill, HeroSkillTag, LocalizedText } from "../../store/slices/heroesSlice";
 
 export function localizedText(value: unknown, fallback = ""): string {
   if (typeof value === "string") return value;
   if (!value || typeof value !== "object") return fallback;
   const text = value as LocalizedText;
   return text.ar || text.en || fallback;
+}
+
+export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string, fallbackBackground: string) {
+  const label = typeof tag === "string" ? tag : tag.name || "";
+  const isColor = (value: unknown): value is string => typeof value === "string" && (/^#[\da-f]{3,8}$/i.test(value) || /^rgba?\([\d\s.,%]+\)$/i.test(value) || /^[a-z]+$/i.test(value));
+  return {
+    label,
+    textColor: typeof tag === "string" || !isColor(tag.textColor) ? fallbackText : tag.textColor,
+    backgroundColor: typeof tag === "string" || !isColor(tag.backgroundColor) ? fallbackBackground : tag.backgroundColor,
+  };
 }
 
 function jsonValue(value: unknown): unknown {
@@ -37,7 +47,8 @@ export function getHeroSkills(value: Hero["skills"]): HeroSkill[] {
     const id = String(skill.skillId ?? skill.id ?? index);
     const name = typeof skill.skillName === "string" ? { ar: skill.skillName } : skill.skillName || skill.name;
     const description = typeof skill.skillDesc === "string" ? { ar: skill.skillDesc } : skill.skillDesc || skill.description;
-    const tags = Array.isArray(skill.skillTag) ? skill.skillTag : typeof skill.skillTag === "string" ? [skill.skillTag] : skill.tags || [];
+    const rawTags = skill.skillTag ?? skill.tags;
+    const tags = (Array.isArray(rawTags) ? rawTags : rawTags == null ? [] : [rawTags]).filter((tag): tag is HeroSkillTag => typeof tag === "string" || (!!tag && typeof tag === "object"));
     return { ...skill, id, name, description, image_url: skill.skillIcon || skill.image_url, tags };
   });
 }
@@ -86,6 +97,27 @@ export function getHeroVideos(value: Hero["guideVideos"]): GuideVideo[] {
     if (id == null || String(id).trim() === "") return null;
     return { ...video, youtubeId: String(id), title: video.title as GuideVideo["title"], channelName: video.channelName == null ? undefined : String(video.channelName) } as GuideVideo;
   }).filter((video): video is GuideVideo => video !== null);
+}
+
+export function getTopHeroStats(value: Hero["stats"]): Array<{ label: string; value: string }> {
+  const parsed = jsonValue(value);
+  if (!parsed || typeof parsed !== "object") return [];
+  const root = parsed as Record<string, unknown>;
+  const source = root.rates && typeof root.rates === "object" ? root.rates as Record<string, unknown> : root;
+  const fields = [
+    { label: "Win Rate", keys: ["winrate", "win_rate", "win rate"] },
+    { label: "Pick Rate", keys: ["pickrate", "pick_rate", "pick rate"] },
+    { label: "Ban Rate", keys: ["banrate", "ban_rate", "ban rate"] },
+  ];
+  return fields.flatMap(({ label, keys }) => {
+    const key = Object.keys(source).find((candidate) => keys.includes(candidate.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/__/g, "_").replace(/_/g, " ")) || keys.includes(candidate.toLowerCase()));
+    if (!key) return [];
+    const raw = source[key];
+    const nested = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
+    const statValue = nested?.value ?? nested?.rate ?? nested?.percent ?? raw;
+    const valueText = typeof statValue === "number" ? `${statValue}%` : localizedText(statValue);
+    return valueText ? [{ label, value: valueText }] : [];
+  });
 }
 
 export function getHeroTextList(value: unknown): string[] {

@@ -7,7 +7,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getHeroSkills } from "./heroData";
+import { getHeroSkills, getSkillTagPresentation } from "./heroData";
 
 interface Props {
   skills: Hero["skills"];
@@ -106,11 +106,15 @@ export default function HeroSkillsSection({ skills }: Props) {
 
           {!!selectedSkill.tags?.length && (
             <View style={styles.tagsContainer}>
-              {selectedSkill.tags.map((tag, index) => (
-                <View key={index} style={styles.tag}>
-                  <Text style={styles.tagText}>{tag}</Text>
-                </View>
-              ))}
+              {selectedSkill.tags.map((tag, index) => {
+                const presentation = getSkillTagPresentation(tag, theme.textPrimary, theme.badgeBackground);
+                if (!presentation.label) return null;
+                return (
+                  <View key={`${presentation.label}-${index}`} style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}>
+                    <Text style={[styles.tagText, { color: presentation.textColor }]}>{presentation.label}</Text>
+                  </View>
+                );
+              })}
             </View>
           )}
 

@@ -3,9 +3,10 @@ import { supabase } from "../../lib/supabaseClient";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide { earlyGame: LocalizedText; midGame: LocalizedText; lateGame: LocalizedText }
+export type HeroSkillTag = string | { name?: string | null; textColor?: string | null; backgroundColor?: string | null };
 export interface HeroSkill {
-  id?: string; name?: LocalizedText | null; description?: LocalizedText | null; image_url?: string | null; tags?: string[] | null; cooldown?: string | null;
-  skillId?: string | number; skillName?: LocalizedText | string | null; skillDesc?: LocalizedText | string | null; skillIcon?: string | null; skillTag?: string[] | string | null;
+  id?: string; name?: LocalizedText | null; description?: LocalizedText | null; image_url?: string | null; tags?: HeroSkillTag[] | null; cooldown?: string | null;
+  skillId?: string | number; skillName?: LocalizedText | string | null; skillDesc?: LocalizedText | string | null; skillIcon?: string | null; skillTag?: HeroSkillTag[] | HeroSkillTag | string | null;
   isUlt?: boolean; isPassive?: boolean; skillCd?: string | number | null; skillVideo?: string | null; defaultSkillVideo?: string | null; skillIndex?: number; skillType?: string | null;
   [key: string]: unknown;
 }
