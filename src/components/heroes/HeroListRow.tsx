@@ -7,6 +7,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { getHeroWorldIcon } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -172,7 +173,7 @@ export default function HeroListRow({ hero, onPress }: Props) {
       {/* Hero Image */}
 
       <ImageWithFallback
-        uri={hero.image_url}
+        uri={getHeroWorldIcon(hero) || hero.image_url || hero.full_image_url}
         style={styles.image}
         contentFit="cover"
       />
@@ -204,6 +205,7 @@ const createStyles = (theme: ThemeColors) =>
       height: 60,
 
       borderRadius: 30,
+      overflow: "hidden",
 
       borderWidth: 1,
       borderColor: theme.border,

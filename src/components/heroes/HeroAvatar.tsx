@@ -7,7 +7,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
-import { getRoleLabels } from "./heroData";
+import { getHeroWorldIcon, getRoleLabels } from "./heroData";
 
 const ROLE_COLORS: { [key: string]: string } = {
   Tank: "#D97706",
@@ -51,7 +51,7 @@ export default function HeroAvatar({
   return (
     <View style={styles.container}>
       <ImageWithFallback
-        uri={hero?.image_url}
+        uri={hero ? getHeroWorldIcon(hero) || hero.image_url || hero.full_image_url : undefined}
         style={[
           styles.avatar,
           {
@@ -84,6 +84,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 26,
 
       borderWidth: 2.5,
+      overflow: "hidden",
     },
 
     name: {

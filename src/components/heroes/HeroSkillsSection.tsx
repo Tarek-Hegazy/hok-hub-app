@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, Linking } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, Modal, Pressable } from "react-native";
+import { WebView } from "react-native-webview";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
@@ -20,6 +22,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [videoUri, setVideoUri] = useState<string | null>(null);
   const normalizedSkills = getHeroSkills(skills);
 
   if (!normalizedSkills.length) {
@@ -30,17 +33,14 @@ export default function HeroSkillsSection({ skills }: Props) {
   const selectedSkill = normalizedSkills[safeIndex];
 
   const getSkillLabel = (index: number) => {
-    if (index === 0) return "كامنة";
-
-    if (index === normalizedSkills.length - 1) {
-      return "قصوى";
-    }
-
-    return String(index);
+    const skill = normalizedSkills[index];
+    if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
+    if (skill.isUlt || skill.skillType === "ultimate") return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
+    return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
   return (
-    <CollapsibleSection title="المهارات">
+    <CollapsibleSection title="\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a">
       <View style={styles.container}>
         {/* Skills Tabs */}
 
@@ -120,27 +120,53 @@ export default function HeroSkillsSection({ skills }: Props) {
           )}
 
           <SkillDescriptionText description={selectedSkill.description} style={styles.skillDescription} />
-          {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType) && (
+          {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType || selectedSkill.cooldown || selectedSkill.skillCd) && (
             <Text style={styles.skillDescription}>
-              {selectedSkill.isPassive ? "Passive" : selectedSkill.isUlt ? "Ultimate" : selectedSkill.skillType}
-              {selectedSkill.cooldown || selectedSkill.skillCd ? ` • CD ${selectedSkill.cooldown || selectedSkill.skillCd}` : ""}
+              {getSkillTypeLabel(selectedSkill, selectedIndex)}
+              {selectedSkill.cooldown || selectedSkill.skillCd ? ` • وقت الانتظار ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}` : ""}
             </Text>
           )}
           {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
             <TouchableOpacity
               onPress={() => {
                 const video = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
-                const url = /^https?:\/\//i.test(video) ? video : `https://www.youtube.com/watch?v=${video}`;
-                void Linking.openURL(url);
+                setVideoUri(/^https?:\/\//i.test(video) ? video : `https://www.youtube.com/embed/${video}`);
               }}
+              style={styles.videoButton}
             >
-              <Text style={styles.skillDescription}>Play skill video</Text>
+              <Ionicons name="play-circle" size={19} color="#FFFFFF" />
+              <Text style={styles.videoButtonText}>فيديو للمهارة</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
+      <Modal visible={!!videoUri} animationType="fade" transparent onRequestClose={() => setVideoUri(null)}>
+        <View style={styles.videoOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setVideoUri(null)} />
+          <View style={styles.videoModal}>
+            <TouchableOpacity accessibilityLabel="إغلاق" style={styles.videoClose} onPress={() => setVideoUri(null)}><Ionicons name="close" size={28} color={theme.textPrimary} /></TouchableOpacity>
+            {videoUri && <WebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} />}
+          </View>
+        </View>
+      </Modal>
     </CollapsibleSection>
   );
+}
+
+function formatCooldown(value: unknown): string {
+  const text = String(value ?? "").replace(/^\s*\d+\s*•\s*/, "").replace(/^CD\s*/i, "").trim();
+  const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
+  if (!numeric) return text;
+  const amount = Number(numeric[1]);
+  const seconds = numeric[2] || amount >= 1000 ? amount / 1000 : amount;
+  return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)} \u062b\u0627\u0646\u064a\u0629`;
+}
+
+function getSkillTypeLabel(skill: ReturnType<typeof getHeroSkills>[number], index: number): string {
+  if (skill.isPassive || skill.skillType?.toLowerCase() === "passive") return "\u0643\u0627\u0645\u0646\u0629";
+  if (skill.isUlt || ["ultimate", "ult"].includes(skill.skillType?.toLowerCase() || "")) return "\u0642\u0635\u0648\u0649";
+  if (skill.skillType?.toLowerCase() === "morph") return "\u062a\u062d\u0648\u0644";
+  return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
 }
 
 const createStyles = (theme: ThemeColors) =>
@@ -282,4 +308,10 @@ const createStyles = (theme: ThemeColors) =>
 
       // textAlign: "",
     },
+    videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+    videoButtonText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: "Cairo-Bold" },
+    videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
+    videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: 14, overflow: "hidden" },
+    videoPlayer: { flex: 1, backgroundColor: "#000" },
+    videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(0,0,0,0.7)", alignItems: "center", justifyContent: "center" },
   });

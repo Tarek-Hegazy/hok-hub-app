@@ -19,21 +19,13 @@ interface Props {
   hero: Hero;
 }
 
-// const getSkillTag = (skillId: string): string | null => {
-//   if (skillId.includes("_passive")) return "Passive";
-//   if (skillId.includes("_s1")) return "1";
-//   if (skillId.includes("_s2")) return "2";
-//   if (skillId.includes("_s3")) return "3";
-//   if (skillId.includes("_ult")) return "Ult";
-//   return null;
-// };
-const getSkillTag = (skillId: string): string | null => {
-  if (skillId.includes("_passive")) return "Passive";
-  if (skillId.includes("_s1")) return "مهارة 1";
-  if (skillId.includes("_s2")) return "مهارة 2";
-  if (skillId.includes("_s3")) return "مهارة 3";
-  if (skillId.includes("_ult")) return "قصوى";
-  return null;
+const getSkillTag = (skill: HeroSkill, index: number): string => {
+  const skillId = skill.id || String(skill.skillId || "");
+  if (skill.isPassive || skillId.includes("_passive")) return "\u0643\u0627\u0645\u0646\u0629";
+  if (skill.isUlt || skillId.includes("_ult")) return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
+  const skillIndex = skill.skillIndex || Number(skillId.match(/_s(\d+)/)?.[1]);
+  if (skillIndex) return `\u0645\u0647\u0627\u0631\u0629 ${skillIndex}`;
+  return skill.name?.ar || skill.name?.en || `\u0645\u0647\u0627\u0631\u0629 ${index + 1}`;
 };
 
 function ComboStep({
@@ -49,9 +41,9 @@ function ComboStep({
     return (
       <View style={styles.comboStepContainer}>
         <View style={styles.basicAttackContainer}>
-          <Text style={styles.basicAttackText}>ضربة</Text>
+          <Text style={styles.basicAttackText}>\u0636\u0631\u0628\u0629</Text>
         </View>
-        <Text style={styles.skillTag}>أساسية</Text>
+        <Text style={styles.skillTag}>\u0636\u0631\u0628\u0629 \u0623\u0633\u0627\u0633\u064a\u0629</Text>
       </View>
     );
   }
@@ -61,7 +53,7 @@ function ComboStep({
 
     if (!skill) return null;
 
-    const tag = getSkillTag(skill.id || "");
+    const tag = getSkillTag(skill, heroSkills.indexOf(skill));
 
     return (
       <View style={styles.comboStepContainer}>

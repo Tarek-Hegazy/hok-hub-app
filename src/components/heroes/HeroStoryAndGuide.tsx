@@ -1,5 +1,6 @@
 ﻿import React, { useMemo } from "react";
-import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
@@ -95,6 +96,8 @@ function openVideo(target: string) {
 export default function HeroStoryAndGuide({ hero }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const [previewUri, setPreviewUri] = React.useState<string | null>(null);
+  const [downloading, setDownloading] = React.useState(false);
   const description = cleanText(hero.description);
   const playstyle = cleanText(hero.playstyleGuide);
   const story = parseRecord(hero.hero_story);
@@ -111,6 +114,26 @@ export default function HeroStoryAndGuide({ hero }: Props) {
   const storyVideoCover = mediaUri(storyVideoData);
   const techVideos = storyRecord ? videoEntries(storyRecord.techVideos) : [];
   const galleryItems = combinedMedia(hero.skins, hero.wallpapers);
+  const downloadPreview = async () => {
+    if (!previewUri || downloading) return;
+    if (Platform.OS === "web") {
+      void Linking.openURL(previewUri);
+      return;
+    }
+    try {
+      setDownloading(true);
+      const directory = FileSystem.documentDirectory;
+      if (!directory) throw new Error("Storage is unavailable");
+      const extension = previewUri.match(/\.(jpg|jpeg|png|webp)(?:[?#]|$)/i)?.[1] || "jpg";
+      const destination = `${directory}hokhub-${Date.now()}.${extension}`;
+      await FileSystem.downloadAsync(previewUri, destination);
+      Alert.alert("تم التحميل", "تم حفظ الصورة في مساحة تخزين التطبيق.");
+    } catch {
+      Alert.alert("تعذر التحميل", "لم نتمكن من حفظ الصورة. حاول مرة أخرى.");
+    } finally {
+      setDownloading(false);
+    }
+  };
   const strengths = hero.strengths || [];
   const weaknesses = hero.weaknesses || [];
   const hasContent = !!(description || playstyle || storyText || worldText || storyDetails.length || storyVideo || techVideos.length || galleryItems.length || strengths.length || weaknesses.length);
@@ -122,16 +145,17 @@ export default function HeroStoryAndGuide({ hero }: Props) {
       <Text style={styles.sectionTitle}>{title}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
         {entries.map((entry) => (
-          <View key={entry.key} style={styles.galleryItem}>
+          <TouchableOpacity key={entry.key} style={styles.galleryItem} activeOpacity={0.85} onPress={() => setPreviewUri(entry.uri)}>
             <ImageWithFallback uri={entry.uri} style={styles.galleryImage} contentFit="cover" />
             {!!entry.title && <Text numberOfLines={1} style={styles.galleryTitle}>{entry.title}</Text>}
-          </View>
+          </TouchableOpacity>
         ))}
       </ScrollView>
     </View>
   ) : null;
 
   return (
+    <>
     <View style={styles.container}>
       {!!description && <><Text style={styles.sectionTitle}>نبذة</Text><Text style={styles.descriptionText}>{description}</Text></>}
       {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><Text style={styles.descriptionText}>{playstyle}</Text></>}
@@ -147,6 +171,20 @@ export default function HeroStoryAndGuide({ hero }: Props) {
       {!!strengths.length && <><Text style={styles.sectionTitle}>نقاط القوة</Text><View style={styles.tagsContainer}>{strengths.map((item, index) => <Text key={index} style={styles.strengthText}>✓ {item}</Text>)}</View></>}
       {!!weaknesses.length && <><Text style={styles.sectionTitle}>نقاط الضعف</Text><View style={styles.tagsContainer}>{weaknesses.map((item, index) => <Text key={index} style={styles.weaknessText}>⚠ {item}</Text>)}</View></>}
     </View>
+    <Modal visible={!!previewUri} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
+      <View style={styles.previewOverlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setPreviewUri(null)} />
+        <View style={styles.previewContent}>
+          <TouchableOpacity accessibilityLabel="إغلاق" style={styles.previewClose} onPress={() => setPreviewUri(null)}><Ionicons name="close" size={28} color="#FFFFFF" /></TouchableOpacity>
+          {previewUri && <Image source={{ uri: previewUri }} style={styles.previewImage} resizeMode="contain" />}
+          <TouchableOpacity style={styles.downloadButton} onPress={downloadPreview} disabled={downloading}>
+            <Ionicons name="download-outline" size={20} color="#FFFFFF" />
+            <Text style={styles.downloadText}>{downloading ? "جارٍ التحميل..." : "تحميل"}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+    </>
   );
 }
 
@@ -166,6 +204,12 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   gallery: { gap: 10, paddingVertical: 2 },
   galleryItem: { width: 150 },
   galleryImage: { width: 150, height: 100, borderRadius: 10, backgroundColor: theme.surfaceElevated },
+  previewOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.94)", justifyContent: "center", padding: 16 },
+  previewContent: { width: "100%", height: "82%", alignItems: "center", justifyContent: "center", gap: 16 },
+  previewClose: { position: "absolute", zIndex: 1, right: 0, top: 0, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(30,30,30,0.9)", alignItems: "center", justifyContent: "center" },
+  previewImage: { width: "100%", flex: 1 },
+  downloadButton: { flexDirection: "row-reverse", alignItems: "center", gap: 8, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
+  downloadText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: "Cairo-Bold" },
   galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
   tagsContainer: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   strengthText: { ...TYPOGRAPHY.chip, color: theme.success },

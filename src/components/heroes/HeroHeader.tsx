@@ -78,7 +78,9 @@ export default function HeroHeader({ hero }: Props) {
           </View>
 
           <View style={styles.heroInfo}>
-            <Text style={styles.heroName}>{hero.name?.ar}</Text>
+            <Text style={styles.heroName} numberOfLines={1}>
+              {hero.name?.ar}{hero.name?.en ? <Text style={styles.heroNameEn}> - {hero.name.en}</Text> : null}
+            </Text>
 
             {!!hero.hero_title?.ar && (
               <Text style={styles.heroTitle}>{hero.hero_title.ar}</Text>
@@ -213,6 +215,11 @@ function createStyles(theme: ThemeColors) {
     heroName: {
       ...TYPOGRAPHY.h1,
       color: "#fff",
+    },
+
+    heroNameEn: {
+      ...TYPOGRAPHY.caption,
+      color: theme.accent,
     },
 
     heroTitle: {

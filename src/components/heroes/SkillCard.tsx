@@ -15,12 +15,12 @@ interface Props {
 
 const getSkillTypeFromId = (id: string | null): string | null => {
   if (!id) return null;
-  if (id.includes("_passive")) return "Passive";
-  if (id.includes("_s1")) return "Skill 1";
-  if (id.includes("_s2")) return "Skill 2";
-  if (id.includes("_s3")) return "Skill 3";
-  if (id.includes("_morph")) return "Morph";
-  if (id.includes("_ult")) return "Ultimate";
+  if (id.includes("_passive")) return "كامنة";
+  if (id.includes("_s1")) return "مهارة 1";
+  if (id.includes("_s2")) return "مهارة 2";
+  if (id.includes("_s3")) return "مهارة 3";
+  if (id.includes("_morph")) return "تحول";
+  if (id.includes("_ult")) return "قصوى";
   return null;
 };
 
@@ -66,7 +66,7 @@ export default function SkillCard({ skill }: Props) {
                 if (!presentation.label) return null;
                 return (
                   <View key={`${presentation.label}-${index}`} style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}>
-                    <Text style={[styles.tagText, { color: presentation.textColor }]}>{presentation.label}</Text>
+                  <Text style={[styles.tagText, { color: theme.textPrimary }]}>{presentation.label}</Text>
                   </View>
                 );
               })}
@@ -75,8 +75,8 @@ export default function SkillCard({ skill }: Props) {
               {/* --- تم إضافة عرض الـ Cooldown هنا --- */}
               {skill.cooldown && (
                 <View style={styles.cooldownContainer}>
-                  <Text style={styles.cooldownLabel}>CD: </Text>
-                  <Text style={styles.cooldownValue}>{skill.cooldown}</Text>
+                  <Text style={styles.cooldownLabel}>وقت الانتظار: </Text>
+                  <Text style={styles.cooldownValue}>{formatCooldown(skill.cooldown)}</Text>
                 </View>
               )}
             </View>
@@ -85,6 +85,15 @@ export default function SkillCard({ skill }: Props) {
       </View>
     </View>
   );
+}
+
+function formatCooldown(value: unknown): string {
+  const text = String(value ?? "").replace(/^\s*\d+\s*•\s*/, "").replace(/^CD\s*/i, "").trim();
+  const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
+  if (!numeric) return text;
+  const amount = Number(numeric[1]);
+  const seconds = numeric[2] || amount >= 1000 ? amount / 1000 : amount;
+  return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)} \u062b\u0627\u0646\u064a\u0629`;
 }
 
 function createStyles(theme: ThemeColors, mode: "light" | "dark") {

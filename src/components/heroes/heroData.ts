@@ -7,13 +7,27 @@ export function localizedText(value: unknown, fallback = ""): string {
   return text.ar || text.en || fallback;
 }
 
+export function getHeroWorldIcon(hero: Hero): string | null {
+  const value = typeof hero.wallpapers === "string" ? jsonValue(hero.wallpapers) : hero.wallpapers;
+  const entries = Array.isArray(value) ? value : value && typeof value === "object" ? Object.values(value as Record<string, unknown>) : [];
+  for (const raw of entries) {
+    const item = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
+    if (!item) continue;
+    const source = item.source;
+    const isWorldIcon = source === "displayData.heroWorldIcon" || (typeof source === "string" && source.includes("heroWorldIcon"));
+    const uri = [item.url, item.image_url, item.imageUrl, item.src, item.full_image_url].find((entry) => typeof entry === "string" && /^https?:\/\//i.test(entry));
+    if (isWorldIcon && typeof uri === "string") return uri;
+  }
+  return null;
+}
+
 export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string, fallbackBackground: string) {
   const label = typeof tag === "string" ? tag : tag.name || "";
-  const isColor = (value: unknown): value is string => typeof value === "string" && (/^#[\da-f]{3,8}$/i.test(value) || /^rgba?\([\d\s.,%]+\)$/i.test(value) || /^[a-z]+$/i.test(value));
   return {
     label,
-    textColor: typeof tag === "string" || !isColor(tag.textColor) ? fallbackText : tag.textColor,
-    backgroundColor: typeof tag === "string" || !isColor(tag.backgroundColor) ? fallbackBackground : tag.backgroundColor,
+    // Use theme-controlled foreground/background to keep tags legible regardless of source colors.
+    textColor: fallbackText,
+    backgroundColor: fallbackBackground,
   };
 }
 
