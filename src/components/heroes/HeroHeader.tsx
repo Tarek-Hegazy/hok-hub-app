@@ -6,7 +6,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { getLaneLabels, getRoleLabels, getTopHeroStats } from "./heroData";
+import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -79,12 +79,10 @@ export default function HeroHeader({ hero }: Props) {
 
           <View style={styles.heroInfo}>
             <Text style={styles.heroName} numberOfLines={1}>
-              {hero.name?.ar}{hero.name?.en ? <Text style={styles.heroNameEn}> - {hero.name.en}</Text> : null}
+              {localizedText(hero.name, "بطل")}{localizedText(hero.name?.en) ? <Text style={styles.heroNameEn}> - {localizedText(hero.name?.en)}</Text> : null}
             </Text>
 
-            {!!hero.hero_title?.ar && (
-              <Text style={styles.heroTitle}>{hero.hero_title.ar}</Text>
-            )}
+            {!!localizedText(hero.hero_title) && <Text style={styles.heroTitle}>{localizedText(hero.hero_title)}</Text>}
           </View>
         </View>
 

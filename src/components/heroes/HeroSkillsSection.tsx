@@ -8,7 +8,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getHeroSkills, getSkillTagPresentation } from "./heroData";
+import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
 
 declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
@@ -43,7 +43,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   };
 
   return (
-    <CollapsibleSection title="\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a">
+    <CollapsibleSection title="المهارات">
       <View style={styles.container}>
         {/* Skills Tabs */}
 
@@ -77,7 +77,7 @@ export default function HeroSkillsSection({ skills }: Props) {
                       active && styles.skillBadgeTextActive,
                     ]}
                   >
-                    {getSkillLabel(index)}
+                    {decodeUnicodeEscapes(getSkillLabel(index), `مهارة ${index + 1}`)}
                   </Text>
                 </View>
 
@@ -106,7 +106,7 @@ export default function HeroSkillsSection({ skills }: Props) {
             contentFit="cover"
           /> */}
 
-          {!!selectedSkill.name?.ar && <Text style={styles.skillName}>{selectedSkill.name.ar}</Text>}
+          <Text style={styles.skillName}>{decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}</Text>
 
           {!!selectedSkill.tags?.length && (
             <View style={styles.tagsContainer}>
@@ -125,7 +125,7 @@ export default function HeroSkillsSection({ skills }: Props) {
           <SkillDescriptionText description={selectedSkill.description} style={styles.skillDescription} />
           {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType || selectedSkill.cooldown || selectedSkill.skillCd) && (
             <Text style={styles.skillDescription}>
-              {getSkillTypeLabel(selectedSkill, selectedIndex)}
+              {decodeUnicodeEscapes(getSkillTypeLabel(selectedSkill, selectedIndex), `مهارة ${selectedIndex + 1}`)}
               {selectedSkill.cooldown || selectedSkill.skillCd ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}` : ""}
             </Text>
           )}
@@ -139,7 +139,7 @@ export default function HeroSkillsSection({ skills }: Props) {
               style={styles.videoButton}
             >
               <Ionicons name="play-circle" size={19} color="#FFFFFF" />
-              <Text style={styles.videoButtonText}>\u0641\u064a\u062f\u064a\u0648 \u0644\u0644\u0645\u0647\u0627\u0631\u0629</Text>
+              <Text style={styles.videoButtonText}>فيديو المهارة</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -165,7 +165,7 @@ export default function HeroSkillsSection({ skills }: Props) {
 }
 
 function formatCooldown(value: unknown): string {
-  const text = String(value ?? "").replace(/^\s*\d+\s*\u2022\s*/, "").replace(/^CD\s*/i, "").trim();
+  const text = decodeUnicodeEscapes(String(value ?? "")).replace(/^\s*\d+\s*\u2022\s*/, "").replace(/^CD\s*/i, "").trim();
   const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
   if (!numeric) return text;
   const amount = Number(numeric[1]);

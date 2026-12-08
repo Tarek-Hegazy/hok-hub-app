@@ -44,7 +44,7 @@ export default function HeroAvatar({
   const finalBorderColor =
     borderColor || ROLE_COLORS[role] || ROLE_COLORS.Default;
 
-  const heroName = hero ? localizedText(hero.name, "Unknown hero") : "Unknown hero";
+  const heroName = hero ? localizedText(hero.name, "بطل غير معروف") : "بطل غير معروف";
 
   return (
     <View style={styles.container}>

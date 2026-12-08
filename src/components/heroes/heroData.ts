@@ -1,10 +1,23 @@
 import { ComboStep, GuideVideo, Hero, HeroBuild, HeroCombo, HeroSkill, HeroSkillTag, LocalizedText } from "../../store/slices/heroesSlice";
 
+export function decodeUnicodeEscapes(value: unknown, fallback = ""): string {
+  if (typeof value !== "string") return fallback;
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decoded.replace(/\\+u([\da-f]{4})/gi, (_match, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+    if (next === decoded) break;
+    decoded = next;
+  }
+  if (/\\+u(?![\da-f]{4})/i.test(decoded)) return fallback;
+  return decoded.trim() || fallback;
+}
+
 export function localizedText(value: unknown, fallback = ""): string {
-  if (typeof value === "string") return value.trim();
-  if (!value || typeof value !== "object") return fallback;
+  const safeFallback = decodeUnicodeEscapes(fallback);
+  if (typeof value === "string") return decodeUnicodeEscapes(value, safeFallback);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return safeFallback;
   const text = value as LocalizedText;
-  return (typeof text.ar === "string" ? text.ar.trim() : "") || (typeof text.en === "string" ? text.en.trim() : "") || fallback;
+  return decodeUnicodeEscapes(text.ar) || decodeUnicodeEscapes(text.en) || safeFallback;
 }
 
 export function getHeroWorldIcon(hero: Hero): string | null {
@@ -22,7 +35,7 @@ export function getHeroWorldIcon(hero: Hero): string | null {
 }
 
 export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string, fallbackBackground: string) {
-  const label = typeof tag === "string" ? tag.trim() : tag && typeof tag === "object" && typeof tag.name === "string" ? tag.name.trim() : "";
+  const label = typeof tag === "string" ? decodeUnicodeEscapes(tag) : tag && typeof tag === "object" ? localizedText(tag.name) : "";
   return {
     label,
     // Use theme-controlled foreground/background to keep tags legible regardless of source colors.
@@ -55,19 +68,43 @@ function jsonValue(value: unknown): unknown {
 
 export function getRoleLabels(value: Hero["role"]): LocalizedText[] {
   const role = jsonValue(value);
-  if (Array.isArray(role)) return role.filter((item): item is LocalizedText => !!item && typeof item === "object");
+  const normalizeLabel = (item: unknown): LocalizedText | null => {
+    if (typeof item === "string") {
+      const decoded = decodeUnicodeEscapes(item);
+      return decoded ? { ar: decoded, en: decoded } : null;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const record = item as Record<string, unknown>;
+    const ar = decodeUnicodeEscapes(record.ar);
+    const en = decodeUnicodeEscapes(record.en);
+    return ar || en ? { ar, en } : null;
+  };
+  if (Array.isArray(role)) return role.map(normalizeLabel).filter((item): item is LocalizedText => item !== null);
   if (role && typeof role === "object") {
     const record = role as LocalizedText & { all?: unknown };
-    if (Array.isArray(record.all) && record.all.length) return record.all.map((item) => typeof item === "string" ? { ar: item, en: item } : item).filter(Boolean) as LocalizedText[];
-    return [record];
+    if (Array.isArray(record.all) && record.all.length) return record.all.map(normalizeLabel).filter((item): item is LocalizedText => item !== null);
+    const label = normalizeLabel(record);
+    return label ? [label] : [];
   }
   return [];
 }
 
 export function getLaneLabels(value: Hero["lane"]): LocalizedText[] {
   const lane = jsonValue(value);
-  if (Array.isArray(lane)) return lane.filter((item): item is LocalizedText => !!item && typeof item === "object");
-  return lane && typeof lane === "object" ? [lane as LocalizedText] : [];
+  const normalizeLabel = (item: unknown): LocalizedText | null => {
+    if (typeof item === "string") {
+      const decoded = decodeUnicodeEscapes(item);
+      return decoded ? { ar: decoded, en: decoded } : null;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const record = item as Record<string, unknown>;
+    const ar = decodeUnicodeEscapes(record.ar);
+    const en = decodeUnicodeEscapes(record.en);
+    return ar || en ? { ar, en } : null;
+  };
+  if (Array.isArray(lane)) return lane.map(normalizeLabel).filter((item): item is LocalizedText => item !== null);
+  const label = normalizeLabel(lane);
+  return label ? [label] : [];
 }
 
 export function getHeroSkills(value: Hero["skills"]): HeroSkill[] {
@@ -78,29 +115,38 @@ export function getHeroSkills(value: Hero["skills"]): HeroSkill[] {
     const idValue = skill.skillId ?? skill.id ?? index;
     const id = typeof idValue === "string" || typeof idValue === "number" ? String(idValue) : String(index);
     const normalizeText = (candidate: unknown): LocalizedText | null => {
-      if (typeof candidate === "string") return candidate.trim() ? { ar: candidate.trim() } : null;
+      if (typeof candidate === "string") {
+        const decoded = decodeUnicodeEscapes(candidate);
+        return decoded ? { ar: decoded } : null;
+      }
       if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return null;
       const record = candidate as Record<string, unknown>;
-      const ar = typeof record.ar === "string" ? record.ar.trim() : "";
-      const en = typeof record.en === "string" ? record.en.trim() : "";
+      const ar = decodeUnicodeEscapes(record.ar);
+      const en = decodeUnicodeEscapes(record.en);
       return ar || en ? { ar, en } : null;
     };
     const name = normalizeText(skill.skillName) || normalizeText(skill.name);
     const description = normalizeText(skill.skillDesc) || normalizeText(skill.description);
     const rawTags = skill.skillTag ?? skill.tags;
     const tags = (Array.isArray(rawTags) ? rawTags : rawTags == null ? [] : [rawTags]).flatMap((tag): HeroSkillTag[] => {
-      if (typeof tag === "string") return tag.trim() ? [tag.trim()] : [];
+      if (typeof tag === "string") {
+        const label = decodeUnicodeEscapes(tag);
+        return label ? [label] : [];
+      }
       if (!tag || typeof tag !== "object" || Array.isArray(tag)) return [];
       const tagName = (tag as Record<string, unknown>).name;
       const label = localizedText(tagName);
       return label ? [{ name: label }] : [];
     });
     const normalizeMedia = (candidate: unknown): string | null => {
-      if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+      if (typeof candidate === "string") return decodeUnicodeEscapes(candidate) || null;
       if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return null;
       const record = candidate as Record<string, unknown>;
       for (const key of ["url", "uri", "src", "videoUrl", "video_url", "href", "youtubeId", "youtube_id", "videoId", "video_id", "playUrl"]) {
-        if (typeof record[key] === "string" && (record[key] as string).trim()) return (record[key] as string).trim();
+        if (typeof record[key] === "string") {
+          const media = decodeUnicodeEscapes(record[key]);
+          if (media) return media;
+        }
       }
       return null;
     };
@@ -111,7 +157,7 @@ export function getHeroSkills(value: Hero["skills"]): HeroSkill[] {
     };
     const cooldown = skill.cooldown ?? skill.skillCd;
     const safeCooldown = typeof cooldown === "string" || typeof cooldown === "number" ? cooldown : null;
-    const skillType = typeof skill.skillType === "string" ? skill.skillType : null;
+    const skillType = typeof skill.skillType === "string" ? decodeUnicodeEscapes(skill.skillType) || null : null;
     return {
       ...skill,
       id,

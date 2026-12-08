@@ -18,6 +18,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import BuildItem from "./BuildItem";
 import { generateBuild } from "../../services/buildGenerator";
+import { localizedText } from "./heroData";
 
 interface Props {
   visible: boolean;
@@ -86,7 +87,7 @@ export default function AIBuildModal({ visible, hero, onClose }: Props) {
           </TouchableOpacity>
           <ScrollView>
             <Pressable>
-              <Text style={styles.title}>بناء ذكي للبطل: {hero.name?.ar}</Text>
+              <Text style={styles.title}>بناء ذكي للبطل: {localizedText(hero.name, "بطل")}</Text>
               <Text style={styles.subtitle}>
                 صف طريقة اللعب أو الهدف من البناء، وسيقوم النظام باقتراح أفضل
                 المعدات.

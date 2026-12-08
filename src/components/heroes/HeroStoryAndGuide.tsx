@@ -7,6 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
+import { decodeUnicodeEscapes } from "./heroData";
 
 interface Props { hero: Hero }
 type RecordValue = Record<string, unknown>;
@@ -18,7 +19,7 @@ function parseRecord(value: unknown): unknown {
 
 function cleanText(value: unknown): string {
   const parsed = parseRecord(value);
-  if (typeof parsed === "string") return /^https?:\/\//i.test(parsed) ? "" : parsed.trim();
+  if (typeof parsed === "string") return /^https?:\/\//i.test(parsed) ? "" : decodeUnicodeEscapes(parsed);
   if (Array.isArray(parsed)) return parsed.map(cleanText).filter(Boolean).join("\n");
   if (!parsed || typeof parsed !== "object") return "";
   const record = parsed as RecordValue;
@@ -84,7 +85,7 @@ function videoEntries(value: unknown) {
   return videos.flatMap((raw, index) => {
     const target = getVideoTarget(raw);
     if (!target) return [];
-    return [{ key: String(index), target, title: cleanText(raw) || `Video ${index + 1}` }];
+    return [{ key: String(index), target, title: decodeUnicodeEscapes(cleanText(raw)) || `Video ${index + 1}` }];
   });
 }
 
@@ -134,8 +135,8 @@ export default function HeroStoryAndGuide({ hero }: Props) {
       setDownloading(false);
     }
   };
-  const strengths = hero.strengths || [];
-  const weaknesses = hero.weaknesses || [];
+  const strengths = (hero.strengths || []).map((item) => decodeUnicodeEscapes(item)).filter(Boolean);
+  const weaknesses = (hero.weaknesses || []).map((item) => decodeUnicodeEscapes(item)).filter(Boolean);
   const hasContent = !!(description || playstyle || storyText || worldText || storyDetails.length || storyVideo || techVideos.length || galleryItems.length || strengths.length || weaknesses.length);
 
   if (!hasContent) return null;

@@ -199,7 +199,7 @@ export default function HeroDetailScreen() {
           <View style={styles.collapsedCenter}>
             <View style={styles.collapsedTitleRow}>
               <Text numberOfLines={1} style={styles.collapsedName}>
-                {hero.name?.ar}
+                {localizedText(hero.name, "بطل")}
               </Text>
               <View
                 style={[

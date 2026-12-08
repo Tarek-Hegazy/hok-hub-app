@@ -16,7 +16,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { SHADOWS } from "../../theme/shadows";
-import { getRoleLabels } from "./heroData";
+import { getRoleLabels, localizedText } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -104,7 +104,7 @@ export default function HeroCard({ hero, onPress }: Props) {
         resizeMode="stretch"
       >
         <Text style={styles.name} numberOfLines={1}>
-          {hero.name?.ar}
+          {localizedText(hero.name, "بطل")}
         </Text>
       </ImageBackground>
     </TouchableOpacity>

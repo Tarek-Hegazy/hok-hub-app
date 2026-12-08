@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
 import { HeroSkill } from "../../store/slices/heroesSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getHeroSkills, getSkillTagPresentation } from "./heroData";
+import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
 
 interface Props {
@@ -36,7 +36,7 @@ export default function SkillCard({ skill }: Props) {
         <ImageWithFallback uri={normalizedSkill.image_url} style={styles.skillImage} />
         {skillType && (
           <View style={styles.skillTypeTag}>
-            <Text style={styles.skillTypeText}>{skillType}</Text>
+            <Text style={styles.skillTypeText}>{decodeUnicodeEscapes(skillType, "مهارة")}</Text>
           </View>
         )}
       </View>
@@ -44,8 +44,8 @@ export default function SkillCard({ skill }: Props) {
       <View style={styles.skillDetails}>
         <View style={styles.skillHeader}>
           <View style={styles.skillNameContainer}>
-            <Text style={styles.skillName}>{normalizedSkill.name?.ar}</Text>
-            <Text style={styles.skillNameEn}>{normalizedSkill.name?.en}</Text>
+            <Text style={styles.skillName}>{decodeUnicodeEscapes(normalizedSkill.name?.ar, "مهارة")}</Text>
+            {!!normalizedSkill.name?.en && <Text style={styles.skillNameEn}>{decodeUnicodeEscapes(normalizedSkill.name.en)}</Text>}
           </View>
         </View>
 

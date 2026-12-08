@@ -13,14 +13,14 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getHeroCombos, getHeroSkills, localizedText } from "./heroData";
+import { decodeUnicodeEscapes, getHeroCombos, getHeroSkills, localizedText } from "./heroData";
 
 interface Props {
   hero: Hero;
 }
 
 function cleanComboTitle(value: string): string {
-  return value.replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f]/g, " ").trim();
+  return decodeUnicodeEscapes(value).replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f]/g, " ").trim();
 }
 
 const getSkillTag = (skill: HeroSkill, index: number): string => {
@@ -29,7 +29,7 @@ const getSkillTag = (skill: HeroSkill, index: number): string => {
   if (skill.isUlt || skillId.includes("_ult")) return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
   const skillIndex = skill.skillIndex || Number(skillId.match(/_s(\d+)/)?.[1]);
   if (skillIndex) return `\u0645\u0647\u0627\u0631\u0629 ${skillIndex}`;
-  return skill.name?.ar || skill.name?.en || `\u0645\u0647\u0627\u0631\u0629 ${index + 1}`;
+  return decodeUnicodeEscapes(skill.name?.ar) || decodeUnicodeEscapes(skill.name?.en) || `مهارة ${index + 1}`;
 };
 
 function ComboStep({
@@ -47,7 +47,7 @@ function ComboStep({
         <View style={styles.basicAttackContainer}>
           <Text style={styles.basicAttackText}>BA</Text>
         </View>
-        <Text style={styles.skillTag}>\u0636\u0631\u0628\u0629 \u0623\u0633\u0627\u0633\u064a\u0629</Text>
+        <Text style={styles.skillTag}>ضربة أساسية</Text>
       </View>
     );
   }
@@ -68,7 +68,7 @@ function ComboStep({
 
         {tag && (
           <View style={styles.skillTagContainer}>
-            <Text style={styles.skillTag}>{tag}</Text>
+            <Text style={styles.skillTag}>{decodeUnicodeEscapes(tag, `مهارة ${heroSkills.indexOf(skill) + 1}`)}</Text>
           </View>
         )}
       </View>
@@ -116,7 +116,7 @@ export default function HeroComboSection({ hero }: Props) {
                     active && styles.comboTabTextActive,
                   ]}
                 >
-                  {cleanComboTitle(localizedText(item.name, `Combo ${index + 1}`))}
+                  {cleanComboTitle(localizedText(item.name, `تركيبة ${index + 1}`))}
                 </Text>
               </TouchableOpacity>
             );

@@ -7,7 +7,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { getHeroWorldIcon } from "./heroData";
+import { decodeUnicodeEscapes, localizedText } from "./heroData";
 
 interface Props {
   hero: Hero;
@@ -51,9 +51,9 @@ const formatRolesText = (rawRole: unknown): string => {
   if (Array.isArray(role)) {
     return role
       .map((item: unknown) => {
-        if (typeof item === "string") return item.trim();
+        if (typeof item === "string") return decodeUnicodeEscapes(item);
         if (item && typeof item === "object" && "ar" in item) {
-          return String((item as { ar?: unknown }).ar || "").trim();
+          return localizedText(item);
         }
         return "";
       })
@@ -65,12 +65,12 @@ const formatRolesText = (rawRole: unknown): string => {
     const roleObj = role as { ar?: unknown; all?: unknown };
     if (Array.isArray(roleObj.all) && roleObj.all.length > 0) {
       const allValues = roleObj.all
-        .map((v: unknown) => (typeof v === "string" ? v.trim() : ""))
+        .map((v: unknown) => (typeof v === "string" ? decodeUnicodeEscapes(v) : ""))
         .filter(Boolean);
       if (allValues.length > 0) return allValues.join(" • ");
     }
     if (typeof roleObj.ar === "string" && roleObj.ar.trim()) {
-      return roleObj.ar.trim();
+      return decodeUnicodeEscapes(roleObj.ar);
     }
   }
 
@@ -84,9 +84,9 @@ const formatLaneText = (rawLane: unknown): string => {
   if (Array.isArray(lane)) {
     return lane
       .map((item: unknown) => {
-        if (typeof item === "string") return item.trim();
+        if (typeof item === "string") return decodeUnicodeEscapes(item);
         if (item && typeof item === "object" && "ar" in item) {
-          return String((item as { ar?: unknown }).ar || "").trim();
+          return localizedText(item);
         }
         return "";
       })
@@ -96,7 +96,7 @@ const formatLaneText = (rawLane: unknown): string => {
 
   if (typeof lane === "object" && "ar" in lane) {
     const arVal = (lane as { ar?: unknown }).ar;
-    return typeof arVal === "string" ? arVal.trim() : "";
+    return decodeUnicodeEscapes(arVal);
   }
 
   return "";
@@ -111,10 +111,7 @@ export default function HeroListRow({ hero, onPress }: Props) {
 
   const lane = useMemo(() => formatLaneText(hero.lane), [hero.lane]);
 
-  const heroName =
-    typeof hero.name === "string"
-      ? (parseJsonIfNeeded(hero.name) as { ar?: string })?.ar || hero.name
-      : hero.name?.ar || hero.name?.en || "";
+  const heroName = localizedText(parseJsonIfNeeded(hero.name), "بطل");
 
   return (
     <Pressable
@@ -173,7 +170,7 @@ export default function HeroListRow({ hero, onPress }: Props) {
       {/* Hero Image */}
 
       <ImageWithFallback
-        uri={getHeroWorldIcon(hero) || hero.image_url || hero.full_image_url}
+        uri={hero.image_url || hero.full_image_url}
         style={styles.image}
         contentFit="cover"
       />
