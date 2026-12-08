@@ -15,12 +15,12 @@ interface Props {
 
 const getSkillTypeFromId = (id: string | null): string | null => {
   if (!id) return null;
-  if (id.includes("_passive")) return "كامنة";
-  if (id.includes("_s1")) return "مهارة 1";
-  if (id.includes("_s2")) return "مهارة 2";
-  if (id.includes("_s3")) return "مهارة 3";
-  if (id.includes("_morph")) return "تحول";
-  if (id.includes("_ult")) return "قصوى";
+  if (id.includes("_passive")) return "\u0643\u0627\u0645\u0646\u0629";
+  if (id.includes("_s1")) return "\u0645\u0647\u0627\u0631\u0629 1";
+  if (id.includes("_s2")) return "\u0645\u0647\u0627\u0631\u0629 2";
+  if (id.includes("_s3")) return "\u0645\u0647\u0627\u0631\u0629 3";
+  if (id.includes("_morph")) return "\u062a\u062d\u0648\u0644";
+  if (id.includes("_ult")) return "\u0642\u0635\u0648\u0649";
   return null;
 };
 
@@ -75,7 +75,7 @@ export default function SkillCard({ skill }: Props) {
               {/* --- تم إضافة عرض الـ Cooldown هنا --- */}
               {skill.cooldown && (
                 <View style={styles.cooldownContainer}>
-                  <Text style={styles.cooldownLabel}>وقت الانتظار: </Text>
+                  <Text style={styles.cooldownLabel}>\u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631: </Text>
                   <Text style={styles.cooldownValue}>{formatCooldown(skill.cooldown)}</Text>
                 </View>
               )}
@@ -88,7 +88,7 @@ export default function SkillCard({ skill }: Props) {
 }
 
 function formatCooldown(value: unknown): string {
-  const text = String(value ?? "").replace(/^\s*\d+\s*•\s*/, "").replace(/^CD\s*/i, "").trim();
+  const text = String(value ?? "").replace(/^\s*\d+\s*\u2022\s*/, "").replace(/^CD\s*/i, "").trim();
   const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
   if (!numeric) return text;
   const amount = Number(numeric[1]);

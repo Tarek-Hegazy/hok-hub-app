@@ -13,10 +13,14 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getHeroCombos, getHeroSkills } from "./heroData";
+import { getHeroCombos, getHeroSkills, localizedText } from "./heroData";
 
 interface Props {
   hero: Hero;
+}
+
+function cleanComboTitle(value: string): string {
+  return value.replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f]/g, " ").trim();
 }
 
 const getSkillTag = (skill: HeroSkill, index: number): string => {
@@ -41,7 +45,7 @@ function ComboStep({
     return (
       <View style={styles.comboStepContainer}>
         <View style={styles.basicAttackContainer}>
-          <Text style={styles.basicAttackText}>\u0636\u0631\u0628\u0629</Text>
+          <Text style={styles.basicAttackText}>BA</Text>
         </View>
         <Text style={styles.skillTag}>\u0636\u0631\u0628\u0629 \u0623\u0633\u0627\u0633\u064a\u0629</Text>
       </View>
@@ -112,7 +116,7 @@ export default function HeroComboSection({ hero }: Props) {
                     active && styles.comboTabTextActive,
                   ]}
                 >
-                  {item.name?.ar}
+                  {cleanComboTitle(localizedText(item.name, `Combo ${index + 1}`))}
                 </Text>
               </TouchableOpacity>
             );

@@ -164,6 +164,7 @@ const createStyles = (theme: ThemeColors) =>
       height: 22,
 
       borderRadius: 11,
+      overflow: "hidden",
       backgroundColor: theme.badgeBackground,
 
       borderWidth: 1,

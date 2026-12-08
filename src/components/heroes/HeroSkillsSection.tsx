@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, Modal, Pressable } from "react-native";
-import { WebView } from "react-native-webview";
+import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable, Platform, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Hero } from "../../store/slices/heroesSlice";
@@ -11,6 +10,9 @@ import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
+
+declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
+const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
 
 interface Props {
   skills: Hero["skills"];
@@ -23,6 +25,7 @@ export default function HeroSkillsSection({ skills }: Props) {
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState(false);
   const normalizedSkills = getHeroSkills(skills);
 
   if (!normalizedSkills.length) {
@@ -103,7 +106,7 @@ export default function HeroSkillsSection({ skills }: Props) {
             contentFit="cover"
           /> */}
 
-          <Text style={styles.skillName}>{selectedSkill.name?.ar}</Text>
+          {!!selectedSkill.name?.ar && <Text style={styles.skillName}>{selectedSkill.name.ar}</Text>}
 
           {!!selectedSkill.tags?.length && (
             <View style={styles.tagsContainer}>
@@ -123,19 +126,20 @@ export default function HeroSkillsSection({ skills }: Props) {
           {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType || selectedSkill.cooldown || selectedSkill.skillCd) && (
             <Text style={styles.skillDescription}>
               {getSkillTypeLabel(selectedSkill, selectedIndex)}
-              {selectedSkill.cooldown || selectedSkill.skillCd ? ` • وقت الانتظار ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}` : ""}
+              {selectedSkill.cooldown || selectedSkill.skillCd ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}` : ""}
             </Text>
           )}
           {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
             <TouchableOpacity
               onPress={() => {
                 const video = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
+                setVideoError(false);
                 setVideoUri(/^https?:\/\//i.test(video) ? video : `https://www.youtube.com/embed/${video}`);
               }}
               style={styles.videoButton}
             >
               <Ionicons name="play-circle" size={19} color="#FFFFFF" />
-              <Text style={styles.videoButtonText}>فيديو للمهارة</Text>
+              <Text style={styles.videoButtonText}>\u0641\u064a\u062f\u064a\u0648 \u0644\u0644\u0645\u0647\u0627\u0631\u0629</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -145,7 +149,14 @@ export default function HeroSkillsSection({ skills }: Props) {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setVideoUri(null)} />
           <View style={styles.videoModal}>
             <TouchableOpacity accessibilityLabel="إغلاق" style={styles.videoClose} onPress={() => setVideoUri(null)}><Ionicons name="close" size={28} color={theme.textPrimary} /></TouchableOpacity>
-            {videoUri && <WebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} />}
+            {videoUri && Platform.OS === "web" && React.createElement(
+              (videoUri.toLowerCase().includes(".mp4") ? "video" : "iframe") as React.ElementType,
+              videoUri.toLowerCase().includes(".mp4")
+                ? { src: videoUri, controls: true, autoPlay: true, playsInline: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", backgroundColor: "#000" } }
+                : { src: videoUri, allow: "autoplay; fullscreen; picture-in-picture", allowFullScreen: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", border: 0, backgroundColor: "#000" } },
+            )}
+            {videoUri && NativeWebView && <NativeWebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} onError={() => setVideoError(true)} onMessage={(event: { nativeEvent: { data: string } }) => { if (event.nativeEvent.data === "video-error") setVideoError(true); }} />}
+            {videoError && videoUri && <View style={styles.videoFallback}><Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text><TouchableOpacity onPress={() => void Linking.openURL(videoUri)}><Text style={styles.videoFallbackLink}>فتح الفيديو</Text></TouchableOpacity></View>}
           </View>
         </View>
       </Modal>
@@ -154,7 +165,7 @@ export default function HeroSkillsSection({ skills }: Props) {
 }
 
 function formatCooldown(value: unknown): string {
-  const text = String(value ?? "").replace(/^\s*\d+\s*•\s*/, "").replace(/^CD\s*/i, "").trim();
+  const text = String(value ?? "").replace(/^\s*\d+\s*\u2022\s*/, "").replace(/^CD\s*/i, "").trim();
   const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
   if (!numeric) return text;
   const amount = Number(numeric[1]);
@@ -313,5 +324,8 @@ const createStyles = (theme: ThemeColors) =>
     videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
     videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: 14, overflow: "hidden" },
     videoPlayer: { flex: 1, backgroundColor: "#000" },
+    videoFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.8)", padding: 12, borderRadius: 10 },
+    videoFallbackText: { ...TYPOGRAPHY.caption, color: "#FFFFFF" },
+    videoFallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
     videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(0,0,0,0.7)", alignItems: "center", justifyContent: "center" },
   });
