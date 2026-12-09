@@ -30,7 +30,7 @@ export default function EquipmentCounteredBy({
   const heroIds = resolveEquipmentHeroIds(heroes?.map((heroItem) => heroItem.name), allHeroes);
   const hasAnyData =
     (items && items.length > 0) ||
-    (heroes && heroes.length > 0) ||
+    heroIds.length > 0 ||
     (effects && effects.length > 0);
 
   if (!hasAnyData) {
@@ -89,7 +89,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
   StyleSheet.create({
     container: {
       marginHorizontal: SPACING.md,
-      marginVertical: SPACING.md,
+      marginVertical: SPACING.xs,
 
       backgroundColor: theme.backgroundSecondary,
 
@@ -129,7 +129,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
     },
 
     subSection: {
-      marginBottom: SPACING.md,
+      marginBottom: SPACING.xs,
     },
 
     subSectionTitle: {

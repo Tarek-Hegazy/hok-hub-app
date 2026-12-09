@@ -32,6 +32,6 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
 }
 
 const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
-  container: { marginVertical: SPACING.sm },
+  container: { marginTop: SPACING.xs, marginBottom: SPACING.xs },
   box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: theme.border, padding: SPACING.md },
 });
