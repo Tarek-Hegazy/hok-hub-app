@@ -17,6 +17,7 @@ import {
   fetchHokFeed,
   HokFeedItem,
   markHokFeedSeen,
+  normalizeHokFeedItems,
 } from "../store/slices/hokFeedSlice";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
@@ -30,16 +31,17 @@ function asObject(value: unknown): FeedObject {
     : {};
 }
 
-function cleanText(value: unknown): string | null {
+function cleanText(value: unknown, depth = 0): string | null {
+  if (depth > 32) return null;
   if (typeof value === "string" || typeof value === "number") {
     return decodeHokFeedText(String(value)).trim() || null;
   }
   if (Array.isArray(value)) {
-    return value.map(cleanText).filter((entry): entry is string => !!entry).join("، ") || null;
+    return value.slice(0, 100).map((entry) => cleanText(entry, depth + 1)).filter((entry): entry is string => !!entry).join("، ") || null;
   }
   if (value && typeof value === "object") {
     const object = value as FeedObject;
-    return cleanText(object.ar) ?? cleanText(object.en) ?? cleanText(object.name) ?? cleanText(object.title);
+    return cleanText(object.ar, depth + 1) ?? cleanText(object.en, depth + 1) ?? cleanText(object.name, depth + 1) ?? cleanText(object.title, depth + 1);
   }
   return null;
 }
@@ -52,8 +54,9 @@ function firstText(record: FeedObject, keys: string[]): string | null {
   return null;
 }
 
-function labelsFrom(value: unknown): string[] {
-  const candidates = Array.isArray(value) ? value : value == null ? [] : [value];
+function labelsFrom(value: unknown, depth = 0): string[] {
+  if (depth > 12) return [];
+  const candidates = Array.isArray(value) ? value.slice(0, 100) : value == null ? [] : [value];
   return [...new Set(candidates.flatMap((candidate) => {
     if (typeof candidate === "string" || typeof candidate === "number") {
       return cleanText(candidate) ? [cleanText(candidate)!] : [];
@@ -61,21 +64,22 @@ function labelsFrom(value: unknown): string[] {
     const record = asObject(candidate);
     const label = firstText(record, ["name", "title", "label", "hero_name", "ar", "en"]);
     if (label) return [label];
-    return Object.values(record).flatMap((entry) => labelsFrom(entry));
+    return Object.values(record).slice(0, 100).flatMap((entry) => labelsFrom(entry, depth + 1));
   }))];
 }
 
 function imageUrlsFrom(payload: FeedObject): string[] {
   const value = payload.images ?? payload.image_urls ?? payload.image_url ?? payload.imageUrl
     ?? payload.cover_image_url ?? payload.thumbnail_url ?? payload.image;
-  const collect = (entry: unknown): string[] => {
+  const collect = (entry: unknown, depth = 0): string[] => {
+    if (depth > 12) return [];
     if (typeof entry === "string") {
       const url = cleanText(entry);
       return url && /^https?:\/\//i.test(url) ? [url] : [];
     }
-    if (Array.isArray(entry)) return entry.flatMap(collect);
+    if (Array.isArray(entry)) return entry.slice(0, 30).flatMap((child) => collect(child, depth + 1));
     const object = asObject(entry);
-    return collect(object.url ?? object.src ?? object.uri ?? object.image_url ?? object.imageUrl);
+    return collect(object.url ?? object.src ?? object.uri ?? object.image_url ?? object.imageUrl, depth + 1);
   };
   return [...new Set(collect(value))];
 }
@@ -107,16 +111,20 @@ function InformationCard({
   value,
   titleFallback,
   styles,
+  depth = 0,
 }: {
   value: unknown;
   titleFallback?: string;
   styles: ReturnType<typeof createStyles>;
+  depth?: number;
 }) {
   const object = asObject(value);
   const title = firstText(object, ["category_name", "category", "name", "title", "heading"]) ?? titleFallback;
   const body = firstText(object, ["guide_text", "guideText", "guide", "description", "text", "body", "content", "instructions"]);
   const tags = labelsFrom(object.hero_badges ?? object.hero_tags ?? object.badges ?? object.tags ?? object.heroes);
-  const nested = Array.isArray(object.cards) ? object.cards : Array.isArray(object.items) ? object.items : [];
+  const nested = depth < 6
+    ? (Array.isArray(object.cards) ? object.cards : Array.isArray(object.items) ? object.items : []).slice(0, 30)
+    : [];
   const textValue = typeof value === "string" ? cleanText(value) : null;
 
   return (
@@ -125,7 +133,7 @@ function InformationCard({
       {body || textValue ? <Text style={styles.body}>{body ?? textValue}</Text> : null}
       <FeedTags values={tags} styles={styles} />
       {nested.map((entry, index) => (
-        <InformationCard key={`nested-${index}`} value={entry} styles={styles} />
+        <InformationCard key={`nested-${index}`} value={entry} styles={styles} depth={depth + 1} />
       ))}
     </View>
   );
@@ -162,7 +170,7 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
 
   const rawCategories = payload.categories ?? payload.sections ?? payload.cards;
   const categories = Array.isArray(rawCategories) && rawCategories.length > 0
-    ? rawCategories
+    ? rawCategories.slice(0, 50)
     : Object.keys(asObject(rawCategories)).length
       ? Object.entries(asObject(rawCategories)).map(([name, content]) => ({ name, content }))
       : [typeof item.payload === "string" ? item.payload : payload];
@@ -188,7 +196,10 @@ export default function UpdatesFeedScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
-  const { data, lastSync, status } = useSelector((state: RootState) => state.hokFeed);
+  const feedState = useSelector((state: RootState) => state?.hokFeed);
+  const data = useMemo(() => normalizeHokFeedItems(feedState?.data), [feedState?.data]);
+  const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
+  const status = feedState?.status === "loading" ? "loading" : "idle";
   const [refreshing, setRefreshing] = useState(false);
   const lastSyncRef = useRef(lastSync);
   lastSyncRef.current = lastSync;
@@ -221,7 +232,7 @@ export default function UpdatesFeedScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.primary} colors={[theme.primary]} />}
       >
         <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
-        {data.length > 0 ? data.map((item) => (
+        {data.length > 0 ? data.slice(0, 200).map((item) => (
           <FeedItemCard key={item.id} item={item} styles={styles} />
         )) : (
           <View style={styles.emptyCard}>

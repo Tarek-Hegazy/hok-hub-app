@@ -47,14 +47,15 @@ export function decodeHokFeedText(value: string): string {
   );
 }
 
-function decodeValue(value: unknown): unknown {
+function decodeValue(value: unknown, depth = 0): unknown {
+  if (depth > 64) return value;
   if (typeof value === "string") return decodeHokFeedText(value);
-  if (Array.isArray(value)) return value.map(decodeValue);
+  if (Array.isArray(value)) return value.map((entry) => decodeValue(entry, depth + 1));
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>).map(([key, entry]) => [
         decodeHokFeedText(key),
-        decodeValue(entry),
+        decodeValue(entry, depth + 1),
       ]),
     );
   }
@@ -104,6 +105,18 @@ export function normalizeHokFeedItem(value: unknown): HokFeedItem | null {
   };
 }
 
+export function normalizeHokFeedItems(value: unknown): HokFeedItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(normalizeHokFeedItem)
+    .filter((item): item is HokFeedItem => item !== null);
+}
+
+function normalizeSeenIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0))];
+}
+
 export const fetchHokFeed = createAsyncThunk(
   "hokFeed/fetchHokFeed",
   async (lastSyncTimestamp: string | null = null) => {
@@ -113,9 +126,7 @@ export const fetchHokFeed = createAsyncThunk(
     const { data, error } = await query;
     if (error) throw new Error(error.message);
 
-    const items = (data ?? [])
-      .map(normalizeHokFeedItem)
-      .filter((item): item is HokFeedItem => item !== null);
+    const items = normalizeHokFeedItems(data);
     return { items, syncCursor: getLatestUpdatedAt(items) };
   },
 );
@@ -141,37 +152,55 @@ const hokFeedSlice = createSlice({
   initialState,
   reducers: {
     markHokFeedSeen(state, action: PayloadAction<string>) {
-      state.seenIds = [...new Set([...state.seenIds, ...state.data.map((item) => item.id)])];
-      state.lastSeenAt = state.latestUpdatedAt ?? action.payload;
-      state.lastSeenSignature = state.latestContentSignature;
+      state.data = normalizeHokFeedItems(state.data);
+      state.seenIds = [...new Set([...normalizeSeenIds(state.seenIds), ...state.data.map((item) => item.id)])];
+      state.lastSeenAt = typeof state.latestUpdatedAt === "string"
+        ? state.latestUpdatedAt
+        : typeof action.payload === "string"
+          ? action.payload
+          : null;
+      state.lastSeenSignature = typeof state.latestContentSignature === "string"
+        ? state.latestContentSignature
+        : null;
       state.hasUnread = false;
     },
     setHokFeedSeenIds(state, action: PayloadAction<string[]>) {
-      state.seenIds = [...new Set(action.payload.map(String))];
+      state.seenIds = normalizeSeenIds(action.payload);
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(fetchHokFeed.pending, (state) => {
+        state.data = normalizeHokFeedItems(state.data);
+        state.seenIds = normalizeSeenIds(state.seenIds);
+        state.hasUnread = state.hasUnread === true;
         if (state.data.length === 0) state.status = "loading";
       })
       .addCase(fetchHokFeed.fulfilled, (state, action) => {
+        state.data = normalizeHokFeedItems(state.data);
+        state.seenIds = normalizeSeenIds(state.seenIds);
+        state.hasUnread = state.hasUnread === true;
         const byId = new Map(state.data.map((item) => [item.id, item]));
-        action.payload.items.forEach((item) => byId.set(item.id, item));
+        normalizeHokFeedItems(action.payload?.items).forEach((item) => byId.set(item.id, item));
         state.data = Array.from(byId.values()).sort((a, b) =>
           b.updated_at.localeCompare(a.updated_at),
         );
         state.status = "succeeded";
-        if (action.payload.syncCursor) state.lastSync = action.payload.syncCursor;
+        if (typeof action.payload?.syncCursor === "string" && action.payload.syncCursor) {
+          state.lastSync = action.payload.syncCursor;
+        }
         state.error = null;
 
         const signature = getSignature(state.data);
         const latestUpdatedAt = getLatestUpdatedAt(state.data);
         const unseenItem = state.data.some((item) => !state.seenIds.includes(item.id));
-        const newerItem = !!state.lastSeenAt && state.data.some((item) =>
-          Date.parse(item.updated_at) > Date.parse(state.lastSeenAt!),
+        const lastSeenAt = typeof state.lastSeenAt === "string" ? Date.parse(state.lastSeenAt) : Number.NaN;
+        const newerItem = Number.isFinite(lastSeenAt) && state.data.some((item) =>
+          Number.isFinite(Date.parse(item.updated_at)) && Date.parse(item.updated_at) > lastSeenAt,
         );
-        const changedSinceSeen = !!state.lastSeenSignature && signature !== state.lastSeenSignature;
+        const changedSinceSeen = typeof state.lastSeenSignature === "string"
+          && state.lastSeenSignature.length > 0
+          && signature !== state.lastSeenSignature;
 
         state.latestContentSignature = signature;
         state.latestUpdatedAt = latestUpdatedAt;

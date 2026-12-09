@@ -13,6 +13,7 @@ export type OnboardingNavigationProp =
 
 // 2. تم التعديل على الـ RootStackParamList الأصلي بتاعك
 export type RootStackParamList = {
+  Tabs: undefined;
   Splash: undefined;
   MainApp: undefined; // هذه هي الشاشة التي تحتوي على TabNavigator
 

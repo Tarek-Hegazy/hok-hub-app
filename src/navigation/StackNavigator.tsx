@@ -27,10 +27,11 @@ import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
 import { RootState } from "../store/store";
-const Stack = createNativeStackNavigator();
+import { RootStackParamList } from "./types";
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function StackNavigator() {
-  const hasUnreadUpdates = useSelector((state: RootState) => state.hokFeed.hasUnread);
+  const hasUnreadUpdates = useSelector((state: RootState) => state?.hokFeed?.hasUnread === true);
 
   return (
     <Stack.Navigator
@@ -45,7 +46,7 @@ export default function StackNavigator() {
               canGoBack={canGoBack}
               showNotifications={props.route.name === "Tabs"}
               notificationUnread={props.route.name === "Tabs" && hasUnreadUpdates}
-              onNotificationPress={() => props.navigation.navigate("Updates" as never)}
+              onNotificationPress={() => props.navigation.navigate("Updates")}
             />
           );
         },
