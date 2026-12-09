@@ -5,10 +5,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
-import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS, SPACING } from "../../theme/layout";
-import HeroAvatar from "../heroes/HeroAvatar";
+import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 
 interface Props {
@@ -30,23 +29,20 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
   const content = (
     <View style={styles.content}>
       <View style={styles.headingRow}>
-        <Text style={styles.heading}>مناسبة لـ</Text>
+        <Text style={styles.heading}>{"\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0640"}</Text>
         <Ionicons name="thumbs-up-outline" color={theme.primary} size={19} />
       </View>
-      <View style={styles.heroesGrid}>
-        {heroIds.map((heroId) => <HeroAvatar key={heroId} heroId={heroId} showName={false} borderColor={theme.primary} />)}
-      </View>
+      <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0640"} color={theme.primary} />
     </View>
   );
 
   return <View style={styles.container}>{withBox ? <View style={styles.box}>{content}</View> : content}</View>;
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
   container: { marginVertical: SPACING.sm },
   box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: theme.border, padding: SPACING.md },
   content: { gap: SPACING.sm },
   headingRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   heading: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight },
-  heroesGrid: { flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "flex-start", gap: 10 },
 });

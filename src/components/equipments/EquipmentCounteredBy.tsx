@@ -2,15 +2,14 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
-import HeroAvatar from "../heroes/HeroAvatar";
 import EquipmentAvatar from "../equipments/EquipmentAvatar";
 import { useTheme } from "../../context/ThemeContext";
-import { ThemeColors } from "../../theme/theme";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import { resolveEquipmentHero } from "./heroMatchups";
+import { resolveEquipmentHeroIds } from "./heroMatchups";
+import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
 
 interface Props {
   counteredBy: Equipment["countered_by"];
@@ -28,6 +27,7 @@ export default function EquipmentCounteredBy({
   if (!counteredBy) return null;
 
   const { items, heroes, effects, description } = counteredBy;
+  const heroIds = resolveEquipmentHeroIds(heroes?.map((heroItem) => heroItem.name), allHeroes);
   const hasAnyData =
     (items && items.length > 0) ||
     (heroes && heroes.length > 0) ||
@@ -63,15 +63,10 @@ export default function EquipmentCounteredBy({
         </View>
       )}
 
-      {heroes && heroes.length > 0 && (
+      {heroIds.length > 0 && (
         <View style={styles.subSection}>
           <Text style={styles.subSectionTitle}>الأبطال المضادون ⚔️</Text>
-          <View style={styles.listContainer}>
-            {heroes.flatMap((heroItem, index) => {
-              const hero = resolveEquipmentHero(heroItem.name, allHeroes);
-              return hero ? [<HeroAvatar key={hero.id || index} heroId={String(hero.id)} showName={false} />] : [];
-            })}
-          </View>
+          <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0636\u0627\u062f \u0645\u0646"} color={theme.error} />
         </View>
       )}
 
@@ -91,7 +86,7 @@ export default function EquipmentCounteredBy({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
   StyleSheet.create({
     container: {
       marginHorizontal: SPACING.md,

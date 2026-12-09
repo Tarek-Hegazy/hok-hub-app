@@ -32,9 +32,9 @@ const getTierColor = (tier?: string | null) => {
 };
 
 export default function HeroHeader({ hero }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   const difficulty = hero.difficulty || 0;
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
@@ -159,7 +159,7 @@ export default function HeroHeader({ hero }: Props) {
   );
 }
 
-function createStyles(theme: ThemeColors) {
+function createStyles(theme: ThemeColors, mode: "light" | "dark") {
   return StyleSheet.create({
     container: {
       marginBottom: 12,
@@ -212,12 +212,15 @@ function createStyles(theme: ThemeColors) {
 
     heroName: {
       ...TYPOGRAPHY.h1,
-      color: "#fff",
+      color: mode === "light" ? theme.textPrimary : "#fff",
+      textShadowColor: mode === "light" ? "rgba(255,253,248,0.9)" : "rgba(0,0,0,0.45)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 4,
     },
 
     heroNameEn: {
       ...TYPOGRAPHY.caption,
-      color: theme.accent,
+      color: mode === "light" ? theme.textHighlight : theme.accent,
       writingDirection: "ltr",
     },
 

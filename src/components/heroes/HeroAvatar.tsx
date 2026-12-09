@@ -24,12 +24,14 @@ interface Props {
   showName?: boolean;
 
   borderColor?: string;
+  size?: number;
 }
 
 export default function HeroAvatar({
   heroId,
   showName = true,
   borderColor,
+  size = 52,
 }: Props) {
   const { theme } = useTheme();
 
@@ -47,11 +49,12 @@ export default function HeroAvatar({
   const heroName = hero ? localizedText(hero.name, "بطل غير معروف") : "بطل غير معروف";
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width: size + 12 }]}>
       <ImageWithFallback
         uri={hero?.image_url || hero?.full_image_url || (hero ? getHeroWorldIcon(hero) : undefined)}
         style={[
           styles.avatar,
+          { width: size, height: size, borderRadius: size / 2 },
           {
             borderColor: finalBorderColor,
           },
@@ -76,11 +79,6 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     avatar: {
-      width: 52,
-      height: 52,
-
-      borderRadius: 26,
-
       borderWidth: 2.5,
       overflow: "hidden",
     },

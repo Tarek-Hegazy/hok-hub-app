@@ -1,0 +1,84 @@
+import React, { useMemo, useState } from "react";
+import { LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
+import Svg, { Line, Path } from "react-native-svg";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+import HeroAvatar from "../heroes/HeroAvatar";
+
+interface Props {
+  heroIds: string[];
+  label: string;
+  color: string;
+}
+
+const CENTER_SIZE = 88;
+
+export default function EquipmentHeroRadialDiagram({ heroIds, label, color }: Props) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [width, setWidth] = useState(0);
+  const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+  const avatarSize = heroIds.length >= 12 ? 40 : heroIds.length >= 8 ? 46 : 52;
+  const avatarBox = avatarSize + 12;
+  const height = Math.max(width, 280);
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radius = Math.min(width / 2 - avatarBox / 2 - 8, height / 2 - avatarBox / 2 - 8, height * 0.37);
+  const startRadius = CENTER_SIZE / 2 + 4;
+  const positions = heroIds.map((heroId, index) => {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * index) / heroIds.length;
+    return { heroId, x: centerX + Math.cos(angle) * radius, y: centerY + Math.sin(angle) * radius, angle };
+  });
+
+  return (
+    <View style={[styles.diagram, { height: width > 0 ? height : 280 }]} onLayout={onLayout}>
+      {width > 0 && (
+        <Svg pointerEvents="none" width={width} height={height} style={StyleSheet.absoluteFill}>
+          {positions.map(({ heroId, angle, x, y }) => {
+            const ux = Math.cos(angle);
+            const uy = Math.sin(angle);
+            const tipX = x - ux * (avatarBox / 2 + 2);
+            const tipY = y - uy * (avatarBox / 2 + 2);
+            const baseX = tipX - ux * 9;
+            const baseY = tipY - uy * 9;
+            const sideX = -uy * 4;
+            const sideY = ux * 4;
+            const startX = centerX + ux * startRadius;
+            const startY = centerY + uy * startRadius;
+            return (
+              <React.Fragment key={`line-${heroId}`}>
+                <Line x1={startX} y1={startY} x2={baseX} y2={baseY} stroke={theme.border} strokeWidth={2} />
+                <Path d={`M ${tipX} ${tipY} L ${baseX + sideX} ${baseY + sideY} L ${baseX - sideX} ${baseY - sideY} Z`} fill={color} />
+              </React.Fragment>
+            );
+          })}
+        </Svg>
+      )}
+      {positions.map(({ heroId, x, y }) => (
+        <View key={heroId} style={[styles.avatarPosition, { width: avatarBox, left: x - avatarBox / 2, top: y - avatarBox / 2 }]}>
+          <HeroAvatar heroId={heroId} showName={false} borderColor={color} size={avatarSize} />
+        </View>
+      ))}
+      <View style={[styles.centerBadge, { width: CENTER_SIZE, height: CENTER_SIZE, left: centerX - CENTER_SIZE / 2, top: centerY - CENTER_SIZE / 2, borderColor: color }]}>
+        <Text style={[styles.centerLabel, { color }]} numberOfLines={3}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) => StyleSheet.create({
+  diagram: { width: "100%", alignSelf: "center", position: "relative", overflow: "hidden" },
+  avatarPosition: { position: "absolute", alignItems: "center", zIndex: 1 },
+  centerBadge: {
+    position: "absolute",
+    zIndex: 2,
+    borderRadius: CENTER_SIZE / 2,
+    borderWidth: 2,
+    backgroundColor: theme.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
+  centerLabel: { ...TYPOGRAPHY.caption, textAlign: "center", fontWeight: "700", lineHeight: 17 },
+});

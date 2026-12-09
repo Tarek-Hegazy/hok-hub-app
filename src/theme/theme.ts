@@ -102,27 +102,27 @@ export const lightColors: ThemeColors = {
   accent: "#8F642C",
   whatsapp: "#25D366",
 
-  background: "#F3F6FB",
-  backgroundSecondary: "#EEF3F9",
+  background: "#F6F0E4",
+  backgroundSecondary: "#EFE6D4",
 
-  surface: "#FFFFFF",
-  surfaceElevated: "#F8FAFD",
+  surface: "#FFFDF8",
+  surfaceElevated: "#FAF5EA",
 
-  navbar: "#FFFFFF",
+  navbar: "#FFFDF8",
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
   textMuted: "#6F7A8A",
   textHighlight: "#815820",
 
-  border: "#ADB9C9",
-  separator: "#D9E0E9",
+  border: "#C9BEAA",
+  separator: "#E1D8C9",
 
   primaryGradient: ["#D6B477", "#8F642C", "#704A1D"],
 
-  cardGradient: ["#FFFFFF", "#F8FAFD"],
+  cardGradient: ["#FFFDF8", "#F6F0E4"],
 
-  badgeBackground: "#FFF1D8",
+  badgeBackground: "#F2E5C7",
   badgeBorder: "#8F642C",
 
   success: "#237A4B",
@@ -134,5 +134,5 @@ export const lightColors: ThemeColors = {
 
   backgroundImage: null,
 
-  contentOverlay: "rgba(255,255,255,0.94)",
+  contentOverlay: "rgba(255,253,248,0.96)",
 };
