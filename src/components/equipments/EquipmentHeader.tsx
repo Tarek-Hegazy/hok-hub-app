@@ -10,8 +10,9 @@ import { ThemeColors } from "../../theme/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
-const HEADER_HEIGHT = 65;
+const HEADER_HEIGHT = 82;
 
 interface Props {
   item: Equipment;
@@ -46,10 +47,10 @@ export default function EquipmentHeader({ item }: Props) {
 
       {/* الجزء الأوسط: الاسم */}
       <View style={styles.titleContainer}>
-        <Text style={styles.headerItemName} numberOfLines={1}>
-          {item.name?.ar}
+        <Text style={styles.headerItemName} numberOfLines={2}>
+          {decodeUnicodeEscapes(item.name?.ar)}
         </Text>
-        <Text style={styles.headerEnglishName}>{item.name?.en}</Text>
+        <Text style={styles.headerEnglishName} numberOfLines={1}>{decodeUnicodeEscapes(item.name?.en)}</Text>
       </View>
 
       {/* الجزء الأيسر: الصورة */}
@@ -100,11 +101,12 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     headerItemName: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.bigCaption,
 
       color: theme.textPrimary,
 
       textAlign: "center",
+      writingDirection: "rtl",
     },
 
     headerEnglishName: {

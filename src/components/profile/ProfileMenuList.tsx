@@ -31,7 +31,6 @@ export default function ProfileMenuList({ theme }: Props) {
           color={theme.textSecondary}
         />
       </TouchableOpacity>
-      {/* ... أضف باقي عناصر القائمة هنا بنفس الطريقة ... */}
       <TouchableOpacity
         style={styles.menuItem}
         onPress={() => navigation.navigate("Contact")}
@@ -56,17 +55,19 @@ export default function ProfileMenuList({ theme }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    menuContainer: { paddingHorizontal: 20, paddingTop: 10 },
+    menuContainer: { paddingHorizontal: 20, paddingTop: 10, gap: 2 },
     menuItem: {
       backgroundColor: theme.surface,
-      padding: 15,
-      borderRadius: 4,
-      flexDirection: "row",
+      minHeight: 56,
+      paddingHorizontal: 15,
+      paddingVertical: 12,
+      borderRadius: 12,
+      flexDirection: "row-reverse",
       justifyContent: "space-between",
       alignItems: "center",
       marginTop: 10,
       borderWidth: 1,
       borderColor: theme.border,
     },
-    menuItemText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    menuItemText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
   });

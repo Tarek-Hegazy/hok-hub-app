@@ -30,16 +30,17 @@ import { AppNavigationProp } from "../../navigation/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
 import AppLoader from "../../components/shared/AppLoader"; // 1. استيراد AppLoader
+import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
 const getArabicName = (field: any): string => {
   if (!field) return "";
-  if (typeof field === "object" && field.ar) return field.ar;
-  if (typeof field === "string") return field;
+  if (typeof field === "object" && field.ar) return decodeUnicodeEscapes(field.ar);
+  if (typeof field === "string") return decodeUnicodeEscapes(field);
   return "";
 };
 const getEnglishName = (field: any): string => {
   if (!field) return "";
-  if (typeof field === "object" && field.en) return field.en;
+  if (typeof field === "object" && field.en) return decodeUnicodeEscapes(field.en);
   return "";
 };
 const getArabicCategories = (field: any): string[] => {
@@ -49,7 +50,7 @@ const getArabicCategories = (field: any): string[] => {
     .filter(
       (item) => item && typeof item === "object" && typeof item.ar === "string",
     )
-    .map((item) => item.ar);
+    .map((item) => decodeUnicodeEscapes(item.ar));
 };
 
 // const groupItemsByCategory = (
@@ -120,7 +121,7 @@ export default function EquipmentsListScreen() {
     }
 
     if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
+      const query = decodeUnicodeEscapes(searchQuery).toLowerCase().trim();
 
       items = items.filter(
         (item) =>
@@ -304,11 +305,13 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     itemName: {
-      ...TYPOGRAPHY.badge,
+      ...TYPOGRAPHY.caption,
 
       color: theme.textPrimary,
 
       textAlign: "center",
+      writingDirection: "rtl",
+      lineHeight: 18,
 
       marginTop: 6,
     },

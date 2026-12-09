@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { SHADOWS } from "../../theme/shadows";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   componentId: string;
@@ -34,7 +35,7 @@ export default function RecipeAvatar({
 
   const component = components.find((c) => c.id === componentId);
 
-  const displayName = component?.name?.ar || componentId.replace(/_/g, " ");
+  const displayName = decodeUnicodeEscapes(component?.name?.ar || componentId.replace(/_/g, " "));
 
   return (
     <TouchableOpacity
@@ -68,13 +69,13 @@ export default function RecipeAvatar({
         <View style={styles.expansionCard}>
           {!!component.short_description?.ar && (
             <Text style={styles.description}>
-              {component.short_description.ar}
+              {decodeUnicodeEscapes(component.short_description.ar)}
             </Text>
           )}
 
           {component.attributes?.slice(0, 3).map((attr, index) => (
             <Text key={index} style={styles.attribute}>
-              • {attr.name?.ar}: {attr.value}
+              • {decodeUnicodeEscapes(attr.name?.ar)}: {attr.value}
             </Text>
           ))}
         </View>
@@ -139,7 +140,7 @@ const createStyles = (theme: ThemeColors) =>
 
     quantityText: {
       fontSize: 9,
-      color: "#fff",
+      color: theme.background,
       fontWeight: "700",
     },
 
@@ -165,7 +166,8 @@ const createStyles = (theme: ThemeColors) =>
 
       color: theme.textSecondary,
 
-      textAlign: "center",
+      textAlign: "right",
+      writingDirection: "rtl",
 
       marginBottom: 6,
     },
@@ -178,5 +180,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
 
       marginTop: 2,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
   });

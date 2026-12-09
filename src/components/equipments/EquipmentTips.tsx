@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { RADIUS, SPACING } from "../../theme/layout";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   tips: Equipment["tips"];
@@ -28,7 +29,7 @@ export default function EquipmentTips({ tips }: Props) {
         <Text style={styles.title}>نصيحة الاستخدام</Text>
       </View>
 
-      <Text style={styles.descriptionText}>{tips}</Text>
+      <Text style={styles.descriptionText}>{decodeUnicodeEscapes(tips)}</Text>
     </View>
   );
 }
@@ -74,6 +75,8 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.caption,
 
       color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     iconWrapper: {
       width: 30,

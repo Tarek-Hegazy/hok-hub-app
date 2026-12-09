@@ -24,6 +24,7 @@ export default function ThemeSwitch() {
             <TouchableOpacity
               key={mode}
               accessibilityRole="radio"
+              accessibilityLabel={label}
               accessibilityState={{ checked: selected }}
               onPress={() => setThemeMode(mode)}
               style={[styles.option, selected && styles.selectedOption]}
@@ -38,11 +39,41 @@ export default function ThemeSwitch() {
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  container: { gap: 10, paddingVertical: 10 },
-  label: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, textAlign: "right" },
-  options: { flexDirection: "row-reverse", padding: 4, gap: 4, borderRadius: 12, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
-  option: { flex: 1, minHeight: 42, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, borderRadius: 9 },
-  selectedOption: { backgroundColor: theme.primary },
-  optionText: { ...TYPOGRAPHY.button, color: theme.textSecondary },
+  container: {
+    gap: 10,
+    padding: 14,
+    marginTop: 10,
+    borderRadius: 14,
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  label: {
+    ...TYPOGRAPHY.bigCaption,
+    color: theme.textPrimary,
+    textAlign: "right",
+    writingDirection: "rtl",
+  },
+  options: {
+    flexDirection: "row-reverse",
+    padding: 4,
+    gap: 4,
+    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  option: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  selectedOption: { backgroundColor: theme.primary, borderColor: theme.primaryDark },
+  optionText: { ...TYPOGRAPHY.button, color: theme.textSecondary, textAlign: "center", writingDirection: "rtl" },
   selectedOptionText: { color: theme.background },
 });

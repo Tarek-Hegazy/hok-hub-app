@@ -27,7 +27,7 @@ type EquipmentDetailRouteProp = RouteProp<
   "EquipmentDetail"
 >;
 
-const HEADER_HEIGHT = 80;
+const HEADER_HEIGHT = 98;
 
 export default function EquipmentDetailScreen() {
   const route = useRoute<EquipmentDetailRouteProp>();

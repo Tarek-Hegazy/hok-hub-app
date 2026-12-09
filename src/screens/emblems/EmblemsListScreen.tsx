@@ -24,6 +24,7 @@ import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import ArcanaDetailModal from "../../components/emblems/ArcanaDetailModal";
+import { localizedText } from "../../components/heroes/heroData";
 export default function EmblemsListScreen() {
   const [selectedEmblem, setSelectedEmblem] = useState<Emblem | null>(null);
   const [selectedArcana, setSelectedArcana] = useState<Talent | null>(null);
@@ -76,13 +77,28 @@ export default function EmblemsListScreen() {
           >
             <ImageWithFallback uri={item.icon_url} style={styles.itemImage} />
             <Text style={styles.itemName} numberOfLines={2}>
-              {item.name?.ar}
+              {localizedText(item.name, "أركانا")}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
     </View>
   );
+
+  const currentArcana = useMemo(() => {
+    switch (selectedArcanaTab) {
+      case "red":
+        return redArcana;
+      case "blue":
+        return blueArcana;
+      case "green":
+        return greenArcana;
+      default:
+        return redArcana;
+    }
+  }, [selectedArcanaTab, redArcana, blueArcana, greenArcana]);
+  const arcanaColor = selectedArcanaTab === "red" ? theme.error
+    : selectedArcanaTab === "blue" ? "#3B82F6" : theme.success;
 
   if (status !== "succeeded" && emblems.length === 0) {
     return (
@@ -95,22 +111,6 @@ export default function EmblemsListScreen() {
       </ScreenContainer>
     );
   }
-
-  const currentArcana = useMemo(() => {
-    switch (selectedArcanaTab) {
-      case "red":
-        return redArcana;
-
-      case "blue":
-        return blueArcana;
-
-      case "green":
-        return greenArcana;
-
-      default:
-        return redArcana;
-    }
-  }, [selectedArcanaTab, redArcana, blueArcana, greenArcana]);
 
   return (
     <ScreenContainer withImage>
@@ -134,7 +134,7 @@ export default function EmblemsListScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "red" && styles.redTabActive,
+                  selectedArcanaTab === "red" && [styles.tabChipActive, { borderColor: theme.error }],
                 ]}
                 onPress={() => setSelectedArcanaTab("red")}
               >
@@ -151,7 +151,7 @@ export default function EmblemsListScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "blue" && styles.blueTabActive,
+                  selectedArcanaTab === "blue" && [styles.tabChipActive, { borderColor: "#3B82F6" }],
                 ]}
                 onPress={() => setSelectedArcanaTab("blue")}
               >
@@ -168,7 +168,7 @@ export default function EmblemsListScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "green" && styles.greenTabActive,
+                  selectedArcanaTab === "green" && [styles.tabChipActive, { borderColor: theme.success }],
                 ]}
                 onPress={() => setSelectedArcanaTab("green")}
               >
@@ -192,25 +192,11 @@ export default function EmblemsListScreen() {
                 >
                   <ImageWithFallback
                     uri={item.icon_url}
-                    style={[
-                      styles.itemImage,
-
-                      selectedArcanaTab === "red" && {
-                        borderColor: "#EF4444",
-                      },
-
-                      selectedArcanaTab === "blue" && {
-                        borderColor: "#3B82F6",
-                      },
-
-                      selectedArcanaTab === "green" && {
-                        borderColor: "#22C55E",
-                      },
-                    ]}
+                    style={[styles.itemImage, { borderColor: arcanaColor }]}
                   />
 
                   <Text style={styles.itemName} numberOfLines={2}>
-                    {item.name?.ar}
+                    {localizedText(item.name, "أركانا")}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -295,6 +281,8 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.sm,
 
       minHeight: 36,
+      lineHeight: 18,
+      writingDirection: "rtl",
     },
 
     noResultsContainer: {
@@ -351,20 +339,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
 
-    redTabActive: {
-      backgroundColor: "rgba(239,68,68,0.15)",
-      borderColor: "#EF4444",
-    },
-
-    blueTabActive: {
-      backgroundColor: "rgba(59,130,246,0.15)",
-      borderColor: "#3B82F6",
-    },
-
-    greenTabActive: {
-      backgroundColor: "rgba(34,197,94,0.15)",
-      borderColor: "#22C55E",
-    },
+    tabChipActive: { backgroundColor: theme.badgeBackground, borderColor: theme.primary },
 
     tabText: {
       ...TYPOGRAPHY.bigCaption,

@@ -9,6 +9,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   itemId?: string;
@@ -34,7 +35,7 @@ export default function EquipmentAvatar({ itemId }: Props) {
       }
     >
       <ImageWithFallback uri={item.image_url} style={styles.avatar} />
-      <Text style={styles.name}>{item.name?.ar}</Text>
+      <Text numberOfLines={2} style={styles.name}>{decodeUnicodeEscapes(item.name?.ar)}</Text>
     </TouchableOpacity>
   );
 }
@@ -43,6 +44,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
       alignItems: "center",
+      width: 64,
       // margin: 5,
       // width: "20%",
       // marginTop: 20,
@@ -50,15 +52,15 @@ const createStyles = (theme: ThemeColors) =>
     avatar: {
       width: 40,
       height: 40,
-      borderRadius: "50%", // تم تعديلها لتكون مربعة
+      borderRadius: 20,
       borderWidth: 1.5,
       borderColor: theme.primary,
     },
     name: {
       ...TYPOGRAPHY.caption,
-      fontSize: 10,
       color: theme.textPrimary,
       marginTop: 5,
       textAlign: "center",
+      writingDirection: "rtl",
     },
   });

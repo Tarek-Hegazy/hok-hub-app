@@ -7,6 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   activeSkill: Equipment["active_skill"];
@@ -26,17 +27,17 @@ export default function EquipmentActiveSkill({ activeSkill }: Props) {
       <Text style={styles.mainTitle}>⚡ المهارة النشطة</Text>
 
       <View style={styles.skillCard}>
-        <Text style={styles.skillName}>{activeSkill.name?.ar}</Text>
+        <Text style={styles.skillName}>{decodeUnicodeEscapes(activeSkill.name?.ar)}</Text>
 
         <Text style={styles.skillDescription}>
-          {activeSkill.description?.ar}
+          {decodeUnicodeEscapes(activeSkill.description?.ar)}
         </Text>
 
         {!!activeSkill.cooldown && (
           <View style={styles.cooldownBadge}>
             <Ionicons name="time-outline" size={14} color={theme.primary} />
             <Text style={styles.cooldownText}>
-              {activeSkill.cooldown} ثانية
+              {decodeUnicodeEscapes(activeSkill.cooldown)} ثانية
             </Text>
           </View>
         )}
@@ -92,6 +93,8 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.badge,
 
       color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     cooldownBadge: {

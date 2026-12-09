@@ -10,6 +10,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   counteredBy: Equipment["countered_by"];
@@ -42,13 +43,13 @@ export default function EquipmentCounteredBy({
       <Text style={styles.mainTitle}>المضادات (Counters)</Text>
 
       {description && description.ar && (
-        <Text style={styles.mainDescription}>{description.ar}</Text>
+        <Text style={styles.mainDescription}>{decodeUnicodeEscapes(description.ar)}</Text>
       )}
       {counterNotes?.ar && (
         <View style={styles.notesBox}>
           <Text style={styles.notesTitle}>ملاحظات المواجهة</Text>
 
-          <Text style={styles.notesText}>{counterNotes.ar}</Text>
+          <Text style={styles.notesText}>{decodeUnicodeEscapes(counterNotes.ar)}</Text>
         </View>
       )}
 
@@ -75,7 +76,7 @@ export default function EquipmentCounteredBy({
           <View style={styles.listTags}>
             {effects.map((effect, index) => (
               <View key={`effect-${index}`} style={styles.effectChip}>
-                <Text style={styles.effectText}>{effect}</Text>
+                <Text style={styles.effectText}>{decodeUnicodeEscapes(effect)}</Text>
               </View>
             ))}
           </View>
@@ -108,7 +109,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
 
       color: theme.textHighlight,
 
-      // textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
 
       marginBottom: SPACING.sm,
 
@@ -123,7 +125,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
 
       color: theme.textSecondary,
 
-      // textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
 
       marginBottom: SPACING.md,
     },
@@ -138,6 +141,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       color: theme.textHighlight,
 
       marginBottom: SPACING.sm,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     listContainer: {
@@ -175,6 +180,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       ...TYPOGRAPHY.chip,
 
       color: theme.textPrimary,
+      writingDirection: "rtl",
     },
     notesBox: {
       backgroundColor: theme.badgeBackground,
@@ -195,6 +201,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       color: theme.textHighlight,
 
       marginBottom: 4,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     notesText: {
@@ -203,5 +211,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       color: theme.textSecondary,
 
       lineHeight: 18,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
   });

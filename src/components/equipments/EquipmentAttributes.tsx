@@ -5,6 +5,7 @@ import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const ATTRIBUTE_ICONS: {
   [key: string]: React.ComponentProps<typeof Ionicons>["name"];
@@ -47,7 +48,7 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
           <View key={`${attr.name?.en}-${index}`} style={styles.attrChip}>
             <Ionicons name={iconName} size={14} color={theme.primary} />
 
-            <Text style={styles.attrName}>{attr.name?.ar}</Text>
+            <Text style={styles.attrName}>{decodeUnicodeEscapes(attr.name?.ar)}</Text>
 
             <Text style={styles.statValue}>{attr.value}</Text>
           </View>
@@ -118,6 +119,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       color: theme.textPrimary,
 
       marginRight: 5,
+      writingDirection: "rtl",
     },
 
     statValue: {

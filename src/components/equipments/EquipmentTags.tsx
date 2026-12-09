@@ -4,6 +4,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   tags?: string[] | null;
@@ -77,11 +78,14 @@ export default function EquipmentTags({ tags }: Props) {
       {/* <Text style={styles.title}>التصنيفات</Text> */}
 
       <View style={styles.tagsContainer}>
-        {tags.map((tag) => (
-          <View key={tag} style={styles.tag}>
-            <Text style={styles.tagText}>{translateTag(tag)}</Text>
-          </View>
-        ))}
+        {tags.map((rawTag, index) => {
+          const tag = decodeUnicodeEscapes(rawTag);
+          return (
+            <View key={`${tag}-${index}`} style={styles.tag}>
+              <Text style={styles.tagText}>{translateTag(tag)}</Text>
+            </View>
+          );
+        })}
       </View>
     </View>
   );

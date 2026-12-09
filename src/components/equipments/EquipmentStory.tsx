@@ -4,6 +4,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   story: Equipment["story"];
@@ -17,7 +18,7 @@ export default function EquipmentStory({ story }: Props) {
     return null;
   }
 
-  return <Text style={styles.descriptionText}>{story.ar}</Text>;
+  return <Text style={styles.descriptionText}>{decodeUnicodeEscapes(story.ar)}</Text>;
 }
 
 const createStyles = (theme: ThemeColors) =>
@@ -27,6 +28,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 20,
       writingDirection: "rtl",
       color: theme.textSecondary,
+      textAlign: "right",
       paddingHorizontal: 20,
     },
   });

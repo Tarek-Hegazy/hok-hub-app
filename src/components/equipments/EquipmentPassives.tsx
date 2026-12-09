@@ -5,6 +5,7 @@ import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS, SPACING } from "../../theme/layout";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   passives: Equipment["passives"];
@@ -28,8 +29,8 @@ export default function EquipmentPassives({ passives }: Props) {
           style={styles.passiveItem}
         >
           <Text style={styles.passiveDescription}>
-            <Text style={styles.passiveName}>{passive.name?.ar}: </Text>
-            {passive.description?.ar}
+            <Text style={styles.passiveName}>{decodeUnicodeEscapes(passive.name?.ar)}: </Text>
+            {decodeUnicodeEscapes(passive.description?.ar)}
           </Text>
         </View>
       ))}
@@ -85,7 +86,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
 
       // textAlign: "right",
-
+      textAlign: "right",
+      writingDirection: "rtl",
       lineHeight: 22,
     },
   });

@@ -8,6 +8,7 @@ import { Emblem } from "../../store/slices/emblemsSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
+import { localizedText } from "../heroes/heroData";
 
 interface Props {
   emblem: Emblem;
@@ -28,7 +29,7 @@ export default function EmblemCard({ emblem, onPress }: Props) {
       <ImageWithFallback uri={emblem.role_icon} style={styles.icon} />
 
       <Text style={styles.name} numberOfLines={2}>
-        {emblem.name?.ar}
+        {localizedText(emblem.name, "ميزة")}
       </Text>
     </TouchableOpacity>
   );
@@ -64,7 +65,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     name: {
-      ...TYPOGRAPHY.badge,
+      ...TYPOGRAPHY.caption,
 
       color: theme.textPrimary,
 
@@ -72,7 +73,8 @@ const createStyles = (theme: ThemeColors) =>
 
       fontFamily: APP_FONT.bold,
 
-      lineHeight: 16,
+      lineHeight: 18,
+      writingDirection: "rtl",
 
       // minHeight: 28,
     },

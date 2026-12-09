@@ -20,6 +20,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { SPACING, RADIUS } from "../../theme/layout";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { decodeUnicodeEscapes, localizedText } from "../heroes/heroData";
 
 interface Props {
   arcana: Talent | null;
@@ -59,9 +60,9 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
               <ImageWithFallback uri={arcana.icon_url} style={styles.image} />
 
               <View style={styles.headerInfo}>
-                <Text style={styles.arName}>{arcana.name?.ar}</Text>
+                <Text style={styles.arName}>{localizedText(arcana.name, "أركانا")}</Text>
 
-                <Text style={styles.enName}>{arcana.name?.en}</Text>
+                <Text style={styles.enName}>{decodeUnicodeEscapes(arcana.name?.en)}</Text>
 
                 <View
                   style={[
@@ -82,14 +83,14 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
             <View style={styles.sectionCard}>
               <Text style={styles.sectionTitle}>التأثيرات</Text>
 
-              <Text style={styles.content}>{arcana.benefits?.ar}</Text>
+              <Text style={styles.content}>{localizedText(arcana.benefits, "")}</Text>
             </View>
 
-            {!!arcana.description?.ar && (
+            {!!localizedText(arcana.description, "") && (
               <View style={styles.sectionCard}>
                 <Text style={styles.sectionTitle}>الوصف</Text>
 
-                <Text style={styles.content}>{arcana.description.ar}</Text>
+                <Text style={styles.content}>{localizedText(arcana.description, "")}</Text>
               </View>
             )}
 
@@ -115,7 +116,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.85)",
+      backgroundColor: theme.backdrop,
       justifyContent: "center",
       alignItems: "center",
     },
@@ -156,6 +157,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textHighlight,
 
       textAlign: "center",
+      writingDirection: "rtl",
     },
 
     enName: {
@@ -202,6 +204,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
 
       lineHeight: 22,
+      writingDirection: "rtl",
+      textAlign: "right",
     },
     header: {
       flexDirection: "row-reverse",
@@ -217,20 +221,9 @@ const createStyles = (theme: ThemeColors) =>
       marginRight: 14,
     },
 
-    redBadge: {
-      backgroundColor: "rgba(239,68,68,0.15)",
-      borderColor: "#EF4444",
-    },
-
-    blueBadge: {
-      backgroundColor: "rgba(59,130,246,0.15)",
-      borderColor: "#3B82F6",
-    },
-
-    greenBadge: {
-      backgroundColor: "rgba(34,197,94,0.15)",
-      borderColor: "#22C55E",
-    },
+    redBadge: { backgroundColor: theme.badgeBackground, borderColor: theme.error },
+    blueBadge: { backgroundColor: theme.badgeBackground, borderColor: "#3B82F6" },
+    greenBadge: { backgroundColor: theme.badgeBackground, borderColor: theme.success },
 
     sectionCard: {
       backgroundColor: theme.surface,

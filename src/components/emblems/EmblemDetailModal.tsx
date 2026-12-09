@@ -18,6 +18,7 @@ import { Talent } from "../../store/slices/talentsSlice";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
+import { decodeUnicodeEscapes, localizedText } from "../heroes/heroData";
 
 type RecommendedArcana = {
   red?: string[];
@@ -30,7 +31,7 @@ interface Props {
   onClose: () => void;
 }
 
-const HEADER_HEIGHT = 96;
+const HEADER_HEIGHT = 104;
 
 export default function EmblemDetailModal({ emblem, onClose }: Props) {
   const { theme } = useTheme();
@@ -52,11 +53,13 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
 
   const greenArcana = getArcana(recommended.green);
 
+  const arcanaColors = { red: theme.error, blue: "#3B82F6", green: theme.success };
+
   const renderArcana = (talent: Talent) => (
     <View key={talent.id} style={styles.arcanaCard}>
       <ImageWithFallback uri={talent.icon_url} style={styles.arcanaIcon} />
 
-      <Text style={styles.arcanaName}>{talent.name?.ar}</Text>
+      <Text style={styles.arcanaName} numberOfLines={2}>{localizedText(talent.name, "أركانا")}</Text>
     </View>
   );
 
@@ -80,10 +83,10 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 />
               </View>
               <View style={styles.headerText}>
-                <Text style={{ ...TYPOGRAPHY.h3, color: theme.textHighlight }}>
-                  {emblem.name?.ar}
+                <Text style={styles.title} numberOfLines={2}>
+                  {localizedText(emblem.name, "ميزة")}
                 </Text>
-                <Text style={styles.englishName}>{emblem.name?.en}</Text>
+                <Text style={styles.englishName} numberOfLines={1}>{decodeUnicodeEscapes(emblem.name?.en)}</Text>
               </View>
             </View>
             <TouchableOpacity style={styles.closeButton} onPress={onClose}>
@@ -103,28 +106,28 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 flexGrow: 1,
               }}
             >
-              <Text style={styles.summary}>{emblem.summary?.ar}</Text>
+              {!!localizedText(emblem.summary, "") && <Text style={styles.summary}>{localizedText(emblem.summary, "")}</Text>}
 
-              <Text style={styles.description}>{emblem.description?.ar}</Text>
+              {!!localizedText(emblem.description, "") && <Text style={styles.description}>{localizedText(emblem.description, "")}</Text>}
 
               <View
                 style={[
                   styles.sectionCard,
-                  { borderColor: "#DC2626" }, // الأحمر
+                  { borderColor: arcanaColors.red },
                 ]}
               >
                 {/* <View
                   style={[
                     styles.colorBadge,
-                    { backgroundColor: "rgba(220,38,38,0.15)" },
+                    { backgroundColor: theme.badgeBackground },
                   ]}
                 >
-                  <Text style={[styles.colorBadgeText, { color: "#DC2626" }]}>
+                  <Text style={[styles.colorBadgeText, { color: theme.error }]}>
                     الأركانا الحمراء
                   </Text>
                 </View> */}
                 <Text style={styles.sectionDescription}>
-                  {emblem.red_description?.ar}
+                  {localizedText(emblem.red_description, "")}
                 </Text>
                 <View style={styles.arcanaGrid}>
                   {redArcana.map(renderArcana)}
@@ -134,21 +137,21 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
               <View
                 style={[
                   styles.sectionCard,
-                  { borderColor: "#2563EB" }, // الأحمر
+                  { borderColor: arcanaColors.blue },
                 ]}
               >
                 {/* <View
                   style={[
                     styles.colorBadge,
-                    { backgroundColor: "rgba(220,38,38,0.15)" },
+                    { backgroundColor: theme.badgeBackground },
                   ]}
                 >
-                  <Text style={[styles.colorBadgeText, { color: "#2563EB" }]}>
+                  <Text style={[styles.colorBadgeText, { color: "#3B82F6" }]}>
                     الأركانا الزرقاء
                   </Text>
                 </View> */}
                 <Text style={styles.sectionDescription}>
-                  {emblem.blue_description?.ar}
+                  {localizedText(emblem.blue_description, "")}
                 </Text>
                 <View style={styles.arcanaGrid}>
                   {blueArcana.map(renderArcana)}
@@ -158,21 +161,21 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
               <View
                 style={[
                   styles.sectionCard,
-                  { borderColor: "#16A34A" }, // الأحمر
+                  { borderColor: arcanaColors.green },
                 ]}
               >
                 {/* <View
                   style={[
                     styles.colorBadge,
-                    { backgroundColor: "rgba(220,38,38,0.15)" },
+                    { backgroundColor: theme.badgeBackground },
                   ]}
                 >
-                  <Text style={[styles.colorBadgeText, { color: "#16A34A" }]}>
+                  <Text style={[styles.colorBadgeText, { color: theme.success }]}>
                     الأركانا الخضراء
                   </Text>
                 </View> */}
                 <Text style={styles.sectionDescription}>
-                  {emblem.green_description?.ar}
+                  {localizedText(emblem.green_description, "")}
                 </Text>
                 <View style={styles.arcanaGrid}>
                   {greenArcana.map(renderArcana)}
@@ -190,7 +193,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.85)",
+      backgroundColor: theme.backdrop,
       justifyContent: "center",
       alignItems: "center",
     },
@@ -231,7 +234,7 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: theme.navbar,
 
-      height: 80,
+      height: 92,
 
       borderBottomWidth: 1,
       borderBottomColor: theme.separator,
@@ -259,12 +262,15 @@ const createStyles = (theme: ThemeColors) =>
     englishName: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
-      // fontSize: 14,
+      writingDirection: "ltr",
     },
+    title: { ...TYPOGRAPHY.h3, color: theme.textHighlight, textAlign: "right", writingDirection: "rtl" },
     summary: {
       ...TYPOGRAPHY.caption,
       color: theme.textHighlight,
       marginBottom: 6,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     description: {
@@ -272,6 +278,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       lineHeight: 16,
       marginBottom: 10,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     section: {
@@ -299,6 +307,8 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 16,
 
       marginBottom: 10,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     arcanaGrid: {
@@ -337,6 +347,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
 
       textAlign: "center",
+      writingDirection: "rtl",
+      lineHeight: 18,
     },
     sectionCard: {
       backgroundColor: theme.surface,
