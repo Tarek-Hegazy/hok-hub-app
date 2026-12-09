@@ -19,6 +19,7 @@ import { SPACING, RADIUS } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const { width } = Dimensions.get("window");
 
@@ -95,26 +96,26 @@ export default function FeaturedCarousel() {
 
             {item.badge_text ? (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>{item.badge_text}</Text>
+                <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
               </View>
             ) : null}
 
             <View style={styles.content}>
               {item.title ? (
-                <Text numberOfLines={1} style={styles.title}>
-                  {item.title}
+                <Text numberOfLines={2} style={styles.title}>
+                  {decodeUnicodeEscapes(item.title)}
                 </Text>
               ) : null}
 
               {item.subtitle ? (
                 <Text numberOfLines={2} style={styles.subtitle}>
-                  {item.subtitle}
+                  {decodeUnicodeEscapes(item.subtitle)}
                 </Text>
               ) : null}
 
               {item.button_text && item.action_type !== "none" ? (
                 <View style={styles.button}>
-                  <Text style={styles.buttonText}>{item.button_text}</Text>
+                  <Text style={styles.buttonText}>{decodeUnicodeEscapes(item.button_text)}</Text>
                 </View>
               ) : null}
             </View>
@@ -149,7 +150,7 @@ const createStyles = (theme: ThemeColors) =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.20)",
+      backgroundColor: "rgba(0,0,0,0.45)",
     },
 
     badge: {
@@ -164,7 +165,7 @@ const createStyles = (theme: ThemeColors) =>
 
     badgeText: {
       ...TYPOGRAPHY.badge,
-      color: "#FFF",
+      color: theme.background,
     },
 
     content: {
@@ -176,12 +177,12 @@ const createStyles = (theme: ThemeColors) =>
 
     title: {
       ...TYPOGRAPHY.h4,
-      color: "#FFF",
+      color: "#FFFFFF",
     },
 
     subtitle: {
       ...TYPOGRAPHY.caption,
-      color: "#FFF",
+      color: "#FFFFFF",
       opacity: 0.9,
       marginTop: 4,
     },
@@ -197,6 +198,6 @@ const createStyles = (theme: ThemeColors) =>
 
     buttonText: {
       ...TYPOGRAPHY.button,
-      color: "#FFF",
+      color: theme.background,
     },
   });

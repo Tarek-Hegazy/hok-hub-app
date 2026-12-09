@@ -11,6 +11,7 @@ import ImageWithFallback from "./ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const CARD_HEIGHT = 90;
 const IMAGE_HEIGHT = CARD_HEIGHT * 1.5;
@@ -55,7 +56,9 @@ export default function SectionCard({
         />
       </Animated.View>
       <View style={styles.overlay} />
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} numberOfLines={2}>
+        {decodeUnicodeEscapes(title)}
+      </Text>
       <Ionicons name="chevron-back-outline" style={styles.arrowIcon} />
     </TouchableOpacity>
   );
@@ -87,15 +90,16 @@ const createStyles = (theme: ThemeColors) =>
     title: {
       ...TYPOGRAPHY.h1,
       fontSize: 24,
-      color: theme.textHighlight, // 3. استخدام لون العنوان الرسمي
+      color: "#FFFFFF",
       flex: 1,
-      // textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
       textShadowColor: "rgba(0, 0, 0, 0.75)",
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 4,
     },
     arrowIcon: {
       fontSize: 28,
-      color: theme.textHighlight, // 3. استخدام نفس لون العنوان
+      color: "#FFFFFF",
     },
   });

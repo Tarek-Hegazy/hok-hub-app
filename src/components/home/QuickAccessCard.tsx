@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
 import { formatViewCount } from "../../utils/formatViewCount"; // دالة جديدة لتنسيق عدد المشاهدات
+import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   title: string;
@@ -31,7 +32,7 @@ export default function QuickAccessCard({
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <ImageWithFallback uri={imageUri} style={styles.image} />
       <View style={styles.overlay} />
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
 
       {viewCount !== undefined && (
         <View style={styles.viewCountBadge}>
@@ -70,7 +71,7 @@ const createStyles = (theme: ThemeColors) =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: theme.overlay,
+      backgroundColor: "rgba(0,0,0,0.45)",
     },
 
     title: {

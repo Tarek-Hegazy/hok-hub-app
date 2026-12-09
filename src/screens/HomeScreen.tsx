@@ -35,6 +35,7 @@ import DailyRewardModal from "../components/home/DailyRewardModal"; // ✨ 1. ا
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
+import { decodeUnicodeEscapes } from "../components/heroes/heroData";
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -149,7 +150,7 @@ export default function HomeScreen() {
             {dailyEvent && (
               <View style={styles.eventBadge}>
                 <Text style={styles.eventBadgeText}>
-                  {dailyEvent.badge_text}
+                  {decodeUnicodeEscapes(dailyEvent.badge_text)}
                 </Text>
               </View>
             )}
@@ -167,7 +168,7 @@ export default function HomeScreen() {
               return (
                 <View key={section.id} style={styles.cardWrapper}>
                   <QuickAccessCard
-                    title={section.title.ar}
+                    title={decodeUnicodeEscapes(section.title.ar)}
                     imageUri={section.image_url}
                     viewCount={viewCount}
                     onPress={() => {

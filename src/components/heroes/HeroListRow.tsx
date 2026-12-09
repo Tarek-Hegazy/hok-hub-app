@@ -17,16 +17,16 @@ interface Props {
 const getTierColor = (tier: string | null | undefined, theme: ThemeColors): string => {
   switch (tier) {
     case "S":
-      return "#D4A84F";
+      return theme.primary;
 
     case "A":
-      return "#6DBB4F";
+      return theme.success;
 
     case "B":
-      return "#E38B3D";
+      return theme.warning;
 
     case "C":
-      return "#8B8B8B";
+      return theme.textMuted;
 
     default:
       return theme.textMuted;
@@ -52,7 +52,7 @@ const formatRolesText = (rawRole: unknown): string => {
     return role
       .map((item: unknown) => {
         if (typeof item === "string") return decodeUnicodeEscapes(item);
-        if (item && typeof item === "object" && "ar" in item) {
+        if (item && typeof item === "object" && ("ar" in item || "en" in item)) {
           return localizedText(item);
         }
         return "";
@@ -63,14 +63,14 @@ const formatRolesText = (rawRole: unknown): string => {
 
   if (typeof role === "object") {
     const roleObj = role as { ar?: unknown; all?: unknown };
+    if (typeof roleObj.ar === "string" && roleObj.ar.trim()) {
+      return decodeUnicodeEscapes(roleObj.ar);
+    }
     if (Array.isArray(roleObj.all) && roleObj.all.length > 0) {
       const allValues = roleObj.all
         .map((v: unknown) => (typeof v === "string" ? decodeUnicodeEscapes(v) : ""))
         .filter(Boolean);
       if (allValues.length > 0) return allValues.join(" • ");
-    }
-    if (typeof roleObj.ar === "string" && roleObj.ar.trim()) {
-      return decodeUnicodeEscapes(roleObj.ar);
     }
   }
 
@@ -85,7 +85,7 @@ const formatLaneText = (rawLane: unknown): string => {
     return lane
       .map((item: unknown) => {
         if (typeof item === "string") return decodeUnicodeEscapes(item);
-        if (item && typeof item === "object" && "ar" in item) {
+        if (item && typeof item === "object" && ("ar" in item || "en" in item)) {
           return localizedText(item);
         }
         return "";
@@ -94,9 +94,8 @@ const formatLaneText = (rawLane: unknown): string => {
       .join(" • ");
   }
 
-  if (typeof lane === "object" && "ar" in lane) {
-    const arVal = (lane as { ar?: unknown }).ar;
-    return decodeUnicodeEscapes(arVal);
+  if (typeof lane === "object" && ("ar" in lane || "en" in lane)) {
+    return localizedText(lane);
   }
 
   return "";
@@ -152,14 +151,14 @@ export default function HeroListRow({ hero, onPress }: Props) {
       {/* Content */}
 
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.name}>
+        <Text numberOfLines={2} style={styles.name}>
           {heroName}
         </Text>
 
-        <Text numberOfLines={1} style={styles.subtitle}>
+        <Text numberOfLines={2} style={styles.subtitle}>
           {roles}
           {lane ? (
-            <Text numberOfLines={1} style={styles.lane}>
+            <Text style={styles.lane}>
               {" - "}
               {lane}
             </Text>
@@ -181,7 +180,7 @@ export default function HeroListRow({ hero, onPress }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      height: 82,
+      minHeight: 94,
 
       flexDirection: "row-reverse",
 
@@ -210,16 +209,19 @@ const createStyles = (theme: ThemeColors) =>
 
     content: {
       flex: 1,
+      minWidth: 0,
 
       marginHorizontal: 12,
 
-      alignItems: "flex-start",
+      alignItems: "flex-end",
     },
 
     name: {
       ...TYPOGRAPHY.body,
 
       color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     subtitle: {
@@ -228,6 +230,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
 
       marginTop: 2,
+      textAlign: "right",
+      writingDirection: "rtl",
+      flexShrink: 1,
     },
 
     lane: {
@@ -236,6 +241,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
 
       marginTop: 2,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     tierContainer: {

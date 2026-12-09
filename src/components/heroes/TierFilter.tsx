@@ -7,7 +7,9 @@ import {
   View,
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { decodeUnicodeEscapes } from "./heroData";
 
 interface Props {
   tiers: string[];
@@ -19,7 +21,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 50 }}>
+    <View style={{ height: 52 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -35,7 +37,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
         {tiers.map((tier) => (
           <TierChip
             key={tier}
-            label={tier}
+            label={decodeUnicodeEscapes(tier)}
             active={selectedTier === tier}
             onPress={() => onSelect(tier)}
             theme={theme}
@@ -46,7 +48,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   );
 }
 
-function TierChip({ label, active, onPress, theme }: any) {
+function TierChip({ label, active, onPress, theme }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors }) {
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -62,7 +64,8 @@ function TierChip({ label, active, onPress, theme }: any) {
       <Text
         style={{
           ...TYPOGRAPHY.caption,
-          color: active ? "#fff" : theme.textSecondary,
+          color: active ? theme.background : theme.textSecondary,
+          writingDirection: "rtl",
         }}
       >
         {label}
@@ -76,7 +79,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 16,
     gap: 8,
-    paddingBottom: 12,
+    paddingBottom: 6,
   },
 
   chip: {

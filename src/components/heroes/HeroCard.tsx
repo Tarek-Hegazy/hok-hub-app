@@ -103,7 +103,7 @@ export default function HeroCard({ hero, onPress }: Props) {
         style={styles.nameBanner}
         resizeMode="stretch"
       >
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={2}>
           {localizedText(hero.name, "بطل")}
         </Text>
       </ImageBackground>
@@ -185,7 +185,7 @@ const createStyles = (theme: ThemeColors) =>
 
       left: 0,
       right: 0,
-      bottom: -12,
+      bottom: 0,
 
       height: 62,
 
@@ -201,6 +201,8 @@ const createStyles = (theme: ThemeColors) =>
       color: "#FFFFFF",
 
       textAlign: "center",
+      writingDirection: "rtl",
+      lineHeight: 19,
 
       paddingBottom: 4,
 

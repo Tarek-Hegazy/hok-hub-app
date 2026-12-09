@@ -16,10 +16,14 @@ import { ThemeColors } from "../../theme/theme";
 import CustomHeader from "../../components/shared/CustomHeader";
 import AppLoader from "../../components/shared/AppLoader";
 import TierFilter from "../../components/heroes/TierFilter";
+import { decodeUnicodeEscapes, localizedText } from "../../components/heroes/heroData";
 
 const normalizeArabic = (text: string): string => {
   if (!text) return "";
-  return text.replace(/[أإآ]/g, "ا").replace(/[\u064B-\u0652]/g, "");
+  return decodeUnicodeEscapes(text)
+    .normalize("NFKC")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "");
 };
 
 const parseJsonIfNeeded = (val: unknown): unknown => {
@@ -40,9 +44,9 @@ const extractRoleValues = (rawRole: unknown): string[] => {
   if (Array.isArray(role)) {
     return role
       .map((item: unknown) => {
-        if (typeof item === "string") return item;
-        if (item && typeof item === "object" && "ar" in item) {
-          return String((item as { ar?: unknown }).ar || "");
+        if (typeof item === "string") return decodeUnicodeEscapes(item);
+        if (item && typeof item === "object" && ("ar" in item || "en" in item)) {
+          return localizedText(item);
         }
         return "";
       })
@@ -51,21 +55,12 @@ const extractRoleValues = (rawRole: unknown): string[] => {
 
   if (typeof role === "object") {
     const roleObj = role as { ar?: unknown; all?: unknown };
-    const values: string[] = [];
-
-    if (Array.isArray(roleObj.all)) {
-      roleObj.all.forEach((v: unknown) => {
-        if (typeof v === "string" && v.trim()) {
-          values.push(v.trim());
-        }
-      });
-    }
-
-    if (typeof roleObj.ar === "string" && roleObj.ar.trim()) {
-      values.push(roleObj.ar.trim());
-    }
-
-    return values;
+    if (typeof roleObj.ar === "string" && roleObj.ar.trim()) return [decodeUnicodeEscapes(roleObj.ar)];
+    return Array.isArray(roleObj.all)
+      ? roleObj.all
+          .filter((value): value is string => typeof value === "string" && !!value.trim())
+          .map((value) => decodeUnicodeEscapes(value))
+      : [];
   }
 
   return [];
@@ -78,18 +73,18 @@ const extractLaneValues = (rawLane: unknown): string[] => {
   if (Array.isArray(lane)) {
     return lane
       .map((item: unknown) => {
-        if (typeof item === "string") return item;
-        if (item && typeof item === "object" && "ar" in item) {
-          return String((item as { ar?: unknown }).ar || "");
+        if (typeof item === "string") return decodeUnicodeEscapes(item);
+        if (item && typeof item === "object" && ("ar" in item || "en" in item)) {
+          return localizedText(item);
         }
         return "";
       })
       .filter((v): v is string => Boolean(v));
   }
 
-  if (typeof lane === "object" && "ar" in lane) {
-    const arVal = (lane as { ar?: unknown }).ar;
-    return typeof arVal === "string" && arVal.trim() ? [arVal.trim()] : [];
+  if (typeof lane === "object" && ("ar" in lane || "en" in lane)) {
+    const laneLabel = localizedText(lane);
+    return laneLabel ? [laneLabel] : [];
   }
 
   return [];
@@ -130,7 +125,7 @@ export default function HeroesListScreen() {
   const lanes = useMemo(() => getUniqueValues(allHeroes, "lane"), [allHeroes]);
   const tiers = useMemo(() => {
     const values = allHeroes
-      .map((hero) => hero.tier)
+      .map((hero) => decodeUnicodeEscapes(hero.tier))
       .filter((tier): tier is string => Boolean(tier));
 
     return [...new Set(values)];
@@ -152,14 +147,16 @@ export default function HeroesListScreen() {
       const normalizedQuery = normalizeArabic(searchQuery.toLowerCase().trim());
       heroes = heroes.filter(
         (hero) =>
-          normalizeArabic(hero.name?.ar || "")
+          normalizeArabic(localizedText(hero.name, ""))
             .toLowerCase()
             .includes(normalizedQuery) ||
-          (hero.name?.en || "").toLowerCase().includes(normalizedQuery),
+          normalizeArabic(decodeUnicodeEscapes(hero.name?.en))
+            .toLowerCase()
+            .includes(normalizedQuery),
       );
     }
     if (selectedTier) {
-      heroes = heroes.filter((hero) => hero.tier === selectedTier);
+      heroes = heroes.filter((hero) => decodeUnicodeEscapes(hero.tier) === selectedTier);
     }
     return heroes;
   }, [allHeroes, searchQuery, selectedRole, selectedLane, selectedTier]);
