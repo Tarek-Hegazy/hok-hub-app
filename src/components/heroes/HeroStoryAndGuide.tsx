@@ -9,7 +9,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "./heroData";
 
-interface Props { hero: Hero; onPlayVideo?: (target: string, title: string, subtitle: string) => void }
+interface Props { hero: Hero; onPlayVideo?: (target: string | null, title: string, subtitle: string) => void }
 type RecordValue = Record<string, unknown>;
 
 function parseRecord(value: unknown): unknown {
@@ -32,28 +32,51 @@ function cleanText(value: unknown): string {
   return "";
 }
 
-function getVideoTarget(value: unknown, depth = 0): string | null {
-  if (depth > 6) return null;
+function isExpiredVideoUrl(url: string, expireTime?: unknown): boolean {
+  const toTimestamp = (value: unknown): number | null => {
+    if (typeof value !== "string" && typeof value !== "number") return null;
+    const numeric = Number(value);
+    if (Number.isFinite(numeric) && numeric > 0) return numeric < 1e12 ? numeric * 1000 : numeric;
+    const parsed = Date.parse(String(value));
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const expiresAt = toTimestamp(expireTime);
+  if (expiresAt != null && expiresAt <= Date.now()) return true;
+  try {
+    const query = new URL(url).searchParams;
+    const tokenExpiry = toTimestamp(query.get("t"));
+    return tokenExpiry != null && tokenExpiry <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function getVideoTarget(value: unknown, depth = 0, inheritedExpiry?: unknown): string | null {
+  if (depth > 8) return null;
   const parsed = parseRecord(value);
-  if (typeof parsed === "string") return decodeUnicodeEscapes(parsed) || null;
+  if (typeof parsed === "string") {
+    const target = decodeUnicodeEscapes(parsed);
+    return target && !isExpiredVideoUrl(target, inheritedExpiry) ? target : null;
+  }
   if (Array.isArray(parsed)) {
-    for (const entry of parsed) {
-      const target = getVideoTarget(entry, depth + 1);
-      if (target) return target;
-    }
-    return null;
+    const candidates = parsed.flatMap((entry) => {
+      const target = getVideoTarget(entry, depth + 1, inheritedExpiry);
+      return target ? [target] : [];
+    });
+    return candidates.find((candidate) => /\.mp4(?:[?#]|$)/i.test(candidate)) || candidates[0] || null;
   }
   if (!parsed || typeof parsed !== "object") return null;
   const record = parsed as RecordValue;
-  // Promotional entries often include both a media URL and platform-specific IDs;
-  // use the direct stream first so the shared modal can play it inline.
-  for (const key of ["mediaURL", "mediaUrl", "videoUrl", "video_url", "playURL", "playUrl", "url", "uri", "src", "youtubeId", "youtube_id", "videoId", "video_id"]) {
-    const target = getVideoTarget(record[key], depth + 1);
+  const recordExpiry = record.expireTime ?? record.expire_time;
+  const hasStableStream = ["mediaURL", "mediaUrl", "videoUrl", "video_url"].some((key) => record[key] != null);
+  // Prefer stable media/transcode URLs over signed playback URLs.
+  for (const key of ["mediaURL", "mediaUrl", "transcodeInfo", "transcode_info", "world", "video", "storyVideo", "videoUrl", "video_url", "url", "uri", "src", "playURLInfoList", "playUrlInfoList", "play_url_info_list", "playURL", "playUrl", "youtube", "youtubeId", "youtube_id", "videoId", "video_id"]) {
+    const isSignedOrTranscode = /^(?:transcodeInfo|transcode_info|playURL|playUrl|playURLInfoList|playUrlInfoList|play_url_info_list)$/.test(key);
+    const keyExpiry = isSignedOrTranscode
+      ? recordExpiry ?? inheritedExpiry
+      : inheritedExpiry ?? (!hasStableStream ? recordExpiry : undefined);
+    const target = getVideoTarget(record[key], depth + 1, keyExpiry);
     if (target) return target;
-  }
-  for (const key of ["video", "storyVideo", "youtube", "playURLInfoList", "playUrlInfoList", "play_url_info_list", "urlInfoList"]) {
-    const nested = getVideoTarget(record[key], depth + 1);
-    if (nested) return nested;
   }
   return null;
 }
@@ -185,11 +208,11 @@ export default function HeroStoryAndGuide({ hero, onPlayVideo }: Props) {
     <>
     <View style={styles.container}>
       {!!description && <Text style={styles.descriptionText}>{description}</Text>}
-      {!!storyVideoData && <TouchableOpacity style={styles.storyVideoCard} onPress={() => storyVideo && onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={storyVideo ? 0.85 : 1} disabled={!storyVideo}>
+      {!!storyVideoData && <TouchableOpacity style={styles.storyVideoCard} onPress={() => onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={0.85}>
         {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name={storyVideo ? "play-circle" : "videocam-outline"} size={44} color="#FFFFFF" /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name={storyVideo ? "play-circle" : "videocam-outline"} size={44} color="#FFFFFF" /></View>}
         <Text style={styles.videoActionText}>{storyVideoTitle}</Text>
         {!!storyVideoSubtitle && <Text style={styles.descriptionText}>{storyVideoSubtitle}</Text>}
-        {!storyVideo && <Text style={styles.videoNotice}>رابط الفيديو غير متاح حالياً</Text>}
+        {!storyVideo && <Text style={styles.videoNotice}>فيديو البطل غير متاح حالياً من المصدر</Text>}
       </TouchableOpacity>}
       {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><Text style={styles.descriptionText}>{playstyle}</Text></>}
       {!!storyText && <><Text style={styles.sectionTitle}>القصة</Text><Text style={styles.descriptionText}>{storyText}</Text></>}

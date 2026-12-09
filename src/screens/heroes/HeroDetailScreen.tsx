@@ -89,7 +89,7 @@ export default function HeroDetailScreen() {
   // حالة المودال الجديد
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
-    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string } | null;
+    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string; unavailableMessage?: string } | null;
   }>({ visible: false, video: null });
 
   // ✨ ٣. تعريف الدالة بالاسم والنوع الصحيحين
@@ -111,9 +111,8 @@ export default function HeroDetailScreen() {
       },
     });
   };
-  const handleStoryVideoPress = (target: string, title: string, subtitle: string) => {
-    const trimmedTarget = target.trim().startsWith("//") ? `https:${target.trim()}` : target.trim();
-    if (!trimmedTarget) return;
+  const handleStoryVideoPress = (target: string | null, title: string, subtitle: string) => {
+    const trimmedTarget = target?.trim().startsWith("//") ? `https:${target.trim()}` : target?.trim() || "";
     const isMediaPath = trimmedTarget.startsWith("/") || /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(trimmedTarget);
     const isUrl = /^https?:\/\//i.test(trimmedTarget);
     const videoId = isUrl ? getYoutubeId(trimmedTarget) : isMediaPath ? null : trimmedTarget;
@@ -124,6 +123,7 @@ export default function HeroDetailScreen() {
         title: title || "فيديو البطل",
         channelName: subtitle || "فيديو البطل",
         subtitle: subtitle || undefined,
+        unavailableMessage: "فيديو البطل غير متاح حالياً من المصدر",
       },
     });
   };
