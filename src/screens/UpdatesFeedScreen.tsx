@@ -253,6 +253,20 @@ function patchEntries(value: unknown, depth = 0): FeedObject[] {
   return hasEntryLabel ? [object, ...discovered] : discovered;
 }
 
+function patchAdjustmentLabel(value: string | null): string | null {
+  if (!value) return null;
+  if (/quality\s*upgrade|upgrade\s*quality|ترقية\s*الجودة/i.test(value)) return "ترقية الجودة";
+  if (/skill.*effect|effect.*skill|تأثير\s*المهارة/i.test(value)) return "تعديل تأثير المهارة";
+  if (/(stat|attribute).*(adjust|change)|تعديل\s*(الإحصاءات|الاحصائيات)/i.test(value)) return "تعديل الإحصاءات";
+  if (/(stat|attribute).*(buff|increase|enhance)|تعزيز\s*(الإحصاءات|الاحصائيات)/i.test(value)) return "تعزيز الإحصاءات";
+  if (/buff|تعزيز|زيادة|تقوية/i.test(value)) return "تعزيز الإحصاءات";
+  if (/nerf|weaken|إضعاف|اضعاف|تقليل/i.test(value)) return "تعديل الإحصاءات";
+  if (/mechanic|mechanics|ميكانيك/i.test(value)) return "تعديل تأثير المهارة";
+  if (/adjust|change|تعديل|تغيير|موازنة/i.test(value)) return "تعديلات أخرى";
+  if (/^(hero|item|feature|patch|season|adjustment|change)$/i.test(value.trim())) return null;
+  return value;
+}
+
 function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item: HokFeedItem; styles: ReturnType<typeof createStyles> }) {
   const data = asObject(payload.data);
   const candidates = [data.list, payload.list, payload.items, payload.sections, payload.changes, payload.updates, payload.patchList, payload.patch_list, payload.patch, payload.data];
@@ -262,50 +276,53 @@ function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item
     if (entries.length > 0) break;
   }
   if (entries.length === 0) entries = patchEntries(payload);
-  const rowsByKey = new Map<string, { title: string | null; body: string | null; tags: FeedTagData[] }>();
+  const groups = new Map<string, { label: string; heroes: Map<string, { name: string; notes: Set<string> }> }>();
   entries.forEach((entry, index) => {
     const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
     const title = firstText(entry, ["title", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "name", "heading"])
       ?? firstText(heroInfo, ["heroName", "hero_name", "name"]);
     const body = firstRichText([entry.shortDesc, entry.short_desc, entry.adjustmentSummary, entry.adjustment_summary, entry.adjustmentDescription, entry.adjustment_description, entry.changeSummary, entry.change_summary, entry.description, entry.desc, entry.content, entry.change, entry.changeText, entry.change_text, entry.skillChange, entry.skill_change, entry.skillChanges, entry.skill_changes, entry.statChange, entry.stat_change, entry.changeNotes, entry.change_notes, entry.note, entry.effect, entry.summary, entry.text, entry.htmlStr, entry.html_str, entry.itemParts, entry.item_parts, entry.detail, entry.changeInfo, entry.change_info]);
     const typeValue = firstText(entry, ["adjustmentType", "adjustment_type", "changeType", "change_type", "adjustment", "changeKind", "change_kind", "type"]);
-    const typeText = typeValue && /buff|تعزيز|زيادة|تقوية/i.test(typeValue) ? "تعزيز"
-      : typeValue && /nerf|weaken|إضعاف|اضعاف|تقليل/i.test(typeValue) ? "إضعاف"
-        : typeValue && /mechanic|mechanics|ميكانيك/i.test(typeValue) ? "تعديل ميكانيكي"
-          : typeValue && /adjust|change|تعديل|تغيير|موازنة/i.test(typeValue) ? "تعديل" : null;
     const rawTags = tagsFrom(entry.tags ?? entry.tag ?? entry.labels);
-    const changeTags = rawTags.filter((tag) => /buff|nerf|تعزيز|زيادة|تقوية|إضعاف|اضعاف|تقليل|mechanic|ميكانيك|تعديل|تغيير|موازنة/i.test(tag.label));
-    const tags = typeText && !changeTags.some((tag) => tag.label === typeText)
-      ? [{ label: typeText }, ...changeTags]
-      : changeTags;
-    if (!body && tags.length === 0) return;
+    const typeText = patchAdjustmentLabel(typeValue)
+      ?? rawTags.map((tag) => patchAdjustmentLabel(tag.label)).find((label): label is string => !!label);
+    if (!body && !typeText) return;
     const normalizedTitle = (title ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u064b-\u065f\u0670\s.,،؛:!?()[\]{}'"`~\-_/\\]+/g, "");
     const rawHeroId = entry.heroId ?? entry.hero_id ?? heroInfo.id;
     const rawItemId = entry.itemId ?? entry.item_id;
     const heroId = typeof rawHeroId === "string" || typeof rawHeroId === "number" ? String(rawHeroId).trim() : "";
     const itemId = typeof rawItemId === "string" || typeof rawItemId === "number" ? String(rawItemId).trim() : "";
-    const key = heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : normalizedTitle || `patch-${index}`;
-    const previous = rowsByKey.get(key);
-    const combinedBody = [...new Set([...(previous?.body?.split("\n") ?? []), ...(body?.split("\n") ?? [])].filter(Boolean))].join("\n") || null;
-    const combinedTags = [...(previous?.tags ?? [])];
-    tags.forEach((tag) => { if (!combinedTags.some((existing) => existing.label === tag.label)) combinedTags.push(tag); });
-    rowsByKey.set(key, { title: previous?.title ?? title, body: combinedBody, tags: combinedTags });
+    const groupLabel = typeText ?? "تعديلات أخرى";
+    const group = groups.get(groupLabel) ?? { label: groupLabel, heroes: new Map<string, { name: string; notes: Set<string> }>() };
+    const key = normalizedTitle || (heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : `patch-${index}`);
+    const heroKey = key;
+    const hero = group.heroes.get(heroKey) ?? { name: title ?? "", notes: new Set<string>() };
+    if (title && !hero.name) hero.name = title;
+    if (body) hero.notes.add(body);
+    group.heroes.set(heroKey, hero);
+    groups.set(groupLabel, group);
   });
-  const rows = [...rowsByKey.values()];
+  const groupedEntries = [...groups.values()];
   const fallbackText = genericTextFrom(payload);
 
   return (
     <View style={styles.informationCard}>
       <Text style={styles.cardTitle}>{displayFeedTitle(item, payload)}</Text>
       {cleanText(item.season_name) && cleanText(item.season_name) !== displayFeedTitle(item, payload) ? <Text style={styles.metadata}>{cleanText(item.season_name)}</Text> : null}
-      {rows.map((row, index) => (
-        <View key={`${item.id}-patch-${index}`} style={styles.patchEntry}>
-          {row.title ? <Text style={styles.postTitle}>{row.title}</Text> : null}
-          <FeedTags values={row.tags} styles={styles} />
-          {row.body ? <Text style={styles.body}>{row.body}</Text> : null}
+      {groupedEntries.map((group) => (
+        <View key={`${item.id}-patch-${group.label}`} style={styles.patchGroup}>
+          <Text style={styles.categoryTitle}>{group.label}</Text>
+          <View style={styles.patchHeroes}>
+            {[...group.heroes.values()].filter((hero) => hero.name || hero.notes.size > 0).map((hero, index) => (
+              <View key={`${group.label}-${hero.name || index}`} style={styles.patchHeroChip}>
+                {hero.name ? <Text style={styles.patchHeroName}>{hero.name}</Text> : null}
+                {[...hero.notes].map((note) => <Text key={note} style={styles.patchHeroNote}>{note}</Text>)}
+              </View>
+            ))}
+          </View>
         </View>
       ))}
-      {rows.length === 0 && fallbackText ? <Text style={styles.body}>{fallbackText}</Text> : null}
+      {groupedEntries.length === 0 && fallbackText ? <Text style={styles.body}>{fallbackText}</Text> : null}
     </View>
   );
 }
@@ -501,7 +518,11 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   informationCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.md, gap: SPACING.sm },
   categoryCard: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   heroUpdateCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
-  patchEntry: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
+  patchGroup: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
+  patchHeroes: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.xs },
+  patchHeroChip: { maxWidth: "100%", backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, gap: 2 },
+  patchHeroName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, textAlign: "right" },
+  patchHeroNote: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
   cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
   categoryTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
