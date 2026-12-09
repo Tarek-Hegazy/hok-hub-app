@@ -320,7 +320,7 @@ const createStyles = (theme: ThemeColors) =>
       // textAlign: "",
     },
     videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
-    videoButtonText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: "Cairo-Bold" },
+    videoButtonText: { ...TYPOGRAPHY.button, color: "#FFFFFF" },
     videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
     videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: 14, overflow: "hidden" },
     videoPlayer: { flex: 1, backgroundColor: "#000" },
