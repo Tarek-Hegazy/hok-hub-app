@@ -27,10 +27,30 @@ import { RADIUS, SPACING } from "../theme/layout";
 
 type FeedObject = Record<string, unknown>;
 
+function parseStructuredValue(value: unknown): unknown {
+  let parsed = value;
+  for (let depth = 0; depth < 2 && typeof parsed === "string"; depth += 1) {
+    const candidate = decodeHokFeedText(parsed).trim();
+    if (!candidate.startsWith("{") && !candidate.startsWith("[")) break;
+    try {
+      parsed = JSON.parse(candidate) as unknown;
+    } catch {
+      break;
+    }
+  }
+  return parsed;
+}
+
 function asObject(value: unknown): FeedObject {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? value as FeedObject
+  const parsed = parseStructuredValue(value);
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+    ? parsed as FeedObject
     : {};
+}
+
+function asArray(value: unknown): unknown[] {
+  const parsed = parseStructuredValue(value);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 function cleanText(value: unknown, depth = 0): string | null {
@@ -84,7 +104,11 @@ function cleanRichText(value: string): string {
 
 function richTextFrom(value: unknown, depth = 0): string | null {
   if (depth > 16) return null;
-  if (typeof value === "string" || typeof value === "number") return cleanText(value, depth);
+  if (typeof value === "string") {
+    const parsed = parseStructuredValue(value);
+    return parsed !== value ? richTextFrom(parsed, depth + 1) : cleanText(value, depth);
+  }
+  if (typeof value === "number") return cleanText(value, depth);
   if (Array.isArray(value)) {
     const segments = value.slice(0, 80).map((part) => richTextFrom(part, depth + 1)).filter((part): part is string => !!part);
     return segments.join("\n").trim() || null;
@@ -113,6 +137,34 @@ function firstRichText(values: unknown[]): string | null {
   return null;
 }
 
+function genericTextFrom(value: unknown, depth = 0): string | null {
+  if (depth > 12) return null;
+  const parsed = parseStructuredValue(value);
+  if (typeof parsed === "string" || typeof parsed === "number") {
+    return richTextFrom(parsed, depth + 1);
+  }
+  if (Array.isArray(parsed)) {
+    const segments = parsed.slice(0, 80).map((entry) => genericTextFrom(entry, depth + 1)).filter((entry): entry is string => !!entry);
+    return [...new Set(segments)].join("\n").trim() || null;
+  }
+  const object = asObject(parsed);
+  if (object.ar !== undefined || object.en !== undefined) {
+    return genericTextFrom(object.ar ?? object.en, depth + 1);
+  }
+  const ignoredKeys = new Set([
+    "pic", "image", "images", "image_url", "imageUrl", "url", "uri", "src", "icon", "heroIcon", "hero_icon",
+    "tags", "tag", "hero_tags", "hero_badges", "badges", "bgColor", "backgroundColor", "fontColor", "textColor",
+    "id", "updated_at", "created_at", "season_id", "feed_type", "author", "channel_name", "channelName",
+    "heroName", "hero_name", "mainJobName", "main_job_name", "recommendRoadName", "recommend_road_name",
+  ]);
+  const parts = Object.entries(object)
+    .filter(([key]) => !(depth === 0 && ["title", "name", "heading"].includes(key)) && !ignoredKeys.has(key))
+    .slice(0, 60)
+    .map(([, entry]) => genericTextFrom(entry, depth + 1))
+    .filter((entry): entry is string => !!entry);
+  return [...new Set(parts)].join("\n").trim() || null;
+}
+
 function firstText(record: FeedObject, keys: string[]): string | null {
   for (const key of keys) {
     const value = cleanText(record[key]);
@@ -136,6 +188,7 @@ function safeColor(value: unknown): string | undefined {
 }
 
 function tagsFrom(value: unknown, depth = 0): FeedTagData[] {
+  value = parseStructuredValue(value);
   if (depth > 10 || value == null) return [];
   const candidates = Array.isArray(value) ? value.slice(0, 100) : [value];
   return candidates.flatMap((candidate): FeedTagData[] => {
@@ -157,6 +210,7 @@ function tagsFrom(value: unknown, depth = 0): FeedTagData[] {
 function imageUrlsFrom(value: unknown): string[] {
   const collect = (entry: unknown, depth = 0): string[] => {
     if (depth > 12) return [];
+    entry = parseStructuredValue(entry);
     if (typeof entry === "string") {
       const url = cleanText(entry);
       return url && /^https?:\/\//i.test(url) ? [url] : [];
@@ -190,6 +244,7 @@ function postImageGroups(post: FeedObject): string[][] {
     ?? post.cover_image_url ?? post.thumbnail_url ?? post.image);
   const collectPartImages = (value: unknown, depth = 0): string[][] => {
     if (depth > 10) return [];
+    value = parseStructuredValue(value);
     if (Array.isArray(value)) return value.slice(0, 40).flatMap((part) => collectPartImages(part, depth + 1));
     const object = asObject(value);
     if (object.pic !== undefined) {
@@ -269,13 +324,13 @@ function InformationCard({
   const recommendRoadName = firstText(object, ["recommendRoadName", "recommend_road_name"]);
   const iconUrl = imageUrlFrom(object.icon ?? object.heroIcon ?? object.hero_icon);
   const tags = tagsFrom(object.tags ?? object.tag ?? object.hero_badges ?? object.hero_tags ?? object.badges ?? object.heroes);
-  const nestedValue = object.cardList ?? object.card_list ?? object.cards ?? object.items;
+  const nestedValue = parseStructuredValue(object.cardList ?? object.card_list ?? object.cards ?? object.items);
   const nested = depth >= 6 || nestedValue == null
     ? []
     : Array.isArray(nestedValue)
       ? nestedValue.slice(0, 30)
       : [nestedValue];
-  const body = explicitBody ?? (nested.length === 0 ? richTextFrom(value) : null);
+  const body = explicitBody ?? (nested.length === 0 ? genericTextFrom(value) : null);
   const textValue = typeof value === "string" ? cleanText(value) : null;
 
   return (
@@ -310,9 +365,10 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
 
   if (isPost) {
     const data = asObject(payload.data);
-    const rawList = data.list ?? payload.list;
-    const rawPosts = Array.isArray(rawList)
-      ? rawList
+    const rawList = parseStructuredValue(data.list ?? payload.list);
+    const listArray = asArray(rawList);
+    const rawPosts = listArray.length > 0
+      ? listArray
       : rawList == null
         ? []
         : Object.keys(asObject(rawList)).some((key) => ["title", "name", "heading", "itemParts", "item_parts", "htmlStr", "content", "text", "pic"].includes(key))
@@ -352,7 +408,7 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
     );
   }
 
-  const rawCategories = payload.categories ?? payload.sections ?? payload.cards;
+  const rawCategories = parseStructuredValue(payload.categories ?? payload.sections ?? payload.cards);
   const categoryRecord = asObject(rawCategories);
   const isSingleCategory = ["cardList", "card_list", "cards", "items", "content", "category_name", "categoryName", "name", "title"]
     .some((key) => categoryRecord[key] !== undefined);
@@ -363,8 +419,6 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
         ? [rawCategories]
         : Object.entries(categoryRecord).slice(0, 50).map(([name, content]) => ({ name, content }))
       : [typeof item.payload === "string" ? item.payload : payload];
-  const payloadBody = richTextFrom(item.payload);
-
   return (
     <View style={styles.informationCard}>
       <Text style={styles.cardTitle}>{title}</Text>
@@ -385,7 +439,6 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
         }
         return <InformationCard key={`${item.id}-category-${index}`} value={category} styles={styles} />;
       })}
-      {categories.length === 0 && payloadBody ? <Text style={styles.body}>{payloadBody}</Text> : null}
     </View>
   );
 }
