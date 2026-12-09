@@ -47,6 +47,7 @@ export type RootStackParamList = {
   About: undefined;
   Contact: undefined;
   Suggestions: undefined;
+  Updates: undefined;
 };
 
 // نوع خاص بشاشة البداية (زي ما كان)

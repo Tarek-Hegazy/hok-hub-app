@@ -1,4 +1,5 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import hokFeedReducer from "./slices/hokFeedSlice";
 import {
   persistStore,
   persistReducer,
@@ -62,6 +63,7 @@ const persistConfig = {
     "paymentOptions",
     "chargeOffers",
     "carousel",
+    "hokFeed",
   ],
 };
 
@@ -88,6 +90,7 @@ const rootReducer = combineReducers({
   paymentOptions: paymentOptionsReducer,
   chargeOffers: chargeOffersReducer,
   carousel: carouselReducer,
+  hokFeed: hokFeedReducer,
 });
 
 // --- 4. إنشاء الـ Reducer المحفوظ (Persisted Reducer) ---

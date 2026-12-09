@@ -25,6 +25,7 @@ interface CustomHeaderProps {
 
   showNotifications?: boolean;
   notificationCount?: number;
+  notificationUnread?: boolean;
   onNotificationPress?: () => void;
 }
 
@@ -42,6 +43,7 @@ export default function CustomHeader({
 
   showNotifications = false,
   notificationCount = 0,
+  notificationUnread = false,
   onNotificationPress,
 }: CustomHeaderProps) {
   const navigation = useNavigation();
@@ -107,6 +109,9 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={onNotificationPress}
+              accessibilityRole="button"
+              accessibilityLabel="\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a"
+              accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
             >
               <Ionicons
                 name="notifications-outline"
@@ -120,6 +125,9 @@ export default function CustomHeader({
                     {notificationCount > 99 ? "99+" : notificationCount}
                   </Text>
                 </View>
+              )}
+              {notificationUnread && notificationCount === 0 && (
+                <View style={styles.notificationDot} />
               )}
             </TouchableOpacity>
           ) : rightIcon ? (
@@ -231,5 +239,16 @@ const createStyles = (theme: ThemeColors) =>
       color: "#FFF",
       fontSize: 10,
       fontFamily: APP_FONT.bold,
+    },
+    notificationDot: {
+      position: "absolute",
+      top: 4,
+      right: 5,
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      borderWidth: 1.5,
+      borderColor: theme.navbar,
+      backgroundColor: theme.error,
     },
   });

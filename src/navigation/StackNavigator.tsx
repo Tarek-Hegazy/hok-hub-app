@@ -1,6 +1,7 @@
 // src/navigation/StackNavigator.tsx
 
 import React from "react";
+import { useSelector } from "react-redux";
 import {
   createNativeStackNavigator,
   NativeStackHeaderProps,
@@ -24,9 +25,13 @@ import MyBackgroundsScreen from "../screens/MyBackgroundsScreen"; // استير�
 import ShopManagementScreen from "../screens/ShopManagementScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
+import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
+import { RootState } from "../store/store";
 const Stack = createNativeStackNavigator();
 
 export default function StackNavigator() {
+  const hasUnreadUpdates = useSelector((state: RootState) => state.hokFeed.hasUnread);
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -38,6 +43,9 @@ export default function StackNavigator() {
               title={title}
               // showMenu={!canGoBack}
               canGoBack={canGoBack}
+              showNotifications={props.route.name === "Tabs"}
+              notificationUnread={props.route.name === "Tabs" && hasUnreadUpdates}
+              onNotificationPress={() => props.navigation.navigate("Updates" as never)}
             />
           );
         },
@@ -47,6 +55,11 @@ export default function StackNavigator() {
         name="Tabs"
         component={TabNavigator}
         // options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Updates"
+        component={UpdatesFeedScreen}
+        options={{ title: "\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a" }}
       />
 
       {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}

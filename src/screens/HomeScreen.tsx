@@ -34,6 +34,7 @@ import { fetchTalents } from "../store/slices/talentsSlice";
 import DailyRewardModal from "../components/home/DailyRewardModal"; // ✨ 1. استيراد المودال الجديد
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
+import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -77,6 +78,7 @@ export default function HomeScreen() {
   const { lastSync: carouselLastSync } = useSelector(
     (state: RootState) => state.carousel,
   );
+  const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
   const sectionViews = useSelector(
     (state: RootState) => state.sectionViews.views,
   );
@@ -107,6 +109,7 @@ export default function HomeScreen() {
     dispatch(fetchTalents(talentsLastSync));
     dispatch(fetchSections(sectionsLastSync));
     dispatch(fetchCarousel(carouselLastSync));
+    dispatch(fetchHokFeed(feedLastSync));
   }, [dispatch]);
 
   const isInitialLoading =
