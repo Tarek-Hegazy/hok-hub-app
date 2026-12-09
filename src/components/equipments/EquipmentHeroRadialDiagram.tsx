@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import Svg, { Line, Path } from "react-native-svg";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -10,11 +11,12 @@ interface Props {
   heroIds: string[];
   label: string;
   color: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
 }
 
 const CENTER_SIZE = 88;
 
-export default function EquipmentHeroRadialDiagram({ heroIds, label, color }: Props) {
+export default function EquipmentHeroRadialDiagram({ heroIds, label, color, icon }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [width, setWidth] = useState(0);
@@ -24,8 +26,8 @@ export default function EquipmentHeroRadialDiagram({ heroIds, label, color }: Pr
   const height = Math.max(width, 280);
   const centerX = width / 2;
   const centerY = height / 2;
-  const radius = Math.min(width / 2 - avatarBox / 2 - 8, height / 2 - avatarBox / 2 - 8, height * 0.37);
-  const startRadius = CENTER_SIZE / 2 + 4;
+  const radius = Math.min(width / 2 - avatarBox / 2 - 8, height / 2 - avatarBox / 2 - 8, height * 0.33);
+  const startRadius = CENTER_SIZE / 2 + 7;
   const positions = heroIds.map((heroId, index) => {
     const angle = -Math.PI / 2 + (Math.PI * 2 * index) / heroIds.length;
     return { heroId, x: centerX + Math.cos(angle) * radius, y: centerY + Math.sin(angle) * radius, angle };
@@ -40,8 +42,8 @@ export default function EquipmentHeroRadialDiagram({ heroIds, label, color }: Pr
             const uy = Math.sin(angle);
             const tipX = x - ux * (avatarBox / 2 + 2);
             const tipY = y - uy * (avatarBox / 2 + 2);
-            const baseX = tipX - ux * 9;
-            const baseY = tipY - uy * 9;
+            const baseX = tipX - ux * 7;
+            const baseY = tipY - uy * 7;
             const sideX = -uy * 4;
             const sideY = ux * 4;
             const startX = centerX + ux * startRadius;
@@ -61,7 +63,8 @@ export default function EquipmentHeroRadialDiagram({ heroIds, label, color }: Pr
         </View>
       ))}
       <View style={[styles.centerBadge, { width: CENTER_SIZE, height: CENTER_SIZE, left: centerX - CENTER_SIZE / 2, top: centerY - CENTER_SIZE / 2, borderColor: color }]}>
-        <Text style={[styles.centerLabel, { color }]} numberOfLines={3}>{label}</Text>
+        <Ionicons name={icon} size={21} color={color} />
+        <Text style={styles.centerLabel} numberOfLines={2}>{label}</Text>
       </View>
     </View>
   );
@@ -79,6 +82,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 8,
+    gap: 3,
   },
-  centerLabel: { ...TYPOGRAPHY.caption, textAlign: "center", fontWeight: "700", lineHeight: 17 },
+  centerLabel: { ...TYPOGRAPHY.caption, color: theme.textPrimary, fontSize: 11, textAlign: "center", fontWeight: "700", lineHeight: 14 },
 });

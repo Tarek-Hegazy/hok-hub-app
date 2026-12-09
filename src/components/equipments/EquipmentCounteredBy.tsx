@@ -65,8 +65,7 @@ export default function EquipmentCounteredBy({
 
       {heroIds.length > 0 && (
         <View style={styles.subSection}>
-          <Text style={styles.subSectionTitle}>الأبطال المضادون ⚔️</Text>
-          <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0636\u0627\u062f \u0645\u0646"} color={theme.error} />
+          <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0636\u0627\u062f \u0645\u0646"} color={theme.error} icon="shield-outline" />
         </View>
       )}
 
