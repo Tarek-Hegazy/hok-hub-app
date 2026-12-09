@@ -48,11 +48,6 @@ function asObject(value: unknown): FeedObject {
     : {};
 }
 
-function asArray(value: unknown): unknown[] {
-  const parsed = parseStructuredValue(value);
-  return Array.isArray(parsed) ? parsed : [];
-}
-
 function cleanText(value: unknown, depth = 0): string | null {
   if (depth > 32) return null;
   if (typeof value === "string" || typeof value === "number") {
@@ -220,37 +215,6 @@ function imageUrlFrom(value: unknown): string | null {
   return imageUrlsFrom(value)[0] ?? null;
 }
 
-function postImageGroups(post: FeedObject): string[][] {
-  const picValue = post.pic;
-  const pics = Array.isArray(picValue) ? picValue.slice(0, 20) : picValue == null ? [] : [picValue];
-  const groups = pics.map((pic) => {
-    if (typeof pic === "string") return imageUrlsFrom(pic);
-    const object = asObject(pic);
-    const primary = imageUrlsFrom(object.original ?? object.url ?? object.image_url ?? object.imageUrl);
-    const fallback = imageUrlsFrom(object.thumb ?? object.thumbnail ?? object.thumbnail_url);
-    return [...new Set([...primary, ...fallback])];
-  }).filter((group) => group.length > 0);
-  const extra = imageUrlsFrom(post.images ?? post.image_urls ?? post.image_url ?? post.imageUrl
-    ?? post.cover_image_url ?? post.thumbnail_url ?? post.image ?? post["camp-image"] ?? post.campImage);
-  const collectPartImages = (value: unknown, depth = 0): string[][] => {
-    if (depth > 10) return [];
-    value = parseStructuredValue(value);
-    if (Array.isArray(value)) return value.slice(0, 40).flatMap((part) => collectPartImages(part, depth + 1));
-    const object = asObject(value);
-    const directImage = object.pic ?? object["camp-image"] ?? object.campImage ?? object.image ?? object.image_url ?? object.imageUrl;
-    if (directImage !== undefined) {
-      const urls = imageUrlsFrom(directImage);
-      return urls.length ? [urls] : [];
-    }
-    return Object.values(object)
-      .filter((entry) => entry && typeof entry === "object")
-      .slice(0, 40)
-      .flatMap((entry) => collectPartImages(entry, depth + 1));
-  };
-  const partGroups = collectPartImages(post.itemParts ?? post.item_parts);
-  return [...groups, ...extra.map((url) => [url]), ...partGroups];
-}
-
 function displayFeedTitle(item: HokFeedItem, payload: FeedObject = {}): string {
   const rowTitle = cleanText(item.title);
   if (rowTitle) return rowTitle;
@@ -266,6 +230,7 @@ function displayFeedTitle(item: HokFeedItem, payload: FeedObject = {}): string {
 const patchContainerKeys = [
   "data", "list", "items", "itemList", "contentList", "sections", "changes", "updates", "patchList",
   "heroAdjustments", "hero_adjustments", "itemAdjustments", "item_adjustments", "featureChanges", "feature_changes",
+  "skillChanges", "skill_changes", "skillAdjustments", "skill_adjustments", "statChanges", "stat_changes",
   "balanceChanges", "balance_changes", "patchNotes", "patch_notes", "heroChanges", "hero_changes", "itemChanges", "item_changes",
   "adjustments", "seasonChanges", "season_changes", "heroes", "equipment", "features",
 ];
@@ -276,7 +241,7 @@ function patchEntries(value: unknown, depth = 0): FeedObject[] {
   if (Array.isArray(parsed)) return parsed.slice(0, 100).flatMap((entry) => patchEntries(entry, depth + 1));
   const object = asObject(parsed);
   if (Object.keys(object).length === 0) return [];
-  const hasEntryLabel = ["title", "name", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "description", "desc", "content", "changeText", "change_text", "note", "effect", "summary"]
+  const hasEntryLabel = ["title", "name", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "description", "desc", "shortDesc", "short_desc", "content", "changeText", "change_text", "note", "effect", "summary", "adjustmentType", "adjustment_type"]
     .some((key) => object[key] !== undefined);
   const entries = patchContainerKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
   const discovered = entries.length > 0
@@ -297,14 +262,36 @@ function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item
     if (entries.length > 0) break;
   }
   if (entries.length === 0) entries = patchEntries(payload);
-  const rows = entries.map((entry) => {
+  const rowsByKey = new Map<string, { title: string | null; body: string | null; tags: FeedTagData[] }>();
+  entries.forEach((entry, index) => {
     const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
     const title = firstText(entry, ["title", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "name", "heading"])
       ?? firstText(heroInfo, ["heroName", "hero_name", "name"]);
-    const body = firstRichText([entry.description, entry.desc, entry.content, entry.changeText, entry.change_text, entry.note, entry.effect, entry.summary, entry.text, entry.htmlStr, entry.html_str, entry.itemParts, entry.item_parts, entry.detail]);
-    const tags = tagsFrom(entry.tags ?? entry.tag ?? entry.labels);
-    return { entry, title, body, tags };
-  }).filter((row) => row.title || row.body || row.tags.length > 0);
+    const body = firstRichText([entry.shortDesc, entry.short_desc, entry.adjustmentSummary, entry.adjustment_summary, entry.adjustmentDescription, entry.adjustment_description, entry.changeSummary, entry.change_summary, entry.description, entry.desc, entry.content, entry.change, entry.changeText, entry.change_text, entry.skillChange, entry.skill_change, entry.skillChanges, entry.skill_changes, entry.statChange, entry.stat_change, entry.changeNotes, entry.change_notes, entry.note, entry.effect, entry.summary, entry.text, entry.htmlStr, entry.html_str, entry.itemParts, entry.item_parts, entry.detail, entry.changeInfo, entry.change_info]);
+    const typeValue = firstText(entry, ["adjustmentType", "adjustment_type", "changeType", "change_type", "adjustment", "changeKind", "change_kind", "type"]);
+    const typeText = typeValue && /buff|تعزيز|زيادة|تقوية/i.test(typeValue) ? "تعزيز"
+      : typeValue && /nerf|weaken|إضعاف|اضعاف|تقليل/i.test(typeValue) ? "إضعاف"
+        : typeValue && /mechanic|mechanics|ميكانيك/i.test(typeValue) ? "تعديل ميكانيكي"
+          : typeValue && /adjust|change|تعديل|تغيير|موازنة/i.test(typeValue) ? "تعديل" : null;
+    const rawTags = tagsFrom(entry.tags ?? entry.tag ?? entry.labels);
+    const changeTags = rawTags.filter((tag) => /buff|nerf|تعزيز|زيادة|تقوية|إضعاف|اضعاف|تقليل|mechanic|ميكانيك|تعديل|تغيير|موازنة/i.test(tag.label));
+    const tags = typeText && !changeTags.some((tag) => tag.label === typeText)
+      ? [{ label: typeText }, ...changeTags]
+      : changeTags;
+    if (!body && tags.length === 0) return;
+    const normalizedTitle = (title ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u064b-\u065f\u0670\s.,،؛:!?()[\]{}'"`~\-_/\\]+/g, "");
+    const rawHeroId = entry.heroId ?? entry.hero_id ?? heroInfo.id;
+    const rawItemId = entry.itemId ?? entry.item_id;
+    const heroId = typeof rawHeroId === "string" || typeof rawHeroId === "number" ? String(rawHeroId).trim() : "";
+    const itemId = typeof rawItemId === "string" || typeof rawItemId === "number" ? String(rawItemId).trim() : "";
+    const key = heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : normalizedTitle || `patch-${index}`;
+    const previous = rowsByKey.get(key);
+    const combinedBody = [...new Set([...(previous?.body?.split("\n") ?? []), ...(body?.split("\n") ?? [])].filter(Boolean))].join("\n") || null;
+    const combinedTags = [...(previous?.tags ?? [])];
+    tags.forEach((tag) => { if (!combinedTags.some((existing) => existing.label === tag.label)) combinedTags.push(tag); });
+    rowsByKey.set(key, { title: previous?.title ?? title, body: combinedBody, tags: combinedTags });
+  });
+  const rows = [...rowsByKey.values()];
   const fallbackText = genericTextFrom(payload);
 
   return (
@@ -412,60 +399,8 @@ function InformationCard({
 
 function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<typeof createStyles> }) {
   const payload = asObject(item.payload);
-  const isPost = item.feed_type === "homepage_posts";
+  if (item.feed_type === "homepage_posts") return null;
   const title = displayFeedTitle(item, payload);
-
-  if (isPost) {
-    const data = asObject(payload.data);
-    const rawList = parseStructuredValue(data.list ?? payload.list);
-    const listArray = asArray(rawList);
-    const rawPosts = listArray.length > 0
-      ? listArray
-      : rawList == null
-        ? []
-        : Object.keys(asObject(rawList)).some((key) => ["title", "name", "heading", "itemParts", "item_parts", "htmlStr", "content", "text", "pic"].includes(key))
-          ? [rawList]
-          : Object.values(asObject(rawList)).slice(0, 50);
-    const posts = rawPosts.length > 0 ? rawPosts.slice(0, 50) : [payload];
-    return (
-      <View style={styles.postCard}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        {posts.map((postValue, postIndex) => {
-          const postEnvelope = asObject(postValue);
-          const nestedPost = asObject(postEnvelope.post);
-          const post = Object.keys(nestedPost).length > 0 ? { ...postEnvelope, ...nestedPost } : postEnvelope;
-          const postTitle = firstText(post, ["title", "name", "heading"]);
-          const publisherInfo = asObject(post.publisherInfo ?? post.publisher_info);
-          const publisher = firstText(publisherInfo, ["nickname", "name", "title"])
-            ?? firstText(post, ["author", "publisher", "channel_name", "channelName"]);
-          const publishTime = firstText(post, ["publishTime", "publish_time", "published_at", "created_at"]);
-          const metadata = [publisher, publishTime].filter((entry): entry is string => !!entry).join(" · ")
-            || firstText(post, ["subtitle", "category"]);
-          const body = firstRichText([post.itemParts, post.item_parts, post.htmlStr, post.html_str,
-            post.content, post.text, post.description, post.body])
-            ?? (typeof postValue === "string" ? cleanText(postValue) : null);
-          const tags = tagsFrom(post.tags ?? post.tag ?? post.hero_tags ?? post.badges);
-          const images = postImageGroups(post);
-          return (
-            <View key={`${item.id}-post-${postIndex}`} style={styles.postEntry}>
-              {postTitle && postTitle !== title ? <Text style={styles.postTitle}>{postTitle}</Text> : null}
-              {metadata ? <Text style={styles.metadata}>{metadata}</Text> : null}
-              {body ? <Text style={styles.body}>{body}</Text> : null}
-              <FeedTags values={tags} styles={styles} />
-              {images.length ? (
-                <View style={styles.images}>
-                  {images.slice(0, 12).map((url, index) => (
-                    <FeedImage key={`${item.id}-image-${postIndex}-${index}-${url}`} uris={url} style={styles.postImage} />
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
-        {cleanText(item.season_name) ? <Text style={styles.metadata}>{cleanText(item.season_name)}</Text> : null}
-      </View>
-    );
-  }
 
   if (item.feed_type !== "information_cards") {
     return <PatchFeedContent payload={payload} item={item} styles={styles} />;
@@ -511,7 +446,8 @@ export default function UpdatesFeedScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const feedState = useSelector((state: RootState) => state?.hokFeed);
-  const data = useMemo(() => normalizeHokFeedItems(feedState?.data), [feedState?.data]);
+  const data = useMemo(() => normalizeHokFeedItems(feedState?.data)
+    .filter((item) => item.feed_type !== "homepage_posts"), [feedState?.data]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   const status = feedState?.status === "loading" ? "loading" : "idle";
   const [refreshing, setRefreshing] = useState(false);
@@ -562,11 +498,9 @@ export default function UpdatesFeedScreen() {
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   content: { padding: SPACING.md, paddingBottom: 36, gap: SPACING.md },
   intro: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right", marginBottom: SPACING.xs },
-  postCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.md, gap: SPACING.sm },
   informationCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.md, gap: SPACING.sm },
   categoryCard: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   heroUpdateCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
-  postEntry: { gap: SPACING.sm, paddingTop: SPACING.sm },
   patchEntry: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
@@ -580,8 +514,6 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   tags: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.xs },
   tag: { backgroundColor: theme.badgeBackground, borderColor: theme.badgeBorder, borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 4 },
   tagText: { ...TYPOGRAPHY.chip, color: theme.textPrimary },
-  images: { gap: SPACING.sm },
-  postImage: { width: "100%", height: 190, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
   emptyCard: { marginTop: SPACING.xl, backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.lg, gap: SPACING.sm, alignItems: "center" },
   emptyTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "center" },
 });
