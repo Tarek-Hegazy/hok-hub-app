@@ -95,11 +95,11 @@ export const darkColors: ThemeColors = {
 };
 
 export const lightColors: ThemeColors = {
-  primary: "#CC9C53",
-  primaryLight: "#E7C27A",
-  primaryDark: "#A97835",
+  primary: "#8F642C",
+  primaryLight: "#D6B477",
+  primaryDark: "#704A1D",
 
-  accent: "#CC9C53",
+  accent: "#8F642C",
   whatsapp: "#25D366",
 
   background: "#F3F6FB",
@@ -112,28 +112,27 @@ export const lightColors: ThemeColors = {
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
-  textMuted: "#8B95A5",
-  textHighlight: "#A97835",
+  textMuted: "#6F7A8A",
+  textHighlight: "#815820",
 
-  border: "#D7DEE8",
-  separator: "#E7ECF3",
+  border: "#ADB9C9",
+  separator: "#D9E0E9",
 
-  primaryGradient: ["#EFD49C", "#CC9C53", "#B8843B"],
+  primaryGradient: ["#D6B477", "#8F642C", "#704A1D"],
 
   cardGradient: ["#FFFFFF", "#F8FAFD"],
 
   badgeBackground: "#FFF1D8",
-  badgeBorder: "#CC9C53",
+  badgeBorder: "#8F642C",
 
-  success: "#41C97A",
-  warning: "#F4B942",
-  error: "#FF5D5D",
+  success: "#237A4B",
+  warning: "#936314",
+  error: "#C23F45",
 
   overlay: "rgba(0,0,0,0.10)",
   backdrop: "rgba(0,0,0,0.45)",
 
-  backgroundImage:
-    "https://i.postimg.cc/L8y2hB9h/Gemini-Generated-Image-7u3a5s7u3a.png",
+  backgroundImage: null,
 
-  contentOverlay: "rgba(255,255,255,0.72)",
+  contentOverlay: "rgba(255,255,255,0.94)",
 };

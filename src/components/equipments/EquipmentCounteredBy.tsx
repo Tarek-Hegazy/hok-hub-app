@@ -8,11 +8,9 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { SHADOWS } from "../../theme/shadows";
-
-const formatNameToId = (name: string): string => {
-  if (!name) return "";
-  return name.toLowerCase().replace(/\s+/g, "_").replace(/'/g, "");
-};
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import { resolveEquipmentHero } from "./heroMatchups";
 
 interface Props {
   counteredBy: Equipment["countered_by"];
@@ -25,6 +23,7 @@ export default function EquipmentCounteredBy({
 }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
 
   if (!counteredBy) return null;
 
@@ -68,12 +67,10 @@ export default function EquipmentCounteredBy({
         <View style={styles.subSection}>
           <Text style={styles.subSectionTitle}>الأبطال المضادون ⚔️</Text>
           <View style={styles.listContainer}>
-            {heroes.map((heroItem, index) => (
-              <HeroAvatar
-                key={`hero-${index}`}
-                heroId={formatNameToId(heroItem.name)}
-              />
-            ))}
+            {heroes.flatMap((heroItem, index) => {
+              const hero = resolveEquipmentHero(heroItem.name, allHeroes);
+              return hero ? [<HeroAvatar key={hero.id || index} heroId={String(hero.id)} showName={false} />] : [];
+            })}
           </View>
         </View>
       )}

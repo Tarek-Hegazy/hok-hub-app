@@ -1,38 +1,70 @@
-import React, { createContext, useState, useContext, ReactNode } from "react";
+import React, { createContext, useEffect, useRef, useState, useContext, ReactNode } from "react";
+import { useColorScheme } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { darkColors, lightColors, ThemeColors } from "../theme/theme";
 
-type ThemeMode = "light" | "dark";
+export type ThemeModePreference = "light" | "dark" | "system";
+type ResolvedThemeMode = "light" | "dark";
 
 interface ThemeContextType {
   theme: ThemeColors;
-  mode: ThemeMode;
+  mode: ResolvedThemeMode;
+  preference: ThemeModePreference;
+  setThemeMode: (mode: ThemeModePreference) => void;
   toggleTheme: () => void;
 }
 
+const THEME_PREFERENCE_KEY = "app-theme-mode";
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  // مؤقتًا نخليه دارك
-  const [mode, setMode] = useState<ThemeMode>("dark");
+  const systemMode = useColorScheme();
+  const [preference, setPreference] = useState<ThemeModePreference>("system");
+  const [preferenceLoaded, setPreferenceLoaded] = useState(false);
+  const preferenceChangedByUser = useRef(false);
 
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(THEME_PREFERENCE_KEY)
+      .then((stored) => {
+        if (!active) return;
+        if (!preferenceChangedByUser.current && (stored === "light" || stored === "dark" || stored === "system")) {
+          setPreference(stored);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setPreferenceLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (preferenceLoaded) {
+      AsyncStorage.setItem(THEME_PREFERENCE_KEY, preference).catch(() => undefined);
+    }
+  }, [preference, preferenceLoaded]);
+
+  const setThemeMode = (nextMode: ThemeModePreference) => {
+    preferenceChangedByUser.current = true;
+    setPreference(nextMode);
+  };
   const toggleTheme = () => {
-    setMode((prevMode) => (prevMode === "light" ? "dark" : "light"));
+    preferenceChangedByUser.current = true;
+    setPreference((current) => {
+      const resolved = current === "system" ? (systemMode ?? "light") : current;
+      return resolved === "light" ? "dark" : "light";
+    });
   };
 
+  const mode: ResolvedThemeMode = preference === "system" ? (systemMode ?? "light") : preference;
   const theme = mode === "light" ? lightColors : darkColors;
+  const value = { theme, mode, preference, setThemeMode, toggleTheme };
 
-  return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        mode,
-        toggleTheme,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

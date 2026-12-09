@@ -369,7 +369,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 16,
       paddingBottom: 15,
 
-      backgroundColor: "rgba(15,15,15,0.92)",
+      backgroundColor: theme.navbar,
 
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
