@@ -218,6 +218,7 @@ function createStyles(theme: ThemeColors) {
     heroNameEn: {
       ...TYPOGRAPHY.caption,
       color: theme.accent,
+      writingDirection: "ltr",
     },
 
     heroTitle: {

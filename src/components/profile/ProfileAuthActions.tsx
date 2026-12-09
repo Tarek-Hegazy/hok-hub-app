@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
 interface Props {
@@ -71,7 +71,7 @@ const createStyles = (theme: ThemeColors) =>
     authButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     signOutButton: {
       backgroundColor: theme.error,

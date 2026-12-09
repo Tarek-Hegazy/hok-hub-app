@@ -5,7 +5,7 @@ import { View, Text, StyleSheet, Animated } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
@@ -60,7 +60,7 @@ const createStyles = (theme: ThemeColors) =>
     text: {
       ...TYPOGRAPHY.body,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       marginRight: 10,
     },
   });

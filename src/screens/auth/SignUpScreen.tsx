@@ -10,7 +10,7 @@ import {
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
 import { signUpWithEmail } from "../../services/authService";
@@ -202,7 +202,7 @@ const createStyles = (theme: ThemeColors) =>
     buttonText: {
       ...TYPOGRAPHY.h3,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     linkText: {
       ...TYPOGRAPHY.body,

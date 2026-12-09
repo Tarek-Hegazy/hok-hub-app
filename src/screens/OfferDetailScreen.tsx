@@ -17,7 +17,7 @@ import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { RootStackParamList } from "../navigation/types";
-import { TYPOGRAPHY } from "../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
@@ -301,6 +301,6 @@ const createStyles = (theme: ThemeColors) =>
     contactButtonText: {
       ...TYPOGRAPHY.h4, // 🔹 (الفونت بتاعك)
       color: theme.navbar, // (لون النص الغامق عشان يبان على الزرار)
-      fontFamily: "Cairo-Bold", // 🔹 (الفونت البولد)
+      fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },
   });

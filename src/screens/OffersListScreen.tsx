@@ -23,7 +23,7 @@ import {
   realtimeOfferDeleted,
 } from "../store/slices/chargeOffersSlice";
 import { useNavigation } from "@react-navigation/native";
-import { TYPOGRAPHY } from "../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import Toast from "react-native-toast-message"; // 🔹 3. إضافة التوست
 import ConfirmationModal from "../components/shared/ConfirmationModal"; // 🔹 4. استيراد المودل بتاعك
@@ -335,7 +335,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     badgeText: {
       ...TYPOGRAPHY.bigCaption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
 
     // --- 🔹 10. الستايلز الجديدة للأزرار 🔹 ---
@@ -363,12 +363,12 @@ const createStyles = (theme: ThemeColors) =>
     editButtonText: {
       ...TYPOGRAPHY.h4,
       textAlign: "center",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     deleteButtonText: {
       ...TYPOGRAPHY.h4,
       textAlign: "center",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     // --- ----------------------- ---
 
@@ -384,7 +384,7 @@ const createStyles = (theme: ThemeColors) =>
       elevation: 8,
     },
     addButtonText: {
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       fontSize: 30,
       lineHeight: 30,
     },

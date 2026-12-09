@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -181,7 +181,7 @@ const createStyles = (theme: ThemeColors) =>
     roleChipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
     heroListContainer: { flex: 1, padding: 20 },
     searchInput: {
-      fontFamily: "Cairo-Regular",
+      fontFamily: APP_FONT.regular,
       width: "100%",
       height: 50,
       backgroundColor: theme.surface,

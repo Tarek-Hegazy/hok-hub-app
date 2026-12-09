@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { supabase } from "../../lib/supabaseClient";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../store/store";
@@ -157,7 +157,7 @@ const createStyles = (theme: ThemeColors) =>
     buttonText: {
       ...TYPOGRAPHY.h3,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     backButton: {
       width: "100%",

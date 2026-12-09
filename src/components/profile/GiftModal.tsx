@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { Image } from "expo-image";
 import AppLoader from "../shared/AppLoader";
@@ -218,7 +218,7 @@ const createStyles = (theme: ThemeColors) =>
     confirmButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     cancelButton: {
       flex: 1,

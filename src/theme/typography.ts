@@ -2,68 +2,88 @@
 
 import { StyleSheet } from "react-native";
 
-const FONT_FAMILY_REGULAR = "Alexandria-Regular";
-const FONT_FAMILY_MEDIUM = "Alexandria-Medium";
-const FONT_FAMILY_SEMIBOLD = "Alexandria-SemiBold";
-const FONT_FAMILY_BOLD = "Alexandria-Bold";
+const FONT_FAMILIES = {
+  Alexandria: {
+    regular: require("../assets/fonts/Alexandria-Regular.ttf"),
+    medium: require("../assets/fonts/Alexandria-Medium.ttf"),
+    semibold: require("../assets/fonts/Alexandria-SemiBold.ttf"),
+    bold: require("../assets/fonts/Alexandria-Bold.ttf"),
+  },
+} as const;
+
+/** Select a family registered above; Alexandria is currently the bundled app family. */
+export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Alexandria";
+export const APP_FONT_ASSETS = FONT_FAMILIES[APP_FONT_FAMILY];
+
+export const APP_FONT = {
+  regular: `${APP_FONT_FAMILY}-Regular`,
+  medium: `${APP_FONT_FAMILY}-Medium`,
+  semibold: `${APP_FONT_FAMILY}-SemiBold`,
+  bold: `${APP_FONT_FAMILY}-Bold`,
+} as const;
+
+/** Backward-compatible keys for profile fonts that map to the active app family. */
+export const APP_FONT_ALIASES = {
+  "Orbitron-Bold": APP_FONT.bold,
+} as const;
 
 export const TYPOGRAPHY = StyleSheet.create({
   h1: {
-    fontFamily: FONT_FAMILY_BOLD,
+    fontFamily: APP_FONT.bold,
     fontSize: 32,
     lineHeight: 42,
   },
 
   h2: {
-    fontFamily: FONT_FAMILY_BOLD,
+    fontFamily: APP_FONT.bold,
     fontSize: 24,
     lineHeight: 34,
   },
 
   h3: {
-    fontFamily: FONT_FAMILY_SEMIBOLD,
+    fontFamily: APP_FONT.semibold,
     fontSize: 20,
     lineHeight: 30,
   },
 
   h4: {
-    fontFamily: FONT_FAMILY_SEMIBOLD,
+    fontFamily: APP_FONT.semibold,
     fontSize: 16,
     lineHeight: 24,
   },
 
   body: {
-    fontFamily: FONT_FAMILY_REGULAR,
+    fontFamily: APP_FONT.regular,
     fontSize: 16,
     lineHeight: 26,
   },
 
   bigCaption: {
-    fontFamily: FONT_FAMILY_SEMIBOLD,
+    fontFamily: APP_FONT.semibold,
     fontSize: 14,
     lineHeight: 22,
   },
 
   caption: {
-    fontFamily: FONT_FAMILY_REGULAR,
+    fontFamily: APP_FONT.regular,
     fontSize: 12,
     lineHeight: 18,
   },
 
   chip: {
-    fontFamily: FONT_FAMILY_REGULAR,
-    fontSize: 10,
+    fontFamily: APP_FONT.regular,
+    fontSize: 11,
     lineHeight: 18,
   },
 
   button: {
-    fontFamily: FONT_FAMILY_SEMIBOLD,
+    fontFamily: APP_FONT.semibold,
     fontSize: 14,
     lineHeight: 20,
   },
 
   badge: {
-    fontFamily: FONT_FAMILY_SEMIBOLD,
+    fontFamily: APP_FONT.semibold,
     fontSize: 11,
     lineHeight: 16,
   },

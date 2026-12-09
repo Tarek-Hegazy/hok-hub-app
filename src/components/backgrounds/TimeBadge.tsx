@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 const formatTimeLeft = (milliseconds: number) => {
   const totalSeconds = Math.floor(milliseconds / 1000);
@@ -56,7 +56,7 @@ export default function TimeBadge({ endDate, size = "default" }: Props) {
     },
     badgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
     },
     // ٣. ✨ إضافة ستايلات للحجم الصغير

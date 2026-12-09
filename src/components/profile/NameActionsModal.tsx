@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { supabase } from "../../lib/supabaseClient";
 import { useSelector, useDispatch } from "react-redux";
@@ -508,7 +508,7 @@ const createStyles = (theme: ThemeColors) =>
     confirmButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     cancelButton: {
       flex: 1,

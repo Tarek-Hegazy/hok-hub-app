@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER } from "../../theme/layout";
@@ -205,7 +205,7 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.h2,
       fontSize: 22,
       color: theme.textPrimary,
-      fontFamily: "Alexandria-Bold",
+      fontFamily: APP_FONT.bold,
     },
 
     notificationBadge: {
@@ -230,6 +230,6 @@ const createStyles = (theme: ThemeColors) =>
     notificationBadgeText: {
       color: "#FFF",
       fontSize: 10,
-      fontFamily: "Alexandria-Bold",
+      fontFamily: APP_FONT.bold,
     },
   });

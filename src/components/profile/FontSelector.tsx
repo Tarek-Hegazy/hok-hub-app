@@ -13,7 +13,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { ProfileFont } from "../../store/slices/fontsSlice";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import TimeBadge from "../backgrounds/TimeBadge";
@@ -220,7 +220,7 @@ const createStyles = (theme: ThemeColors) =>
     costText: {
       ...TYPOGRAPHY.caption,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       fontSize: 10,
       marginRight: 4, // مسافة بين الأيقونة والنص
     },
@@ -240,7 +240,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     proBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 6,
     },
@@ -253,7 +253,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     freeBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 6,
     },

@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
@@ -103,7 +103,7 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
       backgroundColor: "transparent",
       // backgroundColor:
       //   mode === "dark" ? "rgba(22, 29, 48, 0.5)" : "rgba(255, 255, 255, 0.7)",
-      borderRadius: 4,
+      borderRadius: 16,
       padding: 15,
       marginBottom: 15,
       borderWidth: 1,
@@ -138,7 +138,7 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
     },
     skillName: {
       ...TYPOGRAPHY.bigCaption,
-      fontFamily: "Cairo-Bold", // <-- خط أعرض للاسم
+      fontFamily: APP_FONT.bold, // <-- خط أعرض للاسم
       color: theme.textHighlight,
       writingDirection: "rtl",
     },
@@ -146,6 +146,7 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
       writingDirection: "ltr",
+      textAlign: "left",
     },
     skillDescription: {
       ...TYPOGRAPHY.caption,
@@ -160,9 +161,9 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
     },
     tag: {
       backgroundColor: theme.background,
-      borderRadius: 0,
-      paddingHorizontal: 3,
-      paddingVertical: 2,
+      borderRadius: 999,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
       marginLeft: 5,
       marginBottom: 5,
       borderColor: theme.border,
@@ -178,7 +179,7 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
       backgroundColor: theme.background, // خلفية مميزة
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 0,
+      borderRadius: 999,
       marginTop: 2,
       marginLeft: 10,
       borderColor: theme.border,
@@ -187,12 +188,12 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
     cooldownLabel: {
       ...TYPOGRAPHY.caption,
       color: theme.primary,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     cooldownValue: {
       ...TYPOGRAPHY.caption,
       color: theme.accent,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     skillTypeTag: {
       // تم تعديل الـ position ليظهر تحت الصورة مباشرة
@@ -205,10 +206,8 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
       elevation: 5,
     },
     skillTypeText: {
-      ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      ...TYPOGRAPHY.badge,
       color: theme.background,
-      fontSize: 10,
     },
   });
 }

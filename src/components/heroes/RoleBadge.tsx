@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { ColorValue } from "react-native";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Hero } from "../../store/slices/heroesSlice";
 import { getRoleLabels, localizedText } from "./heroData";
 
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   heroName: {
     ...TYPOGRAPHY.caption,
     fontSize: 14,
-    fontFamily: "Cairo-Bold",
+    fontFamily: APP_FONT.bold,
     color: "#FFFFFF",
     textShadowColor: "rgba(0, 0, 0, 0.7)",
     textShadowOffset: { width: 0, height: 1 },

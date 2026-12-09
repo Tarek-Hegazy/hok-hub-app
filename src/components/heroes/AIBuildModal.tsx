@@ -15,7 +15,7 @@ import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import BuildItem from "./BuildItem";
 import { generateBuild } from "../../services/buildGenerator";
 import { localizedText } from "./heroData";
@@ -186,7 +186,7 @@ function createStyles(theme: ThemeColors) {
     generateButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.background,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     resultContainer: { marginTop: 25 },
     resultTitle: {

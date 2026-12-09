@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { Profile } from "../../store/slices/profileSlice";
 import { AppNavigationProp } from "../../navigation/types";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, APP_FONT_ALIASES, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { RootState } from "../../store/store";
@@ -65,10 +65,11 @@ export default function UserProfileHeader({
 
   // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
   const LOADED_FONTS = [
-    "Cairo-Regular",
-    "Cairo-Medium",
-    "Cairo-Bold",
-    "Orbitron-Bold",
+    APP_FONT.regular,
+    APP_FONT.medium,
+    APP_FONT.semibold,
+    APP_FONT.bold,
+    ...Object.keys(APP_FONT_ALIASES),
   ];
 
   console.log("-----------------------------");
@@ -95,7 +96,7 @@ export default function UserProfileHeader({
   const usernameFont =
     activeFont && LOADED_FONTS.includes(activeFont.font_family)
       ? activeFont.font_family
-      : "Cairo-Bold"; // ◀️ استخدام "Cairo-Bold" كبديل آمن دائمًا
+      : APP_FONT.bold; // ◀️ استخدام APP_FONT.bold كبديل آمن دائمًا
   const borderUri = activeBorder ? activeBorder.image_url : null;
   const ageBadgeColor = profile.gender === "male" ? theme.primary : "#FF69B4";
 
@@ -250,7 +251,7 @@ const createStyles = (theme: ThemeColors) =>
     ageBadgeText: {
       ...TYPOGRAPHY.caption,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     tagsContainer: {
       flexDirection: "row-reverse",

@@ -11,7 +11,7 @@ import { StyleSheet, View, Text } from "react-native";
 import StackNavigator from "./StackNavigator";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 
 const Drawer = createDrawerNavigator();
 
@@ -121,7 +121,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     drawerRowFocused: {},
     drawerLabel: {
-      fontFamily: "Cairo-Medium",
+      fontFamily: APP_FONT.medium,
       fontSize: TYPOGRAPHY.body.fontSize,
       textAlign: "right",
       color: theme.textSecondary,

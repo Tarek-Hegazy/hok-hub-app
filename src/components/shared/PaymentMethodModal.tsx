@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 // 🔹 (عدل المسار لو مختلف)
 import ImageWithFallback from "./ImageWithFallback"; // 🔹 إضافة
 import { PaymentOption } from "../../store/slices/paymentOptionsSlice"; // 🔹 إضافة
@@ -208,7 +208,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     selectedCardName: {
       color: theme.textPrimary,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     // --- 🔹 ستايل زرار الإغلاق 🔹 ---
     cancelButton: {

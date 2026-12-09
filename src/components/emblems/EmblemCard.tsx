@@ -3,7 +3,7 @@ import { Text, StyleSheet, TouchableOpacity } from "react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Emblem } from "../../store/slices/emblemsSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { RADIUS, SPACING } from "../../theme/layout";
@@ -70,7 +70,7 @@ const createStyles = (theme: ThemeColors) =>
 
       textAlign: "center",
 
-      fontFamily: "Alexandria-Bold",
+      fontFamily: APP_FONT.bold,
 
       lineHeight: 16,
 

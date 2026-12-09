@@ -15,7 +15,7 @@ import { RootState } from "../../store/store";
 import { GuideVideo } from "../../store/slices/heroesSlice";
 
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { SHADOWS } from "../../theme/shadows";
 import { localizedText } from "./heroData";
@@ -143,7 +143,7 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.caption,
 
       color: theme.textPrimary,
-      fontFamily: "Alexandria-Bold",
+      fontFamily: APP_FONT.bold,
     },
 
     metaRow: {

@@ -14,7 +14,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { ProfileColor } from "../../store/slices/colorsSlice";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -187,7 +187,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       alignItems: "center",
     },
-    colorPreviewText: { ...TYPOGRAPHY.h2, fontFamily: "Cairo-Bold" }, // ✨ ٣. ستايل جديد للنص
+    colorPreviewText: { ...TYPOGRAPHY.h2, fontFamily: APP_FONT.bold }, // ✨ ٣. ستايل جديد للنص
     lockOverlay: {
       ...StyleSheet.absoluteFillObject,
       backgroundColor: "rgba(0,0,0,0.4)", // الشفافية التي حددتها
@@ -208,14 +208,14 @@ const createStyles = (theme: ThemeColors) =>
     costText: {
       ...TYPOGRAPHY.caption,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       fontSize: 10,
       marginRight: 4, // مسافة بين الأيقونة والنص
     },
     // costText: {
     //   ...TYPOGRAPHY.caption,
     //   color: "#FFF",
-    //   fontFamily: "Cairo-Bold",
+    //   fontFamily: APP_FONT.bold,
     //   marginTop: 2,
     //   fontSize: 8,
     // },
@@ -244,7 +244,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     proBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 6,
     },
@@ -257,7 +257,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     freeBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 6,
     },

@@ -4,7 +4,7 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { ProfileBackground } from "../../store/slices/backgroundsSlice";
 import TimeBadge from "./TimeBadge";
@@ -151,7 +151,7 @@ const createStyles = (theme: ThemeColors) =>
     costText: {
       ...TYPOGRAPHY.h3,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       marginTop: 5,
     },
     topRightContainer: {
@@ -186,7 +186,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     proBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
     },
     limitedBadge: {
@@ -198,7 +198,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     limitedBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
     },
     freeBadge: {
@@ -210,7 +210,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     freeBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
     },
     actionIcon: {

@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context"; //
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
 // شعار التطبيق الذي سيظهر في المودال
@@ -112,6 +112,6 @@ const createStyles = (theme: ThemeColors) =>
     buttonText: {
       ...TYPOGRAPHY.h4,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
   });

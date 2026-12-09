@@ -1,8 +1,8 @@
-﻿import React, { useMemo } from "react";
+import React, { useMemo } from "react";
 import { Alert, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
@@ -261,7 +261,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   previewClose: { position: "absolute", zIndex: 1, right: 0, top: 0, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(30,30,30,0.9)", alignItems: "center", justifyContent: "center" },
   previewImage: { width: "100%", flex: 1 },
   downloadButton: { flexDirection: "row-reverse", alignItems: "center", gap: 8, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
-  downloadText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: "Cairo-Bold" },
+  downloadText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: APP_FONT.bold },
   galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
   tagsContainer: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   strengthText: { ...TYPOGRAPHY.chip, color: theme.success },

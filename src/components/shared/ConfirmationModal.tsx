@@ -3,7 +3,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Modal, TouchableOpacity } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
 interface Props {
@@ -107,7 +107,7 @@ const createStyles = (theme: ThemeColors) =>
     confirmButtonText: {
       ...TYPOGRAPHY.h4,
       color: theme.navbar,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     cancelButton: {
       flex: 1,

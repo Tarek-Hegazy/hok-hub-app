@@ -5,7 +5,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Profile } from "../../store/slices/profileSlice";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
 interface Props {
@@ -85,7 +85,7 @@ const createStyles = (theme: ThemeColors) =>
     statValue: {
       ...TYPOGRAPHY.h3,
       color: theme.textPrimary,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
     },
     pointsContainer: {
       flexDirection: "row",

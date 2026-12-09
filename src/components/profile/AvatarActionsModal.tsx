@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../store/store";
@@ -450,7 +450,7 @@ const createStyles = (theme: ThemeColors) =>
     costText: {
       ...TYPOGRAPHY.caption,
       color: "#FFF",
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       marginTop: 4,
       fontSize: 10,
     },
@@ -470,7 +470,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     proBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 8,
     },
@@ -499,7 +499,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     freeBadgeText: {
       ...TYPOGRAPHY.caption,
-      fontFamily: "Cairo-Bold",
+      fontFamily: APP_FONT.bold,
       color: "#FFF",
       fontSize: 8,
     },

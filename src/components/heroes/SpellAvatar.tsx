@@ -46,10 +46,11 @@ function createStyles(theme: ThemeColors) {
     },
     name: {
       ...TYPOGRAPHY.caption,
-      fontSize: 10,
+      fontSize: 11,
       color: theme.textPrimary,
       marginTop: 5,
       textAlign: "center",
+      writingDirection: "rtl",
     },
   });
 }

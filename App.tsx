@@ -7,6 +7,7 @@ import RootNavigator from "./src/navigation/RootNavigator";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager, View } from "react-native";
 import { useFonts } from "expo-font";
+import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast, { BaseToastProps } from "react-native-toast-message";
 import { Provider, useDispatch, useSelector } from "react-redux";
@@ -314,11 +315,11 @@ I18nManager.forceRTL(true);
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    "Alexandria-Regular": require("./src/assets/fonts/Alexandria-Regular.ttf"),
-    "Alexandria-Medium": require("./src/assets/fonts/Alexandria-Medium.ttf"),
-    "Alexandria-Bold": require("./src/assets/fonts/Alexandria-Bold.ttf"),
-    "Alexandria-SemiBold": require("./src/assets/fonts/Alexandria-SemiBold.ttf"),
-    "Orbitron-Bold": require("./src/assets/fonts/Alexandria-Bold.ttf"),
+    [APP_FONT.regular]: APP_FONT_ASSETS.regular,
+    [APP_FONT.medium]: APP_FONT_ASSETS.medium,
+    [APP_FONT.semibold]: APP_FONT_ASSETS.semibold,
+    [APP_FONT.bold]: APP_FONT_ASSETS.bold,
+    ...APP_FONT_ALIASES,
   });
 
   if (!fontsLoaded) return null;
