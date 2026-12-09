@@ -45,7 +45,9 @@ function getVideoTarget(value: unknown, depth = 0): string | null {
   }
   if (!parsed || typeof parsed !== "object") return null;
   const record = parsed as RecordValue;
-  for (const key of ["youtubeId", "youtube_id", "videoId", "video_id", "mediaURL", "mediaUrl", "videoUrl", "video_url", "playURL", "playUrl", "url", "uri", "src"]) {
+  // Promotional entries often include both a media URL and platform-specific IDs;
+  // use the direct stream first so the shared modal can play it inline.
+  for (const key of ["mediaURL", "mediaUrl", "videoUrl", "video_url", "playURL", "playUrl", "url", "uri", "src", "youtubeId", "youtube_id", "videoId", "video_id"]) {
     const target = getVideoTarget(record[key], depth + 1);
     if (target) return target;
   }

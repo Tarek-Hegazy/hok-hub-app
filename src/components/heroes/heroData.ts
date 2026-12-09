@@ -45,8 +45,8 @@ export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string,
 }
 
 export function parseSkillDescription(value: unknown): Array<{ text: string; color?: string }> {
-  const source = localizedText(value).replace(/<[^>]*>/g, "");
-  const token = /<color(?:=([^>]+))?>|<\/color>|<color\s*\/>/gi;
+  const source = decodeUnicodeEscapes(typeof value === "string" ? value : localizedText(value));
+  const token = /<color\s*=\s*["']?([^>"']+)["']?\s*>|<\/color\s*>|<color\s*\/>/gi;
   const segments: Array<{ text: string; color?: string }> = [];
   let currentColor: string | undefined;
   let cursor = 0;
@@ -57,7 +57,11 @@ export function parseSkillDescription(value: unknown): Array<{ text: string; col
     else currentColor = /^#[\da-f]{3,8}$/i.test(match[1]?.trim() || "") ? match[1].trim() : undefined;
     cursor = index + match[0].length;
   }
-  if (cursor < source.length) segments.push({ text: source.slice(cursor), color: currentColor });
+  if (cursor < source.length) {
+    const remainder = source.slice(cursor).replace(/<[^>]*>/g, "");
+    if (remainder) segments.push({ text: remainder, color: currentColor });
+  }
+  for (const segment of segments) segment.text = segment.text.replace(/<[^>]*>/g, "");
   return segments.length ? segments : [{ text: source }];
 }
 
