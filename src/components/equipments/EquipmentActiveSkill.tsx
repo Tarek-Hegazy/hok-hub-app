@@ -96,10 +96,13 @@ const createStyles = (theme: ThemeColors) =>
 
     cooldownBadge: {
       alignSelf: "flex-start",
-
+      display: "flex",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: SPACING.sm,
       marginTop: SPACING.sm,
 
-      paddingHorizontal: 8,
+      paddingHorizontal: SPACING.sm,
       paddingVertical: 4,
 
       borderRadius: 999,

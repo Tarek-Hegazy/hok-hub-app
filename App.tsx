@@ -1,13 +1,23 @@
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
-import React, { Component, ErrorInfo, ReactNode, useEffect, useRef } from "react";
+import React, {
+  Component,
+  ErrorInfo,
+  ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
-import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
+import {
+  APP_FONT,
+  APP_FONT_ALIASES,
+  APP_FONT_ASSETS,
+} from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast, { BaseToastProps } from "react-native-toast-message";
 import { Provider, useDispatch, useSelector } from "react-redux";
@@ -354,7 +364,10 @@ interface AppErrorBoundaryState {
   error: Error | null;
 }
 
-class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBoundaryState> {
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  AppErrorBoundaryState
+> {
   state: AppErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
@@ -369,10 +382,17 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBounda
     if (this.state.error) {
       return (
         <View style={startupStyles.error}>
-          <Text style={startupStyles.errorTitle}>HokHub couldn’t load</Text>
-          <Text style={startupStyles.errorMessage}>Try again to reopen the app.</Text>
-          <Pressable style={startupStyles.retryButton} onPress={() => this.setState({ error: null })}>
-            <Text style={startupStyles.retryText}>Try again</Text>
+          <Text style={startupStyles.errorTitle}>
+            لم يتمكن HokHub من التحميل
+          </Text>
+          <Text style={startupStyles.errorMessage}>
+            حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.
+          </Text>
+          <Pressable
+            style={startupStyles.retryButton}
+            onPress={() => this.setState({ error: null })}
+          >
+            <Text style={startupStyles.retryText}>حاول مرة أخرى</Text>
           </Pressable>
         </View>
       );
@@ -382,11 +402,38 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBounda
 }
 
 const startupStyles = StyleSheet.create({
-  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F6F0E4" },
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F6F0E4",
+  },
   loadingText: { color: "#1A2230", fontSize: 16 },
-  error: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: "#F6F0E4" },
-  errorTitle: { color: "#1A2230", fontSize: 20, fontWeight: "700", textAlign: "center" },
-  errorMessage: { color: "#596273", fontSize: 15, marginTop: 8, textAlign: "center" },
-  retryButton: { marginTop: 20, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 10, backgroundColor: "#8F642C" },
+  error: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    backgroundColor: "#F6F0E4",
+  },
+  errorTitle: {
+    color: "#1A2230",
+    fontSize: 20,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  errorMessage: {
+    color: "#596273",
+    fontSize: 15,
+    marginTop: 8,
+    textAlign: "center",
+  },
+  retryButton: {
+    marginTop: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: 10,
+    backgroundColor: "#8F642C",
+  },
   retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 15 },
 });
