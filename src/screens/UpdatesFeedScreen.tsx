@@ -24,6 +24,8 @@ import {
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import { RADIUS, SPACING } from "../theme/layout";
+import { Hero } from "../store/slices/heroesSlice";
+import { getHeroWorldIcon, localizedText } from "../components/heroes/heroData";
 
 type FeedObject = Record<string, unknown>;
 
@@ -267,7 +269,51 @@ function patchAdjustmentLabel(value: string | null): string | null {
   return value;
 }
 
-function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item: HokFeedItem; styles: ReturnType<typeof createStyles> }) {
+function normalizedHeroName(value: unknown): string {
+  const text = cleanText(value) ?? "";
+  return text.normalize("NFKC").toLocaleLowerCase().replace(/[\u064b-\u065f\u0670\s.,،؛:!?()[\]{}'"`~\-_/\\]+/g, "");
+}
+
+function resolvePatchHero(entry: FeedObject, heroes: Hero[], name: string | null): Hero | undefined {
+  const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
+  const id = entry.heroId ?? entry.hero_id ?? heroInfo.id;
+  const byId = id === undefined || id === null ? undefined : heroes.find((hero) => String(hero.id) === String(id));
+  if (byId) return byId;
+  const targetName = normalizedHeroName(name ?? heroInfo.heroName ?? heroInfo.hero_name ?? heroInfo.name);
+  if (!targetName) return undefined;
+  const matches = heroes.filter((hero) => {
+    const heroName = asObject(hero.name);
+    const heroTitle = asObject(hero.hero_title);
+    return [heroName.ar, heroName.en, heroTitle.ar, heroTitle.en]
+      .some((candidate) => normalizedHeroName(candidate) === targetName);
+  });
+  if (matches.length === 1) return matches[0];
+  const partialMatches = heroes.filter((hero) => {
+    const heroName = asObject(hero.name);
+    const heroTitle = asObject(hero.hero_title);
+    return [heroName.ar, heroName.en, heroTitle.ar, heroTitle.en]
+      .some((candidate) => {
+        const normalized = normalizedHeroName(candidate);
+        return normalized.length > 0 && (normalized.includes(targetName) || targetName.includes(normalized));
+      });
+  });
+  return partialMatches.length === 1 ? partialMatches[0] : undefined;
+}
+
+function PatchHeroPortrait({ uri, name, styles }: { uri?: string | null; name: string; styles: ReturnType<typeof createStyles> }) {
+  const [failed, setFailed] = useState(!uri);
+  useEffect(() => setFailed(!uri), [uri]);
+  const initial = [...name.trim()][0] ?? "•";
+  return (
+    <View style={styles.patchPortrait}>
+      {failed || !uri ? <Text style={styles.patchPortraitFallback}>{initial}</Text> : (
+        <Image source={{ uri }} style={styles.patchPortraitImage} resizeMode="cover" onError={() => setFailed(true)} />
+      )}
+    </View>
+  );
+}
+
+function PatchFeedContent({ payload, item, heroes, styles }: { payload: FeedObject; item: HokFeedItem; heroes: Hero[]; styles: ReturnType<typeof createStyles> }) {
   const data = asObject(payload.data);
   const candidates = [data.list, payload.list, payload.items, payload.sections, payload.changes, payload.updates, payload.patchList, payload.patch_list, payload.patch, payload.data];
   let entries: FeedObject[] = [];
@@ -276,28 +322,33 @@ function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item
     if (entries.length > 0) break;
   }
   if (entries.length === 0) entries = patchEntries(payload);
-  const groups = new Map<string, { label: string; heroes: Map<string, { name: string; notes: Set<string> }> }>();
+  const groups = new Map<string, { label: string; heroes: Map<string, { name: string; portraitUri?: string | null; notes: Set<string> }> }>();
   entries.forEach((entry, index) => {
     const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
     const title = firstText(entry, ["title", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "name", "heading"])
       ?? firstText(heroInfo, ["heroName", "hero_name", "name"]);
+    const matchedHero = resolvePatchHero(entry, heroes, title);
+    const heroName = title ?? localizedText(matchedHero?.name);
+    const portraitUri = matchedHero?.image_url || matchedHero?.full_image_url || (matchedHero ? getHeroWorldIcon(matchedHero) : null)
+      || imageUrlFrom(heroInfo.icon ?? entry.icon);
     const body = firstRichText([entry.shortDesc, entry.short_desc, entry.adjustmentSummary, entry.adjustment_summary, entry.adjustmentDescription, entry.adjustment_description, entry.changeSummary, entry.change_summary, entry.description, entry.desc, entry.content, entry.change, entry.changeText, entry.change_text, entry.skillChange, entry.skill_change, entry.skillChanges, entry.skill_changes, entry.statChange, entry.stat_change, entry.changeNotes, entry.change_notes, entry.note, entry.effect, entry.summary, entry.text, entry.htmlStr, entry.html_str, entry.itemParts, entry.item_parts, entry.detail, entry.changeInfo, entry.change_info]);
     const typeValue = firstText(entry, ["adjustmentType", "adjustment_type", "changeType", "change_type", "adjustment", "changeKind", "change_kind", "type"]);
     const rawTags = tagsFrom(entry.tags ?? entry.tag ?? entry.labels);
     const typeText = patchAdjustmentLabel(typeValue)
       ?? rawTags.map((tag) => patchAdjustmentLabel(tag.label)).find((label): label is string => !!label);
     if (!body && !typeText) return;
-    const normalizedTitle = (title ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u064b-\u065f\u0670\s.,،؛:!?()[\]{}'"`~\-_/\\]+/g, "");
+    const normalizedTitle = normalizedHeroName(heroName);
     const rawHeroId = entry.heroId ?? entry.hero_id ?? heroInfo.id;
     const rawItemId = entry.itemId ?? entry.item_id;
     const heroId = typeof rawHeroId === "string" || typeof rawHeroId === "number" ? String(rawHeroId).trim() : "";
     const itemId = typeof rawItemId === "string" || typeof rawItemId === "number" ? String(rawItemId).trim() : "";
     const groupLabel = typeText ?? "تعديلات أخرى";
-    const group = groups.get(groupLabel) ?? { label: groupLabel, heroes: new Map<string, { name: string; notes: Set<string> }>() };
+    const group = groups.get(groupLabel) ?? { label: groupLabel, heroes: new Map<string, { name: string; portraitUri?: string | null; notes: Set<string> }>() };
     const key = normalizedTitle || (heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : `patch-${index}`);
     const heroKey = key;
-    const hero = group.heroes.get(heroKey) ?? { name: title ?? "", notes: new Set<string>() };
-    if (title && !hero.name) hero.name = title;
+    const hero = group.heroes.get(heroKey) ?? { name: heroName, portraitUri, notes: new Set<string>() };
+    if (heroName && !hero.name) hero.name = heroName;
+    if (!hero.portraitUri && portraitUri) hero.portraitUri = portraitUri;
     if (body) hero.notes.add(body);
     group.heroes.set(heroKey, hero);
     groups.set(groupLabel, group);
@@ -315,7 +366,12 @@ function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item
           <View style={styles.patchHeroes}>
             {[...group.heroes.values()].filter((hero) => hero.name || hero.notes.size > 0).map((hero, index) => (
               <View key={`${group.label}-${hero.name || index}`} style={styles.patchHeroChip}>
-                {hero.name ? <Text style={styles.patchHeroName}>{hero.name}</Text> : null}
+                {hero.name ? (
+                  <View style={styles.patchHeroHeader}>
+                    <PatchHeroPortrait uri={hero.portraitUri} name={hero.name} styles={styles} />
+                    <Text style={styles.patchHeroName}>{hero.name}</Text>
+                  </View>
+                ) : null}
                 {[...hero.notes].map((note) => <Text key={note} style={styles.patchHeroNote}>{note}</Text>)}
               </View>
             ))}
@@ -414,13 +470,13 @@ function InformationCard({
   );
 }
 
-function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<typeof createStyles> }) {
+function FeedItemCard({ item, heroes, styles }: { item: HokFeedItem; heroes: Hero[]; styles: ReturnType<typeof createStyles> }) {
   const payload = asObject(item.payload);
   if (item.feed_type === "homepage_posts") return null;
   const title = displayFeedTitle(item, payload);
 
   if (item.feed_type !== "information_cards") {
-    return <PatchFeedContent payload={payload} item={item} styles={styles} />;
+    return <PatchFeedContent payload={payload} item={item} heroes={heroes} styles={styles} />;
   }
 
   const rawCategories = parseStructuredValue(payload.categories ?? payload.sections ?? payload.cards);
@@ -463,6 +519,7 @@ export default function UpdatesFeedScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const feedState = useSelector((state: RootState) => state?.hokFeed);
+  const heroes = useSelector((state: RootState) => state.heroes?.data ?? []);
   const data = useMemo(() => normalizeHokFeedItems(feedState?.data)
     .filter((item) => item.feed_type !== "homepage_posts"), [feedState?.data]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
@@ -500,7 +557,7 @@ export default function UpdatesFeedScreen() {
       >
         <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
         {data.length > 0 ? data.slice(0, 200).map((item) => (
-          <FeedItemCard key={item.id} item={item} styles={styles} />
+          <FeedItemCard key={item.id} item={item} heroes={heroes} styles={styles} />
         )) : (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>{status === "loading" ? "\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a..." : "\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b"}</Text>
@@ -521,7 +578,11 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   patchGroup: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   patchHeroes: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.xs },
   patchHeroChip: { maxWidth: "100%", backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, gap: 2 },
-  patchHeroName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, textAlign: "right" },
+  patchHeroHeader: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.xs, maxWidth: "100%" },
+  patchPortrait: { width: 30, height: 30, borderRadius: 999, overflow: "hidden", backgroundColor: theme.badgeBackground, borderColor: theme.border, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  patchPortraitImage: { width: "100%", height: "100%", borderRadius: 999 },
+  patchPortraitFallback: { ...TYPOGRAPHY.caption, color: theme.textHighlight, textAlign: "center" },
+  patchHeroName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, textAlign: "right", flexShrink: 1 },
   patchHeroNote: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
   cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
