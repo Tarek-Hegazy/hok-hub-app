@@ -121,7 +121,7 @@ function richTextFrom(value: unknown, depth = 0): string | null {
   }
   const preferredKeys = ["text", "content", "htmlStr", "html_str", "description", "desc", "body", "summary", "guide", "guideText", "guide_text", "patchNote", "patch_note", "changeText", "change_text", "message", "detail", "effect", "itemParts", "item_parts", "parts"];
   const preferred = preferredKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
-  const containerKeys = ["data", "list", "items", "itemList", "contentList", "cards", "cardList", "card_list", "categories", "sections", "changes", "updates", "patchList"];
+  const containerKeys = ["data", "list", "items", "itemList", "contentList", "cards", "cardList", "card_list", "categories", "sections", "changes", "updates", "patchList", "patchNotes", "patch_notes", "heroChanges", "hero_changes", "itemChanges", "item_changes", "adjustments", "seasonChanges", "season_changes"];
   const source = preferred.length > 0
     ? preferred
     : containerKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
@@ -231,14 +231,15 @@ function postImageGroups(post: FeedObject): string[][] {
     return [...new Set([...primary, ...fallback])];
   }).filter((group) => group.length > 0);
   const extra = imageUrlsFrom(post.images ?? post.image_urls ?? post.image_url ?? post.imageUrl
-    ?? post.cover_image_url ?? post.thumbnail_url ?? post.image);
+    ?? post.cover_image_url ?? post.thumbnail_url ?? post.image ?? post["camp-image"] ?? post.campImage);
   const collectPartImages = (value: unknown, depth = 0): string[][] => {
     if (depth > 10) return [];
     value = parseStructuredValue(value);
     if (Array.isArray(value)) return value.slice(0, 40).flatMap((part) => collectPartImages(part, depth + 1));
     const object = asObject(value);
-    if (object.pic !== undefined) {
-      const urls = imageUrlsFrom(object.pic);
+    const directImage = object.pic ?? object["camp-image"] ?? object.campImage ?? object.image ?? object.image_url ?? object.imageUrl;
+    if (directImage !== undefined) {
+      const urls = imageUrlsFrom(directImage);
       return urls.length ? [urls] : [];
     }
     return Object.values(object)
@@ -260,6 +261,66 @@ function displayFeedTitle(item: HokFeedItem, payload: FeedObject = {}): string {
   return item.feed_type === "homepage_posts"
     ? "\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629"
     : "\u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f";
+}
+
+const patchContainerKeys = [
+  "data", "list", "items", "itemList", "contentList", "sections", "changes", "updates", "patchList",
+  "heroAdjustments", "hero_adjustments", "itemAdjustments", "item_adjustments", "featureChanges", "feature_changes",
+  "balanceChanges", "balance_changes", "patchNotes", "patch_notes", "heroChanges", "hero_changes", "itemChanges", "item_changes",
+  "adjustments", "seasonChanges", "season_changes", "heroes", "equipment", "features",
+];
+
+function patchEntries(value: unknown, depth = 0): FeedObject[] {
+  if (depth > 6 || value == null) return [];
+  const parsed = parseStructuredValue(value);
+  if (Array.isArray(parsed)) return parsed.slice(0, 100).flatMap((entry) => patchEntries(entry, depth + 1));
+  const object = asObject(parsed);
+  if (Object.keys(object).length === 0) return [];
+  const hasEntryLabel = ["title", "name", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "description", "desc", "content", "changeText", "change_text", "note", "effect", "summary"]
+    .some((key) => object[key] !== undefined);
+  const entries = patchContainerKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
+  const discovered = entries.length > 0
+    ? entries.flatMap((entry) => patchEntries(entry, depth + 1))
+    : Object.entries(object)
+    .filter(([key, entry]) => /(?:patch|change|adjust|hero|item|feature|section|content|update)/i.test(key) && entry && typeof entry === "object")
+    .slice(0, 40)
+    .flatMap(([, entry]) => patchEntries(entry, depth + 1));
+  return hasEntryLabel ? [object, ...discovered] : discovered;
+}
+
+function PatchFeedContent({ payload, item, styles }: { payload: FeedObject; item: HokFeedItem; styles: ReturnType<typeof createStyles> }) {
+  const data = asObject(payload.data);
+  const candidates = [data.list, payload.list, payload.items, payload.sections, payload.changes, payload.updates, payload.patchList, payload.patch_list, payload.patch, payload.data];
+  let entries: FeedObject[] = [];
+  for (const candidate of candidates) {
+    entries = patchEntries(candidate);
+    if (entries.length > 0) break;
+  }
+  if (entries.length === 0) entries = patchEntries(payload);
+  const rows = entries.map((entry) => {
+    const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
+    const title = firstText(entry, ["title", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "name", "heading"])
+      ?? firstText(heroInfo, ["heroName", "hero_name", "name"]);
+    const body = firstRichText([entry.description, entry.desc, entry.content, entry.changeText, entry.change_text, entry.note, entry.effect, entry.summary, entry.text, entry.htmlStr, entry.html_str, entry.itemParts, entry.item_parts, entry.detail]);
+    const tags = tagsFrom(entry.tags ?? entry.tag ?? entry.labels);
+    return { entry, title, body, tags };
+  }).filter((row) => row.title || row.body || row.tags.length > 0);
+  const fallbackText = genericTextFrom(payload);
+
+  return (
+    <View style={styles.informationCard}>
+      <Text style={styles.cardTitle}>{displayFeedTitle(item, payload)}</Text>
+      {cleanText(item.season_name) && cleanText(item.season_name) !== displayFeedTitle(item, payload) ? <Text style={styles.metadata}>{cleanText(item.season_name)}</Text> : null}
+      {rows.map((row, index) => (
+        <View key={`${item.id}-patch-${index}`} style={styles.patchEntry}>
+          {row.title ? <Text style={styles.postTitle}>{row.title}</Text> : null}
+          <FeedTags values={row.tags} styles={styles} />
+          {row.body ? <Text style={styles.body}>{row.body}</Text> : null}
+        </View>
+      ))}
+      {rows.length === 0 && fallbackText ? <Text style={styles.body}>{fallbackText}</Text> : null}
+    </View>
+  );
 }
 
 function FeedTags({ values, styles }: { values: FeedTagData[]; styles: ReturnType<typeof createStyles> }) {
@@ -370,9 +431,16 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
       <View style={styles.postCard}>
         <Text style={styles.cardTitle}>{title}</Text>
         {posts.map((postValue, postIndex) => {
-          const post = asObject(postValue);
+          const postEnvelope = asObject(postValue);
+          const nestedPost = asObject(postEnvelope.post);
+          const post = Object.keys(nestedPost).length > 0 ? { ...postEnvelope, ...nestedPost } : postEnvelope;
           const postTitle = firstText(post, ["title", "name", "heading"]);
-          const metadata = firstText(post, ["author", "channel_name", "channelName", "subtitle", "category", "created_at"]);
+          const publisherInfo = asObject(post.publisherInfo ?? post.publisher_info);
+          const publisher = firstText(publisherInfo, ["nickname", "name", "title"])
+            ?? firstText(post, ["author", "publisher", "channel_name", "channelName"]);
+          const publishTime = firstText(post, ["publishTime", "publish_time", "published_at", "created_at"]);
+          const metadata = [publisher, publishTime].filter((entry): entry is string => !!entry).join(" · ")
+            || firstText(post, ["subtitle", "category"]);
           const body = firstRichText([post.itemParts, post.item_parts, post.htmlStr, post.html_str,
             post.content, post.text, post.description, post.body])
             ?? (typeof postValue === "string" ? cleanText(postValue) : null);
@@ -397,6 +465,10 @@ function FeedItemCard({ item, styles }: { item: HokFeedItem; styles: ReturnType<
         {cleanText(item.season_name) ? <Text style={styles.metadata}>{cleanText(item.season_name)}</Text> : null}
       </View>
     );
+  }
+
+  if (item.feed_type !== "information_cards") {
+    return <PatchFeedContent payload={payload} item={item} styles={styles} />;
   }
 
   const rawCategories = parseStructuredValue(payload.categories ?? payload.sections ?? payload.cards);
@@ -495,6 +567,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   categoryCard: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   heroUpdateCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   postEntry: { gap: SPACING.sm, paddingTop: SPACING.sm },
+  patchEntry: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
   categoryTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
