@@ -221,6 +221,8 @@ export default function HeroesListScreen() {
       />
       <View
         style={{
+          flex: 1,
+          minHeight: 0,
           marginHorizontal: 6,
           marginTop: 6,
           borderRadius: 20,
@@ -231,9 +233,11 @@ export default function HeroesListScreen() {
         }}
       >
         <FlatList
+          style={{ flex: 1, minHeight: 0 }}
           data={filteredHeroes}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
+          keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <HeroListRow
               hero={item}

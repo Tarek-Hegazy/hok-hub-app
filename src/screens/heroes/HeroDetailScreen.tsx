@@ -61,6 +61,17 @@ const getTierColor = (tier: string | null | undefined, theme: ThemeColors): stri
   }
 };
 
+function getYoutubeId(target: string): string | null {
+  try {
+    const url = new URL(target);
+    if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
+    if (!url.hostname.endsWith("youtube.com")) return null;
+    return url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function HeroDetailScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -78,7 +89,7 @@ export default function HeroDetailScreen() {
   // حالة المودال الجديد
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
-    video: any | null;
+    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string } | null;
   }>({ visible: false, video: null });
 
   // ✨ ٣. تعريف الدالة بالاسم والنوع الصحيحين
@@ -94,9 +105,25 @@ export default function HeroDetailScreen() {
     setVideoModal({
       visible: true,
       video: {
-        videoId: videoItem.youtubeId,
+        videoId: videoItem.youtubeId || videoId,
         title: localizedText(videoItem.title, "شرح"),
         channelName: videoItem.channelName || "غير معروف",
+      },
+    });
+  };
+  const handleStoryVideoPress = (target: string, title: string, subtitle: string) => {
+    const trimmedTarget = target.trim().startsWith("//") ? `https:${target.trim()}` : target.trim();
+    if (!trimmedTarget) return;
+    const isMediaPath = trimmedTarget.startsWith("/") || /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(trimmedTarget);
+    const isUrl = /^https?:\/\//i.test(trimmedTarget);
+    const videoId = isUrl ? getYoutubeId(trimmedTarget) : isMediaPath ? null : trimmedTarget;
+    setVideoModal({
+      visible: true,
+      video: {
+        ...(videoId ? { videoId } : isUrl || isMediaPath ? { url: trimmedTarget } : { videoId: trimmedTarget }),
+        title: title || "فيديو البطل",
+        channelName: subtitle || "فيديو البطل",
+        subtitle: subtitle || undefined,
       },
     });
   };
@@ -242,7 +269,7 @@ export default function HeroDetailScreen() {
         <HeroHeader hero={hero} />
 
         <View style={styles.sectionsContainer}>
-          <HeroStoryAndGuide hero={hero} />
+          <HeroStoryAndGuide hero={hero} onPlayVideo={handleStoryVideoPress} />
           <HeroSkillsSection skills={hero.skills} />
           <HeroComboSection hero={hero} />
           <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />

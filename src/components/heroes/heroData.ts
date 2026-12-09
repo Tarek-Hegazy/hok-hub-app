@@ -221,8 +221,11 @@ export function getHeroVideos(value: Hero["guideVideos"]): GuideVideo[] {
   return videos.filter((video) => !!video && typeof video === "object").map((raw) => {
     const video = raw as Record<string, unknown>;
     const id = video.youtubeId ?? video.videoId ?? video.id;
-    if (id == null || String(id).trim() === "") return null;
-    return { ...video, youtubeId: String(id), title: video.title as GuideVideo["title"], channelName: video.channelName == null ? undefined : String(video.channelName) } as GuideVideo;
+    const youtubeId = typeof id === "string" || typeof id === "number" ? String(id).trim() : "";
+    const title = video.title as GuideVideo["title"];
+    const channelName = typeof video.channelName === "string" ? decodeUnicodeEscapes(video.channelName) : "";
+    if (!youtubeId && !localizedText(title) && !channelName) return null;
+    return { ...video, youtubeId, title, channelName } as GuideVideo;
   }).filter((video): video is GuideVideo => video !== null);
 }
 

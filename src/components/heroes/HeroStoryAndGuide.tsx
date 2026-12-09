@@ -9,7 +9,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "./heroData";
 
-interface Props { hero: Hero }
+interface Props { hero: Hero; onPlayVideo?: (target: string, title: string, subtitle: string) => void }
 type RecordValue = Record<string, unknown>;
 
 function parseRecord(value: unknown): unknown {
@@ -32,15 +32,25 @@ function cleanText(value: unknown): string {
   return "";
 }
 
-function getVideoTarget(value: unknown): string | null {
+function getVideoTarget(value: unknown, depth = 0): string | null {
+  if (depth > 6) return null;
   const parsed = parseRecord(value);
-  if (typeof parsed === "string") return parsed.trim() || null;
+  if (typeof parsed === "string") return decodeUnicodeEscapes(parsed) || null;
+  if (Array.isArray(parsed)) {
+    for (const entry of parsed) {
+      const target = getVideoTarget(entry, depth + 1);
+      if (target) return target;
+    }
+    return null;
+  }
   if (!parsed || typeof parsed !== "object") return null;
   const record = parsed as RecordValue;
-  const target = record.youtubeId ?? record.youtube_id ?? record.videoId ?? record.video_id ?? record.url ?? record.videoUrl ?? record.video_url ?? record.playUrl;
-  if (typeof target === "string" && target.trim()) return target.trim();
-  for (const key of ["video", "storyVideo", "youtube"]) {
-    const nested = getVideoTarget(record[key]);
+  for (const key of ["youtubeId", "youtube_id", "videoId", "video_id", "mediaURL", "mediaUrl", "videoUrl", "video_url", "playURL", "playUrl", "url", "uri", "src"]) {
+    const target = getVideoTarget(record[key], depth + 1);
+    if (target) return target;
+  }
+  for (const key of ["video", "storyVideo", "youtube", "playURLInfoList", "playUrlInfoList", "play_url_info_list", "urlInfoList"]) {
+    const nested = getVideoTarget(record[key], depth + 1);
     if (nested) return nested;
   }
   return null;
@@ -66,7 +76,16 @@ function mediaUri(value: unknown): string | null {
   const parsed = parseRecord(value);
   if (!parsed || typeof parsed !== "object") return null;
   const record = parsed as RecordValue;
-  const uri = [record.cover, record.coverUrl, record.cover_url, record.image, record.imageUrl, record.image_url, record.thumbnail, record.thumbnailUrl].find((item) => typeof item === "string" && /^https?:\/\//i.test(item));
+  const candidates = [record.videoCover, record.video_cover, record.cover, record.coverUrl, record.cover_url, record.image, record.imageUrl, record.image_url, record.thumbnail, record.thumbnailUrl].flatMap((item) => {
+    const cover = parseRecord(item);
+    if (typeof cover === "string") return [cover];
+    if (cover && typeof cover === "object" && !Array.isArray(cover)) {
+      const coverRecord = cover as RecordValue;
+      return [coverRecord.url, coverRecord.uri, coverRecord.src, coverRecord.imageUrl, coverRecord.image_url];
+    }
+    return [];
+  });
+  const uri = candidates.find((item) => typeof item === "string" && /^https?:\/\//i.test(item));
   return typeof uri === "string" ? uri : null;
 }
 
@@ -94,7 +113,7 @@ function openVideo(target: string) {
   void Linking.openURL(url);
 }
 
-export default function HeroStoryAndGuide({ hero }: Props) {
+export default function HeroStoryAndGuide({ hero, onPlayVideo }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [previewUri, setPreviewUri] = React.useState<string | null>(null);
@@ -103,16 +122,21 @@ export default function HeroStoryAndGuide({ hero }: Props) {
   const playstyle = cleanText(hero.playstyleGuide);
   const story = parseRecord(hero.hero_story);
   const storyRecord = story && typeof story === "object" && !Array.isArray(story) ? story as RecordValue : null;
-  const storyText = storyRecord ? cleanText(storyRecord.cg) : cleanText(story);
+  const cgValue = parseRecord(storyRecord?.cg);
+  const cgRecord = cgValue && typeof cgValue === "object" && !Array.isArray(cgValue) ? cgValue as RecordValue : null;
+  const storyText = storyRecord ? (cgRecord ? cleanText(cgRecord.description ?? cgRecord.story ?? cgRecord.text) : cleanText(cgValue)) : cleanText(story);
   const worldText = storyRecord ? cleanText(storyRecord.world) : "";
   const storyDetails = storyRecord ? ["title", "region", "identity", "description"].flatMap((key) => {
     const text = cleanText(storyRecord[key]);
     return text ? [{ key, text }] : [];
   }) : [];
-  const cgRecord = storyRecord?.cg && typeof storyRecord.cg === "object" ? storyRecord.cg as RecordValue : null;
-  const storyVideoData = storyRecord?.cgVideo ?? storyRecord?.storyVideo ?? storyRecord?.video ?? cgRecord?.video;
+  const rawVideoData = cgRecord?.video ?? storyRecord?.cgVideo ?? storyRecord?.storyVideo ?? storyRecord?.video;
+  const hasInlineCgVideo = !!(cgRecord && (getVideoTarget(cgRecord) || cgRecord.videoCover || cgRecord.video_cover || cgRecord.title));
+  const storyVideoData = parseRecord(rawVideoData ?? (hasInlineCgVideo ? cgRecord : null));
   const storyVideo = getVideoTarget(storyVideoData) ?? (cgRecord ? getVideoTarget(cgRecord) : null);
-  const storyVideoCover = mediaUri(storyVideoData);
+  const storyVideoCover = mediaUri(storyVideoData) || mediaUri(cgRecord);
+  const storyVideoTitle = cleanText((storyVideoData as RecordValue | null)?.title ?? (storyVideoData as RecordValue | null)?.name ?? cgRecord?.title) || "فيديو البطل";
+  const storyVideoSubtitle = cleanText((storyVideoData as RecordValue | null)?.subtitle ?? (storyVideoData as RecordValue | null)?.description ?? cgRecord?.subtitle);
   const techVideos = storyRecord ? videoEntries(storyRecord.techVideos) : [];
   const galleryItems = combinedMedia(hero.skins, hero.wallpapers);
   const downloadPreview = async () => {
@@ -137,7 +161,7 @@ export default function HeroStoryAndGuide({ hero }: Props) {
   };
   const strengths = (hero.strengths || []).map((item) => decodeUnicodeEscapes(item)).filter(Boolean);
   const weaknesses = (hero.weaknesses || []).map((item) => decodeUnicodeEscapes(item)).filter(Boolean);
-  const hasContent = !!(description || playstyle || storyText || worldText || storyDetails.length || storyVideo || techVideos.length || galleryItems.length || strengths.length || weaknesses.length);
+  const hasContent = !!(description || storyVideoData || playstyle || storyText || worldText || storyDetails.length || storyVideo || techVideos.length || galleryItems.length || strengths.length || weaknesses.length);
 
   if (!hasContent) return null;
 
@@ -158,14 +182,16 @@ export default function HeroStoryAndGuide({ hero }: Props) {
   return (
     <>
     <View style={styles.container}>
-      {!!description && <><Text style={styles.sectionTitle}>نبذة</Text><Text style={styles.descriptionText}>{description}</Text></>}
+      {!!description && <Text style={styles.descriptionText}>{description}</Text>}
+      {!!storyVideoData && <TouchableOpacity style={styles.storyVideoCard} onPress={() => storyVideo && onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={storyVideo ? 0.85 : 1} disabled={!storyVideo}>
+        {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name={storyVideo ? "play-circle" : "videocam-outline"} size={44} color="#FFFFFF" /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name={storyVideo ? "play-circle" : "videocam-outline"} size={44} color="#FFFFFF" /></View>}
+        <Text style={styles.videoActionText}>{storyVideoTitle}</Text>
+        {!!storyVideoSubtitle && <Text style={styles.descriptionText}>{storyVideoSubtitle}</Text>}
+        {!storyVideo && <Text style={styles.videoNotice}>رابط الفيديو غير متاح حالياً</Text>}
+      </TouchableOpacity>}
       {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><Text style={styles.descriptionText}>{playstyle}</Text></>}
       {!!storyText && <><Text style={styles.sectionTitle}>القصة</Text><Text style={styles.descriptionText}>{storyText}</Text></>}
       {!!storyDetails.length && <View style={styles.storyDetails}>{storyDetails.map(({ key, text }) => <Text key={key} style={styles.descriptionText}><Text style={styles.detailLabel}>{key === "title" ? "Story: " : key === "region" ? "Region: " : key === "identity" ? "Identity: " : "Description: "}</Text>{text}</Text>)}</View>}
-      {!!storyVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => openVideo(storyVideo)} activeOpacity={0.85}>
-        {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View>}
-        <Text style={styles.videoActionText}>Watch story video</Text>
-      </TouchableOpacity>}
       {!!worldText && <><Text style={styles.sectionTitle}>العالم</Text><Text style={styles.descriptionText}>{worldText}</Text></>}
       {!!techVideos.length && <View style={styles.gallerySection}><Text style={styles.sectionTitle}>فيديوهات تقنية</Text>{techVideos.map((video) => <TouchableOpacity key={video.key} style={styles.videoAction} onPress={() => openVideo(video.target)}><Text style={styles.videoActionText}>{video.title}</Text></TouchableOpacity>)}</View>}
       {renderGallery("الأزياء والخلفيات", galleryItems)}
@@ -197,6 +223,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   detailLabel: { color: theme.textHighlight },
   videoAction: { alignSelf: "flex-start", borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.badgeBackground, paddingHorizontal: 12, paddingVertical: 8 },
   videoActionText: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
+  videoNotice: { ...TYPOGRAPHY.chip, color: theme.warning },
   storyVideoCard: { alignSelf: "flex-start", gap: 6, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceElevated },
   storyVideoCover: { width: 220, height: 124, borderRadius: 8, overflow: "hidden" },
   storyVideoPlaceholder: { justifyContent: "center", alignItems: "center", backgroundColor: "#111827" },

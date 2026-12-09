@@ -8,6 +8,8 @@ import {
   Modal,
   TouchableOpacity,
   Dimensions,
+  Platform,
+  Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import YoutubeIframe from "react-native-youtube-iframe";
@@ -23,11 +25,16 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   video: {
-    videoId: string;
+    videoId?: string;
+    url?: string;
     title: string;
     channelName: string;
+    subtitle?: string;
   } | null;
 }
+
+declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
+const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
 
 const { width } = Dimensions.get("window");
 const VIDEO_WIDTH = width;
@@ -38,13 +45,14 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const [viewCount, setViewCount] = useState<number | null>(null);
+  const [playbackError, setPlaybackError] = useState(false);
 
   // 1. ✨ "ذاكرة" لتتبع ما إذا تمت زيادة العداد في هذه الجلسة
   const viewIncremented = useRef(false);
 
   useEffect(() => {
     // هذا التأثير يعمل عند فتح أو إغلاق المودال
-    if (visible && video && isConnected) {
+    if (visible && video?.videoId && isConnected) {
       // عند الفتح، نقوم بجلب عدد المشاهدات الحالي فقط
       const fetchInitialViews = async () => {
         const { data, error } = await supabase
@@ -65,13 +73,14 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
       setViewCount(null);
       viewIncremented.current = false;
     }
+    setPlaybackError(false);
   }, [visible, video, isConnected]);
 
   // 2. ✨ دالة يتم استدعاؤها عند تغيير حالة مشغل الفيديو
   const onStateChange = useCallback(
     (state: string) => {
       // نتحقق إذا كانت الحالة "playing" وأننا لم نقم بزيادة العداد من قبل
-      if (state === "playing" && !viewIncremented.current && video) {
+      if (state === "playing" && !viewIncremented.current && video?.videoId) {
         console.log("▶️ Video started playing. Incrementing view count...");
         viewIncremented.current = true; // نمنع الزيادة مرة أخرى في هذه الجلسة
 
@@ -90,6 +99,9 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
   ); // تعتمد فقط على وجود الفيديو
 
   if (!video) return null;
+  const mediaUrl = video.url || "";
+  const isDirectVideo = /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(mediaUrl);
+  const fallbackUrl = mediaUrl || (video.videoId ? `https://www.youtube.com/watch?v=${video.videoId}` : "");
 
   return (
     <Modal
@@ -106,27 +118,27 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
             <Text style={styles.title} numberOfLines={1}>
               {video.title}
             </Text>
+            {!!video.subtitle && <Text style={styles.subtitle} numberOfLines={1}>{video.subtitle}</Text>}
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <Ionicons name="close" size={32} color={theme.textPrimary} />
           </TouchableOpacity>
         </View>
-
-        {isConnected ? <View style={styles.playerWrapper}>
-          <YoutubeIframe
-            height={VIDEO_HEIGHT}
-            play={true}
-            videoId={video.videoId}
-            onChangeState={onStateChange} // 3. ✨ ربط الدالة الجديدة هنا
-            webViewStyle={{ opacity: 0.99 }}
-          />
-        </View> : <View style={styles.playerWrapper}><Text style={[styles.title, { padding: 20 }]}>Connect to the internet to play this video.</Text></View>}
+        {isConnected ? (
+          <View style={styles.playerWrapper}>
+            {video.videoId && Platform.OS !== "web" && <YoutubeIframe height={VIDEO_HEIGHT} play videoId={video.videoId} onChangeState={onStateChange} webViewStyle={{ opacity: 0.99 }} />}
+            {video.videoId && Platform.OS === "web" && React.createElement("iframe" as React.ElementType, { src: `https://www.youtube.com/embed/${video.videoId}`, allow: "autoplay; fullscreen; picture-in-picture", allowFullScreen: true, onError: () => setPlaybackError(true), style: { width: "100%", height: VIDEO_HEIGHT, border: 0 } })}
+            {!video.videoId && mediaUrl && Platform.OS === "web" && React.createElement((isDirectVideo ? "video" : "iframe") as React.ElementType, isDirectVideo ? { src: mediaUrl, controls: true, autoPlay: true, playsInline: true, onError: () => setPlaybackError(true), style: { width: "100%", height: VIDEO_HEIGHT, backgroundColor: "#000" } } : { src: mediaUrl, allow: "autoplay; fullscreen; picture-in-picture", allowFullScreen: true, onError: () => setPlaybackError(true), style: { width: "100%", height: VIDEO_HEIGHT, border: 0 } })}
+            {!video.videoId && mediaUrl && NativeWebView && <NativeWebView source={isDirectVideo ? { html: `<html><body style="margin:0;background:#000"><video src="${mediaUrl.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>` } : { uri: mediaUrl }} style={styles.nativePlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} onError={() => setPlaybackError(true)} onMessage={(event: { nativeEvent: { data: string } }) => { if (event.nativeEvent.data === "video-error") setPlaybackError(true); }} />}
+            {playbackError && !!fallbackUrl && <View style={styles.playbackFallback}><Text style={styles.fallbackText}>\u062a\u0639\u0630\u0631 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642.</Text><TouchableOpacity onPress={() => void Linking.openURL(fallbackUrl)}><Text style={styles.fallbackLink}>\u0641\u062a\u062d \u0627\u0644\u0641\u064a\u062f\u064a\u0648</Text></TouchableOpacity></View>}
+          </View>
+        ) : <View style={styles.playerWrapper}><Text style={[styles.title, { padding: 20 }]}>\u0644\u0627 \u064a\u0648\u062c\u062f \u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648.</Text></View>}
 
         <View style={styles.channelInfoCard}>
           <View style={styles.channelRow}>
             <View style={styles.channelInfoContainer}>
               <Ionicons
-                name="logo-youtube"
+                name={video.videoId ? "logo-youtube" : "videocam-outline"}
                 size={20}
                 color="#FF0000"
                 style={styles.channelIcon}
@@ -135,7 +147,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
               <Text style={styles.channelText}>{video.channelName}</Text>
             </View>
 
-            <View style={styles.statsContainer}>
+            {video.videoId && <View style={styles.statsContainer}>
               <Ionicons
                 name="eye-outline"
                 size={16}
@@ -147,7 +159,7 @@ export default function VideoPlayerModal({ visible, onClose, video }: Props) {
                   ? ` ${viewCount.toLocaleString()} مشاهدة`
                   : "..."}
               </Text>
-            </View>
+            </View>}
           </View>
         </View>
 
@@ -193,9 +205,16 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
     },
 
+    subtitle: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+
     closeButton: {
       padding: 4,
     },
+
+    nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: "#000" },
+    playbackFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.82)", padding: 12, borderRadius: 10 },
+    fallbackText: { ...TYPOGRAPHY.caption, color: "#FFFFFF" },
+    fallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
 
     playerWrapper: {
       marginTop: 10,

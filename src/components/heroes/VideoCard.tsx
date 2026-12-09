@@ -31,17 +31,19 @@ export default function VideoCard({ video, onPress }: Props) {
 
   const videoViews = useSelector((state: RootState) => state.videoViews.views);
 
-  const viewCount = video.youtubeId ? videoViews[video.youtubeId] || 0 : 0;
+  const videoId = typeof video.youtubeId === "string" ? video.youtubeId.trim() : "";
+  const viewCount = videoId ? videoViews[videoId] || 0 : 0;
 
   return (
     <TouchableOpacity
       activeOpacity={0.85}
       style={styles.card}
-      onPress={() => onPress(video.youtubeId || "")}
+      disabled={!videoId}
+      onPress={() => { if (videoId) onPress(videoId); }}
     >
-      <ImageBackground
+      {videoId ? <ImageBackground
         source={{
-          uri: `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`,
+          uri: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
         }}
         style={styles.thumbnail}
         imageStyle={styles.thumbnailImage}
@@ -53,11 +55,11 @@ export default function VideoCard({ video, onPress }: Props) {
             color="rgba(255,255,255,0.95)"
           />
         </View>
-      </ImageBackground>
+      </ImageBackground> : <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}><Ionicons name="videocam-outline" size={36} color={theme.textMuted} /></View>}
 
       <View style={styles.infoContainer}>
         <Text style={styles.title} numberOfLines={2}>
-          {localizedText(video.title)}
+          {localizedText(video.title, "فيديو")}
         </Text>
 
         {/* <Text style={styles.creatorName} numberOfLines={1}>
@@ -67,7 +69,7 @@ export default function VideoCard({ video, onPress }: Props) {
           {viewCount > 0 && ` ${viewCount.toLocaleString()} مشاهدة`}
         </Text> */}
         <View style={styles.metaRow}>
-          <Text style={styles.creatorName}>{video.channelName}</Text>
+          {!!localizedText(video.channelName) && <Text style={styles.creatorName}>{localizedText(video.channelName)}</Text>}
 
           {!!viewCount && (
             <Text style={styles.metaText}>
@@ -75,6 +77,7 @@ export default function VideoCard({ video, onPress }: Props) {
             </Text>
           )}
         </View>
+        {!videoId && <Text style={styles.noLinkNotice}>رابط الفيديو لم يُضف بعد</Text>}
       </View>
     </TouchableOpacity>
   );
@@ -113,6 +116,7 @@ const createStyles = (theme: ThemeColors) =>
 
       overflow: "hidden",
     },
+    thumbnailPlaceholder: { justifyContent: "center", alignItems: "center" },
 
     thumbnailImage: {
       resizeMode: "cover",
@@ -156,6 +160,7 @@ const createStyles = (theme: ThemeColors) =>
 
       marginTop: 4,
     },
+    noLinkNotice: { ...TYPOGRAPHY.chip, color: theme.warning, marginTop: 6 },
     metaText: {
       ...TYPOGRAPHY.chip,
 

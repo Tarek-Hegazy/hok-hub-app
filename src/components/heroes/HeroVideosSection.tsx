@@ -9,6 +9,7 @@ import VideoCard from "./VideoCard";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
+import { localizedText } from "./heroData";
 
 interface Props {
   videos: GuideVideo[] | null;
@@ -29,9 +30,9 @@ export default function HeroVideosSection({ videos, onPlayVideo }: Props) {
           </Text>
 
           <View style={styles.videosContainer}>
-            {videos.map((video) => (
+            {videos.map((video, index) => (
               <VideoCard
-                key={video.youtubeId}
+                key={video.youtubeId || `${localizedText(video.title) || localizedText(video.channelName) || "video"}-${index}`}
                 video={video}
                 onPress={onPlayVideo}
               />
