@@ -89,8 +89,9 @@ export default function HeroDetailScreen() {
   // حالة المودال الجديد
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
-    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string; unavailableMessage?: string } | null;
+    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string; isHeroStoryVideo?: boolean } | null;
   }>({ visible: false, video: null });
+  const [hiddenStoryVideoHeroId, setHiddenStoryVideoHeroId] = useState<string | null>(null);
 
   // ✨ ٣. تعريف الدالة بالاسم والنوع الصحيحين
   // ✨✨✨ هذا هو الجزء الذي تم تعديله بالكامل ✨✨✨
@@ -123,7 +124,7 @@ export default function HeroDetailScreen() {
         title: title || "فيديو البطل",
         channelName: subtitle || "فيديو البطل",
         subtitle: subtitle || undefined,
-        unavailableMessage: "فيديو البطل غير متاح حالياً من المصدر",
+        isHeroStoryVideo: true,
       },
     });
   };
@@ -269,7 +270,7 @@ export default function HeroDetailScreen() {
         <HeroHeader hero={hero} />
 
         <View style={styles.sectionsContainer}>
-          <HeroStoryAndGuide hero={hero} onPlayVideo={handleStoryVideoPress} />
+          <HeroStoryAndGuide hero={hero} hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)} onPlayVideo={handleStoryVideoPress} />
           <HeroSkillsSection skills={hero.skills} />
           <HeroComboSection hero={hero} />
           <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
@@ -298,6 +299,12 @@ export default function HeroDetailScreen() {
       <VideoPlayerModal
         visible={videoModal.visible}
         onClose={() => setVideoModal({ visible: false, video: null })}
+        onPlaybackError={() => {
+          if (videoModal.video?.isHeroStoryVideo) {
+            setHiddenStoryVideoHeroId(String(heroId));
+            setVideoModal({ visible: false, video: null });
+          }
+        }}
         video={videoModal.video}
       />
     </ScreenContainer>
