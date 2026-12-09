@@ -56,7 +56,9 @@ function asArray(value: unknown): unknown[] {
 function cleanText(value: unknown, depth = 0): string | null {
   if (depth > 32) return null;
   if (typeof value === "string" || typeof value === "number") {
-    return cleanRichText(String(value)) || null;
+    const text = cleanRichText(String(value));
+    if (!text || /^#[\da-f]{3,8}$/i.test(text) || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:%|x)?$/i.test(text)) return null;
+    return text;
   }
   if (Array.isArray(value)) {
     return value.slice(0, 100).map((entry) => cleanText(entry, depth + 1)).filter((entry): entry is string => !!entry).join("، ") || null;
@@ -117,14 +119,12 @@ function richTextFrom(value: unknown, depth = 0): string | null {
   if (object.ar !== undefined || object.en !== undefined) {
     return richTextFrom(object.ar ?? object.en, depth + 1);
   }
-  const preferredKeys = ["text", "content", "htmlStr", "html_str", "description", "desc", "body", "itemParts", "parts", "value"];
+  const preferredKeys = ["text", "content", "htmlStr", "html_str", "description", "desc", "body", "summary", "guide", "guideText", "guide_text", "patchNote", "patch_note", "changeText", "change_text", "message", "detail", "effect", "itemParts", "item_parts", "parts"];
   const preferred = preferredKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
+  const containerKeys = ["data", "list", "items", "itemList", "contentList", "cards", "cardList", "card_list", "categories", "sections", "changes", "updates", "patchList"];
   const source = preferred.length > 0
     ? preferred
-    : Object.entries(object)
-      .filter(([key, entry]) => !["pic", "image", "image_url", "url", "icon", "heroIcon", "hero_icon", "tag", "tags", "hero_tags", "badges", "heroes", "bgColor", "fontColor", "title", "name", "heading", "type", "kind", "id", "heroName", "hero_name", "mainJobName", "main_job_name", "recommendRoadName", "recommend_road_name"].includes(key) && (typeof entry === "string" || typeof entry === "number" || Array.isArray(entry) || (entry && typeof entry === "object")))
-      .slice(0, 50)
-      .map(([, entry]) => entry);
+    : containerKeys.flatMap((key) => object[key] === undefined ? [] : [object[key]]);
   const segments = source.map((part) => richTextFrom(part, depth + 1)).filter((part): part is string => !!part);
   return [...new Set(segments)].join("\n").trim() || null;
 }
@@ -151,17 +151,7 @@ function genericTextFrom(value: unknown, depth = 0): string | null {
   if (object.ar !== undefined || object.en !== undefined) {
     return genericTextFrom(object.ar ?? object.en, depth + 1);
   }
-  const ignoredKeys = new Set([
-    "pic", "image", "images", "image_url", "imageUrl", "url", "uri", "src", "icon", "heroIcon", "hero_icon",
-    "tags", "tag", "hero_tags", "hero_badges", "badges", "bgColor", "backgroundColor", "fontColor", "textColor",
-    "id", "updated_at", "created_at", "season_id", "feed_type", "author", "channel_name", "channelName",
-    "heroName", "hero_name", "mainJobName", "main_job_name", "recommendRoadName", "recommend_road_name",
-  ]);
-  const parts = Object.entries(object)
-    .filter(([key]) => !(depth === 0 && ["title", "name", "heading"].includes(key)) && !ignoredKeys.has(key))
-    .slice(0, 60)
-    .map(([, entry]) => genericTextFrom(entry, depth + 1))
-    .filter((entry): entry is string => !!entry);
+  const parts = [richTextFrom(object)].filter((entry): entry is string => !!entry);
   return [...new Set(parts)].join("\n").trim() || null;
 }
 
@@ -314,16 +304,17 @@ function InformationCard({
 }) {
   const object = asObject(value);
   const title = firstText(object, ["category_name", "categoryName", "category", "name", "title", "heading"]) ?? titleFallback;
+  const heroInfo = asObject(object.heroInfo ?? object.hero_info);
   const explicitBody = firstRichText([
     object.content, object.guide_text, object.guideText, object.guide,
     object.description, object.text, object.body, object.instructions,
     object.itemParts, object.htmlStr,
   ]);
-  const heroName = firstText(object, ["heroName", "hero_name"]);
-  const mainJobName = firstText(object, ["mainJobName", "main_job_name"]);
-  const recommendRoadName = firstText(object, ["recommendRoadName", "recommend_road_name"]);
-  const iconUrl = imageUrlFrom(object.icon ?? object.heroIcon ?? object.hero_icon);
-  const tags = tagsFrom(object.tags ?? object.tag ?? object.hero_badges ?? object.hero_tags ?? object.badges ?? object.heroes);
+  const heroName = firstText(heroInfo, ["heroName", "hero_name", "name"]) ?? firstText(object, ["heroName", "hero_name"]);
+  const mainJobName = firstText(object, ["mainJobName", "main_job_name"]) ?? firstText(heroInfo, ["mainJobName", "main_job_name", "mainJob", "role"]);
+  const recommendRoadName = firstText(object, ["recommendRoadName", "recommend_road_name"]) ?? firstText(heroInfo, ["recommendRoadName", "recommend_road_name", "recommendRoad"]);
+  const iconUrl = imageUrlFrom(heroInfo.icon ?? object.icon ?? object.heroIcon ?? object.hero_icon);
+  const tags = tagsFrom(object.tags ?? object.tag ?? object.hero_badges ?? object.hero_tags ?? object.badges ?? heroInfo.tags);
   const nestedValue = parseStructuredValue(object.cardList ?? object.card_list ?? object.cards ?? object.items);
   const nested = depth >= 6 || nestedValue == null
     ? []
@@ -334,7 +325,7 @@ function InformationCard({
   const textValue = typeof value === "string" ? cleanText(value) : null;
 
   return (
-    <View style={styles.categoryCard}>
+    <View style={depth === 0 ? styles.categoryCard : styles.heroUpdateCard}>
       {title ? <Text style={styles.categoryTitle}>{title}</Text> : null}
       {(heroName || iconUrl || mainJobName || recommendRoadName) ? (
         <View style={styles.heroDetails}>
@@ -349,8 +340,8 @@ function InformationCard({
           </View>
         </View>
       ) : null}
-      {body || textValue ? <Text style={styles.body}>{body ?? textValue}</Text> : null}
       <FeedTags values={tags} styles={styles} />
+      {body || textValue ? <Text style={styles.body}>{body ?? textValue}</Text> : null}
       {nested.map((entry, index) => (
         <InformationCard key={`nested-${index}`} value={entry} titleFallback={undefined} styles={styles} depth={depth + 1} />
       ))}
@@ -502,6 +493,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   postCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.md, gap: SPACING.sm },
   informationCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: SPACING.md, gap: SPACING.sm },
   categoryCard: { backgroundColor: theme.surfaceElevated, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
+  heroUpdateCard: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.sm, gap: SPACING.xs },
   postEntry: { gap: SPACING.sm, paddingTop: SPACING.sm },
   cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
