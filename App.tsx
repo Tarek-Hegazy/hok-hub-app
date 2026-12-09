@@ -1,11 +1,11 @@
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
-import React, { useEffect, useRef } from "react";
+import React, { Component, ErrorInfo, ReactNode, useEffect, useRef } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
 import { StatusBar } from "expo-status-bar";
-import { I18nManager, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -314,7 +314,7 @@ function AppContent() {
 I18nManager.forceRTL(true);
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     [APP_FONT.regular]: APP_FONT_ASSETS.regular,
     [APP_FONT.medium]: APP_FONT_ASSETS.medium,
     [APP_FONT.semibold]: APP_FONT_ASSETS.semibold,
@@ -322,22 +322,71 @@ export default function App() {
     ...APP_FONT_ALIASES,
   });
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View style={startupStyles.loading}>
+        <Text style={startupStyles.loadingText}>Loading HokHub…</Text>
+      </View>
+    );
+  }
 
   return (
-    <Provider store={store}>
-      <PersistGate
-        loading={
-          <View style={{ flex: 1, backgroundColor: darkColors.background }} />
-        }
-        persistor={persistor}
-      >
-        <ThemeProvider>
-          <SafeAreaProvider>
-            <AppContent />
-          </SafeAreaProvider>
-        </ThemeProvider>
-      </PersistGate>
-    </Provider>
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <PersistGate
+          loading={
+            <View style={{ flex: 1, backgroundColor: darkColors.background }} />
+          }
+          persistor={persistor}
+        >
+          <ThemeProvider>
+            <SafeAreaProvider>
+              <AppContent />
+            </SafeAreaProvider>
+          </ThemeProvider>
+        </PersistGate>
+      </Provider>
+    </AppErrorBoundary>
   );
 }
+
+interface AppErrorBoundaryState {
+  error: Error | null;
+}
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBoundaryState> {
+  state: AppErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("HokHub failed to render:", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={startupStyles.error}>
+          <Text style={startupStyles.errorTitle}>HokHub couldn’t load</Text>
+          <Text style={startupStyles.errorMessage}>Try again to reopen the app.</Text>
+          <Pressable style={startupStyles.retryButton} onPress={() => this.setState({ error: null })}>
+            <Text style={startupStyles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const startupStyles = StyleSheet.create({
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F6F0E4" },
+  loadingText: { color: "#1A2230", fontSize: 16 },
+  error: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: "#F6F0E4" },
+  errorTitle: { color: "#1A2230", fontSize: 20, fontWeight: "700", textAlign: "center" },
+  errorMessage: { color: "#596273", fontSize: 15, marginTop: 8, textAlign: "center" },
+  retryButton: { marginTop: 20, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 10, backgroundColor: "#8F642C" },
+  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 15 },
+});

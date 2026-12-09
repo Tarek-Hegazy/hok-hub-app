@@ -24,7 +24,8 @@ export const APP_FONT = {
 
 /** Backward-compatible keys for profile fonts that map to the active app family. */
 export const APP_FONT_ALIASES = {
-  "Orbitron-Bold": APP_FONT.bold,
+  // `useFonts` expects font assets here, not a registered family name string.
+  "Orbitron-Bold": APP_FONT_ASSETS.bold,
 } as const;
 
 export const TYPOGRAPHY = StyleSheet.create({
