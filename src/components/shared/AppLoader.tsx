@@ -1,13 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  Animated,
-  Easing,
-  Image,
-} from "react-native";
+import { View, Text, StyleSheet, Animated, Easing, Image } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -111,24 +104,24 @@ export default function AppLoader({ visible, mode = "inline", text }: Props) {
 
   if (mode === "fullscreen") {
     return (
-      <Modal
+      <ToastAwareModal
         transparent={true}
         animationType="fade"
         visible={visible}
         statusBarTranslucent={true} // <-- مهم للسماح بالرسم تحت الـ status bar
       >
         <View style={styles.fullscreenContainer}>{content}</View>
-      </Modal>
+      </ToastAwareModal>
     );
   }
 
   if (mode === "boxed") {
     return (
-      <Modal transparent={true} animationType="fade" visible={visible}>
+      <ToastAwareModal transparent={true} animationType="fade" visible={visible}>
         <View style={styles.boxedOverlay}>
           <View style={styles.boxedContainer}>{content}</View>
         </View>
-      </Modal>
+      </ToastAwareModal>
     );
   }
 

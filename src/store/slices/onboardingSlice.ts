@@ -3,22 +3,24 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Hero } from "./heroesSlice";
 
-interface OnboardingState {
+export interface OnboardingState {
   username: string;
   avatarUrl: string;
   age: string;
   gender: "male" | "female" | null;
   selectedHero: Hero | null;
   selectedRoles: string[];
+  highest_rank_id: string | null;
 }
 
 const initialState: OnboardingState = {
   username: "",
-  avatarUrl: "https://i.postimg.cc/SNqPMc4h/Moba-Hub-Logo.png", // Default avatar
+  avatarUrl: "",
   age: "",
   gender: null,
   selectedHero: null,
   selectedRoles: [],
+  highest_rank_id: null,
 };
 
 const onboardingSlice = createSlice({
@@ -41,6 +43,9 @@ const onboardingSlice = createSlice({
     setSelectedRoles: (state, action: PayloadAction<string[]>) => {
       state.selectedRoles = action.payload;
     },
+    setHighestRankId: (state, action: PayloadAction<string | null>) => {
+      state.highest_rank_id = action.payload;
+    },
     setAvatarUrl: (state, action: PayloadAction<string>) => {
       state.avatarUrl = action.payload;
     },
@@ -55,6 +60,7 @@ export const {
   setGender,
   setSelectedHero,
   setSelectedRoles,
+  setHighestRankId,
   setAvatarUrl, // <-- أضفه هنا
   resetOnboardingState,
 } = onboardingSlice.actions;

@@ -15,53 +15,20 @@ function formatRemainingTime(hours) {
   return `${h} س و ${m} د`;
 }
 
-async function handlePurchase(supabaseAdmin, user, senderProfile, options) {
-  const { tableName, ownedTableName, itemId, idColumn } = options;
+async function handlePurchase(supabaseAdmin, user, options) {
+  const { itemType, itemId } = options;
+  const { data, error } = await supabaseAdmin.rpc("purchase_profile_cosmetic", {
+    p_user_id: user.id,
+    p_item_type: itemType,
+    p_item_id: String(itemId ?? ""),
+  });
+  if (error) throw error;
 
-  // 1. التأكد من وجود المنتج
-  const { data: item, error: itemError } = await supabaseAdmin
-    .from(tableName)
-    .select("cost")
-    .eq("id", itemId)
-    .single();
-
-  if (itemError || !item) {
-    throw new Error("العنصر غير موجود");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result?.ok) {
+    throw new Error(result?.message || "تعذر إتمام عملية الشراء");
   }
-
-  const cost = item.cost;
-
-  // 2. التأكد من أن المستخدم عنده نقاط كافية
-  if (senderProfile.points < cost) {
-    throw new Error("ليس لديك نقاط كافية");
-  }
-
-  // 3. التأكد إن المستخدم مش شاري العنصر بالفعل
-  const { data: ownership } = await supabaseAdmin
-    .from(ownedTableName)
-    .select()
-    .eq("user_id", user.id)
-    .eq(idColumn, itemId)
-    .maybeSingle();
-
-  if (ownership) {
-    throw new Error("لقد اشتريت هذا العنصر بالفعل");
-  }
-
-  // 4. خصم النقاط من المستخدم
-  const { error: updateError } = await supabaseAdmin
-    .from("profiles")
-    .update({ points: senderProfile.points - cost })
-    .eq("id", user.id);
-
-  if (updateError) throw updateError;
-
-  // 5. تسجيل العنصر في جدول المقتنيات
-  const { error: insertError } = await supabaseAdmin
-    .from(ownedTableName)
-    .insert({ user_id: user.id, [idColumn]: itemId });
-
-  if (insertError) throw insertError;
+  return result;
 }
 
 // ✨✨✨ أضف الدالة المساعدة الجديدة هنا ✨✨✨
@@ -204,7 +171,7 @@ Deno.serve(async (req) => {
 
         const { data: background, error: backgroundError } = await supabaseAdmin
           .from("profile_backgrounds")
-          .select("cost, is_giftable, gift_limit")
+          .select("cost, is_pro, is_giftable, gift_limit")
           .eq("id", backgroundId)
           .single();
         if (backgroundError) throw new Error("لم يتم العثور على الخلفية");
@@ -239,6 +206,15 @@ Deno.serve(async (req) => {
         // --- نهاية المنطق الجديد ---
 
         const cost = background.cost;
+        if (background.is_pro && !senderProfile.is_premium) {
+          return new Response(
+            JSON.stringify({ error: "هذا العنصر حصري لمشتركي Pro فقط" }),
+            {
+              status: 200,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            },
+          );
+        }
         if (senderProfile.points < cost) {
           return new Response(
             JSON.stringify({ error: "ليس لديك نقاط كافية" }),
@@ -295,11 +271,9 @@ Deno.serve(async (req) => {
 
       // ✨ ٣. أصبحت كل حالات الشراء الآن تستدعي الدالة المساعدة
       case "BUY_PROFILE_BACKGROUND":
-        await handlePurchase(supabaseAdmin, user, senderProfile, {
-          tableName: "profile_backgrounds",
-          ownedTableName: "user_owned_backgrounds",
+        await handlePurchase(supabaseAdmin, user, {
+          itemType: "background",
           itemId: payload.backgroundId,
-          idColumn: "background_id",
         });
         return new Response(
           JSON.stringify({ message: "تم شراء الخلفية بنجاح!" }),
@@ -310,11 +284,9 @@ Deno.serve(async (req) => {
         );
 
       case "BUY_NAME_COLOR":
-        await handlePurchase(supabaseAdmin, user, senderProfile, {
-          tableName: "profile_name_colors",
-          ownedTableName: "user_owned_colors",
+        await handlePurchase(supabaseAdmin, user, {
+          itemType: "color",
           itemId: payload.colorId,
-          idColumn: "color_id",
         });
         return new Response(
           JSON.stringify({ message: "تم شراء اللون بنجاح!" }),
@@ -325,11 +297,9 @@ Deno.serve(async (req) => {
         );
 
       case "BUY_NAME_FONT":
-        await handlePurchase(supabaseAdmin, user, senderProfile, {
-          tableName: "profile_name_fonts",
-          ownedTableName: "user_owned_fonts",
+        await handlePurchase(supabaseAdmin, user, {
+          itemType: "font",
           itemId: payload.fontId,
-          idColumn: "font_id",
         });
         return new Response(
           JSON.stringify({ message: "تم شراء الخط بنجاح!" }),
@@ -340,11 +310,9 @@ Deno.serve(async (req) => {
         );
 
       case "BUY_AVATAR_BORDER":
-        await handlePurchase(supabaseAdmin, user, senderProfile, {
-          tableName: "profile_avatar_borders",
-          ownedTableName: "user_owned_borders",
+        await handlePurchase(supabaseAdmin, user, {
+          itemType: "border",
           itemId: payload.borderId,
-          idColumn: "border_id",
         });
         return new Response(
           JSON.stringify({ message: "تم شراء الإطار بنجاح!" }),

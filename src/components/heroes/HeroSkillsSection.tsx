@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable, Platform, Linking } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, Platform, Linking, ScrollView } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Hero } from "../../store/slices/heroesSlice";
@@ -27,6 +28,18 @@ export default function HeroSkillsSection({ skills }: Props) {
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoError, setVideoError] = useState(false);
   const normalizedSkills = getHeroSkills(skills);
+  const tabsScrollRef = useRef<ScrollView>(null);
+  const skillListKey = normalizedSkills
+    .map((skill, index) => `${skill.id ?? ""}:${skill.skillId ?? ""}:${skill.skillIndex ?? index}:${skill.image_url ?? ""}`)
+    .join("|");
+
+  useEffect(() => {
+    setSelectedIndex(0);
+    const frame = requestAnimationFrame(() => {
+      tabsScrollRef.current?.scrollTo({ x: 0, animated: false });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [skillListKey]);
 
   if (!normalizedSkills.length) {
     return null;
@@ -43,11 +56,17 @@ export default function HeroSkillsSection({ skills }: Props) {
   };
 
   return (
-    <CollapsibleSection title="المهارات">
+    <CollapsibleSection title="المهارات" defaultExpanded>
       <View style={styles.container}>
         {/* Skills Tabs */}
 
-        <View style={styles.tabsContainer}>
+        <ScrollView
+          ref={tabsScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.tabsScroll}
+          contentContainerStyle={styles.tabsContainer}
+        >
           {normalizedSkills.map((skill, index) => {
             const active = safeIndex === index;
 
@@ -93,7 +112,7 @@ export default function HeroSkillsSection({ skills }: Props) {
               </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
 
         <View style={styles.separator} />
 
@@ -144,7 +163,7 @@ export default function HeroSkillsSection({ skills }: Props) {
           )}
         </View>
       </View>
-      <Modal visible={!!videoUri} animationType="fade" transparent onRequestClose={() => setVideoUri(null)}>
+      <ToastAwareModal visible={!!videoUri} animationType="fade" transparent onRequestClose={() => setVideoUri(null)}>
         <View style={styles.videoOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setVideoUri(null)} />
           <View style={styles.videoModal}>
@@ -159,7 +178,7 @@ export default function HeroSkillsSection({ skills }: Props) {
             {videoError && videoUri && <View style={styles.videoFallback}><Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text><TouchableOpacity onPress={() => void Linking.openURL(videoUri)}><Text style={styles.videoFallbackLink}>فتح الفيديو</Text></TouchableOpacity></View>}
           </View>
         </View>
-      </Modal>
+      </ToastAwareModal>
     </CollapsibleSection>
   );
 }
@@ -183,31 +202,39 @@ function getSkillTypeLabel(skill: ReturnType<typeof getHeroSkills>[number], inde
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      backgroundColor: theme.surface,
-
-      // borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: 16,
-
-      paddingHorizontal: 5,
-      // paddingVertical: 8,
+      width: "100%",
+      backgroundColor: "transparent",
+      borderWidth: 0,
+      padding: 2,
     },
 
     tabsContainer: {
       flexDirection: "row-reverse",
-      justifyContent: "space-between",
+      flexGrow: 1,
+      justifyContent: "center",
       gap: 8,
+      paddingHorizontal: 8,
     },
 
+    tabsScroll: { width: "100%" },
+
     skillTab: {
-      flex: 1,
+      width: 68,
+      flexShrink: 0,
       alignItems: "center",
-      opacity: 0.65,
+      minWidth: 64,
+      paddingVertical: 5,
+      paddingHorizontal: 4,
+      borderRadius: 10,
+      borderBottomWidth: 2,
+      borderBottomColor: "transparent",
+      backgroundColor: "transparent",
+      opacity: 0.86,
     },
 
     skillTabActive: {
       opacity: 1,
-      transform: [{ scale: 1.05 }],
+      borderBottomColor: theme.primary,
     },
 
     skillTabImage: {
@@ -215,19 +242,18 @@ const createStyles = (theme: ThemeColors) =>
       height: 52,
       borderRadius: 26,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.separator,
     },
 
     skillBadge: {
-      marginTop: 4,
+      marginTop: 6,
 
-      backgroundColor: theme.surface,
-
-      borderWidth: 1,
-      borderColor: theme.border,
+      backgroundColor: "transparent",
+      borderWidth: 0,
 
       paddingHorizontal: 6,
-      paddingVertical: 2,
+      paddingVertical: 4,
+      borderRadius: 999,
     },
 
     skillBadgeActive: {
@@ -267,7 +293,13 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     skillDetails: {
+      width: "100%",
       alignItems: "flex-start",
+      paddingHorizontal: 5,
+      paddingVertical: 8,
+      borderRadius: 0,
+      borderWidth: 0,
+      backgroundColor: "transparent",
     },
 
     mainSkillImage: {
@@ -279,11 +311,13 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     skillName: {
-      ...TYPOGRAPHY.bigCaption,
+      ...TYPOGRAPHY.h4,
 
       color: theme.textHighlight,
 
-      marginTop: 10,
+      marginTop: 1,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     tagsContainer: {
@@ -315,9 +349,12 @@ const createStyles = (theme: ThemeColors) =>
     skillDescription: {
       ...TYPOGRAPHY.caption,
 
+      width: "100%",
       color: theme.textSecondary,
-
-      // textAlign: "",
+      fontSize: 11,
+      textAlign: "right",
+      writingDirection: "rtl",
+      lineHeight: 19,
     },
     videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
     videoButtonText: { ...TYPOGRAPHY.button, color: "#FFFFFF" },

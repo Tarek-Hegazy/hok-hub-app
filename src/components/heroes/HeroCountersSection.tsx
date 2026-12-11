@@ -8,6 +8,8 @@ import HeroAvatar from "./HeroAvatar";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { useNavigation } from "@react-navigation/native";
+import { AppNavigationProp } from "../../navigation/types";
 
 interface Props {
   goodAgainst: Hero["goodAgainstHeroIds"];
@@ -23,6 +25,7 @@ export default function HeroCountersSection({
   allHeroes,
 }: Props) {
   const { theme } = useTheme();
+  const navigation = useNavigation<AppNavigationProp>();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -79,6 +82,7 @@ export default function HeroCountersSection({
                   key={String(heroId)}
                   heroId={String(heroId)}
                   borderColor={theme.primary}
+                  onPress={() => navigation.navigate("HeroDetail", { heroId: String(heroId) })}
                 />
               ))}
             </View>
@@ -120,6 +124,7 @@ export default function HeroCountersSection({
                   key={String(heroId)}
                   heroId={String(heroId)}
                   borderColor={theme.success}
+                  onPress={() => navigation.navigate("HeroDetail", { heroId: String(heroId) })}
                 />
               ))}
             </View>
@@ -161,6 +166,7 @@ export default function HeroCountersSection({
                   key={String(heroId)}
                   heroId={String(heroId)}
                   borderColor={theme.error}
+                  onPress={() => navigation.navigate("HeroDetail", { heroId: String(heroId) })}
                 />
               ))}
             </View>

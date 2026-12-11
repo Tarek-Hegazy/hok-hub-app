@@ -1,17 +1,8 @@
 // src/components/shared/CustomPicker.tsx
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  FlatList,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -81,7 +72,7 @@ export default function CustomPicker({
         <Ionicons name="chevron-down" size={20} color={theme.textSecondary} />
       </TouchableOpacity>
 
-      <Modal
+      <ToastAwareModal
         visible={modalVisible}
         transparent={true}
         animationType="none"
@@ -199,7 +190,7 @@ export default function CustomPicker({
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
-      </Modal>
+      </ToastAwareModal>
     </>
   );
 }
@@ -248,7 +239,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 10,
     },
     modalTitle: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       padding: 20,
       borderBottomWidth: 1,

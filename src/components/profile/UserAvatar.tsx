@@ -1,11 +1,14 @@
 // src/components/profile/UserAvatar.tsx
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { Image } from "expo-image";
 import MaskedView from "@react-native-masked-view/masked-view";
+import { isInvalidAvatarUrl } from "../../utils/avatar";
+
+const placeholderAvatar = require("../../assets/images/placeholder.png");
 
 interface Props {
   avatarUri: string | null | undefined;
@@ -18,6 +21,12 @@ interface Props {
 
 export default function UserAvatar({ avatarUri, border, size }: Props) {
   const { theme } = useTheme();
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+
+  useEffect(() => setAvatarLoadFailed(false), [avatarUri]);
+  const avatarSource = !isInvalidAvatarUrl(avatarUri) && !avatarLoadFailed
+    ? { uri: avatarUri! }
+    : placeholderAvatar;
 
   // الحالة الافتراضية (سليمة)
   if (!border || !border.image_url || !border.mask_url) {
@@ -54,9 +63,10 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
         {/* المحتوى الذي سيتم قصه: صورة المستخدم */}
         {/* ستظهر فقط "داخل" الدائرة المعتمة للقناع */}
         <Image
-          source={{ uri: avatarUri || undefined }}
+          source={avatarSource}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
+          onError={() => setAvatarLoadFailed(true)}
         />
       </MaskedView>
 

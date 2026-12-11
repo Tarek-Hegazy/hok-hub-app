@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Alert, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -222,7 +223,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       {!!strengths.length && <><Text style={styles.sectionTitle}>نقاط القوة</Text><View style={styles.tagsContainer}>{strengths.map((item, index) => <Text key={index} style={styles.strengthText}>✓ {item}</Text>)}</View></>}
       {!!weaknesses.length && <><Text style={styles.sectionTitle}>نقاط الضعف</Text><View style={styles.tagsContainer}>{weaknesses.map((item, index) => <Text key={index} style={styles.weaknessText}>⚠ {item}</Text>)}</View></>}
     </View>
-    <Modal visible={!!previewUri} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
+    <ToastAwareModal visible={!!previewUri} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
       <View style={styles.previewOverlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setPreviewUri(null)} />
         <View style={styles.previewContent}>
@@ -234,15 +235,15 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
           </TouchableOpacity>
         </View>
       </View>
-    </Modal>
+    </ToastAwareModal>
     </>
   );
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  container: { marginBottom: 15, backgroundColor: theme.surface, borderWidth: 0.7, borderColor: theme.border, borderRadius: 16, paddingHorizontal: 15, paddingVertical: 12, gap: 8 },
+  container: { marginBottom: 10, backgroundColor: theme.surface, borderWidth: 0.7, borderColor: theme.border, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, gap: 7 },
   sectionTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, writingDirection: "rtl", marginTop: 4 },
-  descriptionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, writingDirection: "rtl" },
+  descriptionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, lineHeight: 19, writingDirection: "rtl" },
   storyDetails: { gap: 4 },
   detailLabel: { color: theme.textHighlight },
   videoAction: { alignSelf: "flex-start", borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.badgeBackground, paddingHorizontal: 12, paddingVertical: 8 },

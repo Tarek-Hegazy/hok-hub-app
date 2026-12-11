@@ -1,0 +1,42 @@
+import React from "react";
+import { I18nManager, StyleSheet, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
+import { AppNavigationProp } from "../../navigation/types";
+import { useTheme } from "../../context/ThemeContext";
+
+export default function AuthBackButton() {
+  const navigation = useNavigation<AppNavigationProp>();
+  const { theme } = useTheme();
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate("MainApp");
+  };
+
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel="العودة إلى التطبيق"
+      onPress={goBack}
+      style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border }]}
+    >
+      <Ionicons
+        name={I18nManager.isRTL ? "chevron-forward" : "chevron-back"}
+        size={24}
+        color={theme.textPrimary}
+      />
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: 44,
+    height: 44,
+    margin: 12,
+    borderWidth: 1,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

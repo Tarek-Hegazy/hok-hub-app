@@ -1,18 +1,12 @@
 // src/components/shared/ImageViewerModal.tsx
 
 import React from "react";
-import {
-  Modal,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  Dimensions,
-  View,
-  Text,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, Dimensions, View, Text } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import { TYPOGRAPHY } from "../../theme/typography"; // Import TYPOGRAPHY for font styles
 import { useTheme } from "../../context/ThemeContext"; // Import useTheme for colors
 import { ThemeColors } from "../../theme/theme";
+import ImageWithFallback from "./ImageWithFallback";
 
 interface ImageViewerModalProps {
   visible: boolean;
@@ -28,10 +22,10 @@ export default function ImageViewerModal({
   const { theme } = useTheme();
   const styles = createStyles(theme);
 
-  if (!imageUrl) return null;
+  if (!visible) return null;
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       transparent={true}
       animationType="fade"
@@ -40,10 +34,10 @@ export default function ImageViewerModal({
     >
       <View style={styles.container}>
         {/* The image is now the main content */}
-        <Image
-          source={{ uri: imageUrl }}
+        <ImageWithFallback
+          uri={imageUrl}
           style={styles.image}
-          resizeMode="contain"
+          contentFit="contain"
         />
 
         {/* ✨ The new "Cancel" button is here ✨ */}
@@ -51,7 +45,7 @@ export default function ImageViewerModal({
           <Text style={styles.closeButtonText}>إلغاء</Text>
         </TouchableOpacity>
       </View>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 

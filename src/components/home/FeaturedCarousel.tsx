@@ -33,11 +33,11 @@ export default function FeaturedCarousel() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const carouselItems = useSelector((state: RootState) => state.carousel.data);
+  const heroThumbnail = useSelector((state: RootState) => state.heroes.data[0]?.full_image_url || state.heroes.data[0]?.image_url || "");
 
   const activeItems = useMemo(() => {
     const now = new Date();
-
-    return carouselItems.filter((item) => {
+    const remoteItems = carouselItems.filter((item) => {
       if (!item.is_active) return false;
 
       if (item.start_date && new Date(item.start_date) > now) {
@@ -50,7 +50,26 @@ export default function FeaturedCarousel() {
 
       return true;
     });
-  }, [carouselItems]);
+    return [
+      {
+        id: "hero-voting-banner",
+        created_at: "",
+        updated_at: "",
+        title: "صوّت لأفضل بطل",
+        subtitle: "اختر أبطال المراكز الأولى",
+        image_url: heroThumbnail,
+        action_type: "navigate" as const,
+        action_value: "HeroRanking",
+        badge_text: "تصويت الأبطال",
+        button_text: "صوّت الآن",
+        priority: Number.MAX_SAFE_INTEGER,
+        start_date: null,
+        end_date: null,
+        is_active: true,
+      },
+      ...remoteItems,
+    ];
+  }, [carouselItems, heroThumbnail]);
 
   const handlePress = async (item: any) => {
     try {

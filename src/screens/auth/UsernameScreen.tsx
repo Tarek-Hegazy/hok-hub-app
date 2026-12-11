@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Image,
   Alert,
   ActivityIndicator,
 } from "react-native";
@@ -26,11 +25,9 @@ import { Ionicons } from "@expo/vector-icons";
 
 import Toast from "react-native-toast-message";
 import AppLoader from "../../components/shared/AppLoader";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
 
-const DEFAULT_AVATAR = "https://i.postimg.cc/SNqPMc4h/Moba-Hub-Logo.png";
-
-const USERNAME_MAX_LENGTH = 16;
-const REGEX_ALLOWED_CHARS = /^[a-zA-Z_ ]*$/;
 
 export default function UsernameScreen() {
   const { theme } = useTheme();
@@ -103,10 +100,10 @@ export default function UsernameScreen() {
     try {
       // --- حذف الصورة القديمة ---
       const oldAvatarUrl = avatarUrl;
-      if (oldAvatarUrl && oldAvatarUrl !== DEFAULT_AVATAR) {
+      if (oldAvatarUrl) {
         try {
           const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-          await supabase.storage.from("avatars").remove([oldFilePath]);
+          if (oldFilePath) await supabase.storage.from("avatars").remove([oldFilePath]);
         } catch (deleteError) {
           console.error("Failed to delete old avatar:", deleteError);
         }
@@ -153,24 +150,19 @@ export default function UsernameScreen() {
 
   useEffect(() => {
     if (!localUsername && user?.email) {
-      const initialUsername = user.email
-        .split("@")[0]
-        .replace(/[^a-zA-Z_ ]/g, "")
-        .slice(0, USERNAME_MAX_LENGTH);
+      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH);
       setLocalUsername(initialUsername);
     }
   }, [user, localUsername]);
 
   const handleUsernameChange = (text: string) => {
-    if (text === "" || REGEX_ALLOWED_CHARS.test(text)) {
-      if (text.length > USERNAME_MAX_LENGTH) {
-        setValidationError(`الحد الأقصى ${USERNAME_MAX_LENGTH} حرف`);
-      } else {
-        setLocalUsername(text);
-        if (validationError) setValidationError(null);
-      }
+    const sanitizedText = sanitizeUsernameInput(text);
+    if (sanitizedText.length > USERNAME_MAX_LENGTH) {
+      setLocalUsername(sanitizedText.slice(0, USERNAME_MAX_LENGTH));
+      setValidationError(`الحد الأقصى ${USERNAME_MAX_LENGTH} حرف`);
     } else {
-      setValidationError("حروف إنجليزية، مسافات، أو _ فقط");
+      setLocalUsername(sanitizedText);
+      if (validationError) setValidationError(null);
     }
   };
 
@@ -183,7 +175,7 @@ export default function UsernameScreen() {
       setValidationError("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
       return;
     }
-    if (!REGEX_ALLOWED_CHARS.test(cleanedUsername)) {
+    if (!USERNAME_ALLOWED_PATTERN.test(cleanedUsername)) {
       setValidationError("يحتوي على حروف غير مسموحة (فقط A-Z, _, ومسافة)");
       return;
     }
@@ -210,7 +202,7 @@ export default function UsernameScreen() {
 
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ username: cleanedUsername, avatar_url: avatarUrl })
+        .update({ username: cleanedUsername, avatar_url: avatarUrl || null })
         .eq("id", user.id);
 
       if (updateError) throw updateError;
@@ -241,7 +233,7 @@ export default function UsernameScreen() {
           onPress={handlePickImage}
           disabled={loading || isPickerOpening}
         >
-          <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+          <ImageWithFallback uri={avatarUrl} style={styles.avatar} contentFit="cover" />
           <View style={styles.cameraIconContainer}>
             <Ionicons name="camera-outline" size={24} color={theme.navbar} />
           </View>

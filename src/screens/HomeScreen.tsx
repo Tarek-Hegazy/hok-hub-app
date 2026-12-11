@@ -79,7 +79,9 @@ export default function HomeScreen() {
   const { lastSync: carouselLastSync } = useSelector(
     (state: RootState) => state.carousel,
   );
-  const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
+  const { lastSync: feedLastSync } = useSelector(
+    (state: RootState) => state.hokFeed,
+  );
   const sectionViews = useSelector(
     (state: RootState) => state.sectionViews.views,
   );
@@ -141,7 +143,7 @@ export default function HomeScreen() {
           ]}
         >
           <FeaturedCarousel />
-          <Text style={styles.sectionTitle}>المكافأة اليومية</Text>
+          {/* <Text style={styles.sectionTitle}>المكافأة اليومية</Text> */}
           <TouchableOpacity
             style={styles.rewardCard}
             onPress={handleDailyRewardPress}
@@ -154,7 +156,7 @@ export default function HomeScreen() {
                 </Text>
               </View>
             )}
-            <Ionicons name="gift" size={40} color={theme.accent} />
+            <Ionicons name="gift" size={35} color={theme.accent} />
             <View style={styles.rewardTextContainer}>
               <Text style={styles.rewardCardText}>
                 اضغط هنا للحصول على مكافأتك اليومية
@@ -226,7 +228,7 @@ const createStyles = (theme: ThemeColors) =>
     rewardCard: {
       backgroundColor: theme.surface,
       borderRadius: 8,
-      padding: 20,
+      padding: 10,
       flexDirection: "row-reverse",
       alignItems: "center",
       borderWidth: 1,
@@ -237,7 +239,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     rewardTextContainer: { flex: 1, marginRight: 15 },
     rewardCardText: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.h5,
       color: theme.textSecondary,
       // textAlign: "right",
       marginTop: 2,

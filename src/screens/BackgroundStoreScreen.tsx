@@ -42,6 +42,7 @@ import GiftModal from "../components/profile/GiftModal";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import AppLoader from "../components/shared/AppLoader";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { getPurchaseValidationMessage } from "../utils/purchaseValidation";
 
 const FILTERS = [
   { key: "all", label: "الكل" },
@@ -158,6 +159,11 @@ export default function BackgroundStoreScreen() {
 
   // --- Handlers ---
   const handleBuyPress = (item: ProfileBackground) => {
+    const validationMessage = getPurchaseValidationMessage(item, profile);
+    if (validationMessage) {
+      setAlertModal({ visible: true, title: "تعذر الشراء", message: validationMessage });
+      return;
+    }
     if (!isConnected) {
       setAlertModal({
         visible: true,
@@ -173,14 +179,6 @@ export default function BackgroundStoreScreen() {
       return; // أوقف العملية إذا لم تكن البيانات جاهزة
     }
     // --- نهاية الحارس ---
-    if (item.is_pro && !profile?.is_premium) {
-      setAlertModal({
-        visible: true,
-        title: "ميزة حصرية",
-        message: "هذه الخلفية متاحة للأعضاء المميزين (Pro) فقط.",
-      });
-      return;
-    }
     setBuyConfirmModal({ visible: true, item });
   };
   const handleConfirmBuy = async () => {

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import {
@@ -95,7 +95,7 @@ export default function HeroComboSection({ hero }: Props) {
   const combo = combos[safeComboIndex];
 
   return (
-    <CollapsibleSection title="كومبو المهارات">
+    <CollapsibleSection title="كومبو المهارات" defaultExpanded>
       <View style={styles.container}>
         {/* Tabs */}
 
@@ -128,7 +128,12 @@ export default function HeroComboSection({ hero }: Props) {
         {/* Selected Combo */}
 
         <View style={styles.comboContent}>
-          <View style={styles.stepsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.stepsScroll}
+            contentContainerStyle={styles.stepsContainer}
+          >
             {(combo.steps || []).map((step, index) => (
               <React.Fragment key={index}>
                 <ComboStep
@@ -147,7 +152,7 @@ export default function HeroComboSection({ hero }: Props) {
                 )}
               </React.Fragment>
             ))}
-          </View>
+          </ScrollView>
         </View>
       </View>
     </CollapsibleSection>
@@ -157,13 +162,11 @@ export default function HeroComboSection({ hero }: Props) {
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     container: {
-      // backgroundColor: theme.contentOverlay,
-
-      // borderWidth: 1,
-      // borderColor: theme.border,
-
-      paddingHorizontal: 5,
-      // paddingVertical: 12,
+      padding: 10,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
     },
 
     tabsContainer: {
@@ -173,8 +176,9 @@ function createStyles(theme: ThemeColors) {
 
     comboTab: {
       flex: 1,
-
-      paddingVertical: 8,
+      minHeight: 40,
+      paddingHorizontal: 8,
+      paddingVertical: 9,
 
       alignItems: "center",
 
@@ -189,6 +193,10 @@ function createStyles(theme: ThemeColors) {
       backgroundColor: theme.badgeBackground,
 
       borderColor: theme.primary,
+      elevation: 2,
+      shadowColor: theme.primary,
+      shadowOpacity: 0.14,
+      shadowRadius: 5,
     },
 
     comboTabText: {
@@ -211,27 +219,45 @@ function createStyles(theme: ThemeColors) {
 
     comboContent: {
       alignItems: "center",
+      width: "100%",
+      padding: 10,
+      marginTop: 3,
+      borderRadius: 13,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
     },
 
     stepsContainer: {
       flexDirection: "row-reverse",
-
       alignItems: "center",
-
       justifyContent: "center",
-
       flexWrap: "nowrap",
+      gap: 5,
+      flexGrow: 1,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+    stepsScroll: {
+      width: "100%",
     },
     comboStepContainer: {
       alignItems: "center",
+      width: 56,
+      paddingHorizontal: 5,
+      paddingVertical: 7,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
     },
 
     comboStepImage: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      borderWidth: 1,
-      borderColor: theme.border,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 2,
+      borderColor: theme.surface,
     },
 
     skillTagContainer: {
@@ -241,12 +267,14 @@ function createStyles(theme: ThemeColors) {
     skillTag: {
       ...TYPOGRAPHY.chip,
 
-      color: theme.textSecondary,
+      color: theme.textPrimary,
+      textAlign: "center",
+      maxWidth: 64,
     },
 
     basicAttackContainer: {
-      width: 42,
-      height: 42,
+      width: 40,
+      height: 40,
 
       justifyContent: "center",
       alignItems: "center",
@@ -255,7 +283,11 @@ function createStyles(theme: ThemeColors) {
 
       borderWidth: 1,
       borderColor: theme.primary,
-      borderRadius: 21,
+      borderRadius: 20,
+      shadowColor: theme.primary,
+      shadowOpacity: 0.14,
+      shadowRadius: 5,
+      elevation: 2,
     },
 
     basicAttackText: {

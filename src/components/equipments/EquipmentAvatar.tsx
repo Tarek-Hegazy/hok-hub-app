@@ -13,9 +13,10 @@ import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
   itemId?: string;
+  onPress?: (itemId: string) => void;
 }
 
-export default function EquipmentAvatar({ itemId }: Props) {
+export default function EquipmentAvatar({ itemId, onPress }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<AppNavigationProp>();
@@ -28,11 +29,7 @@ export default function EquipmentAvatar({ itemId }: Props) {
     <TouchableOpacity
       style={styles.container}
       activeOpacity={0.8}
-      onPress={() =>
-        navigation.navigate("EquipmentDetail", {
-          itemId: item.id,
-        })
-      }
+      onPress={() => onPress ? onPress(item.id) : navigation.navigate("EquipmentDetail", { itemId: item.id })}
     >
       <ImageWithFallback uri={item.image_url} style={styles.avatar} />
       <Text numberOfLines={2} style={styles.name}>{decodeUnicodeEscapes(item.name?.ar)}</Text>

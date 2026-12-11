@@ -1,19 +1,10 @@
 // src/components/profile/GiftModal.tsx
 
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-} from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
@@ -39,6 +30,7 @@ export default function GiftModal({
   onSend,
 }: Props) {
   const { theme } = useTheme();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);
   const [shortId, setShortId] = useState("");
   const [modalVisible, setModalVisible] = useState(visible);
@@ -71,7 +63,7 @@ export default function GiftModal({
   };
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={modalVisible}
       transparent={true}
       animationType="none"
@@ -87,7 +79,7 @@ export default function GiftModal({
                 { transform: [{ translateY: slideAnim }] },
               ]}
             >
-              <SafeAreaView edges={["bottom"]}>
+              <SafeAreaView edges={[]} style={{ paddingBottom: bottomSafeAreaPadding }}>
                 <Text style={styles.title}>إرسال هدية</Text>
                 {loading ? (
                   <View style={styles.loaderContainer}>
@@ -152,7 +144,7 @@ export default function GiftModal({
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -176,7 +168,9 @@ const createStyles = (theme: ThemeColors) =>
       paddingTop: 20,
     },
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
+      fontSize: 24,
+      lineHeight: 32,
       color: theme.textPrimary,
       // textAlign: "right",
       marginBottom: 8,
@@ -216,7 +210,7 @@ const createStyles = (theme: ThemeColors) =>
       marginLeft: 5,
     },
     confirmButtonText: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.button,
       color: theme.navbar,
       fontFamily: APP_FONT.bold,
     },
@@ -230,7 +224,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       marginRight: 5,
     },
-    buttonText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    buttonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
     itemPreview: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -244,6 +238,6 @@ const createStyles = (theme: ThemeColors) =>
     },
     itemImage: { width: 50, height: 50, borderRadius: 4 },
     itemInfoContainer: { marginRight: 15, alignItems: "flex-end" },
-    itemName: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    itemName: { ...TYPOGRAPHY.h4, color: theme.textPrimary },
     itemInfo: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   });

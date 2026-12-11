@@ -4,6 +4,13 @@ export interface ThemeColors {
   primaryLight: string;
   primaryDark: string;
 
+  // Tier colors use the existing HeroDetail palette as canonical: it was the
+  // only source with distinct S/A/B/C values; list colors were generic status colors.
+  tierS: string;
+  tierA: string;
+  tierB: string;
+  tierC: string;
+
   // Secondary
   accent: string;
   whatsapp: string;
@@ -49,6 +56,10 @@ export interface ThemeColors {
 }
 
 export const darkColors: ThemeColors = {
+  tierS: "#D4A84F",
+  tierA: "#6DBB4F",
+  tierB: "#E38B3D",
+  tierC: "#8B8B8B",
   primary: "#CC9C53",
   primaryLight: "#E7C27A",
   primaryDark: "#A97835",
@@ -95,6 +106,10 @@ export const darkColors: ThemeColors = {
 };
 
 export const lightColors: ThemeColors = {
+  tierS: "#D4A84F",
+  tierA: "#6DBB4F",
+  tierB: "#E38B3D",
+  tierC: "#8B8B8B",
   primary: "#8F642C",
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",

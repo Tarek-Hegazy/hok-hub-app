@@ -121,9 +121,7 @@ export default function ProfileScreen() {
   // --- Handlers for Avatar Actions Modal ---
   const handleViewAvatar = () => {
     setAvatarModalVisible(false);
-    if (profile?.avatar_url) {
-      setImageViewer({ visible: true, url: profile.avatar_url });
-    }
+    setImageViewer({ visible: true, url: profile?.avatar_url ?? null });
   };
   const handleChangeAvatar = async () => {
     setAvatarModalVisible(false);
@@ -281,19 +279,20 @@ export default function ProfileScreen() {
   };
 
   // --- Handler for Gameplay Info Change ---
-  const handleSaveGameplay = async (data: { hero: Hero; roles: string[] }) => {
+  const handleSaveGameplay = async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {
     if (!user || !profile) return;
     setGameplayModalVisible(false);
     setLoading(true);
     try {
       const newTags = {
         ...profile.tags,
-        main_hero_id: data.hero.id,
-        roles: data.roles,
+        ...(data.hero ? { main_hero_id: data.hero.id } : {}),
+        ...(data.roles.length ? { roles: data.roles } : {}),
+        highest_rank_id: data.highestRankId,
       };
       const { error } = await supabase
         .from("profiles")
-        .update({ tags: newTags })
+        .update({ tags: newTags, highest_rank_id: data.highestRankId })
         .eq("id", user.id);
       if (error) throw error;
       await dispatch(fetchProfile({ user, lastSync: null }));
@@ -352,7 +351,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
         {session && profile ? (
           <UserProfileHeader

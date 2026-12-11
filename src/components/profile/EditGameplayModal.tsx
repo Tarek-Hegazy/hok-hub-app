@@ -1,17 +1,10 @@
 // src/components/profile/EditGameplayModal.tsx
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, TouchableWithoutFeedback, ScrollView, useWindowDimensions } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
@@ -20,16 +13,21 @@ import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import GameplayEditor from "../shared/GameplayEditor"; // استيراد المكون الأساسي
 
-const windowHeight = Dimensions.get("window").height;
-
 interface Props {
   visible: boolean;
   onClose: () => void;
-  onSave: (data: { hero: Hero; roles: string[] }) => void;
+  onSave: (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => void;
 }
 
 export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const sheetHeight = Math.max(
+    0,
+    Math.min(windowHeight * 0.82, windowHeight - insets.top - 24),
+  );
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // --- سحب البيانات الأصلية من Redux ---
@@ -42,11 +40,13 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
     [allHeroes, profile],
   );
   const initialRoles = useMemo(() => profile?.tags?.roles || [], [profile]);
+  const initialHighestRankId = profile?.highest_rank_id ?? null;
 
   // --- إدارة الحالة الداخلية للمودال ---
   const [tempSelections, setTempSelections] = useState({
     hero: initialHero,
     roles: initialRoles,
+    highestRankId: initialHighestRankId,
   });
   const [modalVisible, setModalVisible] = useState(visible);
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
@@ -55,7 +55,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   useEffect(() => {
     if (visible) {
       // إعادة تعيين الحالة إلى البيانات الأصلية في كل مرة يفتح فيها المودال
-      setTempSelections({ hero: initialHero, roles: initialRoles });
+      setTempSelections({ hero: initialHero, roles: initialRoles, highestRankId: initialHighestRankId });
       setModalVisible(true);
       Animated.timing(slideAnim, {
         toValue: 0,
@@ -71,13 +71,16 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
         setModalVisible(false);
       });
     }
-  }, [visible, initialHero, initialRoles, slideAnim]);
+  }, [visible, initialHero, initialRoles, initialHighestRankId, slideAnim]);
 
   // --- دوال الأزرار ---
   const handleSavePress = () => {
     // التأكد من أن البيانات المؤقتة صالحة قبل الحفظ
-    if (tempSelections.hero && tempSelections.roles.length > 0) {
-      onSave(tempSelections as { hero: Hero; roles: string[] });
+    if (
+      (tempSelections.hero && tempSelections.roles.length > 0) ||
+      tempSelections.highestRankId !== initialHighestRankId
+    ) {
+      onSave(tempSelections);
     } else {
       // إذا كانت البيانات غير صالحة، أغلق المودال فقط
       onClose();
@@ -85,7 +88,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   };
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={modalVisible}
       transparent={true}
       animationType="none"
@@ -93,24 +96,34 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
       statusBarTranslucent={true}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.modalContainer}>
+        <View style={[styles.modalContainer, { paddingTop: insets.top + 12 }]}>
           <TouchableWithoutFeedback>
             <Animated.View
               style={[
                 styles.bottomSheet,
+                { height: sheetHeight, maxHeight: sheetHeight },
                 { transform: [{ translateY: slideAnim }] },
               ]}
             >
-              <SafeAreaView edges={["bottom"]}>
+              <SafeAreaView edges={[]} style={styles.sheetContent}>
                 <Text style={styles.title}>تعديل معلومات اللعب</Text>
 
-                <GameplayEditor
-                  initialHero={initialHero}
-                  initialRoles={initialRoles}
-                  onSelectionChange={setTempSelections} // تحديث الحالة المؤقتة
-                />
+                <ScrollView
+                  style={styles.formScroll}
+                  contentContainerStyle={[styles.formContent, { paddingBottom: bottomSafeAreaPadding }]}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                >
+                  <GameplayEditor
+                    initialHero={initialHero}
+                    initialRoles={initialRoles}
+                    initialHighestRankId={initialHighestRankId}
+                    onSelectionChange={setTempSelections} // تحديث الحالة المؤقتة
+                  />
+                </ScrollView>
 
-                <View style={styles.buttonsRow}>
+                <View style={[styles.buttonsRow, { paddingBottom: bottomSafeAreaPadding }]}>
                   <TouchableOpacity
                     style={styles.cancelButton}
                     onPress={onClose}
@@ -129,7 +142,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -141,23 +154,35 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: "rgba(0,0,0,0.5)",
     },
     bottomSheet: {
+      width: "100%",
       backgroundColor: theme.background,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
-      padding: 25,
-      paddingTop: 20,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+      paddingHorizontal: 20,
+      paddingTop: 18,
+      overflow: "hidden",
+    },
+    sheetContent: {
+      flex: 1,
+      paddingBottom: 0,
     },
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
+      fontSize: 24,
+      lineHeight: 32,
       color: theme.textPrimary,
-      marginBottom: 30,
+      marginBottom: 12,
       // textAlign: "right",
     },
+    formScroll: { flex: 1 },
+    formContent: { paddingBottom: 8 },
     buttonsRow: {
       flexDirection: "row-reverse",
       width: "100%",
-      gap: 20,
-      paddingTop: 30,
+      paddingTop: 12,
+      gap: 12,
     },
     confirmButton: {
       flex: 1,
@@ -167,7 +192,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
     },
     confirmButtonText: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.button,
       color: theme.navbar,
       fontFamily: APP_FONT.bold,
     },
@@ -180,5 +205,5 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
     },
-    cancelButtonText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    cancelButtonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
   });

@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -20,6 +21,7 @@ import { fetchProfile } from "../../store/slices/profileSlice";
 import {
   setSelectedHero,
   setSelectedRoles,
+  setHighestRankId,
   resetOnboardingState,
 } from "../../store/slices/onboardingSlice";
 import AlertModal from "../../components/shared/AlertModal";
@@ -35,7 +37,7 @@ export default function GameplayQuestionsScreen() {
 
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const onboardingState = useSelector((state: RootState) => state.onboarding);
-  const { selectedHero, selectedRoles } = onboardingState;
+  const { selectedHero, selectedRoles, highest_rank_id } = onboardingState;
 
   const [isAlertVisible, setAlertVisible] = useState(false);
   const [alertInfo, setAlertInfo] = useState({ title: "", message: "" });
@@ -57,11 +59,12 @@ export default function GameplayQuestionsScreen() {
         ...onboardingState, // يتضمن الجنس من الشاشة السابقة
         main_hero_id: selectedHero.id,
         roles: selectedRoles,
+        highest_rank_id,
       };
 
       const { error } = await supabase
         .from("profiles")
-        .update({ tags: finalTags })
+        .update({ tags: finalTags, highest_rank_id })
         .eq("id", user.id);
 
       if (error) throw error;
@@ -81,7 +84,11 @@ export default function GameplayQuestionsScreen() {
 
   return (
     <ScreenContainer>
-      <View style={styles.container}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={styles.scrollView}
+        contentContainerStyle={styles.container}
+      >
         <Text style={styles.title}>تفضيلات اللعب</Text>
         <Text style={styles.subtitle}>
           اختر بطلك وأدوارك المفضلة لبدء رحلتك.
@@ -91,10 +98,12 @@ export default function GameplayQuestionsScreen() {
         <GameplayEditor
           initialHero={selectedHero}
           initialRoles={selectedRoles}
-          onSelectionChange={({ hero, roles }) => {
+          initialHighestRankId={highest_rank_id}
+          onSelectionChange={({ hero, roles, highestRankId }) => {
             // ٣. تحديث حالة الـ Onboarding في Redux مباشرةً مع كل تغيير
             dispatch(setSelectedHero(hero));
             dispatch(setSelectedRoles(roles));
+            dispatch(setHighestRankId(highestRankId));
           }}
         />
 
@@ -118,7 +127,7 @@ export default function GameplayQuestionsScreen() {
             <Text style={styles.backButtonText}>رجوع</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScrollView>
 
       <AlertModal
         visible={isAlertVisible}
@@ -132,7 +141,8 @@ export default function GameplayQuestionsScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: { flex: 1, padding: 20 },
+    scrollView: { flex: 1 },
+    container: { flexGrow: 1, padding: 20, paddingBottom: 28 },
     title: {
       ...TYPOGRAPHY.h1,
       color: theme.textPrimary,
@@ -145,7 +155,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 40,
       textAlign: "center",
     },
-    buttonsContainer: { width: "100%", marginTop: "auto", paddingBottom: 20 },
+    buttonsContainer: { width: "100%", marginTop: 24 },
     button: {
       width: "100%",
       height: 50,

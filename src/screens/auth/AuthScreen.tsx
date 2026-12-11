@@ -19,6 +19,7 @@ import AppLoader from "../../components/shared/AppLoader";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Ionicons } from "@expo/vector-icons";
+import AuthBackButton from "../../components/auth/AuthBackButton";
 
 // 1. تعريف قواعد التحقق لتسجيل الدخول
 const LoginSchema = Yup.object().shape({
@@ -64,6 +65,7 @@ export default function AuthScreen() {
 
   return (
     <ScreenContainer withImage>
+      <AuthBackButton />
       <View style={styles.container}>
         <View style={styles.headerContainer}>
           <Image

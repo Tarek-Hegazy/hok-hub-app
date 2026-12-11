@@ -19,12 +19,11 @@ import {
   APP_FONT_ASSETS,
 } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import Toast, { BaseToastProps } from "react-native-toast-message";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
-import { darkColors } from "./src/theme/theme";
+import { darkColors, lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
@@ -38,10 +37,11 @@ import { fetchAllColorData } from "./src/store/slices/colorsSlice";
 import { fetchAllFontData } from "./src/store/slices/fontsSlice";
 import { fetchAllBorderData } from "./src/store/slices/bordersSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
-import { ToastCard } from "./src/components/shared/ToastCard"; //
+import ToastHost from "./src/components/shared/ToastHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 import { fetchCarousel } from "./src/store/slices/carouselSlice";
+import { fetchRanks } from "./src/store/slices/ranksSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function AuthManager() {
@@ -288,12 +288,6 @@ function RealtimeManager() {
   return null;
 }
 
-const toastConfig = {
-  success: (props: BaseToastProps) => <ToastCard {...props} type="success" />,
-  error: (props: BaseToastProps) => <ToastCard {...props} type="error" />,
-  info: (props: BaseToastProps) => <ToastCard {...props} type="info" />,
-};
-
 function AppContent() {
   const { mode } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
@@ -308,6 +302,7 @@ function AppContent() {
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());
+    dispatch(fetchRanks());
   }, [dispatch]); // الاعتماد على dispatch يضمن أنها تعمل مرة واحدة فقط
 
   return (
@@ -316,7 +311,7 @@ function AppContent() {
       <AuthManager />
       <RealtimeManager />
       <StatusBar style={mode === "light" ? "dark" : "light"} />
-      <Toast config={toastConfig} topOffset={70} visibilityTime={2500} />
+      <ToastHost />
     </GestureHandlerRootView>
   );
 }
@@ -335,7 +330,7 @@ export default function App() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={startupStyles.loading}>
-        <Text style={startupStyles.loadingText}>Loading HokHub…</Text>
+        <Text style={startupStyles.loadingText}>جاري التحميل...</Text>
       </View>
     );
   }
@@ -406,9 +401,13 @@ const startupStyles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F6F0E4",
+    backgroundColor: lightColors.background,
   },
-  loadingText: { color: "#1A2230", fontSize: 16 },
+  loadingText: {
+    color: lightColors.textPrimary,
+    fontFamily: APP_FONT.regular,
+    fontSize: 16,
+  },
   error: {
     flex: 1,
     alignItems: "center",

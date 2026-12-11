@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import EquipmentAvatar from "../equipments/EquipmentAvatar";
@@ -12,6 +13,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
 import { Hero, HeroBuild } from "../../store/slices/heroesSlice";
+import { Equipment } from "../../store/slices/equipmentSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { getHeroBuilds, localizedText } from "./heroData";
 
@@ -26,7 +28,9 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [selectedBuildIndex, setSelectedBuildIndex] = useState(0);
+  const [quickViewItemId, setQuickViewItemId] = useState<string | null>(null);
 
+  const allItems = useSelector((state: RootState) => state.equipment.data);
   const allArcana = useSelector((state: RootState) => state.talents.data);
   const allSpells = useSelector((state: RootState) => state.spells.data);
   const arcanaRows = [
@@ -38,11 +42,14 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   if (!normalizedBuilds.length) return null;
 
   const selectedBuild: HeroBuild = normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
+  // Keep source order: row-reverse places index 0 at the RTL starting edge.
+  const renderedItemIds = [...(selectedBuild.itemIds || [])];
 
   const spell = allSpells.find((s) => String(s.id) === String(selectedBuild.spellId));
+  const quickViewItem = allItems.find((item) => String(item.id) === quickViewItemId) ?? null;
 
   return (
-    <CollapsibleSection title="بناء المعدات">
+    <CollapsibleSection title="بناء المعدات" defaultExpanded>
       {/* Build Tabs */}
       {normalizedBuilds.length > 1 && (
         <View style={styles.tabsContainer}>
@@ -68,14 +75,14 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
       )}
       {/* Selected Build */}
       <View style={styles.buildContainer}>
-        <View style={styles.itemsContainer}>
-          {selectedBuild.itemIds?.map((itemId, index) => (
+        <ScrollView horizontal style={styles.itemsScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.itemsContainer}>
+          {renderedItemIds.map((itemId, index) => (
             <React.Fragment key={itemId}>
               <View style={styles.itemWrapper}>
-                <EquipmentAvatar itemId={itemId} />
+                <EquipmentAvatar itemId={itemId} onPress={setQuickViewItemId} />
               </View>
 
-              {index < (selectedBuild.itemIds?.length || 0) - 1 && (
+              {index < renderedItemIds.length - 1 && (
                 <Ionicons
                   name="chevron-forward-outline"
                   size={18}
@@ -85,7 +92,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
               )}
             </React.Fragment>
           ))}
-        </View>
+        </ScrollView>
 
         {!!(selectedBuild.arcanas?.length || arcanaRows.length) && (
           <View style={styles.arcanaContainer}>
@@ -145,7 +152,49 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
         <Ionicons name="sparkles-outline" size={20} color={theme.accent} />
         <Text style={styles.aiButtonText}>اقترح لي بيلد بالذكاء الاصطناعي</Text>
       </TouchableOpacity>
+      <EquipmentQuickView item={quickViewItem} onClose={() => setQuickViewItemId(null)} />
     </CollapsibleSection>
+  );
+}
+
+function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose: () => void }) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  return (
+    <ToastAwareModal visible={!!item} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.modalBackdrop}>
+        <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="إغلاق" />
+        {item && <View style={styles.quickViewCard}>
+          <View style={styles.quickViewHeader}>
+            <Text style={styles.quickViewTitle}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="إغلاق">
+              <Ionicons name="close" size={22} color={theme.textPrimary} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.quickViewContent}>
+            <ImageWithFallback uri={item.image_url} style={styles.quickViewImage} />
+            {item.cost != null && <Text style={styles.quickViewCost}>{`التكلفة: ${item.cost}`}</Text>}
+            {!!item.attributes?.length && <View style={styles.quickViewGroup}>
+              <Text style={styles.quickViewLabel}>الخصائص</Text>
+              {item.attributes.map((attribute, index) => <Text key={`${localizedText(attribute.name)}-${index}`} style={styles.quickViewText}>
+                {`${localizedText(attribute.name)}${attribute.value != null ? `: ${attribute.value}` : ""}`}
+              </Text>)}
+            </View>}
+            {!!item.passives?.length && <View style={styles.quickViewGroup}>
+              <Text style={styles.quickViewLabel}>التأثيرات</Text>
+              {item.passives.map((passive, index) => <View key={`${localizedText(passive.name)}-${index}`} style={styles.passiveRow}>
+                {!!localizedText(passive.name) && <Text style={styles.quickViewLabel}>{localizedText(passive.name)}</Text>}
+                {!!localizedText(passive.description) && <Text style={styles.quickViewText}>{localizedText(passive.description)}</Text>}
+              </View>)}
+            </View>}
+            {!!localizedText(item.active_skill?.description) && <View style={styles.quickViewGroup}>
+              <Text style={styles.quickViewLabel}>{localizedText(item.active_skill?.name, "المهارة النشطة")}</Text>
+              <Text style={styles.quickViewText}>{localizedText(item.active_skill?.description)}</Text>
+            </View>}
+          </ScrollView>
+        </View>}
+      </View>
+    </ToastAwareModal>
   );
 }
 
@@ -161,18 +210,22 @@ function createStyles(theme: ThemeColors) {
     },
 
     tabChip: {
-      backgroundColor: theme.surface,
+      backgroundColor: theme.surfaceElevated,
 
       borderWidth: 1,
       borderColor: theme.border,
-      borderRadius: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
     },
 
     tabChipActive: {
       backgroundColor: theme.badgeBackground,
       borderColor: theme.primary,
+      elevation: 2,
+      shadowColor: theme.primary,
+      shadowOpacity: 0.15,
+      shadowRadius: 5,
     },
 
     tabText: {
@@ -191,19 +244,27 @@ function createStyles(theme: ThemeColors) {
 
     itemsContainer: {
       flexDirection: "row-reverse",
-
-      // marginTop: -18,
-
-      flexWrap: "wrap",
-
       alignItems: "center",
-
-      justifyContent: "center",
-
-      // gap: 8,
+      gap: 5,
+      paddingHorizontal: 10,
+      paddingVertical: 9,
+    },
+    itemsScroll: {
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
     },
     itemWrapper: {
       alignItems: "center",
+      justifyContent: "center",
+      minHeight: 76,
+      paddingHorizontal: 3,
+      paddingTop: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
     },
 
     buildDescription: {
@@ -304,7 +365,7 @@ function createStyles(theme: ThemeColors) {
 
       borderWidth: 2,
 
-      borderColor: "#EAB308",
+      borderColor: theme.primary,
     },
 
     spellText: {
@@ -314,5 +375,17 @@ function createStyles(theme: ThemeColors) {
 
       marginTop: 4,
     },
+    modalBackdrop: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: theme.backdrop },
+    quickViewCard: { width: "100%", maxWidth: 440, maxHeight: "82%", borderRadius: 20, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, overflow: "hidden" },
+    quickViewHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: theme.separator },
+    quickViewTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, flex: 1, textAlign: "right" },
+    closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
+    quickViewContent: { alignItems: "center", padding: 18, gap: 12 },
+    quickViewImage: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: theme.border },
+    quickViewCost: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
+    quickViewGroup: { width: "100%", borderRadius: 14, padding: 12, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
+    quickViewLabel: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
+    quickViewText: { ...TYPOGRAPHY.caption, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", lineHeight: 21 },
+    passiveRow: { gap: 3, paddingTop: 4 },
   });
 }

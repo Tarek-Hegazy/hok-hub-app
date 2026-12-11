@@ -24,14 +24,15 @@ if (
 interface Props {
   title: string;
   children: React.ReactNode;
+  defaultExpanded?: boolean;
 }
 
-export default function CollapsibleSection({ title, children }: Props) {
+export default function CollapsibleSection({ title, children, defaultExpanded = false }: Props) {
   const { theme, mode } = useTheme();
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isCollapsed, setIsCollapsed] = useState(!defaultExpanded);
 
   const toggleCollapse = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -74,31 +75,38 @@ export default function CollapsibleSection({ title, children }: Props) {
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
-      marginBottom: 14,
+      marginBottom: 9,
 
       backgroundColor: theme.surface,
 
-      borderRadius: 16,
+      borderRadius: 18,
 
       borderWidth: 1,
       borderColor: theme.border,
 
       overflow: "hidden",
+      shadowColor: theme.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: mode === "dark" ? 0.11 : 0.07,
+      shadowRadius: 10,
+      elevation: 2,
     },
 
     containerExpanded: {
       borderColor: theme.primary,
+      elevation: 3,
     },
 
     header: {
-      minHeight: 58,
+      minHeight: 50,
 
-      paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingHorizontal: 13,
+      paddingVertical: 10,
 
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      backgroundColor: theme.surfaceElevated,
     },
 
     titleContainer: {
@@ -109,8 +117,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     titleAccent: {
-      width: 3,
-      height: 18,
+      width: 4,
+      height: 22,
 
       borderRadius: 99,
 
@@ -142,10 +150,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     content: {
-      paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingHorizontal: 11,
+      paddingVertical: 11,
 
       borderTopWidth: 1,
       borderTopColor: theme.separator,
+      backgroundColor: mode === "light" ? theme.surface : theme.backgroundSecondary,
     },
   });

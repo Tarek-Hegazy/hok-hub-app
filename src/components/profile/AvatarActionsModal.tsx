@@ -1,19 +1,10 @@
 // src/components/profile/AvatarActionsModal.tsx
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback, FlatList, ActivityIndicator } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -30,6 +21,7 @@ import ConfirmationModal from "../shared/ConfirmationModal";
 // import AlertModal from "../shared/AlertModal";
 import AppLoader from "../shared/AppLoader";
 import Toast from "react-native-toast-message";
+import { getPurchaseValidationMessage } from "../../utils/purchaseValidation";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { Image } from "expo-image";
 import TimeBadge from "../backgrounds/TimeBadge"; // ✨ ١. استيراد TimeBadge
@@ -136,6 +128,7 @@ export default function AvatarActionsModal({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
 
   // --- Data ---
   const user = useSelector((state: RootState) => state.auth.session?.user);
@@ -197,6 +190,11 @@ export default function AvatarActionsModal({
 
   // --- Handlers ---
   const handleBuyPress = (item: ProfileBorder) => {
+    const validationMessage = getPurchaseValidationMessage(item, profile);
+    if (validationMessage) {
+      Toast.show({ type: "error", text1: "تعذر الشراء", text2: validationMessage });
+      return;
+    }
     if (!isConnected) {
       Toast.show({
         type: "error",
@@ -340,7 +338,7 @@ export default function AvatarActionsModal({
 
   return (
     <>
-      <Modal
+      <ToastAwareModal
         visible={modalVisible}
         transparent={true}
         animationType="none"
@@ -356,14 +354,14 @@ export default function AvatarActionsModal({
                   { transform: [{ translateY: slideAnim }] },
                 ]}
               >
-                <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+                <SafeAreaView edges={[]} style={{ flex: 1, paddingBottom: bottomSafeAreaPadding }}>
                   {viewMode === "menu" ? <MenuContent /> : <BordersContent />}
                 </SafeAreaView>
               </Animated.View>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
-      </Modal>
+      </ToastAwareModal>
 
       <ConfirmationModal
         visible={confirmModal.visible}
@@ -408,10 +406,12 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 15,
       paddingHorizontal: 20,
     },
-    optionText: { ...TYPOGRAPHY.h3, color: theme.textPrimary, marginRight: 15 },
+    optionText: { ...TYPOGRAPHY.h4, color: theme.textPrimary, marginRight: 15 },
     // Styles for Borders View
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
+      fontSize: 24,
+      lineHeight: 32,
       color: theme.textPrimary,
       textAlign: "center",
       marginBottom: 15,

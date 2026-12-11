@@ -8,7 +8,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { fetchProfile } from "../store/slices/profileSlice";
 
-const DEFAULT_AVATAR = "https://i.postimg.cc/SNqPMc4h/Moba-Hub-Logo.png";
 type UploadResult = { success: boolean; error?: string };
 
 export function useAvatarUploader() {
@@ -65,9 +64,11 @@ export function useAvatarUploader() {
       setIsUploading(true);
 
       const oldAvatarUrl = profile.avatar_url;
-      if (oldAvatarUrl && oldAvatarUrl !== DEFAULT_AVATAR) {
+      if (oldAvatarUrl) {
         const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-        await supabase.storage.from("avatars").remove([oldFilePath]);
+        if (oldFilePath) {
+          await supabase.storage.from("avatars").remove([oldFilePath]);
+        }
       }
 
       const fileExt = image.uri.split(".").pop();

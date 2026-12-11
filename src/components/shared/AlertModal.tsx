@@ -1,14 +1,8 @@
 // src/components/shared/AlertModal.tsx
 
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Image, // ١. إعادة استيراد Image العادية
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context"; //
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -34,7 +28,7 @@ export default function AlertModal({
   const styles = createStyles(theme);
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       transparent={true}
       animationType="fade"
@@ -55,7 +49,7 @@ export default function AlertModal({
           </TouchableOpacity>
         </View>
       </SafeAreaView>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -91,7 +85,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 15,
     },
     modalTitle: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       marginBottom: 10,
       textAlign: "center",

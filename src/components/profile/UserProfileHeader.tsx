@@ -8,19 +8,18 @@ import {
   TouchableOpacity,
   ImageBackground,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { Profile } from "../../store/slices/profileSlice";
-import { AppNavigationProp } from "../../navigation/types";
 import { APP_FONT, APP_FONT_ALIASES, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
-import ImageWithFallback from "../shared/ImageWithFallback";
 import { RootState } from "../../store/store";
 
 // ١. ✨ استيراد المكونات الجديدة التي سنستخدمها
 import GradientText from "../shared/GradientText";
 import UserAvatar from "./UserAvatar";
+import RankBadge from "../shared/RankBadge";
 
 const defaultBackground = require("../../assets/images/heroes.jpg");
 
@@ -46,7 +45,6 @@ export default function UserProfileHeader({
   onBackgroundPress,
   onCopyId,
 }: Props) {
-  const navigation = useNavigation<AppNavigationProp>();
   const styles = createStyles(theme);
   // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
   console.log("--- DEBUGGING AVATAR ---");
@@ -62,6 +60,9 @@ export default function UserProfileHeader({
   const { allColors } = useSelector((state: RootState) => state.colors);
   const { allFonts } = useSelector((state: RootState) => state.fonts);
   const { allBorders } = useSelector((state: RootState) => state.borders);
+  const highestRank = useSelector((state: RootState) =>
+    state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
+  );
 
   // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
   const LOADED_FONTS = [
@@ -97,26 +98,38 @@ export default function UserProfileHeader({
     activeFont && LOADED_FONTS.includes(activeFont.font_family)
       ? activeFont.font_family
       : APP_FONT.bold; // ◀️ استخدام APP_FONT.bold كبديل آمن دائمًا
-  const borderUri = activeBorder ? activeBorder.image_url : null;
-  const ageBadgeColor = profile.gender === "male" ? theme.primary : "#FF69B4";
-
   return (
-    <ImageBackground
-      source={backgroundSource}
-      style={styles.profileHeaderContainer}
-    >
-      <View style={styles.headerOverlay}>
-        <TouchableOpacity style={styles.settingsIcon} onPress={onSettingsPress}>
-          <Ionicons name="settings-outline" size={26} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.editBackgroundIcon}
-          onPress={onBackgroundPress}
-        >
-          <Ionicons name="pencil-outline" size={20} color="#FFF" />
-        </TouchableOpacity>
+    <View style={styles.profileHeaderRoot}>
+      <ImageBackground
+        source={backgroundSource}
+        style={styles.profileHeaderContainer}
+        imageStyle={styles.profileBackgroundImage}
+        resizeMode="cover"
+      >
+        <View style={styles.headerOverlay}>
+          <LinearGradient
+            pointerEvents="none"
+            colors={["transparent", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.62)"]}
+            locations={[0, 0.55, 1]}
+            style={styles.identityScrim}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={["transparent", theme.backgroundSecondary, theme.background]}
+            locations={[0, 0.58, 1]}
+            style={styles.bottomFade}
+          />
+          <TouchableOpacity style={styles.settingsIcon} onPress={onSettingsPress}>
+            <Ionicons name="settings-outline" size={26} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.editBackgroundIcon}
+            onPress={onBackgroundPress}
+          >
+            <Ionicons name="pencil-outline" size={20} color="#FFF" />
+          </TouchableOpacity>
 
-        <View style={styles.userInfoContainer}>
+          <View style={styles.userInfoContainer}>
           {/* ٦. ✨ استخدام مكون UserAvatar الجديد لعرض الصورة والإطار */}
           <TouchableOpacity onPress={onAvatarPress}>
             <UserAvatar
@@ -126,7 +139,7 @@ export default function UserProfileHeader({
             />
           </TouchableOpacity>
 
-          <View style={styles.userInfoText}>
+            <View style={styles.userInfoText}>
             <TouchableOpacity onPress={onUsernamePress}>
               <View style={styles.nameAndBadgeContainer}>
                 {/* ٧. ✨ استخدام مكون GradientText لعرض الاسم باللون والخط المخصص */}
@@ -137,14 +150,15 @@ export default function UserProfileHeader({
                   {profile.username}
                 </GradientText>
 
-                {profile.age && (
+                {highestRank && (
                   <View
-                    style={[
-                      styles.ageBadge,
-                      { backgroundColor: ageBadgeColor },
-                    ]}
+                    style={styles.rankBadge}
+                    accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
                   >
-                    <Text style={styles.ageBadgeText}>{profile.age}</Text>
+                    <RankBadge rank={highestRank} size={26} />
+                    <Text style={styles.rankBadgeText}>
+                      {highestRank.name_ar}
+                    </Text>
                   </View>
                 )}
               </View>
@@ -155,53 +169,70 @@ export default function UserProfileHeader({
               <Ionicons
                 name="copy-outline"
                 size={14}
-                color={theme.textPrimary}
+                color="#FFFFFF"
               />
               <Text style={styles.shortId}>ID: {profile.short_id}</Text>
             </TouchableOpacity>
             {/* --- نهاية الجزء المضاف --- */}
 
-            <TouchableOpacity onPress={onTagsPress}>
-              <View style={styles.tagsContainer}>
-                {favoriteHero && (
-                  <View style={styles.tagChip}>
-                    <Text style={styles.tagChipText}>
-                      {favoriteHero.name?.ar}
-                    </Text>
-                  </View>
-                )}
-                {profile.tags?.roles?.map((role) => (
-                  <View key={role} style={styles.tagChip}>
-                    <Text style={styles.tagChipText}>{role}</Text>
-                  </View>
-                ))}
-              </View>
-            </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
-    </ImageBackground>
+      </ImageBackground>
+      <TouchableOpacity onPress={onTagsPress} style={styles.tagsSection}>
+        <View style={styles.tagsContainer}>
+          {favoriteHero && (
+            <View style={styles.tagChip}>
+              <Text style={styles.tagChipText}>{favoriteHero.name?.ar}</Text>
+            </View>
+          )}
+          {profile.tags?.roles?.map((role) => (
+            <View key={role} style={styles.tagChip}>
+              <Text style={styles.tagChipText}>{role}</Text>
+            </View>
+          ))}
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 // الستايلات كما هي بدون أي تغيير
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    profileHeaderRoot: { backgroundColor: theme.background, paddingBottom: 8 },
     profileHeaderContainer: {
-      height: 220,
+      width: "100%",
+      aspectRatio: 4 / 3,
+      minHeight: 250,
+      maxHeight: 270,
       backgroundColor: theme.surface,
-      marginTop: -30,
     },
+    profileBackgroundImage: { resizeMode: "cover" },
     headerOverlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.4)",
       justifyContent: "flex-end",
+      paddingBottom: 18,
+    },
+    identityScrim: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: "72%",
+    },
+    bottomFade: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 42,
     },
     userInfoContainer: {
       flexDirection: "row-reverse",
-      alignItems: "center",
+      alignItems: "flex-end",
       paddingHorizontal: 20,
-      // paddingBottom: 20,
+      paddingBottom: 0,
     },
     avatar: {
       width: 70,
@@ -221,16 +252,14 @@ const createStyles = (theme: ThemeColors) =>
     idContainer: {
       flexDirection: "row",
       alignItems: "center",
-      // marginTop: 4,
-      // marginBottom: 8,
-      backgroundColor: "rgba(0,0,0,0.3)",
+      backgroundColor: "rgba(0,0,0,0.72)",
       paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 4,
+      paddingVertical: 4,
+      borderRadius: 8,
     },
     shortId: {
       ...TYPOGRAPHY.caption,
-      color: theme.textPrimary,
+      color: "#FFFFFF",
       marginLeft: 6,
     },
     username: {
@@ -240,33 +269,27 @@ const createStyles = (theme: ThemeColors) =>
       textShadowOffset: { width: -1, height: 1 },
       textShadowRadius: 10,
     },
-    ageBadge: {
-      borderRadius: 4,
-      paddingHorizontal: 4,
-      paddingVertical: 0,
-      marginRight: 10,
-      justifyContent: "center",
+    rankBadge: {
+      flexDirection: "row-reverse",
       alignItems: "center",
+      gap: 4,
+      marginRight: 8,
+      maxWidth: 140,
     },
-    ageBadgeText: {
-      ...TYPOGRAPHY.caption,
-      color: "#FFF",
-      fontFamily: APP_FONT.bold,
-    },
+    rankBadgeText: { ...TYPOGRAPHY.caption, color: "#FFF", flexShrink: 1 },
+    tagsSection: { paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
     tagsContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      marginTop: 5,
+      gap: 4,
     },
     tagChip: {
-      backgroundColor: "rgba(255,255,255,0.2)",
+      backgroundColor: theme.surfaceElevated,
       borderRadius: 15,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      marginRight: 5,
-      marginBottom: 5,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
     },
-    tagChipText: { ...TYPOGRAPHY.caption, color: "#FFF" },
+    tagChipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     settingsIcon: { position: "absolute", top: 50, right: 20 },
     editBackgroundIcon: {
       position: "absolute",

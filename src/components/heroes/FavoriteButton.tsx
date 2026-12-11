@@ -10,9 +10,10 @@ import { ThemeColors } from "../../theme/theme";
 
 interface Props {
   hero: Hero;
+  interactive?: boolean;
 }
 
-export default function FavoriteButton({ hero }: Props) {
+export default function FavoriteButton({ hero, interactive = true }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
@@ -30,6 +31,14 @@ export default function FavoriteButton({ hero }: Props) {
       dispatch(addFavorite(hero.id));
     }
   };
+
+  if (!interactive) {
+    return (
+      <View accessibilityElementsHidden style={styles.heartButton}>
+        <Ionicons name="heart-outline" size={24} color={theme.accent} />
+      </View>
+    );
+  }
 
   return (
     // 1. تم تعديل الـ style ليكون دائرة بخلفية

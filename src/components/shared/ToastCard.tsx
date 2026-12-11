@@ -38,7 +38,7 @@ export const ToastCard = (props: ToastCardProps) => {
   const { icon, color } = config[type];
 
   return (
-    <View style={[styles.card, { borderColor: color }]}>
+    <View pointerEvents="box-none" style={[styles.card, { borderColor: color }]}>
       <Ionicons
         name={icon as any}
         size={ICON_SIZE.lg}
@@ -82,6 +82,8 @@ const createStyles = (theme: ThemeColors) =>
       borderLeftWidth: 4,
 
       ...SHADOWS.card,
+      zIndex: 999999,
+      elevation: 999999,
     },
 
     icon: {

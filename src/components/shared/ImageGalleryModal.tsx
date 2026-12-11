@@ -1,14 +1,8 @@
 // src/components/shared/ImageGalleryModal.tsx
 
 import React from "react";
-import {
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-  ActivityIndicator,
-} from "react-native";
+import { TouchableOpacity, Text, StyleSheet, View, ActivityIndicator } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import ImageViewer from "react-native-image-zoom-viewer";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -33,7 +27,7 @@ export default function ImageGalleryModal({
   const styles = createStyles(theme);
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       transparent={true}
       animationType="fade"
@@ -65,7 +59,7 @@ export default function ImageGalleryModal({
           />
         </View>
       </SafeAreaView>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 

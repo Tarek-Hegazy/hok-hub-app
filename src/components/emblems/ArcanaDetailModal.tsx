@@ -1,13 +1,6 @@
 import React, { useMemo } from "react";
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, TouchableOpacity } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 
 import { Ionicons } from "@expo/vector-icons";
 
@@ -42,7 +35,7 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
         : "أركانا خضراء";
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={!!arcana}
       transparent
       animationType="fade"
@@ -108,7 +101,7 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
           </ScrollView>
         </Pressable>
       </Pressable>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 

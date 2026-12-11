@@ -1,39 +1,40 @@
 ﻿// src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   StatusBar,
   ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../store/store";
+import { fetchVideoViews } from "../../store/slices/videoViewsSlice";
+import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, SPACING } from "../../theme/layout";
+import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-// استيراد المكونات المفصولة
 import HeroStoryAndGuide from "../../components/heroes/HeroStoryAndGuide";
 import HeroSkillsSection from "../../components/heroes/HeroSkillsSection";
 import HeroComboSection from "../../components/heroes/HeroComboSection";
 import HeroBuildsSection from "../../components/heroes/HeroBuildsSection";
 import HeroCountersSection from "../../components/heroes/HeroCountersSection";
 import HeroVideosSection from "../../components/heroes/HeroVideosSection";
-import FavoriteButton from "../../components/heroes/FavoriteButton";
-import VideoPlayerModal from "../../components/heroes/VideoPlayerModal"; // ✨ ١. استيراد المودال الجديد من المسار الصحيح
-import { GuideVideo } from "../../store/slices/heroesSlice"; // ✨ ٢. استيراد نوع الفيديو
+import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
+import { GuideVideo } from "../../store/slices/heroesSlice";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
-import { getHeroVideos, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
+import { getHeroVideos, getHeroTextList, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -42,24 +43,6 @@ import Animated, {
 } from "react-native-reanimated";
 
 type HeroDetailRouteProp = RouteProp<RootStackParamList, "HeroDetail">;
-const getTierColor = (tier: string | null | undefined, theme: ThemeColors): string => {
-  switch (tier) {
-    case "S":
-      return "#D4A84F";
-
-    case "A":
-      return "#6DBB4F";
-
-    case "B":
-      return "#E38B3D";
-
-    case "C":
-      return "#8B8B8B";
-
-    default:
-      return theme.textMuted;
-  }
-};
 
 function getYoutubeId(target: string): string | null {
   try {
@@ -73,36 +56,42 @@ function getYoutubeId(target: string): string | null {
 }
 
 export default function HeroDetailScreen() {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const route = useRoute<HeroDetailRouteProp>();
   const navigation = useNavigation();
+  const dispatch = useDispatch<AppDispatch>();
   const insets = useSafeAreaInsets();
   const { heroId } = route.params;
   const scrollY = useSharedValue(0);
-  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const { data: allHeroes, status: heroesStatus, error: heroesError } = useSelector((state: RootState) => state.heroes);
   const hero = allHeroes.find((h) => String(h.id) === String(heroId));
   const roleLabels = hero ? getRoleLabels(hero.role) : [];
   const laneLabels = hero ? getLaneLabels(hero.lane) : [];
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
+  const fetchedHeroIds = useRef(new Set<string>());
 
-  // حالة المودال الجديد
+  useEffect(() => {
+    if (guideVideos.length > 0) void dispatch(fetchVideoViews());
+  }, [dispatch, heroId, guideVideos.length]);
+
+  useEffect(() => {
+    if (!hero && heroesStatus !== "loading" && !fetchedHeroIds.current.has(String(heroId))) {
+      fetchedHeroIds.current.add(String(heroId));
+      void dispatch(fetchHeroes(null));
+    }
+  }, [dispatch, hero, heroesStatus, heroId]);
+
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
     video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string; isHeroStoryVideo?: boolean } | null;
   }>({ visible: false, video: null });
   const [hiddenStoryVideoHeroId, setHiddenStoryVideoHeroId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"overview" | "playstyle" | "matchups">("overview");
 
-  // ✨ ٣. تعريف الدالة بالاسم والنوع الصحيحين
-  // ✨✨✨ هذا هو الجزء الذي تم تعديله بالكامل ✨✨✨
   const handleVideoPress = (videoId: string) => {
-    // 1. ابحث عن الفيديو الكامل باستخدام الـ ID الذي وصل
     const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
-
-    // 2. إذا لم يتم العثور عليه، لا تفعل شيئًا
     if (!videoItem) return;
-
-    // 3. الآن، قم بفتح المودال بالبيانات الكاملة
     setVideoModal({
       visible: true,
       video: {
@@ -116,7 +105,7 @@ export default function HeroDetailScreen() {
     const trimmedTarget = target?.trim().startsWith("//") ? `https:${target.trim()}` : target?.trim() || "";
     const isMediaPath = trimmedTarget.startsWith("/") || /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(trimmedTarget);
     const isUrl = /^https?:\/\//i.test(trimmedTarget);
-    const videoId = isUrl ? getYoutubeId(trimmedTarget) : isMediaPath ? null : trimmedTarget;
+    const videoId = isUrl ? getYoutubeId(trimmedTarget) : isMediaPath ? null : trimmedTarget.trim();
     setVideoModal({
       visible: true,
       video: {
@@ -128,56 +117,45 @@ export default function HeroDetailScreen() {
       },
     });
   };
-  // --- نهاية الجزء المعدل ---
+
+  const animatedHeaderStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(scrollY.value, [70, 140], [0, 1], Extrapolation.CLAMP);
+    const translateY = interpolate(scrollY.value, [120, 180], [-20, 0], Extrapolation.CLAMP);
+    return { opacity, transform: [{ translateY }] };
+  });
+
+  const headerAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [40, 80], [1, 0], Extrapolation.CLAMP),
+  }));
 
   if (!hero) {
     return (
       <ScreenContainer>
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color={theme.primary} />
-        </View>
+        {heroesStatus === "idle" || heroesStatus === "loading" ? (
+          <View style={styles.centered}>
+            <ActivityIndicator size="large" color={theme.primary} />
+          </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyMessage}>
+              {heroesError ? "تعذر تحميل بيانات البطل." : "لم يتم العثور على هذا البطل."}
+            </Text>
+            {heroesError && <Text style={styles.emptyMessage}>{heroesError}</Text>}
+            <TouchableOpacity style={styles.emptyButton} onPress={() => void dispatch(fetchHeroes(null))}>
+              <Text style={styles.emptyButtonText}>إعادة المحاولة</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.goBack()}>
+              <Text style={styles.emptyButtonText}>العودة</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </ScreenContainer>
     );
   }
 
-  const animatedHeaderStyle = useAnimatedStyle(() => {
-    const opacity = interpolate(
-      scrollY.value,
-      [70, 140],
-      [0, 1],
-      Extrapolation.CLAMP,
-    );
-
-    const translateY = interpolate(
-      scrollY.value,
-      [120, 180],
-      [-20, 0],
-      Extrapolation.CLAMP,
-    );
-
-    return {
-      opacity,
-      transform: [{ translateY }],
-    };
-  });
-
-  const headerAnimatedStyle = useAnimatedStyle(() => {
-    const opacity = interpolate(
-      scrollY.value,
-      [40, 80],
-      [1, 0],
-      Extrapolation.CLAMP,
-    );
-
-    return {
-      opacity,
-    };
-  });
-
   return (
     <ScreenContainer
       withImage
-      // backgroundImageUri={hero.full_image_url}
       withOverlay={false}
       blurRadius={0}
       edges={["left", "right", "bottom"]}
@@ -185,10 +163,8 @@ export default function HeroDetailScreen() {
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle="light-content"
+        barStyle={hero.full_image_url || hero.image_url ? "light-content" : mode === "dark" ? "light-content" : "dark-content"}
       />
-      {/* باقي الواجهة العلوية كما هي */}
-      {/* <View style={[styles.header, { top: insets.top + 4 }]}> */}
       <Animated.View
         style={[
           styles.header,
@@ -198,7 +174,6 @@ export default function HeroDetailScreen() {
           headerAnimatedStyle,
         ]}
       >
-        <FavoriteButton hero={hero} />
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => navigation.goBack()}
@@ -255,7 +230,6 @@ export default function HeroDetailScreen() {
             </Text>
           </View>
 
-          <FavoriteButton hero={hero} />
         </View>
       </Animated.View>
 
@@ -270,32 +244,50 @@ export default function HeroDetailScreen() {
         <HeroHeader hero={hero} />
 
         <View style={styles.sectionsContainer}>
-          <HeroStoryAndGuide hero={hero} hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)} onPlayVideo={handleStoryVideoPress} />
-          <HeroSkillsSection skills={hero.skills} />
-          <HeroComboSection hero={hero} />
-          <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
-          <HeroCountersSection
-            goodAgainst={hero.goodAgainstHeroIds}
-            weakAgainst={hero.weakAgainstHeroIds}
-            partnerHeroIds={hero.partnerHeroIds}
-            allHeroes={allHeroes}
-          />
-          <HeroAdvancedTipsSection
-            playstyleTips={hero.playstyle_tips || undefined}
-            pickWhen={hero.pick_when || undefined}
-            avoidWhen={hero.avoid_when || undefined}
-            powerSpikes={hero.power_spikes || undefined}
-            commonMistakes={hero.common_mistakes || undefined}
-          />
-          <HeroVideosSection
-            videos={guideVideos}
-            // ✨ ٤. استخدام اسم الدالة الصحيح هنا
-            onPlayVideo={handleVideoPress}
-          />
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {([
+              ["overview", "نظرة عامة", "grid-outline"],
+              ["playstyle", "أسلوب اللعب", "flash-outline"],
+              ["matchups", "المواجهات", "git-branch-outline"],
+            ] as const).map(([key, label, icon]) => {
+              const selected = activeTab === key;
+              return <TouchableOpacity key={key} activeOpacity={0.7} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => setActiveTab(key)} style={[styles.tab, selected && styles.tabSelected]}>
+                <Ionicons name={icon} size={16} color={selected ? theme.primary : theme.textSecondary} />
+                <Text style={[styles.tabLabel, selected && styles.tabLabelSelected]}>{label}</Text>
+              </TouchableOpacity>;
+            })}
+          </View>
+
+          {activeTab === "overview" && <>
+            <HeroSkillsSection skills={hero.skills} />
+            <HeroComboSection hero={hero} />
+            <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
+          </>}
+
+          {activeTab === "playstyle" && <>
+            <HeroStoryAndGuide hero={hero} hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)} onPlayVideo={handleStoryVideoPress} />
+            <HeroAdvancedTipsSection
+              playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
+              powerSpikes={hero.power_spikes || undefined}
+              commonMistakes={hero.common_mistakes || undefined}
+            />
+            <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
+          </>}
+
+          {activeTab === "matchups" && <>
+            <HeroAdvancedTipsSection pickWhen={hero.pick_when || undefined} avoidWhen={hero.avoid_when || undefined} />
+            <HeroTextGroup title="نقاط القوة" items={hero.strengths} styles={styles} />
+            <HeroTextGroup title="نقاط الضعف" items={hero.weaknesses} styles={styles} />
+            <HeroCountersSection
+              goodAgainst={hero.goodAgainstHeroIds}
+              weakAgainst={hero.weakAgainstHeroIds}
+              partnerHeroIds={hero.partnerHeroIds}
+              allHeroes={allHeroes}
+            />
+          </>}
         </View>
       </Animated.ScrollView>
 
-      {/* ✨ ٥. استدعاء المودال الجديد */}
       <VideoPlayerModal
         visible={videoModal.visible}
         onClose={() => setVideoModal({ visible: false, video: null })}
@@ -306,14 +298,27 @@ export default function HeroDetailScreen() {
           }
         }}
         video={videoModal.video}
+        onViewCountChanged={() => void dispatch(fetchVideoViews())}
       />
     </ScreenContainer>
   );
 }
 
-// الستايلات كما هي بدون أي تغيير
+function HeroTextGroup({ title, items, styles }: { title: string; items: unknown; styles: ReturnType<typeof createStyles> }) {
+  const lines = getHeroTextList(items);
+  if (!lines.length) return null;
+  return <View style={styles.heroTextGroup}>
+    <Text style={styles.heroTextGroupTitle}>{title}</Text>
+    {lines.map((line, index) => <Text key={`${index}-${line}`} style={styles.heroTextGroupLine}>{`• ${line}`}</Text>)}
+  </View>;
+}
+
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    emptyState: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: SPACING.sm },
+    emptyMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "center" },
+    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primary, alignItems: "center" },
+    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.navbar },
     centered: {
       flex: 1,
       justifyContent: "center",
@@ -333,7 +338,7 @@ const createStyles = (theme: ThemeColors) =>
 
       justifyContent: "space-between",
 
-      paddingHorizontal: 8,
+      paddingHorizontal: SPACING.sm,
     },
 
     iconButton: {
@@ -342,12 +347,14 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: 21,
 
+      // Intentional translucent dark control over hero artwork, retained for contrast.
       backgroundColor: "rgba(0,0,0,0.45)",
 
       justifyContent: "center",
       alignItems: "center",
 
       borderWidth: 1,
+      // Intentional subtle white outline over hero artwork.
       borderColor: "rgba(255,255,255,0.08)",
     },
 
@@ -366,7 +373,7 @@ const createStyles = (theme: ThemeColors) =>
 
       paddingTop: 40,
 
-      paddingHorizontal: 16,
+      paddingHorizontal: SPACING.lg,
       paddingBottom: 15,
 
       backgroundColor: theme.navbar,
@@ -387,7 +394,7 @@ const createStyles = (theme: ThemeColors) =>
     collapsedTitleRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: SPACING.sm,
     },
 
     collapsedName: {
@@ -405,9 +412,9 @@ const createStyles = (theme: ThemeColors) =>
       minWidth: 34,
       height: 28,
 
-      paddingHorizontal: 8,
+      paddingHorizontal: SPACING.sm,
 
-      borderRadius: 8,
+      borderRadius: RADIUS.sm,
 
       borderWidth: 1.5,
 
@@ -417,184 +424,38 @@ const createStyles = (theme: ThemeColors) =>
 
     tierMiniText: {
       ...TYPOGRAPHY.bigCaption,
-      // fontWeight: "700",
     },
-    titleCard: {
-      minHeight: 165,
-
-      paddingTop: 65,
-
-      paddingHorizontal: 20,
-
-      paddingBottom: 12,
-
-      justifyContent: "flex-start",
-    },
-
-    topRow: {
-      flexDirection: "row",
-
-      justifyContent: "space-between",
-
-      alignItems: "flex-end",
-    },
-
-    heroInfoContainer: {
-      flex: 1,
-
-      paddingLeft: 12,
-    },
-
-    heroMetaContainer: {
-      alignItems: "center",
-      flexDirection: "column-reverse",
-      minWidth: 70,
-    },
-
-    heroName: {
-      ...TYPOGRAPHY.h1,
-
-      fontSize: 30,
-
-      color: "#FFF",
-
-      // textAlign: "right",
-
-      textShadowColor: "rgba(0,0,0,0.85)",
-      textShadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      textShadowRadius: 8,
-    },
-
-    heroTitle: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.accent,
-
-      marginTop: 2,
-
-      opacity: 0.95,
-    },
-
-    difficultyContainer: {
-      flexDirection: "row-reverse",
-
-      alignItems: "flex-start",
-
-      backgroundColor: "rgba(0,0,0,0.45)",
-
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-
-      borderRadius: 20,
-    },
-
-    difficultyLabel: {
-      ...TYPOGRAPHY.badge,
-
-      color: "#FFFFFF",
-
-      marginBottom: 4,
-    },
-
-    heroRoleLaneContainer: {
-      alignSelf: "center",
-
-      flexDirection: "row-reverse",
-
-      alignItems: "center",
-
-      marginTop: 10,
-
-      backgroundColor: "rgba(0,0,0,0.35)",
-
-      borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.12)",
-
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-
-      borderRadius: 999,
-    },
-
-    heroRoleLane: {
-      ...TYPOGRAPHY.caption,
-
-      color: "#FFFFFF",
-    },
-
-    heroRoleLaneSeparator: {
-      color: theme.accent,
-
-      marginHorizontal: 6,
-    },
-
-    tagsContainer: {
-      flexDirection: "row-reverse",
-
-      flexWrap: "wrap",
-
-      alignSelf: "flex-end",
-
-      marginTop: 8,
-
-      gap: 6,
-    },
-
-    tagChip: {
-      backgroundColor: "rgba(0,0,0,0.35)",
-
-      borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.12)",
-
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-
-      borderRadius: 999,
-    },
-
-    tagText: {
-      ...TYPOGRAPHY.badge,
-
-      color: "#FFFFFF",
-    },
-    topFade: {
-      height: 50,
-      marginTop: -50,
-    },
-    // difficultyLabel: {
-    //   ...TYPOGRAPHY.caption,
-
-    //   color: theme.textSecondary,
-
-    //   marginRight: 4,
-    // },
-    // difficultyContainer: {
-    //   flexDirection: "row-reverse",
-
-    //   alignItems: "center",
-
-    //   justifyContent: "center",
-
-    //   gap: 2,
-
-    //   marginTop: 6,
-
-    //   paddingHorizontal: 8,
-    //   paddingVertical: 3,
-
-    //   borderRadius: 999,
-
-    //   backgroundColor: "rgba(0,0,0,0.35)",
-
-    //   borderWidth: 1,
-    //   borderColor: "rgba(255,255,255,0.08)",
-    // },
-
     sectionsContainer: {
       paddingHorizontal: 10,
       paddingBottom: 20,
     },
+    tabs: {
+      flexDirection: "row-reverse",
+      padding: 0,
+      marginTop: 4,
+      marginBottom: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.separator,
+      gap: SPACING.sm,
+    },
+    tab: {
+      minHeight: 36,
+      flex: 1,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.xs,
+      paddingHorizontal: 3,
+      borderRadius: 0,
+      borderBottomWidth: 2,
+      borderBottomColor: "transparent",
+    },
+    tabSelected: {
+      borderBottomColor: theme.primary,
+    },
+    tabLabel: { ...TYPOGRAPHY.chip, color: theme.textSecondary, textAlign: "center" },
+    tabLabelSelected: { color: theme.textHighlight },
+    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
+    heroTextGroupTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginBottom: SPACING.sm },
+    heroTextGroupLine: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, textAlign: "right", writingDirection: "rtl", lineHeight: 20, marginTop: 3 },
   });

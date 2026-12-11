@@ -1,7 +1,7 @@
 // src/navigation/RootNavigator.tsx
 
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
+import React, { useEffect, useState } from "react";
+import { NavigationContainer, useNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
@@ -14,6 +14,7 @@ import AuthScreen from "../screens/auth/AuthScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import SignUpScreen from "../screens/auth/SignUpScreen";
 import SplashScreen from "../screens/SplashScreen";
+import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -24,6 +25,24 @@ export default function RootNavigator() {
   );
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const [navigationReady, setNavigationReady] = useState(false);
+  const profileComplete = Boolean(profile?.tags && Object.keys(profile.tags).length > 0);
+
+  useEffect(() => {
+    if (!session || profileStatus !== "succeeded" || !profileComplete || !navigationReady) return;
+    let active = true;
+    consumeHeroesVotingRedirect()
+      .then((shouldReturnToHeroes) => {
+        if (active && shouldReturnToHeroes) {
+          navigationRef.navigate("MainApp", { screen: "HeroesList" });
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("تعذر استعادة وجهة الأبطال بعد تسجيل الدخول:", error);
+      });
+    return () => { active = false; };
+  }, [session?.user.id, profileStatus, profileComplete, navigationReady, navigationRef]);
   // ✨✨✨ ضيف سطر الطباعة ده هنا ✨✨✨
   // console.log({
   //   isInitialized,
@@ -34,7 +53,10 @@ export default function RootNavigator() {
   // });
   // 👆
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={() => setNavigationReady(true)}
+    >
       <Stack.Navigator
         key={session ? "app-stack" : "auth-stack"}
         screenOptions={{ headerShown: false }}

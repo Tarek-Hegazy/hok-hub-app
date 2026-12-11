@@ -34,6 +34,7 @@ import eventsReducer from "./slices/eventsSlice"; // ✨ استيراد
 import paymentOptionsReducer from "./slices/paymentOptionsSlice";
 import chargeOffersReducer from "./slices/chargeOffersSlice";
 import carouselReducer from "./slices/carouselSlice"; // ✨ استيراد
+import ranksReducer from "./slices/ranksSlice";
 
 // --- 2. إعدادات الحفظ الدائم (Redux Persist) ---
 const persistConfig = {
@@ -90,6 +91,7 @@ const rootReducer = combineReducers({
   paymentOptions: paymentOptionsReducer,
   chargeOffers: chargeOffersReducer,
   carousel: carouselReducer,
+  ranks: ranksReducer,
   hokFeed: hokFeedReducer,
 });
 

@@ -1,7 +1,8 @@
 // src/components/shared/ConfirmationModal.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, Modal, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
@@ -28,10 +29,11 @@ export default function ConfirmationModal({
   children, // ✨ 2. استقبال children هنا
 }: Props) {
   const { theme } = useTheme();
-  const styles = createStyles(theme);
+  const { width } = useWindowDimensions();
+  const styles = createStyles(theme, width);
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       transparent={true}
       animationType="fade"
@@ -48,20 +50,21 @@ export default function ConfirmationModal({
 
           <View style={styles.buttonsRow}>
             <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-              <Text style={styles.cancelButtonText}>{cancelText}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.cancelButtonText}>{cancelText}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmButton} onPress={onConfirm}>
-              <Text style={styles.confirmButtonText}>{confirmText}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.confirmButtonText}>{confirmText}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </View>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
-  StyleSheet.create({
+const createStyles = (theme: ThemeColors, screenWidth: number) => {
+  const isNarrow = screenWidth < 360;
+  return StyleSheet.create({
     centeredView: {
       flex: 1,
       justifyContent: "center",
@@ -69,9 +72,9 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: "rgba(0, 0, 0, 0.7)",
     },
     modalView: {
-      // width: "75%",
+      width: Math.min(screenWidth - 32, 440),
       backgroundColor: theme.background,
-      marginHorizontal: 15,
+      maxWidth: "100%",
       borderRadius: 8,
       padding: 15,
       alignItems: "center",
@@ -79,7 +82,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
     },
     modalTitle: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       marginBottom: 10,
       textAlign: "center",
@@ -91,36 +94,48 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
     },
     buttonsRow: {
-      flexDirection: "row-reverse",
-      // width: "60%",
-      gap: 20,
-      justifyContent: "space-between",
+      width: "100%",
+      flexDirection: isNarrow ? "column" : "row-reverse",
+      gap: 10,
     },
     confirmButton: {
       flex: 1,
+      minWidth: 0,
+      minHeight: 44,
       borderRadius: 4,
-      paddingVertical: 5,
+      paddingHorizontal: 8,
+      paddingVertical: 8,
       backgroundColor: theme.primary,
       alignItems: "center",
-      marginLeft: 5,
+      justifyContent: "center",
     },
     confirmButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.button,
       color: theme.navbar,
       fontFamily: APP_FONT.bold,
+      textAlign: "center",
+      writingDirection: "rtl",
+      fontSize: 14,
     },
     cancelButton: {
       flex: 1,
+      minWidth: 0,
+      minHeight: 44,
       borderRadius: 4,
-      paddingVertical: 5,
+      paddingHorizontal: 8,
+      paddingVertical: 8,
       backgroundColor: theme.surface,
       alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1,
       borderColor: theme.border,
-      marginRight: 5,
     },
     cancelButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.button,
       color: theme.textPrimary,
+      textAlign: "center",
+      writingDirection: "rtl",
+      fontSize: 14,
     },
   });
+};

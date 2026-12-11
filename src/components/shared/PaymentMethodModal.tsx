@@ -1,18 +1,10 @@
 // src/components/shared/PaymentMethodModal.tsx
 
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-  FlatList, // 🔹 إضافة
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback, FlatList } from "react-native";
+import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 // 🔹 (عدل المسار لو مختلف)
@@ -38,6 +30,7 @@ export default function PaymentMethodModal({
   onSelectionChange,
 }: Props) {
   const { theme } = useTheme();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);
   const [modalVisible, setModalVisible] = useState(visible);
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
@@ -95,7 +88,7 @@ export default function PaymentMethodModal({
   };
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={modalVisible}
       transparent={true}
       animationType="none"
@@ -111,7 +104,7 @@ export default function PaymentMethodModal({
                 { transform: [{ translateY: slideAnim }] },
               ]}
             >
-              <SafeAreaView edges={["bottom"]}>
+              <SafeAreaView edges={[]} style={{ paddingBottom: bottomSafeAreaPadding }}>
                 {/* 🔹 --- المحتوى الجديد --- 🔹 */}
                 <Text style={styles.title}>اختر طرق الدفع</Text>
                 <Text style={styles.subtitle}>
@@ -141,7 +134,7 @@ export default function PaymentMethodModal({
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -161,7 +154,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingTop: 20,
     },
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       textAlign: "right", // 🔹
       marginBottom: 8,
@@ -220,5 +213,5 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       marginTop: 10,
     },
-    buttonText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    buttonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
   });

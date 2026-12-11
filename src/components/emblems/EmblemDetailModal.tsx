@@ -1,13 +1,6 @@
 import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  Modal,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Pressable,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Pressable } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -64,7 +57,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
   );
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={!!emblem}
       transparent={true}
       animationType="fade"
@@ -185,7 +178,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
           </Pressable>
         </SafeAreaView>
       </Pressable>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -264,7 +257,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "ltr",
     },
-    title: { ...TYPOGRAPHY.h3, color: theme.textHighlight, textAlign: "right", writingDirection: "rtl" },
+    title: { ...TYPOGRAPHY.modalTitle, color: theme.textHighlight, textAlign: "right", writingDirection: "rtl" },
     summary: {
       ...TYPOGRAPHY.caption,
       color: theme.textHighlight,

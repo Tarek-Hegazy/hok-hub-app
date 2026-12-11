@@ -1,13 +1,6 @@
 import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  ScrollView,
-  Pressable,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Pressable } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -31,7 +24,7 @@ export default function SpellDetailModal({ item, onClose }: Props) {
   if (!item) return null;
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={!!item}
       transparent
       animationType="fade"
@@ -138,7 +131,7 @@ export default function SpellDetailModal({ item, onClose }: Props) {
           </Pressable>
         </SafeAreaView>
       </Pressable>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -285,7 +278,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     itemName: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
 
       color: theme.textPrimary,
 

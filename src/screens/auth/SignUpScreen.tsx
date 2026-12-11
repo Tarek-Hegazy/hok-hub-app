@@ -20,6 +20,7 @@ import Toast from "react-native-toast-message";
 import { useDispatch } from "react-redux"; // 1. استيراد useDispatch
 import { AppDispatch } from "../../store/store"; // 1. استيراد AppDispatch
 import { setSession } from "../../store/slices/authSlice"; // 1. استيراد setSession
+import AuthBackButton from "../../components/auth/AuthBackButton";
 
 const SignUpSchema = Yup.object().shape({
   email: Yup.string()
@@ -99,6 +100,7 @@ export default function SignUpScreen() {
 
   return (
     <ScreenContainer>
+      <AuthBackButton />
       <View style={styles.container}>
         <Text style={styles.title}>إنشاء حساب جديد</Text>
 
@@ -148,7 +150,7 @@ export default function SignUpScreen() {
             <Text style={styles.buttonText}>إنشاء حساب</Text>
           )}
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("Login")}>
+        <TouchableOpacity onPress={() => navigation.navigate("Auth")}>
           <Text style={styles.linkText}>لديك حساب بالفعل؟ تسجيل الدخول</Text>
         </TouchableOpacity>
       </View>

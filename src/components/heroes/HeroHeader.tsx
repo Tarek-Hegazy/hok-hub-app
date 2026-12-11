@@ -7,38 +7,32 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
+import { getTierColor } from "../../theme/tierColors";
+import { RADIUS, SPACING } from "../../theme/layout";
 
 interface Props {
   hero: Hero;
 }
 
-const getTierColor = (tier?: string | null) => {
-  switch (tier) {
-    case "S":
-      return "#D4AF37";
-
-    case "A":
-      return "#57C84D";
-
-    case "B":
-      return "#F59E0B";
-
-    case "C":
-      return "#9CA3AF";
-
-    default:
-      return "#EF4444";
-  }
-};
+function colorWithAlpha(color: string, alpha: number): string {
+  const hex = color.match(/^#([\da-f]{6})$/i)?.[1];
+  if (!hex) return color;
+  const red = parseInt(hex.slice(0, 2), 16);
+  const green = parseInt(hex.slice(2, 4), 16);
+  const blue = parseInt(hex.slice(4, 6), 16);
+  return `rgba(${red},${green},${blue},${alpha})`;
+}
 
 export default function HeroHeader({ hero }: Props) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   const difficulty = hero.difficulty || 0;
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
   const stats = getTopHeroStats(hero);
+  const headlineStats = stats.filter((stat) => stat.label === "نسبة الفوز" || stat.label === "نسبة الحظر");
+  const secondaryStats = stats.filter((stat) => !headlineStats.includes(stat));
 
   return (
     <View style={styles.container}>
@@ -50,40 +44,39 @@ export default function HeroHeader({ hero }: Props) {
         resizeMode="cover"
       >
         <LinearGradient
-          colors={["transparent", "rgba(0,0,0,0.25)", theme.background]}
+          colors={[
+            colorWithAlpha(theme.background, 0),
+            colorWithAlpha(theme.background, 0.08),
+            colorWithAlpha(theme.background, 0.4),
+            colorWithAlpha(theme.background, 0.82),
+            theme.background,
+          ]}
+          locations={[0, 0.35, 0.65, 0.9, 1]}
           style={styles.gradient}
         />
       </ImageBackground>
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <View
-            style={[
-              styles.tierBadge,
-              {
-                borderColor: getTierColor(hero.tier),
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.tierText,
-                {
-                  color: getTierColor(hero.tier),
-                },
-              ]}
-            >
+          <View style={styles.tierBadge}>
+            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>
               {hero.tier || "-"}
             </Text>
           </View>
 
           <View style={styles.heroInfo}>
-            <Text style={styles.heroName} numberOfLines={1}>
+            <Text style={styles.heroName} numberOfLines={2}>
               {localizedText(hero.name, "بطل")}{localizedText(hero.name?.en) ? <Text style={styles.heroNameEn}> - {localizedText(hero.name?.en)}</Text> : null}
             </Text>
 
             {!!localizedText(hero.hero_title) && <Text style={styles.heroTitle}>{localizedText(hero.hero_title)}</Text>}
           </View>
+          {!!headlineStats.length && <View style={styles.headlineStats}>
+            {headlineStats.map((stat) => <View key={stat.label} style={styles.headlineStat}>
+              <Text accessibilityLabel={stat.label} style={styles.headlineStatLabel} numberOfLines={1}>{stat.label.replace("نسبة ", "")}</Text>
+              <Text style={styles.headlineStatValue}>{stat.value}</Text>
+            </View>)}
+          </View>}
         </View>
 
         {/* <View style={styles.roleContainer}>
@@ -114,21 +107,17 @@ export default function HeroHeader({ hero }: Props) {
               <Text style={styles.tagText}>{label.ar || label.en}</Text>
             </View>
           ))}
+          {secondaryStats.map((stat) => <View key={stat.label} style={styles.secondaryStat}>
+            <Text style={styles.secondaryStatLabel}>{stat.label}</Text>
+            <Text style={styles.secondaryStatValue}>{stat.value}</Text>
+          </View>)}
         </View>
 
-        {!!stats.length && (
-          <View style={styles.statsRow}>
-            {stats.map((stat) => (
-              <View key={stat.label} style={styles.statChip}>
-                <Text style={styles.statValue}>{stat.value}</Text>
-                <Text style={styles.statLabel}>{stat.label}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
         <View style={styles.difficultySection}>
-          <Text style={styles.difficultyLabel}>الصعوبة</Text>
+          <View style={styles.difficultyHeading}>
+            <Text style={styles.difficultyLabel}>الصعوبة</Text>
+            <Text style={styles.difficultyValue}>{difficulty}/5</Text>
+          </View>
 
           <View style={styles.difficultyBar}>
             {[1, 2, 3, 4, 5].map((item) => (
@@ -141,10 +130,10 @@ export default function HeroHeader({ hero }: Props) {
                     ? {
                         backgroundColor:
                           difficulty <= 2
-                            ? "#57C84D"
+                            ? theme.success
                             : difficulty <= 3
                               ? theme.primary
-                              : "#EF4444",
+                              : theme.error,
                       }
                     : {
                         backgroundColor: theme.surfaceElevated,
@@ -159,16 +148,18 @@ export default function HeroHeader({ hero }: Props) {
   );
 }
 
-function createStyles(theme: ThemeColors, mode: "light" | "dark") {
+function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     container: {
-      marginBottom: 12,
+      marginBottom: 10,
     },
 
     heroImage: {
-      height: 180,
+      height: 208,
       justifyContent: "flex-end",
       overflow: "hidden",
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
     },
 
     gradient: {
@@ -176,65 +167,69 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
     },
 
     content: {
-      paddingHorizontal: 16,
-      marginTop: -18,
+      marginHorizontal: 0,
+      marginTop: -32,
+      paddingHorizontal: 14,
+      paddingTop: 9,
+      paddingBottom: 7,
+      backgroundColor: "transparent",
     },
 
     nameRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 12,
+      gap: 7,
     },
 
     tierBadge: {
-      minWidth: 38,
-      height: 38,
-
-      paddingHorizontal: 10,
-
-      borderRadius: 8,
-
-      borderWidth: 1.5,
+      minWidth: 28,
+      height: 30,
+      paddingHorizontal: 4,
+      borderRadius: RADIUS.sm,
+      borderWidth: 0,
+      backgroundColor: "transparent",
 
       justifyContent: "center",
       alignItems: "center",
     },
 
     tierText: {
-      color: "#fff",
-      fontSize: 24,
+      color: theme.textHighlight,
+      fontSize: 19,
       fontWeight: "800",
     },
 
     heroInfo: {
       flex: 1,
+      minWidth: 0,
     },
 
     heroName: {
       ...TYPOGRAPHY.h1,
-      color: mode === "light" ? theme.textPrimary : "#fff",
-      textShadowColor: mode === "light" ? "rgba(255,253,248,0.9)" : "rgba(0,0,0,0.45)",
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 4,
+      color: theme.textPrimary,
+      fontSize: 23,
+      lineHeight: 30,
     },
 
     heroNameEn: {
       ...TYPOGRAPHY.caption,
-      color: mode === "light" ? theme.textHighlight : theme.accent,
+      color: theme.textHighlight,
       writingDirection: "ltr",
     },
 
     heroTitle: {
       ...TYPOGRAPHY.caption,
-      color: theme.primary,
-      marginTop: 2,
+      color: theme.textSecondary,
+      marginTop: 0,
+      fontSize: 11,
+      lineHeight: 16,
     },
 
     roleContainer: {
       flexDirection: "row-reverse",
       alignItems: "center",
       marginTop: 10,
-      gap: 8,
+      gap: SPACING.sm,
     },
 
     roleText: {
@@ -247,72 +242,113 @@ function createStyles(theme: ThemeColors, mode: "light" | "dark") {
     },
 
     difficultySection: {
-      marginTop: 10,
-    },
-
-    statsRow: {
       flexDirection: "row-reverse",
-      gap: 8,
-      marginTop: 10,
-    },
-
-    statChip: {
       alignItems: "center",
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 10,
-      borderWidth: 1,
-      flex: 1,
-      paddingHorizontal: 8,
-      paddingVertical: 6,
+      gap: 7,
+      marginTop: 4,
+      paddingHorizontal: 2,
+      backgroundColor: "transparent",
     },
 
-    statValue: {
-      ...TYPOGRAPHY.bigCaption,
+    difficultyHeading: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.xs,
+    },
+
+    difficultyValue: {
+      ...TYPOGRAPHY.badge,
       color: theme.textHighlight,
+      fontSize: 10,
     },
 
-    statLabel: {
-      ...TYPOGRAPHY.chip,
-      color: theme.textSecondary,
+    headlineStats: {
+      width: 88,
+      gap: 3,
     },
+
+    headlineStat: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: SPACING.xs,
+      minHeight: 18,
+      paddingHorizontal: 0,
+      borderRadius: 0,
+      borderWidth: 0,
+      backgroundColor: "transparent",
+    },
+
+    headlineStatLabel: {
+      ...TYPOGRAPHY.badge,
+      color: theme.textSecondary,
+      fontSize: 10,
+      lineHeight: 14,
+      flexShrink: 1,
+    },
+
+    headlineStatValue: {
+      ...TYPOGRAPHY.badge,
+      color: theme.textHighlight,
+      fontSize: 10,
+      lineHeight: 14,
+    },
+
+    secondaryStat: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.xs,
+      paddingHorizontal: 2,
+      paddingVertical: 1,
+      borderRadius: 0,
+      borderWidth: 0,
+      backgroundColor: "transparent",
+    },
+
+    secondaryStatLabel: { ...TYPOGRAPHY.badge, color: theme.textSecondary, fontSize: 9 },
+    secondaryStatValue: { ...TYPOGRAPHY.badge, color: theme.textHighlight, fontSize: 9 },
 
     difficultyLabel: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
-      marginBottom: 8,
+      marginBottom: 0,
+      fontSize: 10,
+      lineHeight: 14,
     },
 
     difficultyBar: {
       flexDirection: "row-reverse",
       gap: 3,
+      flex: 1,
+      padding: 0,
+      borderRadius: RADIUS.pill,
+      backgroundColor: "transparent",
     },
 
     difficultySegment: {
       flex: 1,
-      height: 4,
-      borderRadius: 999,
+      height: 3,
+      borderRadius: RADIUS.pill,
     },
 
     tagsContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
       gap: 6,
-      marginTop: 10,
+      marginTop: 7,
     },
 
     tag: {
-      backgroundColor: theme.surfaceElevated,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: theme.border,
+      backgroundColor: "transparent",
+      paddingHorizontal: 2,
+      paddingVertical: 2,
+      borderRadius: 0,
+      borderWidth: 0,
     },
 
     tagText: {
       ...TYPOGRAPHY.chip,
-      color: theme.textPrimary,
+      color: theme.textSecondary,
     },
   });
 }

@@ -52,6 +52,17 @@ export const TYPOGRAPHY = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
+  h5: {
+    fontFamily: APP_FONT.semibold,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  modalTitle: {
+    fontFamily: APP_FONT.bold,
+    fontSize: 28,
+    lineHeight: 38,
+  },
 
   body: {
     fontFamily: APP_FONT.regular,

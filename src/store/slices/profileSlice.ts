@@ -6,13 +6,14 @@ export interface ProfileTags {
   gender: "male" | "female" | null;
   main_hero_id: string | null;
   roles: string[] | null;
+  highest_rank_id?: string | null;
 }
 // ١. تحديث شكل البروفايل ليشمل كل الحقول
 export interface Profile {
   id: string;
   updated_at: string | null;
   username: string;
-  avatar_url: string;
+  avatar_url: string | null;
   background_url: string | null;
 
   // الحقول الجديدة
@@ -30,6 +31,7 @@ export interface Profile {
   active_color_id: string | null;
   active_font_id: string | null;
   active_border_id: string | null;
+  highest_rank_id: string | null;
 }
 
 // ٢. تحديث شكل الحالة لإضافة lastSync

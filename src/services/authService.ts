@@ -3,64 +3,72 @@ import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 import { Alert } from "react-native";
 
-const redirectTo = Linking.createURL("/");
+const redirectTo = Linking.createURL("auth/callback");
 
 export const signUpWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: password,
-  });
-  // تم تبسيط الدالة لترجع البيانات أو الخطأ مباشرةً
+  const { data, error } = await supabase.auth.signUp({ email, password });
   return { data, error };
 };
 
-// --- 👇 الدالة الجديدة لتسجيل الدخول 👇 ---
 export const signInWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email,
-    password: password,
-  });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   return { data, error };
 };
 
 export const signInWithGoogle = async () => {
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo,
-      queryParams: {
-        access_type: "offline",
-        prompt: "consent",
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        skipBrowserRedirect: true,
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
       },
-    },
-  });
+    });
 
-  if (error) {
-    Alert.alert("خطأ في تسجيل الدخول", error.message);
+    if (error) throw error;
+    if (!data.url) throw new Error("Supabase did not return an OAuth URL.");
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== "success" || !result.url) return data;
+
+    const callbackUrl = new URL(result.url);
+    const queryParams = callbackUrl.searchParams;
+    const hashParams = new URLSearchParams(callbackUrl.hash.slice(1));
+    const code = queryParams.get("code");
+
+    if (code) {
+      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      if (exchangeError) throw exchangeError;
+      return data;
+    }
+
+    const accessToken = hashParams.get("access_token") ?? queryParams.get("access_token");
+    const refreshToken = hashParams.get("refresh_token") ?? queryParams.get("refresh_token");
+    if (!accessToken || !refreshToken) {
+      const callbackError = hashParams.get("error_description")
+        ?? queryParams.get("error_description")
+        ?? hashParams.get("error")
+        ?? queryParams.get("error");
+      if (callbackError) throw new Error(callbackError);
+      throw new Error("The OAuth callback did not include a session or authorization code.");
+    }
+
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+    if (sessionError) throw sessionError;
+
+    return data;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Google sign-in failed.";
+    Alert.alert("خطأ في تسجيل الدخول", message);
     return null;
   }
-
-  if (data.url) {
-    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-
-    if (result.type === "success" && result.url) {
-      const url = result.url;
-      const params = new URLSearchParams(url.split("#")[1]);
-      const access_token = params.get("access_token");
-      const refresh_token = params.get("refresh_token");
-
-      // --- 👇 التعديل هنا 👇 ---
-      if (access_token && refresh_token) {
-        // بنعمل object جديد عشان TypeScript يتطمن إن القيم مش null
-        const newSession = {
-          access_token: access_token,
-          refresh_token: refresh_token,
-        };
-        await supabase.auth.setSession(newSession);
-      }
-    }
-  }
-  return data;
 };
 
 export const signOut = async () => {

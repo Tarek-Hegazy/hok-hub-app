@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 
 import { RootState } from "../../store/store";
@@ -25,6 +25,7 @@ interface Props {
 
   borderColor?: string;
   size?: number;
+  onPress?: () => void;
 }
 
 export default function HeroAvatar({
@@ -32,6 +33,7 @@ export default function HeroAvatar({
   showName = true,
   borderColor,
   size = 52,
+  onPress,
 }: Props) {
   const { theme } = useTheme();
 
@@ -48,8 +50,8 @@ export default function HeroAvatar({
 
   const heroName = hero ? localizedText(hero.name, "بطل غير معروف") : "بطل غير معروف";
 
-  return (
-    <View style={[styles.container, { width: size + 12 }]}>
+  const content = (
+    <>
       <ImageWithFallback
         uri={hero?.image_url || hero?.full_image_url || (hero ? getHeroWorldIcon(hero) : undefined)}
         style={[
@@ -66,8 +68,11 @@ export default function HeroAvatar({
           {heroName}
         </Text>
       )}
-    </View>
+    </>
   );
+
+  if (onPress) return <TouchableOpacity accessibilityRole="button" activeOpacity={0.78} onPress={onPress} style={[styles.container, { width: size + 12 }]}>{content}</TouchableOpacity>;
+  return <View style={[styles.container, { width: size + 12 }]}>{content}</View>;
 }
 
 const createStyles = (theme: ThemeColors) =>

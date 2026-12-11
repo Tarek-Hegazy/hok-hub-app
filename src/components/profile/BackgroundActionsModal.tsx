@@ -7,19 +7,10 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback, FlatList, ActivityIndicator } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -40,6 +31,7 @@ import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import GiftModal from "./GiftModal";
 import ImageViewerModal from "../shared/ImageViewerModal";
 import Toast from "react-native-toast-message";
+import { getPurchaseValidationMessage } from "../../utils/purchaseValidation";
 
 interface Props {
   visible: boolean;
@@ -58,6 +50,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
 
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
@@ -166,6 +159,11 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
     }
   };
   const handleBuyPress = (item: ProfileBackground) => {
+    const validationMessage = getPurchaseValidationMessage(item, profile);
+    if (validationMessage) {
+      Toast.show({ type: "error", text1: "تعذر الشراء", text2: validationMessage });
+      return;
+    }
     if (!isConnected) {
       Toast.show({
         type: "erroe",
@@ -295,7 +293,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
 
   return (
     <>
-      <Modal
+      <ToastAwareModal
         visible={modalVisible}
         transparent={true}
         animationType="none"
@@ -311,7 +309,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
                   { transform: [{ translateY: slideAnim }] },
                 ]}
               >
-                <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+                <SafeAreaView edges={[]} style={{ flex: 1, paddingBottom: bottomSafeAreaPadding }}>
                   <Text style={styles.title}>تغيير الخلفية</Text>
                   {status === "loading" && sortedItems.length === 0 ? (
                     <ActivityIndicator size="large" style={{ flex: 1 }} />
@@ -345,7 +343,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
-      </Modal>
+      </ToastAwareModal>
 
       <ConfirmationModal
         visible={buyConfirmModal.visible}
@@ -411,7 +409,9 @@ const createStyles = (theme: ThemeColors) =>
       padding: 10,
     },
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
+      fontSize: 24,
+      lineHeight: 32,
       color: theme.textPrimary,
       textAlign: "center",
       marginVertical: 15,

@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
+import { isInvalidAvatarUrl } from "../../utils/avatar";
 
 const placeholderImage = require("../../assets/images/placeholder.png");
 
@@ -31,9 +32,16 @@ export default function ImageWithFallback({
   uri,
   style,
   children,
+  onError,
   ...props
 }: Props) {
-  const source = uri ? { uri } : placeholderImage;
+  const [hasLoadError, setHasLoadError] = useState(false);
+
+  useEffect(() => {
+    setHasLoadError(false);
+  }, [uri]);
+
+  const source = !isInvalidAvatarUrl(uri) && !hasLoadError ? { uri: uri! } : placeholderImage;
 
   // --- 2. بنستخدم المترجم هنا ---
   const contentFit = convertResizeModeToContentFit(props.resizeMode);
@@ -46,6 +54,10 @@ export default function ImageWithFallback({
         placeholder={placeholderImage}
         cachePolicy="memory-disk"
         transition={300}
+        onError={(event) => {
+          setHasLoadError(true);
+          onError?.(event);
+        }}
         // --- 3. بنمرر القيمة المترجمة ---
         contentFit={contentFit}
         {...props}

@@ -1,13 +1,18 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme, ThemeModePreference } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 
-const OPTIONS: Array<{ mode: ThemeModePreference; label: string }> = [
-  { mode: "dark", label: "داكن" },
-  { mode: "light", label: "فاتح" },
-  { mode: "system", label: "نظام" },
+const OPTIONS: Array<{
+  mode: ThemeModePreference;
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+}> = [
+  { mode: "light", label: "الوضع الفاتح", icon: "sunny-outline" },
+  { mode: "dark", label: "الوضع الداكن", icon: "moon-outline" },
+  { mode: "system", label: "وضع النظام", icon: "phone-portrait-outline" },
 ];
 
 export default function ThemeSwitch() {
@@ -16,20 +21,27 @@ export default function ThemeSwitch() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>المظهر</Text>
-      <View style={styles.options} accessibilityRole="radiogroup">
-        {OPTIONS.map(({ mode, label }) => {
+      <View style={styles.labelContainer}>
+        <Ionicons name="color-palette-outline" size={18} color={theme.textSecondary} />
+        <Text style={styles.label}>المظهر</Text>
+      </View>
+      <View style={styles.options}>
+        {OPTIONS.map(({ mode, label, icon }) => {
           const selected = preference === mode;
           return (
             <TouchableOpacity
               key={mode}
-              accessibilityRole="radio"
+              accessibilityRole="button"
               accessibilityLabel={label}
-              accessibilityState={{ checked: selected }}
+              accessibilityState={{ selected }}
               onPress={() => setThemeMode(mode)}
               style={[styles.option, selected && styles.selectedOption]}
             >
-              <Text style={[styles.optionText, selected && styles.selectedOptionText]}>{label}</Text>
+              <Ionicons
+                name={icon}
+                size={19}
+                color={selected ? theme.background : theme.textMuted}
+              />
             </TouchableOpacity>
           );
         })}
@@ -38,42 +50,53 @@ export default function ThemeSwitch() {
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  container: {
-    gap: 10,
-    padding: 14,
-    marginTop: 10,
-    borderRadius: 14,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
-  label: {
-    ...TYPOGRAPHY.bigCaption,
-    color: theme.textPrimary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  options: {
-    flexDirection: "row-reverse",
-    padding: 4,
-    gap: 4,
-    borderRadius: 12,
-    backgroundColor: theme.surfaceElevated,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
-  option: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: "transparent",
-  },
-  selectedOption: { backgroundColor: theme.primary, borderColor: theme.primaryDark },
-  optionText: { ...TYPOGRAPHY.button, color: theme.textSecondary, textAlign: "center", writingDirection: "rtl" },
-  selectedOptionText: { color: theme.background },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      minHeight: 52,
+      marginTop: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 10,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    labelContainer: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 7,
+    },
+    label: {
+      ...TYPOGRAPHY.bigCaption,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    options: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: 3,
+      gap: 3,
+      borderRadius: 11,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    option: {
+      width: 40,
+      height: 40,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    selectedOption: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primaryDark,
+    },
+  });

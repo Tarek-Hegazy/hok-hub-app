@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Hero } from "../../store/slices/heroesSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
@@ -7,31 +8,17 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes, localizedText } from "./heroData";
+import { getTierColor } from "../../theme/tierColors";
 
 interface Props {
   hero: Hero;
   onPress: () => void;
+  onVotePress?: () => void;
+  isVoted?: boolean;
+  voteDisabled?: boolean;
 }
-
-const getTierColor = (tier: string | null | undefined, theme: ThemeColors): string => {
-  switch (tier) {
-    case "S":
-      return theme.primary;
-
-    case "A":
-      return theme.success;
-
-    case "B":
-      return theme.warning;
-
-    case "C":
-      return theme.textMuted;
-
-    default:
-      return theme.textMuted;
-  }
-};
 
 const parseJsonIfNeeded = (val: unknown): unknown => {
   if (typeof val !== "string") return val;
@@ -101,7 +88,7 @@ const formatLaneText = (rawLane: unknown): string => {
   return "";
 };
 
-export default function HeroListRow({ hero, onPress }: Props) {
+export default function HeroListRow({ hero, onPress, onVotePress, isVoted = false, voteDisabled = false }: Props) {
   const { theme } = useTheme();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -113,19 +100,11 @@ export default function HeroListRow({ hero, onPress }: Props) {
   const heroName = localizedText(parseJsonIfNeeded(hero.name), "بطل");
 
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.container,
-        pressed && {
-          transform: [{ scale: 0.98 }],
-          opacity: 0.9,
-        },
-        pressed && {
-          backgroundColor: theme.surfaceElevated,
-        },
-      ]}
-      onPress={onPress}
-    >
+    <View style={styles.container}>
+      <Pressable
+        style={({ pressed }) => [styles.rowPressable, pressed && { opacity: 0.9, backgroundColor: theme.surfaceElevated }]}
+        onPress={onPress}
+      >
       {/* Tier */}
 
       <View
@@ -173,27 +152,47 @@ export default function HeroListRow({ hero, onPress }: Props) {
         style={styles.image}
         contentFit="cover"
       />
-    </Pressable>
+      </Pressable>
+      {onVotePress ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={isVoted ? "هذا هو تصويتك الحالي" : "صوّت لهذا البطل"}
+          accessibilityState={{ selected: isVoted, disabled: voteDisabled }}
+          onPress={onVotePress}
+          style={styles.voteButton}
+          hitSlop={8}
+          disabled={voteDisabled}
+        >
+          <Ionicons name={isVoted ? "heart" : "heart-outline"} size={22} color={isVoted ? theme.error : theme.primary} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      minHeight: 94,
-
       flexDirection: "row-reverse",
-
       alignItems: "center",
-
       width: "100%",
-
-      paddingHorizontal: 10,
-
       backgroundColor: theme.surface,
-
       borderBottomWidth: 1,
       borderBottomColor: theme.separator,
+    },
+    rowPressable: {
+      minHeight: 94,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      flex: 1,
+      minWidth: 0,
+      paddingHorizontal: 10,
+    },
+    voteButton: {
+      width: 42,
+      height: 52,
+      alignItems: "center",
+      justifyContent: "center",
     },
 
     image: {
@@ -211,7 +210,7 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       minWidth: 0,
 
-      marginHorizontal: 12,
+      marginHorizontal: SPACING.md,
 
       alignItems: "flex-end",
     },
@@ -249,7 +248,7 @@ const createStyles = (theme: ThemeColors) =>
       width: 42,
       height: 42,
 
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
 
       borderWidth: 2,
 

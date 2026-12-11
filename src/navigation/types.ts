@@ -15,7 +15,7 @@ export type OnboardingNavigationProp =
 export type RootStackParamList = {
   Tabs: undefined;
   Splash: undefined;
-  MainApp: undefined; // هذه هي الشاشة التي تحتوي على TabNavigator
+  MainApp: { screen?: "HeroesList" } | undefined; // الشاشة الرئيسية مع إمكانية استعادة قائمة الأبطال بعد تسجيل الدخول
 
   // --- 👇 الإضافات الجديدة هنا 👇 ---
   // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
@@ -29,6 +29,7 @@ export type RootStackParamList = {
 
   // شاشات الأقسام الفرعية (زي ما كانت)
   HeroesList: undefined;
+  HeroRanking: undefined;
   ItemsList: undefined;
   SpellsList: undefined;
   EmblemsList: undefined;

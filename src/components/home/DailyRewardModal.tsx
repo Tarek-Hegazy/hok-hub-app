@@ -1,19 +1,10 @@
 // src/components/home/DailyRewardModal.tsx
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback, FlatList, ActivityIndicator } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -185,6 +176,7 @@ const RewardCard = ({
 // --- المودال الرئيسي ---
 export default function DailyRewardModal({ visible, onClose }: Props) {
   const { theme } = useTheme();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.auth.session?.user);
@@ -287,7 +279,7 @@ export default function DailyRewardModal({ visible, onClose }: Props) {
   };
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={modalVisible}
       transparent={true}
       animationType="none"
@@ -303,7 +295,7 @@ export default function DailyRewardModal({ visible, onClose }: Props) {
                 { transform: [{ translateY: slideAnim }] },
               ]}
             >
-              <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+              <SafeAreaView edges={[]} style={{ flex: 1, paddingBottom: bottomSafeAreaPadding }}>
                 <Text style={styles.title}>🎁 المكافأة اليومية</Text>
                 <Text style={styles.subtitle}>
                   اختر بطاقة واحدة فقط للحصول على مكافأتك
@@ -364,7 +356,7 @@ export default function DailyRewardModal({ visible, onClose }: Props) {
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
@@ -396,7 +388,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     title: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
 
       color: theme.textPrimary,
 

@@ -1,19 +1,10 @@
 // src/components/profile/NameActionsModal.tsx
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
-} from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -33,11 +24,11 @@ import FontSelector from "./FontSelector";
 import ConfirmationModal from "../shared/ConfirmationModal";
 import AppLoader from "../shared/AppLoader";
 import Toast from "react-native-toast-message";
+import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
+import { getPurchaseValidationMessage } from "../../utils/purchaseValidation";
 
 // --- (القواعد زي ما هي) ---
 const windowHeight = Dimensions.get("window").height;
-const USERNAME_MAX_LENGTH = 16;
-const REGEX_ALLOWED_CHARS = /^[a-zA-Z_ ]*$/;
 
 interface Props {
   visible: boolean;
@@ -94,18 +85,13 @@ const EditContent = ({
         style={[styles.input, validationError && styles.errorInput]}
         value={localUsername} // (بيقرأ من الـ state الداخلي)
         onChangeText={(text) => {
-          // 1. (التنضيف والتحقق من الحروف الممنوعة)
-          if (text === "" || REGEX_ALLOWED_CHARS.test(text)) {
-            // 2. (التحقق من الطول)
-            if (text.length > USERNAME_MAX_LENGTH) {
-              onSetValidationError(`الحد الأقصى ${USERNAME_MAX_LENGTH} حرف`);
-            } else {
-              // 3. (لو كله تمام، اكتب)
-              setLocalUsername(text); // (بيحدث الـ state الداخلي فقط)
-              if (validationError) onSetValidationError(null);
-            }
+          const sanitizedText = sanitizeUsernameInput(text);
+          if (sanitizedText.length > USERNAME_MAX_LENGTH) {
+            setLocalUsername(sanitizedText.slice(0, USERNAME_MAX_LENGTH));
+            onSetValidationError(`الحد الأقصى ${USERNAME_MAX_LENGTH} حرف`);
           } else {
-            onSetValidationError("حروف إنجليزية، مسافات، أو _ فقط");
+            setLocalUsername(sanitizedText);
+            if (validationError) onSetValidationError(null);
           }
         }}
         placeholder="اسم المستخدم الجديد"
@@ -153,8 +139,10 @@ export default function NameActionsModal({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
+  const bottomSafeAreaPadding = useBottomSafeAreaPadding();
 
   const user = useSelector((state: RootState) => state.auth.session?.user);
+  const profile = useSelector((state: RootState) => state.profile.profile);
 
   // --- State (زي ما هي) ---
   const [viewMode, setViewMode] = useState<
@@ -205,7 +193,7 @@ export default function NameActionsModal({
   const handleValidation = async (usernameToValidate: string) => {
     const cleanedUsername = usernameToValidate.trim();
 
-    if (!REGEX_ALLOWED_CHARS.test(cleanedUsername)) {
+    if (!USERNAME_ALLOWED_PATTERN.test(cleanedUsername)) {
       setValidationError("يحتوي على حروف غير مسموحة (فقط A-Z, _, ومسافة)");
       return;
     }
@@ -296,6 +284,11 @@ export default function NameActionsModal({
   };
 
   const handleBuyItem = (item: ProfileColor | ProfileFont) => {
+    const validationMessage = getPurchaseValidationMessage(item, profile);
+    if (validationMessage) {
+      Toast.show({ type: "error", text1: "تعذر الشراء", text2: validationMessage });
+      return;
+    }
     setConfirmModal({ visible: true, item });
   };
 
@@ -376,7 +369,7 @@ export default function NameActionsModal({
 
   return (
     <>
-      <Modal
+      <ToastAwareModal
         visible={modalVisible}
         transparent={true}
         animationType="none"
@@ -392,7 +385,7 @@ export default function NameActionsModal({
                   { transform: [{ translateY: slideAnim }] },
                 ]}
               >
-                <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+                <SafeAreaView edges={[]} style={{ flex: 1, paddingBottom: bottomSafeAreaPadding }}>
                   {viewMode === "menu" && <MenuContent />}
 
                   {/* --- 🔹 (هنا التعديل) 🔹 --- */}
@@ -430,7 +423,7 @@ export default function NameActionsModal({
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
-      </Modal>
+      </ToastAwareModal>
 
       {/* (المودل بتاع الفلوس زي ما هو) */}
       <ConfirmationModal
@@ -465,7 +458,9 @@ const createStyles = (theme: ThemeColors) =>
       height: "50%",
     },
     modalTitle: {
-      ...TYPOGRAPHY.h2,
+      ...TYPOGRAPHY.modalTitle,
+      fontSize: 24,
+      lineHeight: 32,
       color: theme.textPrimary,
       // textAlign: "right",
       marginBottom: 20,
@@ -506,7 +501,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
     },
     confirmButtonText: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.button,
       color: theme.navbar,
       fontFamily: APP_FONT.bold,
     },
@@ -519,14 +514,14 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
     },
-    cancelButtonText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    cancelButtonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
     optionButton: {
       flexDirection: "row",
       gap: 10,
       alignItems: "center",
       paddingVertical: 15,
     },
-    optionText: { ...TYPOGRAPHY.h3, color: theme.textPrimary, marginRight: 15 },
+    optionText: { ...TYPOGRAPHY.h4, color: theme.textPrimary, marginRight: 15 },
     disabledOption: { opacity: 0.5 },
     disabledText: { color: theme.textSecondary },
     backButton: {

@@ -1,16 +1,8 @@
 // src/components/shared/VideoPlayerModal.tsx
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Dimensions,
-  Platform,
-  Linking,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Platform, Linking } from "react-native";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import YoutubeIframe from "react-native-youtube-iframe";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,6 +18,7 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   onPlaybackError?: () => void;
+  onViewCountChanged?: () => void;
   video: {
     videoId?: string;
     url?: string;
@@ -43,7 +36,7 @@ const { width } = Dimensions.get("window");
 const VIDEO_WIDTH = width;
 const VIDEO_HEIGHT = VIDEO_WIDTH * (9 / 16);
 
-export default function VideoPlayerModal({ visible, onClose, onPlaybackError, video }: Props) {
+export default function VideoPlayerModal({ visible, onClose, onPlaybackError, onViewCountChanged, video }: Props) {
   const isConnected = useNetworkStatus(); // ٣
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -56,53 +49,67 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
 
   // 1. ✨ "ذاكرة" لتتبع ما إذا تمت زيادة العداد في هذه الجلسة
   const viewIncremented = useRef(false);
+  const videoId = video?.videoId?.trim();
 
   useEffect(() => {
+    let isCurrentRequest = true;
     // هذا التأثير يعمل عند فتح أو إغلاق المودال
-    if (visible && video?.videoId && isConnected) {
+    if (visible && videoId && isConnected) {
+      viewIncremented.current = false;
+      setViewCount(null);
       // عند الفتح، نقوم بجلب عدد المشاهدات الحالي فقط
       const fetchInitialViews = async () => {
         const { data, error } = await supabase
           .from("video_views")
           .select("view_count")
-          .eq("video_id", video.videoId)
-          .single();
+          .eq("video_id", videoId)
+          .maybeSingle();
 
-        if (data) {
+        if (!isCurrentRequest) return;
+        if (error) {
+          console.error("Failed to load video view count:", error);
+          setViewCount(null);
+        } else if (data) {
           setViewCount(data.view_count);
         } else {
-          setViewCount(0); // إذا لم يكن هناك سجل، نبدأ من صفر
+          setViewCount(0);
         }
       };
-      fetchInitialViews();
+      void fetchInitialViews();
     } else {
       // عند الإغلاق، نقوم بإعادة تعيين كل شيء
       setViewCount(null);
       viewIncremented.current = false;
     }
     setPlaybackError(false);
-  }, [visible, video, isConnected]);
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [visible, videoId, isConnected]);
 
   // 2. ✨ دالة يتم استدعاؤها عند تغيير حالة مشغل الفيديو
   const onStateChange = useCallback(
     (state: string) => {
       // نتحقق إذا كانت الحالة "playing" وأننا لم نقم بزيادة العداد من قبل
-      if (state === "playing" && !viewIncremented.current && video?.videoId) {
+      if (state === "playing" && !viewIncremented.current && videoId) {
         console.log("▶️ Video started playing. Incrementing view count...");
-        viewIncremented.current = true; // نمنع الزيادة مرة أخرى في هذه الجلسة
-
         const incrementAndRefresh = async () => {
-          // زيادة العداد في قاعدة البيانات (في الخلفية)
-          await supabase.rpc("increment_view_count", {
-            p_video_id: video.videoId,
-          });
-          // زيادة العداد في الواجهة فورًا لتجربة مستخدم أفضل
-          setViewCount((prev) => (prev !== null ? prev + 1 : 1));
+          try {
+            const { error } = await supabase.rpc("increment_view_count", {
+              p_video_id: videoId,
+            });
+            if (error) throw error;
+            viewIncremented.current = true;
+            setViewCount((prev) => (prev !== null ? prev + 1 : 1));
+            onViewCountChanged?.();
+          } catch (error) {
+            console.error("Failed to increment video view count:", error);
+          }
         };
-        incrementAndRefresh();
+        void incrementAndRefresh();
       }
     },
-    [video],
+    [videoId, onViewCountChanged],
   ); // تعتمد فقط على وجود الفيديو
 
   if (!video) return null;
@@ -113,7 +120,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
   const unavailableMessage = displayText(video.unavailableMessage, "فيديو البطل غير متاح حالياً من المصدر");
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       animationType="slide"
       onRequestClose={onClose}
@@ -182,7 +189,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
         </View> */}
       </SafeAreaView>
       <OfflineBanner />
-    </Modal>
+    </ToastAwareModal>
   );
 }
 

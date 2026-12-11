@@ -15,6 +15,7 @@ import ContactScreen from "../screens/ContactScreen";
 import SuggestionsScreen from "../screens/SuggestionsScreen";
 
 import HeroesListScreen from "../screens/heroes/HeroesListScreen";
+import HeroRankingScreen from "../screens/heroes/HeroRankingScreen";
 import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
 import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
@@ -85,6 +86,11 @@ export default function StackNavigator() {
         name="HeroesList"
         component={HeroesListScreen}
         options={{ title: "الأبطال" }}
+      />
+      <Stack.Screen
+        name="HeroRanking"
+        component={HeroRankingScreen}
+        options={{ title: "ترتيب الأبطال" }}
       />
       <Stack.Screen
         name="ItemsList"

@@ -55,17 +55,17 @@ export default function ProfileMenuList({ theme }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    menuContainer: { paddingHorizontal: 20, paddingTop: 10, gap: 2 },
+    menuContainer: { paddingHorizontal: 16, paddingTop: 6, gap: 0 },
     menuItem: {
       backgroundColor: theme.surface,
-      minHeight: 56,
-      paddingHorizontal: 15,
-      paddingVertical: 12,
-      borderRadius: 12,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
       flexDirection: "row-reverse",
       justifyContent: "space-between",
       alignItems: "center",
-      marginTop: 10,
+      marginTop: 6,
       borderWidth: 1,
       borderColor: theme.border,
     },
