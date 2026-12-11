@@ -25,7 +25,7 @@ export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <Text style={{ ...TYPOGRAPHY.h1, color: theme.textPrimary }}>
-        Hok Hub
+        HOK Hub
       </Text>
     </View>
   );

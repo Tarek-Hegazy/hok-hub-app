@@ -13,6 +13,8 @@ import CustomHeader from "../components/shared/CustomHeader";
 import AboutScreen from "../screens/AboutScreen";
 import ContactScreen from "../screens/ContactScreen";
 import SuggestionsScreen from "../screens/SuggestionsScreen";
+import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import TermsOfServiceScreen from "../screens/TermsOfServiceScreen";
 
 import HeroesListScreen from "../screens/heroes/HeroesListScreen";
 import HeroRankingScreen from "../screens/heroes/HeroRankingScreen";
@@ -68,7 +70,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="About"
         component={AboutScreen}
-        options={{ title: "من نحن" }}
+        options={{ title: "عن التطبيق" }}
       />
       <Stack.Screen
         name="Contact"
@@ -82,6 +84,16 @@ export default function StackNavigator() {
       />
 
       {/* V-- إضافة الشاشات الجديدة هنا --V */}
+      <Stack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicyScreen}
+        options={{ title: "سياسة الخصوصية" }}
+      />
+      <Stack.Screen
+        name="TermsOfService"
+        component={TermsOfServiceScreen}
+        options={{ title: "الشروط والأحكام" }}
+      />
       <Stack.Screen
         name="HeroesList"
         component={HeroesListScreen}

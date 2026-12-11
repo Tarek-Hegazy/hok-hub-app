@@ -127,7 +127,7 @@ export const lightColors: ThemeColors = {
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
-  textMuted: "#6F7A8A",
+  textMuted: "#5D6878",
   textHighlight: "#815820",
 
   border: "#C9BEAA",

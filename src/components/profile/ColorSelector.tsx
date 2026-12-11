@@ -44,7 +44,7 @@ const ColorItem = ({
     >
       <View style={styles.colorVisualWrapper}>
         <GradientText colors={item.colors} style={styles.colorPreviewText}>
-          MobaHub
+          HOK Hub
         </GradientText>
       </View>
 

@@ -1,26 +1,25 @@
-// src/screens/HeroesScreen.tsx
-
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "../context/ThemeContext";
-import { TYPOGRAPHY } from "../theme/typography";
+import StaticArabicPage from "../components/shared/StaticArabicPage";
 
 export default function AboutScreen() {
-  const { theme } = useTheme();
-
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[TYPOGRAPHY.h1, { color: theme.textPrimary }]}>
-        ط­ظˆظ„ ط§ظ„طھط·ط¨ظٹظ‚
-      </Text>
-    </View>
+    <StaticArabicPage
+      title="عن التطبيق"
+      introduction="HOK Hub تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف محتوى اللعبة."
+      sections={[
+        {
+          title: "تطبيق مستقل",
+          body: "HOK Hub غير تابع لشركة Tencent أو Level Infinite أو معتمد منهما. أسماء اللعبة وشعاراتها وعلاماتها التجارية مملوكة لأصحابها.",
+        },
+        {
+          title: "المحتوى والميزات",
+          body: "قد يعرض التطبيق معلومات عن الأبطال والتجهيزات والتعويذات والتصويت المجتمعي. قد تتغير بيانات اللعبة، لذلك لا نضمن أن كل معلومة تعكس أحدث تحديث رسمي.",
+        },
+        {
+          title: "الحساب والبيانات",
+          body: "تُستخدم بيانات الحساب والملف الشخصي والاختيارات التي تحفظها لتشغيل ميزات التطبيق ومزامنتها. تواصل معنا من صفحة التواصل للاستفسار عن بياناتك أو طلب المساعدة.",
+        },
+      ]}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

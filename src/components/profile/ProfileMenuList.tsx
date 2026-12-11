@@ -1,5 +1,3 @@
-// src/components/profile/ProfileMenuList.tsx
-
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -13,6 +11,14 @@ interface Props {
   theme: ThemeColors;
 }
 
+const LINKS = [
+  { route: "About", label: "عن التطبيق", icon: "information-circle-outline" },
+  { route: "Contact", label: "تواصل معنا", icon: "mail-outline" },
+  { route: "Suggestions", label: "الاقتراحات", icon: "chatbubble-ellipses-outline" },
+  { route: "PrivacyPolicy", label: "سياسة الخصوصية", icon: "shield-checkmark-outline" },
+  { route: "TermsOfService", label: "الشروط والأحكام", icon: "document-text-outline" },
+] as const;
+
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
   const styles = createStyles(theme);
@@ -20,35 +26,17 @@ export default function ProfileMenuList({ theme }: Props) {
   return (
     <View style={styles.menuContainer}>
       <ThemeSwitch />
-      <TouchableOpacity
-        style={styles.menuItem}
-        onPress={() => navigation.navigate("About")}
-      >
-        <Text style={styles.menuItemText}>من نحن</Text>
-        <Ionicons
-          name="information-circle-outline"
-          size={24}
-          color={theme.textSecondary}
-        />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.menuItem}
-        onPress={() => navigation.navigate("Contact")}
-      >
-        <Text style={styles.menuItemText}>تواصل معنا</Text>
-        <Ionicons name="mail-outline" size={24} color={theme.textSecondary} />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.menuItem}
-        onPress={() => navigation.navigate("Suggestions")}
-      >
-        <Text style={styles.menuItemText}>الاقتراحات</Text>
-        <Ionicons
-          name="chatbubble-ellipses-outline"
-          size={24}
-          color={theme.textSecondary}
-        />
-      </TouchableOpacity>
+      {LINKS.map(({ route, label, icon }) => (
+        <TouchableOpacity
+          key={route}
+          style={styles.menuItem}
+          onPress={() => navigation.navigate(route)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.menuItemText}>{label}</Text>
+          <Ionicons name={icon} size={21} color={theme.textSecondary} />
+        </TouchableOpacity>
+      ))}
     </View>
   );
 }
@@ -69,5 +57,10 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
     },
-    menuItemText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
+    menuItemText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
   });

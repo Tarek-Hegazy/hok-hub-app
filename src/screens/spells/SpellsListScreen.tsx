@@ -1,77 +1,101 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
-import { Spell } from "../../store/slices/spellsSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SpellDetailModal from "../../components/spells/SpellDetailModal";
 import { useTheme } from "../../context/ThemeContext";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
+import { AppDispatch, RootState } from "../../store/store";
+import { fetchSpells, Spell } from "../../store/slices/spellsSlice";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
-import CustomHeader from "../../components/shared/CustomHeader";
-import AppLoader from "../../components/shared/AppLoader";
-import { Ionicons } from "@expo/vector-icons";
+
+const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export default function SpellsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
-  // const dispatch = useDispatch<AppDispatch>();
-
+  const dispatch = useDispatch<AppDispatch>();
+  const bottomPadding = useBottomSafeAreaPadding();
+  const lastFetchKey = useRef<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<Spell | null>(null);
+  const { data: spells, status, lastSync } = useSelector(
+    (state: RootState) => state.spells,
+  );
 
-  // 1. تم تحديث useSelector ليجلب كل البيانات اللازمة
-  const {
-    data: spells,
-    status,
-    // lastSync,
-  } = useSelector((state: RootState) => state.spells);
+  useEffect(() => {
+    const lastSyncTime = lastSync ? Date.parse(lastSync) : Number.NaN;
+    const isStale = !Number.isFinite(lastSyncTime) ||
+      Date.now() - lastSyncTime > SPELL_SYNC_INTERVAL_MS;
+    if (
+      status === "loading" ||
+      (!isStale && (spells.length > 0 || status === "succeeded"))
+    ) return;
 
-  // 2. تم إضافة useEffect لتحميل البيانات عند فتح الشاشة
-  // useEffect(() => {
-  //   dispatch(fetchSpells(lastSync));
-  // }, [dispatch]);
+    const fetchKey = lastSync ?? "empty-catalog";
+    if (lastFetchKey.current === fetchKey) return;
+    lastFetchKey.current = fetchKey;
+    void dispatch(fetchSpells(lastSync));
+  }, [dispatch, lastSync, spells.length, status]);
 
-  // 3. تم تحديث شرط التحميل ليكون متوافقًا مع AppLoader
-  if (status !== "succeeded" && spells.length === 0) {
+  const retryFetch = () => {
+    lastFetchKey.current = lastSync ?? "empty-catalog";
+    void dispatch(fetchSpells(null));
+  };
+
+  if (spells.length === 0) {
     return (
-      <ScreenContainer withImage>
-        <CustomHeader title="التعويذات" canGoBack={navigation.canGoBack()} />
-        <AppLoader
-          visible={true}
-          mode="fullscreen"
-          text="جاري تحميل التعويذات..."
-        />
+      <ScreenContainer>
+        <View style={[styles.stateContainer, { paddingBottom: bottomPadding }]}>
+          {status === "failed" ? (
+            <>
+              <Text style={styles.stateText}>
+                تعذر تحميل التعويذات. تحقق من اتصالك وحاول مرة أخرى.
+              </Text>
+              <TouchableOpacity style={styles.retryButton} onPress={retryFetch}>
+                <Ionicons name="refresh-outline" size={18} color={theme.background} />
+                <Text style={styles.retryText}>إعادة المحاولة</Text>
+              </TouchableOpacity>
+            </>
+          ) : status === "succeeded" ? (
+            <Text style={styles.stateText}>لا توجد تعويذات متاحة حالياً.</Text>
+          ) : (
+            <>
+              <ActivityIndicator color={theme.primary} size="large" />
+              <Text style={styles.stateText}>جاري تحميل التعويذات...</Text>
+            </>
+          )}
+        </View>
       </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer withImage>
-      {/* <CustomHeader title="التعويذات" canGoBack={navigation.canGoBack()} /> */}
+    <ScreenContainer>
       <SpellDetailModal
         item={selectedItem}
         onClose={() => setSelectedItem(null)}
       />
-
-      {/* 4. تم الإبقاء على ScrollView والهيكل الداخلي كما هو */}
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: 0, paddingBottom: insets.bottom + 20 },
+          { paddingTop: 0, paddingBottom: bottomPadding },
         ]}
       >
+        {status === "failed" ? (
+          <Text style={styles.refreshMessage}>
+            تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.
+          </Text>
+        ) : null}
         <View style={styles.listContainer}>
           {spells.map((item) => (
             <TouchableOpacity
@@ -80,22 +104,14 @@ export default function SpellsListScreen() {
               style={styles.spellRow}
               onPress={() => setSelectedItem(item)}
             >
-              <ImageWithFallback
-                uri={item.image_url}
-                style={styles.spellImage}
-              />
-
+              <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
               <View style={styles.spellInfo}>
                 <Text style={styles.spellName}>{item.name?.ar}</Text>
-
                 <Text style={styles.spellDescription} numberOfLines={1}>
                   {item.summary?.ar}
                 </Text>
-
                 <Text style={styles.spellHint}>اضغط لعرض التفاصيل</Text>
               </View>
-
-              {/* <Ionicons name="chevron-back" size={20} color={theme.textMuted} /> */}
             </TouchableOpacity>
           ))}
         </View>
@@ -106,78 +122,51 @@ export default function SpellsListScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    centered: {
+    stateContainer: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
+      gap: 14,
+      paddingHorizontal: 24,
     },
-
-    scrollContent: {
-      paddingHorizontal: 10,
-      flexGrow: 1,
-      paddingBottom: 20,
+    stateText: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center" },
+    retryButton: {
+      minHeight: 44,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      paddingHorizontal: 18,
+      borderRadius: 10,
+      backgroundColor: theme.primary,
     },
-
-    listContainer: {
-      gap: 10,
+    retryText: { ...TYPOGRAPHY.button, color: theme.background },
+    refreshMessage: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginBottom: 8,
     },
-
+    scrollContent: { paddingHorizontal: 10, flexGrow: 1, paddingBottom: 20 },
+    listContainer: { gap: 10 },
     spellRow: {
       flexDirection: "row-reverse",
-
       alignItems: "center",
-
       backgroundColor: theme.surface,
-
       borderRadius: 16,
-
       borderWidth: 1,
       borderColor: theme.border,
-
       padding: 12,
     },
-
     spellImage: {
       width: 60,
       height: 60,
-
       borderRadius: 30,
-
       borderWidth: 2,
       borderColor: theme.primary,
     },
-
-    spellInfo: {
-      flex: 1,
-      marginRight: 12,
-    },
-
-    spellName: {
-      ...TYPOGRAPHY.bigCaption,
-      color: theme.textPrimary,
-    },
-
-    spellDescription: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.textSecondary,
-
-      marginTop: 2,
-    },
-
-    spellHint: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.primary,
-
-      marginTop: 4,
-    },
-
-    arrow: {
-      fontSize: 28,
-
-      color: theme.textMuted,
-
-      marginLeft: 4,
-    },
+    spellInfo: { flex: 1, marginRight: 12 },
+    spellName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary },
+    spellDescription: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 2 },
+    spellHint: { ...TYPOGRAPHY.chip, color: theme.primary, marginTop: 4 },
   });

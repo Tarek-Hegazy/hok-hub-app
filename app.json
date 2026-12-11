@@ -5,12 +5,12 @@
       "color": "#3b82f6"
     },
     "scheme": "hokhub",
-    "name": "HokHub",
+    "name": "HOK Hub",
     "slug": "HokHub",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",

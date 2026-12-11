@@ -49,6 +49,8 @@ export type RootStackParamList = {
   About: undefined;
   Contact: undefined;
   Suggestions: undefined;
+  PrivacyPolicy: undefined;
+  TermsOfService: undefined;
   Updates: undefined;
 };
 

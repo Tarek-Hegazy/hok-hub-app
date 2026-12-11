@@ -42,7 +42,7 @@ const FontItem = ({
     >
       <View style={styles.fontVisualWrapper}>
         <Text style={[styles.fontPreview, { fontFamily: item.font_family }]}>
-          MobaHub
+          HOK Hub
         </Text>
       </View>
       <View style={styles.topRightContainer}>

@@ -370,7 +370,7 @@ class AppErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("HokHub failed to render:", error, info.componentStack);
+    console.error("HOK Hub failed to render:", error, info.componentStack);
   }
 
   render() {
@@ -378,7 +378,7 @@ class AppErrorBoundary extends Component<
       return (
         <View style={startupStyles.error}>
           <Text style={startupStyles.errorTitle}>
-            لم يتمكن HokHub من التحميل
+            لم يتمكن HOK Hub من التحميل
           </Text>
           <Text style={startupStyles.errorMessage}>
             حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.
@@ -413,16 +413,17 @@ const startupStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-    backgroundColor: "#F6F0E4",
+    backgroundColor: lightColors.background,
   },
   errorTitle: {
-    color: "#1A2230",
+    color: lightColors.textPrimary,
+    fontFamily: APP_FONT.bold,
     fontSize: 20,
-    fontWeight: "700",
     textAlign: "center",
   },
   errorMessage: {
-    color: "#596273",
+    color: lightColors.textSecondary,
+    fontFamily: APP_FONT.regular,
     fontSize: 15,
     marginTop: 8,
     textAlign: "center",
@@ -432,7 +433,11 @@ const startupStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 11,
     borderRadius: 10,
-    backgroundColor: "#8F642C",
+    backgroundColor: lightColors.primary,
   },
-  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 15 },
+  retryText: {
+    color: lightColors.surface,
+    fontFamily: APP_FONT.bold,
+    fontSize: 15,
+  },
 });

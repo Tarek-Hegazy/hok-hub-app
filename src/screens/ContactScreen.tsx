@@ -1,26 +1,13 @@
-// src/screens/HeroesScreen.tsx
-
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "../context/ThemeContext";
-import { TYPOGRAPHY } from "../theme/typography";
+import FeedbackFormScreen from "../components/shared/FeedbackFormScreen";
 
 export default function ContactScreen() {
-  const { theme } = useTheme();
-
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[TYPOGRAPHY.h1, { color: theme.textPrimary }]}>
-        ط§طھطµظ„ ط¨ظ†ط§
-      </Text>
-    </View>
+    <FeedbackFormScreen
+      category="contact"
+      title="تواصل معنا"
+      description="أرسل استفسارك إلى فريق HOK Hub. يمكن للزوار إرسال رسالة مع بريد اختياري للرد."
+      submitLabel="إرسال الرسالة"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

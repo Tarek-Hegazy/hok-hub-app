@@ -1,26 +1,13 @@
-// src/screens/HeroesScreen.tsx
-
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "../context/ThemeContext";
-import { TYPOGRAPHY } from "../theme/typography";
+import FeedbackFormScreen from "../components/shared/FeedbackFormScreen";
 
 export default function SuggestionsScreen() {
-  const { theme } = useTheme();
-
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[TYPOGRAPHY.h1, { color: theme.textPrimary }]}>
-        ط§ظ„ط¥ظ‚طھط±ط§ط­ط§طھ
-      </Text>
-    </View>
+    <FeedbackFormScreen
+      category="suggestion"
+      title="الاقتراحات"
+      description="شاركنا فكرة تساعد على تطوير تجربة HOK Hub للاعبي Honor of Kings."
+      submitLabel="إرسال الاقتراح"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
