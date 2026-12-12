@@ -1,11 +1,8 @@
-﻿import { GEMINI_API_KEY } from "@env";
+import { GEMINI_API_KEY } from "@env";
 import { Hero } from "../store/slices/heroesSlice";
 import { Equipment } from "../store/slices/equipmentSlice";
 import { getRoleLabels } from "../components/heroes/heroData";
 
-console.log("--- Checking GEMINI_API_KEY ---");
-console.log("GEMINI API KEY LOADED:", GEMINI_API_KEY);
-console.log("-----------------------------");
 
 const API_KEY = GEMINI_API_KEY;
 // const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`;
@@ -68,9 +65,14 @@ export const generateBuildFromPrompt = async (
   allEquipment: Equipment[],
   userPrompt: string
 ): Promise<string[] | null> => {
+  // مفتاح AI مش موجود في بناء الويب (معاينة) — الميزة بتتعطل بهدوء
+  if (!API_KEY) {
+    console.warn("AI build generation is not available in this build.");
+    return null;
+  }
+
   const prompt = buildPrompt(hero, allEquipment, userPrompt);
 
-  console.log("URL BEING USED FOR FETCH:", API_URL);
   try {
     const response = await fetch(API_URL, {
       method: "POST",
