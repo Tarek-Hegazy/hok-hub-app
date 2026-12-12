@@ -17,11 +17,11 @@ import { Talent } from "../../store/slices/talentsSlice";
 import { RootState } from "../../store/store";
 import { useNavigation } from "@react-navigation/native";
 // import CustomHeader from "../../components/shared/CustomHeader";
-import AppLoader from "../../components/shared/AppLoader";
+import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS, SPACING } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import ArcanaDetailModal from "../../components/emblems/ArcanaDetailModal";
 import { localizedText } from "../../components/heroes/heroData";
@@ -31,8 +31,8 @@ export default function EmblemsListScreen() {
   const [selectedArcanaTab, setSelectedArcanaTab] = useState<
     "red" | "blue" | "green"
   >("red");
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
   const navigation = useNavigation();
   // const dispatch = useDispatch<AppDispatch>();
   const insets = useSafeAreaInsets();
@@ -103,11 +103,7 @@ export default function EmblemsListScreen() {
   if (status !== "succeeded" && emblems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <AppLoader
-          visible={true}
-          mode="fullscreen"
-          text="جاري تحميل المميزات..."
-        />
+        <SkeletonPlaceholder variant="grid" columns={3} rows={6} />
       </ScreenContainer>
     );
   }
@@ -216,7 +212,7 @@ export default function EmblemsListScreen() {
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     scrollContent: {
       paddingHorizontal: SPACING.lg,
@@ -268,7 +264,7 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: theme.surface,
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     itemName: {

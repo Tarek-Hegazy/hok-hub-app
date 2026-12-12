@@ -18,7 +18,7 @@ import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
-import AppLoader from "../components/shared/AppLoader";
+import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import { supabase } from "../lib/supabaseClient";
 
 // استيراد كل الـ actions بتاعة التحميل
@@ -31,6 +31,7 @@ import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
+import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
 
 export default function HomeScreen() {
@@ -70,13 +71,15 @@ export default function HomeScreen() {
   const { lastSync: feedLastSync } = useSelector(
     (state: RootState) => state.hokFeed,
   );
-  const sectionViews = useSelector(
-    (state: RootState) => state.sectionViews.views,
+  const { views: sectionViews, status: sectionViewsStatus } = useSelector(
+    (state: RootState) => state.sectionViews,
   );
 
-  const recipeState = useSelector((state: RootState) => state.recipeComponents);
-
-  // console.log("Recipe State:", recipeState);
+  useEffect(() => {
+    if (sectionViewsStatus === "idle" || sectionViewsStatus === "failed") {
+      void dispatch(fetchSectionViews());
+    }
+  }, [dispatch, sectionViewsStatus]);
 
   useEffect(() => {
     console.log("Central Sync Point: Firing all fetch actions...");
@@ -103,13 +106,7 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer withImage>
-      <AppLoader
-        visible={isInitialLoading}
-        mode="fullscreen"
-        text="جاري تحميل بيانات اللعبة..."
-      />
-
-      {!isInitialLoading && (
+      {isInitialLoading ? <SkeletonPlaceholder variant="grid" columns={2} rows={6} /> : (
         <ScrollView
           contentContainerStyle={[
             styles.container,
@@ -130,23 +127,9 @@ export default function HomeScreen() {
                     imageUri={section.image_url}
                     viewCount={viewCount}
                     onPress={() => {
-                      console.log("▶️ Incrementing view for key:", section.key);
-                      supabase
-                        .rpc("increment_section_view", {
-                          p_section_key: section.key,
-                        })
-                        .then(({ data, error }) => {
-                          if (error) {
-                            console.error(
-                              "❌ RPC Error increment_section_view:",
-                              error,
-                            );
-                          } else {
-                            console.log(
-                              "✅ RPC Success: increment_section_view",
-                            );
-                          }
-                        });
+                      void supabase
+                        .rpc("increment_section_view", { p_section_key: section.key })
+                        .then(() => undefined, () => undefined);
                       navigation.navigate(section.navigateto as any);
                     }}
                   />

@@ -75,7 +75,6 @@ export default function PersonalQuestionsScreen() {
       navigation.navigate("GameplayQuestions");
     } catch (err: any) {
       setLoading(false);
-      console.error("❌ خطأ أثناء تحديث البيانات الشخصية:", err.message);
       setAlertInfo({
         title: "خطأ",
         message: "حدث خطأ أثناء حفظ البيانات.",
@@ -131,7 +130,7 @@ export default function PersonalQuestionsScreen() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={theme.navbar} />
+              <ActivityIndicator color={theme.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>التالي</Text>
             )}
@@ -223,7 +222,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     backButton: {

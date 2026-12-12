@@ -35,7 +35,7 @@ export default function CustomButton({
     },
     text: {
       ...TYPOGRAPHY.h4,
-      color: theme.background, // لون نص عكس الخلفية
+      color: theme.onPrimary, // لون نص عكس الخلفية
       // fontWeight: "bold",
     },
   });
@@ -47,7 +47,7 @@ export default function CustomButton({
       disabled={disabled || loading}
     >
       {loading ? (
-        <ActivityIndicator color={theme.background} />
+        <ActivityIndicator color={theme.onPrimary} />
       ) : (
         <Text style={styles.text}>{title}</Text>
       )}

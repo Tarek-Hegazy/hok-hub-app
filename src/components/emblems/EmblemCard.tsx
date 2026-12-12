@@ -7,7 +7,6 @@ import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Emblem } from "../../store/slices/emblemsSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { RADIUS, SPACING } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
 import { localizedText } from "../heroes/heroData";
 
 interface Props {
@@ -74,8 +73,8 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
 
       lineHeight: 18,
+      minHeight: 36,
+      alignSelf: "stretch",
       writingDirection: "rtl",
-
-      // minHeight: 28,
     },
   });

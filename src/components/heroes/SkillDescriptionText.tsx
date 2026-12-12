@@ -10,7 +10,7 @@ export default function SkillDescriptionText({ description, style }: Props) {
   const { theme } = useTheme();
   const segments = parseSkillDescription(description);
   return (
-    <Text style={[TYPOGRAPHY.caption, { color: theme.textSecondary }, style]}>
+    <Text style={[TYPOGRAPHY.caption, { color: theme.textSecondary, lineHeight: 22 }, style]}>
       {segments.map((segment, index) => (
         <Text key={index} style={segment.color ? { color: segment.color } : undefined}>
           {segment.text}

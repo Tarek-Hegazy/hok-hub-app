@@ -62,28 +62,18 @@ export default function SignUpScreen() {
     //   }
     // },
     onSubmit: async (values, { setFieldError }) => {
-      console.log("🔹 تم الضغط على زر إنشاء حساب");
-
       const { data, error } = await signUpWithEmail(
         values.email,
         values.password,
       );
 
-      console.log("📦 نتيجة Supabase:", { data, error });
-
       if (error) {
-        console.log("❌ حدث خطأ أثناء التسجيل:", error.message);
-
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
           Toast.show({ type: "error", text1: "خطأ", text2: error.message });
         }
       } else if (data.session) {
-        console.log("✅ تم إنشاء الحساب بنجاح!");
-        console.log("🆔 معرف المستخدم:", data.user?.id);
-        console.log("📧 البريد الإلكتروني:", data.user?.email);
-
         // تحديث الـsession
         dispatch(setSession(data.session));
         // 👇 التوجيه الإجباري إلى شاشة الأسئلة (Onboarding)
@@ -91,9 +81,6 @@ export default function SignUpScreen() {
         //   navigation.replace("Onboarding", { screen: "Username" });
         // }, 500);
       } else {
-        console.log(
-          "⚠️ تم إنشاء المستخدم بدون جلسة (session) — قد يتطلب تأكيد بريد إلكتروني.",
-        );
       }
     },
   });
@@ -145,7 +132,7 @@ export default function SignUpScreen() {
           disabled={formik.isSubmitting}
         >
           {formik.isSubmitting ? (
-            <ActivityIndicator color={theme.navbar} />
+            <ActivityIndicator color={theme.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>إنشاء حساب</Text>
           )}
@@ -203,7 +190,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     linkText: {

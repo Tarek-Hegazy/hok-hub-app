@@ -65,15 +65,14 @@ export async function initializePushNotifications(
       const projectId = getEasProjectId();
       const result = await notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
       if (result.data) {
-        const { error } = await supabase.from("profiles")
+        await supabase.from("profiles")
           .update({ expo_push_token: result.data }).eq("id", userId);
-        if (error) console.warn("Could not register Expo push token:", error.message);
       }
     }
 
-  } catch (error) {
+  } catch {
     // Push notifications are optional until expo-notifications is installed and configured.
-    console.info("Push notification setup is unavailable:", error instanceof Error ? error.message : error);
+    // Push notification setup is optional and can be retried on the next launch.
   }
 
   try {

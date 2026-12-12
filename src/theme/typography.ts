@@ -31,8 +31,8 @@ export const APP_FONT_ALIASES = {
 export const TYPOGRAPHY = StyleSheet.create({
   h1: {
     fontFamily: APP_FONT.bold,
-    fontSize: 32,
-    lineHeight: 42,
+    fontSize: 30,
+    lineHeight: 40,
   },
 
   h2: {
@@ -49,25 +49,31 @@ export const TYPOGRAPHY = StyleSheet.create({
 
   h4: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 26,
   },
   h5: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 22,
   },
 
   modalTitle: {
     fontFamily: APP_FONT.bold,
-    fontSize: 28,
-    lineHeight: 38,
+    fontSize: 20,
+    lineHeight: 28,
   },
 
   body: {
     fontFamily: APP_FONT.regular,
-    fontSize: 16,
-    lineHeight: 26,
+    fontSize: 15,
+    lineHeight: 24,
+  },
+
+  bodySmall: {
+    fontFamily: APP_FONT.regular,
+    fontSize: 14,
+    lineHeight: 22,
   },
 
   bigCaption: {
@@ -84,19 +90,19 @@ export const TYPOGRAPHY = StyleSheet.create({
 
   chip: {
     fontFamily: APP_FONT.regular,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 18,
   },
 
   button: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 22,
   },
 
   badge: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 16,
   },
 });

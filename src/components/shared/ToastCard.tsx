@@ -6,7 +6,7 @@ import { BaseToastProps } from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { SPACING, RADIUS, ICON_SIZE } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 import { ThemeColors } from "../../theme/theme";
 
 interface ToastCardProps extends BaseToastProps {
@@ -14,9 +14,9 @@ interface ToastCardProps extends BaseToastProps {
 }
 
 export const ToastCard = (props: ToastCardProps) => {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   const { type, text1, text2 } = props;
 
@@ -61,7 +61,7 @@ export const ToastCard = (props: ToastCardProps) => {
   );
 };
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     card: {
       width: "92%",
@@ -81,7 +81,7 @@ const createStyles = (theme: ThemeColors) =>
 
       borderLeftWidth: 4,
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
       zIndex: 999999,
       elevation: 999999,
     },

@@ -46,18 +46,15 @@ const initialState: ChargeOffersState = {
 export const fetchAllChargeOffers = createAsyncThunk(
   "chargeOffers/fetchAll",
   async (_, { rejectWithValue }) => {
-    console.log("🔄 Fetching all charge offers...");
     const { data, error } = await supabase
       .from("charge_offers")
       .select("*")
       .order("created_at", { ascending: false }); // (الأقدم فوق، زي ما طلبت)
 
     if (error) {
-      console.error("Error fetching charge offers:", error.message);
       return rejectWithValue(error.message);
     }
 
-    console.log(`✅ Fetched ${data.length} charge offers.`);
     return data as ChargeOffer[];
   }
 );
@@ -66,7 +63,6 @@ export const fetchAllChargeOffers = createAsyncThunk(
 export const createChargeOffer = createAsyncThunk(
   "chargeOffers/create",
   async (newOfferData: UpsertChargeOffer, { rejectWithValue }) => {
-    console.log("🔄 Creating new charge offer...");
     const { data, error } = await supabase
       .from("charge_offers")
       .insert(newOfferData)
@@ -74,11 +70,9 @@ export const createChargeOffer = createAsyncThunk(
       .single();
 
     if (error) {
-      console.error("Error creating charge offer:", error.message);
       return rejectWithValue(error.message);
     }
 
-    console.log("✅ Offer created successfully:", data);
     return data as ChargeOffer;
   }
 );
@@ -98,7 +92,6 @@ export const updateChargeOffer = createAsyncThunk(
     const myOffer = offers.find((o) => o.owner_id === profile.id);
     if (!myOffer) return rejectWithValue("No offer found to update");
 
-    console.log(`🔄 Updating charge offer (ID: ${myOffer.id})...`);
 
     const { data, error } = await supabase
       .from("charge_offers")
@@ -108,11 +101,9 @@ export const updateChargeOffer = createAsyncThunk(
       .single();
 
     if (error) {
-      console.error("Error updating charge offer:", error.message);
       return rejectWithValue(error.message);
     }
 
-    console.log("✅ Offer updated successfully:", data);
     return data as ChargeOffer;
   }
 );
@@ -127,7 +118,6 @@ export const deleteChargeOffer = createAsyncThunk(
     const myOffer = offers.find((o) => o.owner_id === profile.id);
     if (!myOffer) return rejectWithValue("No offer found to delete");
 
-    console.log(`🔄 Deleting charge offer (ID: ${myOffer.id})...`);
 
     // 1. (هنمسح الصور "الأول")
     try {
@@ -140,13 +130,8 @@ export const deleteChargeOffer = createAsyncThunk(
       await Promise.all(
         urlsToDelete.map((url) => deleteImage(BUCKET_NAME, url))
       );
-      console.log("✅ All associated images deleted from storage.");
     } catch (storageError: any) {
       // 🔹 (لو مسح الصور فشل، وقف كل حاجة)
-      console.error(
-        "Critical Error: Failed to delete images:",
-        storageError.message
-      );
       return rejectWithValue(storageError.message);
     }
 
@@ -156,10 +141,8 @@ export const deleteChargeOffer = createAsyncThunk(
       .delete()
       .eq("id", myOffer.id);
     if (dbError) {
-      console.error("Error deleting charge offer from DB:", dbError.message);
       return rejectWithValue(dbError.message);
     }
-    console.log("✅ Offer deleted from database.");
     return myOffer.id;
   }
 );

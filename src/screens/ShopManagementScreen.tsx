@@ -245,7 +245,6 @@ export default function ShopManagementScreen() {
 
       navigation.goBack();
     } catch (error: any) {
-      console.error("Error saving offer:", error);
       Toast.show({
         type: "error",
         text1: "حدث خطأ فادح",

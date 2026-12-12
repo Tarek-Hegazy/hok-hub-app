@@ -67,7 +67,6 @@ export default function FeedbackFormScreen({ category, title, description, submi
         text2: "شكراً لمساهمتك في تحسين HOK Hub.",
       });
     } catch (error) {
-      console.warn("Feedback form submission failed:", error);
       Toast.show({ type: "error", text1: "تعذر الإرسال", text2: "تحقق من اتصالك وحاول مرة أخرى." });
     } finally {
       setSubmitting(false);
@@ -118,7 +117,7 @@ export default function FeedbackFormScreen({ category, title, description, submi
             disabled={submitting || !message.trim()}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color={theme.background} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -156,5 +155,5 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     backgroundColor: theme.primary,
   },
   disabledButton: { opacity: 0.55 },
-  submitText: { ...TYPOGRAPHY.button, color: theme.background },
+  submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
 });

@@ -8,8 +8,8 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { RADIUS, SPACING } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
+import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const HEADER_HEIGHT = 82;
@@ -20,9 +20,9 @@ interface Props {
 
 export default function EquipmentHeader({ item }: Props) {
   const navigation = useNavigation();
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   return (
     <View
@@ -61,7 +61,7 @@ export default function EquipmentHeader({ item }: Props) {
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     header: {
       position: "absolute",
@@ -82,7 +82,7 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.separator,
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     sideContainer: {
@@ -130,12 +130,12 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: theme.surface,
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     backButton: {
-      width: 40,
-      height: 40,
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
 
       borderRadius: RADIUS.pill,
 

@@ -8,6 +8,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { decode } from "base64-arraybuffer";
 import { v4 as uuidv4 } from "uuid";
 import { supabase } from "./supabaseClient";
+import { SUPABASE_URL } from "@env";
 
 /**
  * دالة لرفع صورة واحدة لأي Bucket
@@ -18,6 +19,10 @@ export const uploadImage = async (
   userId: string
 ): Promise<string> => {
   try {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || authData.user?.id !== userId) {
+      throw new Error("Unauthorized image upload.");
+    }
     // 1. قراءة الصورة
     const base64 = await FileSystem.readAsStringAsync(localUri, {
       // --- 🔹 3. التعديل الأهم هنا 🔹 ---
@@ -46,7 +51,6 @@ export const uploadImage = async (
 
     return publicUrl;
   } catch (error) {
-    console.error("Error uploading image:", error);
     throw new Error("فشل رفع الصورة");
   }
 };
@@ -63,41 +67,31 @@ export const deleteImage = async (
   try {
     // ✅ 1. تحقق من صحة اللينك
     if (!publicUrl || publicUrl.trim() === "") {
-      console.warn("deleteImage called with empty or null URL. Skipping.");
       return;
     }
 
     // ✅ 2. استخراج المسار الفعلي داخل الباكت
-    const path = publicUrl.split(`/object/public/${bucketName}/`).pop();
-    if (!path) {
-      throw new Error(
-        `❌ Invalid public URL, cannot extract path: ${publicUrl}`
-      );
+    const assetUrl = new URL(publicUrl);
+    const trustedOrigin = new URL(SUPABASE_URL).origin;
+    const pathPrefix = `/storage/v1/object/public/${bucketName}/`;
+    if (assetUrl.origin !== trustedOrigin || !assetUrl.pathname.startsWith(pathPrefix)) {
+      throw new Error("Invalid storage URL.");
+    }
+    const path = decodeURIComponent(assetUrl.pathname.slice(pathPrefix.length));
+    if (!path || path.split("/").some((segment) => segment === "..")) {
+      throw new Error("Invalid storage path.");
     }
 
-    console.log("🧩 [deleteImage] Extracted path:", path);
-
     // ✅ 3. تنفيذ عملية المسح
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(bucketName)
       .remove([path]);
 
     if (error) {
-      console.error("🔥 [deleteImage] Error:", error.message);
-      throw new Error(`فشل مسح الصورة: ${error.message}`);
+      throw new Error("فشل مسح الصورة.");
     }
 
-    console.log("✅ [deleteImage] Successfully deleted:", path);
-
-    // ✅ 4. (اختياري) التحقق من الحالة بعد الحذف
-    const { data: remainingFiles, error: listError } = await supabase.storage
-      .from(bucketName)
-      .list(path.split("/")[0]); // بنجيب محتويات الفولدر اللي كان فيه الصورة
-
-    console.log("📂 [deleteImage] Remaining files in folder:", remainingFiles);
-    if (listError) console.warn("⚠️ Error while listing folder:", listError);
-  } catch (error: any) {
-    console.error("💥 [deleteImage] Exception:", error.message);
-    throw new Error(`فشل مسح الصورة: ${error.message}`);
+  } catch {
+    throw new Error("فشل مسح الصورة.");
   }
 };

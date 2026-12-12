@@ -91,6 +91,8 @@ export default function HeroSkillsSection({ skills }: Props) {
                   style={[styles.skillBadge, active && styles.skillBadgeActive]}
                 >
                   <Text
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
                     style={[
                       styles.skillBadgeText,
                       active && styles.skillBadgeTextActive,
@@ -157,7 +159,7 @@ export default function HeroSkillsSection({ skills }: Props) {
               }}
               style={styles.videoButton}
             >
-              <Ionicons name="play-circle" size={19} color="#FFFFFF" />
+              <Ionicons name="play-circle" size={19} color={theme.onPrimary} />
               <Text style={styles.videoButtonText}>فيديو المهارة</Text>
             </TouchableOpacity>
           )}
@@ -357,18 +359,18 @@ const createStyles = (theme: ThemeColors) =>
 
       width: "100%",
       color: theme.textSecondary,
-      fontSize: 11,
+      fontSize: 13,
       textAlign: "right",
       writingDirection: "rtl",
-      lineHeight: 19,
+      lineHeight: 22,
     },
     videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
-    videoButtonText: { ...TYPOGRAPHY.button, color: "#FFFFFF" },
+    videoButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
     videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
     videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: 14, overflow: "hidden" },
     videoPlayer: { flex: 1, backgroundColor: "#000" },
     videoFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.8)", padding: 12, borderRadius: 10 },
-    videoFallbackText: { ...TYPOGRAPHY.caption, color: "#FFFFFF" },
+    videoFallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
     videoFallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
     videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(0,0,0,0.7)", alignItems: "center", justifyContent: "center" },
   });

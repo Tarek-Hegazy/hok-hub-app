@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { MIN_TOUCH_TARGET } from "../../theme/layout";
 
 // --- 👇 التعديل هنا: إضافة كلمة 'export' 👇 ---
 export interface FilterConfig {
@@ -173,7 +174,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderRadius: 10,
       borderWidth: 1,
       borderColor: theme.border,
-      minHeight: compact ? 42 : 44,
+      minHeight: 48,
       paddingHorizontal: 10,
       paddingVertical: 4,
       marginHorizontal: 15,
@@ -191,7 +192,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       writingDirection: "rtl",
       paddingVertical: compact ? 4 : 6,
     },
-    inputClearButton: { padding: 5 },
+    inputClearButton: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
     separator: {
       height: 0,
     },

@@ -111,7 +111,7 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
     },
     confirmButtonText: {
       ...TYPOGRAPHY.button,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
       textAlign: "center",
       writingDirection: "rtl",

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import SpellDetailModal from "../../components/spells/SpellDetailModal";
 import { useTheme } from "../../context/ThemeContext";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
@@ -62,17 +62,14 @@ export default function SpellsListScreen() {
                 تعذر تحميل التعويذات. تحقق من اتصالك وحاول مرة أخرى.
               </Text>
               <TouchableOpacity style={styles.retryButton} onPress={retryFetch}>
-                <Ionicons name="refresh-outline" size={18} color={theme.background} />
+                <Ionicons name="refresh-outline" size={18} color={theme.onPrimary} />
                 <Text style={styles.retryText}>إعادة المحاولة</Text>
               </TouchableOpacity>
             </>
           ) : status === "succeeded" ? (
             <Text style={styles.stateText}>لا توجد تعويذات متاحة حالياً.</Text>
           ) : (
-            <>
-              <ActivityIndicator color={theme.primary} size="large" />
-              <Text style={styles.stateText}>جاري تحميل التعويذات...</Text>
-            </>
+            <SkeletonPlaceholder variant="grid" columns={2} rows={6} />
           )}
         </View>
       </ScreenContainer>
@@ -106,9 +103,9 @@ export default function SpellsListScreen() {
             >
               <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
               <View style={styles.spellInfo}>
-                <Text style={styles.spellName}>{item.name?.ar}</Text>
-                <Text style={styles.spellDescription} numberOfLines={1}>
-                  {item.summary?.ar}
+                <Text style={styles.spellName} numberOfLines={2}>{item.name?.ar || item.name?.en || "تعويذة"}</Text>
+                <Text style={styles.spellDescription} numberOfLines={2}>
+                  {item.summary?.ar || item.summary?.en || ""}
                 </Text>
                 <Text style={styles.spellHint}>اضغط لعرض التفاصيل</Text>
               </View>
@@ -140,7 +137,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 10,
       backgroundColor: theme.primary,
     },
-    retryText: { ...TYPOGRAPHY.button, color: theme.background },
+    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
     refreshMessage: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
@@ -157,6 +154,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
       padding: 12,
+      minHeight: 88,
     },
     spellImage: {
       width: 60,
@@ -165,7 +163,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 2,
       borderColor: theme.primary,
     },
-    spellInfo: { flex: 1, marginRight: 12 },
+    spellInfo: { flex: 1, minWidth: 0, marginRight: 12 },
     spellName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary },
     spellDescription: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 2 },
     spellHint: { ...TYPOGRAPHY.chip, color: theme.primary, marginTop: 4 },

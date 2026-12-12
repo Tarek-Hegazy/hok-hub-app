@@ -75,6 +75,6 @@ const createStyles = (theme: ThemeColors) =>
     },
     closeButtonText: {
       ...TYPOGRAPHY.h3,
-      color: "#FFFFFF",
+      color: theme.onPrimary,
     },
   });

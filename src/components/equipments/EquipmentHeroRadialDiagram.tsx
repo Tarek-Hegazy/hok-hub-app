@@ -155,8 +155,9 @@ export default function EquipmentHeroRadialDiagram({
                   y1={startY}
                   x2={baseX}
                   y2={baseY}
-                  stroke={theme.border}
-                  strokeWidth={2}
+                  stroke={color}
+                  strokeOpacity={0.78}
+                  strokeWidth={2.5}
                 />
                 <Path
                   d={`M ${tipX} ${tipY} L ${baseX + sideX} ${baseY + sideY} L ${baseX - sideX} ${baseY - sideY} Z`}
@@ -242,9 +243,9 @@ const createStyles = (theme: ThemeColors) =>
     centerLabel: {
       ...TYPOGRAPHY.caption,
       color: theme.textPrimary,
-      fontSize: 10,
+      fontSize: 11,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 12,
+      lineHeight: 14,
     },
   });

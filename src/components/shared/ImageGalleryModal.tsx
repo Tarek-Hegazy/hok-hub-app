@@ -38,7 +38,7 @@ export default function ImageGalleryModal({
       <SafeAreaView style={styles.safeArea}>
         {/* زرار الـ 'X' (فوق كل حاجة) */}
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          <Ionicons name="close" size={20} color="white" />
+          <Ionicons name="close" size={20} color={theme.onImage} />
         </TouchableOpacity>
 
         {/* الـ ImageViewer واخد باقي المساحة */}
@@ -50,7 +50,7 @@ export default function ImageGalleryModal({
             enableSwipeDown={true}
             swipeDownThreshold={100}
             loadingRender={() => (
-              <ActivityIndicator color="white" size="large" />
+              <ActivityIndicator color={theme.onImage} size="large" />
             )}
             renderHeader={() => <></>}
             renderFooter={() => <></>}

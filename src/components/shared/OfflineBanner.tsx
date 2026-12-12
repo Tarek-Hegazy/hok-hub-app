@@ -35,7 +35,7 @@ export default function OfflineBanner() {
         { bottom: insets.bottom + 0, transform: [{ translateY: slideAnim }] },
       ]}
     >
-      <Ionicons name="cloud-offline-outline" size={20} color="#FFF" />
+      <Ionicons name="cloud-offline-outline" size={20} color={theme.onError} />
       <Text style={styles.text}>أنت غير متصل بالإنترنت</Text>
     </Animated.View>
   );
@@ -59,7 +59,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     text: {
       ...TYPOGRAPHY.body,
-      color: "#FFF",
+      color: theme.onError,
       fontFamily: APP_FONT.bold,
       marginRight: 10,
     },

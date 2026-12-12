@@ -1,6 +1,6 @@
 // src/screens/ProfileScreen.tsx
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { View, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -30,6 +30,9 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus"; // ٢
 import AppLoader from "../components/shared/AppLoader";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
+import { sanitizeUsernameInput, USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH } from "../utils/username";
+import { GAMEPLAY_ROLE_OPTIONS } from "../components/shared/GameplayEditor";
+import { fetchRanks } from "../store/slices/ranksSlice";
 
 
 export default function ProfileScreen() {
@@ -42,6 +45,13 @@ export default function ProfileScreen() {
   const { session } = useSelector((state: RootState) => state.auth);
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const ranks = useSelector((state: RootState) => state.ranks.items);
+  const ranksStatus = useSelector((state: RootState) => state.ranks.status);
+
+  useEffect(() => {
+    if (ranksStatus === "idle") void dispatch(fetchRanks());
+  }, [dispatch, ranksStatus]);
   // استقبل الحالة الجديدة من الـ hook
   const { isUploading, isPickerOpening, pickAndUploadAvatar } =
     useAvatarUploader();
@@ -185,10 +195,25 @@ export default function ProfileScreen() {
 
   const handleConfirmUsernameChange = async () => {
     if (!user) return;
+    const username = sanitizeUsernameInput(newUsername).trim().slice(0, USERNAME_MAX_LENGTH);
+    if (username.length < 3 || !USERNAME_ALLOWED_PATTERN.test(username)) {
+      Toast.show({ type: "error", text1: "اسم غير صالح", text2: "استخدم 3 إلى 16 حرفًا أو رقمًا أو شرطة سفلية." });
+      return;
+    }
     setConfirmVisible(false);
     setLoading(true);
     try {
-      const { error } = await supabase.from("profiles").update({ username: newUsername }).eq("id", user.id);
+      const { data: matchingProfiles, error: lookupError } = await supabase
+        .from("profiles")
+        .select("id")
+        .filter("username", "ilike", username)
+        .neq("id", user.id);
+      if (lookupError) throw lookupError;
+      if (matchingProfiles?.length) {
+        Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
+        return;
+      }
+      const { error } = await supabase.from("profiles").update({ username }).eq("id", user.id);
       if (error) throw error;
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({
@@ -210,18 +235,25 @@ export default function ProfileScreen() {
   // --- Handler for Gameplay Info Change ---
   const handleSaveGameplay = async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {
     if (!user || !profile) return;
+    const heroId = data.hero ? allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null : null;
+    if (data.hero && !heroId) return;
+    const roles = [...new Set(data.roles)].filter((role) => GAMEPLAY_ROLE_OPTIONS.includes(role)).slice(0, 2);
+    const rank = data.highestRankId
+      ? ranks.find((item) => item.id === data.highestRankId || item.rank_key === data.highestRankId)
+      : null;
+    if (data.highestRankId && !rank) return;
     setGameplayModalVisible(false);
     setLoading(true);
     try {
       const newTags = {
         ...profile.tags,
-        ...(data.hero ? { main_hero_id: data.hero.id } : {}),
-        ...(data.roles.length ? { roles: data.roles } : {}),
-        highest_rank_id: data.highestRankId,
+        ...(heroId ? { main_hero_id: heroId } : {}),
+        roles,
+        highest_rank_id: rank?.id ?? null,
       };
       const { error } = await supabase
         .from("profiles")
-        .update({ tags: newTags, highest_rank_id: data.highestRankId })
+        .update({ tags: newTags, highest_rank_id: rank?.id ?? null })
         .eq("id", user.id);
       if (error) throw error;
       await dispatch(fetchProfile({ user, lastSync: null }));
@@ -247,7 +279,6 @@ export default function ProfileScreen() {
   // --- Sign Out ---
   // --- 🔹 3. الكود الكامل للدالة 🔹 ---
   const handleSignOut = async () => {
-    console.log("Logging out...");
     try {
       // 1. كلم Supabase
       const { error } = await supabase.auth.signOut();
@@ -255,26 +286,23 @@ export default function ProfileScreen() {
         throw error;
       }
 
-      console.log("Logged out from Supabase.");
 
       // 2. (الأهم) نضف الـ Redux
       // dispatch(clearProfile());
       // dispatch(clearOffers());
       // (ضيف أي Slices تانية محتاجة تتنضف)
 
-      console.log("Redux state cleared.");
 
       // 3. (اختياري) وديه لصفحة اللوجن
       // (لو إنت عامل الـ Auth flow صح، التطبيق المفروض
       // هيعمل ده لوحده لأنه هيلاقي البروفايل بقى null)
       // navigation.navigate('Login');
     } catch (error: any) {
-      console.error("Error signing out:", error.message);
       // (اعرض توست لليوزر إن الخروج فشل)
       Toast.show({
         type: "error",
         text1: "فشل تسجيل الخروج",
-        text2: error.message,
+        text2: "تعذر تسجيل الخروج. حاول مرة أخرى.",
       });
     }
   };

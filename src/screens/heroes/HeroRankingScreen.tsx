@@ -138,7 +138,7 @@ export default function HeroRankingScreen() {
   };
   const getHeroImage = (row: LeaderboardRow) => {
     const hero = getHero(row);
-    return row.full_image_url || row.image_url || hero?.full_image_url || hero?.image_url;
+    return row.image_url || hero?.image_url || row.full_image_url || hero?.full_image_url;
   };
 
   return (
@@ -176,7 +176,7 @@ export default function HeroRankingScreen() {
           </View>
         )) : null}
         <TouchableOpacity style={styles.voteNow} onPress={() => navigation.navigate("HeroesList")}>
-          <Ionicons name="heart" size={20} color={theme.background} />
+          <Ionicons name="heart" size={20} color={theme.onPrimary} />
           <Text style={styles.voteNowText}>صوّت الآن</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -204,5 +204,5 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   voteCount: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   empty: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
   voteNow: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: SPACING.sm, padding: SPACING.md, borderRadius: RADIUS.pill, backgroundColor: theme.primary, marginTop: SPACING.sm },
-  voteNowText: { ...TYPOGRAPHY.button, color: theme.background },
+  voteNowText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
 });

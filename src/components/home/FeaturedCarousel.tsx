@@ -16,7 +16,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { SPACING, RADIUS } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
@@ -28,12 +28,12 @@ const CAROUSEL_HEIGHT = 160;
 
 export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   const carouselItems = useSelector((state: RootState) => state.carousel.data);
-  const heroThumbnail = useSelector((state: RootState) => state.heroes.data[0]?.full_image_url || state.heroes.data[0]?.image_url || "");
+  const heroThumbnail = useSelector((state: RootState) => state.heroes.data[0]?.image_url || state.heroes.data[0]?.full_image_url || "");
 
   const activeItems = useMemo(() => {
     const now = new Date();
@@ -145,11 +145,11 @@ export default function FeaturedCarousel() {
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     wrapper: {
       alignItems: "center",
-      marginBottom: SPACING.lg,
+      marginBottom: SPACING.md,
     },
 
     card: {
@@ -160,7 +160,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
       backgroundColor: theme.surface,
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     image: {
@@ -169,7 +169,7 @@ const createStyles = (theme: ThemeColors) =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.45)",
+      backgroundColor: "rgba(0,0,0,0.55)",
     },
 
     badge: {
@@ -184,7 +184,7 @@ const createStyles = (theme: ThemeColors) =>
 
     badgeText: {
       ...TYPOGRAPHY.badge,
-      color: theme.background,
+      color: theme.onPrimary,
     },
 
     content: {
@@ -196,12 +196,12 @@ const createStyles = (theme: ThemeColors) =>
 
     title: {
       ...TYPOGRAPHY.h4,
-      color: "#FFFFFF",
+      color: theme.onImage,
     },
 
     subtitle: {
       ...TYPOGRAPHY.caption,
-      color: "#FFFFFF",
+      color: theme.onImage,
       opacity: 0.9,
       marginTop: 4,
     },
@@ -217,6 +217,6 @@ const createStyles = (theme: ThemeColors) =>
 
     buttonText: {
       ...TYPOGRAPHY.button,
-      color: theme.background,
+      color: theme.onPrimary,
     },
   });

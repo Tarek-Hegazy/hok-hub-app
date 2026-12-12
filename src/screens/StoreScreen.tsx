@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppNavigationProp } from "../navigation/types";
 import { TYPOGRAPHY } from "../theme/typography";
 import { useTheme } from "../context/ThemeContext";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function StoreScreen() {
   // --- 3. جلب الثيم والنافجيشن ---
@@ -62,11 +63,11 @@ export default function StoreScreen() {
     },
     card: {
       backgroundColor: theme.surface, // <-- من الثيم
-      borderRadius: 15,
-      padding: 20,
-      marginBottom: 20,
+      borderRadius: 18,
+      padding: 18,
+      marginBottom: 14,
       borderColor: theme.border, // <-- من الثيم
-      borderWidth: 1,
+      borderWidth: 1.5,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.3,
@@ -79,6 +80,7 @@ export default function StoreScreen() {
       marginBottom: 10,
       // textAlign: "right",
     },
+    cardHeading: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
     cardDescription: {
       ...TYPOGRAPHY.body,
       color: theme.textSecondary, // <-- من الثيم
@@ -96,7 +98,7 @@ export default function StoreScreen() {
 
         {/* الكارت الأول: شحن الجواهر (جاهز) */}
         <TouchableOpacity style={styles.card} onPress={handleNavigateToOffers}>
-          <Text style={styles.cardTitle}>💎 عروض الشحن</Text>
+          <View style={styles.cardHeading}><Ionicons name="diamond-outline" size={21} color={theme.primary} /><Text style={styles.cardTitle}>عروض الشحن</Text></View>
           <Text style={styles.cardDescription}>
             اشحن رصيدك بأفضل الأسعار عبر شركائنا.
           </Text>
@@ -107,7 +109,7 @@ export default function StoreScreen() {
           style={styles.card}
           onPress={handleNavigateToAccounts}
         >
-          <Text style={styles.cardTitle}>👥 سوق الحسابات</Text>
+          <View style={styles.cardHeading}><Ionicons name="people-outline" size={21} color={theme.primary} /><Text style={styles.cardTitle}>سوق الحسابات</Text></View>
           <Text style={styles.cardDescription}>
             تصفح وشراء حسابات مميزة من مستخدمين آخرين.
           </Text>

@@ -114,7 +114,7 @@ export default function GameplayQuestionsScreen() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={theme.navbar} />
+              <ActivityIndicator color={theme.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>إنهاء وبدء التصفح</Text>
             )}
@@ -166,7 +166,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     backButton: {

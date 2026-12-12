@@ -7,6 +7,8 @@ export const SPACING = {
   lg: 16,
   xl: 20,
   xxl: 24,
+  xxxl: 32,
+  huge: 40,
 };
 
 export const RADIUS = {
@@ -14,8 +16,13 @@ export const RADIUS = {
   md: 12,
   lg: 16,
   xl: 20,
+  xxl: 24,
   pill: 999,
 };
+
+export const SCREEN_PADDING = 16;
+export const TAB_BAR_HEIGHT = 60;
+export const MIN_TOUCH_TARGET = 44;
 
 export const ICON_SIZE = {
   sm: 16,
@@ -32,5 +39,5 @@ export const HEADER = {
 };
 
 export const CARD = {
-  elevation: 4,
+  elevation: 3,
 };

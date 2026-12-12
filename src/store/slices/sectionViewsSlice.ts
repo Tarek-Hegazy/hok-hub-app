@@ -1,6 +1,6 @@
 // src/store/slices/sectionViewsSlice.ts
 
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 
 interface SectionViewsState {
@@ -30,7 +30,16 @@ export const fetchSectionViews = createAsyncThunk(
 const sectionViewsSlice = createSlice({
   name: "sectionViews",
   initialState,
-  reducers: {},
+  reducers: {
+    applySectionViewCount: (
+      state,
+      action: PayloadAction<{ sectionKey: string; count: number | null }>,
+    ) => {
+      const { sectionKey, count } = action.payload;
+      if (count === null) delete state.views[sectionKey];
+      else state.views[sectionKey] = count;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchSectionViews.pending, (state) => {
@@ -46,4 +55,5 @@ const sectionViewsSlice = createSlice({
   },
 });
 
+export const { applySectionViewCount } = sectionViewsSlice.actions;
 export default sectionViewsSlice.reducer;
