@@ -12,7 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { Profile } from "../../store/slices/profileSlice";
-import { APP_FONT, APP_FONT_ALIASES, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
@@ -20,8 +20,9 @@ import { RootState } from "../../store/store";
 import GradientText from "../shared/GradientText";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
+import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import { getProfileBackground } from "../../constants/profileBackgrounds";
 
-const defaultBackground = require("../../assets/images/heroes.jpg");
 
 // ٢. ✨ تحديث الـ Props لتستقبل كل دوال الضغط
 interface Props {
@@ -54,50 +55,24 @@ export default function UserProfileHeader({
   // --- نهاية الجزء المضاف ---
   // --- ٣. ✨ سحب كل بيانات المتجر من Redux ---
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
-  const { allBackgrounds } = useSelector(
-    (state: RootState) => state.backgrounds,
-  );
-  const { allColors } = useSelector((state: RootState) => state.colors);
-  const { allFonts } = useSelector((state: RootState) => state.fonts);
-  const { allBorders } = useSelector((state: RootState) => state.borders);
   const highestRank = useSelector((state: RootState) =>
     state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
   );
 
   // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
-  const LOADED_FONTS = [
-    APP_FONT.regular,
-    APP_FONT.medium,
-    APP_FONT.semibold,
-    APP_FONT.bold,
-    ...Object.keys(APP_FONT_ALIASES),
-  ];
-
   console.log("-----------------------------");
   // --- نهاية الجزء المضاف ---
   // --- ٤. ✨ تطبيق منطق العرض الذي وصفته أنت ---
   const favoriteHero = allHeroes.find(
     (hero) => hero.id === profile.tags?.main_hero_id,
   );
-  const activeBackground = allBackgrounds.find(
-    (bg) => bg.id === profile.active_background_id,
-  );
-  const activeColor = allColors.find((c) => c.id === profile.active_color_id);
-  const activeFont = allFonts.find((f) => f.id === profile.active_font_id);
-  const activeBorder =
-    allBorders.find((b) => b.id === profile.active_border_id) ?? null;
-
   // --- ٥. ✨ تجهيز البيانات للواجهة مع الحالات الاحتياطية ---
-  const backgroundSource = activeBackground
-    ? { uri: activeBackground.image_url }
-    : defaultBackground;
-  const usernameColors = activeColor
-    ? activeColor.colors
-    : [styles.username.color];
-  const usernameFont =
-    activeFont && LOADED_FONTS.includes(activeFont.font_family)
-      ? activeFont.font_family
-      : APP_FONT.bold; // ◀️ استخدام APP_FONT.bold كبديل آمن دائمًا
+  const backgroundSource = getProfileBackground(profile.active_background_id);
+  const communityAccountType = getCommunityAccountType(profile.account_type);
+  const usernameColors = communityAccountType
+    ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
+    : [theme.textPrimary];
+  const usernameFont = APP_FONT.bold;
   return (
     <View style={styles.profileHeaderRoot}>
       <ImageBackground
@@ -134,7 +109,7 @@ export default function UserProfileHeader({
           <TouchableOpacity onPress={onAvatarPress}>
             <UserAvatar
               avatarUri={profile.avatar_url}
-              border={activeBorder}
+              border={null}
               size={70}
             />
           </TouchableOpacity>
@@ -149,6 +124,7 @@ export default function UserProfileHeader({
                 >
                   {profile.username}
                 </GradientText>
+                {communityAccountType && <Text style={styles.communityRoleBadge}>{ACCOUNT_TYPE_LABELS[communityAccountType]}</Text>}
 
                 {highestRank && (
                   <View
@@ -200,13 +176,16 @@ export default function UserProfileHeader({
 // الستايلات كما هي بدون أي تغيير
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    profileHeaderRoot: { backgroundColor: theme.background, paddingBottom: 8 },
+    profileHeaderRoot: {
+      backgroundColor: theme.background,
+      paddingBottom: 8,
+      overflow: "hidden",
+    },
     profileHeaderContainer: {
       width: "100%",
-      aspectRatio: 4 / 3,
-      minHeight: 250,
-      maxHeight: 270,
+      height: 270,
       backgroundColor: theme.surface,
+      overflow: "hidden",
     },
     profileBackgroundImage: { resizeMode: "cover" },
     headerOverlay: {
@@ -269,6 +248,7 @@ const createStyles = (theme: ThemeColors) =>
       textShadowOffset: { width: -1, height: 1 },
       textShadowRadius: 10,
     },
+    communityRoleBadge: { ...TYPOGRAPHY.caption, color: "#FFFFFF", backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
     rankBadge: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -290,10 +270,10 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 3,
     },
     tagChipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    settingsIcon: { position: "absolute", top: 50, right: 20 },
+    settingsIcon: { position: "absolute", top: 34, right: 20 },
     editBackgroundIcon: {
       position: "absolute",
-      top: 50,
+      top: 34,
       left: 20,
       backgroundColor: "rgba(0,0,0,0.4)",
       padding: 6,

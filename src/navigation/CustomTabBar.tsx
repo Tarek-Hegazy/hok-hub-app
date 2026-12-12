@@ -109,7 +109,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         <TabBarButton
           label="المجتمع"
           iconName="people-outline"
-          onPress={() => navigation.navigate("المجتمع")}
+          onPress={() => navigation.navigate("Community")}
           isFocused={state.index === 1}
           theme={theme}
         />

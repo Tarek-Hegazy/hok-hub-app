@@ -8,8 +8,9 @@ import ChatScreen from "../screens/ChatsScreen"; // <-- وضيف السطر ده
 import ProfileScreen from "../screens/ProfileScreen";
 import CustomTabBar from "./CustomTabBar"; // <-- 1. استيراد المكون الجديد
 import StoreScreen from "../screens/StoreScreen";
+import { AppTabParamList } from "./types";
 
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<AppTabParamList>();
 
 export default function TabNavigator() {
   return (
@@ -20,7 +21,7 @@ export default function TabNavigator() {
     >
       <Tab.Screen name="الرئيسية" component={HomeScreen} />
       {/* <Tab.Screen name="الأبطال" component={HeroesScreen} /> */}
-      <Tab.Screen name="المجتمع" component={CommunityScreen} />
+      <Tab.Screen name="Community" component={CommunityScreen} />
       <Tab.Screen name="الأحداث" component={StoreScreen} />
       {/* <Tab.Screen name="الشركاء" component={PartnersScreen} /> */}
       <Tab.Screen name="المحادثات" component={ChatScreen} />

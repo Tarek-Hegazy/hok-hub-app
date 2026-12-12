@@ -1,6 +1,6 @@
 // src/navigation/RootNavigator.tsx
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { NavigationContainer, useNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useSelector } from "react-redux";
@@ -15,6 +15,7 @@ import LoginScreen from "../screens/auth/LoginScreen";
 import SignUpScreen from "../screens/auth/SignUpScreen";
 import SplashScreen from "../screens/SplashScreen";
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
+import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -28,6 +29,23 @@ export default function RootNavigator() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
   const profileComplete = Boolean(profile?.tags && Object.keys(profile.tags).length > 0);
+
+  const handleCommunityNotificationTap = useCallback((tap: CommunityNotificationTap) => {
+    if (tap.screen !== "Community") return;
+    navigationRef.navigate("MainApp", {
+      screen: "Tabs",
+      params: { screen: "Community", params: { eventId: tap.eventId } },
+    });
+  }, [navigationRef]);
+
+  useEffect(() => {
+    if (!session?.user.id || !navigationReady) return;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    void initializePushNotifications(session.user.id, handleCommunityNotificationTap)
+      .then((cleanup) => { if (cancelled) cleanup(); else unsubscribe = cleanup; });
+    return () => { cancelled = true; unsubscribe?.(); };
+  }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
 
   useEffect(() => {
     if (!session || profileStatus !== "succeeded" || !profileComplete || !navigationReady) return;

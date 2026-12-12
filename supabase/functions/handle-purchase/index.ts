@@ -26,7 +26,10 @@ async function handlePurchase(supabaseAdmin, user, options) {
 
   const result = Array.isArray(data) ? data[0] : data;
   if (!result?.ok) {
-    throw new Error(result?.message || "تعذر إتمام عملية الشراء");
+    const code = String(result?.code ?? "PURCHASE_FAILED");
+    const message = String(result?.message ?? "تعذر إتمام عملية الشراء");
+    const queriedTable = result?.queried_table ? `, table=${String(result.queried_table)}` : "";
+    throw new Error(`[${code}] ${message} (item_type=${itemType}, item_id=${String(itemId ?? "")}${queriedTable})`);
   }
   return result;
 }

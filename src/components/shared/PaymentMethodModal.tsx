@@ -138,7 +138,6 @@ export default function PaymentMethodModal({
   );
 }
 
-// 🔹 (الستايلز مأخوذة من الـ GiftModal مع إضافات)
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
