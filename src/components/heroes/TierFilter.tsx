@@ -21,7 +21,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 52 }}>
+    <View style={{ height: 44 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -76,15 +76,15 @@ function TierChip({ label, active, onPress, theme }: { label: string; active: bo
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 6,
-    paddingHorizontal: 16,
-    gap: 8,
-    paddingBottom: 6,
+    marginTop: 2,
+    paddingHorizontal: 14,
+    gap: 6,
+    paddingBottom: 2,
   },
 
   chip: {
-    height: 38,
-    paddingHorizontal: 16,
+    height: 40,
+    paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
 

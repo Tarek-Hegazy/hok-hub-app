@@ -42,8 +42,8 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   if (!normalizedBuilds.length) return null;
 
   const selectedBuild: HeroBuild = normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
-  // Keep source order: row-reverse places index 0 at the RTL starting edge.
-  const renderedItemIds = [...(selectedBuild.itemIds || [])];
+  // Reverse the source sequence so boots begin on the left in the RTL row.
+  const renderedItemIds = [...(selectedBuild.itemIds || [])].reverse();
 
   const spell = allSpells.find((s) => String(s.id) === String(selectedBuild.spellId));
   const quickViewItem = allItems.find((item) => String(item.id) === quickViewItemId) ?? null;
@@ -75,24 +75,13 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
       )}
       {/* Selected Build */}
       <View style={styles.buildContainer}>
-        <ScrollView horizontal style={styles.itemsScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.itemsContainer}>
-          {renderedItemIds.map((itemId, index) => (
-            <React.Fragment key={itemId}>
-              <View style={styles.itemWrapper}>
-                <EquipmentAvatar itemId={itemId} onPress={setQuickViewItemId} />
-              </View>
-
-              {index < renderedItemIds.length - 1 && (
-                <Ionicons
-                  name="chevron-forward-outline"
-                  size={18}
-                  color={theme.primary}
-                  style={{ marginBottom: 10 }}
-                />
-              )}
-            </React.Fragment>
+        <View style={styles.itemsGrid}>
+          {renderedItemIds.map((itemId) => (
+            <View key={itemId} style={styles.itemWrapper}>
+              <EquipmentAvatar itemId={itemId} onPress={setQuickViewItemId} />
+            </View>
           ))}
-        </ScrollView>
+        </View>
 
         {!!(selectedBuild.arcanas?.length || arcanaRows.length) && (
           <View style={styles.arcanaContainer}>
@@ -205,8 +194,7 @@ function createStyles(theme: ThemeColors) {
       flexWrap: "wrap",
 
       gap: 8,
-
-      // marginBottom: 14,
+      marginBottom: 10,
     },
 
     tabChip: {
@@ -242,29 +230,24 @@ function createStyles(theme: ThemeColors) {
       gap: 12,
     },
 
-    itemsContainer: {
+    itemsGrid: {
       flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      justifyContent: "center",
       alignItems: "center",
-      gap: 5,
-      paddingHorizontal: 10,
-      paddingVertical: 9,
-    },
-    itemsScroll: {
+      gap: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 10,
       borderRadius: 16,
       borderWidth: 1,
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
     },
     itemWrapper: {
+      width: "30%",
       alignItems: "center",
       justifyContent: "center",
-      minHeight: 76,
-      paddingHorizontal: 3,
-      paddingTop: 6,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surface,
+      minHeight: 68,
     },
 
     buildDescription: {

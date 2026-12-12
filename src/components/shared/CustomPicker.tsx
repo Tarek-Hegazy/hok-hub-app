@@ -20,6 +20,7 @@ interface Props {
   selectedValue: string | null;
   onValueChange: (value: string | null) => void;
   modalTitle?: string;
+  compact?: boolean;
 }
 
 const windowHeight = Dimensions.get("window").height;
@@ -30,9 +31,10 @@ export default function CustomPicker({
   selectedValue,
   onValueChange,
   modalTitle = "اختر",
+  compact = false,
 }: Props) {
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, compact), [theme, compact]);
   const [modalVisible, setModalVisible] = useState(false);
 
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
@@ -195,7 +197,7 @@ export default function CustomPicker({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, compact: boolean) =>
   StyleSheet.create({
     pickerButton: {
       flexDirection: "row",
@@ -206,7 +208,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.border,
       paddingHorizontal: 12,
-      height: 45,
+      height: compact ? 48 : 45,
       flex: 1,
     },
     pickerButtonText: {

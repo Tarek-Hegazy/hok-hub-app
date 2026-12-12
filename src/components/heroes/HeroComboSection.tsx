@@ -243,13 +243,9 @@ function createStyles(theme: ThemeColors) {
     },
     comboStepContainer: {
       alignItems: "center",
-      width: 56,
-      paddingHorizontal: 5,
-      paddingVertical: 7,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surfaceElevated,
+      width: 52,
+      paddingVertical: 2,
+      backgroundColor: "transparent",
     },
 
     comboStepImage: {
@@ -257,7 +253,7 @@ function createStyles(theme: ThemeColors) {
       height: 40,
       borderRadius: 20,
       borderWidth: 2,
-      borderColor: theme.surface,
+      borderColor: theme.primary,
     },
 
     skillTagContainer: {

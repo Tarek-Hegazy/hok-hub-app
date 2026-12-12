@@ -36,6 +36,7 @@ interface Props {
   alwaysVisible?: boolean;
 
   showClearButton?: boolean;
+  compact?: boolean;
 }
 
 const SEARCH_ONLY_HEIGHT = 60;
@@ -51,15 +52,16 @@ export default function FilterControls({
   showSearchInput = true,
   alwaysVisible = false,
   showClearButton = true,
+  compact = false,
 }: Props) {
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, compact), [theme, compact]);
   const showInputClearButton = searchQuery.length > 0;
   const hasFilters = filters.length > 0;
 
   const targetHeight = showSearchInput
     ? hasFilters
-      ? SEARCH_WITH_FILTERS_HEIGHT
+      ? SEARCH_WITH_FILTERS_HEIGHT - (compact ? 12 : 0)
       : SEARCH_ONLY_HEIGHT
     : FILTERS_ONLY_HEIGHT;
 
@@ -133,7 +135,7 @@ export default function FilterControls({
               >
                 <Ionicons
                   name="close-circle-outline"
-                  size={24}
+                  size={20}
                   color={theme.textSecondary}
                 />
               </TouchableOpacity>
@@ -147,6 +149,7 @@ export default function FilterControls({
                   selectedValue={filter.selectedValue}
                   onValueChange={filter.onValueChange}
                   modalTitle={filter.modalTitle}
+                  compact={compact}
                 />
               </View>
             ))}
@@ -157,7 +160,7 @@ export default function FilterControls({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, compact: boolean) =>
   StyleSheet.create({
     container: {
       backgroundColor: theme.navbar,
@@ -170,11 +173,11 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 10,
       borderWidth: 1,
       borderColor: theme.border,
-      minHeight: 44,
+      minHeight: compact ? 42 : 44,
       paddingHorizontal: 10,
       paddingVertical: 4,
       marginHorizontal: 15,
-      marginTop: 7,
+      marginTop: compact ? 5 : 7,
     },
     searchIcon: {
       marginLeft: 10,
@@ -186,7 +189,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
-      paddingVertical: 6,
+      paddingVertical: compact ? 4 : 6,
     },
     inputClearButton: { padding: 5 },
     separator: {
@@ -196,20 +199,22 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       paddingHorizontal: 15,
-      marginTop: 10,
-      paddingBottom: 10,
+      marginTop: compact ? 6 : 10,
+      paddingBottom: compact ? 6 : 10,
     },
     pickerContainer: {
       flex: 1,
-      marginRight: 10,
+      marginRight: compact ? 8 : 10,
     },
     mainClearButton: {
-      backgroundColor: theme.background,
+      backgroundColor: compact ? "transparent" : theme.background,
       borderRadius: 4,
-      borderWidth: 1,
+      borderWidth: compact ? 0 : 1,
       borderColor: theme.border,
-      padding: 8,
-      height: 45,
+      width: compact ? 48 : undefined,
+      padding: compact ? 0 : 8,
+      height: compact ? 48 : 45,
       justifyContent: "center",
+      alignItems: "center",
     },
   });
