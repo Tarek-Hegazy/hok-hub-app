@@ -82,7 +82,7 @@ export default function HeroSkillsSection({ skills }: Props) {
                   // style={styles.skillTabImage}
                   style={[
                     styles.skillTabImage,
-                    active && styles.skillBadgeActive,
+                    active && styles.skillTabImageActive,
                   ]}
                   contentFit="cover"
                 />
@@ -242,7 +242,12 @@ const createStyles = (theme: ThemeColors) =>
       height: 52,
       borderRadius: 26,
       borderWidth: 1,
-      borderColor: theme.separator,
+      borderColor: theme.primary,
+    },
+
+    skillTabImageActive: {
+      borderWidth: 3,
+      borderColor: theme.accent,
     },
 
     skillBadge: {
@@ -259,6 +264,7 @@ const createStyles = (theme: ThemeColors) =>
     skillBadgeActive: {
       backgroundColor: theme.badgeBackground,
       borderColor: theme.primary,
+      borderWidth: 1,
     },
 
     skillBadgeText: {

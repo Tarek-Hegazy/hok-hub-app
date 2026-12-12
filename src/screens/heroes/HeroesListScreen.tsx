@@ -363,6 +363,7 @@ export default function HeroesListScreen() {
           setSelectedTier(null);
         }}
         alwaysVisible
+        compact
       />
       <TierFilter
         tiers={tiers}
@@ -374,7 +375,7 @@ export default function HeroesListScreen() {
           flex: 1,
           minHeight: 0,
           marginHorizontal: 6,
-          marginTop: 6,
+          marginTop: 3,
           borderRadius: 20,
           overflow: "hidden",
           backgroundColor: theme.surface,
@@ -410,7 +411,7 @@ export default function HeroesListScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     listContent: {
-      paddingTop: 8,
+      paddingTop: 4,
       paddingBottom: 24,
       flexGrow: 1,
     },

@@ -181,23 +181,23 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomColor: theme.separator,
     },
     rowPressable: {
-      minHeight: 94,
+      minHeight: 82,
       flexDirection: "row-reverse",
       alignItems: "center",
       flex: 1,
       minWidth: 0,
-      paddingHorizontal: 10,
+      paddingHorizontal: 8,
     },
     voteButton: {
-      width: 42,
-      height: 52,
+      width: 40,
+      height: 48,
       alignItems: "center",
       justifyContent: "center",
     },
 
     image: {
-      width: 60,
-      height: 60,
+      width: 54,
+      height: 54,
 
       borderRadius: 30,
       overflow: "hidden",
@@ -245,8 +245,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tierContainer: {
-      width: 42,
-      height: 42,
+      width: 38,
+      height: 38,
 
       borderRadius: RADIUS.md,
 

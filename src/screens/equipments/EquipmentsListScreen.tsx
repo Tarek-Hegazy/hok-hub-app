@@ -301,7 +301,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 30,
 
       borderWidth: 1.5,
-      borderColor: theme.border,
+      borderColor: theme.primary,
     },
 
     itemName: {
