@@ -1,7 +1,7 @@
 // src/screens/ProfileScreen.tsx
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, ScrollView, StyleSheet } from "react-native";
+import React, { useState, useMemo } from "react";
+import { View, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
@@ -27,13 +27,10 @@ import BackgroundActionsModal from "../components/profile/BackgroundActionsModal
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { useNetworkStatus } from "../hooks/useNetworkStatus"; // ٢
-import { fetchAllColorData, ProfileColor } from "../store/slices/colorsSlice"; // ✨ استيراد
 import AppLoader from "../components/shared/AppLoader";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
-import ProfileStatsCard from "../components/profile/ProfileStatsCard";
 
-const USERNAME_CHANGE_COST = 500;
 
 export default function ProfileScreen() {
   const navigation = useNavigation<AppNavigationProp>(); // ✨ أضف هذا السطر هنا
@@ -64,42 +61,10 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(false);
   const [newUsername, setNewUsername] = useState("");
 
-  // ✨✨✨ أضف هذا الـ hook بالكامل ✨✨✨
-  // هذا الـ ref سيخزن "المستوى القديم" للمقارنة
-  const previousLevelRef = useRef<number | undefined>(profile?.level);
-
-  useEffect(() => {
-    // نتأكد أن البروفايل موجود وأن المستوى الجديد أكبر من القديم
-    if (
-      profile &&
-      previousLevelRef.current !== undefined &&
-      profile.level > previousLevelRef.current
-    ) {
-      console.log(
-        `🎉 LEVEL UP! From ${previousLevelRef.current} to ${profile.level}`,
-      );
-
-      // ✨✨✨ هذا هو التعديل ✨✨✨
-      // بدلاً من فتح مودال، سنعرض "Toast" أنيق
-      Toast.show({
-        type: "success", // نوع التنبيه (أخضر)
-        text1: `🎉 تهانينا! 🎉`,
-        text2: `لقد وصلت إلى المستوى ${profile.level}! استمر في التقدم!`,
-      });
-    }
-
-    // في كل مرة يتم تحديث البروفايل، قم بتخزين المستوى الحالي كـ "قديم"
-    previousLevelRef.current = profile?.level;
-  }, [profile]); // سيعمل هذا الـ hook في كل مرة يتغير فيها كائن البروفايل
-
   const [usernameConfirm, setUsernameConfirm] = useState({
     visible: false,
     newName: "",
   });
-  const [colorConfirm, setColorConfirm] = useState<{
-    visible: boolean;
-    item?: ProfileColor;
-  }>({ visible: false });
   // const { pickAndUploadAvatar } = useAvatarUploader();
 
   // --- Handlers for Header Actions ---
@@ -109,7 +74,7 @@ export default function ProfileScreen() {
     // ✨ أضف حارس الإنترنت هنا ✨
     if (!isConnected) {
       Toast.show({
-        type: "erroe",
+        type: "error",
         text1: "غير متصل",
         text2: "هذه الميزة تتطلب اتصالاً بالإنترنت.",
       });
@@ -126,9 +91,9 @@ export default function ProfileScreen() {
   const handleChangeAvatar = async () => {
     setAvatarModalVisible(false);
     // ✨ أضف حارس الإنترنت هنا ✨
-    if (!isConnected) {
+    if (Platform.OS !== "web" && !isConnected) {
       Toast.show({
-        type: "erroe",
+        type: "error",
         text1: "غير متصل",
         text2: "تغيير الصورة يتطلب اتصالاً بالإنترنت.",
       });
@@ -184,7 +149,7 @@ export default function ProfileScreen() {
   const handleSaveUsername = (name: string) => {
     setUsernameModalVisible(false); // 1. اقفل مودل تغيير الاسم
     setNewUsername(name); // 2. (الأهم) خزّن الاسم الجديد في الـ state
-    setConfirmVisible(true); // 3. (الأهم) افتح المودل بتاع "تأكيد الخصم"
+    setConfirmVisible(true);
   };
 
   // const handleBuyColor = (item: ProfileColor) => {
@@ -218,48 +183,12 @@ export default function ProfileScreen() {
   //   }
   // };
 
-  const handleConfirmColorBuy = async () => {
-    const item = colorConfirm.item;
-    if (!item || !user) return;
-    setColorConfirm({ visible: false });
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "handle-purchase",
-        { body: { action: "BUY_NAME_COLOR", payload: { colorId: item.id } } },
-      );
-      if (data?.error) throw new Error(data.error);
-      if (error) throw error;
-      await dispatch(fetchProfile({ user, lastSync: null }));
-      await dispatch(fetchAllColorData(user.id));
-      Toast.show({
-        type: "success",
-        text1: "تم بنجاح",
-        text2: "تم شراء اللون بنجاح!",
-      });
-    } catch (err: any) {
-      Toast.show({
-        type: "error",
-        text1: "حدث خطأ",
-        text2: err.message || "فشل شراء اللون.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleConfirmUsernameChange = async () => {
     if (!user) return;
     setConfirmVisible(false);
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke(
-        "handle-purchase",
-        {
-          body: { action: "UPDATE_USERNAME", payload: { newUsername } },
-        },
-      );
-      if (data.error) throw new Error(data.error);
+      const { error } = await supabase.from("profiles").update({ username: newUsername }).eq("id", user.id);
       if (error) throw error;
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({
@@ -351,7 +280,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenContainer edges={["top", "bottom", "left", "right"]}>
+    <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
         {session && profile ? (
           <UserProfileHeader
@@ -367,9 +296,12 @@ export default function ProfileScreen() {
         ) : (
           <GuestProfileHeader theme={theme} />
         )}
-        {profile && <ProfileStatsCard profile={profile} />}
 
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.lowerContent}
+          contentContainerStyle={styles.lowerContentInner}
+          showsVerticalScrollIndicator={false}
+        >
           <ProfileMenuList theme={theme} />
           <ProfileAuthActions
             isLoggedIn={!!session}
@@ -413,17 +345,9 @@ export default function ProfileScreen() {
           <ConfirmationModal
             visible={isConfirmVisible}
             title="تأكيد تغيير الاسم"
-            message={`سيتم خصم ${USERNAME_CHANGE_COST} نقطة. هل أنت متأكد؟`}
+            message="هل تريد حفظ اسم المستخدم الجديد؟"
             onConfirm={handleConfirmUsernameChange}
             onCancel={() => setConfirmVisible(false)}
-          />
-          <ConfirmationModal
-            visible={colorConfirm.visible}
-            title="تأكيد شراء اللون"
-            message={`هل تريد شراء "${colorConfirm.item?.name}" مقابل ${colorConfirm.item?.cost} نقطة؟`}
-            onConfirm={handleConfirmColorBuy}
-            onCancel={() => setColorConfirm({ visible: false })}
-            confirmText="شراء"
           />
           {/* ✨✨✨ أضف هذا المودال الجديد هنا ✨✨✨ */}
         </>
@@ -440,4 +364,6 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
+    lowerContent: { flex: 1, backgroundColor: theme.background },
+    lowerContentInner: { flexGrow: 1, backgroundColor: theme.background },
   });

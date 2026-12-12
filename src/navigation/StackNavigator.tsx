@@ -23,8 +23,6 @@ import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
 import EmblemsListScreen from "../screens/emblems/EmblemsListScreen";
 import EquipmentDetailScreen from "../screens/equipments/EquipmentDetailScreen";
-import BackgroundStoreScreen from "../screens/BackgroundStoreScreen";
-import MyBackgroundsScreen from "../screens/MyBackgroundsScreen"; // استيراد
 import ShopManagementScreen from "../screens/ShopManagementScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -129,16 +127,6 @@ export default function StackNavigator() {
         name="EquipmentDetail"
         component={EquipmentDetailScreen}
         options={{ headerShown: false }} // 👈 مهم لإخفاء الهيدر الافتراضي (لأنك عملت هيدر ثابت بنفسك)
-      />
-      <Stack.Screen
-        name="BackgroundStore"
-        component={BackgroundStoreScreen}
-        options={{ headerShown: true, headerTitle: "متجر الخلفيات" }}
-      />
-      <Stack.Screen
-        name="MyBackgrounds"
-        component={MyBackgroundsScreen}
-        options={{ headerShown: true }}
       />
       <Stack.Screen
         name="OffersList"

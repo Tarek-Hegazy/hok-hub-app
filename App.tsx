@@ -31,11 +31,7 @@ import "react-native-url-polyfill/auto";
 
 import { fetchVideoViews } from "./src/store/slices/videoViewsSlice";
 import { RealtimeChannel } from "@supabase/supabase-js"; // ١
-import { fetchAllBackgroundData } from "./src/store/slices/backgroundsSlice"; // استيراد fetchAllBackgroundData
 import { fetchSectionViews } from "./src/store/slices/sectionViewsSlice";
-import { fetchAllColorData } from "./src/store/slices/colorsSlice";
-import { fetchAllFontData } from "./src/store/slices/fontsSlice";
-import { fetchAllBorderData } from "./src/store/slices/bordersSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
@@ -95,66 +91,6 @@ function RealtimeManager() {
       // --- المستمعات العامة (تعمل دائمًا) ---
       console.log("📡 [Realtime] Setting up public listeners...");
 
-      // متجر الخلفيات
-      allChannels.push(
-        supabase
-          .channel("public:profile_backgrounds")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "profile_backgrounds" },
-            () => {
-              console.log("🔔 [Realtime] Backgrounds store updated!");
-              if (userRef.current)
-                dispatch(fetchAllBackgroundData(userRef.current.id));
-            },
-          )
-          .subscribe(),
-      );
-      // متجر الألوان
-      allChannels.push(
-        supabase
-          .channel("public:profile_name_colors")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "profile_name_colors" },
-            () => {
-              console.log("🔔 [Realtime] Colors store updated!");
-              if (userRef.current)
-                dispatch(fetchAllColorData(userRef.current.id));
-            },
-          )
-          .subscribe(),
-      );
-      // متجر الخطوط
-      allChannels.push(
-        supabase
-          .channel("public:profile_name_fonts")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "profile_name_fonts" },
-            () => {
-              console.log("🔔 [Realtime] Fonts store updated!");
-              if (userRef.current)
-                dispatch(fetchAllFontData(userRef.current.id));
-            },
-          )
-          .subscribe(),
-      );
-      // متجر الإطارات
-      allChannels.push(
-        supabase
-          .channel("public:profile_avatar_borders")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "profile_avatar_borders" },
-            () => {
-              console.log("🔔 [Realtime] Borders store updated!");
-              if (userRef.current)
-                dispatch(fetchAllBorderData(userRef.current.id));
-            },
-          )
-          .subscribe(),
-      );
       // عداد مشاهدات الفيديو
       allChannels.push(
         supabase
@@ -254,24 +190,6 @@ function RealtimeManager() {
             )
             .subscribe(),
         );
-        allChannels.push(
-          supabase
-            .channel("public:user_owned_backgrounds")
-            .on(
-              "postgres_changes",
-              {
-                event: "*",
-                schema: "public",
-                table: "user_owned_backgrounds",
-                filter: `user_id=eq.${userId}`,
-              },
-              () => {
-                console.log("🔔 [Realtime] Owned backgrounds updated!");
-                if (userRef.current) dispatch(fetchAllBackgroundData(userId));
-              },
-            )
-            .subscribe(),
-        );
       }
     };
 
@@ -296,9 +214,6 @@ function AppContent() {
     console.log("App content mounted. Fetching all video views...");
     dispatch(fetchVideoViews());
     dispatch(fetchSectionViews()); // ✅ إضافة
-    dispatch(fetchAllColorData("")); // نرسل user.id فارغًا لأن الدالة تتوقعه
-    dispatch(fetchAllFontData(""));
-    dispatch(fetchAllBorderData(""));
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());

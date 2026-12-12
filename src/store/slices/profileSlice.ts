@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { User } from "@supabase/supabase-js";
+import { getProfileBackgroundId, ProfileBackgroundId } from "../../constants/profileBackgrounds";
 
 export interface ProfileTags {
   gender: "male" | "female" | null;
@@ -24,7 +25,7 @@ export interface Profile {
   xp: number;
   is_verified: boolean;
   is_premium: boolean;
-  account_type: string | null; // (ده الـ 'role' بتاعك، نوعه app_role في الداتا بيز)
+  account_type: string | null;
   tags: ProfileTags | null;
   short_id: string | null;
   active_background_id: string | null; // ✨ أضف هذا السطر
@@ -90,7 +91,10 @@ export const fetchProfile = createAsyncThunk(
           if (insertError) throw insertError;
           // نرجع البروفايل الجديد مع وقت المزامنة
           return {
-            profile: newProfile as Profile,
+            profile: {
+              ...newProfile,
+              active_background_id: getProfileBackgroundId(newProfile.active_background_id),
+            } as Profile,
             syncTime: new Date().toISOString(),
           };
         }
@@ -100,7 +104,13 @@ export const fetchProfile = createAsyncThunk(
     }
 
     // إذا تم العثور على بروفايل محدث، نرجعه مع وقت المزامنة
-    return { profile: data as Profile, syncTime: new Date().toISOString() };
+    return {
+      profile: {
+        ...data,
+        active_background_id: getProfileBackgroundId(data.active_background_id),
+      } as Profile,
+      syncTime: new Date().toISOString(),
+    };
   }
 );
 
@@ -108,6 +118,12 @@ const profileSlice = createSlice({
   name: "profile",
   initialState,
   reducers: {
+    setProfileAvatarUrl: (state, action: PayloadAction<string>) => {
+      if (state.profile) state.profile.avatar_url = action.payload;
+    },
+    setActiveBackgroundId: (state, action: PayloadAction<ProfileBackgroundId>) => {
+      if (state.profile) state.profile.active_background_id = action.payload;
+    },
     clearProfile: (state) => {
       state.profile = null;
       state.status = "idle";
@@ -137,5 +153,5 @@ const profileSlice = createSlice({
   },
 });
 
-export const { clearProfile } = profileSlice.actions;
+export const { clearProfile, setProfileAvatarUrl, setActiveBackgroundId } = profileSlice.actions;
 export default profileSlice.reducer;

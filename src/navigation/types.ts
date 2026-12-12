@@ -11,11 +11,19 @@ export type OnboardingStackParamList = {
 export type OnboardingNavigationProp =
   NativeStackNavigationProp<OnboardingStackParamList>;
 
+export type AppTabParamList = {
+  "الرئيسية": undefined;
+  Community: { eventId?: string } | undefined;
+  "الأحداث": undefined;
+  "المحادثات": undefined;
+  "الحساب": undefined;
+};
+
 // 2. تم التعديل على الـ RootStackParamList الأصلي بتاعك
 export type RootStackParamList = {
-  Tabs: undefined;
+  Tabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Splash: undefined;
-  MainApp: { screen?: "HeroesList" } | undefined; // الشاشة الرئيسية مع إمكانية استعادة قائمة الأبطال بعد تسجيل الدخول
+  MainApp: { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
 
   // --- 👇 الإضافات الجديدة هنا 👇 ---
   // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
@@ -42,8 +50,6 @@ export type RootStackParamList = {
 
   EditProfile: undefined; // ✅ أضف هذا السطر
 
-  BackgroundStore: undefined; // ✅ أضف هذا السطر
-  MyBackgrounds: undefined; // ✨ أضف هذا السطر
 
   // الشاشات التي كانت في الدرج (زي ما كانت)
   About: undefined;

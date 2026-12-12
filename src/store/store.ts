@@ -24,10 +24,6 @@ import sectionsReducer from "./slices/sectionsSlice"; // <-- 1. استيراد
 import authReducer from "./slices/authSlice"; // <-- 1. استيراد
 import profileReducer from "./slices/profileSlice"; // <-- 1. استيراد
 import onboardingReducer from "./slices/onboardingSlice";
-import backgroundsReducer from "./slices/backgroundsSlice";
-import colorsReducer from "./slices/colorsSlice";
-import fontsReducer from "./slices/fontsSlice";
-import bordersReducer from "./slices/bordersSlice";
 import videoViewsReducer from "./slices/videoViewsSlice"; // استيراد
 import sectionViewsReducer from "./slices/sectionViewsSlice";
 import eventsReducer from "./slices/eventsSlice"; // ✨ استيراد
@@ -55,9 +51,6 @@ const persistConfig = {
     "sections",
     "profile",
     "backgrounds",
-    "colors",
-    "fonts",
-    "borders",
     "videoViews", // ✨ أضف هذا السطر فقط ✨
     "sectionViews",
     "events",
@@ -81,10 +74,6 @@ const rootReducer = combineReducers({
   auth: authReducer, // <-- 3. إضافة
   profile: profileReducer, // <-- 3. إضافة
   onboarding: onboardingReducer,
-  backgrounds: backgroundsReducer, // ٢. إضافة الـ Reducer الجديد هنا
-  colors: colorsReducer, // ٢. إضافة الـ Reducer الجديد هنا
-  fonts: fontsReducer, // ٢. إضافة الـ Reducer الجديد هنا
-  borders: bordersReducer, // ٢. إضافة الـ Reducer الجديد هنا
   videoViews: videoViewsReducer, // ✅ إضافة
   sectionViews: sectionViewsReducer, // ✅ إضافة
   events: eventsReducer, // ✨ إضافة

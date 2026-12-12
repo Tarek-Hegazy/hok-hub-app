@@ -37,6 +37,7 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
           width: size,
           height: size,
           borderRadius: size / 2,
+          overflow: "hidden",
           borderWidth: 2,
           borderColor: theme.primary,
         }}
@@ -46,16 +47,16 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
 
   // --- الحالة الاحترافية (الترتيب النهائي الصحيح) ---
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }}>
       {/* الطبقة السفلية: صورة المستخدم، مقصوصة بواسطة القناع */}
       {/* هذه الطبقة الآن شفافة في كل مكان ما عدا الدائرة الوسطى */}
       <MaskedView
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, styles.circularClip]}
         maskElement={
           // القناع السليم: (معتم على خلفية شفافة)
           <Image
             source={{ uri: border.mask_url }}
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, styles.circularClip]}
             contentFit="cover"
           />
         }
@@ -64,7 +65,7 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
         {/* ستظهر فقط "داخل" الدائرة المعتمة للقناع */}
         <Image
           source={avatarSource}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, styles.circularClip]}
           contentFit="cover"
           onError={() => setAvatarLoadFailed(true)}
         />
@@ -75,9 +76,13 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
       {/* أي "زوائد" هنا ستظهر "فوق" صورة المستخدم المقصوصة */}
       <Image
         source={{ uri: border.image_url }}
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, styles.circularClip]}
         contentFit="cover"
       />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  circularClip: { borderRadius: 9999, overflow: "hidden" },
+});

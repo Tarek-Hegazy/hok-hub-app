@@ -1,117 +1,133 @@
-// src/hooks/useAvatarUploader.ts
-
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../lib/supabaseClient";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
-import { fetchProfile } from "../store/slices/profileSlice";
+import { fetchProfile, setProfileAvatarUrl } from "../store/slices/profileSlice";
 
 type UploadResult = { success: boolean; error?: string };
 
-export function useAvatarUploader() {
-  // تم تغيير اسم المتغير ليعبر عن "الرفع" فقط
-  const [isUploading, setIsUploading] = useState(false);
-  // ١. ✨ حالة جديدة لتتبع "فتح المعرض"
-  const [isPickerOpening, setIsPickerOpening] = useState(false);
+function errorMessage(error: unknown): string {
+  if (error && typeof error === "object" && "message" in error) {
+    return String((error as { message: unknown }).message);
+  }
+  return String(error ?? "خطأ غير معروف");
+}
 
+function getAvatarStoragePath(avatarUrl: string | null): string | null {
+  if (!avatarUrl) return null;
+  try {
+    const pathname = new URL(avatarUrl).pathname;
+    const marker = "/storage/v1/object/public/avatars/";
+    const markerIndex = pathname.indexOf(marker);
+    if (markerIndex < 0) return null;
+    return pathname.slice(markerIndex + marker.length).split("/").map(decodeURIComponent).join("/") || null;
+  } catch {
+    return null;
+  }
+}
+
+export function useAvatarUploader() {
+  const [isUploading, setIsUploading] = useState(false);
+  const [isPickerOpening, setIsPickerOpening] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
 
   const pickAndUploadAvatar = async (): Promise<UploadResult> => {
-    if (!user || !profile)
-      return { success: false, error: "المستخدم غير موجود" };
+    if (!user || !profile) return { success: false, error: "تعذر العثور على ملفك الشخصي." };
 
+    let uploadedPath: string | null = null;
     try {
-      // ٢. ✨ ابدأ لودر "فتح المعرض" فورًا
       setIsPickerOpening(true);
-
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== "granted") {
-        return {
-          success: false,
-          error: "نحتاج إلى صلاحية الوصول لمعرض الصور.",
-        };
+      if (Platform.OS !== "web") {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) return { success: false, error: "يرجى السماح بالوصول إلى معرض الصور لتغيير الصورة." };
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.5,
+        quality: 0.7,
       });
+      if (result.canceled) return { success: false };
+      const image = result.assets?.[0];
+      if (!image?.uri) return { success: false, error: "لم يتمكن التطبيق من قراءة الصورة المحددة." };
+      if (image.fileSize && image.fileSize > 5 * 1024 * 1024) {
+        return { success: false, error: "اختر صورة حجمها أقل من 5 ميجابايت." };
+      }
 
-      // ٣. ✨ أغلق لودر "فتح المعرض" بمجرد انتهاء عملية الاختيار
       setIsPickerOpening(false);
-
-      if (result.canceled) {
-        return { success: false };
-      }
-
-      const image = result.assets[0];
-      const maxSizeInBytes = 1 * 1024 * 1024; // 1 MB
-      if (image.fileSize && image.fileSize > maxSizeInBytes) {
-        return {
-          success: false,
-          error: "الرجاء اختيار صورة بحجم أقل من 1 ميجابايت.",
-        };
-      }
-
-      // ٤. ✨ ابدأ لودر "الرفع" الآن
       setIsUploading(true);
+      const fileExtension = (value?: string | null) => value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();
+      const extension = fileExtension(image.fileName)
+        || image.mimeType?.split("/").pop()?.toLowerCase()
+        || fileExtension(image.uri.split(/[?#]/)[0])
+        || "jpg";
+      const normalizedExtension = extension === "jpeg" ? "jpg" : extension;
+      const contentType = image.mimeType || (normalizedExtension === "jpg" ? "image/jpeg" : `image/${normalizedExtension}`);
+      const filePath = `${user.id}/${Date.now()}.${normalizedExtension}`;
+      const webFile = (image as ImagePicker.ImagePickerAsset & { file?: Blob }).file;
+      const response = webFile ? null : await fetch(image.uri);
+      if (response && !response.ok) throw new Error(`تعذر قراءة الصورة المحددة (HTTP ${response.status}).`);
+      const imageBytes = webFile ? await webFile.arrayBuffer() : await response!.arrayBuffer();
+      if (!imageBytes.byteLength) throw new Error("ملف الصورة المحددة فارغ أو غير قابل للقراءة.");
 
-      const oldAvatarUrl = profile.avatar_url;
-      if (oldAvatarUrl) {
-        const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-        if (oldFilePath) {
-          await supabase.storage.from("avatars").remove([oldFilePath]);
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(filePath, imageBytes, {
+        contentType,
+        upsert: false,
+      });
+      if (uploadError) throw new Error(`تعذر رفع الصورة: ${uploadError.message}`);
+      uploadedPath = filePath;
+
+      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      if (!urlData.publicUrl) throw new Error("تعذر إنشاء رابط للصورة بعد رفعها.");
+      const cacheBustedUrl = `${urlData.publicUrl}${urlData.publicUrl.includes("?") ? "&" : "?"}t=${Date.now()}`;
+
+      const { data: updatedProfile, error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: cacheBustedUrl })
+        .eq("id", user.id)
+        .select("avatar_url")
+        .single();
+      if (updateError) throw new Error(`تعذر حفظ الصورة في الملف الشخصي: ${updateError.message}`);
+      if (!updatedProfile?.avatar_url) throw new Error("لم يتم تأكيد تحديث الصورة في الملف الشخصي.");
+
+      dispatch(setProfileAvatarUrl(updatedProfile.avatar_url));
+      const oldPath = getAvatarStoragePath(profile.avatar_url);
+      if (oldPath && oldPath !== filePath) {
+        try {
+          const { error: removeError } = await supabase.storage.from("avatars").remove([oldPath]);
+          if (removeError) console.warn("Old avatar cleanup failed:", removeError.message);
+        } catch (removeError) {
+          console.warn("Old avatar cleanup failed:", errorMessage(removeError));
         }
       }
 
-      const fileExt = image.uri.split(".").pop();
-      const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
-      const formData = new FormData();
-      formData.append("file", {
-        uri: image.uri,
-        name: `photo.${fileExt}`,
-        type: `image/${fileExt}`,
-      } as any);
-
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(newFilePath, formData);
-      if (uploadError) throw uploadError;
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("avatars").getPublicUrl(newFilePath);
-      if (!publicUrl) throw new Error("لم يتم العثور على رابط الصورة.");
-
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: publicUrl })
-        .eq("id", user.id);
-      if (updateError) throw updateError;
-
-      await dispatch(fetchProfile({ user, lastSync: null }));
-
+      const refresh = await dispatch(fetchProfile({ user, lastSync: null }));
+      if (fetchProfile.rejected.match(refresh)) {
+        console.warn("Avatar was saved, but refreshing profile data failed:", refresh.error.message);
+      }
       return { success: true };
-    } catch (err: any) {
-      console.error("Avatar Upload Error:", err.message);
-      return { success: false, error: "حدث خطأ أثناء معالجة الصورة." };
+    } catch (error) {
+      if (uploadedPath) {
+        try {
+          const { error: cleanupError } = await supabase.storage.from("avatars").remove([uploadedPath]);
+          if (cleanupError) console.warn("Failed to clean up incomplete avatar upload:", cleanupError.message);
+        } catch (cleanupError) {
+          console.warn("Failed to clean up incomplete avatar upload:", errorMessage(cleanupError));
+        }
+      }
+      const message = errorMessage(error);
+      console.error("Avatar update failed:", message);
+      return { success: false, error: message.startsWith("تعذر") || message.startsWith("لم ") ? message : `تعذر تحديث الصورة الشخصية: ${message}` };
     } finally {
-      // ٥. ✨ تأكد من إغلاق كل اللودرات في النهاية كإجراء وقائي
       setIsPickerOpening(false);
       setIsUploading(false);
     }
   };
 
-  return {
-    isUploading, // هذا لودر الرفع
-    isPickerOpening, // ٦. ✨ قم بإرجاع الحالة الجديدة
-    pickAndUploadAvatar,
-  };
+  return { isUploading, isPickerOpening, pickAndUploadAvatar };
 }

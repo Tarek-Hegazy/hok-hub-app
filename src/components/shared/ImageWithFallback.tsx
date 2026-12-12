@@ -47,7 +47,7 @@ export default function ImageWithFallback({
   const contentFit = convertResizeModeToContentFit(props.resizeMode);
 
   return (
-    <View style={style}>
+    <View style={[style, { overflow: "hidden" }]}>
       <Image
         source={source}
         style={styles.image}
