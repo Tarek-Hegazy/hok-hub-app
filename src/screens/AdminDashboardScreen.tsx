@@ -141,7 +141,7 @@ export default function AdminDashboardScreen() {
       <View style={styles.center}>
         <Text style={styles.errorText}>{error}</Text>
         <Text style={styles.hint}>
-          تأكد إن SQL لوحة الأدمن اتشغل وإن حسابك is_admin.
+          تأكد إن SQL لوحة الأدمن اتشغل وإن نوع حسابك ADMIN.
         </Text>
       </View>
     );

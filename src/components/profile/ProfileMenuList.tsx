@@ -24,7 +24,7 @@ const LINKS = [
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
   const isAdmin = useSelector(
-    (state: RootState) => state.profile.profile?.is_admin
+    (state: RootState) => state.profile.profile?.account_type === "ADMIN"
   );
   const styles = createStyles(theme);
 
