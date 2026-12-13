@@ -41,7 +41,7 @@ async function attachOwners(offers: AccountOffer[]): Promise<AccountOffer[]> {
   const ownerIds = [...new Set(offers.map((o) => o.owner_id))];
   if (ownerIds.length === 0) return offers;
   const { data: owners } = await supabase
-    .from("profiles")
+    .from("community_author_profiles")
     .select("id, username, avatar_url, account_type")
     .in("id", ownerIds);
   const byId = new Map((owners ?? []).map((o: any) => [o.id, o]));

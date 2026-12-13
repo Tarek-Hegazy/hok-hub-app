@@ -43,7 +43,7 @@ export default function OwnerIdentityRow({
 
   const openProfile = async () => {
     const { data, error } = await supabase
-      .from("profiles")
+      .from("community_author_profiles")
       .select(
         "id, username, avatar_url, account_type, short_id, tags, highest_rank_id, active_background_id"
       )
