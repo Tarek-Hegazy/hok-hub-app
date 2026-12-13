@@ -2,6 +2,7 @@
 // Account offers (عروض الحسابات): one listing per user.
 // Table/bucket/policies: see account_offers SQL (RLS enforced server-side).
 
+import { Platform } from "react-native";
 import { supabase } from "../lib/supabaseClient";
 import { uploadImage, deleteImage } from "../lib/storage";
 
@@ -202,7 +203,23 @@ export async function uploadOfferImage(
   userId: string
 ): Promise<string> {
   const compressed = await compressImage(localUri);
-  return uploadImage(ACCOUNT_IMAGES_BUCKET, compressed, userId);
+  if (Platform.OS !== "web") {
+    return uploadImage(ACCOUNT_IMAGES_BUCKET, compressed, userId);
+  }
+  // Web: the picker/manipulator hand back blob: or data: URIs, which the
+  // native file-system reader in storage.ts cannot read. Upload the blob
+  // directly instead.
+  const response = await fetch(compressed);
+  const blob = await response.blob();
+  const contentType = blob.type || "image/jpeg";
+  const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  const { error } = await supabase.storage
+    .from(ACCOUNT_IMAGES_BUCKET)
+    .upload(path, blob, { contentType });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from(ACCOUNT_IMAGES_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
 }
 
 export async function deleteOfferImages(urls: string[]): Promise<void> {

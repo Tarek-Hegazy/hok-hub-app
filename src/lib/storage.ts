@@ -72,7 +72,7 @@ export const deleteImage = async (
 
     // ✅ 2. استخراج المسار الفعلي داخل الباكت
     const assetUrl = new URL(publicUrl);
-    const trustedOrigin = new URL(SUPABASE_URL).origin;
+    const trustedOrigin = new URL(SUPABASE_URL || (supabase as any).supabaseUrl).origin;
     const pathPrefix = `/storage/v1/object/public/${bucketName}/`;
     if (assetUrl.origin !== trustedOrigin || !assetUrl.pathname.startsWith(pathPrefix)) {
       throw new Error("Invalid storage URL.");
