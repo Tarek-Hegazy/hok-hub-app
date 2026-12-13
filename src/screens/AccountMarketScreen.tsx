@@ -335,7 +335,7 @@ export default function AccountMarketScreen() {
             placeholder="العملة"
             modalTitle="تصفية حسب العملة"
             items={[
-              { label: "كل العملات", value: null },
+              { label: "العملة", value: null },
               ...currencies.map((code) => ({
                 label: currencyByCode(code).nameAr,
                 value: code,
@@ -365,7 +365,7 @@ export default function AccountMarketScreen() {
             placeholder="الرانك"
             modalTitle="تصفية حسب الرانك"
             items={[
-              { label: "كل الرانكات", value: null },
+              { label: "الرانك", value: null },
               ...TOP_RANKS.map((r) => ({ label: r.name_ar, value: r.rank_key })),
             ]}
             selectedValue={rankKey}
