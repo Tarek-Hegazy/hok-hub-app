@@ -25,7 +25,6 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
-import CustomPicker from "../components/shared/CustomPicker";
 import ToastAwareModal from "../components/shared/ToastAwareModal";
 import { HOK_RANKS } from "../constants/ranks";
 import { currencyByCode, formatPrice } from "../constants/currencies";
@@ -180,6 +179,59 @@ const RangeSheet = ({
   );
 };
 
+
+interface ListSheetProps {
+  visible: boolean;
+  title: string;
+  items: { label: string; value: string | null }[];
+  selectedValue: string | null;
+  onClose: () => void;
+  onSelect: (value: string | null) => void;
+}
+
+const ListSheet = ({ visible, title, items, selectedValue, onClose, onSelect }: ListSheetProps) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  return (
+    <ToastAwareModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.sheetOverlay}>
+          <TouchableWithoutFeedback>
+            <View style={styles.sheetBox}>
+              <View style={styles.sheetHeader}>
+                <Text style={styles.sheetTitle}>{title}</Text>
+                <TouchableOpacity style={styles.sheetClose} onPress={onClose}>
+                  <Ionicons name="close" size={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.listGrid}>
+                {items.map((item) => {
+                  const active = item.value === selectedValue;
+                  return (
+                    <TouchableOpacity
+                      key={item.label}
+                      style={[styles.listItem, active && styles.listItemActive]}
+                      onPress={() => {
+                        onSelect(item.value);
+                        onClose();
+                      }}
+                    >
+                      <Text style={[styles.listItemText, active && styles.listItemTextActive]}>
+                        {item.label}
+                      </Text>
+                      {active && <Ionicons name="checkmark" size={16} color={theme.primary} />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </ToastAwareModal>
+  );
+};
+
 const parseNum = (text: string): number | null => {
   const n = parseFloat(text.replace(/[^0-9.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -216,7 +268,7 @@ export default function AccountMarketScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [minSkins, setMinSkins] = useState("");
   const [maxSkins, setMaxSkins] = useState("");
-  const [openSheet, setOpenSheet] = useState<"price" | "skins" | null>(null);
+  const [openSheet, setOpenSheet] = useState<"price" | "skins" | "currency" | "rank" | null>(null);
 
   const filtersRef = useRef({ currency, rankKey, minPrice, maxPrice, minSkins, maxSkins });
   filtersRef.current = { currency, rankKey, minPrice, maxPrice, minSkins, maxSkins };
@@ -310,7 +362,7 @@ export default function AccountMarketScreen() {
       </Text>
       <Ionicons
         name="chevron-down"
-        size={16}
+        size={14}
         color={active ? theme.primary : theme.textSecondary}
       />
     </TouchableOpacity>
@@ -331,20 +383,11 @@ export default function AccountMarketScreen() {
           />
         </TouchableOpacity>
         <View style={styles.filterSlot}>
-          <CustomPicker
-            placeholder="العملة"
-            modalTitle="تصفية حسب العملة"
-            items={[
-              { label: "العملة", value: null },
-              ...currencies.map((code) => ({
-                label: currencyByCode(code).nameAr,
-                value: code,
-              })),
-            ]}
-            selectedValue={currency}
-            onValueChange={setCurrency}
-            compact
-          />
+          {rangeButton(
+            currency ? currencyByCode(currency).nameAr : "العملة",
+            currency !== null,
+            () => setOpenSheet("currency")
+          )}
         </View>
         <View style={styles.filterSlot}>
           {rangeButton(
@@ -361,17 +404,11 @@ export default function AccountMarketScreen() {
           )}
         </View>
         <View style={styles.filterSlot}>
-          <CustomPicker
-            placeholder="الرانك"
-            modalTitle="تصفية حسب الرانك"
-            items={[
-              { label: "الرانك", value: null },
-              ...TOP_RANKS.map((r) => ({ label: r.name_ar, value: r.rank_key })),
-            ]}
-            selectedValue={rankKey}
-            onValueChange={setRankKey}
-            compact
-          />
+          {rangeButton(
+            rankKey ? rankNameAr(rankKey) : "الرانك",
+            rankKey !== null,
+            () => setOpenSheet("rank")
+          )}
         </View>
       </View>
 
@@ -445,6 +482,29 @@ export default function AccountMarketScreen() {
         }}
       />
 
+      <ListSheet
+        visible={openSheet === "currency"}
+        title="تصفية حسب العملة"
+        items={[
+          { label: "كل العملات", value: null },
+          ...currencies.map((code) => ({ label: currencyByCode(code).nameAr, value: code })),
+        ]}
+        selectedValue={currency}
+        onClose={() => setOpenSheet(null)}
+        onSelect={setCurrency}
+      />
+      <ListSheet
+        visible={openSheet === "rank"}
+        title="تصفية حسب الرانك"
+        items={[
+          { label: "كل الرانكات", value: null },
+          ...TOP_RANKS.map((r) => ({ label: r.name_ar, value: r.rank_key })),
+        ]}
+        selectedValue={rankKey}
+        onClose={() => setOpenSheet(null)}
+        onSelect={setRankKey}
+      />
+
       <ConfirmationModal
         visible={loginModal}
         title="تسجيل الدخول مطلوب"
@@ -476,7 +536,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     clearButton: {
       width: 40,
-      height: 48,
+      height: 40,
       borderRadius: 4,
       borderWidth: 1,
       borderColor: theme.error,
@@ -494,11 +554,11 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 4,
       borderWidth: 1,
       borderColor: theme.border,
-      paddingHorizontal: 8,
-      height: 48,
+      paddingHorizontal: 6,
+      height: 40,
     },
     filterButtonActive: { borderColor: theme.primary, backgroundColor: theme.primarySoft },
-    filterButtonText: { ...TYPOGRAPHY.caption, color: theme.textPrimary, flexShrink: 1 },
+    filterButtonText: { ...TYPOGRAPHY.caption, fontSize: 12.5, color: theme.textPrimary, flexShrink: 1 },
     filterButtonTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
     sheetOverlay: {
       flex: 1,
@@ -559,6 +619,22 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     sheetApplyText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    listGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    listItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 46,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.background,
+    },
+    listItemActive: { borderColor: theme.primary, backgroundColor: theme.primarySoft },
+    listItemText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary },
+    listItemTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
     listContent: { padding: 16, paddingBottom: 96 },
     columnWrapper: { gap: 12 },
     card: {
