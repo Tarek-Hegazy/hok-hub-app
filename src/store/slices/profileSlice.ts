@@ -52,65 +52,66 @@ const initialState: ProfileState = {
 export const fetchProfile = createAsyncThunk(
   "profile/fetchProfile",
   async (params: { user: User; lastSync: string | null }) => {
-    // نبدأ ببناء الاستعلام الأساسي
-    let query = supabase.from("profiles").select("*").eq("id", params.user.id);
-
-    // إذا كان لدينا تاريخ مزامنة سابق، نطلب فقط التحديثات الجديدة
-    if (params.lastSync) {
-      query = query.gt("updated_at", params.lastSync);
-    }
-
-    // ننفذ الاستعلام
-    const { data, error } = await query.single();
-
-    // إذا حدث خطأ غير متوقع (غير "عدم وجود نتائج")، نوقفه
-    if (error && error.code !== "PGRST116") {
-      throw error;
-    }
-
-    // إذا لم يرجع الاستعلام أي بيانات (إما لأن البروفايل غير موجود أو لأنه لم يتم تحديثه)
-    if (!data) {
-      // حالة خاصة: إذا لم يكن هناك بروفايل على الإطلاق، نقوم بإنشاء واحد
-      // هذا سيحدث مرة واحدة فقط للمستخدم الجديد
-      if (!params.lastSync) {
-        // نتأكد أننا لا نملك بروفايل قديم
-        const { data: existingProfile } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("id", params.user.id)
-          .single();
-        if (!existingProfile) {
-          const { data: newProfile, error: insertError } = await supabase
-            .from("profiles")
-            .insert({
-              id: params.user.id,
-              username: params.user.email?.split("@")[0],
-            })
-            .select()
-            .single();
-          if (insertError) throw insertError;
-          // نرجع البروفايل الجديد مع وقت المزامنة
-          return {
-            profile: {
-              ...newProfile,
-              active_background_id: getProfileBackgroundId(newProfile.active_background_id),
-            } as Profile,
-            syncTime: new Date().toISOString(),
-          };
-        }
-      }
-      // إذا كان البروفايل موجودًا ولكنه لم يتغير، نرجع null مع وقت المزامنة الجديد
-      return { profile: null, syncTime: new Date().toISOString() };
-    }
-
-    // إذا تم العثور على بروفايل محدث، نرجعه مع وقت المزامنة
-    return {
+    const wrap = (row: any) => ({
       profile: {
-        ...data,
-        active_background_id: getProfileBackgroundId(data.active_background_id),
+        ...row,
+        active_background_id: getProfileBackgroundId(row.active_background_id),
       } as Profile,
       syncTime: new Date().toISOString(),
+    });
+
+    const selectProfile = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", params.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
     };
+
+    // Incremental sync: only return the row when it changed.
+    if (params.lastSync) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", params.user.id)
+        .gt("updated_at", params.lastSync)
+        .maybeSingle();
+      if (error) throw error;
+      return data
+        ? wrap(data)
+        : { profile: null, syncTime: new Date().toISOString() };
+    }
+
+    const existing = await selectProfile();
+    if (existing) return wrap(existing);
+
+    // First login: create the profile row. A DB trigger may create it at
+    // the same moment, and the email prefix may already be taken as a
+    // username, so recover from both instead of failing into guest mode.
+    const baseUsername =
+      params.user.email?.split("@")[0]?.replace(/[^a-zA-Z0-9_]/g, "") ||
+      "player";
+    const candidates = [
+      baseUsername,
+      `${baseUsername}_${params.user.id.slice(0, 6)}`,
+      `player_${params.user.id.slice(0, 8)}`,
+    ];
+    let lastError: unknown = null;
+    for (const username of candidates) {
+      const { data: newProfile, error: insertError } = await supabase
+        .from("profiles")
+        .insert({ id: params.user.id, username })
+        .select()
+        .single();
+      if (!insertError && newProfile) return wrap(newProfile);
+      lastError = insertError;
+      // Row may have appeared meanwhile (trigger/race): use it.
+      const raced = await selectProfile().catch(() => null);
+      if (raced) return wrap(raced);
+    }
+    throw lastError ?? new Error("Could not create profile");
   }
 );
 

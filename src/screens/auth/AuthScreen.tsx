@@ -174,7 +174,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       borderRadius: 4,
       paddingHorizontal: 15,
-      // color: theme.textPrimary,
+      color: theme.textPrimary,
       ...TYPOGRAPHY.body,
       borderWidth: 1,
       borderColor: theme.border,
