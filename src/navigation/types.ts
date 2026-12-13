@@ -49,6 +49,7 @@ export type RootStackParamList = {
   AccountMarket: undefined; // 🔹 إضافة جديدة لسوق الحسابات
   AccountOfferDetail: { offerId: string };
   AccountOfferForm: undefined;
+  AdminDashboard: undefined;
 
   EditProfile: undefined; // ✅ أضف هذا السطر
 

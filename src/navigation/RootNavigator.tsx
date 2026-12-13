@@ -15,6 +15,47 @@ import AuthScreen from "../screens/auth/AuthScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import SignUpScreen from "../screens/auth/SignUpScreen";
 import SplashScreen from "../screens/SplashScreen";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { signOut } from "../services/authService";
+
+function BannedScreen() {
+  return (
+    <View style={bannedStyles.container}>
+      <Text style={bannedStyles.title}>تم حظر حسابك</Text>
+      <Text style={bannedStyles.text}>
+        حسابك محظور من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.
+      </Text>
+      <TouchableOpacity
+        style={bannedStyles.button}
+        onPress={() => void signOut()}
+      >
+        <Text style={bannedStyles.buttonText}>تسجيل الخروج</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const bannedStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    gap: 12,
+    backgroundColor: "#111111",
+  },
+  title: { fontSize: 24, fontWeight: "bold", color: "#FF5D5D" },
+  text: { fontSize: 16, color: "#CCCCCC", textAlign: "center" },
+  button: {
+    backgroundColor: "#CC9C53",
+    borderRadius: 12,
+    paddingHorizontal: 24,
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { fontSize: 16, color: "#1A1408" },
+});
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
 
@@ -104,7 +145,9 @@ export default function RootNavigator() {
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (
-          profile.tags && Object.keys(profile.tags).length > 0 ? (
+          profile.is_banned ? (
+            <Stack.Screen name="Splash" component={BannedScreen} />
+          ) : profile.tags && Object.keys(profile.tags).length > 0 ? (
             <Stack.Screen name="MainApp" component={StackNavigator} />
           ) : (
             <Stack.Screen name="Onboarding" component={OnboardingNavigator} />

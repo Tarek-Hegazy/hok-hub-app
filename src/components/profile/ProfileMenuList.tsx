@@ -6,6 +6,8 @@ import { AppNavigationProp } from "../../navigation/types";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ThemeSwitch from "../settings/ThemeSwitch";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 interface Props {
   theme: ThemeColors;
@@ -21,11 +23,24 @@ const LINKS = [
 
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
+  const isAdmin = useSelector(
+    (state: RootState) => state.profile.profile?.is_admin
+  );
   const styles = createStyles(theme);
 
   return (
     <View style={styles.menuContainer}>
       <ThemeSwitch />
+      {isAdmin && (
+        <TouchableOpacity
+          style={styles.menuItem}
+          onPress={() => navigation.navigate("AdminDashboard")}
+          accessibilityRole="button"
+        >
+          <Text style={styles.menuItemText}>لوحة الأدمن</Text>
+          <Ionicons name="stats-chart-outline" size={21} color={theme.primary} />
+        </TouchableOpacity>
+      )}
       {LINKS.map(({ route, label, icon }) => (
         <TouchableOpacity
           key={route}
