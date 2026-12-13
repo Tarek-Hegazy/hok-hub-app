@@ -24,6 +24,9 @@ import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
 import EmblemsListScreen from "../screens/emblems/EmblemsListScreen";
 import EquipmentDetailScreen from "../screens/equipments/EquipmentDetailScreen";
 import ShopManagementScreen from "../screens/ShopManagementScreen";
+import AccountMarketScreen from "../screens/AccountMarketScreen";
+import AccountOfferDetailScreen from "../screens/AccountOfferDetailScreen";
+import AccountOfferFormScreen from "../screens/AccountOfferFormScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
@@ -137,6 +140,21 @@ export default function StackNavigator() {
         name="OfferDetail"
         component={OfferDetailScreen}
         options={{ title: "تفاصيل العرض" }}
+      />
+      <Stack.Screen
+        name="AccountMarket"
+        component={AccountMarketScreen}
+        options={{ title: "سوق الحسابات" }}
+      />
+      <Stack.Screen
+        name="AccountOfferDetail"
+        component={AccountOfferDetailScreen}
+        options={{ title: "تفاصيل الحساب" }}
+      />
+      <Stack.Screen
+        name="AccountOfferForm"
+        component={AccountOfferFormScreen}
+        options={{ title: "عرضي للبيع" }}
       />
       <Stack.Screen
         name="ShopManagement"

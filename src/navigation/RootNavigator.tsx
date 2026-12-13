@@ -3,8 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { NavigationContainer, useNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useSelector } from "react-redux";
-import { RootState } from "../store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../store/store";
+import { fetchProfile } from "../store/slices/profileSlice";
 import { RootStackParamList } from "./types";
 
 // ... (استيراد كل شاشاتك)
@@ -29,6 +30,25 @@ export default function RootNavigator() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
   const profileComplete = Boolean(profile?.tags && Object.keys(profile.tags).length > 0);
+  const dispatch = useDispatch<AppDispatch>();
+  const profileRetries = React.useRef(0);
+
+  // Signed in but profile not loaded yet (first login / transient failure):
+  // keep retrying instead of falling back to the guest stack, which showed
+  // "زائر" with a sign-out button and skipped onboarding.
+  useEffect(() => {
+    if (!session?.user || profile) {
+      profileRetries.current = 0;
+      return;
+    }
+    if (profileStatus === "loading") return;
+    if (profileRetries.current >= 5) return;
+    profileRetries.current += 1;
+    const timer = setTimeout(() => {
+      dispatch(fetchProfile({ user: session.user, lastSync: null }));
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [session, profile, profileStatus, dispatch]);
 
   const handleCommunityNotificationTap = useCallback((tap: CommunityNotificationTap) => {
     if (tap.screen !== "Community") return;
@@ -80,7 +100,7 @@ export default function RootNavigator() {
         screenOptions={{ headerShown: false }}
       >
         {/* --- الحالة الأولى: التحميل --- */}
-        {!isInitialized || (session && profileStatus === "loading") ? (
+        {!isInitialized || (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (

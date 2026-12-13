@@ -211,7 +211,7 @@ const createStyles = (theme: ThemeColors) =>
 
     title: {
       ...TYPOGRAPHY.h2,
-      fontSize: 22,
+      fontSize: 19,
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
     },

@@ -14,6 +14,8 @@ module.exports = function (api) {
         {
           moduleName: "@env",
           path: ".env",
+          // يسمح بغياب متغيرات .env في بناء الويب (Vercel) من غير ما البناء يقع
+          allowUndefined: true,
         },
       ],
     ],
