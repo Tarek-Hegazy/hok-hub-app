@@ -3,14 +3,14 @@ export type CommunityColorAccountType = "ADMIN" | "MODERATOR" | "STREAMER" | "CO
 export const ACCOUNT_TYPE_NAME_COLORS: Record<CommunityColorAccountType, string[]> = {
   STREAMER: ["#8A5A00"],
   CONTENT_CREATOR: ["#8A5A00"],
-  SHOP_OWNER: ["#0A4D8C", "#0A6CFF"],
+  SHOP_OWNER: ["#0B5FA5", "#1B8FE0"],
   MODERATOR: ["#B42332"],
   ADMIN: ["#B42332"],
 };
 
 export function getAccountTypeNameColors(accountType: CommunityColorAccountType, darkMode: boolean): string[] {
   if (accountType === "CONTENT_CREATOR" || accountType === "STREAMER") return [darkMode ? "#E2B84A" : "#805600"];
-  if (accountType === "SHOP_OWNER") return darkMode ? ["#5EC8FF", "#0A6CFF"] : ["#0A4D8C", "#0A6CFF"];
+  if (accountType === "SHOP_OWNER") return darkMode ? ["#8FDCFF", "#2E9BFF"] : ["#0B5FA5", "#1B8FE0"];
   return [darkMode ? "#FF6675" : "#B42332"];
 }
 
