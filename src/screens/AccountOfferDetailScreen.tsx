@@ -1,0 +1,342 @@
+// src/screens/AccountOfferDetailScreen.tsx
+// تفاصيل عرض حساب: المعرض أول ما الشاشة تفتح + الأقسام + التواصل.
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  Linking,
+} from "react-native";
+import { useSelector } from "react-redux";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
+import Toast from "react-native-toast-message";
+import { RootState } from "../store/store";
+import { useTheme } from "../context/ThemeContext";
+import { ThemeColors } from "../theme/theme";
+import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
+import { AppNavigationProp, RootStackParamList } from "../navigation/types";
+import ImageWithFallback from "../components/shared/ImageWithFallback";
+import ImageGalleryModal from "../components/shared/ImageGalleryModal";
+import ConfirmationModal from "../components/shared/ConfirmationModal";
+import { formatPrice } from "../constants/currencies";
+import {
+  AccountOffer,
+  deleteMyOffer,
+  fetchOfferById,
+  incrementOfferViews,
+} from "../services/accountOffers";
+import { rankNameAr } from "./AccountMarketScreen";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
+export default function AccountOfferDetailScreen() {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  const navigation = useNavigation<AppNavigationProp>();
+  const route = useRoute<RouteProp<RootStackParamList, "AccountOfferDetail">>();
+  const userId = useSelector((s: RootState) => s.auth.session?.user?.id ?? null);
+
+  const [offer, setOffer] = useState<AccountOffer | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const countedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const row = await fetchOfferById(route.params.offerId);
+        if (cancelled) return;
+        setOffer(row);
+        if (row && !countedRef.current && row.owner_id !== userId) {
+          countedRef.current = true;
+          incrementOfferViews(row.id)
+            .then((count) =>
+              setOffer((prev) => (prev ? { ...prev, views_count: count } : prev))
+            )
+            .catch(() => {});
+        }
+      } catch {
+        Toast.show({ type: "error", text1: "فشل تحميل العرض" });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [route.params.offerId, userId]);
+
+  const images = useMemo(() => {
+    if (!offer) return [];
+    const all = [offer.cover_image_url, ...offer.gallery_images].filter(
+      (u): u is string => !!u
+    );
+    return Array.from(new Set(all));
+  }, [offer]);
+
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator color={theme.primary} size="large" />
+      </View>
+    );
+  }
+  if (!offer) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.emptyText}>هذا العرض لم يعد متاحًا.</Text>
+      </View>
+    );
+  }
+
+  const isMine = offer.owner_id === userId;
+
+  const openWhatsApp = () => {
+    if (!offer.whatsapp_number) return;
+    const text = encodeURIComponent(
+      `مرحبًا، أنا مهتم بعرض حسابك على HokHub: «${offer.title}» بسعر ${formatPrice(
+        offer.price,
+        offer.currency
+      )}. هل ما زال متاحًا؟`
+    );
+    Linking.openURL(`https://wa.me/${offer.whatsapp_number}?text=${text}`).catch(() =>
+      Toast.show({ type: "error", text1: "تعذر فتح واتساب" })
+    );
+  };
+
+  const openFacebook = () => {
+    if (!offer.facebook_url) return;
+    const url = offer.facebook_url.startsWith("http")
+      ? offer.facebook_url
+      : `https://${offer.facebook_url}`;
+    Linking.openURL(url).catch(() =>
+      Toast.show({ type: "error", text1: "تعذر فتح الرابط" })
+    );
+  };
+
+  const confirmDelete = async () => {
+    setDeleteModal(false);
+    setDeleting(true);
+    try {
+      await deleteMyOffer(offer);
+      Toast.show({ type: "success", text1: "تم حذف العرض" });
+      navigation.goBack();
+    } catch {
+      Toast.show({ type: "error", text1: "فشل الحذف، حاول مرة أخرى" });
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* المعرض: أول حاجة بتظهر */}
+        {images.length > 0 ? (
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            style={styles.gallery}
+          >
+            {images.map((uri, index) => (
+              <TouchableOpacity
+                key={`${uri}-${index}`}
+                activeOpacity={0.95}
+                onPress={() => setViewerIndex(index)}
+              >
+                <ImageWithFallback uri={uri} style={styles.galleryImage} />
+                <View style={styles.imageCounter}>
+                  <Text style={styles.imageCounterText}>
+                    {index + 1} / {images.length}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        ) : (
+          <ImageWithFallback uri={null} style={styles.galleryImage} />
+        )}
+
+        <View style={styles.body}>
+          <Text style={styles.title}>{offer.title}</Text>
+          <Text style={styles.price}>
+            {formatPrice(offer.price, offer.currency)}
+            {offer.negotiable ? " · قابل للتفاوض" : " · سعر نهائي"}
+          </Text>
+
+          <View style={styles.metaRow}>
+            <View style={styles.metaChip}>
+              <Ionicons name="trophy-outline" size={15} color={theme.primary} />
+              <Text style={styles.metaText}>{rankNameAr(offer.rank_key)}</Text>
+            </View>
+            <View style={styles.metaChip}>
+              <Ionicons name="shirt-outline" size={15} color={theme.primary} />
+              <Text style={styles.metaText}>{offer.skins_count} سكين</Text>
+            </View>
+            <View style={styles.metaChip}>
+              <Ionicons name="eye-outline" size={15} color={theme.primary} />
+              <Text style={styles.metaText}>{offer.views_count} مشاهدة</Text>
+            </View>
+          </View>
+
+          {offer.sections.map((section, index) => (
+            <View key={index} style={styles.sectionBox}>
+              {!!section.title.trim() && (
+                <Text style={styles.sectionTitle}>{section.title}</Text>
+              )}
+              <Text style={styles.sectionBody}>{section.body}</Text>
+            </View>
+          ))}
+
+          {isMine ? (
+            <View style={styles.ownerRow}>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.editButton]}
+                onPress={() => navigation.navigate("AccountOfferForm")}
+              >
+                <Ionicons name="create-outline" size={18} color={theme.onPrimary} />
+                <Text style={styles.actionButtonText}>تعديل العرض</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.deleteButton]}
+                onPress={() => setDeleteModal(true)}
+                disabled={deleting}
+              >
+                <Ionicons name="trash-outline" size={18} color={theme.onError} />
+                <Text style={[styles.actionButtonText, { color: theme.onError }]}>
+                  حذف العرض
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.contactBox}>
+              {!!offer.whatsapp_number && (
+                <TouchableOpacity style={styles.whatsappButton} onPress={openWhatsApp}>
+                  <Ionicons name="logo-whatsapp" size={20} color={theme.onWhatsapp} />
+                  <Text style={styles.whatsappButtonText}>تواصل واتساب</Text>
+                </TouchableOpacity>
+              )}
+              {!!offer.facebook_url && (
+                <TouchableOpacity style={styles.facebookButton} onPress={openFacebook}>
+                  <Ionicons name="logo-facebook" size={20} color={theme.primary} />
+                  <Text style={styles.facebookButtonText}>حساب فيسبوك</Text>
+                </TouchableOpacity>
+              )}
+              <Text style={styles.safetyNote}>
+                نصيحة: اتفق على طريقة دفع آمنة وتأكد من بيانات الحساب قبل إتمام الشراء.
+              </Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      <ImageGalleryModal
+        visible={viewerIndex !== null}
+        onClose={() => setViewerIndex(null)}
+        imageUrls={images.map((url) => ({ url }))}
+        startIndex={viewerIndex ?? 0}
+      />
+      <ConfirmationModal
+        visible={deleteModal}
+        title="حذف العرض"
+        message="سيتم حذف عرضك وصوره نهائيًا. هل أنت متأكد؟"
+        confirmText="حذف"
+        cancelText="إلغاء"
+        onCancel={() => setDeleteModal(false)}
+        onConfirm={confirmDelete}
+      />
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.background },
+    center: { alignItems: "center", justifyContent: "center" },
+    scrollContent: { paddingBottom: 32 },
+    gallery: { width: SCREEN_WIDTH, height: SCREEN_WIDTH * 0.62 },
+    galleryImage: { width: SCREEN_WIDTH, height: SCREEN_WIDTH * 0.62 },
+    imageCounter: {
+      position: "absolute",
+      bottom: 10,
+      end: 12,
+      backgroundColor: theme.overlay,
+      borderRadius: 10,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+    imageCounterText: { ...TYPOGRAPHY.caption, color: theme.onImage },
+    body: { padding: 16, gap: 10 },
+    title: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    price: { ...TYPOGRAPHY.h4, color: theme.primary, fontFamily: APP_FONT.bold },
+    metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    metaChip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      borderRadius: 14,
+      paddingHorizontal: 10,
+      minHeight: 32,
+    },
+    metaText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
+    sectionBox: {
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      borderRadius: 14,
+      padding: 14,
+      gap: 6,
+    },
+    sectionTitle: { ...TYPOGRAPHY.body, color: theme.textPrimary, fontFamily: APP_FONT.bold },
+    sectionBody: { ...TYPOGRAPHY.body, color: theme.textSecondary },
+    contactBox: { gap: 10, marginTop: 6 },
+    whatsappButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      minHeight: 52,
+      borderRadius: 14,
+      backgroundColor: theme.whatsapp,
+    },
+    whatsappButtonText: { ...TYPOGRAPHY.button, color: theme.onWhatsapp, fontFamily: APP_FONT.bold },
+    facebookButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      minHeight: 52,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      borderColor: theme.primary,
+      backgroundColor: theme.surface,
+    },
+    facebookButtonText: { ...TYPOGRAPHY.button, color: theme.primary, fontFamily: APP_FONT.bold },
+    safetyNote: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "center" },
+    ownerRow: { flexDirection: "row", gap: 10, marginTop: 6 },
+    actionButton: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 52,
+      borderRadius: 14,
+    },
+    editButton: { backgroundColor: theme.primary },
+    deleteButton: { backgroundColor: theme.error },
+    actionButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    emptyText: { ...TYPOGRAPHY.body, color: theme.textMuted },
+  });

@@ -31,7 +31,7 @@ export const uploadImage = async (
 
     // 2. تحديد نوع واسم الملف
     const fileExt = localUri.split(".").pop() || "jpg";
-    const contentType = `image/${fileExt}`;
+    const contentType = fileExt === "jpg" ? "image/jpeg" : `image/${fileExt}`;
     const fileName = `${uuidv4()}.${fileExt}`;
     const filePath = `${userId}/${fileName}`;
 
