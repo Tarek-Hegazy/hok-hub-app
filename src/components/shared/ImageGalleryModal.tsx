@@ -60,7 +60,7 @@ export default function ImageGalleryModal({
               allSize && allSize > 1 ? (
                 <View style={styles.indicator}>
                   <Text style={styles.indicatorText}>
-                    {(currentIndex ?? 0) + 1} / {allSize}
+                    {currentIndex ?? 1} / {allSize}
                   </Text>
                 </View>
               ) : (
