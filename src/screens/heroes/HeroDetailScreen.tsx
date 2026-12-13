@@ -1,4 +1,4 @@
-﻿// src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
+// src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
@@ -6,13 +6,11 @@ import {
   Text,
   StyleSheet,
   StatusBar,
-  ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
-import { fetchVideoViews } from "../../store/slices/videoViewsSlice";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
@@ -34,6 +32,7 @@ import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
 import { GuideVideo } from "../../store/slices/heroesSlice";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
+import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { getHeroVideos, getHeroTextList, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
 import Animated, {
   useSharedValue,
@@ -70,10 +69,6 @@ export default function HeroDetailScreen() {
   const laneLabels = hero ? getLaneLabels(hero.lane) : [];
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
   const fetchedHeroIds = useRef(new Set<string>());
-
-  useEffect(() => {
-    if (guideVideos.length > 0) void dispatch(fetchVideoViews());
-  }, [dispatch, heroId, guideVideos.length]);
 
   useEffect(() => {
     if (!hero && heroesStatus !== "loading" && !fetchedHeroIds.current.has(String(heroId))) {
@@ -132,9 +127,7 @@ export default function HeroDetailScreen() {
     return (
       <ScreenContainer>
         {heroesStatus === "idle" || heroesStatus === "loading" ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={theme.primary} />
-          </View>
+          <SkeletonPlaceholder variant="detail" />
         ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyMessage}>
@@ -298,7 +291,6 @@ export default function HeroDetailScreen() {
           }
         }}
         video={videoModal.video}
-        onViewCountChanged={() => void dispatch(fetchVideoViews())}
       />
     </ScreenContainer>
   );
@@ -318,7 +310,7 @@ const createStyles = (theme: ThemeColors) =>
     emptyState: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: SPACING.sm },
     emptyMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "center" },
     emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primary, alignItems: "center" },
-    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.navbar },
+    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
     centered: {
       flex: 1,
       justifyContent: "center",
@@ -359,7 +351,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     scrollContent: {
-      paddingBottom: 30,
+      paddingBottom: SPACING.lg,
     },
 
     collapsedHeader: {

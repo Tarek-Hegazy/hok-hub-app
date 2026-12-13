@@ -72,7 +72,7 @@ export default function OfferDetailScreen() {
 
   const openInternalChat = () => {
     // (اللوج اللي اتفقنا عليه)
-    console.log("Navigating to internal chat with owner:", offer?.owner_id);
+    // Chat navigation will be handled by the authenticated conversation flow.
   };
 
   if (!offer) {
@@ -178,14 +178,14 @@ export default function OfferDetailScreen() {
             style={[styles.contactButton, styles.whatsappButton]}
             onPress={openWhatsApp}
           >
-            <Text style={styles.contactButtonText}>تواصل عبر واتساب</Text>
+            <Text style={styles.whatsappButtonText}>تواصل عبر واتساب</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
           style={[styles.contactButton, styles.appButton]}
           onPress={openInternalChat}
         >
-          <Text style={styles.contactButtonText}>تواصل عبر التطبيق</Text>
+          <Text style={styles.appButtonText}>تواصل عبر التطبيق</Text>
         </TouchableOpacity>
       </View>
       {/* --- 🔹 (نهاية التعديل) 🔹 --- */}
@@ -232,7 +232,7 @@ const createStyles = (theme: ThemeColors) =>
     title: {
       ...TYPOGRAPHY.h2,
       marginBottom: 16,
-      color: theme.navbar, // (لون النص الغامق عشان يبان على الزرار)
+      color: theme.textPrimary,
       // textAlign: "right",
     },
     description: {
@@ -298,9 +298,14 @@ const createStyles = (theme: ThemeColors) =>
     appButton: {
       backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
     },
-    contactButtonText: {
+    whatsappButtonText: {
       ...TYPOGRAPHY.h4, // 🔹 (الفونت بتاعك)
-      color: theme.navbar, // (لون النص الغامق عشان يبان على الزرار)
+      color: theme.onWhatsapp,
+      fontFamily: APP_FONT.bold, // 🔹 (الفونت البولـد)
+    },
+    appButtonText: {
+      ...TYPOGRAPHY.h4,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },
   });

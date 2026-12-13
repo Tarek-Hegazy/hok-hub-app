@@ -15,7 +15,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import CustomHeader from "../../components/shared/CustomHeader";
-import AppLoader from "../../components/shared/AppLoader";
+import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import TierFilter from "../../components/heroes/TierFilter";
 import { decodeUnicodeEscapes, localizedText } from "../../components/heroes/heroData";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -260,7 +260,12 @@ export default function HeroesListScreen() {
       .map((hero) => decodeUnicodeEscapes(hero.tier))
       .filter((tier): tier is string => Boolean(tier));
 
-    return [...new Set(values)];
+    const tierOrder = ["S", "A", "B", "C"];
+    return [...new Set(values)].sort((a, b) => {
+      const aIndex = tierOrder.indexOf(a.trim().toUpperCase());
+      const bIndex = tierOrder.indexOf(b.trim().toUpperCase());
+      return (aIndex < 0 ? tierOrder.length : aIndex) - (bIndex < 0 ? tierOrder.length : bIndex);
+    });
   }, [allHeroes]);
 
   const filteredHeroes = useMemo(() => {
@@ -320,11 +325,7 @@ export default function HeroesListScreen() {
     return (
       <ScreenContainer withImage>
         <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
-        <AppLoader
-          visible={true}
-          mode="fullscreen"
-          text="جاري تحميل الأبطال..."
-        />
+        <SkeletonPlaceholder variant="list" rows={6} />
       </ScreenContainer>
     );
   }
@@ -481,5 +482,5 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       textAlign: "right",
     },
-    tipClose: { padding: 4, marginStart: 8 },
+    tipClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginStart: 4 },
   });

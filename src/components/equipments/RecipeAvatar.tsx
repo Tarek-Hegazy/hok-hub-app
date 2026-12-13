@@ -7,7 +7,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
@@ -25,9 +25,9 @@ export default function RecipeAvatar({
   expanded = false,
   onPress,
 }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   const components = useSelector(
     (state: RootState) => state.recipeComponents.data,
@@ -84,7 +84,7 @@ export default function RecipeAvatar({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       alignItems: "center",
@@ -140,7 +140,7 @@ const createStyles = (theme: ThemeColors) =>
 
     quantityText: {
       fontSize: 9,
-      color: theme.background,
+      color: theme.onAccent,
       fontWeight: "700",
     },
 
@@ -157,7 +157,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 10,
 
       padding: 8,
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
     description: {
       ...TYPOGRAPHY.caption,

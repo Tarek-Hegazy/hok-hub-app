@@ -77,7 +77,6 @@ export default function FormImagePicker({
         onImageSelected(uri);
       }
     } catch (e) {
-      console.error("Picker Error:", e);
       Toast.show({
         type: "error",
         text1: "خطأ",

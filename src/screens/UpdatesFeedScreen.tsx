@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Image,
   ImageStyle,
+  FlatList,
   RefreshControl,
-  ScrollView,
   StyleProp,
   StyleSheet,
   Text,
@@ -514,6 +514,8 @@ function FeedItemCard({ item, heroes, styles }: { item: HokFeedItem; heroes: Her
   );
 }
 
+const MemoizedFeedItemCard = React.memo(FeedItemCard);
+
 export default function UpdatesFeedScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -521,7 +523,7 @@ export default function UpdatesFeedScreen() {
   const feedState = useSelector((state: RootState) => state?.hokFeed);
   const heroes = useSelector((state: RootState) => state.heroes?.data ?? []);
   const data = useMemo(() => normalizeHokFeedItems(feedState?.data)
-    .filter((item) => item.feed_type !== "homepage_posts"), [feedState?.data]);
+    .filter((item) => item.feed_type !== "homepage_posts").slice(0, 200), [feedState?.data]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   const status = feedState?.status === "loading" ? "loading" : "idle";
   const [refreshing, setRefreshing] = useState(false);
@@ -549,22 +551,34 @@ export default function UpdatesFeedScreen() {
     }
   }, [dispatch, lastSync]);
 
+  const renderItem = useCallback(({ item }: { item: HokFeedItem }) => (
+    <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
+  ), [heroes, styles]);
+  const listHeader = useMemo(() => (
+    <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
+  ), [styles]);
+  const listEmpty = useMemo(() => (
+    <View style={styles.emptyCard}>
+      <Text style={styles.emptyTitle}>{status === "loading" ? "\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a..." : "\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b"}</Text>
+      <Text style={styles.body}>{"\u0627\u0633\u062d\u0628 \u0644\u0644\u062a\u062d\u062f\u064a\u062b \u0623\u0648 \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0639\u0646\u062f \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a."}</Text>
+    </View>
+  ), [status, styles]);
+
   return (
     <ScreenContainer>
-      <ScrollView
+      <FlatList
+        data={data}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={listEmpty}
+        extraData={heroes}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.primary} colors={[theme.primary]} />}
-      >
-        <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
-        {data.length > 0 ? data.slice(0, 200).map((item) => (
-          <FeedItemCard key={item.id} item={item} heroes={heroes} styles={styles} />
-        )) : (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>{status === "loading" ? "\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a..." : "\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b"}</Text>
-            <Text style={styles.body}>{"\u0627\u0633\u062d\u0628 \u0644\u0644\u062a\u062d\u062f\u064a\u062b \u0623\u0648 \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0639\u0646\u062f \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a."}</Text>
-          </View>
-        )}
-      </ScrollView>
+        initialNumToRender={8}
+        windowSize={7}
+        removeClippedSubviews
+      />
     </ScreenContainer>
   );
 }

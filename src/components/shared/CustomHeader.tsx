@@ -9,7 +9,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import { APP_CONFIG } from "../../constants/app";
-import { SPACING, RADIUS, ICON_SIZE, HEADER } from "../../theme/layout";
+import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
 
 interface CustomHeaderProps {
   title?: string;
@@ -187,13 +187,13 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     placeholder: {
-      width: 40,
-      height: 40,
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
     },
 
     iconButton: {
-      width: 40,
-      height: 40,
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
 
       borderRadius: RADIUS.pill,
 
@@ -236,7 +236,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     notificationBadgeText: {
-      color: "#FFF",
+      color: theme.onError,
       fontSize: 10,
       fontFamily: APP_FONT.bold,
     },

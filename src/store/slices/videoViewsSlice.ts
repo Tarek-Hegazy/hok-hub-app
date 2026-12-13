@@ -1,6 +1,6 @@
 // src/store/slices/videoViewsSlice.ts
 
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 
 // تعريف شكل البيانات: كائن يربط كل videoId بعدد مشاهداته
@@ -33,7 +33,16 @@ export const fetchVideoViews = createAsyncThunk(
 const videoViewsSlice = createSlice({
   name: "videoViews",
   initialState,
-  reducers: {},
+  reducers: {
+    applyVideoViewCount: (
+      state,
+      action: PayloadAction<{ videoId: string; count: number | null }>,
+    ) => {
+      const { videoId, count } = action.payload;
+      if (count === null) delete state.views[videoId];
+      else state.views[videoId] = count;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchVideoViews.pending, (state) => {
@@ -49,4 +58,5 @@ const videoViewsSlice = createSlice({
   },
 });
 
+export const { applyVideoViewCount } = videoViewsSlice.actions;
 export default videoViewsSlice.reducer;

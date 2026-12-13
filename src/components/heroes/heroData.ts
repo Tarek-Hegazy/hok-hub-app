@@ -45,7 +45,9 @@ export function getSkillTagPresentation(tag: HeroSkillTag, fallbackText: string,
 }
 
 export function parseSkillDescription(value: unknown): Array<{ text: string; color?: string }> {
-  const source = decodeUnicodeEscapes(typeof value === "string" ? value : localizedText(value));
+  const source = decodeUnicodeEscapes(typeof value === "string" ? value : localizedText(value))
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li)\s*>/gi, "\n");
   const token = /<color\s*=\s*["']?([^>"']+)["']?\s*>|<\/color\s*>|<color\s*\/>/gi;
   const segments: Array<{ text: string; color?: string }> = [];
   let currentColor: string | undefined;

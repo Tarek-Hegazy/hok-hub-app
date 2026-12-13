@@ -83,7 +83,7 @@ const OfferCard = ({
         {
           backgroundColor: theme.surface,
           borderColor: theme.border,
-          borderWidth: 1,
+          borderWidth: 1.5,
         },
       ]}
     >
@@ -187,7 +187,6 @@ export default function OffersListScreen() {
     const handleRealtime = (
       payload: RealtimePostgresChangesPayload<ChargeOffer>,
     ) => {
-      console.log("Realtime Event Received!", payload);
 
       if (payload.eventType === "INSERT") {
         dispatch(realtimeOfferAdded(payload.new));
@@ -216,11 +215,9 @@ export default function OffersListScreen() {
       )
       .subscribe();
 
-    console.log("Subscribed to Realtime: charge_offers");
 
     // (تنظيف الاشتراك لما الشاشة تقفل)
     return () => {
-      console.log("Unsubscribing from Realtime: charge_offers");
       supabase.removeChannel(channel);
     };
   }, [dispatch]); // (عشان الـ useEffect ميرنش كل شوية)
@@ -263,7 +260,7 @@ export default function OffersListScreen() {
           style={[styles.addButton, { backgroundColor: theme.primary }]}
           onPress={() => navigation.navigate("ShopManagement")}
         >
-          <Text style={[styles.addButtonText, { color: theme.background }]}>
+          <Text style={[styles.addButtonText, { color: theme.onPrimary }]}>
             +
           </Text>
         </TouchableOpacity>
@@ -284,8 +281,10 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardContainer: {
       overflow: "hidden",
-      margin: 16,
-      borderRadius: 12,
+      marginHorizontal: 14,
+      marginTop: 10,
+      marginBottom: 14,
+      borderRadius: 16,
       elevation: 3,
       shadowOpacity: 0.1,
       shadowOffset: { width: 0, height: 2 },
@@ -294,8 +293,8 @@ const createStyles = (theme: ThemeColors) =>
     cardImage: {
       width: "100%",
       height: 180,
-      borderTopLeftRadius: 12,
-      borderTopRightRadius: 12,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
     },
     companyHeader: {
       position: "absolute",
@@ -342,7 +341,7 @@ const createStyles = (theme: ThemeColors) =>
     buttonContainer: {
       flexDirection: "row", // عشان يبقوا جنب بعض (يمين وشمال)
       borderTopWidth: 1,
-      borderColor: "rgba(0,0,0,0.1)", // خط فاصل خفيف
+      borderColor: theme.border,
     },
     editButton: {
       flex: 1, // ياخد نص المساحة
@@ -350,7 +349,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       borderBottomLeftRadius: 12,
       borderRightWidth: 0.5, // خط فاصل في النص
-      borderColor: "rgba(0,0,0,0.1)",
+      borderColor: theme.border,
     },
     deleteButton: {
       flex: 1, // ياخد نص المساحة
@@ -358,7 +357,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       borderBottomRightRadius: 12,
       borderLeftWidth: 0.5, // خط فاصل في النص
-      borderColor: "rgba(0,0,0,0.1)",
+      borderColor: theme.border,
     },
     editButtonText: {
       ...TYPOGRAPHY.h4,

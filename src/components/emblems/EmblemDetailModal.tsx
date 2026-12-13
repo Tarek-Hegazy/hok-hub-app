@@ -209,7 +209,7 @@ const createStyles = (theme: ThemeColors) =>
 
       overflow: "hidden",
     },
-    closeButton: { position: "absolute", top: 0, right: 0, zIndex: 10 },
+    closeButton: { position: "absolute", top: 0, right: 0, zIndex: 10, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     header: {
       position: "absolute",
 

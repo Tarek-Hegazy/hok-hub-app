@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme, ThemeModePreference } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { MIN_TOUCH_TARGET } from "../../theme/layout";
 
 const OPTIONS: Array<{
   mode: ThemeModePreference;
@@ -37,11 +38,10 @@ export default function ThemeSwitch() {
               onPress={() => setThemeMode(mode)}
               style={[styles.option, selected && styles.selectedOption]}
             >
-              <Ionicons
-                name={icon}
-                size={19}
-                color={selected ? theme.background : theme.textMuted}
-              />
+              <Ionicons name={icon} size={17} color={selected ? theme.background : theme.textMuted} />
+              <Text numberOfLines={1} style={[styles.optionLabel, { color: selected ? theme.background : theme.textSecondary }]}>
+                {label === "الوضع الفاتح" ? "فاتح" : label === "الوضع الداكن" ? "داكن" : "النظام"}
+              </Text>
             </TouchableOpacity>
           );
         })}
@@ -53,7 +53,7 @@ export default function ThemeSwitch() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      minHeight: 52,
+      minHeight: 56,
       marginTop: 6,
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -87,10 +87,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
     },
     option: {
-      width: 40,
-      height: 40,
+      minWidth: MIN_TOUCH_TARGET,
+      height: 54,
       alignItems: "center",
       justifyContent: "center",
+      paddingHorizontal: 6,
+      gap: 2,
       borderRadius: 8,
       borderWidth: 1,
       borderColor: "transparent",
@@ -99,4 +101,5 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary,
       borderColor: theme.primaryDark,
     },
+    optionLabel: { fontSize: 9, lineHeight: 12, fontWeight: "600" },
   });

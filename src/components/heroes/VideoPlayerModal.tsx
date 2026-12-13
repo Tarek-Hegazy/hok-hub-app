@@ -18,7 +18,6 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   onPlaybackError?: () => void;
-  onViewCountChanged?: () => void;
   video: {
     videoId?: string;
     url?: string;
@@ -36,7 +35,7 @@ const { width } = Dimensions.get("window");
 const VIDEO_WIDTH = width;
 const VIDEO_HEIGHT = VIDEO_WIDTH * (9 / 16);
 
-export default function VideoPlayerModal({ visible, onClose, onPlaybackError, onViewCountChanged, video }: Props) {
+export default function VideoPlayerModal({ visible, onClose, onPlaybackError, video }: Props) {
   const isConnected = useNetworkStatus(); // ٣
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -101,7 +100,6 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, on
             if (error) throw error;
             viewIncremented.current = true;
             setViewCount((prev) => (prev !== null ? prev + 1 : 1));
-            onViewCountChanged?.();
           } catch (error) {
             console.error("Failed to increment video view count:", error);
           }
@@ -109,7 +107,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, on
         void incrementAndRefresh();
       }
     },
-    [videoId, onViewCountChanged],
+    [videoId],
   ); // تعتمد فقط على وجود الفيديو
 
   if (!video) return null;
@@ -229,7 +227,7 @@ const createStyles = (theme: ThemeColors) =>
 
     nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: "#000" },
     playbackFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.82)", padding: 12, borderRadius: 10 },
-    fallbackText: { ...TYPOGRAPHY.caption, color: "#FFFFFF" },
+    fallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
     fallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
 
     playerWrapper: {

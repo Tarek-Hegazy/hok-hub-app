@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, ImageBackground } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { Hero } from "../../store/slices/heroesSlice";
@@ -9,6 +9,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
 import { RADIUS, SPACING } from "../../theme/layout";
+import ImageWithFallback from "../shared/ImageWithFallback";
 
 interface Props {
   hero: Hero;
@@ -36,13 +37,8 @@ export default function HeroHeader({ hero }: Props) {
 
   return (
     <View style={styles.container}>
-      <ImageBackground
-        source={{
-          uri: hero.full_image_url || hero.image_url || "",
-        }}
-        style={styles.heroImage}
-        resizeMode="cover"
-      >
+      <View style={styles.heroImage}>
+        <ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
         <LinearGradient
           colors={[
             colorWithAlpha(theme.background, 0),
@@ -54,7 +50,7 @@ export default function HeroHeader({ hero }: Props) {
           locations={[0, 0.35, 0.65, 0.9, 1]}
           style={styles.gradient}
         />
-      </ImageBackground>
+      </View>
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
@@ -104,11 +100,11 @@ export default function HeroHeader({ hero }: Props) {
         <View style={styles.tagsContainer}>
           {labels.map((label, index) => (
             <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
-              <Text style={styles.tagText}>{label.ar || label.en}</Text>
+              <Text style={styles.tagText} numberOfLines={1}>{label.ar || label.en}</Text>
             </View>
           ))}
           {secondaryStats.map((stat) => <View key={stat.label} style={styles.secondaryStat}>
-            <Text style={styles.secondaryStatLabel}>{stat.label}</Text>
+            <Text style={styles.secondaryStatLabel} numberOfLines={1}>{stat.label}</Text>
             <Text style={styles.secondaryStatValue}>{stat.value}</Text>
           </View>)}
         </View>
@@ -221,8 +217,8 @@ function createStyles(theme: ThemeColors) {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
       marginTop: 0,
-      fontSize: 11,
-      lineHeight: 16,
+      fontSize: 12,
+      lineHeight: 18,
     },
 
     roleContainer: {
@@ -263,8 +259,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     headlineStats: {
-      width: 88,
-      gap: 3,
+      width: 104,
+      gap: 4,
     },
 
     headlineStat: {
@@ -272,7 +268,7 @@ function createStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "space-between",
       gap: SPACING.xs,
-      minHeight: 18,
+      minHeight: 22,
       paddingHorizontal: 0,
       borderRadius: 0,
       borderWidth: 0,
@@ -282,16 +278,16 @@ function createStyles(theme: ThemeColors) {
     headlineStatLabel: {
       ...TYPOGRAPHY.badge,
       color: theme.textSecondary,
-      fontSize: 10,
-      lineHeight: 14,
+      fontSize: 11,
+      lineHeight: 16,
       flexShrink: 1,
     },
 
     headlineStatValue: {
       ...TYPOGRAPHY.badge,
       color: theme.textHighlight,
-      fontSize: 10,
-      lineHeight: 14,
+      fontSize: 12,
+      lineHeight: 16,
     },
 
     secondaryStat: {
@@ -305,15 +301,15 @@ function createStyles(theme: ThemeColors) {
       backgroundColor: "transparent",
     },
 
-    secondaryStatLabel: { ...TYPOGRAPHY.badge, color: theme.textSecondary, fontSize: 9 },
-    secondaryStatValue: { ...TYPOGRAPHY.badge, color: theme.textHighlight, fontSize: 9 },
+    secondaryStatLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, lineHeight: 16, flexShrink: 1 },
+    secondaryStatValue: { ...TYPOGRAPHY.caption, color: theme.textHighlight, fontSize: 11, lineHeight: 16 },
 
     difficultyLabel: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
       marginBottom: 0,
-      fontSize: 10,
-      lineHeight: 14,
+      fontSize: 12,
+      lineHeight: 17,
     },
 
     difficultyBar: {

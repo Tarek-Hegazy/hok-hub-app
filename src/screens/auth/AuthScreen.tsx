@@ -117,7 +117,7 @@ export default function AuthScreen() {
           disabled={formik.isSubmitting}
         >
           {formik.isSubmitting ? (
-            <ActivityIndicator color={theme.navbar} />
+            <ActivityIndicator color={theme.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>تسجيل الدخول</Text>
           )}
@@ -199,7 +199,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     separatorContainer: {

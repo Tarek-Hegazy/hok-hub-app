@@ -80,7 +80,6 @@ export default function MultiImagePicker({
         onImagesChanged(newUris);
       }
     } catch (e) {
-      console.error("Picker Error:", e);
       Toast.show({
         type: "error",
         text1: "خطأ",

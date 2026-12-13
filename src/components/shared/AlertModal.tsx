@@ -105,7 +105,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h4,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
   });

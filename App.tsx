@@ -5,7 +5,6 @@ import React, {
   ErrorInfo,
   ReactNode,
   useEffect,
-  useRef,
 } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
@@ -29,15 +28,14 @@ import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
 
-import { fetchVideoViews } from "./src/store/slices/videoViewsSlice";
+import { applyVideoViewCount } from "./src/store/slices/videoViewsSlice";
 import { RealtimeChannel } from "@supabase/supabase-js"; // ١
-import { fetchSectionViews } from "./src/store/slices/sectionViewsSlice";
+import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 import { fetchCarousel } from "./src/store/slices/carouselSlice";
-import { fetchRanks } from "./src/store/slices/ranksSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function AuthManager() {
@@ -76,11 +74,6 @@ function RealtimeManager() {
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.auth.session?.user);
 
-  const userRef = useRef(user);
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
-
   useEffect(() => {
     console.log("📡 [Realtime] Initializing listeners setup...");
 
@@ -98,9 +91,14 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "video_views" },
-            () => {
-              console.log("🔔 [Realtime] Video views updated!");
-              dispatch(fetchVideoViews());
+            (payload) => {
+              const row = payload.eventType === "DELETE" ? payload.old : payload.new;
+              const videoId = typeof row.video_id === "string" ? row.video_id : null;
+              if (!videoId) return;
+              dispatch(applyVideoViewCount({
+                videoId,
+                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+              }));
             },
           )
           .subscribe(),
@@ -112,9 +110,14 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "section_views" },
-            () => {
-              console.log("🔔 [Realtime] Section views updated!");
-              dispatch(fetchSectionViews());
+            (payload) => {
+              const row = payload.eventType === "DELETE" ? payload.old : payload.new;
+              const sectionKey = typeof row.section_key === "string" ? row.section_key : null;
+              if (!sectionKey) return;
+              dispatch(applySectionViewCount({
+                sectionKey,
+                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+              }));
             },
           )
           .subscribe(),
@@ -162,35 +165,6 @@ function RealtimeManager() {
           )
           .subscribe(),
       );
-      if (userRef.current) {
-        console.log(
-          `📡 [Realtime] Setting up private listeners for user: ${userRef.current.id}`,
-        );
-        const userId = userRef.current.id;
-
-        // تحديثات البروفايل
-        allChannels.push(
-          supabase
-            .channel("public:profiles")
-            .on(
-              "postgres_changes",
-              {
-                event: "*",
-                schema: "public",
-                table: "profiles",
-                filter: `id=eq.${userId}`,
-              },
-              () => {
-                console.log("🔔 [Realtime] Profile updated!");
-                if (userRef.current)
-                  dispatch(
-                    fetchProfile({ user: userRef.current, lastSync: null }),
-                  );
-              },
-            )
-            .subscribe(),
-        );
-      }
     };
 
     setupRealtime();
@@ -203,6 +177,21 @@ function RealtimeManager() {
     };
   }, [dispatch]); // الاعتمادية الصحيحة ليعمل مرة واحدة فقط
 
+  useEffect(() => {
+    if (!user?.id) return;
+    const signedInUser = user;
+    const profileChannel = supabase
+      .channel(`profile:${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "profiles", filter: `id=eq.${user.id}` },
+        () => { void dispatch(fetchProfile({ user: signedInUser, lastSync: null })); },
+      )
+      .subscribe();
+
+    return () => { void supabase.removeChannel(profileChannel); };
+  }, [dispatch, user?.id]);
+
   return null;
 }
 
@@ -212,12 +201,9 @@ function AppContent() {
 
   useEffect(() => {
     console.log("App content mounted. Fetching all video views...");
-    dispatch(fetchVideoViews());
-    dispatch(fetchSectionViews()); // ✅ إضافة
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());
-    dispatch(fetchRanks());
   }, [dispatch]); // الاعتماد على dispatch يضمن أنها تعمل مرة واحدة فقط
 
   return (

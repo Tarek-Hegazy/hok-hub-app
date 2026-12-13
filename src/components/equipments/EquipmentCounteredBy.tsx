@@ -5,7 +5,7 @@ import { Equipment } from "../../store/slices/equipmentSlice";
 import EquipmentAvatar from "../equipments/EquipmentAvatar";
 import { useTheme } from "../../context/ThemeContext";
 import { RADIUS, SPACING } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
@@ -21,8 +21,8 @@ export default function EquipmentCounteredBy({
   counteredBy,
   counterNotes,
 }: Props) {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
 
   if (!counteredBy) return null;
@@ -86,7 +86,7 @@ export default function EquipmentCounteredBy({
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
+const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       marginHorizontal: SPACING.md,
@@ -101,7 +101,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderWidth: 1,
       borderColor: theme.border,
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     mainTitle: {

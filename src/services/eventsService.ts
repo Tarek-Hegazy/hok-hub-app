@@ -220,7 +220,6 @@ export async function upsertMyCommunityEventEntry(
     code_or_text: replyText,
   }, { onConflict: "event_id,user_id" });
   if (error) {
-    console.error("Community event reply upsert failed", { code: error.code, message: error.message, details: error.details, hint: error.hint });
     throw new Error(formatCommunityError(error));
   }
 }

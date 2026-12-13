@@ -193,7 +193,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     confirmButtonText: {
       ...TYPOGRAPHY.button,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     cancelButton: {

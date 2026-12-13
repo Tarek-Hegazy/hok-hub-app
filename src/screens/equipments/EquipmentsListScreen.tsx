@@ -10,7 +10,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
   FlatList,
   Animated,
 } from "react-native";
@@ -29,7 +28,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
-import AppLoader from "../../components/shared/AppLoader"; // 1. استيراد AppLoader
+import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
 const getArabicName = (field: any): string => {
@@ -156,11 +155,7 @@ export default function EquipmentsListScreen() {
     return (
       <ScreenContainer withImage>
         <CustomHeader title="المعدات" canGoBack={navigation.canGoBack()} />
-        <AppLoader
-          visible={true}
-          mode="fullscreen"
-          text="جاري تحميل المعدات..."
-        />
+        <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
       </ScreenContainer>
     );
   }
@@ -256,7 +251,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tabChip: {
-      backgroundColor: theme.surface,
+      backgroundColor: theme.surfaceElevated,
 
       borderWidth: 1,
       borderColor: theme.border,
@@ -264,12 +259,13 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 999,
 
       paddingHorizontal: 12,
-      paddingVertical: 7,
+      paddingVertical: 8,
     },
 
     tabChipActive: {
-      backgroundColor: theme.badgeBackground,
+      backgroundColor: theme.primarySoft,
       borderColor: theme.primary,
+      borderWidth: 2,
     },
 
     tabChipText: {
@@ -278,7 +274,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tabChipTextActive: {
-      color: theme.textPrimary,
+      color: theme.primary,
+      fontFamily: TYPOGRAPHY.button.fontFamily,
     },
 
     columnWrapper: {
@@ -292,6 +289,11 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
 
       marginBottom: 18,
+      paddingVertical: 8,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
     },
 
     itemImage: {

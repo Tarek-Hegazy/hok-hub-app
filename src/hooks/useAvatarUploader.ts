@@ -62,12 +62,19 @@ export function useAvatarUploader() {
       setIsPickerOpening(false);
       setIsUploading(true);
       const fileExtension = (value?: string | null) => value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();
-      const extension = fileExtension(image.fileName)
+      const requestedExtension = fileExtension(image.fileName)
         || image.mimeType?.split("/").pop()?.toLowerCase()
         || fileExtension(image.uri.split(/[?#]/)[0])
         || "jpg";
-      const normalizedExtension = extension === "jpeg" ? "jpg" : extension;
-      const contentType = image.mimeType || (normalizedExtension === "jpg" ? "image/jpeg" : `image/${normalizedExtension}`);
+      const normalizedCandidate = requestedExtension === "jpeg" ? "jpg" : requestedExtension;
+      const contentTypeByExtension: Record<string, string> = {
+        jpg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+        heic: "image/heic",
+      };
+      const normalizedExtension = contentTypeByExtension[normalizedCandidate] ? normalizedCandidate : "jpg";
+      const contentType = contentTypeByExtension[normalizedExtension];
       const filePath = `${user.id}/${Date.now()}.${normalizedExtension}`;
       const webFile = (image as ImagePicker.ImagePickerAsset & { file?: Blob }).file;
       const response = webFile ? null : await fetch(image.uri);
@@ -97,31 +104,25 @@ export function useAvatarUploader() {
 
       dispatch(setProfileAvatarUrl(updatedProfile.avatar_url));
       const oldPath = getAvatarStoragePath(profile.avatar_url);
-      if (oldPath && oldPath !== filePath) {
+      if (oldPath?.startsWith(`${user.id}/`) && oldPath !== filePath) {
         try {
           const { error: removeError } = await supabase.storage.from("avatars").remove([oldPath]);
-          if (removeError) console.warn("Old avatar cleanup failed:", removeError.message);
         } catch (removeError) {
-          console.warn("Old avatar cleanup failed:", errorMessage(removeError));
+          // Avatar persistence succeeded; cleanup failures are non-blocking.
         }
       }
 
       const refresh = await dispatch(fetchProfile({ user, lastSync: null }));
-      if (fetchProfile.rejected.match(refresh)) {
-        console.warn("Avatar was saved, but refreshing profile data failed:", refresh.error.message);
-      }
       return { success: true };
     } catch (error) {
       if (uploadedPath) {
         try {
           const { error: cleanupError } = await supabase.storage.from("avatars").remove([uploadedPath]);
-          if (cleanupError) console.warn("Failed to clean up incomplete avatar upload:", cleanupError.message);
         } catch (cleanupError) {
-          console.warn("Failed to clean up incomplete avatar upload:", errorMessage(cleanupError));
+          // Keep the original upload error as the result.
         }
       }
       const message = errorMessage(error);
-      console.error("Avatar update failed:", message);
       return { success: false, error: message.startsWith("تعذر") || message.startsWith("لم ") ? message : `تعذر تحديث الصورة الشخصية: ${message}` };
     } finally {
       setIsPickerOpening(false);

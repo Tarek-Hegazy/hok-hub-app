@@ -8,7 +8,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { RADIUS, SPACING } from "../../theme/layout";
-import { SHADOWS } from "../../theme/shadows";
+import { getSchemeShadows } from "../../theme/shadows";
 import { formatViewCount } from "../../utils/formatViewCount"; // دالة جديدة لتنسيق عدد المشاهدات
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
@@ -25,8 +25,8 @@ export default function QuickAccessCard({
   onPress,
   viewCount,
 }: Props) {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
@@ -36,7 +36,7 @@ export default function QuickAccessCard({
 
       {viewCount !== undefined && (
         <View style={styles.viewCountBadge}>
-          <Ionicons name="people-outline" size={14} color="#FFF" />
+          <Ionicons name="people-outline" size={14} color={theme.onImage} />
           <Text style={styles.viewCountText}>{formatViewCount(viewCount)}</Text>
         </View>
       )}
@@ -44,7 +44,7 @@ export default function QuickAccessCard({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -62,7 +62,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       position: "relative",
 
-      ...SHADOWS.card,
+      ...getSchemeShadows(mode).card,
     },
 
     image: {
@@ -71,13 +71,13 @@ const createStyles = (theme: ThemeColors) =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.45)",
+      backgroundColor: "rgba(0,0,0,0.52)",
     },
 
     title: {
       ...TYPOGRAPHY.h4,
 
-      color: "#FFFFFF",
+      color: theme.onImage,
 
       textAlign: "center",
 
@@ -111,7 +111,7 @@ const createStyles = (theme: ThemeColors) =>
     viewCountText: {
       ...TYPOGRAPHY.badge,
 
-      color: "#FFFFFF",
+      color: theme.onImage,
 
       marginRight: 4,
     },

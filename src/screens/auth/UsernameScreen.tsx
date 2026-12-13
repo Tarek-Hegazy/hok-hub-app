@@ -69,7 +69,6 @@ export default function UsernameScreen() {
         quality: 0.5,
       });
     } catch (e) {
-      console.error("Picker Error:", e);
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -103,21 +102,32 @@ export default function UsernameScreen() {
       if (oldAvatarUrl) {
         try {
           const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-          if (oldFilePath) await supabase.storage.from("avatars").remove([oldFilePath]);
+          if (oldFilePath?.startsWith(`${user.id}/`)) await supabase.storage.from("avatars").remove([oldFilePath]);
         } catch (deleteError) {
-          console.error("Failed to delete old avatar:", deleteError);
         }
       }
 
       // --- رفع الصورة الجديدة ---
-      const fileExt = image.uri.split(".").pop();
+      const allowedImageTypes: Record<string, string> = {
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+        heic: "image/heic",
+      };
+      const requestedExtension = image.fileName?.split(".").pop()?.toLowerCase()
+        || image.uri.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
+      const fileExt = requestedExtension && allowedImageTypes[requestedExtension] ? requestedExtension : "jpg";
+      if (image.mimeType && !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())) {
+        throw new Error("نوع ملف الصورة غير مدعوم.");
+      }
       const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
 
       const formData = new FormData();
       formData.append("file", {
         uri: image.uri,
         name: `photo.${fileExt}`,
-        type: `image/${fileExt}`,
+        type: allowedImageTypes[fileExt],
       } as any);
 
       const { error: uploadError } = await supabase.storage
@@ -134,10 +144,6 @@ export default function UsernameScreen() {
 
       dispatch(setAvatarUrl(publicUrl));
     } catch (err: any) {
-      console.error(
-        "❌ An error occurred during the image process:",
-        err.message,
-      );
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -213,7 +219,6 @@ export default function UsernameScreen() {
       navigation.navigate("PersonalQuestions");
     } catch (err: any) {
       setLoading(false);
-      console.error("❌ خطأ أثناء التحديث:", err.message);
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -235,7 +240,7 @@ export default function UsernameScreen() {
         >
           <ImageWithFallback uri={avatarUrl} style={styles.avatar} contentFit="cover" />
           <View style={styles.cameraIconContainer}>
-            <Ionicons name="camera-outline" size={24} color={theme.navbar} />
+            <Ionicons name="camera-outline" size={24} color={theme.onPrimary} />
           </View>
         </TouchableOpacity>
 
@@ -333,7 +338,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     errorInput: {

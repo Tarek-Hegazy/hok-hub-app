@@ -27,6 +27,7 @@ function getSaveErrorMessage(error: unknown): string {
 
 export default function BackgroundActionsModal({ visible, onClose }: Props) {
   const { theme } = useTheme();
+  const styles = createStyles(theme);
   const dispatch = useDispatch<AppDispatch>();
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
@@ -36,12 +37,13 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
 
   const selectBackground = async (id: ProfileBackgroundId) => {
     if (!user) return;
+    const safeId = getProfileBackgroundId(id);
     const selectionNumber = ++latestSelection.current;
-    dispatch(setActiveBackgroundId(id));
+    dispatch(setActiveBackgroundId(safeId));
     const save = saveQueue.current.then(async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .update({ active_background_id: id })
+        .update({ active_background_id: safeId })
         .eq("id", user.id)
         .select("id")
         .maybeSingle();
@@ -51,7 +53,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
     saveQueue.current = save.then(() => undefined, () => undefined);
     try {
       await save;
-      lastSavedId.current = id;
+      lastSavedId.current = safeId;
       if (selectionNumber !== latestSelection.current) return;
       Toast.show({ type: "success", text1: "تم حفظ الخلفية", text2: "تم تحديث خلفية ملفك الشخصي." });
       onClose();
@@ -83,12 +85,12 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
   </Modal>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
   sheet: { padding: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "center", marginBottom: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
   option: { width: 100, height: 78, borderWidth: 3, borderRadius: 12, justifyContent: "flex-end", alignItems: "flex-end", overflow: "hidden" },
   image: { borderRadius: 9 },
-  label: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.medium, color: "white", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 8, paddingVertical: 3, borderTopLeftRadius: 8 },
+  label: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.medium, color: theme.onImage, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 8, paddingVertical: 3, borderTopLeftRadius: 8 },
 });

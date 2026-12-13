@@ -64,9 +64,11 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
                 style={[styles.tabChip, isActive && styles.tabChipActive]}
               >
                 <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
                   style={[styles.tabText, isActive && styles.tabTextActive]}
                 >
-                  {localizedText(build.name)}
+                    {localizedText(build.name)}
                 </Text>
               </TouchableOpacity>
             );
@@ -100,7 +102,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
                       style={styles.arcanaIcon}
                     />
 
-                    <Text style={styles.arcanaCount}>×{arcana.count}</Text>
+                    <Text style={styles.arcanaCount}>{`\u00D7${arcana.count}`}</Text>
 
                     <Text style={styles.arcanaName} numberOfLines={1}>
                       {talent.name?.ar}
@@ -121,7 +123,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
                 style={styles.spellIcon}
               />
 
-              <Text style={styles.spellText}>{spell.name?.ar}</Text>
+                    <Text style={styles.spellText} numberOfLines={1}>{spell.name?.ar}</Text>
             </View>
           </View>
         )}
@@ -291,6 +293,11 @@ function createStyles(theme: ThemeColors) {
 
     arcanaContainer: {
       gap: 8,
+      padding: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
     },
 
     arcanaList: {
@@ -303,6 +310,13 @@ function createStyles(theme: ThemeColors) {
 
     arcanaCard: {
       width: 58,
+      minHeight: 82,
+      margin: 3,
+      paddingVertical: 5,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
 
       alignItems: "center",
     },
@@ -338,6 +352,12 @@ function createStyles(theme: ThemeColors) {
 
     spellCard: {
       alignItems: "center",
+      minWidth: 76,
+      padding: 8,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
     },
 
     spellIcon: {
@@ -362,7 +382,7 @@ function createStyles(theme: ThemeColors) {
     quickViewCard: { width: "100%", maxWidth: 440, maxHeight: "82%", borderRadius: 20, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, overflow: "hidden" },
     quickViewHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: theme.separator },
     quickViewTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, flex: 1, textAlign: "right" },
-    closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
+    closeButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
     quickViewContent: { alignItems: "center", padding: 18, gap: 12 },
     quickViewImage: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: theme.border },
     quickViewCost: { ...TYPOGRAPHY.caption, color: theme.textHighlight },

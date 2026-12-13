@@ -9,6 +9,8 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
+import { TAB_BAR_HEIGHT } from "../../theme/layout";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 
 // استيراد كل المكونات المفصولة
 import EquipmentHeader from "../../components/equipments/EquipmentHeader";
@@ -33,6 +35,7 @@ export default function EquipmentDetailScreen() {
   const route = useRoute<EquipmentDetailRouteProp>();
   const { itemId } = route.params;
   const { theme } = useTheme();
+  const bottomPadding = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const item = useSelector((state: RootState) =>
@@ -57,7 +60,7 @@ export default function EquipmentDetailScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: TAB_BAR_HEIGHT + bottomPadding }]}
         style={{ paddingTop: HEADER_HEIGHT }}
       >
         <EquipmentTags tags={item.tags} />
@@ -91,6 +94,6 @@ const createStyles = (theme: ThemeColors) =>
     scrollContent: {
       // --- 👇 التعديل هنا 👇 ---
       // تم زيادة القيمة لتكون أكبر من ارتفاع الـ Tab Bar
-      paddingBottom: 120,
+      paddingBottom: 0,
     },
   });

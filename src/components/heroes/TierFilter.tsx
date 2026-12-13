@@ -21,7 +21,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 44 }}>
+    <View style={{ height: 48 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
 
   chip: {
-    height: 40,
+    minHeight: 44,
     paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,

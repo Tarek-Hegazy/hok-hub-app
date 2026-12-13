@@ -47,21 +47,12 @@ export default function UserProfileHeader({
   onCopyId,
 }: Props) {
   const styles = createStyles(theme);
-  // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
-  console.log("--- DEBUGGING AVATAR ---");
-  console.log("Profile object received in header:", profile);
-  console.log("Avatar URL being passed:", profile.avatar_url);
-  console.log("--------------------------");
-  // --- نهاية الجزء المضاف ---
   // --- ٣. ✨ سحب كل بيانات المتجر من Redux ---
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
   const highestRank = useSelector((state: RootState) =>
     state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
   );
 
-  // ✨✨✨ أضف هذا الـ console.log هنا ✨✨✨
-  console.log("-----------------------------");
-  // --- نهاية الجزء المضاف ---
   // --- ٤. ✨ تطبيق منطق العرض الذي وصفته أنت ---
   const favoriteHero = allHeroes.find(
     (hero) => hero.id === profile.tags?.main_hero_id,
@@ -95,13 +86,13 @@ export default function UserProfileHeader({
             style={styles.bottomFade}
           />
           <TouchableOpacity style={styles.settingsIcon} onPress={onSettingsPress}>
-            <Ionicons name="settings-outline" size={26} color="#FFF" />
+            <Ionicons name="settings-outline" size={26} color={theme.onImage} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.editBackgroundIcon}
             onPress={onBackgroundPress}
           >
-            <Ionicons name="pencil-outline" size={20} color="#FFF" />
+            <Ionicons name="pencil-outline" size={20} color={theme.onImage} />
           </TouchableOpacity>
 
           <View style={styles.userInfoContainer}>
@@ -145,7 +136,7 @@ export default function UserProfileHeader({
               <Ionicons
                 name="copy-outline"
                 size={14}
-                color="#FFFFFF"
+                color={theme.onImage}
               />
               <Text style={styles.shortId}>ID: {profile.short_id}</Text>
             </TouchableOpacity>
@@ -238,17 +229,17 @@ const createStyles = (theme: ThemeColors) =>
     },
     shortId: {
       ...TYPOGRAPHY.caption,
-      color: "#FFFFFF",
+      color: theme.onImage,
       marginLeft: 6,
     },
     username: {
       ...TYPOGRAPHY.h2,
-      color: "#FFF",
+      color: theme.onImage,
       textShadowColor: "rgba(0, 0, 0, 0.75)",
       textShadowOffset: { width: -1, height: 1 },
       textShadowRadius: 10,
     },
-    communityRoleBadge: { ...TYPOGRAPHY.caption, color: "#FFFFFF", backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
+    communityRoleBadge: { ...TYPOGRAPHY.caption, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
     rankBadge: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -256,7 +247,7 @@ const createStyles = (theme: ThemeColors) =>
       marginRight: 8,
       maxWidth: 140,
     },
-    rankBadgeText: { ...TYPOGRAPHY.caption, color: "#FFF", flexShrink: 1 },
+    rankBadgeText: { ...TYPOGRAPHY.caption, color: theme.onImage, flexShrink: 1 },
     tagsSection: { paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
     tagsContainer: {
       flexDirection: "row-reverse",

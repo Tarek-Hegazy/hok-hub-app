@@ -44,7 +44,6 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
       await Clipboard.setStringAsync(author.short_id);
       Toast.show({ type: "success", text1: "تم نسخ المعرّف", text2: `ID: ${author.short_id}` });
     } catch (error) {
-      console.error("Copy profile ID failed:", error);
       Toast.show({ type: "error", text1: "تعذر نسخ المعرّف", text2: "حاول مرة أخرى." });
     }
   };
@@ -82,7 +81,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                         {rank && <Text style={styles.subtitleText}>{rank.name_ar}</Text>}
                       </View>
                       <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
-                        <Ionicons name="copy-outline" size={14} color="#FFFFFF" />
+                        <Ionicons name="copy-outline" size={14} color={theme.onImage} />
                         <Text style={styles.shortId}>ID: {author.short_id ?? "—"}</Text>
                       </Pressable>
                     </View>
@@ -121,12 +120,12 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   userInfoContainer: { flexDirection: "row-reverse", alignItems: "flex-end", paddingHorizontal: 20 },
   userInfoText: { flex: 1, alignItems: "flex-end" },
   nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", gap: 4 },
-  username: { ...TYPOGRAPHY.h2, fontFamily: APP_FONT.bold, color: "#FFF", textShadowColor: "rgba(0,0,0,0.75)", textShadowOffset: { width: -1, height: 1 }, textShadowRadius: 10 },
-  communityRoleBadge: { ...TYPOGRAPHY.caption, color: "#FFFFFF", backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
+  username: { ...TYPOGRAPHY.h2, fontFamily: APP_FONT.bold, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.75)", textShadowOffset: { width: -1, height: 1 }, textShadowRadius: 10 },
+  communityRoleBadge: { ...TYPOGRAPHY.caption, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
   subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 3 },
-  subtitleText: { ...TYPOGRAPHY.caption, color: "#FFF", textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 4 },
+  subtitleText: { ...TYPOGRAPHY.caption, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 4 },
   idContainer: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.72)", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginTop: 6 },
-  shortId: { ...TYPOGRAPHY.caption, color: "#FFFFFF", marginLeft: 6 },
+  shortId: { ...TYPOGRAPHY.caption, color: theme.onImage, marginLeft: 6 },
   tagsSection: { paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
   tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 4 },
   tagChip: { backgroundColor: theme.surfaceElevated, borderRadius: 15, paddingHorizontal: 8, paddingVertical: 3 },

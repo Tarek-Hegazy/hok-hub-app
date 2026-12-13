@@ -15,6 +15,7 @@ import { HokRank } from "../../constants/ranks";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 
 const ROLES = ["مدرع", "مقاتل", "سفاح", "ساحر", "رامي", "داعم"];
+export const GAMEPLAY_ROLE_OPTIONS = ROLES;
 
 interface Props {
   initialHero: Hero | null;

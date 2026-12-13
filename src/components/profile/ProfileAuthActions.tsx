@@ -38,7 +38,7 @@ export default function ProfileAuthActions({
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color={theme.textPrimary} />
+            <ActivityIndicator color={theme.onError} />
           ) : (
             <Text style={styles.signOutButtonText}>تسجيل الخروج</Text>
           )}
@@ -70,7 +70,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     authButtonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.navbar,
+      color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
     signOutButton: {
@@ -79,5 +79,5 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 4,
       alignItems: "center",
     },
-    signOutButtonText: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
+    signOutButtonText: { ...TYPOGRAPHY.h3, color: theme.onError },
   });

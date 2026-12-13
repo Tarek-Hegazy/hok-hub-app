@@ -3,6 +3,7 @@ export interface ThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
+  onPrimary: string;
 
   // Tier colors use the existing HeroDetail palette as canonical: it was the
   // only source with distinct S/A/B/C values; list colors were generic status colors.
@@ -13,23 +14,31 @@ export interface ThemeColors {
 
   // Secondary
   accent: string;
+  onAccent: string;
   whatsapp: string;
+  onWhatsapp: string;
 
   // Backgrounds
   background: string;
   surface: string;
   surfaceElevated: string;
   navbar: string;
+  inputBackground: string;
 
   // Text
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
   textHighlight: string;
+  onImage: string;
+  placeholder: string;
+  link: string;
+  onDisabled: string;
 
   // Borders
   border: string;
   separator: string;
+  inputBorder: string;
 
   // Gradients
   primaryGradient: [string, string, string];
@@ -43,6 +52,13 @@ export interface ThemeColors {
   success: string;
   warning: string;
   error: string;
+  onSuccess: string;
+  onError: string;
+  info: string;
+  disabled: string;
+  skeleton: string;
+  skeletonHighlight: string;
+  primarySoft: string;
 
   // Overlay
   overlay: string;
@@ -63,39 +79,55 @@ export const darkColors: ThemeColors = {
   primary: "#CC9C53",
   primaryLight: "#E7C27A",
   primaryDark: "#A97835",
+  onPrimary: "#1A1408",
 
   accent: "#D9B87C",
+  onAccent: "#1A1408",
   whatsapp: "#25D366",
+  onWhatsapp: "#06281A",
   background: "#111111",
 
   backgroundSecondary: "#171717",
 
-  surface: "#1D1D1D",
+  surface: "#212121",
 
-  surfaceElevated: "#252525",
+  surfaceElevated: "#2A2A2A",
 
   navbar: "#141414",
+  inputBackground: "#1D1D1D",
 
   textPrimary: "#FFFFFF",
 
   textSecondary: "#C0C0C0",
 
-  textMuted: "#8A8A8A",
+  textMuted: "#949494",
   textHighlight: "#E7C27A",
+  onImage: "#FFFFFF",
+  placeholder: "#8A8A8A",
+  link: "#E7C27A",
+  onDisabled: "#8A8A8A",
 
-  border: "#333333",
+  border: "#3D3D3D",
 
   separator: "#2B2B2B",
+  inputBorder: "#3D3D3D",
 
   primaryGradient: ["#E7C27A", "#CC9C53", "#A97835"],
 
-  cardGradient: ["#252525", "#1D1D1D"],
+  cardGradient: ["#2A2A2A", "#212121"],
   badgeBackground: "#2C2417",
   badgeBorder: "#CC9C53",
 
   success: "#41C97A",
+  onSuccess: "#0B2417",
   warning: "#F4B942",
   error: "#FF5D5D",
+  onError: "#2B0D0D",
+  info: "#5DA9E9",
+  disabled: "#2E2E2E",
+  skeleton: "#252525",
+  skeletonHighlight: "#333333",
+  primarySoft: "rgba(204,156,83,0.14)",
 
   overlay: "rgba(0,0,0,0.35)",
   backdrop: "rgba(0,0,0,0.72)",
@@ -106,16 +138,19 @@ export const darkColors: ThemeColors = {
 };
 
 export const lightColors: ThemeColors = {
-  tierS: "#D4A84F",
-  tierA: "#6DBB4F",
-  tierB: "#E38B3D",
-  tierC: "#8B8B8B",
+  tierS: "#84620D",
+  tierA: "#3A7424",
+  tierB: "#A25115",
+  tierC: "#5F5F5F",
   primary: "#8F642C",
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",
+  onPrimary: "#FFFFFF",
 
   accent: "#8F642C",
+  onAccent: "#FFFFFF",
   whatsapp: "#25D366",
+  onWhatsapp: "#06281A",
 
   background: "#F6F0E4",
   backgroundSecondary: "#EFE6D4",
@@ -124,14 +159,20 @@ export const lightColors: ThemeColors = {
   surfaceElevated: "#FAF5EA",
 
   navbar: "#FFFDF8",
+  inputBackground: "#FFFDF8",
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
   textMuted: "#5D6878",
   textHighlight: "#815820",
+  onImage: "#FFFFFF",
+  placeholder: "#8A8272",
+  link: "#815820",
+  onDisabled: "#8A8272",
 
   border: "#C9BEAA",
   separator: "#E1D8C9",
+  inputBorder: "#C9BEAA",
 
   primaryGradient: ["#D6B477", "#8F642C", "#704A1D"],
 
@@ -141,8 +182,15 @@ export const lightColors: ThemeColors = {
   badgeBorder: "#8F642C",
 
   success: "#237A4B",
+  onSuccess: "#FFFFFF",
   warning: "#936314",
   error: "#C23F45",
+  onError: "#FFFFFF",
+  info: "#1D6FB8",
+  disabled: "#E7DFCE",
+  skeleton: "#EFE6D4",
+  skeletonHighlight: "#FAF5EA",
+  primarySoft: "rgba(143,100,44,0.12)",
 
   overlay: "rgba(0,0,0,0.10)",
   backdrop: "rgba(0,0,0,0.45)",

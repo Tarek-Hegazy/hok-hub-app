@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Alert, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
@@ -210,7 +210,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
     <View style={styles.container}>
       {!!description && <Text style={styles.descriptionText}>{description}</Text>}
       {!!storyVideo && !hideStoryVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={0.85}>
-        {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color="#FFFFFF" /></View>}
+        {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View>}
         <Text style={styles.videoActionText}>{storyVideoTitle}</Text>
         {!!storyVideoSubtitle && <Text style={styles.descriptionText}>{storyVideoSubtitle}</Text>}
       </TouchableOpacity>}
@@ -227,10 +227,10 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       <View style={styles.previewOverlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setPreviewUri(null)} />
         <View style={styles.previewContent}>
-          <TouchableOpacity accessibilityLabel="إغلاق" style={styles.previewClose} onPress={() => setPreviewUri(null)}><Ionicons name="close" size={28} color="#FFFFFF" /></TouchableOpacity>
-          {previewUri && <Image source={{ uri: previewUri }} style={styles.previewImage} resizeMode="contain" />}
+          <TouchableOpacity accessibilityLabel="إغلاق" style={styles.previewClose} onPress={() => setPreviewUri(null)}><Ionicons name="close" size={28} color={theme.onImage} /></TouchableOpacity>
+          {previewUri && <ImageWithFallback uri={previewUri} style={styles.previewImage} contentFit="contain" />}
           <TouchableOpacity style={styles.downloadButton} onPress={downloadPreview} disabled={downloading}>
-            <Ionicons name="download-outline" size={20} color="#FFFFFF" />
+            <Ionicons name="download-outline" size={20} color={theme.onImage} />
             <Text style={styles.downloadText}>{downloading ? "جارٍ التحميل..." : "تحميل"}</Text>
           </TouchableOpacity>
         </View>
@@ -262,7 +262,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   previewClose: { position: "absolute", zIndex: 1, right: 0, top: 0, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(30,30,30,0.9)", alignItems: "center", justifyContent: "center" },
   previewImage: { width: "100%", flex: 1 },
   downloadButton: { flexDirection: "row-reverse", alignItems: "center", gap: 8, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
-  downloadText: { ...TYPOGRAPHY.caption, color: "#FFFFFF", fontFamily: APP_FONT.bold },
+  downloadText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontFamily: APP_FONT.bold },
   galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
   tagsContainer: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   strengthText: { ...TYPOGRAPHY.chip, color: theme.success },

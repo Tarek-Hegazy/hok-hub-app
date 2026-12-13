@@ -17,7 +17,6 @@ import { GuideVideo } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
-import { SHADOWS } from "../../theme/shadows";
 import { localizedText } from "./heroData";
 
 interface Props {

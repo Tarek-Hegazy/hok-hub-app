@@ -60,7 +60,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     username: {
       ...TYPOGRAPHY.h1,
-      color: "#FFF",
+      color: theme.onImage,
       textShadowColor: "rgba(0, 0, 0, 0.75)", // إضافة تأثير ظل للنص ليكون أوضح على الخلفية
       textShadowOffset: { width: -1, height: 1 },
       textShadowRadius: 10,

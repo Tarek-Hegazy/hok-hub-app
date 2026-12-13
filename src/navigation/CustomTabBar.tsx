@@ -7,9 +7,9 @@ import Svg, { Path } from "react-native-svg";
 import { TYPOGRAPHY } from "../theme/typography";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { ThemeColors } from "../theme/theme";
-import { SPACING, RADIUS, ICON_SIZE, HEADER } from "../theme/layout";
+import { SPACING, RADIUS, ICON_SIZE, TAB_BAR_HEIGHT, MIN_TOUCH_TARGET } from "../theme/layout";
 
-import { SHADOWS } from "../theme/shadows";
+import { getSchemeShadows } from "../theme/shadows";
 
 interface TabBarButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
@@ -23,6 +23,7 @@ interface CentralTabButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
   onPress: () => void;
   theme: ThemeColors;
+  mode: "light" | "dark";
 }
 
 const TabBarButton = ({
@@ -46,7 +47,7 @@ const TabBarButton = ({
   }
 
   return (
-    <TouchableOpacity style={styles.tabButton} onPress={onPress}>
+    <TouchableOpacity accessibilityRole="button" style={styles.tabButton} onPress={onPress}>
       <Ionicons
         name={finalIconName}
         size={ICON_SIZE.lg}
@@ -68,10 +69,11 @@ const CentralTabButton = ({
   iconName,
   onPress,
   theme,
+  mode,
 }: CentralTabButtonProps) => (
-  <TouchableOpacity style={styles.centralButtonContainer} onPress={onPress}>
-    <View style={[styles.centralButton, { backgroundColor: theme.primary }]}>
-      <Ionicons name={iconName} size={32} color={theme.navbar} />
+    <TouchableOpacity accessibilityRole="button" style={styles.centralButtonContainer} onPress={onPress}>
+    <View style={[styles.centralButton, getSchemeShadows(mode).modal, { backgroundColor: theme.primary }]}>
+      <Ionicons name={iconName} size={32} color={theme.onPrimary} />
     </View>
   </TouchableOpacity>
 );
@@ -91,11 +93,11 @@ const TabBarBackground = ({ color }: { color: string }) => (
 );
 
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { height: 50 + insets.bottom }]}>
+    <View style={[styles.container, getSchemeShadows(mode).card, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
       <TabBarBackground color={theme.navbar} />
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
@@ -117,6 +119,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           iconName="calendar"
           onPress={() => navigation.navigate("الأحداث")}
           theme={theme}
+          mode={mode}
         />
         <TabBarButton
           label="المحادثات"
@@ -143,22 +146,23 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    ...SHADOWS.card,
   },
   buttonsContainer: {
     ...StyleSheet.absoluteFillObject,
     flexDirection: "row",
-    paddingTop: 5,
+    paddingTop: SPACING.xs,
   },
   tabButton: {
     flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
     alignItems: "center",
   },
   tabLabel: {
     ...TYPOGRAPHY.caption,
     fontSize: 12,
-    marginTop: SPACING.xs,
+    marginTop: 2,
+    includeFontPadding: true,
   },
   centralButtonContainer: {
     flex: 1,
@@ -172,6 +176,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     position: "absolute",
     bottom: 0,
-    ...SHADOWS.modal,
   },
 });
