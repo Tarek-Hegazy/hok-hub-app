@@ -77,7 +77,6 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                       </View>
                       <View style={styles.subtitleRow}>
                         {rank && <RankBadge rank={rank} size={22} />}
-                        {author.favorite_hero?.name?.ar && <Text style={styles.subtitleText}>{author.favorite_hero.name.ar}</Text>}
                         {rank && <Text style={styles.subtitleText}>{rank.name_ar}</Text>}
                       </View>
                       <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
@@ -120,8 +119,8 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   userInfoContainer: { flexDirection: "row-reverse", alignItems: "flex-end", paddingHorizontal: 20 },
   userInfoText: { flex: 1, alignItems: "flex-end" },
   nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", gap: 4 },
-  username: { ...TYPOGRAPHY.h2, fontFamily: APP_FONT.bold, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.75)", textShadowOffset: { width: -1, height: 1 }, textShadowRadius: 10 },
-  communityRoleBadge: { ...TYPOGRAPHY.caption, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
+  username: { ...TYPOGRAPHY.h2, fontFamily: APP_FONT.bold, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.9)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
+  communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
   subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 3 },
   subtitleText: { ...TYPOGRAPHY.caption, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 4 },
   idContainer: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.72)", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginTop: 6 },

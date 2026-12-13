@@ -10,6 +10,7 @@ import {
 } from "../../constants/communityRoles";
 import { supabase } from "../../lib/supabaseClient";
 import UserAvatar from "../profile/UserAvatar";
+import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
 
 interface Props {
@@ -37,9 +38,10 @@ export default function OwnerIdentityRow({
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
 
   const role = getCommunityAccountType(accountType);
-  const nameColor = role
-    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")[0]
-    : theme.textPrimary;
+  const nameColors = role
+    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")
+    : [theme.textPrimary];
+  const nameColor = nameColors[0];
 
   const openProfile = async () => {
     const { data, error } = await supabase
@@ -78,6 +80,11 @@ export default function OwnerIdentityRow({
         accessibilityLabel={`بروفايل ${username}`}
       >
         <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
+        {nameColors.length > 1 ? (
+          <GradientText colors={nameColors} style={styles.name}>
+            {username}
+          </GradientText>
+        ) : (
         <Text
           style={[
             styles.name,
@@ -96,6 +103,7 @@ export default function OwnerIdentityRow({
         >
           {username}
         </Text>
+        )}
       </Pressable>
       <PublicProfileBottomSheet
         visible={!!author}

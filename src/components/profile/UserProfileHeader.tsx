@@ -239,7 +239,7 @@ const createStyles = (theme: ThemeColors) =>
       textShadowOffset: { width: -1, height: 1 },
       textShadowRadius: 10,
     },
-    communityRoleBadge: { ...TYPOGRAPHY.caption, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 7, borderRadius: 6, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
+    communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
     rankBadge: {
       flexDirection: "row-reverse",
       alignItems: "center",
