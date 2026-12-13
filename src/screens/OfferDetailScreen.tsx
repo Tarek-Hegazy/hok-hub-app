@@ -132,10 +132,20 @@ export default function OfferDetailScreen() {
           </Text>
           {offer.pricing.map((row, index) => {
             const match = row.price.match(/^(\d[\d.,]*)\s*(.*)$/);
+            const labelMatch = row.label.match(/^(\d[\d.,]*)\s*(.*)$/);
             return (
               <View key={index} style={styles.pricingRow}>
                 <Text style={[styles.pricingLabel, { color: theme.textPrimary }]}>
-                  {row.label}
+                  {labelMatch ? (
+                    <>
+                      <Text style={{ color: "#2E9BFF", fontFamily: APP_FONT.bold }}>
+                        {labelMatch[1]}
+                      </Text>
+                      {labelMatch[2] ? ` ${labelMatch[2]}` : ""}
+                    </>
+                  ) : (
+                    row.label
+                  )}
                 </Text>
                 <Text style={[styles.pricingFor, { color: theme.textSecondary }]}>
                   بسعر
