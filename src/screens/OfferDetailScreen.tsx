@@ -107,14 +107,7 @@ export default function OfferDetailScreen() {
     >
       {/* 1. كارت الشركة */}
       <View
-        style={[
-          styles.companyCard,
-          {
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-            borderWidth: 1,
-          },
-        ]}
+        style={styles.companyCard}
       >
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
         <OwnerIdentityRow
@@ -219,12 +212,7 @@ const createStyles = (theme: ThemeColors) =>
     companyCard: {
       flexDirection: "row",
       alignItems: "center",
-      padding: 12,
-      borderRadius: 8,
-      marginBottom: 16,
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderWidth: 1,
+      marginBottom: 12,
     },
     companyLogo: {
       overflow: "hidden",
