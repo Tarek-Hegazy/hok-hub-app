@@ -112,26 +112,28 @@ export default function UserProfileHeader({
                 <GradientText
                   colors={usernameColors}
                   style={[styles.username, { fontFamily: usernameFont }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.65}
                 >
                   {profile.username}
                 </GradientText>
                 {communityAccountType && <Text style={styles.communityRoleBadge}>{ACCOUNT_TYPE_LABELS[communityAccountType]}</Text>}
 
-                {highestRank && (
-                  <View
-                    style={styles.rankBadge}
-                    accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
-                  >
-                    <RankBadge rank={highestRank} size={26} />
-                    <Text style={styles.rankBadgeText}>
-                      {highestRank.name_ar}
-                    </Text>
-                  </View>
-                )}
               </View>
             </TouchableOpacity>
 
             {/* ✨✨✨ أضف هذا الجزء بالكامل هنا ✨✨✨ */}
+            <View style={styles.rankAndIdRow}>
+              {highestRank && (
+                <View
+                  style={styles.rankBadge}
+                  accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
+                >
+                  <RankBadge rank={highestRank} size={22} />
+                  <Text style={styles.rankBadgeText}>{highestRank.name_ar}</Text>
+                </View>
+              )}
             <TouchableOpacity style={styles.idContainer} onPress={onCopyId}>
               <Ionicons
                 name="copy-outline"
@@ -140,6 +142,7 @@ export default function UserProfileHeader({
               />
               <Text style={styles.shortId}>ID: {profile.short_id}</Text>
             </TouchableOpacity>
+            </View>
             {/* --- نهاية الجزء المضاف --- */}
 
             </View>
@@ -235,9 +238,10 @@ const createStyles = (theme: ThemeColors) =>
     username: {
       ...TYPOGRAPHY.h2,
       color: theme.onImage,
-      textShadowColor: "rgba(0, 0, 0, 0.75)",
-      textShadowOffset: { width: -1, height: 1 },
-      textShadowRadius: 10,
+      flexShrink: 1,
+      textShadowColor: "rgba(0,0,0,0.9)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 2,
     },
     communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
     rankBadge: {
