@@ -75,7 +75,6 @@ const CentralTabButton = ({
     <View style={[styles.centralButton, getSchemeShadows(mode).modal, { backgroundColor: theme.primary }]}>
       <Ionicons name={iconName} size={32} color={theme.onPrimary} />
     </View>
-    <Text style={[styles.centralLabel, { color: theme.textPrimary }]}>الأحداث</Text>
   </TouchableOpacity>
 );
 
