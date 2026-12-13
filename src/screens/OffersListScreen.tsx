@@ -15,6 +15,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
   ChargeOffer,
   deleteChargeOffer,
@@ -100,33 +101,14 @@ const OfferCard = ({
 
         {/* 2. لوجو الشركة واسمها (فوق الصورة) */}
         <View style={styles.companyHeader}>
-          <ImageWithFallback
-            uri={offer.owner_avatar_url || offer.company_logo_url}
-            style={styles.companyLogo}
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username || offer.company_name}
+            avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+            accountType={offer.owner_account_type}
+            size={30}
+            onImage
           />
-          <Text
-            style={[
-              styles.companyName,
-              {
-                color: (() => {
-                  const role = getCommunityAccountType(
-                    offer.owner_account_type
-                  );
-                  return role
-                    ? getAccountTypeNameColors(
-                        role,
-                        theme.textPrimary === "#FFFFFF"
-                      )[0]
-                    : theme.primary;
-                })(),
-                textShadowColor: "rgba(0,0,0,0.85)",
-                textShadowOffset: { width: 0, height: 1 },
-                textShadowRadius: 3,
-              },
-            ]}
-          >
-            {offer.owner_username || offer.company_name}
-          </Text>
         </View>
 
         {/* 3. عنوان العرض (تحت الصورة) */}

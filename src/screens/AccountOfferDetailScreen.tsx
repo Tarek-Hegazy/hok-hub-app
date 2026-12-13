@@ -22,6 +22,7 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp, RootStackParamList } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import { formatPrice } from "../constants/currencies";
@@ -168,6 +169,13 @@ export default function AccountOfferDetailScreen() {
 
         <View style={styles.body}>
           <Text style={styles.title}>{offer.title}</Text>
+        <OwnerIdentityRow
+          ownerId={offer.owner_id}
+          username={offer.owner_username}
+          avatarUrl={offer.owner_avatar_url}
+          accountType={offer.owner_account_type}
+          size={32}
+        />
           <Text style={styles.price}>
             {formatPrice(offer.price, offer.currency)}
             {offer.negotiable ? " · قابل للتفاوض" : " · سعر نهائي"}

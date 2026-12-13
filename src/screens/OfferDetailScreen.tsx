@@ -15,6 +15,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { RootStackParamList } from "../navigation/types";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
@@ -116,34 +117,13 @@ export default function OfferDetailScreen() {
         ]}
       >
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
-        <TouchableOpacity
-          onPress={() => setSelectedImageUrl(offer.owner_avatar_url || offer.company_logo_url || null)}
-        >
-          <ImageWithFallback
-            uri={offer.owner_avatar_url || offer.company_logo_url}
-            style={styles.companyLogo}
-          />
-        </TouchableOpacity>
-        <View>
-          <Text
-            style={[
-              styles.companyName,
-              {
-                color: (() => {
-                  const role = getCommunityAccountType(offer.owner_account_type);
-                  return role
-                    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")[0]
-                    : theme.primary;
-                })(),
-                textShadowColor: "rgba(0,0,0,0.6)",
-                textShadowOffset: { width: 0, height: 1 },
-                textShadowRadius: 2,
-              },
-            ]}
-          >
-            {offer.owner_username || offer.company_name}
-          </Text>
-        </View>
+        <OwnerIdentityRow
+          ownerId={offer.owner_id}
+          username={offer.owner_username || offer.company_name}
+          avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+          accountType={offer.owner_account_type}
+          size={44}
+        />
       </View>
 
       {/* 2. عنوان العرض */}

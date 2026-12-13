@@ -32,6 +32,28 @@ export interface AccountOffer {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  owner_username?: string;
+  owner_avatar_url?: string | null;
+  owner_account_type?: string | null;
+}
+
+async function attachOwners(offers: AccountOffer[]): Promise<AccountOffer[]> {
+  const ownerIds = [...new Set(offers.map((o) => o.owner_id))];
+  if (ownerIds.length === 0) return offers;
+  const { data: owners } = await supabase
+    .from("profiles")
+    .select("id, username, avatar_url, account_type")
+    .in("id", ownerIds);
+  const byId = new Map((owners ?? []).map((o: any) => [o.id, o]));
+  for (const offer of offers) {
+    const owner: any = byId.get(offer.owner_id);
+    if (owner) {
+      offer.owner_username = owner.username;
+      offer.owner_avatar_url = owner.avatar_url;
+      offer.owner_account_type = owner.account_type;
+    }
+  }
+  return offers;
 }
 
 export interface AccountOfferInput {
@@ -94,7 +116,7 @@ export async function fetchOffersPage(
 
   const { data, error } = await query;
   if (error) throw error;
-  const offers = (data ?? []).map(normalize);
+  const offers = await attachOwners((data ?? []).map(normalize));
   return { offers, hasMore: offers.length === pageSize };
 }
 
@@ -116,7 +138,9 @@ export async function fetchOfferById(id: string): Promise<AccountOffer | null> {
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data ? normalize(data) : null;
+  if (!data) return null;
+  const [offer] = await attachOwners([normalize(data)]);
+  return offer;
 }
 
 export async function fetchMyOffer(userId: string): Promise<AccountOffer | null> {

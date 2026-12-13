@@ -24,6 +24,7 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import ToastAwareModal from "../components/shared/ToastAwareModal";
 import { HOK_RANKS } from "../constants/ranks";
@@ -60,6 +61,13 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
         <Text style={styles.cardTitle} numberOfLines={2}>
           {offer.title}
         </Text>
+        <OwnerIdentityRow
+          ownerId={offer.owner_id}
+          username={offer.owner_username}
+          avatarUrl={offer.owner_avatar_url}
+          accountType={offer.owner_account_type}
+          size={24}
+        />
         <Text style={styles.cardPrice}>
           {formatPrice(offer.price, offer.currency)}
           {offer.negotiable ? " · قابل للتفاوض" : ""}
