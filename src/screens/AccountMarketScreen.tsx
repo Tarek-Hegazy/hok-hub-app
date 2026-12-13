@@ -24,6 +24,7 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import ToastAwareModal from "../components/shared/ToastAwareModal";
 import { HOK_RANKS } from "../constants/ranks";
@@ -51,6 +52,19 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
       onPress={() => navigation.navigate("AccountOfferDetail", { offerId: offer.id })}
     >
       <ImageWithFallback uri={offer.cover_image_url} style={styles.cardImage} />
+      {!!offer.owner_username && (
+        <View style={styles.ownerChip}>
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username}
+            avatarUrl={offer.owner_avatar_url}
+            accountType={offer.owner_account_type}
+            size={22}
+            onImage
+            maxNameWidth={90}
+          />
+        </View>
+      )}
       {isMine && (
         <View style={styles.mineBadge}>
           <Text style={styles.mineBadgeText}>عرضي</Text>
@@ -657,6 +671,16 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
+  ownerChip: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    maxWidth: "85%",
+  },
     mineBadgeText: { ...TYPOGRAPHY.chip, color: theme.onPrimary, fontFamily: APP_FONT.bold },
     cardBody: { padding: 10, gap: 4 },
     cardTitle: { ...TYPOGRAPHY.body, color: theme.textPrimary, fontFamily: APP_FONT.bold },

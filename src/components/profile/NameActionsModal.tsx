@@ -1,27 +1,134 @@
-import React, { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { sanitizeUsernameInput, USERNAME_MAX_LENGTH } from "../../utils/username";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { supabase } from "../../lib/supabaseClient";
 
 interface Props { visible: boolean; currentUsername: string; onSaveUsername: (name: string) => void; onClose: () => void }
+
+type CheckState = "idle" | "checking" | "available" | "taken" | "invalid" | "same" | "error";
 
 export default function NameActionsModal({ visible, currentUsername, onSaveUsername, onClose }: Props) {
   const { theme } = useTheme();
   const [username, setUsername] = useState(currentUsername);
-  useEffect(() => { if (visible) setUsername(currentUsername); }, [visible, currentUsername]);
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <Pressable style={styles.backdrop} onPress={onClose}>
-      <Pressable style={[styles.sheet, { backgroundColor: theme.background }]} onPress={() => {}}>
-        <Text style={[styles.title, { color: theme.textPrimary }]}>تغيير اسم المستخدم</Text>
-        <TextInput value={username} onChangeText={(value) => setUsername(sanitizeUsernameInput(value).slice(0, USERNAME_MAX_LENGTH))} autoCapitalize="none" style={[styles.input, { color: theme.textPrimary, borderColor: theme.border, backgroundColor: theme.surface }]} />
-        <View style={styles.actions}>
-          <Pressable onPress={onClose}><Text style={[styles.actionText, { color: theme.textSecondary }]}>إلغاء</Text></Pressable>
-          <Pressable onPress={() => onSaveUsername(username)} disabled={!username.trim()}><Text style={[styles.actionText, { color: theme.primary }]}>حفظ</Text></Pressable>
-        </View>
+  const [check, setCheck] = useState<CheckState>("same");
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    if (visible) {
+      setUsername(currentUsername);
+      setCheck("same");
+    }
+  }, [visible, currentUsername]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const name = username.trim();
+    if (name.toLowerCase() === currentUsername.trim().toLowerCase()) {
+      setCheck("same");
+      return;
+    }
+    if (name.length < 3) {
+      setCheck("invalid");
+      return;
+    }
+    setCheck("checking");
+    const requestId = ++requestRef.current;
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from("community_author_profiles")
+        .select("id")
+        .ilike("username", name)
+        .limit(1);
+      if (requestRef.current !== requestId) return;
+      if (error) {
+        setCheck("error");
+        return;
+      }
+      setCheck(data && data.length > 0 ? "taken" : "available");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [username, visible, currentUsername]);
+
+  const canSave = check === "available";
+
+  const statusText: Record<CheckState, string> = {
+    idle: "",
+    checking: "جاري التحقق من إتاحة الاسم...",
+    available: "الاسم متاح ✓",
+    taken: "الاسم مكرر، اختر اسمًا آخر",
+    invalid: `الاسم من 3 إلى ${USERNAME_MAX_LENGTH} حرفًا`,
+    same: "ده اسمك الحالي",
+    error: "تعذر التحقق، حاول مرة أخرى",
+  };
+  const statusColor =
+    check === "available"
+      ? theme.success
+      : check === "taken" || check === "invalid" || check === "error"
+        ? theme.error
+        : theme.textSecondary;
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={[styles.sheet, { backgroundColor: theme.background }]} onPress={() => {}}>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>تغيير اسم المستخدم</Text>
+          <TextInput
+            value={username}
+            onChangeText={(value) =>
+              setUsername(sanitizeUsernameInput(value).slice(0, USERNAME_MAX_LENGTH))
+            }
+            autoCapitalize="none"
+            style={[
+              styles.input,
+              {
+                color: theme.textPrimary,
+                borderColor:
+                  check === "taken" || check === "invalid"
+                    ? theme.error
+                    : check === "available"
+                      ? theme.success
+                      : theme.border,
+                backgroundColor: theme.surface,
+              },
+            ]}
+          />
+          <View style={styles.statusRow}>
+            {check === "checking" && (
+              <ActivityIndicator size="small" color={theme.textSecondary} />
+            )}
+            <Text style={[styles.statusText, { color: statusColor }]}>
+              {statusText[check]}
+            </Text>
+            <Text style={[styles.counter, { color: theme.textMuted }]}>
+              {username.trim().length}/{USERNAME_MAX_LENGTH}
+            </Text>
+          </View>
+          <View style={styles.actions}>
+            <Pressable onPress={onClose}>
+              <Text style={[styles.actionText, { color: theme.textSecondary }]}>إلغاء</Text>
+            </Pressable>
+            {canSave && (
+              <Pressable onPress={() => onSaveUsername(username.trim())}>
+                <Text style={[styles.actionText, { color: theme.primary }]}>حفظ</Text>
+              </Pressable>
+            )}
+          </View>
+        </Pressable>
       </Pressable>
-    </Pressable>
-  </Modal>;
+    </Modal>
+  );
 }
 
-const styles = StyleSheet.create({ backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" }, sheet: { padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 }, title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "right", marginBottom: 14 }, input: { ...TYPOGRAPHY.body, fontFamily: APP_FONT.regular, borderWidth: 1, borderRadius: 10, padding: 12, textAlign: "right" }, actions: { flexDirection: "row-reverse", justifyContent: "space-between", marginTop: 20, paddingBottom: 10 }, actionText: { ...TYPOGRAPHY.button, fontFamily: APP_FONT.semibold } });
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
+  sheet: { padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "right", marginBottom: 14 },
+  input: { ...TYPOGRAPHY.body, fontFamily: APP_FONT.regular, borderWidth: 1, borderRadius: 10, padding: 12, textAlign: "right" },
+  statusRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 8, minHeight: 20 },
+  statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
+  counter: { ...TYPOGRAPHY.caption },
+  actions: { flexDirection: "row-reverse", justifyContent: "space-between", marginTop: 16, paddingBottom: 10 },
+  actionText: { ...TYPOGRAPHY.button, fontFamily: APP_FONT.semibold },
+});

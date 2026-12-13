@@ -244,11 +244,9 @@ export default function CommunityScreen({ route }: Props) {
   const authorName = (author: CommunityAuthor | null, onPress: () => void) => {
     if (!author) return null;
     const communityType = getCommunityAccountType(author.account_type);
-    const colors = getAccessibleNameColors(
-      communityType ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF") : [theme.textPrimary],
-      theme.surface,
-      theme.textPrimary,
-    );
+    const colors = communityType
+      ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF")
+      : [theme.textPrimary];
     return (
       <Pressable onPress={onPress} style={styles.authorRow}>
         <UserAvatar avatarUri={author.avatar_url} border={null} size={32} />

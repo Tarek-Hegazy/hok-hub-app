@@ -15,6 +15,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
   ChargeOffer,
   deleteChargeOffer,
@@ -31,6 +32,10 @@ import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supa
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 🔹 4. استيراد النوع
 import AppLoader from "../components/shared/AppLoader"; // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../theme/theme";
+import {
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../constants/communityRoles";
 
 // --- مكون الكارت (هنا كل التعديلات) ---
 const OfferCard = ({
@@ -96,13 +101,14 @@ const OfferCard = ({
 
         {/* 2. لوجو الشركة واسمها (فوق الصورة) */}
         <View style={styles.companyHeader}>
-          <ImageWithFallback
-            uri={offer.company_logo_url}
-            style={styles.companyLogo}
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username || offer.company_name}
+            avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+            accountType={offer.owner_account_type}
+            size={30}
+            onImage
           />
-          <Text style={[styles.companyName, { color: theme.primary }]}>
-            {offer.company_name}
-          </Text>
         </View>
 
         {/* 3. عنوان العرض (تحت الصورة) */}

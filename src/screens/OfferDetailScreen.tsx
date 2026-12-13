@@ -15,12 +15,17 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { RootStackParamList } from "../navigation/types";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
+import {
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../constants/communityRoles";
 
 type OfferDetailRouteProp = RouteProp<RootStackParamList, "OfferDetail">;
 
@@ -65,15 +70,23 @@ export default function OfferDetailScreen() {
   // --- 🔹 (دوال التواصل كاملة) 🔹 ---
   const openWhatsApp = () => {
     if (offer?.whatsapp_number) {
-      let phone = offer.whatsapp_number.replace(/ /g, ""); // تنظيف الرقم
-      Linking.openURL(`whatsapp://send?phone=${phone}`);
+      const phone = offer.whatsapp_number.replace(/[^0-9]/g, "");
+      const text = encodeURIComponent(
+        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.owner_username || offer.company_name} على HokHub.`
+      );
+      Linking.openURL(`https://wa.me/${phone}?text=${text}`);
     }
   };
 
-  const openInternalChat = () => {
-    // (اللوج اللي اتفقنا عليه)
-    // Chat navigation will be handled by the authenticated conversation flow.
+  const openFacebook = () => {
+    if (offer?.facebook_url) {
+      const url = offer.facebook_url.startsWith("http")
+        ? offer.facebook_url
+        : `https://${offer.facebook_url}`;
+      Linking.openURL(url);
+    }
   };
+
 
   if (!offer) {
     return (
@@ -94,29 +107,16 @@ export default function OfferDetailScreen() {
     >
       {/* 1. كارت الشركة */}
       <View
-        style={[
-          styles.companyCard,
-          {
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-            borderWidth: 1,
-          },
-        ]}
+        style={styles.companyCard}
       >
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
-        <TouchableOpacity
-          onPress={() => setSelectedImageUrl(offer.company_logo_url || null)}
-        >
-          <ImageWithFallback
-            uri={offer.company_logo_url}
-            style={styles.companyLogo}
-          />
-        </TouchableOpacity>
-        <View>
-          <Text style={[styles.companyName, { color: theme.primary }]}>
-            {offer.company_name}
-          </Text>
-        </View>
+        <OwnerIdentityRow
+          ownerId={offer.owner_id}
+          username={offer.owner_username || offer.company_name}
+          avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+          accountType={offer.owner_account_type}
+          size={44}
+        />
       </View>
 
       {/* 2. عنوان العرض */}
@@ -124,10 +124,54 @@ export default function OfferDetailScreen() {
         {offer.offer_title}
       </Text>
 
-      {/* 3. الوصف */}
-      <Text style={[styles.description, { color: theme.textPrimary }]}>
-        {offer.description || "لا يوجد وصف متاح."}
-      </Text>
+      {/* 3. أسعار الشحن */}
+      {offer.pricing && offer.pricing.length > 0 ? (
+        <View style={styles.pricingBox}>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+            أسعار الشحن
+          </Text>
+          {offer.pricing.map((row, index) => {
+            const match = row.price.match(/^(\d[\d.,]*)\s*(.*)$/);
+            const labelMatch = row.label.match(/^(\d[\d.,]*)\s*(.*)$/);
+            return (
+              <View key={index} style={styles.pricingRow}>
+                <Text style={[styles.pricingLabel, { color: theme.textPrimary }]}>
+                  {labelMatch ? (
+                    <>
+                      <Text style={{ color: "#2E9BFF", fontFamily: APP_FONT.bold }}>
+                        {labelMatch[1]}
+                      </Text>
+                      {labelMatch[2] ? ` ${labelMatch[2]}` : ""}
+                    </>
+                  ) : (
+                    row.label
+                  )}
+                </Text>
+                <Text style={[styles.pricingFor, { color: theme.textSecondary }]}>
+                  بسعر
+                </Text>
+                <Text style={styles.pricingPrice}>
+                  <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>
+                    {match ? match[1] : row.price}
+                  </Text>
+                  {match && match[2] ? (
+                    <Text style={{ color: theme.textPrimary }}> {match[2]}</Text>
+                  ) : null}
+                </Text>
+              </View>
+            );
+          })}
+          {!!offer.description?.trim() && (
+            <Text style={[styles.description, { color: theme.textSecondary, marginTop: 12 }]}>
+              {offer.description}
+            </Text>
+          )}
+        </View>
+      ) : (
+        <Text style={[styles.description, { color: theme.textPrimary }]}>
+          {offer.description || "لا يوجد وصف متاح."}
+        </Text>
+      )}
 
       {/* 4. الصور الإضافية */}
       {offer.offer_images.length > 0 && (
@@ -181,12 +225,14 @@ export default function OfferDetailScreen() {
             <Text style={styles.whatsappButtonText}>تواصل عبر واتساب</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
-          style={[styles.contactButton, styles.appButton]}
-          onPress={openInternalChat}
-        >
-          <Text style={styles.appButtonText}>تواصل عبر التطبيق</Text>
-        </TouchableOpacity>
+        {offer.facebook_url && (
+          <TouchableOpacity
+            style={[styles.contactButton, styles.appButton]}
+            onPress={openFacebook}
+          >
+            <Text style={styles.appButtonText}>حساب فيسبوك</Text>
+          </TouchableOpacity>
+        )}
       </View>
       {/* --- 🔹 (نهاية التعديل) 🔹 --- */}
 
@@ -210,12 +256,7 @@ const createStyles = (theme: ThemeColors) =>
     companyCard: {
       flexDirection: "row",
       alignItems: "center",
-      padding: 12,
-      borderRadius: 8,
-      marginBottom: 16,
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderWidth: 1,
+      marginBottom: 12,
     },
     companyLogo: {
       overflow: "hidden",
@@ -237,12 +278,26 @@ const createStyles = (theme: ThemeColors) =>
     },
     description: {
       ...TYPOGRAPHY.body,
-      lineHeight: 24,
+      fontSize: 19,
+      lineHeight: 30,
+      fontFamily: APP_FONT.bold,
       // textAlign: "right",
       marginBottom: 20,
     },
+    pricingBox: { marginBottom: 20 },
+    pricingRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingVertical: 9,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
+    },
+    pricingLabel: { ...TYPOGRAPHY.body, fontSize: 17, fontFamily: APP_FONT.bold, flex: 1, textAlign: "right" },
+    pricingFor: { ...TYPOGRAPHY.bodySmall },
+    pricingPrice: { ...TYPOGRAPHY.body, fontSize: 17 },
     sectionTitle: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.h4,
       marginBottom: 12,
       // textAlign: "right",
     },
@@ -286,8 +341,10 @@ const createStyles = (theme: ThemeColors) =>
 
     // --- 🔹 (1. ضيف الـ 4 ستايلات دول) 🔹 ---
     contactButton: {
-      flex: 1, // (عشان ياخدوا مساحة متساوية)
-      paddingVertical: 12,
+      flex: 1,
+      paddingVertical: 8,
+      minHeight: 44,
+      justifyContent: "center",
       borderRadius: 8,
       alignItems: "center",
       elevation: 3, // (ظل خفيف)
@@ -299,12 +356,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
     },
     whatsappButtonText: {
-      ...TYPOGRAPHY.h4, // 🔹 (الفونت بتاعك)
+      ...TYPOGRAPHY.bodySmall, // 🔹 (الفونت بتاعك)
       color: theme.onWhatsapp,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولـد)
     },
     appButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.bodySmall,
       color: theme.onPrimary,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },

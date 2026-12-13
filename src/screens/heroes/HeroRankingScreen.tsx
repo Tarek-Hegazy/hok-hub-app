@@ -93,6 +93,7 @@ export default function HeroRankingScreen() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardPayload>({ overall_top: null, by_role: {} });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expandedRole, setExpandedRole] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -123,7 +124,7 @@ export default function HeroRankingScreen() {
   const rankedByRole = useMemo(() => Object.fromEntries(
     HERO_VOTE_ROLES.map((role) => [role.key, (leaderboard.by_role[role.key] ?? [])
       .sort((a, b) => Number(b.vote_count ?? b.votes ?? 0) - Number(a.vote_count ?? a.votes ?? 0))
-      .slice(0, 10)]),
+      .slice(0, 5)]),
   ) as Record<string, LeaderboardRow[]>, [leaderboard.by_role]);
 
   const overallWinner = leaderboard.overall_top;
@@ -162,19 +163,43 @@ export default function HeroRankingScreen() {
         {!loading && !error && hasNoVotes ? (
           <Text style={styles.message}>لا توجد أصوات مسجلة بعد — ابدأ بالتصويت لأبطالك المفضلين!</Text>
         ) : null}
-        {!loading && !error && !hasNoVotes ? HERO_VOTE_ROLES.map((role) => (
-          <View key={role.key} style={styles.section}>
-            <Text style={styles.sectionTitle}>{role.title}</Text>
-            {(rankedByRole[role.key] ?? []).length ? (rankedByRole[role.key] ?? []).map((row, index) => (
-              <View key={`${role.key}-${row.hero_id}`} style={styles.rankRow}>
-                <Text style={styles.rankNumber}>{index + 1}</Text>
-                <ImageWithFallback uri={getHeroImage(row)} style={styles.rankAvatar} contentFit="cover" />
-                <Text numberOfLines={1} style={styles.heroName}>{getName(row)}</Text>
-                <Text style={styles.voteCount}>{Number(row.votes_count ?? row.total_votes ?? row.vote_count ?? row.votes ?? 0)} صوت</Text>
-              </View>
-            )) : <Text style={styles.empty}>لا توجد أصوات بعد.</Text>}
-          </View>
-        )) : null}
+        {!loading && !error ? HERO_VOTE_ROLES.map((role) => {
+          const rows = rankedByRole[role.key] ?? [];
+          const top = rows[0];
+          const expanded = expandedRole === role.key;
+          return (
+            <View key={role.key} style={styles.section}>
+              <TouchableOpacity
+                style={styles.sectionHeader}
+                activeOpacity={0.8}
+                onPress={() => setExpandedRole(expanded ? null : role.key)}
+              >
+                <View style={styles.sectionHeaderText}>
+                  <Text style={styles.sectionTitle}>{role.title}</Text>
+                  {top ? (
+                    <Text numberOfLines={1} style={styles.topHeroText}>
+                      {getName(top)} · {Number(top.votes_count ?? top.total_votes ?? top.vote_count ?? top.votes ?? 0)} صوت
+                    </Text>
+                  ) : (
+                    <Text style={styles.topHeroText}>لا يوجد حتى الآن</Text>
+                  )}
+                </View>
+                {top ? <ImageWithFallback uri={getHeroImage(top)} style={styles.rankAvatar} contentFit="cover" /> : null}
+                <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={20} color={theme.primary} />
+              </TouchableOpacity>
+              {expanded ? (
+                rows.length ? rows.map((row, index) => (
+                  <View key={`${role.key}-${row.hero_id}`} style={styles.rankRow}>
+                    <Text style={styles.rankNumber}>{index + 1}</Text>
+                    <ImageWithFallback uri={getHeroImage(row)} style={styles.rankAvatar} contentFit="cover" />
+                    <Text numberOfLines={1} style={styles.heroName}>{getName(row)}</Text>
+                    <Text style={styles.voteCount}>{Number(row.votes_count ?? row.total_votes ?? row.vote_count ?? row.votes ?? 0)} صوت</Text>
+                  </View>
+                )) : <Text style={styles.empty}>لا يوجد حتى الآن — كن أول من يصوّت في هذا الدور.</Text>
+              ) : null}
+            </View>
+          );
+        }) : null}
         <TouchableOpacity style={styles.voteNow} onPress={() => navigation.navigate("HeroesList")}>
           <Ionicons name="heart" size={20} color={theme.onPrimary} />
           <Text style={styles.voteNowText}>صوّت الآن</Text>
@@ -197,6 +222,9 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   overallName: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "center" },
   section: { padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, gap: SPACING.sm },
   sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
+  sectionHeader: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, minHeight: 48 },
+  sectionHeaderText: { flex: 1, alignItems: "flex-end", gap: 2 },
+  topHeroText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
   rankRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, minHeight: 42 },
   rankAvatar: { width: 36, height: 36, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: theme.border },
   rankNumber: { ...TYPOGRAPHY.button, color: theme.primary, width: 26, textAlign: "center" },

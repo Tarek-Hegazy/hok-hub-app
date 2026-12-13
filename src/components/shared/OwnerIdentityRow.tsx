@@ -1,0 +1,130 @@
+import React, { useState } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
+import Toast from "react-native-toast-message";
+import { useTheme } from "../../context/ThemeContext";
+import { TYPOGRAPHY } from "../../theme/typography";
+import {
+  CommunityAuthor,
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../../constants/communityRoles";
+import { supabase } from "../../lib/supabaseClient";
+import UserAvatar from "../profile/UserAvatar";
+import GradientText from "./GradientText";
+import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
+
+interface Props {
+  ownerId: string;
+  username?: string | null;
+  avatarUrl?: string | null;
+  accountType?: string | null;
+  size?: number;
+  onImage?: boolean;
+  maxNameWidth?: number;
+}
+
+/**
+ * Owner identity row (avatar + name in role color). Tapping opens the same
+ * public-profile bottom sheet used for post authors in Community/Events.
+ */
+export default function OwnerIdentityRow({
+  ownerId,
+  username,
+  avatarUrl,
+  accountType,
+  size = 28,
+  onImage = false,
+  maxNameWidth,
+}: Props) {
+  const { theme } = useTheme();
+  const [author, setAuthor] = useState<CommunityAuthor | null>(null);
+
+  const role = getCommunityAccountType(accountType);
+  const nameColors = role
+    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")
+    : [theme.textPrimary];
+  const nameColor = nameColors[0];
+
+  const openProfile = async () => {
+    const { data, error } = await supabase
+      .from("community_author_profiles")
+      .select(
+        "id, username, avatar_url, account_type, short_id, tags, highest_rank_id, active_background_id"
+      )
+      .eq("id", ownerId)
+      .maybeSingle();
+    if (error || !data) {
+      Toast.show({ type: "error", text1: "تعذر فتح البروفايل" });
+      return;
+    }
+    setAuthor({
+      id: data.id,
+      username: data.username,
+      avatar_url: data.avatar_url,
+      account_type: data.account_type,
+      short_id: data.short_id,
+      tags: data.tags,
+      highest_rank_id: data.highest_rank_id,
+      active_background_id: data.active_background_id,
+      rank: null,
+      favorite_hero: null,
+    });
+  };
+
+  if (!username) return null;
+
+  return (
+    <>
+      <Pressable
+        onPress={openProfile}
+        style={styles.row}
+        accessibilityRole="button"
+        accessibilityLabel={`بروفايل ${username}`}
+      >
+        <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
+        {nameColors.length > 1 ? (
+          <GradientText colors={nameColors} style={[styles.name, maxNameWidth ? { maxWidth: maxNameWidth } : null]} numberOfLines={1}>
+            {username}
+          </GradientText>
+        ) : (
+        <Text
+          style={[
+            styles.name,
+            maxNameWidth ? { maxWidth: maxNameWidth } : null,
+            {
+              color: nameColor,
+              ...(onImage
+                ? {
+                    textShadowColor: "rgba(0,0,0,0.85)",
+                    textShadowOffset: { width: 0, height: 1 },
+                    textShadowRadius: 3,
+                  }
+                : {}),
+            },
+          ]}
+          numberOfLines={1}
+        >
+          {username}
+        </Text>
+        )}
+      </Pressable>
+      <PublicProfileBottomSheet
+        visible={!!author}
+        author={author}
+        onClose={() => setAuthor(null)}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 7,
+    alignSelf: "flex-start",
+    paddingVertical: 2,
+    minHeight: 36,
+  },
+  name: { ...TYPOGRAPHY.caption, fontWeight: "700" },
+});

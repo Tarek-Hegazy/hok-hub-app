@@ -9,6 +9,9 @@ interface Props {
   colors: string[];
   style?: StyleProp<TextStyle>;
   children: React.ReactNode;
+  numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
 }
 
 export default function GradientText({ colors, style, ...rest }: Props) {

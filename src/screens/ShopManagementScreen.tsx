@@ -29,7 +29,7 @@ import {
   fetchAllPaymentOptions,
   PaymentOption,
 } from "../store/slices/paymentOptionsSlice";
-import { uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
+import { uploadImageAnywhere as uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
 
 // استيراد المكونات
 import CustomTextInput from "../components/shared/CustomTextInput";
@@ -65,7 +65,11 @@ export default function ShopManagementScreen() {
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [offerTitle, setOfferTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [pricingRows, setPricingRows] = useState<{ label: string; price: string }[]>([
+    { label: "", price: "" },
+  ]);
   const [whatsapp, setWhatsapp] = useState("");
+  const [facebook, setFacebook] = useState("");
   const [offerImages, setOfferImages] = useState<string[]>([]);
   const [badgeText, setBadgeText] = useState("");
   const [badgeVisible, setBadgeVisible] = useState(false);
@@ -91,7 +95,13 @@ export default function ShopManagementScreen() {
         setCardImage(foundOffer.card_image_url || null);
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
+        setPricingRows(
+          foundOffer.pricing && foundOffer.pricing.length > 0
+            ? foundOffer.pricing
+            : [{ label: "", price: "" }]
+        );
         setWhatsapp(foundOffer.whatsapp_number || "");
+        setFacebook(foundOffer.facebook_url || "");
         setOfferImages(foundOffer.offer_images || []);
         setBadgeText(foundOffer.badge_text || "");
         setBadgeVisible(foundOffer.badge_visible || false);
@@ -102,7 +112,7 @@ export default function ShopManagementScreen() {
 
   // دالة مساعدة (زي ما هي)
   const isLocalUri = (uri: string) => {
-    return uri.startsWith("file://");
+    return uri.startsWith("file://") || uri.startsWith("blob:") || uri.startsWith("data:");
   };
 
   // --- 🔹 2. (دالة التحقق الجديدة) 🔹 ---
@@ -110,25 +120,26 @@ export default function ShopManagementScreen() {
     const newErrors: Record<string, string> = {};
 
     // القواعد الإجبارية
-    if (!companyLogo) newErrors.companyLogo = "صورة اللوجو مطلوبة";
     if (!cardImage) newErrors.cardImage = "صورة العرض مطلوبة";
-    if (!companyName.trim()) newErrors.companyName = "اسم الشركة مطلوب";
     if (!offerTitle.trim()) newErrors.offerTitle = "عنوان العرض مطلوب";
     if (selectedPayments.length === 0)
       newErrors.selectedPayments = "يجب اختيار وسيلة دفع واحدة على الأقل";
 
     // القاعدة (أو)
-    if (!description.trim() && offerImages.length === 0) {
+    const validPricing = pricingRows.filter(
+      (r) => r.label.trim() && r.price.trim()
+    );
+    if (validPricing.length === 0 && !description.trim() && offerImages.length === 0) {
       const errorMsg = "يجب إضافة وصف أو صور إضافية للعرض";
       newErrors.description = errorMsg;
       newErrors.offerImages = errorMsg;
     }
 
     // قاعدة الواتساب (اختياري بس بشرط)
-    const whatsappRegex = /^201[0125][0-9]{8}$/; // (201 + 0/1/2/5 + 8 أرقام)
-    if (whatsapp.trim() && !whatsappRegex.test(whatsapp.trim())) {
+    const whatsappDigits = whatsapp.replace(/[^0-9]/g, "");
+    if (whatsapp.trim() && !/^[0-9]{8,15}$/.test(whatsappDigits)) {
       newErrors.whatsapp =
-        "يجب أن يبدأ بـ 20 ويكون 12 رقم صحيح (مثل: 201012345678)";
+        "اكتب الرقم بكود الدولة من غير + أو مسافات (مثال مصر: 201012345678، السعودية: 9665xxxxxxxx)";
     }
 
     setErrors(newErrors);
@@ -198,10 +209,7 @@ export default function ShopManagementScreen() {
         }
         return finalUrls;
       };
-      const finalCompanyLogoUrl = await processImageField(
-        companyLogo,
-        myOffer?.company_logo_url || null,
-      );
+      const finalCompanyLogoUrl = profile.avatar_url || undefined;
       const finalCardImageUrl = await processImageField(
         cardImage,
         myOffer?.card_image_url || null,
@@ -214,12 +222,17 @@ export default function ShopManagementScreen() {
       // 4. تجهيز الداتا للحفظ
       const offerData: UpsertChargeOffer = {
         owner_id: profile.id,
-        company_name: companyName.trim(), // (ضفت trim)
+        company_name: profile.username,
         company_logo_url: finalCompanyLogoUrl,
         card_image_url: finalCardImageUrl,
         offer_title: offerTitle.trim(), // (ضفت trim)
-        description: description.trim(), // (ضفت trim)
-        whatsapp_number: whatsapp.trim() || undefined,
+        description: description.trim(),
+        pricing: pricingRows
+          .filter((r) => r.label.trim() && r.price.trim())
+          .slice(0, 20)
+          .map((r) => ({ label: r.label.trim(), price: r.price.trim() })),
+        whatsapp_number: whatsapp.replace(/[^0-9]/g, "") || undefined,
+        facebook_url: facebook.trim() || undefined,
         offer_images: finalOfferImages,
         badge_text: badgeText.trim(), // (ضفت trim)
         badge_visible: badgeVisible,
@@ -280,17 +293,6 @@ export default function ShopManagementScreen() {
 
         {/* (بنمرر الأخطاء للمكونات) */}
 
-        <FormImagePicker
-          label="لوجو الشركة (1:1) (مطلوب)"
-          initialUrl={companyLogo}
-          onImageSelected={(uri) => {
-            setCompanyLogo(uri);
-            setErrors((p) => ({ ...p, companyLogo: "" }));
-          }}
-          error={errors.companyLogo} // 🔹
-          onPickerOpen={() => setIsPickerOpening(true)}
-          onPickerClose={() => setIsPickerOpening(false)}
-        />
 
         <FormImagePicker
           label="صورة العرض (للكارت) (مطلوب)"
@@ -304,16 +306,6 @@ export default function ShopManagementScreen() {
           onPickerClose={() => setIsPickerOpening(false)}
         />
 
-        <CustomTextInput
-          label="اسم الشركة (مطلوب)"
-          placeholder="اكتب اسم شركتك هنا"
-          value={companyName}
-          onChangeText={(t) => {
-            setCompanyName(t);
-            setErrors((p) => ({ ...p, companyName: "" }));
-          }}
-          error={errors.companyName} // 🔹
-        />
 
         <CustomTextInput
           label="عنوان العرض (يظهر على الكارت) (مطلوب)"
@@ -326,9 +318,59 @@ export default function ShopManagementScreen() {
           error={errors.offerTitle} // 🔹
         />
 
+        <Text style={styles.label}>أسعار الشحن</Text>
+        {pricingRows.map((row, index) => (
+          <View key={index} style={styles.pricingRow}>
+            <View style={styles.pricingLabelInput}>
+              <CustomTextInput
+                label={index === 0 ? "العرض" : ""}
+                placeholder="مثال: 100 جوهرة"
+                value={row.label}
+                onChangeText={(t) =>
+                  setPricingRows((prev) =>
+                    prev.map((r, i) => (i === index ? { ...r, label: t } : r))
+                  )
+                }
+              />
+            </View>
+            <View style={styles.pricingPriceInput}>
+              <CustomTextInput
+                label={index === 0 ? "السعر" : ""}
+                placeholder="مثال: 20 جنية"
+                value={row.price}
+                onChangeText={(t) =>
+                  setPricingRows((prev) =>
+                    prev.map((r, i) => (i === index ? { ...r, price: t } : r))
+                  )
+                }
+              />
+            </View>
+            {pricingRows.length > 1 && (
+              <TouchableOpacity
+                style={styles.pricingRemove}
+                onPress={() =>
+                  setPricingRows((prev) => prev.filter((_, i) => i !== index))
+                }
+              >
+                <Text style={styles.pricingRemoveText}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        ))}
+        {pricingRows.length < 20 && (
+          <TouchableOpacity
+            style={styles.pricingAdd}
+            onPress={() =>
+              setPricingRows((prev) => [...prev, { label: "", price: "" }])
+            }
+          >
+            <Text style={styles.pricingAddText}>+ إضافة عرض آخر</Text>
+          </TouchableOpacity>
+        )}
+
         <CustomTextInput
-          label="الوصف (أو الصور الإضافية) (مطلوب)"
-          placeholder="اكتب تفاصيل الأسعار وطريقة الشحن..."
+          label="ملاحظات إضافية (اختياري)"
+          placeholder="اكتب أي تفاصيل إضافية عن طريقة الشحن..."
           value={description}
           onChangeText={(t) => {
             setDescription(t);
@@ -340,8 +382,8 @@ export default function ShopManagementScreen() {
         />
 
         <CustomTextInput
-          label="رقم الواتساب (اختياري)"
-          placeholder="مثال: 201021320018"
+          label="رقم الواتساب بكود الدولة (اختياري)"
+          placeholder="مثال: 201012345678 أو 9665xxxxxxxx"
           value={whatsapp}
           onChangeText={(t) => {
             setWhatsapp(t);
@@ -349,7 +391,15 @@ export default function ShopManagementScreen() {
           }}
           keyboardType="phone-pad"
           error={errors.whatsapp} // 🔹
-          maxLength={12} // 🔹 (تحديد الطول)
+          maxLength={15}
+        />
+
+        <CustomTextInput
+          label="رابط فيسبوك (اختياري)"
+          placeholder="facebook.com/username"
+          value={facebook}
+          onChangeText={setFacebook}
+          autoCapitalize="none"
         />
 
         {/* (البادج زي ما هو) */}
@@ -503,6 +553,31 @@ const getStyles = (
       marginBottom: 10,
     },
     // (ستايل رسالة الخطأ اللي تحت المكونات)
+    pricingRow: {
+      flexDirection: "row-reverse",
+      gap: 8,
+      alignItems: "flex-start",
+    },
+    pricingLabelInput: { flex: 1.4 },
+    pricingPriceInput: { flex: 1 },
+    pricingRemove: {
+      width: 36,
+      height: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 22,
+    },
+    pricingRemoveText: { ...TYPOGRAPHY.body, color: theme.error },
+    pricingAdd: {
+      alignItems: "center",
+      paddingVertical: 10,
+      marginBottom: 14,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      borderRadius: 10,
+      borderStyle: "dashed",
+    },
+    pricingAddText: { ...TYPOGRAPHY.body, color: theme.primary },
     errorText: {
       ...TYPOGRAPHY.caption,
       color: theme.error,

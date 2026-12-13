@@ -38,6 +38,39 @@ import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 import { fetchCarousel } from "./src/store/slices/carouselSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
+function PresenceManager() {
+  useEffect(() => {
+    let deviceId: string | null = null;
+    let cancelled = false;
+    const beat = async () => {
+      try {
+        if (!deviceId) {
+          const AsyncStorage = (
+            await import("@react-native-async-storage/async-storage")
+          ).default;
+          deviceId = await AsyncStorage.getItem("hokhub-device-id");
+          if (!deviceId) {
+            deviceId = `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+            await AsyncStorage.setItem("hokhub-device-id", deviceId);
+          }
+        }
+        if (!cancelled) {
+          await supabase.rpc("touch_presence", { p_device_id: deviceId });
+        }
+      } catch {
+        // Presence is best-effort; never block the app.
+      }
+    };
+    void beat();
+    const timer = setInterval(() => void beat(), 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+  return null;
+}
+
 function AuthManager() {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -210,6 +243,7 @@ function AppContent() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <RootNavigator />
       <AuthManager />
+      <PresenceManager />
       <RealtimeManager />
       <StatusBar style={mode === "light" ? "dark" : "light"} />
       <ToastHost />
