@@ -24,6 +24,10 @@ export interface ChargeOffer {
   badge_visible: boolean;
   whatsapp_number?: string;
   facebook_url?: string;
+  // Owner identity comes from the account profile, not the offer form.
+  owner_username?: string;
+  owner_avatar_url?: string | null;
+  owner_account_type?: string | null;
   payment_method_ids: string[];
   created_at: string;
   updated_at: string;
@@ -56,7 +60,24 @@ export const fetchAllChargeOffers = createAsyncThunk(
       return rejectWithValue(error.message);
     }
 
-    return data as ChargeOffer[];
+    const offers = (data ?? []) as ChargeOffer[];
+    const ownerIds = [...new Set(offers.map((o) => o.owner_id))];
+    if (ownerIds.length > 0) {
+      const { data: owners } = await supabase
+        .from("profiles")
+        .select("id, username, avatar_url, account_type")
+        .in("id", ownerIds);
+      const byId = new Map((owners ?? []).map((o: any) => [o.id, o]));
+      for (const offer of offers) {
+        const owner: any = byId.get(offer.owner_id);
+        if (owner) {
+          offer.owner_username = owner.username;
+          offer.owner_avatar_url = owner.avatar_url;
+          offer.owner_account_type = owner.account_type;
+        }
+      }
+    }
+    return offers;
   }
 );
 
@@ -172,7 +193,12 @@ const chargeOffersSlice = createSlice({
     realtimeOfferUpdated: (state, action: PayloadAction<ChargeOffer>) => {
       const index = state.offers.findIndex((o) => o.id === action.payload.id);
       if (index !== -1) {
-        state.offers[index] = action.payload;
+        state.offers[index] = {
+          ...action.payload,
+          owner_username: state.offers[index].owner_username,
+          owner_avatar_url: state.offers[index].owner_avatar_url,
+          owner_account_type: state.offers[index].owner_account_type,
+        };
       }
     },
     realtimeOfferDeleted: (state, action: PayloadAction<{ id: string }>) => {
@@ -227,7 +253,12 @@ const chargeOffersSlice = createSlice({
             (o) => o.id === action.payload.id
           );
           if (index !== -1) {
-            state.offers[index] = action.payload;
+            state.offers[index] = {
+          ...action.payload,
+          owner_username: state.offers[index].owner_username,
+          owner_avatar_url: state.offers[index].owner_avatar_url,
+          owner_account_type: state.offers[index].owner_account_type,
+        };
           }
           state.status = "succeeded";
         }

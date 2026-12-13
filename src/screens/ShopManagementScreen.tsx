@@ -112,9 +112,7 @@ export default function ShopManagementScreen() {
     const newErrors: Record<string, string> = {};
 
     // القواعد الإجبارية
-    if (!companyLogo) newErrors.companyLogo = "صورة اللوجو مطلوبة";
     if (!cardImage) newErrors.cardImage = "صورة العرض مطلوبة";
-    if (!companyName.trim()) newErrors.companyName = "اسم الشركة مطلوب";
     if (!offerTitle.trim()) newErrors.offerTitle = "عنوان العرض مطلوب";
     if (selectedPayments.length === 0)
       newErrors.selectedPayments = "يجب اختيار وسيلة دفع واحدة على الأقل";
@@ -200,10 +198,7 @@ export default function ShopManagementScreen() {
         }
         return finalUrls;
       };
-      const finalCompanyLogoUrl = await processImageField(
-        companyLogo,
-        myOffer?.company_logo_url || null,
-      );
+      const finalCompanyLogoUrl = profile.avatar_url || undefined;
       const finalCardImageUrl = await processImageField(
         cardImage,
         myOffer?.card_image_url || null,
@@ -216,7 +211,7 @@ export default function ShopManagementScreen() {
       // 4. تجهيز الداتا للحفظ
       const offerData: UpsertChargeOffer = {
         owner_id: profile.id,
-        company_name: companyName.trim(), // (ضفت trim)
+        company_name: profile.username,
         company_logo_url: finalCompanyLogoUrl,
         card_image_url: finalCardImageUrl,
         offer_title: offerTitle.trim(), // (ضفت trim)
@@ -283,17 +278,6 @@ export default function ShopManagementScreen() {
 
         {/* (بنمرر الأخطاء للمكونات) */}
 
-        <FormImagePicker
-          label="لوجو الشركة (1:1) (مطلوب)"
-          initialUrl={companyLogo}
-          onImageSelected={(uri) => {
-            setCompanyLogo(uri);
-            setErrors((p) => ({ ...p, companyLogo: "" }));
-          }}
-          error={errors.companyLogo} // 🔹
-          onPickerOpen={() => setIsPickerOpening(true)}
-          onPickerClose={() => setIsPickerOpening(false)}
-        />
 
         <FormImagePicker
           label="صورة العرض (للكارت) (مطلوب)"
@@ -307,16 +291,6 @@ export default function ShopManagementScreen() {
           onPickerClose={() => setIsPickerOpening(false)}
         />
 
-        <CustomTextInput
-          label="اسم الشركة (مطلوب)"
-          placeholder="اكتب اسم شركتك هنا"
-          value={companyName}
-          onChangeText={(t) => {
-            setCompanyName(t);
-            setErrors((p) => ({ ...p, companyName: "" }));
-          }}
-          error={errors.companyName} // 🔹
-        />
 
         <CustomTextInput
           label="عنوان العرض (يظهر على الكارت) (مطلوب)"

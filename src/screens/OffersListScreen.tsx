@@ -31,6 +31,10 @@ import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supa
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 🔹 4. استيراد النوع
 import AppLoader from "../components/shared/AppLoader"; // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../theme/theme";
+import {
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../constants/communityRoles";
 
 // --- مكون الكارت (هنا كل التعديلات) ---
 const OfferCard = ({
@@ -97,11 +101,31 @@ const OfferCard = ({
         {/* 2. لوجو الشركة واسمها (فوق الصورة) */}
         <View style={styles.companyHeader}>
           <ImageWithFallback
-            uri={offer.company_logo_url}
+            uri={offer.owner_avatar_url || offer.company_logo_url}
             style={styles.companyLogo}
           />
-          <Text style={[styles.companyName, { color: theme.primary }]}>
-            {offer.company_name}
+          <Text
+            style={[
+              styles.companyName,
+              {
+                color: (() => {
+                  const role = getCommunityAccountType(
+                    offer.owner_account_type
+                  );
+                  return role
+                    ? getAccountTypeNameColors(
+                        role,
+                        theme.textPrimary === "#FFFFFF"
+                      )[0]
+                    : theme.primary;
+                })(),
+                textShadowColor: "rgba(0,0,0,0.85)",
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 3,
+              },
+            ]}
+          >
+            {offer.owner_username || offer.company_name}
           </Text>
         </View>
 

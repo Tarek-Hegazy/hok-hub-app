@@ -21,6 +21,10 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
+import {
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../constants/communityRoles";
 
 type OfferDetailRouteProp = RouteProp<RootStackParamList, "OfferDetail">;
 
@@ -67,7 +71,7 @@ export default function OfferDetailScreen() {
     if (offer?.whatsapp_number) {
       const phone = offer.whatsapp_number.replace(/[^0-9]/g, "");
       const text = encodeURIComponent(
-        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.company_name} على HokHub.`
+        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.owner_username || offer.company_name} على HokHub.`
       );
       Linking.openURL(`https://wa.me/${phone}?text=${text}`);
     }
@@ -82,10 +86,6 @@ export default function OfferDetailScreen() {
     }
   };
 
-  const openInternalChat = () => {
-    // (اللوج اللي اتفقنا عليه)
-    // Chat navigation will be handled by the authenticated conversation flow.
-  };
 
   if (!offer) {
     return (
@@ -117,16 +117,31 @@ export default function OfferDetailScreen() {
       >
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
         <TouchableOpacity
-          onPress={() => setSelectedImageUrl(offer.company_logo_url || null)}
+          onPress={() => setSelectedImageUrl(offer.owner_avatar_url || offer.company_logo_url || null)}
         >
           <ImageWithFallback
-            uri={offer.company_logo_url}
+            uri={offer.owner_avatar_url || offer.company_logo_url}
             style={styles.companyLogo}
           />
         </TouchableOpacity>
         <View>
-          <Text style={[styles.companyName, { color: theme.primary }]}>
-            {offer.company_name}
+          <Text
+            style={[
+              styles.companyName,
+              {
+                color: (() => {
+                  const role = getCommunityAccountType(offer.owner_account_type);
+                  return role
+                    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")[0]
+                    : theme.primary;
+                })(),
+                textShadowColor: "rgba(0,0,0,0.6)",
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 2,
+              },
+            ]}
+          >
+            {offer.owner_username || offer.company_name}
           </Text>
         </View>
       </View>
@@ -201,12 +216,6 @@ export default function OfferDetailScreen() {
             <Text style={styles.appButtonText}>حساب فيسبوك</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
-          style={[styles.contactButton, styles.appButton]}
-          onPress={openInternalChat}
-        >
-          <Text style={styles.appButtonText}>تواصل عبر التطبيق</Text>
-        </TouchableOpacity>
       </View>
       {/* --- 🔹 (نهاية التعديل) 🔹 --- */}
 
@@ -257,12 +266,14 @@ const createStyles = (theme: ThemeColors) =>
     },
     description: {
       ...TYPOGRAPHY.body,
-      lineHeight: 24,
+      fontSize: 19,
+      lineHeight: 30,
+      fontFamily: APP_FONT.bold,
       // textAlign: "right",
       marginBottom: 20,
     },
     sectionTitle: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.h4,
       marginBottom: 12,
       // textAlign: "right",
     },
@@ -306,8 +317,10 @@ const createStyles = (theme: ThemeColors) =>
 
     // --- 🔹 (1. ضيف الـ 4 ستايلات دول) 🔹 ---
     contactButton: {
-      flex: 1, // (عشان ياخدوا مساحة متساوية)
-      paddingVertical: 12,
+      flex: 1,
+      paddingVertical: 8,
+      minHeight: 44,
+      justifyContent: "center",
       borderRadius: 8,
       alignItems: "center",
       elevation: 3, // (ظل خفيف)
@@ -319,12 +332,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
     },
     whatsappButtonText: {
-      ...TYPOGRAPHY.h4, // 🔹 (الفونت بتاعك)
+      ...TYPOGRAPHY.bodySmall, // 🔹 (الفونت بتاعك)
       color: theme.onWhatsapp,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولـد)
     },
     appButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.bodySmall,
       color: theme.onPrimary,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },
