@@ -1,5 +1,6 @@
 // src/screens/AccountMarketScreen.tsx
 // سوق الحسابات: قائمة عروض الحسابات مع فلترة وInfinite Scroll.
+// الفلترة صف واحد زي شاشة الأبطال: كل فلتر زرار يفتح Bottom Sheet.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -10,8 +11,8 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   TextInput,
-  ScrollView,
   RefreshControl,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { useSelector } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -24,6 +25,8 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
+import CustomPicker from "../components/shared/CustomPicker";
+import ToastAwareModal from "../components/shared/ToastAwareModal";
 import { HOK_RANKS } from "../constants/ranks";
 import { currencyByCode, formatPrice } from "../constants/currencies";
 import {
@@ -75,6 +78,122 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
   );
 };
 
+interface RangeSheetProps {
+  visible: boolean;
+  title: string;
+  minLabel: string;
+  maxLabel: string;
+  initialMin: string;
+  initialMax: string;
+  onClose: () => void;
+  onApply: (min: string, max: string) => void;
+}
+
+const RangeSheet = ({
+  visible,
+  title,
+  minLabel,
+  maxLabel,
+  initialMin,
+  initialMax,
+  onClose,
+  onApply,
+}: RangeSheetProps) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  const [min, setMin] = useState(initialMin);
+  const [max, setMax] = useState(initialMax);
+
+  useEffect(() => {
+    if (visible) {
+      setMin(initialMin);
+      setMax(initialMax);
+    }
+  }, [visible, initialMin, initialMax]);
+
+  return (
+    <ToastAwareModal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.sheetOverlay}>
+          <TouchableWithoutFeedback>
+            <View style={styles.sheetBox}>
+              <View style={styles.sheetHeader}>
+                <Text style={styles.sheetTitle}>{title}</Text>
+                <TouchableOpacity style={styles.sheetClose} onPress={onClose}>
+                  <Ionicons name="close" size={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.rangeRow}>
+                <View style={styles.rangeField}>
+                  <Text style={styles.rangeLabel}>{minLabel}</Text>
+                  <TextInput
+                    style={styles.rangeInput}
+                    placeholder="0"
+                    placeholderTextColor={theme.placeholder}
+                    keyboardType="numeric"
+                    value={min}
+                    onChangeText={setMin}
+                  />
+                </View>
+                <View style={styles.rangeField}>
+                  <Text style={styles.rangeLabel}>{maxLabel}</Text>
+                  <TextInput
+                    style={styles.rangeInput}
+                    placeholder="بدون حد"
+                    placeholderTextColor={theme.placeholder}
+                    keyboardType="numeric"
+                    value={max}
+                    onChangeText={setMax}
+                  />
+                </View>
+              </View>
+              <View style={styles.sheetButtons}>
+                <TouchableOpacity
+                  style={styles.sheetClearButton}
+                  onPress={() => {
+                    onApply("", "");
+                    onClose();
+                  }}
+                >
+                  <Text style={styles.sheetClearText}>مسح</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.sheetApplyButton}
+                  onPress={() => {
+                    onApply(min, max);
+                    onClose();
+                  }}
+                >
+                  <Text style={styles.sheetApplyText}>تطبيق</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </ToastAwareModal>
+  );
+};
+
+const parseNum = (text: string): number | null => {
+  const n = parseFloat(text.replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+const rangeLabel = (name: string, min: string, max: string): string => {
+  const lo = parseNum(min);
+  const hi = parseNum(max);
+  if (lo != null && hi != null) return `${lo} - ${hi}`;
+  if (lo != null) return `من ${lo}`;
+  if (hi != null) return `حتى ${hi}`;
+  return name;
+};
+
 export default function AccountMarketScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -93,18 +212,25 @@ export default function AccountMarketScreen() {
   const [currencies, setCurrencies] = useState<string[]>([]);
   const [currency, setCurrency] = useState<string | null>(null);
   const [rankKey, setRankKey] = useState<string | null>(null);
-  const [maxPriceText, setMaxPriceText] = useState("");
-  const filtersRef = useRef({ currency, rankKey, maxPriceText });
-  filtersRef.current = { currency, rankKey, maxPriceText };
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [minSkins, setMinSkins] = useState("");
+  const [maxSkins, setMaxSkins] = useState("");
+  const [openSheet, setOpenSheet] = useState<"price" | "skins" | null>(null);
+
+  const filtersRef = useRef({ currency, rankKey, minPrice, maxPrice, minSkins, maxSkins });
+  filtersRef.current = { currency, rankKey, minPrice, maxPrice, minSkins, maxSkins };
 
   const loadPage = useCallback(async (nextPage: number, replace: boolean) => {
     const f = filtersRef.current;
-    const maxPrice = parseFloat(f.maxPriceText.replace(/[^0-9.]/g, ""));
     try {
       const { offers: rows, hasMore: more } = await fetchOffersPage(nextPage, PAGE_SIZE, {
         currency: f.currency,
         rankKey: f.rankKey,
-        maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
+        minPrice: parseNum(f.minPrice),
+        maxPrice: parseNum(f.maxPrice),
+        minSkins: parseNum(f.minSkins),
+        maxSkins: parseNum(f.maxSkins),
       });
       setOffers((prev) => (replace ? rows : [...prev, ...rows]));
       setPage(nextPage);
@@ -137,7 +263,7 @@ export default function AccountMarketScreen() {
   useEffect(() => {
     reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currency, rankKey]);
+  }, [currency, rankKey, minPrice, maxPrice, minSkins, maxSkins]);
 
   const onEndReached = async () => {
     if (loading || loadingMore || !hasMore) return;
@@ -145,6 +271,23 @@ export default function AccountMarketScreen() {
     await loadPage(page + 1, false);
     setLoadingMore(false);
   };
+
+  const clearFilters = () => {
+    setCurrency(null);
+    setRankKey(null);
+    setMinPrice("");
+    setMaxPrice("");
+    setMinSkins("");
+    setMaxSkins("");
+  };
+
+  const hasActiveFilters =
+    currency !== null ||
+    rankKey !== null ||
+    parseNum(minPrice) !== null ||
+    parseNum(maxPrice) !== null ||
+    parseNum(minSkins) !== null ||
+    parseNum(maxSkins) !== null;
 
   const onFabPress = () => {
     if (!userId) {
@@ -154,53 +297,81 @@ export default function AccountMarketScreen() {
     navigation.navigate("AccountOfferForm");
   };
 
-  const chip = (label: string, active: boolean, onPress: () => void) => (
+  const rangeButton = (label: string, active: boolean, onPress: () => void) => (
     <TouchableOpacity
-      key={label}
+      style={[styles.filterButton, active && styles.filterButtonActive]}
       onPress={onPress}
-      style={[styles.chip, active && styles.chipActive]}
     >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      <Text
+        style={[styles.filterButtonText, active && styles.filterButtonTextActive]}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
+      <Ionicons
+        name="chevron-down"
+        size={16}
+        color={active ? theme.primary : theme.textSecondary}
+      />
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
-      <View style={styles.filtersBox}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.chipsRow}>
-            {chip("كل العملات", currency === null, () => setCurrency(null))}
-            {currencies.map((code) =>
-              chip(currencyByCode(code).nameAr, currency === code, () =>
-                setCurrency(currency === code ? null : code)
-              )
-            )}
-          </View>
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.chipsRow}>
-            {chip("كل الرانكات", rankKey === null, () => setRankKey(null))}
-            {TOP_RANKS.map((r) =>
-              chip(r.name_ar, rankKey === r.rank_key, () =>
-                setRankKey(rankKey === r.rank_key ? null : r.rank_key)
-              )
-            )}
-          </View>
-        </ScrollView>
-        <View style={styles.priceRow}>
-          <TextInput
-            style={styles.priceInput}
-            placeholder="أقصى سعر"
-            placeholderTextColor={theme.placeholder}
-            keyboardType="numeric"
-            value={maxPriceText}
-            onChangeText={setMaxPriceText}
-            onSubmitEditing={reload}
-            returnKeyType="search"
+      <View style={styles.filterRow}>
+        <TouchableOpacity
+          style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
+          onPress={clearFilters}
+          accessibilityLabel="إلغاء الفلترة"
+        >
+          <Ionicons
+            name="close"
+            size={20}
+            color={hasActiveFilters ? theme.error : theme.textMuted}
           />
-          <TouchableOpacity style={styles.applyButton} onPress={reload}>
-            <Text style={styles.applyButtonText}>تطبيق</Text>
-          </TouchableOpacity>
+        </TouchableOpacity>
+        <View style={styles.filterSlot}>
+          <CustomPicker
+            placeholder="العملة"
+            modalTitle="تصفية حسب العملة"
+            items={[
+              { label: "كل العملات", value: null },
+              ...currencies.map((code) => ({
+                label: currencyByCode(code).nameAr,
+                value: code,
+              })),
+            ]}
+            selectedValue={currency}
+            onValueChange={setCurrency}
+            compact
+          />
+        </View>
+        <View style={styles.filterSlot}>
+          {rangeButton(
+            rangeLabel("السعر", minPrice, maxPrice),
+            parseNum(minPrice) !== null || parseNum(maxPrice) !== null,
+            () => setOpenSheet("price")
+          )}
+        </View>
+        <View style={styles.filterSlot}>
+          {rangeButton(
+            rangeLabel("السكينز", minSkins, maxSkins),
+            parseNum(minSkins) !== null || parseNum(maxSkins) !== null,
+            () => setOpenSheet("skins")
+          )}
+        </View>
+        <View style={styles.filterSlot}>
+          <CustomPicker
+            placeholder="الرانك"
+            modalTitle="تصفية حسب الرانك"
+            items={[
+              { label: "كل الرانكات", value: null },
+              ...TOP_RANKS.map((r) => ({ label: r.name_ar, value: r.rank_key })),
+            ]}
+            selectedValue={rankKey}
+            onValueChange={setRankKey}
+            compact
+          />
         </View>
       </View>
 
@@ -247,6 +418,33 @@ export default function AccountMarketScreen() {
         <Text style={styles.fabText}>{myOfferId ? "تعديل عرضي" : "إضافة حسابي"}</Text>
       </TouchableOpacity>
 
+      <RangeSheet
+        visible={openSheet === "price"}
+        title="تصفية حسب السعر"
+        minLabel="من"
+        maxLabel="إلى"
+        initialMin={minPrice}
+        initialMax={maxPrice}
+        onClose={() => setOpenSheet(null)}
+        onApply={(min, max) => {
+          setMinPrice(min);
+          setMaxPrice(max);
+        }}
+      />
+      <RangeSheet
+        visible={openSheet === "skins"}
+        title="تصفية حسب عدد السكينز"
+        minLabel="من سكين"
+        maxLabel="إلى سكين"
+        initialMin={minSkins}
+        initialMax={maxSkins}
+        onClose={() => setOpenSheet(null)}
+        onApply={(min, max) => {
+          setMinSkins(min);
+          setMaxSkins(max);
+        }}
+      />
+
       <ConfirmationModal
         visible={loginModal}
         title="تسجيل الدخول مطلوب"
@@ -266,49 +464,101 @@ export default function AccountMarketScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    filtersBox: {
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 8,
-      gap: 8,
+    filterRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingTop: 10,
+      paddingBottom: 10,
       borderBottomWidth: 1,
       borderBottomColor: theme.separator,
     },
-    chipsRow: { flexDirection: "row", gap: 8, paddingEnd: 8 },
-    chip: {
-      minHeight: 36,
+    clearButton: {
+      width: 40,
+      height: 48,
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: theme.error,
+      backgroundColor: theme.surface,
+      alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: 14,
-      borderRadius: 18,
+    },
+    clearButtonIdle: { borderColor: theme.border },
+    filterSlot: { flex: 1 },
+    filterButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: theme.background,
+      borderRadius: 4,
       borderWidth: 1,
       borderColor: theme.border,
-      backgroundColor: theme.surface,
+      paddingHorizontal: 8,
+      height: 48,
     },
-    chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-    chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
-    chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
-    priceRow: { flexDirection: "row", gap: 8 },
-    priceInput: {
+    filterButtonActive: { borderColor: theme.primary, backgroundColor: theme.primarySoft },
+    filterButtonText: { ...TYPOGRAPHY.caption, color: theme.textPrimary, flexShrink: 1 },
+    filterButtonTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
+    sheetOverlay: {
       flex: 1,
-      minHeight: 44,
+      justifyContent: "flex-end",
+      backgroundColor: "rgba(0,0,0,0.5)",
+    },
+    sheetBox: {
+      backgroundColor: theme.surface,
+      borderTopStartRadius: 20,
+      borderTopEndRadius: 20,
+      padding: 20,
+      paddingBottom: 28,
+      gap: 16,
+    },
+    sheetHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    sheetTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary },
+    sheetClose: {
+      width: 40,
+      height: 40,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    rangeRow: { flexDirection: "row", gap: 12 },
+    rangeField: { flex: 1, gap: 6 },
+    rangeLabel: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
+    rangeInput: {
+      minHeight: 50,
       borderWidth: 1,
       borderColor: theme.inputBorder,
       backgroundColor: theme.inputBackground,
       borderRadius: 12,
       paddingHorizontal: 14,
       color: theme.textPrimary,
-      textAlign: "right",
+      textAlign: "center",
       ...TYPOGRAPHY.body,
     },
-    applyButton: {
-      minHeight: 44,
-      paddingHorizontal: 20,
+    sheetButtons: { flexDirection: "row", gap: 10 },
+    sheetClearButton: {
+      flex: 1,
+      minHeight: 50,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    sheetClearText: { ...TYPOGRAPHY.button, color: theme.textSecondary },
+    sheetApplyButton: {
+      flex: 2,
+      minHeight: 50,
       borderRadius: 12,
       backgroundColor: theme.primary,
       alignItems: "center",
       justifyContent: "center",
     },
-    applyButtonText: { ...TYPOGRAPHY.body, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    sheetApplyText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
     listContent: { padding: 16, paddingBottom: 96 },
     columnWrapper: { gap: 12 },
     card: {

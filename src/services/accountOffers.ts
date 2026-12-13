@@ -50,7 +50,10 @@ export interface AccountOfferInput {
 export interface OfferFilters {
   currency?: string | null;
   rankKey?: string | null;
+  minPrice?: number | null;
   maxPrice?: number | null;
+  minSkins?: number | null;
+  maxSkins?: number | null;
 }
 
 const normalize = (row: any): AccountOffer => ({
@@ -75,8 +78,17 @@ export async function fetchOffersPage(
 
   if (filters.currency) query = query.eq("currency", filters.currency);
   if (filters.rankKey) query = query.eq("rank_key", filters.rankKey);
+  if (filters.minPrice != null && filters.minPrice > 0) {
+    query = query.gte("price", filters.minPrice);
+  }
   if (filters.maxPrice != null && filters.maxPrice > 0) {
     query = query.lte("price", filters.maxPrice);
+  }
+  if (filters.minSkins != null && filters.minSkins > 0) {
+    query = query.gte("skins_count", filters.minSkins);
+  }
+  if (filters.maxSkins != null && filters.maxSkins > 0) {
+    query = query.lte("skins_count", filters.maxSkins);
   }
 
   const { data, error } = await query;
