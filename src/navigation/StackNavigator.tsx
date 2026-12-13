@@ -28,6 +28,7 @@ import AccountMarketScreen from "../screens/AccountMarketScreen";
 import AccountOfferDetailScreen from "../screens/AccountOfferDetailScreen";
 import AccountOfferFormScreen from "../screens/AccountOfferFormScreen";
 import AdminDashboardScreen from "../screens/AdminDashboardScreen";
+import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
@@ -156,6 +157,11 @@ export default function StackNavigator() {
         name="AccountOfferForm"
         component={AccountOfferFormScreen}
         options={{ title: "عرضي للبيع" }}
+      />
+      <Stack.Screen
+        name="TeamDetail"
+        component={TeamDetailScreen}
+        options={{ title: "الفريق" }}
       />
       <Stack.Screen
         name="AdminDashboard"

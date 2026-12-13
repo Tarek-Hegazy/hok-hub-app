@@ -15,7 +15,7 @@ export type AppTabParamList = {
   "الرئيسية": undefined;
   Community: { eventId?: string } | undefined;
   "الشحن": undefined;
-  "المحادثات": undefined;
+  "الفرق": undefined;
   "الحساب": undefined;
 };
 
@@ -50,6 +50,7 @@ export type RootStackParamList = {
   AccountOfferDetail: { offerId: string };
   AccountOfferForm: undefined;
   AdminDashboard: undefined;
+  TeamDetail: { teamId: string };
 
   EditProfile: undefined; // ✅ أضف هذا السطر
 

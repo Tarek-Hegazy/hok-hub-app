@@ -122,9 +122,9 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           mode={mode}
         />
         <TabBarButton
-          label="المحادثات"
-          iconName="chatbubbles"
-          onPress={() => navigation.navigate("المحادثات")}
+          label="الفرق"
+          iconName="people"
+          onPress={() => navigation.navigate("الفرق")}
           isFocused={state.index === 3}
           theme={theme}
         />

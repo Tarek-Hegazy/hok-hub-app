@@ -1,0 +1,398 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useRoute } from "@react-navigation/native";
+import { useSelector } from "react-redux";
+import Toast from "react-native-toast-message";
+import ScreenContainer from "../components/shared/ScreenContainer";
+import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
+import { useTheme } from "../context/ThemeContext";
+import { ThemeColors } from "../theme/theme";
+import { TYPOGRAPHY } from "../theme/typography";
+import { RootState } from "../store/store";
+import { supabase } from "../lib/supabaseClient";
+import { fetchTeamMembers, roleLabel, Team, TeamMember } from "../services/teams";
+
+interface Message {
+  id: string;
+  sender_id: string;
+  message: string;
+  created_at: string;
+  username?: string | null;
+}
+
+interface JoinRequest {
+  id: string;
+  user_id: string;
+  username?: string | null;
+  avatar_url?: string | null;
+  account_type?: string | null;
+}
+
+export default function TeamDetailScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const route = useRoute<any>();
+  const teamId: string = route.params.teamId;
+  const session = useSelector((s: RootState) => s.auth.session);
+  const [team, setTeam] = useState<Team | null>(null);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [requests, setRequests] = useState<JoinRequest[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const listRef = useRef<FlatList<Message>>(null);
+
+  const me = members.find((m) => m.user_id === session?.user.id);
+  const isMember = !!me;
+  const isLeader = me?.role === "leader";
+
+  const load = useCallback(async () => {
+    const [{ data: teamRow }, memberRows] = await Promise.all([
+      supabase.from("teams").select("*").eq("id", teamId).maybeSingle(),
+      fetchTeamMembers(teamId),
+    ]);
+    if (teamRow) {
+      setTeam({ ...teamRow, needed_roles: teamRow.needed_roles ?? [], member_count: memberRows.length });
+    }
+    setMembers(memberRows);
+    setLoading(false);
+  }, [teamId]);
+
+  const loadMessages = useCallback(async () => {
+    const { data } = await supabase
+      .from("team_messages")
+      .select("id, sender_id, message, created_at")
+      .eq("team_id", teamId)
+      .order("created_at", { ascending: true })
+      .limit(200);
+    const ids = [...new Set((data ?? []).map((m: any) => m.sender_id))];
+    const { data: authors } = ids.length
+      ? await supabase.from("community_author_profiles").select("id, username").in("id", ids)
+      : { data: [] as any[] };
+    const byId = new Map((authors ?? []).map((a: any) => [a.id, a.username]));
+    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id) ?? null })));
+  }, [teamId]);
+
+  const loadRequests = useCallback(async () => {
+    const { data } = await supabase
+      .from("team_join_requests")
+      .select("id, user_id")
+      .eq("team_id", teamId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+    const ids = (data ?? []).map((r: any) => r.user_id);
+    const { data: authors } = ids.length
+      ? await supabase
+          .from("community_author_profiles")
+          .select("id, username, avatar_url, account_type")
+          .in("id", ids)
+      : { data: [] as any[] };
+    const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
+    setRequests((data ?? []).map((r: any) => ({
+      ...r,
+      username: byId.get(r.user_id)?.username ?? null,
+      avatar_url: byId.get(r.user_id)?.avatar_url ?? null,
+      account_type: byId.get(r.user_id)?.account_type ?? null,
+    })));
+  }, [teamId]);
+
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!isMember) return;
+    void loadMessages();
+    const channel = supabase
+      .channel(`team-chat-${teamId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "team_messages", filter: `team_id=eq.${teamId}` },
+        () => void loadMessages(),
+      )
+      .subscribe();
+    const timer = setInterval(() => void loadMessages(), 15000);
+    return () => { void supabase.removeChannel(channel); clearInterval(timer); };
+  }, [isMember, teamId, loadMessages]);
+  useEffect(() => { if (isLeader) void loadRequests(); }, [isLeader, loadRequests]);
+
+  const send = async () => {
+    const text = draft.trim();
+    if (!text) return;
+    setDraft("");
+    const { error } = await supabase.rpc("send_team_message", {
+      p_team_id: teamId,
+      p_message: text,
+    });
+    if (error) {
+      setDraft(text);
+      Toast.show({
+        type: "error",
+        text1: String(error.message).includes("MUTED")
+          ? "أنت في وضع كتم مؤقت"
+          : "تعذر إرسال الرسالة",
+      });
+      return;
+    }
+    await loadMessages();
+  };
+
+  const report = (message: Message) => {
+    if (message.sender_id === session?.user.id) return;
+    Alert.alert("بلاغ عن رسالة", "هيوصل البلاغ للإدارة مع نص الرسالة وبيانات صاحبها.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "إرسال بلاغ",
+        style: "destructive",
+        onPress: async () => {
+          const { error } = await supabase.rpc("report_chat_message", {
+            p_message_id: message.id,
+            p_reason: null,
+          });
+          Toast.show(error
+            ? { type: "error", text1: "تعذر إرسال البلاغ" }
+            : { type: "success", text1: "تم إرسال البلاغ للإدارة" });
+        },
+      },
+    ]);
+  };
+
+  const respond = async (request: JoinRequest, approve: boolean) => {
+    const { error } = await supabase.rpc("respond_join_request", {
+      p_request_id: request.id,
+      p_approve: approve,
+    });
+    if (error) {
+      Toast.show({ type: "error", text1: "تعذر تنفيذ الطلب" });
+      return;
+    }
+    await Promise.all([load(), loadRequests()]);
+  };
+
+  const leave = () => {
+    Alert.alert(
+      isLeader ? "حذف الفريق" : "مغادرة الفريق",
+      isLeader ? "حذف الفريق هيمسح الأعضاء والشات نهائيًا." : "هتطلع من الفريق وتقدر تنضم لغيره.",
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: isLeader ? "حذف" : "مغادرة",
+          style: "destructive",
+          onPress: async () => {
+            const { error } = await supabase.rpc("leave_team");
+            if (!error) {
+              Toast.show({ type: "success", text1: isLeader ? "تم حذف الفريق" : "غادرت الفريق" });
+              await load();
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const kick = (member: TeamMember) => {
+    Alert.alert("طرد عضو", `طرد ${member.username ?? "العضو"} من الفريق؟`, [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "طرد",
+        style: "destructive",
+        onPress: async () => {
+          await supabase.rpc("kick_team_member", { p_user_id: member.user_id });
+          await load();
+        },
+      },
+    ]);
+  };
+
+  if (loading) {
+    return (
+      <ScreenContainer>
+        <ActivityIndicator color={theme.primary} size="large" style={{ marginTop: 60 }} />
+      </ScreenContainer>
+    );
+  }
+  if (!team) {
+    return (
+      <ScreenContainer>
+        <Text style={styles.empty}>الفريق غير موجود أو تم حذفه.</Text>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <FlatList
+          ref={listRef}
+          data={isMember ? messages : []}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={styles.list}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          ListHeaderComponent={
+            <View style={{ gap: 12, marginBottom: 14 }}>
+              <Text style={styles.teamName}>{team.name}</Text>
+              {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
+              <Text style={styles.meta}>
+                {members.length} من 10 أعضاء
+                {team.needed_roles.length
+                  ? ` · محتاج: ${team.needed_roles.map(roleLabel).join("، ")}`
+                  : ""}
+              </Text>
+              <Text style={styles.sectionTitle}>الأعضاء</Text>
+              {members.map((member) => (
+                <View key={member.user_id} style={styles.memberRow}>
+                  <OwnerIdentityRow
+                    ownerId={member.user_id}
+                    username={member.username}
+                    avatarUrl={member.avatar_url}
+                    accountType={member.account_type}
+                    size={34}
+                  />
+                  <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
+                  {isLeader && member.role === "member" ? (
+                    <TouchableOpacity onPress={() => kick(member)}>
+                      <Text style={styles.kickText}>طرد</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ))}
+              {isLeader && requests.length > 0 ? (
+                <>
+                  <Text style={styles.sectionTitle}>طلبات الانضمام ({requests.length})</Text>
+                  {requests.map((request) => (
+                    <View key={request.id} style={styles.memberRow}>
+                      <OwnerIdentityRow
+                        ownerId={request.user_id}
+                        username={request.username}
+                        avatarUrl={request.avatar_url}
+                        accountType={request.account_type}
+                        size={34}
+                      />
+                      <TouchableOpacity style={styles.approveButton} onPress={() => void respond(request, true)}>
+                        <Text style={styles.approveText}>قبول</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => void respond(request, false)}>
+                        <Text style={styles.kickText}>رفض</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </>
+              ) : null}
+              {isMember ? (
+                <>
+                  <Text style={styles.sectionTitle}>شات الفريق</Text>
+                  <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
+                </>
+              ) : (
+                <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
+              )}
+            </View>
+          }
+          renderItem={({ item }) => {
+            const mine = item.sender_id === session?.user.id;
+            return (
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onLongPress={() => report(item)}
+                style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
+              >
+                {!mine && item.username ? <Text style={styles.senderName}>{item.username}</Text> : null}
+                <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
+                <Text style={[styles.messageTime, mine && styles.myMessageText]}>
+                  {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
+        {isMember ? (
+          <View style={styles.composer}>
+            <TouchableOpacity style={styles.leaveButton} onPress={leave}>
+              <Ionicons name="exit-outline" size={20} color={theme.error} />
+            </TouchableOpacity>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              style={styles.composerInput}
+              placeholder="اكتب رسالة للفريق..."
+              placeholderTextColor={theme.textMuted}
+              multiline
+              maxLength={2000}
+            />
+            <TouchableOpacity style={styles.sendButton} onPress={() => void send()}>
+              <Ionicons name="send" size={19} color={theme.onPrimary} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
+    </ScreenContainer>
+  );
+}
+
+const createStyles = (theme: ThemeColors) => StyleSheet.create({
+  list: { padding: 16, paddingBottom: 24 },
+  empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
+  teamName: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
+  description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
+  meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
+  sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
+  hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+  memberRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800" },
+  kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontWeight: "700" },
+  approveButton: { backgroundColor: theme.primary, borderRadius: 999, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
+  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "800" },
+  bubble: { maxWidth: "82%", borderRadius: 16, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
+  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primary },
+  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+  senderName: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800", textAlign: "right" },
+  messageText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
+  myMessageText: { color: theme.onPrimary },
+  messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
+  composer: {
+    flexDirection: "row-reverse",
+    alignItems: "flex-end",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: theme.border,
+    backgroundColor: theme.background,
+  },
+  composerInput: {
+    flex: 1,
+    ...TYPOGRAPHY.body,
+    maxHeight: 110,
+    minHeight: 46,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    backgroundColor: theme.surface,
+    color: theme.textPrimary,
+    textAlign: "right",
+    writingDirection: "rtl",
+  },
+  sendButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" },
+  leaveButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+});
