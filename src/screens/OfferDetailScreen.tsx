@@ -124,10 +124,44 @@ export default function OfferDetailScreen() {
         {offer.offer_title}
       </Text>
 
-      {/* 3. الوصف */}
-      <Text style={[styles.description, { color: theme.textPrimary }]}>
-        {offer.description || "لا يوجد وصف متاح."}
-      </Text>
+      {/* 3. أسعار الشحن */}
+      {offer.pricing && offer.pricing.length > 0 ? (
+        <View style={styles.pricingBox}>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+            أسعار الشحن
+          </Text>
+          {offer.pricing.map((row, index) => {
+            const match = row.price.match(/^(\d[\d.,]*)\s*(.*)$/);
+            return (
+              <View key={index} style={styles.pricingRow}>
+                <Text style={[styles.pricingLabel, { color: theme.textPrimary }]}>
+                  {row.label}
+                </Text>
+                <Text style={[styles.pricingFor, { color: theme.textSecondary }]}>
+                  بسعر
+                </Text>
+                <Text style={styles.pricingPrice}>
+                  <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>
+                    {match ? match[1] : row.price}
+                  </Text>
+                  {match && match[2] ? (
+                    <Text style={{ color: theme.textPrimary }}> {match[2]}</Text>
+                  ) : null}
+                </Text>
+              </View>
+            );
+          })}
+          {!!offer.description?.trim() && (
+            <Text style={[styles.description, { color: theme.textSecondary, marginTop: 12 }]}>
+              {offer.description}
+            </Text>
+          )}
+        </View>
+      ) : (
+        <Text style={[styles.description, { color: theme.textPrimary }]}>
+          {offer.description || "لا يوجد وصف متاح."}
+        </Text>
+      )}
 
       {/* 4. الصور الإضافية */}
       {offer.offer_images.length > 0 && (
@@ -240,6 +274,18 @@ const createStyles = (theme: ThemeColors) =>
       // textAlign: "right",
       marginBottom: 20,
     },
+    pricingBox: { marginBottom: 20 },
+    pricingRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingVertical: 9,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
+    },
+    pricingLabel: { ...TYPOGRAPHY.body, fontSize: 17, fontFamily: APP_FONT.bold, flex: 1, textAlign: "right" },
+    pricingFor: { ...TYPOGRAPHY.bodySmall },
+    pricingPrice: { ...TYPOGRAPHY.body, fontSize: 17 },
     sectionTitle: {
       ...TYPOGRAPHY.h4,
       marginBottom: 12,

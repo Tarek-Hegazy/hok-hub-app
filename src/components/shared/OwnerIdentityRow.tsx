@@ -20,6 +20,7 @@ interface Props {
   accountType?: string | null;
   size?: number;
   onImage?: boolean;
+  maxNameWidth?: number;
 }
 
 /**
@@ -33,6 +34,7 @@ export default function OwnerIdentityRow({
   accountType,
   size = 28,
   onImage = false,
+  maxNameWidth,
 }: Props) {
   const { theme } = useTheme();
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
@@ -81,13 +83,14 @@ export default function OwnerIdentityRow({
       >
         <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
         {nameColors.length > 1 ? (
-          <GradientText colors={nameColors} style={styles.name}>
+          <GradientText colors={nameColors} style={[styles.name, maxNameWidth ? { maxWidth: maxNameWidth } : null]} numberOfLines={1}>
             {username}
           </GradientText>
         ) : (
         <Text
           style={[
             styles.name,
+            maxNameWidth ? { maxWidth: maxNameWidth } : null,
             {
               color: nameColor,
               ...(onImage

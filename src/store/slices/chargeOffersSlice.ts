@@ -24,6 +24,7 @@ export interface ChargeOffer {
   badge_visible: boolean;
   whatsapp_number?: string;
   facebook_url?: string;
+  pricing?: { label: string; price: string }[];
   // Owner identity comes from the account profile, not the offer form.
   owner_username?: string;
   owner_avatar_url?: string | null;

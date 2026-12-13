@@ -32,11 +32,9 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const accountTypeLabel = communityAccountType ? ACCOUNT_TYPE_LABELS[communityAccountType] : "";
   const usernameFont = APP_FONT.bold;
   const rank: HokRank | null = author?.rank ? { ...author.rank, rank_key: "community" } : null;
-  const usernameColors = getAccessibleNameColors(
-    communityAccountType ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF") : [theme.textPrimary],
-    theme.background,
-    theme.textPrimary,
-  );
+  const usernameColors = communityAccountType
+    ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
+    : [theme.textPrimary];
 
   const copyId = async () => {
     if (!author?.short_id) return;

@@ -168,7 +168,6 @@ export default function AccountOfferDetailScreen() {
         )}
 
         <View style={styles.body}>
-          <Text style={styles.title}>{offer.title}</Text>
         <OwnerIdentityRow
           ownerId={offer.owner_id}
           username={offer.owner_username}
@@ -176,6 +175,7 @@ export default function AccountOfferDetailScreen() {
           accountType={offer.owner_account_type}
           size={32}
         />
+          <Text style={styles.title}>{offer.title}</Text>
           <Text style={styles.price}>
             {formatPrice(offer.price, offer.currency)}
             {offer.negotiable ? " · قابل للتفاوض" : " · سعر نهائي"}

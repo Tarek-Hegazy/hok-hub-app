@@ -65,6 +65,9 @@ export default function ShopManagementScreen() {
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [offerTitle, setOfferTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [pricingRows, setPricingRows] = useState<{ label: string; price: string }[]>([
+    { label: "", price: "" },
+  ]);
   const [whatsapp, setWhatsapp] = useState("");
   const [facebook, setFacebook] = useState("");
   const [offerImages, setOfferImages] = useState<string[]>([]);
@@ -92,6 +95,11 @@ export default function ShopManagementScreen() {
         setCardImage(foundOffer.card_image_url || null);
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
+        setPricingRows(
+          foundOffer.pricing && foundOffer.pricing.length > 0
+            ? foundOffer.pricing
+            : [{ label: "", price: "" }]
+        );
         setWhatsapp(foundOffer.whatsapp_number || "");
         setFacebook(foundOffer.facebook_url || "");
         setOfferImages(foundOffer.offer_images || []);
@@ -118,7 +126,10 @@ export default function ShopManagementScreen() {
       newErrors.selectedPayments = "يجب اختيار وسيلة دفع واحدة على الأقل";
 
     // القاعدة (أو)
-    if (!description.trim() && offerImages.length === 0) {
+    const validPricing = pricingRows.filter(
+      (r) => r.label.trim() && r.price.trim()
+    );
+    if (validPricing.length === 0 && !description.trim() && offerImages.length === 0) {
       const errorMsg = "يجب إضافة وصف أو صور إضافية للعرض";
       newErrors.description = errorMsg;
       newErrors.offerImages = errorMsg;
@@ -215,7 +226,11 @@ export default function ShopManagementScreen() {
         company_logo_url: finalCompanyLogoUrl,
         card_image_url: finalCardImageUrl,
         offer_title: offerTitle.trim(), // (ضفت trim)
-        description: description.trim(), // (ضفت trim)
+        description: description.trim(),
+        pricing: pricingRows
+          .filter((r) => r.label.trim() && r.price.trim())
+          .slice(0, 20)
+          .map((r) => ({ label: r.label.trim(), price: r.price.trim() })),
         whatsapp_number: whatsapp.replace(/[^0-9]/g, "") || undefined,
         facebook_url: facebook.trim() || undefined,
         offer_images: finalOfferImages,
@@ -303,9 +318,59 @@ export default function ShopManagementScreen() {
           error={errors.offerTitle} // 🔹
         />
 
+        <Text style={styles.label}>أسعار الشحن</Text>
+        {pricingRows.map((row, index) => (
+          <View key={index} style={styles.pricingRow}>
+            <View style={styles.pricingLabelInput}>
+              <CustomTextInput
+                label={index === 0 ? "العرض" : ""}
+                placeholder="مثال: 100 جوهرة"
+                value={row.label}
+                onChangeText={(t) =>
+                  setPricingRows((prev) =>
+                    prev.map((r, i) => (i === index ? { ...r, label: t } : r))
+                  )
+                }
+              />
+            </View>
+            <View style={styles.pricingPriceInput}>
+              <CustomTextInput
+                label={index === 0 ? "السعر" : ""}
+                placeholder="مثال: 20 جنية"
+                value={row.price}
+                onChangeText={(t) =>
+                  setPricingRows((prev) =>
+                    prev.map((r, i) => (i === index ? { ...r, price: t } : r))
+                  )
+                }
+              />
+            </View>
+            {pricingRows.length > 1 && (
+              <TouchableOpacity
+                style={styles.pricingRemove}
+                onPress={() =>
+                  setPricingRows((prev) => prev.filter((_, i) => i !== index))
+                }
+              >
+                <Text style={styles.pricingRemoveText}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        ))}
+        {pricingRows.length < 20 && (
+          <TouchableOpacity
+            style={styles.pricingAdd}
+            onPress={() =>
+              setPricingRows((prev) => [...prev, { label: "", price: "" }])
+            }
+          >
+            <Text style={styles.pricingAddText}>+ إضافة عرض آخر</Text>
+          </TouchableOpacity>
+        )}
+
         <CustomTextInput
-          label="الوصف (أو الصور الإضافية) (مطلوب)"
-          placeholder="اكتب تفاصيل الأسعار وطريقة الشحن..."
+          label="ملاحظات إضافية (اختياري)"
+          placeholder="اكتب أي تفاصيل إضافية عن طريقة الشحن..."
           value={description}
           onChangeText={(t) => {
             setDescription(t);
@@ -488,6 +553,31 @@ const getStyles = (
       marginBottom: 10,
     },
     // (ستايل رسالة الخطأ اللي تحت المكونات)
+    pricingRow: {
+      flexDirection: "row-reverse",
+      gap: 8,
+      alignItems: "flex-start",
+    },
+    pricingLabelInput: { flex: 1.4 },
+    pricingPriceInput: { flex: 1 },
+    pricingRemove: {
+      width: 36,
+      height: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 22,
+    },
+    pricingRemoveText: { ...TYPOGRAPHY.body, color: theme.error },
+    pricingAdd: {
+      alignItems: "center",
+      paddingVertical: 10,
+      marginBottom: 14,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      borderRadius: 10,
+      borderStyle: "dashed",
+    },
+    pricingAddText: { ...TYPOGRAPHY.body, color: theme.primary },
     errorText: {
       ...TYPOGRAPHY.caption,
       color: theme.error,
