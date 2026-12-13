@@ -14,7 +14,7 @@ export type OnboardingNavigationProp =
 export type AppTabParamList = {
   "الرئيسية": undefined;
   Community: { eventId?: string } | undefined;
-  "الأحداث": undefined;
+  "الشحن": undefined;
   "المحادثات": undefined;
   "الحساب": undefined;
 };
