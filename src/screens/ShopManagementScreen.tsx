@@ -29,7 +29,7 @@ import {
   fetchAllPaymentOptions,
   PaymentOption,
 } from "../store/slices/paymentOptionsSlice";
-import { uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
+import { uploadImageAnywhere as uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
 
 // استيراد المكونات
 import CustomTextInput from "../components/shared/CustomTextInput";
@@ -66,6 +66,7 @@ export default function ShopManagementScreen() {
   const [offerTitle, setOfferTitle] = useState("");
   const [description, setDescription] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [facebook, setFacebook] = useState("");
   const [offerImages, setOfferImages] = useState<string[]>([]);
   const [badgeText, setBadgeText] = useState("");
   const [badgeVisible, setBadgeVisible] = useState(false);
@@ -92,6 +93,7 @@ export default function ShopManagementScreen() {
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
         setWhatsapp(foundOffer.whatsapp_number || "");
+        setFacebook(foundOffer.facebook_url || "");
         setOfferImages(foundOffer.offer_images || []);
         setBadgeText(foundOffer.badge_text || "");
         setBadgeVisible(foundOffer.badge_visible || false);
@@ -102,7 +104,7 @@ export default function ShopManagementScreen() {
 
   // دالة مساعدة (زي ما هي)
   const isLocalUri = (uri: string) => {
-    return uri.startsWith("file://");
+    return uri.startsWith("file://") || uri.startsWith("blob:") || uri.startsWith("data:");
   };
 
   // --- 🔹 2. (دالة التحقق الجديدة) 🔹 ---
@@ -125,10 +127,10 @@ export default function ShopManagementScreen() {
     }
 
     // قاعدة الواتساب (اختياري بس بشرط)
-    const whatsappRegex = /^201[0125][0-9]{8}$/; // (201 + 0/1/2/5 + 8 أرقام)
-    if (whatsapp.trim() && !whatsappRegex.test(whatsapp.trim())) {
+    const whatsappDigits = whatsapp.replace(/[^0-9]/g, "");
+    if (whatsapp.trim() && !/^[0-9]{8,15}$/.test(whatsappDigits)) {
       newErrors.whatsapp =
-        "يجب أن يبدأ بـ 20 ويكون 12 رقم صحيح (مثل: 201012345678)";
+        "اكتب الرقم بكود الدولة من غير + أو مسافات (مثال مصر: 201012345678، السعودية: 9665xxxxxxxx)";
     }
 
     setErrors(newErrors);
@@ -219,7 +221,8 @@ export default function ShopManagementScreen() {
         card_image_url: finalCardImageUrl,
         offer_title: offerTitle.trim(), // (ضفت trim)
         description: description.trim(), // (ضفت trim)
-        whatsapp_number: whatsapp.trim() || undefined,
+        whatsapp_number: whatsapp.replace(/[^0-9]/g, "") || undefined,
+        facebook_url: facebook.trim() || undefined,
         offer_images: finalOfferImages,
         badge_text: badgeText.trim(), // (ضفت trim)
         badge_visible: badgeVisible,
@@ -340,8 +343,8 @@ export default function ShopManagementScreen() {
         />
 
         <CustomTextInput
-          label="رقم الواتساب (اختياري)"
-          placeholder="مثال: 201021320018"
+          label="رقم الواتساب بكود الدولة (اختياري)"
+          placeholder="مثال: 201012345678 أو 9665xxxxxxxx"
           value={whatsapp}
           onChangeText={(t) => {
             setWhatsapp(t);
@@ -349,7 +352,15 @@ export default function ShopManagementScreen() {
           }}
           keyboardType="phone-pad"
           error={errors.whatsapp} // 🔹
-          maxLength={12} // 🔹 (تحديد الطول)
+          maxLength={15}
+        />
+
+        <CustomTextInput
+          label="رابط فيسبوك (اختياري)"
+          placeholder="facebook.com/username"
+          value={facebook}
+          onChangeText={setFacebook}
+          autoCapitalize="none"
         />
 
         {/* (البادج زي ما هو) */}

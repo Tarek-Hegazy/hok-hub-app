@@ -44,8 +44,10 @@ export default function ImageGalleryModal({
         {/* الـ ImageViewer واخد باقي المساحة */}
         <View style={{ flex: 1 }}>
           <ImageViewer
+            key={`${startIndex}-${imageUrls.length}`}
             imageUrls={imageUrls}
             index={startIndex}
+            enablePreload={true}
             onCancel={onClose}
             enableSwipeDown={true}
             swipeDownThreshold={100}
@@ -54,7 +56,17 @@ export default function ImageGalleryModal({
             )}
             renderHeader={() => <></>}
             renderFooter={() => <></>}
-            renderIndicator={() => <></>}
+            renderIndicator={(currentIndex?: number, allSize?: number) =>
+              allSize && allSize > 1 ? (
+                <View style={styles.indicator}>
+                  <Text style={styles.indicatorText}>
+                    {(currentIndex ?? 0) + 1} / {allSize}
+                  </Text>
+                </View>
+              ) : (
+                <></>
+              )
+            }
             style={{ backgroundColor: "transparent" }}
           />
         </View>
@@ -72,6 +84,16 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       // 🔹 (شيلنا الـ paddingTop والـ paddingBottom من هنا) 🔹
     },
+    indicator: {
+      position: "absolute",
+      bottom: 24,
+      alignSelf: "center",
+      backgroundColor: "rgba(0,0,0,0.6)",
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+    },
+    indicatorText: { ...TYPOGRAPHY.caption, color: theme.onImage },
     closeButton: {
       position: "absolute",
       // 🔹 (الـ 10 بيكسل دول بيبدأوا "بعد" شريط الإشعارات) 🔹

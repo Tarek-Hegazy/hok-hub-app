@@ -23,6 +23,7 @@ export interface ChargeOffer {
   badge_text?: string;
   badge_visible: boolean;
   whatsapp_number?: string;
+  facebook_url?: string;
   payment_method_ids: string[];
   created_at: string;
   updated_at: string;

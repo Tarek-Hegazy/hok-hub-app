@@ -95,3 +95,30 @@ export const deleteImage = async (
     throw new Error("فشل مسح الصورة.");
   }
 };
+
+/**
+ * Upload that also works on web, where picker/manipulator URIs are
+ * blob:/data: and the native file-system reader cannot read them.
+ */
+export const uploadImageAnywhere = async (
+  bucketName: string,
+  localUri: string,
+  userId: string
+): Promise<string> => {
+  const { Platform } = await import("react-native");
+  if (Platform.OS !== "web") {
+    return uploadImage(bucketName, localUri, userId);
+  }
+  const response = await fetch(localUri);
+  const blob = await response.blob();
+  const contentType = blob.type || "image/jpeg";
+  const ext =
+    contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  const { error } = await supabase.storage
+    .from(bucketName)
+    .upload(path, blob, { contentType });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from(bucketName).getPublicUrl(path);
+  return data.publicUrl;
+};

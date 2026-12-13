@@ -65,8 +65,20 @@ export default function OfferDetailScreen() {
   // --- 🔹 (دوال التواصل كاملة) 🔹 ---
   const openWhatsApp = () => {
     if (offer?.whatsapp_number) {
-      let phone = offer.whatsapp_number.replace(/ /g, ""); // تنظيف الرقم
-      Linking.openURL(`whatsapp://send?phone=${phone}`);
+      const phone = offer.whatsapp_number.replace(/[^0-9]/g, "");
+      const text = encodeURIComponent(
+        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.company_name} على HokHub.`
+      );
+      Linking.openURL(`https://wa.me/${phone}?text=${text}`);
+    }
+  };
+
+  const openFacebook = () => {
+    if (offer?.facebook_url) {
+      const url = offer.facebook_url.startsWith("http")
+        ? offer.facebook_url
+        : `https://${offer.facebook_url}`;
+      Linking.openURL(url);
     }
   };
 
@@ -179,6 +191,14 @@ export default function OfferDetailScreen() {
             onPress={openWhatsApp}
           >
             <Text style={styles.whatsappButtonText}>تواصل عبر واتساب</Text>
+          </TouchableOpacity>
+        )}
+        {offer.facebook_url && (
+          <TouchableOpacity
+            style={[styles.contactButton, styles.appButton]}
+            onPress={openFacebook}
+          >
+            <Text style={styles.appButtonText}>حساب فيسبوك</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
