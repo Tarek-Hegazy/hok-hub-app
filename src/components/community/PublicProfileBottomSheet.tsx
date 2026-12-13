@@ -70,7 +70,11 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                       <View style={styles.nameAndBadgeContainer}>
                         {usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={[styles.username, { fontFamily: usernameFont }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
-                          : <Text style={[styles.username, { color: usernameColors[0], fontFamily: usernameFont }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
+                          : (
+                            <View style={styles.usernamePill}>
+                              <Text style={[styles.username, styles.usernameOnPill, { fontFamily: usernameFont }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
+                            </View>
+                          )}
                         {isNonUserRole && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
                       </View>
                       <View style={styles.subtitleRow}>
@@ -118,6 +122,8 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   userInfoText: { flex: 1, alignItems: "flex-end" },
   nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", flexWrap: "nowrap", gap: 6 },
   username: { ...TYPOGRAPHY.h2, flexShrink: 1, fontFamily: APP_FONT.bold, color: theme.onImage },
+  usernamePill: { backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 4, flexShrink: 1 },
+  usernameOnPill: { color: "#FFFFFF" },
   communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
   subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 3 },
   subtitleText: { ...TYPOGRAPHY.caption, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 4 },

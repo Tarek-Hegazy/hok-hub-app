@@ -40,6 +40,24 @@ interface AdminUser {
 
 const PAGE = 100;
 
+interface AdminFeedback {
+  id: string;
+  category: string;
+  message: string;
+  contact_email: string | null;
+  username: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+const FEEDBACK_LABELS: Record<string, string> = {
+  suggestion: "اقتراح",
+  problem: "مشكلة أو عطل",
+  inquiry: "استفسار",
+  contact: "استفسار",
+  other: "أخرى",
+};
+
 export default function AdminDashboardScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -50,6 +68,20 @@ export default function AdminDashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
+  const [feedback, setFeedback] = useState<AdminFeedback[]>([]);
+
+  const loadFeedback = useCallback(async () => {
+    const { data, error } = await supabase.rpc("admin_list_feedback", { p_limit: 50 });
+    if (!error && Array.isArray(data)) setFeedback(data as AdminFeedback[]);
+  }, []);
+
+  useEffect(() => { void loadFeedback(); }, [loadFeedback]);
+
+  const markFeedbackRead = async (item: AdminFeedback) => {
+    if (item.is_read) return;
+    setFeedback((cur) => cur.map((f) => (f.id === item.id ? { ...f, is_read: true } : f)));
+    await supabase.rpc("admin_mark_feedback_read", { p_id: item.id });
+  };
 
   const load = useCallback(
     async (query: string) => {
@@ -185,6 +217,29 @@ export default function AdminDashboardScreen() {
               onChangeText={setSearch}
               autoCapitalize="none"
             />
+            <Text style={styles.sectionTitle}>
+              رسائل المستخدمين ({feedback.filter((f) => !f.is_read).length} غير مقروءة)
+            </Text>
+            {feedback.length === 0 ? (
+              <Text style={styles.hint}>لا توجد رسائل بعد.</Text>
+            ) : feedback.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.feedbackCard, !item.is_read && styles.feedbackUnread]}
+                onPress={() => void markFeedbackRead(item)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.feedbackMeta}>
+                  {FEEDBACK_LABELS[item.category] ?? item.category}
+                  {item.username ? ` · ${item.username}` : " · زائر"}
+                  {item.contact_email ? ` · ${item.contact_email}` : ""}
+                  {` · ${new Date(item.created_at).toLocaleString("ar-EG")}`}
+                  {item.is_read ? "" : " · جديد"}
+                </Text>
+                <Text selectable style={styles.feedbackMessage}>{item.message}</Text>
+              </TouchableOpacity>
+            ))}
+            <Text style={styles.sectionTitle}>المستخدمون</Text>
             <TouchableOpacity style={styles.copyButton} onPress={copyUsers}>
               <Text style={styles.copyButtonText}>
                 نسخ قائمة المستخدمين ({users.length})
@@ -256,7 +311,20 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     errorText: { ...TYPOGRAPHY.body, color: theme.error, textAlign: "center" },
-    hint: {
+    sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 16, marginBottom: 8 },
+  feedbackCard: {
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+    gap: 6,
+  },
+  feedbackUnread: { borderColor: theme.primary },
+  feedbackMeta: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
+  feedbackMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
+  hint: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textSecondary,
       textAlign: "center",

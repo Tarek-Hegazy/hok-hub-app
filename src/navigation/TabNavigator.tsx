@@ -21,8 +21,8 @@ export default function TabNavigator() {
     >
       <Tab.Screen name="الرئيسية" component={HomeScreen} />
       {/* <Tab.Screen name="الأبطال" component={HeroesScreen} /> */}
+      <Tab.Screen name="الشحن" component={StoreScreen} />
       <Tab.Screen name="Community" component={CommunityScreen} />
-      <Tab.Screen name="الأحداث" component={StoreScreen} />
       {/* <Tab.Screen name="الشركاء" component={PartnersScreen} /> */}
       <Tab.Screen name="المحادثات" component={ChatScreen} />
       <Tab.Screen name="الحساب" component={ProfileScreen} />

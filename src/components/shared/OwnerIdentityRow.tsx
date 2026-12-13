@@ -87,25 +87,14 @@ export default function OwnerIdentityRow({
             {username}
           </GradientText>
         ) : (
-        <Text
-          style={[
-            styles.name,
-            maxNameWidth ? { maxWidth: maxNameWidth } : null,
-            {
-              color: nameColor,
-              ...(onImage
-                ? {
-                    textShadowColor: "rgba(0,0,0,0.85)",
-                    textShadowOffset: { width: 0, height: 1 },
-                    textShadowRadius: 3,
-                  }
-                : {}),
-            },
-          ]}
-          numberOfLines={1}
-        >
-          {username}
-        </Text>
+        <View style={styles.namePill}>
+          <Text
+            style={[styles.name, styles.nameOnPill, maxNameWidth ? { maxWidth: maxNameWidth } : null]}
+            numberOfLines={1}
+          >
+            {username}
+          </Text>
+        </View>
         )}
       </Pressable>
       <PublicProfileBottomSheet
@@ -127,4 +116,11 @@ const styles = StyleSheet.create({
     minHeight: 36,
   },
   name: { ...TYPOGRAPHY.caption, fontWeight: "700" },
+  namePill: {
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  nameOnPill: { color: "#FFFFFF" },
 });

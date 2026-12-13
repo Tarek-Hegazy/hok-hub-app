@@ -27,6 +27,7 @@ import Toast from "react-native-toast-message";
 import AppLoader from "../../components/shared/AppLoader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
+import { uploadImageAnywhere } from "../../lib/storage";
 
 
 export default function UsernameScreen() {
@@ -123,22 +124,7 @@ export default function UsernameScreen() {
       }
       const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
 
-      const formData = new FormData();
-      formData.append("file", {
-        uri: image.uri,
-        name: `photo.${fileExt}`,
-        type: allowedImageTypes[fileExt],
-      } as any);
-
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(newFilePath, formData);
-
-      if (uploadError) throw uploadError;
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("avatars").getPublicUrl(newFilePath);
+      const publicUrl = await uploadImageAnywhere("avatars", image.uri, user.id);
 
       if (!publicUrl) throw new Error("لم يتم العثور على رابط الصورة العام.");
 

@@ -109,15 +109,28 @@ export default function UserProfileHeader({
             <TouchableOpacity onPress={onUsernamePress}>
               <View style={styles.nameAndBadgeContainer}>
                 {/* ٧. ✨ استخدام مكون GradientText لعرض الاسم باللون والخط المخصص */}
-                <GradientText
-                  colors={usernameColors}
-                  style={[styles.username, { fontFamily: usernameFont }]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.65}
-                >
-                  {profile.username}
-                </GradientText>
+                {communityAccountType ? (
+                  <GradientText
+                    colors={usernameColors}
+                    style={[styles.username, { fontFamily: usernameFont }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.65}
+                  >
+                    {profile.username}
+                  </GradientText>
+                ) : (
+                  <View style={styles.usernamePill}>
+                    <Text
+                      style={[styles.username, styles.usernameOnPill, { fontFamily: usernameFont }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.65}
+                    >
+                      {profile.username}
+                    </Text>
+                  </View>
+                )}
                 {communityAccountType && <Text style={styles.communityRoleBadge}>{ACCOUNT_TYPE_LABELS[communityAccountType]}</Text>}
 
               </View>
@@ -235,6 +248,14 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onImage,
       marginLeft: 6,
     },
+    usernamePill: {
+      backgroundColor: "rgba(0,0,0,0.55)",
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 4,
+      flexShrink: 1,
+    },
+    usernameOnPill: { color: "#FFFFFF" },
     username: {
       ...TYPOGRAPHY.h2,
       color: theme.onImage,

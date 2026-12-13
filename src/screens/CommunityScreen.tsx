@@ -252,7 +252,11 @@ export default function CommunityScreen({ route }: Props) {
         <UserAvatar avatarUri={author.avatar_url} border={null} size={32} />
         {colors.length > 1
           ? <GradientText colors={colors} style={styles.authorName}>{author.username}</GradientText>
-          : <Text style={[styles.authorName, { color: colors[0] }]}>{author.username}</Text>}
+          : (
+            <View style={styles.authorNamePill}>
+              <Text style={[styles.authorName, styles.authorNameOnPill]}>{author.username}</Text>
+            </View>
+          )}
         {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
       </Pressable>
     );
@@ -488,6 +492,8 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", lineHeight: 22 },
   authorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingVertical: 2 },
   authorName: { ...TYPOGRAPHY.caption, fontWeight: "700" },
+  authorNamePill: { backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  authorNameOnPill: { color: "#FFFFFF" },
   roleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   cardActions: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", gap: 8 },
   expandButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, paddingVertical: 5 },

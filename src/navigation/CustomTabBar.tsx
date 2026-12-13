@@ -109,15 +109,15 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           theme={theme}
         />
         <TabBarButton
-          label="المجتمع"
-          iconName="people-outline"
-          onPress={() => navigation.navigate("Community")}
+          label="الشحن"
+          iconName="diamond-outline"
+          onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
           theme={theme}
         />
         <CentralTabButton
           iconName="calendar"
-          onPress={() => navigation.navigate("الأحداث")}
+          onPress={() => navigation.navigate("Community")}
           theme={theme}
           mode={mode}
         />
@@ -141,6 +141,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
+  centralLabel: { fontSize: 11, fontWeight: "700", textAlign: "center", marginTop: 2 },
   container: {
     position: "absolute",
     bottom: 0,

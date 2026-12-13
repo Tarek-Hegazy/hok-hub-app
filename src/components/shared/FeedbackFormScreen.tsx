@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
@@ -20,13 +21,23 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 
 interface Props {
-  category: "contact" | "suggestion";
+  category?: string;
   title: string;
   description: string;
   submitLabel: string;
 }
 
-export default function FeedbackFormScreen({ category, title, description, submitLabel }: Props) {
+const CATEGORIES = [
+  { key: "suggestion", label: "اقتراح" },
+  { key: "problem", label: "مشكلة أو عطل" },
+  { key: "inquiry", label: "استفسار" },
+  { key: "other", label: "أخرى" },
+] as const;
+
+export default function FeedbackFormScreen({ category: initialCategory, title, description, submitLabel }: Props) {
+  const [category, setCategory] = useState<string>(
+    initialCategory === "suggestion" ? "suggestion" : "inquiry",
+  );
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const bottomPadding = useBottomSafeAreaPadding();
@@ -63,7 +74,7 @@ export default function FeedbackFormScreen({ category, title, description, submi
       setMessage("");
       Toast.show({
         type: "success",
-        text1: category === "contact" ? "تم إرسال رسالتك" : "تم إرسال اقتراحك",
+        text1: "تم إرسال رسالتك",
         text2: "شكراً لمساهمتك في تحسين HOK Hub.",
       });
     } catch (error) {
@@ -85,18 +96,33 @@ export default function FeedbackFormScreen({ category, title, description, submi
         >
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>
-          <Text style={styles.label}>{category === "contact" ? "رسالتك" : "اقتراحك"}</Text>
+          <Text style={styles.label}>حدد الموضوع</Text>
+          <View style={styles.categoryRow}>
+            {CATEGORIES.map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.categoryChip, category === item.key && styles.categoryChipActive]}
+                onPress={() => setCategory(item.key)}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.categoryChipText, category === item.key && styles.categoryChipTextActive]}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={styles.label}>الوصف</Text>
           <TextInput
             value={message}
             onChangeText={setMessage}
             style={[styles.input, styles.messageInput]}
-            placeholder={category === "contact" ? "اكتب رسالتك هنا..." : "اكتب اقتراحك هنا..."}
+            placeholder="اكتب التفاصيل هنا..."
             placeholderTextColor={theme.textMuted}
             multiline
             maxLength={5000}
             textAlign="right"
             textAlignVertical="top"
-            accessibilityLabel={category === "contact" ? "رسالتك" : "اقتراحك"}
+            accessibilityLabel="الوصف"
           />
           <Text style={styles.label}>البريد الإلكتروني (اختياري)</Text>
           <TextInput
@@ -126,6 +152,20 @@ export default function FeedbackFormScreen({ category, title, description, submi
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
+  categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+  categoryChip: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  categoryChipTextActive: { color: theme.onPrimary },
   flex: { flex: 1 },
   content: { padding: 20, gap: 10 },
   title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
