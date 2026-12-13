@@ -16,7 +16,6 @@ interface Props {
 const LINKS = [
   { route: "About", label: "عن التطبيق", icon: "information-circle-outline" },
   { route: "Contact", label: "تواصل معنا", icon: "mail-outline" },
-  { route: "Suggestions", label: "الاقتراحات", icon: "chatbubble-ellipses-outline" },
   { route: "PrivacyPolicy", label: "سياسة الخصوصية", icon: "shield-checkmark-outline" },
   { route: "TermsOfService", label: "الشروط والأحكام", icon: "document-text-outline" },
 ] as const;
