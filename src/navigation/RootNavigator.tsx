@@ -70,7 +70,13 @@ export default function RootNavigator() {
   const profileStatus = useSelector((state: RootState) => state.profile.status);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
-  const profileComplete = Boolean(profile?.tags && Object.keys(profile.tags).length > 0);
+  const profileComplete = Boolean(
+    profile &&
+      profile.age != null &&
+      profile.tags &&
+      Array.isArray(profile.tags.roles) &&
+      profile.tags.roles.length > 0,
+  );
   const dispatch = useDispatch<AppDispatch>();
   const profileRetries = React.useRef(0);
 
@@ -147,7 +153,7 @@ export default function RootNavigator() {
         session && profile ? (
           profile.is_banned ? (
             <Stack.Screen name="Splash" component={BannedScreen} />
-          ) : profile.tags && Object.keys(profile.tags).length > 0 ? (
+          ) : profileComplete ? (
             <Stack.Screen name="MainApp" component={StackNavigator} />
           ) : (
             <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
