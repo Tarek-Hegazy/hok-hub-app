@@ -197,16 +197,16 @@ export default function ProfileScreen() {
     if (!user) return;
     const username = sanitizeUsernameInput(newUsername).trim().slice(0, USERNAME_MAX_LENGTH);
     if (username.length < 3 || !USERNAME_ALLOWED_PATTERN.test(username)) {
-      Toast.show({ type: "error", text1: "اسم غير صالح", text2: "استخدم 3 إلى 16 حرفًا أو رقمًا أو شرطة سفلية." });
+      Toast.show({ type: "error", text1: "اسم غير صالح", text2: `استخدم 3 إلى ${USERNAME_MAX_LENGTH} حرفًا أو رقمًا أو شرطة سفلية.` });
       return;
     }
     setConfirmVisible(false);
     setLoading(true);
     try {
       const { data: matchingProfiles, error: lookupError } = await supabase
-        .from("profiles")
+        .from("community_author_profiles")
         .select("id")
-        .filter("username", "ilike", username)
+        .ilike("username", username)
         .neq("id", user.id);
       if (lookupError) throw lookupError;
       if (matchingProfiles?.length) {
