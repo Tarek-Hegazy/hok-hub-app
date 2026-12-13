@@ -239,9 +239,6 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.h2,
       color: theme.onImage,
       flexShrink: 1,
-      textShadowColor: "rgba(0,0,0,0.9)",
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 2,
     },
     communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
     rankBadge: {

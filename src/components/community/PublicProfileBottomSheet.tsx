@@ -117,7 +117,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   userInfoContainer: { flexDirection: "row-reverse", alignItems: "flex-end", paddingHorizontal: 20 },
   userInfoText: { flex: 1, alignItems: "flex-end" },
   nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", flexWrap: "nowrap", gap: 6 },
-  username: { ...TYPOGRAPHY.h2, flexShrink: 1, fontFamily: APP_FONT.bold, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.9)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
+  username: { ...TYPOGRAPHY.h2, flexShrink: 1, fontFamily: APP_FONT.bold, color: theme.onImage },
   communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.82)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.4)" },
   subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 3 },
   subtitleText: { ...TYPOGRAPHY.caption, color: theme.onImage, textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 4 },
