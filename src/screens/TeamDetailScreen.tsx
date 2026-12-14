@@ -58,6 +58,7 @@ export default function TeamDetailScreen() {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [messagesLoading, setMessagesLoading] = useState(true);
   const listRef = useRef<FlatList<Message>>(null);
 
   const me = members.find((m) => m.user_id === session?.user.id);
@@ -89,10 +90,12 @@ export default function TeamDetailScreen() {
       : { data: [] as any[] };
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a.username]));
     setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id) ?? null })));
+    setMessagesLoading(false);
   }, [teamId]);
 
   const loadRequests = useCallback(async () => {
-    const { data } = await supabase
+    try {
+    const { data, error } = await supabase
       .from("team_join_requests")
       .select("id, user_id, message")
       .eq("team_id", teamId)
@@ -112,13 +115,18 @@ export default function TeamDetailScreen() {
     const inOther = new Set(
       (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
     );
+    if (error) throw error;
     setRequests((data ?? []).map((r: any) => ({
       ...r,
+      message: r.message ?? null,
       in_other_team: inOther.has(r.user_id),
       username: byId.get(r.user_id)?.username ?? null,
       avatar_url: byId.get(r.user_id)?.avatar_url ?? null,
       account_type: byId.get(r.user_id)?.account_type ?? null,
     })));
+    } catch (e: any) {
+      Toast.show({ type: "error", text1: "تعذر تحميل الطلبات", text2: String(e?.message ?? "") });
+    }
   }, [teamId]);
 
   useEffect(() => { void load(); }, [load]);
@@ -263,7 +271,12 @@ export default function TeamDetailScreen() {
                   {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
                 </TouchableOpacity>
               </View>
-              {isMember ? (
+              {isMember && messagesLoading ? (
+                <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
+                  <ActivityIndicator color={theme.primary} />
+                  <Text style={styles.hint}>جاري تحميل الرسائل...</Text>
+                </View>
+              ) : isMember ? (
                 <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
               ) : (
                 <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
@@ -313,7 +326,7 @@ export default function TeamDetailScreen() {
               {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
               <Text style={styles.meta}>
                 {members.length} من 10 أعضاء
-                {team.needed_roles.length ? ` · محتاج: ${team.needed_roles.map(roleLabel).join("، ")}` : ""}
+                {(team.needed_roles ?? []).length ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}` : ""}
               </Text>
               <Text style={styles.sectionTitle}>الأعضاء</Text>
               {members.map((member) => (

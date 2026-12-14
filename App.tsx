@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
 import { StatusBar } from "expo-status-bar";
-import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, I18nManager, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import {
   APP_FONT,
@@ -265,7 +265,12 @@ export default function App() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={startupStyles.loading}>
-        <Text style={startupStyles.loadingText}>جاري التحميل...</Text>
+        <Image
+          source={require("./assets/images/MobaLogo.png")}
+          style={startupStyles.loadingLogo}
+          resizeMode="contain"
+        />
+        <ActivityIndicator color={darkColors.primary} size="large" />
       </View>
     );
   }
@@ -336,7 +341,12 @@ const startupStyles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: lightColors.background,
+    backgroundColor: darkColors.background,
+    gap: 24,
+  },
+  loadingLogo: {
+    width: 120,
+    height: 120,
   },
   loadingText: {
     color: lightColors.textPrimary,

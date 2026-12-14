@@ -57,6 +57,8 @@ export default function ProfileScreen() {
     useAvatarUploader();
   // --- State for Modals ---
   const [isAvatarModalVisible, setAvatarModalVisible] = useState(false);
+  const [signOutConfirmVisible, setSignOutConfirmVisible] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [isUsernameModalVisible, setUsernameModalVisible] = useState(false);
   const [isGameplayModalVisible, setGameplayModalVisible] = useState(false);
   const [imageViewer, setImageViewer] = useState({
@@ -278,8 +280,13 @@ export default function ProfileScreen() {
 
   // --- Sign Out ---
   // --- 🔹 3. الكود الكامل للدالة 🔹 ---
-  const handleSignOut = async () => {
+  const handleSignOut = () => setSignOutConfirmVisible(true);
+
+  const confirmSignOut = async () => {
+    setSignOutConfirmVisible(false);
+    setSigningOut(true);
     try {
+      await new Promise((resolve) => setTimeout(resolve, 1600));
       // 1. كلم Supabase
       const { error } = await supabase.auth.signOut();
       if (error) {
@@ -298,12 +305,13 @@ export default function ProfileScreen() {
       // هيعمل ده لوحده لأنه هيلاقي البروفايل بقى null)
       // navigation.navigate('Login');
     } catch (error: any) {
-      // (اعرض توست لليوزر إن الخروج فشل)
       Toast.show({
         type: "error",
         text1: "فشل تسجيل الخروج",
         text2: "تعذر تسجيل الخروج. حاول مرة أخرى.",
       });
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -385,6 +393,16 @@ export default function ProfileScreen() {
         mode="fullscreen"
         text={isPickerOpening ? "جاري فتح المعرض..." : "جاري تنفيذ طلبك..."}
       />
+          <ConfirmationModal
+        visible={signOutConfirmVisible}
+        title="تسجيل الخروج"
+        message="هل تريد تسجيل الخروج من حسابك؟"
+        confirmText="نعم، تسجيل الخروج"
+        cancelText="إلغاء"
+        onConfirm={confirmSignOut}
+        onCancel={() => setSignOutConfirmVisible(false)}
+      />
+      <AppLoader visible={signingOut} mode="fullscreen" text="جاري تسجيل الخروج..." />
     </ScreenContainer>
   );
 }

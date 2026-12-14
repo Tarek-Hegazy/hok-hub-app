@@ -216,6 +216,17 @@ export default function TeamsScreen() {
     if (!result.canceled) setImageUri(result.assets[0].uri);
   };
 
+  if (loading) {
+    return (
+      <ScreenContainer>
+        <View style={styles.loadingGate}>
+          <ActivityIndicator color={theme.primary} size="large" />
+          <Text style={styles.empty}>جاري تحميل الفرق...</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer>
       <View style={styles.header}>
@@ -260,9 +271,7 @@ export default function TeamsScreen() {
           <Text style={[styles.chipText, forMe && styles.chipTextActive]}>محتاجة دوري</Text>
         </TouchableOpacity>
       </View>
-      {loading ? (
-        <ActivityIndicator color={theme.primary} size="large" style={{ marginTop: 40 }} />
-      ) : (
+      {(
         <FlatList
           data={visible}
           keyExtractor={(t) => t.id}
@@ -463,6 +472,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   chipTextActive: { color: theme.onPrimary },
   list: { padding: 16, gap: 12, paddingBottom: 110 },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 40 },
+  loadingGate: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
   card: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14, gap: 10 },
   myCard: { borderColor: theme.primary },
   cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
