@@ -20,6 +20,7 @@ export interface Team {
   image_url: string | null;
   required_rank_id: string | null;
   needed_roles: string[];
+  join_question?: string | null;
   created_at: string;
   member_count: number;
   leader_username?: string | null;

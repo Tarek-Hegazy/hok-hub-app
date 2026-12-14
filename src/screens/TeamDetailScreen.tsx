@@ -4,7 +4,9 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -17,6 +19,7 @@ import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
+import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
@@ -35,6 +38,8 @@ interface Message {
 interface JoinRequest {
   id: string;
   user_id: string;
+  message?: string | null;
+  in_other_team?: boolean;
   username?: string | null;
   avatar_url?: string | null;
   account_type?: string | null;
@@ -52,6 +57,7 @@ export default function TeamDetailScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
 
   const me = members.find((m) => m.user_id === session?.user.id);
@@ -88,7 +94,7 @@ export default function TeamDetailScreen() {
   const loadRequests = useCallback(async () => {
     const { data } = await supabase
       .from("team_join_requests")
-      .select("id, user_id")
+      .select("id, user_id, message")
       .eq("team_id", teamId)
       .eq("status", "pending")
       .order("created_at", { ascending: true });
@@ -100,8 +106,15 @@ export default function TeamDetailScreen() {
           .in("id", ids)
       : { data: [] as any[] };
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
+    const { data: memberRows } = ids.length
+      ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
+      : { data: [] as any[] };
+    const inOther = new Set(
+      (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
+    );
     setRequests((data ?? []).map((r: any) => ({
       ...r,
+      in_other_team: inOther.has(r.user_id),
       username: byId.get(r.user_id)?.username ?? null,
       avatar_url: byId.get(r.user_id)?.avatar_url ?? null,
       account_type: byId.get(r.user_id)?.account_type ?? null,
@@ -238,60 +251,20 @@ export default function TeamDetailScreen() {
           contentContainerStyle={styles.list}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           ListHeaderComponent={
-            <View style={{ gap: 12, marginBottom: 14 }}>
-              <Text style={styles.teamName}>{team.name}</Text>
-              {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
-              <Text style={styles.meta}>
-                {members.length} من 10 أعضاء
-                {team.needed_roles.length
-                  ? ` · محتاج: ${team.needed_roles.map(roleLabel).join("، ")}`
-                  : ""}
-              </Text>
-              <Text style={styles.sectionTitle}>الأعضاء</Text>
-              {members.map((member) => (
-                <View key={member.user_id} style={styles.memberRow}>
-                  <OwnerIdentityRow
-                    ownerId={member.user_id}
-                    username={member.username}
-                    avatarUrl={member.avatar_url}
-                    accountType={member.account_type}
-                    size={34}
-                  />
-                  <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
-                  {isLeader && member.role === "member" ? (
-                    <TouchableOpacity onPress={() => kick(member)}>
-                      <Text style={styles.kickText}>طرد</Text>
-                    </TouchableOpacity>
-                  ) : null}
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <View style={styles.chatHeader}>
+                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+                <View style={{ flex: 1, alignItems: "flex-end" }}>
+                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
                 </View>
-              ))}
-              {isLeader && requests.length > 0 ? (
-                <>
-                  <Text style={styles.sectionTitle}>طلبات الانضمام ({requests.length})</Text>
-                  {requests.map((request) => (
-                    <View key={request.id} style={styles.memberRow}>
-                      <OwnerIdentityRow
-                        ownerId={request.user_id}
-                        username={request.username}
-                        avatarUrl={request.avatar_url}
-                        accountType={request.account_type}
-                        size={34}
-                      />
-                      <TouchableOpacity style={styles.approveButton} onPress={() => void respond(request, true)}>
-                        <Text style={styles.approveText}>قبول</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={() => void respond(request, false)}>
-                        <Text style={styles.kickText}>رفض</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                </>
-              ) : null}
+                <TouchableOpacity style={styles.settingsButton} onPress={() => setSettingsOpen(true)}>
+                  <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
+                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
+                </TouchableOpacity>
+              </View>
               {isMember ? (
-                <>
-                  <Text style={styles.sectionTitle}>شات الفريق</Text>
-                  <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
-                </>
+                <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
               ) : (
                 <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
               )}
@@ -333,6 +306,77 @@ export default function TeamDetailScreen() {
             </TouchableOpacity>
           </View>
         ) : null}
+        <Modal visible={settingsOpen} transparent animationType="slide" onRequestClose={() => setSettingsOpen(false)}>
+          <View style={styles.modalBackdrop}>
+            <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
+              <Text style={styles.teamName}>{team.name}</Text>
+              {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
+              <Text style={styles.meta}>
+                {members.length} من 10 أعضاء
+                {team.needed_roles.length ? ` · محتاج: ${team.needed_roles.map(roleLabel).join("، ")}` : ""}
+              </Text>
+              <Text style={styles.sectionTitle}>الأعضاء</Text>
+              {members.map((member) => (
+                <View key={member.user_id} style={styles.memberRow}>
+                  <OwnerIdentityRow
+                    ownerId={member.user_id}
+                    username={member.username}
+                    avatarUrl={member.avatar_url}
+                    accountType={member.account_type}
+                    size={32}
+                  />
+                  <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
+                  {isLeader && member.role === "member" ? (
+                    <TouchableOpacity onPress={() => kick(member)}>
+                      <Text style={styles.kickText}>حذف</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ))}
+              {isLeader ? (
+                <>
+                  <Text style={styles.sectionTitle}>طلبات الانضمام ({requests.length})</Text>
+                  {requests.length === 0 ? (
+                    <Text style={styles.hint}>لا توجد طلبات جديدة.</Text>
+                  ) : requests.map((request) => (
+                    <View key={request.id} style={styles.requestCard}>
+                      <View style={styles.memberRow}>
+                        <OwnerIdentityRow
+                          ownerId={request.user_id}
+                          username={request.username}
+                          avatarUrl={request.avatar_url}
+                          accountType={request.account_type}
+                          size={32}
+                        />
+                        {request.in_other_team ? (
+                          <Text style={styles.kickText}>انضم لفريق آخر بالفعل</Text>
+                        ) : (
+                          <TouchableOpacity style={styles.approveButton} onPress={() => void respond(request, true)}>
+                            <Text style={styles.approveText}>قبول</Text>
+                          </TouchableOpacity>
+                        )}
+                        <TouchableOpacity onPress={() => void respond(request, false)}>
+                          <Text style={styles.kickText}>رفض</Text>
+                        </TouchableOpacity>
+                      </View>
+                      {request.message ? (
+                        <Text selectable style={styles.requestMessage}>{request.message}</Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </>
+              ) : null}
+              {isMember ? (
+                <TouchableOpacity style={styles.leaveRow} onPress={leave}>
+                  <Text style={styles.kickText}>{isLeader ? "حذف الفريق" : "مغادرة الفريق"}</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity style={styles.closeRow} onPress={() => setSettingsOpen(false)}>
+                <Text style={styles.meta}>إغلاق</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </Modal>
       </KeyboardAvoidingView>
     </ScreenContainer>
   );
@@ -341,7 +385,7 @@ export default function TeamDetailScreen() {
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   list: { padding: 16, paddingBottom: 24 },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
-  teamName: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
+  teamName: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
   meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
   sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
@@ -395,4 +439,14 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   },
   sendButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" },
   leaveButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 10 },
+  headerImage: { width: 44, height: 44, borderRadius: 14, overflow: "hidden" },
+  settingsButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  redDot: { position: "absolute", top: 6, left: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
+  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
+  requestCard: { gap: 6 },
+  requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
+  leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+  closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
 });

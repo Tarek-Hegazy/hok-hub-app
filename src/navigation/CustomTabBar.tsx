@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
@@ -10,6 +10,9 @@ import { ThemeColors } from "../theme/theme";
 import { SPACING, RADIUS, ICON_SIZE, TAB_BAR_HEIGHT, MIN_TOUCH_TARGET } from "../theme/layout";
 
 import { getSchemeShadows } from "../theme/shadows";
+import { useSelector } from "react-redux";
+import { RootState } from "../store/store";
+import { supabase } from "../lib/supabaseClient";
 
 interface TabBarButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
@@ -17,6 +20,7 @@ interface TabBarButtonProps {
   isFocused: boolean;
   onPress: () => void;
   theme: ThemeColors;
+  badge?: boolean;
 }
 
 interface CentralTabButtonProps {
@@ -32,6 +36,7 @@ const TabBarButton = ({
   isFocused,
   onPress,
   theme,
+  badge,
 }: TabBarButtonProps) => {
   let finalIconName: React.ComponentProps<typeof Ionicons>["name"];
   const baseIconName = iconName.replace("-outline", "") as React.ComponentProps<
@@ -48,11 +53,16 @@ const TabBarButton = ({
 
   return (
     <TouchableOpacity accessibilityRole="button" style={styles.tabButton} onPress={onPress}>
-      <Ionicons
-        name={finalIconName}
-        size={ICON_SIZE.lg}
-        color={isFocused ? theme.primary : theme.textSecondary}
-      />
+      <View>
+        <Ionicons
+          name={finalIconName}
+          size={ICON_SIZE.lg}
+          color={isFocused ? theme.primary : theme.textSecondary}
+        />
+        {badge ? (
+          <View style={{ position: "absolute", top: -2, right: -6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error }} />
+        ) : null}
+      </View>
       <Text
         style={[
           styles.tabLabel,
@@ -95,6 +105,36 @@ const TabBarBackground = ({ color }: { color: string }) => (
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
+  const session = useSelector((s: RootState) => s.auth.session);
+  const [hasTeamRequests, setHasTeamRequests] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      if (!session?.user.id) {
+        if (!cancelled) setHasTeamRequests(false);
+        return;
+      }
+      const { data: myTeam } = await supabase
+        .from("teams")
+        .select("id")
+        .eq("leader_id", session.user.id)
+        .maybeSingle();
+      if (!myTeam) {
+        if (!cancelled) setHasTeamRequests(false);
+        return;
+      }
+      const { count } = await supabase
+        .from("team_join_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("team_id", myTeam.id)
+        .eq("status", "pending");
+      if (!cancelled) setHasTeamRequests((count ?? 0) > 0);
+    };
+    void check();
+    const timer = setInterval(() => void check(), 30000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [session?.user.id, state.index]);
 
   return (
     <View style={[styles.container, getSchemeShadows(mode).card, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
@@ -127,6 +167,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           onPress={() => navigation.navigate("الفرق")}
           isFocused={state.index === 3}
           theme={theme}
+          badge={hasTeamRequests}
         />
         <TabBarButton
           label="الحساب"

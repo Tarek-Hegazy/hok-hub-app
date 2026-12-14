@@ -25,6 +25,8 @@ import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { HOK_RANKS } from "../constants/ranks";
 import { fetchMyTeamId, fetchTeams, roleLabel, Team, TEAM_ROLES } from "../services/teams";
+import * as ImagePicker from "expo-image-picker";
+import { uploadImageAnywhere } from "../lib/storage";
 
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
@@ -48,6 +50,13 @@ export default function TeamsScreen() {
   const [neededRoles, setNeededRoles] = useState<string[]>([]);
   const [requiredRank, setRequiredRank] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [joinQuestion, setJoinQuestion] = useState("");
+  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [myRequests, setMyRequests] = useState<any[]>([]);
+  const [requestsOpen, setRequestsOpen] = useState(false);
+  const [joinTarget, setJoinTarget] = useState<Team | null>(null);
+  const [joinMessage, setJoinMessage] = useState("");
 
   const myRoles = useMemo(() => {
     const raw = (profile?.tags?.roles ?? []) as string[];
@@ -70,6 +79,20 @@ export default function TeamsScreen() {
       ]);
       setTeams(list);
       setMyTeamId(mine);
+      if (session?.user.id) {
+        const { data: reqs } = await supabase
+          .from("team_join_requests")
+          .select("id, team_id, status, message, created_at")
+          .eq("user_id", session.user.id)
+          .in("status", ["pending", "rejected"])
+          .order("created_at", { ascending: false });
+        setMyRequests((reqs ?? []).map((r: any) => ({
+          ...r,
+          team_name: list.find((t) => t.id === r.team_id)?.name ?? "فريق",
+        })));
+      } else {
+        setMyRequests([]);
+      }
     } catch {
       Toast.show({ type: "error", text1: "تعذر تحميل الفرق" });
     } finally {
@@ -81,6 +104,7 @@ export default function TeamsScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const visible = teams.filter((t) => {
+    if (search.trim() && !t.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (availableOnly && t.member_count >= 10) return false;
     if (forMe && t.needed_roles.length > 0 &&
         !t.needed_roles.some((r) => myRoles.includes(r))) return false;
@@ -98,6 +122,8 @@ export default function TeamsScreen() {
     setDescription(team?.description ?? "");
     setNeededRoles(team?.needed_roles ?? TEAM_ROLES.map((r) => r.key));
     setRequiredRank(team?.required_rank_id ?? null);
+    setJoinQuestion(team?.join_question ?? "");
+    setImageUri(team?.image_url ?? null);
     setFormOpen(true);
   };
 
@@ -108,12 +134,17 @@ export default function TeamsScreen() {
     }
     setSaving(true);
     try {
+      let imageUrl = editing?.image_url ?? null;
+      if (imageUri && imageUri !== editing?.image_url && session) {
+        imageUrl = await uploadImageAnywhere("account-images", imageUri, session.user.id);
+      }
       const args = {
         p_name: name.trim(),
         p_description: description.trim(),
-        p_image_url: editing?.image_url ?? null,
+        p_image_url: imageUrl,
         p_required_rank_id: requiredRank,
         p_needed_roles: neededRoles,
+        p_join_question: joinQuestion.trim(),
       };
       const { error } = editing
         ? await supabase.rpc("update_team", { p_team_id: editing.id, ...args })
@@ -127,44 +158,93 @@ export default function TeamsScreen() {
         type: "error",
         text1: String(e?.message ?? "").includes("ALREADY_IN_TEAM")
           ? "أنت في فريق بالفعل"
-          : "تعذر الحفظ",
+          : String(e?.message ?? "").includes("TEAM_NAME_TAKEN")
+            ? "اسم الفريق مستخدم بالفعل"
+            : "تعذر الحفظ",
       });
     } finally {
       setSaving(false);
     }
   };
 
-  const requestJoin = async (team: Team) => {
+  const requestJoin = (team: Team) => {
     if (!session) {
       Toast.show({ type: "info", text1: "الانضمام يتطلب تسجيل دخول" });
       navigation.navigate("Login");
       return;
     }
-    const { error } = await supabase.rpc("request_join_team", { p_team_id: team.id });
+    setJoinMessage("");
+    setJoinTarget(team);
+  };
+
+  const sendJoinRequest = async () => {
+    if (!joinTarget) return;
+    const { error } = await supabase.rpc("request_join_team", {
+      p_team_id: joinTarget.id,
+      p_message: joinMessage.trim(),
+    });
     if (error) {
       Toast.show({
         type: "error",
         text1: String(error.message).includes("TEAM_FULL")
           ? "الفريق ممتلئ"
-          : String(error.message).includes("ALREADY_IN_TEAM")
-            ? "أنت في فريق بالفعل"
-            : "تعذر إرسال الطلب",
+          : String(error.message).includes("REQUEST_LIMIT")
+            ? "وصلت لحد 5 طلبات معلقة"
+            : String(error.message).includes("ALREADY_IN_TEAM")
+              ? "أنت في فريق بالفعل"
+              : "تعذر إرسال الطلب",
       });
       return;
     }
+    setJoinTarget(null);
     Toast.show({ type: "success", text1: "تم إرسال طلب الانضمام" });
+    await load();
+  };
+
+  const pickTeamImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Toast.show({ type: "error", text1: "نحتاج إذن الوصول للصور" });
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    if (!result.canceled) setImageUri(result.assets[0].uri);
   };
 
   return (
     <ScreenContainer>
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
-        {!myTeamId ? (
-          <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
-            <Ionicons name="add" size={18} color={theme.onPrimary} />
-            <Text style={styles.createText}>إنشاء فريق</Text>
-          </TouchableOpacity>
-        ) : null}
+        <View style={{ flexDirection: "row-reverse", gap: 8 }}>
+          {session && !myTeamId ? (
+            <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
+              <Text style={styles.requestsText}>
+                طلباتي ({myRequests.filter((r) => r.status === "pending").length}/5)
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {!myTeamId ? (
+            <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
+              <Ionicons name="add" size={16} color={theme.onPrimary} />
+              <Text style={styles.createText}>إنشاء فريق</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      </View>
+      <View style={styles.searchWrap}>
+        <Ionicons name="search" size={17} color={theme.textMuted} />
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          style={styles.searchInput}
+          placeholder="ابحث عن فريق بالاسم..."
+          placeholderTextColor={theme.textMuted}
+        />
       </View>
       <View style={styles.filterRow}>
         <TouchableOpacity
@@ -227,8 +307,13 @@ export default function TeamsScreen() {
                 </View>
                 {mine ? (
                   <Text style={styles.mineText}>فريقك الحالي — اضغط للدخول</Text>
+                ) : myRequests.some((r) => r.team_id === item.id && r.status === "pending") ? (
+                  <View style={styles.sentButton}>
+                    <Ionicons name="checkmark-circle" size={16} color={theme.primary} />
+                    <Text style={styles.sentText}>تم إرسال الطلب</Text>
+                  </View>
                 ) : !myTeamId && !full ? (
-                  <TouchableOpacity style={styles.joinButton} onPress={() => void requestJoin(item)}>
+                  <TouchableOpacity style={styles.joinButton} onPress={() => requestJoin(item)}>
                     <Text style={styles.joinText}>طلب انضمام</Text>
                   </TouchableOpacity>
                 ) : null}
@@ -246,6 +331,17 @@ export default function TeamsScreen() {
             <TextInput value={name} onChangeText={setName} style={styles.input} maxLength={40} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
             <Text style={styles.label}>الوصف (اختياري)</Text>
             <TextInput value={description} onChangeText={setDescription} style={[styles.input, { minHeight: 70 }]} multiline maxLength={300} placeholder="نبذة عن الفريق ومواعيد اللعب" placeholderTextColor={theme.textMuted} />
+            <Text style={styles.label}>صورة الفريق</Text>
+            <TouchableOpacity style={styles.imagePick} onPress={() => void pickTeamImage()}>
+              {imageUri ? (
+                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="cover" />
+              ) : (
+                <Ionicons name="image-outline" size={26} color={theme.primary} />
+              )}
+              <Text style={styles.imagePickText}>{imageUri ? "تغيير الصورة" : "اختيار صورة"}</Text>
+            </TouchableOpacity>
+            <Text style={styles.label}>سؤال للمتقدمين (اختياري)</Text>
+            <TextInput value={joinQuestion} onChangeText={setJoinQuestion} style={styles.input} maxLength={200} placeholder="مثال: مواعيد اللعب مناسبة ليك؟" placeholderTextColor={theme.textMuted} />
             <Text style={styles.label}>الأدوار المطلوبة</Text>
             <View style={styles.filterRow}>
               {TEAM_ROLES.map((r) => {
@@ -285,17 +381,76 @@ export default function TeamsScreen() {
           </ScrollView>
         </View>
       </Modal>
+
+      <Modal visible={!!joinTarget} transparent animationType="slide" onRequestClose={() => setJoinTarget(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { padding: 20, gap: 10 }]}>
+            <Text style={styles.modalTitle}>طلب انضمام إلى {joinTarget?.name}</Text>
+            {joinTarget?.join_question ? (
+              <Text style={styles.description}>{joinTarget.join_question}</Text>
+            ) : null}
+            <TextInput
+              value={joinMessage}
+              onChangeText={setJoinMessage}
+              style={[styles.input, { minHeight: 80 }]}
+              multiline
+              maxLength={500}
+              placeholder="اكتب رسالة للقائد: دورك وخبرتك ومواعيدك..."
+              placeholderTextColor={theme.textMuted}
+            />
+            <TouchableOpacity style={styles.saveButton} onPress={() => void sendJoinRequest()}>
+              <Text style={styles.saveText}>إرسال الطلب</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.cancelButton} onPress={() => setJoinTarget(null)}>
+              <Text style={styles.cancelText}>إلغاء</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={requestsOpen} transparent animationType="slide" onRequestClose={() => setRequestsOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
+            <Text style={styles.modalTitle}>طلباتي</Text>
+            {myRequests.length === 0 ? (
+              <Text style={styles.empty}>لا توجد طلبات بعد.</Text>
+            ) : myRequests.map((request) => (
+              <View key={request.id} style={styles.requestRow}>
+                <View style={{ flex: 1, alignItems: "flex-end" }}>
+                  <Text style={styles.teamName}>{request.team_name}</Text>
+                  <Text style={[styles.meta, request.status === "rejected" && { color: theme.error }]}>
+                    {request.status === "rejected" ? "مرفوض" : "قيد الانتظار"}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={async () => {
+                    await supabase.rpc("cancel_join_request", { p_request_id: request.id });
+                    await load();
+                  }}
+                >
+                  <Text style={{ color: theme.error, fontWeight: "700" }}>
+                    {request.status === "rejected" ? "مسح" : "إلغاء الطلب"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+            <TouchableOpacity style={styles.cancelButton} onPress={() => setRequestsOpen(false)}>
+              <Text style={styles.cancelText}>إغلاق</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   header: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 14 },
-  title: { ...TYPOGRAPHY.h2, color: theme.textPrimary },
+  title: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
   createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: theme.primary, borderRadius: 999, paddingHorizontal: 14, minHeight: 40 },
   createText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "700" },
   filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
+  chip: { minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
   chipTextActive: { color: theme.onPrimary },
@@ -304,9 +459,9 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   card: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14, gap: 10 },
   myCard: { borderColor: theme.primary },
   cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
-  teamImage: { width: 56, height: 56, borderRadius: 16, overflow: "hidden" },
+  teamImage: { width: 48, height: 48, borderRadius: 16, overflow: "hidden" },
   cardInfo: { flex: 1, alignItems: "flex-end", gap: 3 },
-  teamName: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
+  teamName: { ...TYPOGRAPHY.body, fontWeight: "800", color: theme.textPrimary, textAlign: "right" },
   meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   countBadge: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800" },
   fullBadge: { color: theme.error },
@@ -314,7 +469,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
   roleChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" },
   mineText: { ...TYPOGRAPHY.bodySmall, color: theme.primary, fontWeight: "700", textAlign: "right" },
-  joinButton: { backgroundColor: theme.primary, borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  joinButton: { backgroundColor: theme.primary, borderRadius: 12, minHeight: 40, alignItems: "center", justifyContent: "center" },
   joinText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
@@ -325,4 +480,14 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   saveText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
   cancelButton: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
+  requestsButton: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 12, minHeight: 38, alignItems: "center", justifyContent: "center", backgroundColor: theme.surface },
+  requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  searchWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderColor: theme.border, borderRadius: 12, backgroundColor: theme.surface, paddingHorizontal: 12, minHeight: 42 },
+  searchInput: { flex: 1, ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", paddingVertical: 8 },
+  sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6, borderWidth: 1, borderColor: theme.primary, borderRadius: 12, minHeight: 40 },
+  sentText: { ...TYPOGRAPHY.bodySmall, color: theme.primary, fontWeight: "800" },
+  imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
+  imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden" },
+  imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  requestRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 12 },
 });
