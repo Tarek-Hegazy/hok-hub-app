@@ -122,7 +122,7 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <FeaturedCarousel />
+          <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
           <Text style={styles.sectionTitle}>استكشف اللعبة</Text>
           <View style={styles.gridContainer}>
             {sections.map((section) => {

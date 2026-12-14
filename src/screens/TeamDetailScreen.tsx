@@ -91,10 +91,10 @@ export default function TeamDetailScreen() {
       .limit(200);
     const ids = [...new Set((data ?? []).map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
-      ? await supabase.from("community_author_profiles").select("id, username").in("id", ids)
+      ? await supabase.from("community_author_profiles").select("id, username, avatar_url").in("id", ids)
       : { data: [] as any[] };
-    const byId = new Map((authors ?? []).map((a: any) => [a.id, a.username]));
-    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id) ?? null })));
+    const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
+    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null })));
     setMessagesLoading(false);
     void AsyncStorage.setItem(`team-last-read-${teamId}`, new Date().toISOString());
   }, [teamId]);
@@ -393,7 +393,7 @@ export default function TeamDetailScreen() {
                 onLongPress={() => report(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
-                {!mine && item.username ? <Text style={styles.senderName}>{item.username}</Text> : null}
+                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /><Text style={styles.senderName}>{item.username}</Text></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}

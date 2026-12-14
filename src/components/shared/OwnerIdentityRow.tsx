@@ -58,6 +58,9 @@ export default function OwnerIdentityRow({
       Toast.show({ type: "error", text1: "تعذر فتح البروفايل" });
       return;
     }
+    const { data: rankRow } = data.highest_rank_id
+      ? await supabase.from("hok_ranks").select("id,name_ar,name_en,badge_url,tier_order,accent_color").eq("id", data.highest_rank_id).maybeSingle()
+      : { data: null };
     setAuthor({
       id: data.id,
       username: data.username,
@@ -67,7 +70,7 @@ export default function OwnerIdentityRow({
       tags: data.tags,
       highest_rank_id: data.highest_rank_id,
       active_background_id: data.active_background_id,
-      rank: FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null,
+      rank: rankRow ? { ...rankRow, rank_key: "community" } : FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null,
       favorite_hero: null,
     });
   };
