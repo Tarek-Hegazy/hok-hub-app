@@ -61,6 +61,7 @@ export default function TeamDetailScreen() {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiTab, setEmojiTab] = useState(0);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [kickTarget, setKickTarget] = useState<string | null>(null);
   const [reportTarget, setReportTarget] = useState<Message | null>(null);
@@ -400,18 +401,34 @@ export default function TeamDetailScreen() {
             );
           }}
         />
-        {isMember && emojiOpen ? (
-          <View style={styles.emojiRow}>
-            {["😀","😂","😍","🔥","👍","❤️","😎","🎮","🏆","👏","😅","🙏"].map((e) => (
-              <TouchableOpacity key={e} onPress={() => setDraft((d) => d + e)}>
-                <Text style={{ fontSize: 24 }}>{e}</Text>
-              </TouchableOpacity>
-            ))}
+        {isMember && emojiOpen && cooldown === 0 ? (
+          <View style={styles.emojiPanel}>
+            <View style={{ flexDirection: "row", gap: 14, justifyContent: "center", paddingVertical: 6 }}>
+              {["😀 وجوه","🎮 لعب","❤️ قلوب"].map((t, i) => (
+                <TouchableOpacity key={t} onPress={() => setEmojiTab(i)}>
+                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontWeight: "700" }}>{t}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <ScrollView style={{ maxHeight: 170 }}>
+              <View style={styles.emojiRow}>
+                {(emojiTab === 0
+                  ? ["😀","😁","😂","🤣","😊","😍","😘","😎","🤔","😴","😭","😡","🥳","😇","🙃","😉","😋","🤩","😏","😬","🙄","😱","🥺","😤"]
+                  : emojiTab === 1
+                  ? ["🎮","🏆","🥇","⚔️","🛡️","🔥","💥","⚡","🎯","👑","💎","🚀","🐉","🦸","🏹","🗡️","🔮","💪","👏","🙌","🤝","✌️","👍","👎"]
+                  : ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💖","💯","✨","⭐","🌟","🎉","🎊","🙏","🌹","🍀","☀️","🌙","⚡","🔥","💥"]
+                ).map((e) => (
+                  <TouchableOpacity key={e} onPress={() => setDraft((d) => d + e)}>
+                    <Text style={{ fontSize: 27 }}>{e}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
           </View>
         ) : null}
         {isMember ? (
           <View style={styles.composer}>
-            <TouchableOpacity style={styles.leaveButton} onPress={() => setEmojiOpen((v) => !v)}>
+            <TouchableOpacity style={[styles.leaveButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => setEmojiOpen((v) => !v)}>
               <Ionicons name="happy-outline" size={22} color={theme.primary} />
             </TouchableOpacity>
             <TextInput
@@ -424,7 +441,7 @@ export default function TeamDetailScreen() {
               editable={cooldown === 0}
               maxLength={2000}
             />
-            <TouchableOpacity style={styles.sendButton} onPress={() => void send()}>
+            <TouchableOpacity style={[styles.sendButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => void send()}>
               <Ionicons name="send" size={19} color={theme.onPrimary} />
             </TouchableOpacity>
           </View>
@@ -515,6 +532,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border },
+  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border, paddingHorizontal: 10 },
   emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
 });
