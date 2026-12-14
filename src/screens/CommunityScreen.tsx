@@ -395,7 +395,6 @@ export default function CommunityScreen({ route }: Props) {
             contentContainerStyle={events.length ? styles.list : styles.emptyList}
             ListEmptyComponent={<View style={styles.empty}><Ionicons name="calendar-outline" size={42} color={theme.textMuted} /><Text style={styles.emptyTitle}>لا توجد أحداث نشطة حالياً</Text></View>}
             showsVerticalScrollIndicator={false}
-            scrollEnabled={expandedEventIds.length === 0}
           />
         )}
 
