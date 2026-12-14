@@ -38,10 +38,7 @@ export default function ThemeSwitch() {
               onPress={() => setThemeMode(mode)}
               style={[styles.option, selected && styles.selectedOption]}
             >
-              <Ionicons name={icon} size={17} color={selected ? theme.background : theme.textMuted} />
-              <Text numberOfLines={1} style={[styles.optionLabel, { color: selected ? theme.background : theme.textSecondary }]}>
-                {label === "الوضع الفاتح" ? "فاتح" : label === "الوضع الداكن" ? "داكن" : "النظام"}
-              </Text>
+              <Ionicons name={icon} size={20} color={selected ? theme.background : theme.textMuted} />
             </TouchableOpacity>
           );
         })}
@@ -53,7 +50,7 @@ export default function ThemeSwitch() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      minHeight: 56,
+      minHeight: 50,
       marginTop: 6,
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -88,11 +85,10 @@ const createStyles = (theme: ThemeColors) =>
     },
     option: {
       minWidth: MIN_TOUCH_TARGET,
-      height: 54,
+      height: 42,
       alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: 6,
-      gap: 2,
+      paddingHorizontal: 8,
       borderRadius: 8,
       borderWidth: 1,
       borderColor: "transparent",
@@ -101,5 +97,4 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary,
       borderColor: theme.primaryDark,
     },
-    optionLabel: { fontSize: 9, lineHeight: 12, fontWeight: "600" },
   });

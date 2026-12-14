@@ -252,59 +252,63 @@ const { width } = Dimensions.get("window");
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     center: { flex: 1, justifyContent: "center", alignItems: "center" },
-    container: { flex: 1, padding: 16 },
+    container: { flex: 1, padding: 14 },
     companyCard: {
       flexDirection: "row",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: 10,
     },
     companyLogo: {
       overflow: "hidden",
-      width: 50,
-      height: 50,
+      width: 44,
+      height: 44,
       borderRadius: "50%", // (نص العرض عشان تبقى دايرة)
-      marginRight: 12,
+      marginRight: 10,
       borderWidth: 2, // (إطار أسمك شوية)
       borderColor: theme.primary, // (لون الإطار)
     },
     companyName: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.h4,
     },
     title: {
-      ...TYPOGRAPHY.h2,
-      marginBottom: 16,
+      ...TYPOGRAPHY.h3,
+      fontSize: 19,
+      lineHeight: 27,
+      marginBottom: 12,
       color: theme.textPrimary,
       // textAlign: "right",
     },
     description: {
       ...TYPOGRAPHY.body,
-      fontSize: 19,
-      lineHeight: 30,
+      fontSize: 16,
+      lineHeight: 24,
       fontFamily: APP_FONT.bold,
       // textAlign: "right",
-      marginBottom: 20,
+      marginBottom: 14,
     },
-    pricingBox: { marginBottom: 20 },
+    pricingBox: { marginBottom: 14 },
     pricingRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
-      paddingVertical: 9,
+      paddingVertical: 7,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.border,
     },
-    pricingLabel: { ...TYPOGRAPHY.body, fontSize: 17, fontFamily: APP_FONT.bold, flex: 1, textAlign: "right" },
-    pricingFor: { ...TYPOGRAPHY.bodySmall },
-    pricingPrice: { ...TYPOGRAPHY.body, fontSize: 17 },
+    pricingLabel: { ...TYPOGRAPHY.body, fontSize: 15, lineHeight: 22, fontFamily: APP_FONT.bold, flex: 1, textAlign: "right" },
+    pricingFor: { ...TYPOGRAPHY.caption, fontSize: 13 },
+    pricingPrice: { ...TYPOGRAPHY.body, fontSize: 15, lineHeight: 22 },
     sectionTitle: {
       ...TYPOGRAPHY.h4,
-      marginBottom: 12,
+      fontSize: 15,
+      lineHeight: 22,
+      marginBottom: 10,
       // textAlign: "right",
     },
     imagesContainer: {
       flexDirection: "row-reverse",
       justifyContent: "space-around",
-      marginBottom: 20,
+      marginBottom: 14,
     },
     extraImage: {
       width: width / 3 - 24,
@@ -314,7 +318,7 @@ const createStyles = (theme: ThemeColors) =>
     paymentsContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      marginBottom: 20,
+      marginBottom: 14,
     },
     paymentIcon: {
       width: 60, // (مربع 50)
@@ -328,15 +332,15 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: "white", // (خلفية بسيطة)
     },
     noPaymentText: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.bodySmall,
     },
     buttonsContainer: {
       flexDirection: "row", // 🔹 (خليتها row-reverse عشان الترتيب)
       justifyContent: "space-around",
-      marginTop: 10,
-      marginBottom: 40,
-      gap: 15, // 🔹 (مسافة بسيطة بينهم)
-      paddingBottom: 30,
+      marginTop: 8,
+      marginBottom: 24,
+      gap: 12, // 🔹 (مسافة بسيطة بينهم)
+      paddingBottom: 18,
     },
 
     // --- 🔹 (1. ضيف الـ 4 ستايلات دول) 🔹 ---
@@ -356,12 +360,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
     },
     whatsappButtonText: {
-      ...TYPOGRAPHY.bodySmall, // 🔹 (الفونت بتاعك)
+      ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19, // 🔹 (الفونت بتاعك)
       color: theme.onWhatsapp,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولـد)
     },
     appButtonText: {
-      ...TYPOGRAPHY.bodySmall,
+      ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19,
       color: theme.onPrimary,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },
