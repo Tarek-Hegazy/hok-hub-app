@@ -489,7 +489,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   archiveFilterActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   archiveFilterTextActive: { color: theme.onPrimary, fontWeight: "700" },
-  list: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: bottom + 14 },
+  list: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: bottom + 90 },
   emptyList: { flexGrow: 1, justifyContent: "center", paddingBottom: bottom },
   empty: { alignItems: "center", gap: 10 },
   emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
