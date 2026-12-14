@@ -57,6 +57,7 @@ export default function TeamsScreen() {
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [joinTarget, setJoinTarget] = useState<Team | null>(null);
   const [joinMessage, setJoinMessage] = useState("");
+  const [activeTab, setActiveTab] = useState<"mine" | "others">("others");
 
   const myRoles = useMemo(() => {
     const raw = (profile?.tags?.roles ?? []) as string[];
@@ -103,7 +104,12 @@ export default function TeamsScreen() {
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  const visible = teams.filter((t) => {
+  const sorted = [...teams].sort((a, b) =>
+    a.id === myTeamId ? -1 : b.id === myTeamId ? 1 : 0,
+  );
+  const visible = sorted.filter((t) => {
+    if (activeTab === "mine" && t.id !== myTeamId) return false;
+    if (activeTab === "others" && t.id === myTeamId) return false;
     if (search.trim() && !t.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (availableOnly && t.member_count >= 10) return false;
     if (forMe && t.needed_roles.length > 0 &&
@@ -232,10 +238,17 @@ export default function TeamsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
         <View style={{ flexDirection: "row-reverse", gap: 8 }}>
-          {session && !myTeamId ? (
+          {session && myTeamId ? (
+            <TouchableOpacity
+              style={styles.requestsButton}
+              onPress={() => navigation.navigate("TeamDetail", { teamId: myTeamId, openSettings: true })}
+            >
+              <Text style={styles.requestsText}>إدارة</Text>
+            </TouchableOpacity>
+          ) : session ? (
             <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
               <Text style={styles.requestsText}>
-                طلباتي ({myRequests.filter((r) => r.status === "pending").length}/5)
+                الطلبات ({myRequests.filter((r) => r.status === "pending").length}/5)
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -257,6 +270,26 @@ export default function TeamsScreen() {
           placeholderTextColor={theme.textMuted}
         />
       </View>
+      <View style={styles.tabsRow}>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
+          onPress={() => {
+            if (myTeamId) {
+              navigation.navigate("TeamDetail", { teamId: myTeamId });
+            } else {
+              setActiveTab("mine");
+            }
+          }}
+        >
+          <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
+          onPress={() => setActiveTab("others")}
+        >
+          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
+        </TouchableOpacity>
+      </View>
       <View style={styles.filterRow}>
         <TouchableOpacity
           style={[styles.chip, availableOnly && styles.chipActive]}
@@ -277,7 +310,21 @@ export default function TeamsScreen() {
           keyExtractor={(t) => t.id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} />}
-          ListEmptyComponent={<Text style={styles.empty}>لا توجد فرق مطابقة حاليًا. كن أول من ينشئ فريقًا.</Text>}
+          ListEmptyComponent={
+            activeTab === "mine" && !myTeamId ? (
+              <View style={{ alignItems: "center", gap: 12, marginTop: 40 }}>
+                <Text style={styles.empty}>أنت لست منضمًا لأي فريق بعد.</Text>
+                <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
+                  <Text style={styles.createText}>إنشاء فريق</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setActiveTab("others")}>
+                  <Text style={styles.mineText}>ابحث في فرق أخرى</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <Text style={styles.empty}>لا توجد فرق مطابقة حاليًا.</Text>
+            )
+          }
           renderItem={({ item }) => {
             const mine = item.id === myTeamId;
             const full = item.member_count >= 10;
@@ -311,15 +358,15 @@ export default function TeamsScreen() {
                 ) : null}
                 <View style={styles.rolesRow}>
                   {(item.needed_roles.length ? item.needed_roles : TEAM_ROLES.map((r) => r.key)).map((r) => (
-                    <Text key={r} style={styles.roleChip}>محتاج {roleLabel(r)}</Text>
+                    <Text key={r} style={styles.roleChip}>{roleLabel(r)}</Text>
                   ))}
                 </View>
                 {mine ? (
                   <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-                    <Text style={styles.mineText}>فريقك الحالي — اضغط للدخول</Text>
+                    <Text style={styles.mineText}>تم الانضمام — اضغط لفتح الشات</Text>
                     {item.leader_id === session?.user.id ? (
-                      <TouchableOpacity onPress={() => openForm(item)}>
-                        <Text style={[styles.mineText, { textDecorationLine: "underline" }]}>تعديل الفريق</Text>
+                      <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)}>
+                        <Ionicons name="create-outline" size={18} color={theme.primary} />
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -359,7 +406,27 @@ export default function TeamsScreen() {
             <Text style={styles.label}>سؤال للمتقدمين (اختياري)</Text>
             <TextInput value={joinQuestion} onChangeText={setJoinQuestion} style={styles.input} maxLength={200} placeholder="مثال: مواعيد اللعب مناسبة ليك؟" placeholderTextColor={theme.textMuted} />
             <Text style={styles.label}>الأدوار المطلوبة</Text>
-            <View style={styles.filterRow}>
+            <View style={styles.tabsRow}>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
+          onPress={() => {
+            if (myTeamId) {
+              navigation.navigate("TeamDetail", { teamId: myTeamId });
+            } else {
+              setActiveTab("mine");
+            }
+          }}
+        >
+          <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
+          onPress={() => setActiveTab("others")}
+        >
+          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.filterRow}>
               {TEAM_ROLES.map((r) => {
                 const active = neededRoles.includes(r.key);
                 return (
@@ -374,7 +441,27 @@ export default function TeamsScreen() {
               })}
             </View>
             <Text style={styles.label}>الحد الأدنى للرانك (اختياري)</Text>
-            <View style={styles.filterRow}>
+            <View style={styles.tabsRow}>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
+          onPress={() => {
+            if (myTeamId) {
+              navigation.navigate("TeamDetail", { teamId: myTeamId });
+            } else {
+              setActiveTab("mine");
+            }
+          }}
+        >
+          <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
+          onPress={() => setActiveTab("others")}
+        >
+          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.filterRow}>
               <TouchableOpacity style={[styles.chip, !requiredRank && styles.chipActive]} onPress={() => setRequiredRank(null)}>
                 <Text style={[styles.chipText, !requiredRank && styles.chipTextActive]}>الكل</Text>
               </TouchableOpacity>
@@ -506,5 +593,11 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
   imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden" },
   imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
+  tabButton: { flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
+  tabButtonActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  tabText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "800" },
+  tabTextActive: { color: theme.onPrimary },
+  editIcon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
   requestRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 12 },
 });

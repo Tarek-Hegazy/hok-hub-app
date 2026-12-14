@@ -21,6 +21,7 @@ interface TabBarButtonProps {
   onPress: () => void;
   theme: ThemeColors;
   badge?: boolean;
+  badgeCount?: number;
 }
 
 interface CentralTabButtonProps {
@@ -37,6 +38,7 @@ const TabBarButton = ({
   onPress,
   theme,
   badge,
+  badgeCount,
 }: TabBarButtonProps) => {
   let finalIconName: React.ComponentProps<typeof Ionicons>["name"];
   const baseIconName = iconName.replace("-outline", "") as React.ComponentProps<
@@ -59,7 +61,11 @@ const TabBarButton = ({
           size={ICON_SIZE.lg}
           color={isFocused ? theme.primary : theme.textSecondary}
         />
-        {badge ? (
+        {badgeCount && badgeCount > 0 ? (
+          <View style={{ position: "absolute", top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: theme.error, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
+            <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
+          </View>
+        ) : badge ? (
           <View style={{ position: "absolute", top: -2, right: -6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error }} />
         ) : null}
       </View>
@@ -107,6 +113,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const session = useSelector((s: RootState) => s.auth.session);
   const [hasTeamRequests, setHasTeamRequests] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -122,12 +129,30 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         .maybeSingle();
       if (!myTeam) {
         if (!cancelled) setHasTeamRequests(false);
-        return;
+      }
+      const { data: membership } = await supabase
+        .from("team_members")
+        .select("team_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (membership) {
+        const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
+        const lastRead = await AsyncStorage.getItem(`team-last-read-${membership.team_id}`);
+        let query = supabase
+          .from("team_messages")
+          .select("id", { count: "exact", head: true })
+          .eq("team_id", membership.team_id)
+          .neq("sender_id", session.user.id);
+        if (lastRead) query = query.gt("created_at", lastRead);
+        const { count: unread } = await query;
+        if (!cancelled) setUnreadMessages(unread ?? 0);
+      } else if (!cancelled) {
+        setUnreadMessages(0);
       }
       const { count } = await supabase
         .from("team_join_requests")
         .select("id", { count: "exact", head: true })
-        .eq("team_id", myTeam.id)
+        .eq("team_id", myTeam?.id ?? "")
         .eq("status", "pending");
       if (!cancelled) setHasTeamRequests((count ?? 0) > 0);
     };
@@ -168,6 +193,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           isFocused={state.index === 3}
           theme={theme}
           badge={hasTeamRequests}
+          badgeCount={unreadMessages}
         />
         <TabBarButton
           label="الحساب"

@@ -25,6 +25,7 @@ import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fetchTeamMembers, roleLabel, Team, TeamMember } from "../services/teams";
 
 interface Message {
@@ -57,7 +58,7 @@ export default function TeamDetailScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(!!route.params.openSettings);
   const [messagesLoading, setMessagesLoading] = useState(true);
   const listRef = useRef<FlatList<Message>>(null);
 
@@ -91,6 +92,7 @@ export default function TeamDetailScreen() {
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a.username]));
     setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id) ?? null })));
     setMessagesLoading(false);
+    void AsyncStorage.setItem(`team-last-read-${teamId}`, new Date().toISOString());
   }, [teamId]);
 
   const loadRequests = useCallback(async () => {
