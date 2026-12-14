@@ -169,7 +169,7 @@ const createStyles = (theme: ThemeColors, themeMode: "light" | "dark") =>
     },
     text: {
       ...TYPOGRAPHY.body,
-      color: theme.textPrimary,
+      color: "#FFFFFF",
       marginTop: 20,
     },
   });

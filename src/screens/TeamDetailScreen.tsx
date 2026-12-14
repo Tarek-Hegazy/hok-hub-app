@@ -63,6 +63,8 @@ export default function TeamDetailScreen() {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [kickTarget, setKickTarget] = useState<string | null>(null);
+  const [reportTarget, setReportTarget] = useState<Message | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const [deleteText, setDeleteText] = useState("");
   const [messagesLoading, setMessagesLoading] = useState(true);
   const listRef = useRef<FlatList<Message>>(null);
@@ -172,26 +174,23 @@ export default function TeamDetailScreen() {
       return;
     }
     await loadMessages();
+    if (!isLeader) {
+      setCooldown(5);
+      const t = setInterval(() => setCooldown((c) => {
+        if (c <= 1) { clearInterval(t); return 0; }
+        return c - 1;
+      }), 1000);
+    }
   };
 
-  const report = (message: Message) => {
-    if (message.sender_id === session?.user.id) return;
-    Alert.alert("بلاغ عن رسالة", "هيوصل البلاغ للإدارة مع نص الرسالة وبيانات صاحبها.", [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "إرسال بلاغ",
-        style: "destructive",
-        onPress: async () => {
-          const { error } = await supabase.rpc("report_chat_message", {
-            p_message_id: message.id,
-            p_reason: null,
-          });
-          Toast.show(error
-            ? { type: "error", text1: "تعذر إرسال البلاغ" }
-            : { type: "success", text1: "تم إرسال البلاغ للإدارة" });
-        },
-      },
-    ]);
+  const report = async () => {
+    if (!reportTarget) return;
+    const { error } = await supabase.rpc("report_chat_message", {
+      p_message_id: reportTarget.id,
+      p_reason: "بلاغ من الشات",
+    });
+    setReportTarget(null);
+    Toast.show(error ? { type: "error", text1: "تعذر إرسال البلاغ", text2: error.message } : { type: "success", text1: "تم إرسال البلاغ للإدارة" });
   };
 
   const respond = async (request: JoinRequest, approve: boolean) => {
@@ -351,13 +350,6 @@ export default function TeamDetailScreen() {
   return (
     <ScreenContainer>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <FlatList
-          ref={listRef}
-          data={isMember ? messages : []}
-          keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          ListHeaderComponent={
             <View style={{ gap: 8, marginBottom: 12 }}>
               <View style={styles.chatHeader}>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
@@ -385,13 +377,18 @@ export default function TeamDetailScreen() {
                 <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
               )}
             </View>
-          }
+        <FlatList
+          ref={listRef}
+          data={isMember ? messages : []}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={styles.list}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item }) => {
             const mine = item.sender_id === session?.user.id;
             return (
               <TouchableOpacity
                 activeOpacity={0.9}
-                onLongPress={() => report(item)}
+                onLongPress={() => setReportTarget(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
                 {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /><Text style={styles.senderName}>{item.username}</Text></View>) : null}
@@ -421,9 +418,10 @@ export default function TeamDetailScreen() {
               value={draft}
               onChangeText={setDraft}
               style={styles.composerInput}
-              placeholder="اكتب رسالة للفريق..."
+              placeholder={cooldown > 0 ? `تقدر تبعت تاني بعد ${cooldown}` : "اكتب رسالة للفريق..."}
               placeholderTextColor={theme.textMuted}
               multiline
+              editable={cooldown === 0}
               maxLength={2000}
             />
             <TouchableOpacity style={styles.sendButton} onPress={() => void send()}>
@@ -432,6 +430,18 @@ export default function TeamDetailScreen() {
           </View>
         ) : null}
 
+        {reportTarget ? (
+          <View style={styles.reportSheet}>
+            <Text style={styles.sectionTitle}>الإبلاغ عن الرسالة</Text>
+            <Text selectable style={styles.requestMessage}>{reportTarget.message}</Text>
+            <TouchableOpacity style={styles.approveButton} onPress={() => void report()}>
+              <Text style={styles.approveText}>إرسال البلاغ</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.closeRow} onPress={() => setReportTarget(null)}>
+              <Text style={styles.meta}>إلغاء</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </ScreenContainer>
   );
@@ -504,6 +514,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border },
   emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
 });
