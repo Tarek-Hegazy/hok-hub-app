@@ -265,11 +265,6 @@ export default function App() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={startupStyles.loading}>
-        <Image
-          source={require("./assets/images/MobaLogo.png")}
-          style={startupStyles.loadingLogo}
-          resizeMode="contain"
-        />
         <ActivityIndicator color={darkColors.primary} size="large" />
       </View>
     );
