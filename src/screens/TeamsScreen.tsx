@@ -306,7 +306,14 @@ export default function TeamsScreen() {
                   ))}
                 </View>
                 {mine ? (
-                  <Text style={styles.mineText}>فريقك الحالي — اضغط للدخول</Text>
+                  <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
+                    <Text style={styles.mineText}>فريقك الحالي — اضغط للدخول</Text>
+                    {item.leader_id === session?.user.id ? (
+                      <TouchableOpacity onPress={() => openForm(item)}>
+                        <Text style={[styles.mineText, { textDecorationLine: "underline" }]}>تعديل الفريق</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 ) : myRequests.some((r) => r.team_id === item.id && r.status === "pending") ? (
                   <View style={styles.sentButton}>
                     <Ionicons name="checkmark-circle" size={16} color={theme.primary} />
