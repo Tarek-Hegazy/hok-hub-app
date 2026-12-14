@@ -268,62 +268,13 @@ export default function TeamDetailScreen() {
                   <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
                   <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
                 </View>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => setSettingsOpen(true)}>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => setSettingsOpen((v) => !v)}>
                   <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
                   {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
                 </TouchableOpacity>
               </View>
-              {isMember && messagesLoading ? (
-                <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
-                  <ActivityIndicator color={theme.primary} />
-                  <Text style={styles.hint}>جاري تحميل الرسائل...</Text>
-                </View>
-              ) : isMember ? (
-                <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
-              ) : (
-                <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
-              )}
-            </View>
-          }
-          renderItem={({ item }) => {
-            const mine = item.sender_id === session?.user.id;
-            return (
-              <TouchableOpacity
-                activeOpacity={0.9}
-                onLongPress={() => report(item)}
-                style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
-              >
-                {!mine && item.username ? <Text style={styles.senderName}>{item.username}</Text> : null}
-                <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
-                <Text style={[styles.messageTime, mine && styles.myMessageText]}>
-                  {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
-                </Text>
-              </TouchableOpacity>
-            );
-          }}
-        />
-        {isMember ? (
-          <View style={styles.composer}>
-            <TouchableOpacity style={styles.leaveButton} onPress={leave}>
-              <Ionicons name="exit-outline" size={20} color={theme.error} />
-            </TouchableOpacity>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              style={styles.composerInput}
-              placeholder="اكتب رسالة للفريق..."
-              placeholderTextColor={theme.textMuted}
-              multiline
-              maxLength={2000}
-            />
-            <TouchableOpacity style={styles.sendButton} onPress={() => void send()}>
-              <Ionicons name="send" size={19} color={theme.onPrimary} />
-            </TouchableOpacity>
-          </View>
-        ) : null}
-        <Modal visible={settingsOpen} transparent animationType="slide" onRequestClose={() => setSettingsOpen(false)}>
-          <View style={styles.modalBackdrop}>
-            <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
+              {settingsOpen ? (
+              <View style={styles.settingsPanel}>
               <Text style={styles.teamName}>{team.name}</Text>
               {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
               <Text style={styles.meta}>
@@ -386,12 +337,57 @@ export default function TeamDetailScreen() {
                   <Text style={styles.kickText}>{isLeader ? "حذف الفريق" : "مغادرة الفريق"}</Text>
                 </TouchableOpacity>
               ) : null}
-              <TouchableOpacity style={styles.closeRow} onPress={() => setSettingsOpen(false)}>
-                <Text style={styles.meta}>إغلاق</Text>
+              </View>
+              ) : null}
+              {isMember && messagesLoading ? (
+                <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
+                  <ActivityIndicator color={theme.primary} />
+                  <Text style={styles.hint}>جاري تحميل الرسائل...</Text>
+                </View>
+              ) : isMember ? (
+                <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
+              ) : (
+                <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
+              )}
+            </View>
+          }
+          renderItem={({ item }) => {
+            const mine = item.sender_id === session?.user.id;
+            return (
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onLongPress={() => report(item)}
+                style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
+              >
+                {!mine && item.username ? <Text style={styles.senderName}>{item.username}</Text> : null}
+                <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
+                <Text style={[styles.messageTime, mine && styles.myMessageText]}>
+                  {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
+                </Text>
               </TouchableOpacity>
-            </ScrollView>
+            );
+          }}
+        />
+        {isMember ? (
+          <View style={styles.composer}>
+            <TouchableOpacity style={styles.leaveButton} onPress={leave}>
+              <Ionicons name="exit-outline" size={20} color={theme.error} />
+            </TouchableOpacity>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              style={styles.composerInput}
+              placeholder="اكتب رسالة للفريق..."
+              placeholderTextColor={theme.textMuted}
+              multiline
+              maxLength={2000}
+            />
+            <TouchableOpacity style={styles.sendButton} onPress={() => void send()}>
+              <Ionicons name="send" size={19} color={theme.onPrimary} />
+            </TouchableOpacity>
           </View>
-        </Modal>
+        ) : null}
+
       </KeyboardAvoidingView>
     </ScreenContainer>
   );
@@ -464,4 +460,5 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
 });
