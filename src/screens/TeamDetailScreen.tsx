@@ -326,7 +326,7 @@ export default function TeamDetailScreen() {
                         </TouchableOpacity>
                       </View>
                       {request.message ? (
-                        <Text selectable style={styles.requestMessage}>{request.message}</Text>
+                        <Text selectable style={styles.requestMessage}>{String(request.message)}</Text>
                       ) : null}
                     </View>
                   ))}

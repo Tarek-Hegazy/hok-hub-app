@@ -315,8 +315,8 @@ class AppErrorBoundary extends Component<
           <Text style={startupStyles.errorTitle}>
             لم يتمكن HOK Hub من التحميل
           </Text>
-          <Text style={startupStyles.errorMessage}>
-            حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.
+          <Text selectable style={startupStyles.errorMessage}>
+            {String(this.state.error?.message ?? "حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.")}
           </Text>
           <Pressable
             style={startupStyles.retryButton}

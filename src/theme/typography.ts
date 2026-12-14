@@ -54,7 +54,7 @@ export const TYPOGRAPHY = StyleSheet.create({
   },
   h5: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 22,
   },
 
@@ -66,37 +66,37 @@ export const TYPOGRAPHY = StyleSheet.create({
 
   body: {
     fontFamily: APP_FONT.regular,
-    fontSize: 15,
+    fontSize: 13,
     lineHeight: 24,
   },
 
   bodySmall: {
     fontFamily: APP_FONT.regular,
-    fontSize: 14,
+    fontSize: 12,
     lineHeight: 22,
   },
 
   bigCaption: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 14,
+    fontSize: 12,
     lineHeight: 22,
   },
 
   caption: {
     fontFamily: APP_FONT.regular,
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 18,
   },
 
   chip: {
     fontFamily: APP_FONT.regular,
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 18,
   },
 
   button: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 15,
+    fontSize: 13,
     lineHeight: 22,
   },
 

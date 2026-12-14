@@ -335,7 +335,7 @@ export default function ProfileScreen() {
 
         <ScrollView
           style={styles.lowerContent}
-          contentContainerStyle={styles.lowerContentInner}
+          contentContainerStyle={[styles.lowerContentInner, { paddingBottom: 90 }]}
           showsVerticalScrollIndicator={false}
         >
           <ProfileMenuList theme={theme} />
@@ -397,7 +397,7 @@ export default function ProfileScreen() {
         visible={signOutConfirmVisible}
         title="تسجيل الخروج"
         message="هل تريد تسجيل الخروج من حسابك؟"
-        confirmText="نعم، تسجيل الخروج"
+        confirmText="تأكيد"
         cancelText="إلغاء"
         onConfirm={confirmSignOut}
         onCancel={() => setSignOutConfirmVisible(false)}
