@@ -62,6 +62,7 @@ export default function TeamDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [kickTarget, setKickTarget] = useState<string | null>(null);
   const [deleteText, setDeleteText] = useState("");
   const [messagesLoading, setMessagesLoading] = useState(true);
   const listRef = useRef<FlatList<Message>>(null);
@@ -226,18 +227,12 @@ export default function TeamDetailScreen() {
     );
   };
 
-  const kick = (member: TeamMember) => {
-    Alert.alert("طرد عضو", `طرد ${member.username ?? "العضو"} من الفريق؟`, [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "طرد",
-        style: "destructive",
-        onPress: async () => {
-          await supabase.rpc("kick_team_member", { p_user_id: member.user_id });
-          await load();
-        },
-      },
-    ]);
+  const kick = async (member: TeamMember) => {
+    const { error } = await supabase.rpc("kick_team_member", { p_user_id: member.user_id });
+    setKickTarget(null);
+    if (error) Toast.show({ type: "error", text1: "تعذر حذف العضو", text2: error.message });
+    else Toast.show({ type: "success", text1: "تم حذف العضو" });
+    await load();
   };
 
   if (loading) {
@@ -286,10 +281,16 @@ export default function TeamDetailScreen() {
                     size={32}
                   />
                   <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
-                  {isLeader && member.role === "member" ? (
-                    <TouchableOpacity onPress={() => kick(member)}>
+                  {isLeader && member.role === "member" && kickTarget !== member.user_id ? (
+                    <TouchableOpacity onPress={() => setKickTarget(member.user_id)}>
                       <Text style={styles.kickText}>حذف</Text>
                     </TouchableOpacity>
+                  ) : null}
+                  {isLeader && kickTarget === member.user_id ? (
+                    <View style={{ flexDirection: "row", gap: 10 }}>
+                      <TouchableOpacity onPress={() => void kick(member)}><Text style={styles.kickText}>تأكيد الحذف</Text></TouchableOpacity>
+                      <TouchableOpacity onPress={() => setKickTarget(null)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
+                    </View>
                   ) : null}
                 </View>
               ))}
