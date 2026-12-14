@@ -291,37 +291,6 @@ export default function TeamDetailScreen() {
                       <Text style={styles.kickText}>حذف</Text>
                     </TouchableOpacity>
                   ) : null}
-        </ScrollView>
-      </ScreenContainer>
-    );
-  }
-
-  return (
-    <ScreenContainer>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <FlatList
-          ref={listRef}
-          data={isMember ? messages : []}
-          keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          ListHeaderComponent={
-            <View style={{ gap: 8, marginBottom: 12 }}>
-              <View style={styles.chatHeader}>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
-                  <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
-                </TouchableOpacity>
-                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
-                <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
-                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
-                </View>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
-                  <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
-                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
-                </TouchableOpacity>
-              </View>
-
                 </View>
               ))}
               {isLeader ? (
@@ -357,13 +326,53 @@ export default function TeamDetailScreen() {
                   ))}
                 </>
               ) : null}
-              {isMember ? (
-                <TouchableOpacity style={styles.leaveRow} onPress={leave}>
-                  <Text style={styles.kickText}>{isLeader ? "حذف الفريق" : "مغادرة الفريق"}</Text>
+              {isMember && !confirmLeave ? (
+                <TouchableOpacity style={styles.leaveRow} onPress={() => setConfirmLeave(true)}>
+                  <Text style={styles.kickText}>{isLeader ? "إزالة الفريق" : "مغادرة الفريق"}</Text>
                 </TouchableOpacity>
               ) : null}
-              </View>
+              {isMember && confirmLeave ? (
+                <View style={{ gap: 8 }}>
+                  <Text style={styles.hint}>{isLeader ? "هيتم حذف الفريق نهائيًا. اكتب كلمة مسح للتأكيد:" : "متأكد إنك عايز تغادر الفريق؟"}</Text>
+                  {isLeader ? <TextInput value={deleteText} onChangeText={setDeleteText} style={styles.composerInput} placeholder="مسح" placeholderTextColor={theme.textMuted} /> : null}
+                  <TouchableOpacity style={styles.leaveRow} disabled={isLeader && deleteText.trim() !== "مسح"} onPress={leave}>
+                    <Text style={styles.kickText}>{isLeader ? "تأكيد إزالة الفريق" : "تأكيد المغادرة"}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.closeRow} onPress={() => setConfirmLeave(false)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
+                </View>
               ) : null}
+              </View>
+        </ScrollView>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <FlatList
+          ref={listRef}
+          data={isMember ? messages : []}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={styles.list}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          ListHeaderComponent={
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <View style={styles.chatHeader}>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
+                  <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+                </TouchableOpacity>
+                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+                <View style={{ flex: 1, alignItems: "flex-end" }}>
+                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
+                </View>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
+                  <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
+                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
+                </TouchableOpacity>
+              </View>
+
               {isMember && messagesLoading ? (
                 <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
                   <ActivityIndicator color={theme.primary} />
