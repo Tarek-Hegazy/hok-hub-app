@@ -50,7 +50,7 @@ export type RootStackParamList = {
   AccountOfferDetail: { offerId: string };
   AccountOfferForm: undefined;
   AdminDashboard: undefined;
-  TeamDetail: { teamId: string };
+  TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
 
   EditProfile: undefined; // ✅ أضف هذا السطر
 

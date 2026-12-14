@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -50,6 +50,8 @@ export default function TeamDetailScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const route = useRoute<any>();
+  const navigation = useNavigation<any>();
+  const settingsOnly = !!route.params.settingsOnly;
   const teamId: string = route.params.teamId;
   const session = useSelector((s: RootState) => s.auth.session);
   const [team, setTeam] = useState<Team | null>(null);
@@ -58,7 +60,9 @@ export default function TeamDetailScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
-  const [settingsOpen, setSettingsOpen] = useState(!!route.params.openSettings);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
   const [messagesLoading, setMessagesLoading] = useState(true);
   const listRef = useRef<FlatList<Message>>(null);
 
@@ -251,30 +255,20 @@ export default function TeamDetailScreen() {
     );
   }
 
-  return (
-    <ScreenContainer>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <FlatList
-          ref={listRef}
-          data={isMember ? messages : []}
-          keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          ListHeaderComponent={
-            <View style={{ gap: 8, marginBottom: 12 }}>
-              <View style={styles.chatHeader}>
-                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
-                <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
-                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
-                </View>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => setSettingsOpen((v) => !v)}>
-                  <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
-                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
-                </TouchableOpacity>
-              </View>
-              {settingsOpen ? (
-              <View style={styles.settingsPanel}>
+  if (settingsOnly) {
+    return (
+      <ScreenContainer>
+        <View style={styles.chatHeader}>
+          <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
+            <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+          </TouchableOpacity>
+          <View style={{ flex: 1, alignItems: "flex-end" }}>
+            <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
+          </View>
+          <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+        </View>
+        <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
+          <View style={styles.settingsPanel}>
               <Text style={styles.teamName}>{team.name}</Text>
               {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
               <Text style={styles.meta}>
@@ -297,6 +291,37 @@ export default function TeamDetailScreen() {
                       <Text style={styles.kickText}>حذف</Text>
                     </TouchableOpacity>
                   ) : null}
+        </ScrollView>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <FlatList
+          ref={listRef}
+          data={isMember ? messages : []}
+          keyExtractor={(m) => m.id}
+          contentContainerStyle={styles.list}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          ListHeaderComponent={
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <View style={styles.chatHeader}>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
+                  <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+                </TouchableOpacity>
+                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+                <View style={{ flex: 1, alignItems: "flex-end" }}>
+                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
+                </View>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
+                  <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
+                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
+                </TouchableOpacity>
+              </View>
+
                 </View>
               ))}
               {isLeader ? (
@@ -368,10 +393,19 @@ export default function TeamDetailScreen() {
             );
           }}
         />
+        {isMember && emojiOpen ? (
+          <View style={styles.emojiRow}>
+            {["😀","😂","😍","🔥","👍","❤️","😎","🎮","🏆","👏","😅","🙏"].map((e) => (
+              <TouchableOpacity key={e} onPress={() => setDraft((d) => d + e)}>
+                <Text style={{ fontSize: 24 }}>{e}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
         {isMember ? (
           <View style={styles.composer}>
-            <TouchableOpacity style={styles.leaveButton} onPress={leave}>
-              <Ionicons name="exit-outline" size={20} color={theme.error} />
+            <TouchableOpacity style={styles.leaveButton} onPress={() => setEmojiOpen((v) => !v)}>
+              <Ionicons name="happy-outline" size={22} color={theme.primary} />
             </TouchableOpacity>
             <TextInput
               value={draft}
@@ -460,5 +494,6 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+  emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
 });

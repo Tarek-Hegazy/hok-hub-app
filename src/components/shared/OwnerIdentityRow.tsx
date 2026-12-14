@@ -9,6 +9,7 @@ import {
   getCommunityAccountType,
 } from "../../constants/communityRoles";
 import { supabase } from "../../lib/supabaseClient";
+import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
 import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
@@ -66,7 +67,7 @@ export default function OwnerIdentityRow({
       tags: data.tags,
       highest_rank_id: data.highest_rank_id,
       active_background_id: data.active_background_id,
-      rank: null,
+      rank: FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null,
       favorite_hero: null,
     });
   };

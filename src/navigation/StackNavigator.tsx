@@ -164,7 +164,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="TeamDetail"
         component={TeamDetailScreen}
-        options={{ title: "الفريق" }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="AdminDashboard"
