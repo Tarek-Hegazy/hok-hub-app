@@ -395,6 +395,7 @@ export default function CommunityScreen({ route }: Props) {
             contentContainerStyle={events.length ? styles.list : styles.emptyList}
             ListEmptyComponent={<View style={styles.empty}><Ionicons name="calendar-outline" size={42} color={theme.textMuted} /><Text style={styles.emptyTitle}>لا توجد أحداث نشطة حالياً</Text></View>}
             showsVerticalScrollIndicator={false}
+            scrollEnabled={expandedEventIds.length === 0}
           />
         )}
 
@@ -455,7 +456,8 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.modalTitle}>{ownEntry ? "تعديل ردي / مشاركتي" : "إضافة ردي / مشاركتي"}</Text>
               <Pressable onPress={() => setEntryEvent(null)}><Ionicons name="close" size={24} color={theme.textPrimary} /></Pressable>
             </View>
-            <TextInput style={[styles.input, styles.multiline]} value={entryText} onChangeText={setEntryText} placeholder="اكتب ردك أو مشاركتك هنا" placeholderTextColor={theme.textMuted} multiline />
+            <TextInput style={[styles.input, styles.multiline]} value={entryText} onChangeText={setEntryText} placeholder="اكتب ردك أو مشاركتك هنا (100 حرف كحد أقصى)" placeholderTextColor={theme.textMuted} multiline maxLength={100} />
+            <Text style={{ color: theme.textMuted, textAlign: "left", fontSize: 11 }}>{entryText.length}/100</Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>
               {busy ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.createText}>حفظ المشاركة</Text>}
             </Pressable>
