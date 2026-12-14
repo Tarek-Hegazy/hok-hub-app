@@ -37,7 +37,7 @@ export default function ProfileMenuList({ theme }: Props) {
           accessibilityRole="button"
         >
           <Text style={styles.menuItemText}>لوحة الأدمن</Text>
-          <Ionicons name="stats-chart-outline" size={21} color={theme.primary} />
+          <Ionicons name="stats-chart-outline" size={19} color={theme.primary} />
         </TouchableOpacity>
       )}
       {LINKS.map(({ route, label, icon }) => (
@@ -48,7 +48,7 @@ export default function ProfileMenuList({ theme }: Props) {
           accessibilityRole="button"
         >
           <Text style={styles.menuItemText}>{label}</Text>
-          <Ionicons name={icon} size={21} color={theme.textSecondary} />
+          <Ionicons name={icon} size={19} color={theme.textSecondary} />
         </TouchableOpacity>
       ))}
     </View>
@@ -60,9 +60,9 @@ const createStyles = (theme: ThemeColors) =>
     menuContainer: { paddingHorizontal: 16, paddingTop: 6, gap: 0 },
     menuItem: {
       backgroundColor: theme.surface,
-      minHeight: 48,
+      minHeight: 42,
       paddingHorizontal: 12,
-      paddingVertical: 8,
+      paddingVertical: 6,
       borderRadius: 10,
       flexDirection: "row-reverse",
       justifyContent: "space-between",
@@ -72,7 +72,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
     },
     menuItemText: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.bodySmall,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",

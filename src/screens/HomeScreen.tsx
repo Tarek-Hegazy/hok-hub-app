@@ -106,7 +106,14 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer withImage>
-      {isInitialLoading ? <SkeletonPlaceholder variant="grid" columns={2} rows={6} /> : (
+      {isInitialLoading ? (
+        <ScrollView contentContainerStyle={styles.container}>
+          <View style={styles.skeletonCarousel} />
+          <Text style={styles.loadingText}>جاري التحميل...</Text>
+          <View style={styles.skeletonTitle} />
+          <SkeletonPlaceholder variant="grid" columns={2} rows={4} />
+        </ScrollView>
+      ) : (
         <ScrollView
           contentContainerStyle={[
             styles.container,
@@ -166,4 +173,24 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -5,
     },
     cardWrapper: { width: "50%", padding: 5 },
+    skeletonCarousel: {
+      height: 190,
+      borderRadius: 20,
+      backgroundColor: theme.skeletonBase ?? theme.surfaceElevated,
+      marginTop: 12,
+    },
+    skeletonTitle: {
+      width: 130,
+      height: 20,
+      borderRadius: 8,
+      backgroundColor: theme.skeletonBase ?? theme.surfaceElevated,
+      alignSelf: "flex-end",
+      marginVertical: 15,
+    },
+    loadingText: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: 10,
+    },
   });
