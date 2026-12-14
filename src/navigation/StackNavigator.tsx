@@ -34,6 +34,7 @@ import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
 import { RootState } from "../store/store";
 import { RootStackParamList } from "./types";
+import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function StackNavigator() {
@@ -61,7 +62,9 @@ export default function StackNavigator() {
       <Stack.Screen
         name="Tabs"
         component={TabNavigator}
-        // options={{ headerShown: false }}
+        options={({ route }) => ({
+          headerShown: (getFocusedRouteNameFromRoute(route) ?? "الرئيسية") === "الرئيسية",
+        })}
       />
       <Stack.Screen
         name="Updates"
