@@ -220,9 +220,6 @@ export default function HeroDetailScreen() {
               </View>
             </View>
 
-            <View style={styles.collapsedBadges}>
-              {[...roleLabels, ...laneLabels].map((label, i) => (
-                <View key={i} style={styles.collapsedBadge}><Text style={styles.collapsedBadgeText}>{localizedText(label)}</Text></View>
               ))}
             </View>
           </View>
