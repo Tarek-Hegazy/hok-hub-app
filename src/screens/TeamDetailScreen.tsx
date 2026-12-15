@@ -25,7 +25,7 @@ import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -341,7 +341,7 @@ export default function TeamDetailScreen() {
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
                         style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primary : theme.surface }}>
-                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimary : theme.textPrimary }}>{r.label}</Text>
+                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimary : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
