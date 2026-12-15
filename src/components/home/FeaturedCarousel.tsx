@@ -20,6 +20,8 @@ import { SPACING, RADIUS } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { LinearGradient } from "expo-linear-gradient";
+import GradientText from "../shared/GradientText";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const { width } = Dimensions.get("window");
@@ -139,9 +141,7 @@ export default function FeaturedCarousel() {
 
             <View style={styles.content}>
               {item.title ? (
-                <Text numberOfLines={2} style={styles.title}>
-                  {decodeUnicodeEscapes(item.title)}
-                </Text>
+                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={styles.title}>{decodeUnicodeEscapes(item.title)}</GradientText>
               ) : null}
 
               {item.subtitle ? (
@@ -151,9 +151,9 @@ export default function FeaturedCarousel() {
               ) : null}
 
               {item.button_text && item.action_type !== "none" ? (
-                <View style={styles.button}>
+                <LinearGradient colors={["#FFE3A3", "#CC9C53", "#8F642C"]} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.button}>
                   <Text style={styles.buttonText}>{decodeUnicodeEscapes(item.button_text)}</Text>
-                </View>
+                </LinearGradient>
               ) : null}
             </View>
           </TouchableOpacity>
@@ -176,7 +176,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       overflow: "hidden",
       borderRadius: RADIUS.lg,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: "rgba(204,156,83,0.55)",
       backgroundColor: theme.surface,
       ...getSchemeShadows(mode).card,
     },
@@ -230,8 +230,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       paddingHorizontal: 14,
       paddingVertical: 6,
       borderRadius: RADIUS.pill,
-      backgroundColor: theme.primary,
-    },
+      },
 
     buttonText: {
       ...TYPOGRAPHY.button,

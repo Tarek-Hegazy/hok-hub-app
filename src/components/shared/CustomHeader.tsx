@@ -119,7 +119,7 @@ export default function CustomHeader({
               accessibilityLabel="\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a"
               accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
             >
-              <Image source={require("../../assets/images/icons/flash.jpg")} style={{ width: 30, height: 30, borderRadius: 15 }} />
+              <Image source={require("../../assets/images/icons/flash.png")} style={{ width: 30, height: 30, borderRadius: 15 }} />
 
               {notificationCount > 0 && (
                 <View style={styles.notificationBadge}>
@@ -158,7 +158,7 @@ const createStyles = (theme: ThemeColors) =>
     container: {
       backgroundColor: theme.navbar,
 
-      borderBottomWidth: 1,
+      borderBottomWidth: 0,
       borderBottomColor: theme.separator,
 
       shadowColor: "#000",

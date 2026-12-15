@@ -91,7 +91,7 @@ const CentralTabButton = ({
 }: CentralTabButtonProps) => (
     <TouchableOpacity accessibilityRole="button" style={styles.centralButtonContainer} onPress={onPress}>
     <View style={[styles.centralButton, getSchemeShadows(mode).modal, { backgroundColor: theme.primary }]}>
-      <Image source={require("../assets/images/icons/events.jpg")} style={{ width: 44, height: 44, borderRadius: 22 }} />
+      <Image source={require("../assets/images/icons/events.png")} style={{ width: 44, height: 44, borderRadius: 22 }} />
     </View>
   </TouchableOpacity>
 );
@@ -170,14 +170,14 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
           label="الرئيسية"
-          iconName="home" imageSource={require("../assets/images/icons/home.jpg")}
+          iconName="home" imageSource={require("../assets/images/icons/home.png")}
           onPress={() => navigation.navigate("الرئيسية")}
           isFocused={state.index === 0}
           theme={theme}
         />
         <TabBarButton
           label="الشحن"
-          iconName="diamond-outline" imageSource={require("../assets/images/icons/charge.jpg")}
+          iconName="diamond-outline" imageSource={require("../assets/images/icons/charge.png")}
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
           theme={theme}
