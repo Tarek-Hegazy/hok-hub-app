@@ -10,6 +10,7 @@ import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./
 import { getTierColor } from "../../theme/tierColors";
 import { RADIUS, SPACING } from "../../theme/layout";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import HeroHexagon from "./HeroHexagon";
 
 interface Props {
   hero: Hero;
@@ -75,6 +76,7 @@ export default function HeroHeader({ hero }: Props) {
           </View>}
         </View>
 
+        <HeroHexagon hero={hero} />
         {/* <View style={styles.roleContainer}>
           <Text style={styles.roleText}>
             {hero.role?.map((r) => r.ar).join(" • ")}

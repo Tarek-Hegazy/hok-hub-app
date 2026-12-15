@@ -30,6 +30,7 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
+import TierListSection from "../components/home/TierListSection";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
@@ -144,6 +145,7 @@ export default function HomeScreen() {
               );
             })}
           </View>
+          <TierListSection />
         </ScrollView>
       )}
 
