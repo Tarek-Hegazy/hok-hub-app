@@ -41,10 +41,10 @@ const createStyles = (theme: ThemeColors) =>
 
       alignItems: "center",
 
-      paddingVertical: 8,
+      paddingVertical: 6,
       paddingHorizontal: 4,
 
-      marginBottom: 10,
+      marginBottom: 8,
 
       borderRadius: 14,
 
@@ -55,8 +55,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     icon: {
-      width: 52,
-      height: 52,
+      width: 40,
+      height: 40,
 
       borderRadius: RADIUS.pill,
 

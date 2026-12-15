@@ -123,7 +123,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="EmblemsList"
         component={EmblemsListScreen}
-        options={{ title: "الشعارات" }}
+        options={{ title: "الأركانا" }}
       />
       <Stack.Screen
         name="HeroDetail"

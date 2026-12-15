@@ -233,7 +233,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     itemsGrid: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",
