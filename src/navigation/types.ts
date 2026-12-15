@@ -39,6 +39,7 @@ export type RootStackParamList = {
   HeroesList: undefined;
   HeroRanking: undefined;
   TierList: undefined;
+  RedeemCodes: undefined;
   ItemsList: undefined;
   SpellsList: undefined;
   EmblemsList: undefined;

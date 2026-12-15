@@ -149,6 +149,10 @@ export default function HomeScreen() {
             <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
             <Text style={styles.tierCardSub}>ترتيب الأبطال حسب قوة الموسم الحالي</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.tierCard} onPress={() => navigation.navigate("RedeemCodes" as any)}>
+            <Text style={styles.tierCardTitle}>أكواد الاسترداد</Text>
+            <Text style={styles.tierCardSub}>أكواد شغالة تتجدد، انسخ واستردها من اللعبة</Text>
+          </TouchableOpacity>
         </ScrollView>
       )}
 

@@ -12,7 +12,6 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
-import RedeemCodesSection from "../components/shared/RedeemCodesSection";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
 import {
@@ -559,10 +558,7 @@ export default function UpdatesFeedScreen() {
     <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
   ), [heroes, styles]);
   const listHeader = useMemo(() => (
-    <View>
-      <RedeemCodesSection />
     <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
-    </View>
   ), [styles]);
   const listEmpty = useMemo(() => (
     <View style={styles.emptyCard}>
