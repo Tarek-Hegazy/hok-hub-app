@@ -85,11 +85,14 @@ export default function CustomHeader({
         {/* Center */}
         <View style={[styles.titleContainer, { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }]}>
           {!title ? (
-            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 34, height: 34, borderRadius: 17 }} />
+            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
-          <Text style={styles.title} numberOfLines={1}>
-            {title || APP_CONFIG.APP_NAME}
-          </Text>
+          <View>
+            <Text style={[styles.title, !title && { color: theme.primary, fontSize: 24 }]} numberOfLines={1}>
+              {title || APP_CONFIG.APP_NAME}
+            </Text>
+            {!title ? <Text style={{ color: theme.textSecondary, fontSize: 10, textAlign: "center" }}>دليلك الشامل لعالم Honor of Kings</Text> : null}
+          </View>
         </View>
 
         {/* Right Side */}
