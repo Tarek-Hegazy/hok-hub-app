@@ -37,10 +37,10 @@ import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
 
 const CARD_IMAGES: Record<string, any> = {
-  heroes: require("../assets/images/cards/heroes.webp"),
-  items: require("../assets/images/cards/items.webp"),
-  emblems: require("../assets/images/cards/emblems.webp"),
-  spells: require("../assets/images/cards/spells.webp"),
+  heroes: require("../assets/images/cards/heroes.jpg"),
+  items: require("../assets/images/cards/items.jpg"),
+  emblems: require("../assets/images/cards/emblems.jpg"),
+  spells: require("../assets/images/cards/spells.jpg"),
 };
 
 export default function HomeScreen() {
@@ -160,9 +160,9 @@ export default function HomeScreen() {
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
             {[
-              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.webp"), route: "TierList" },
-              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.webp"), route: "RedeemCodes" },
-              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.webp"), route: "BuildCompare" },
+              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
+              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
               <View key={c.route} style={{ flex: 1 }}>
                 <QuickAccessCard title={c.title} imageUri={null} imageSource={c.img} onPress={() => navigation.navigate(c.route as any)} />

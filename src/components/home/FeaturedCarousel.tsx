@@ -59,7 +59,7 @@ export default function FeaturedCarousel() {
         title: "تحديثات الموسم 16",
         subtitle: "تعديلات الأبطال وبطاقات الميتا",
         image_url: "",
-        image_source: require("../../assets/images/cards/season.webp"),
+        image_source: require("../../assets/images/cards/season.jpg"),
         action_type: "navigate" as const,
         action_value: "Updates",
         badge_text: "الموسم 16",
