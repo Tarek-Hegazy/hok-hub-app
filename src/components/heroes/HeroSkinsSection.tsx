@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Linking, Dimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../theme/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 import ImageWithFallback from "../shared/ImageWithFallback";
 
 type Skin = { name_en?: string; name_ar?: string; url?: string };
