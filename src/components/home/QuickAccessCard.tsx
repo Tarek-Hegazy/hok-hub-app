@@ -34,7 +34,7 @@ export default function QuickAccessCard({
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
-      {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
+      {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="contain" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
       <View style={styles.overlay} />
       <View style={styles.textWrap}>
         <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
