@@ -251,10 +251,10 @@ export default function HeroDetailScreen() {
           </View>
 
           {activeTab === "overview" && <>
+            <HeroSkinsSection hero={hero} />
             <HeroSkillsSection skills={hero.skills} />
             <HeroComboSection hero={hero} />
             <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
-            <HeroSkinsSection hero={hero} />
           </>}
 
           {activeTab === "playstyle" && <>
