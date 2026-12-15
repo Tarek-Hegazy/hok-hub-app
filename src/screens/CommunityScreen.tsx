@@ -11,6 +11,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
@@ -57,6 +59,7 @@ export default function CommunityScreen({ route }: Props) {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
+  const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   const [expandedEventIds, setExpandedEventIds] = useState<string[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -385,7 +388,9 @@ export default function CommunityScreen({ route }: Props) {
           </Pressable>
         </View>
       )}
-      {loading
+      {isConnected === false
+        ? <NoInternetState onRetry={() => void load()} />
+        : loading
         ? <AppLoader visible mode="fullscreen" text="جاري تحديث الأحداث..." />
         : (
           <FlatList

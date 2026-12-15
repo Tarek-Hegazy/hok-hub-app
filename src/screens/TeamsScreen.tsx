@@ -19,6 +19,8 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import { RootState } from "../store/store";
@@ -40,6 +42,7 @@ export default function TeamsScreen() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [forMe, setForMe] = useState(false);
@@ -222,6 +225,13 @@ export default function TeamsScreen() {
     if (!result.canceled) setImageUri(result.assets[0].uri);
   };
 
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState onRetry={() => void load()} />
+      </ScreenContainer>
+    );
+  }
   if (loading) {
     return (
       <ScreenContainer>

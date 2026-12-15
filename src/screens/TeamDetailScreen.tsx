@@ -21,6 +21,8 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
@@ -61,6 +63,7 @@ export default function TeamDetailScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
+  const isConnected = useNetworkStatus();
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [emojiTab, setEmojiTab] = useState(0);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -236,6 +239,13 @@ export default function TeamDetailScreen() {
     await load();
   };
 
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState onRetry={() => void load()} />
+      </ScreenContainer>
+    );
+  }
   if (loading) {
     return (
       <ScreenContainer>

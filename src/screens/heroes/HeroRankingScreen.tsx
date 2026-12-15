@@ -7,6 +7,7 @@ import ScreenContainer from "../../components/shared/ScreenContainer";
 import { AppNavigationProp } from "../../navigation/types";
 import { RootState } from "../../store/store";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
+import NoInternetState from "../../components/shared/NoInternetState";
 import { supabase } from "../../lib/supabaseClient";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -150,7 +151,7 @@ export default function HeroRankingScreen() {
           <Text style={styles.subtitle}>تصويت المجتمع لأفضل الأبطال في كل دور</Text>
         </View>
         {loading ? <ActivityIndicator color={theme.primary} size="large" style={styles.loader} /> : null}
-        {!loading && error ? <Text style={styles.message}>{error}</Text> : null}
+        {!loading && error ? (isConnected === false ? <NoInternetState /> : <Text style={styles.message}>{error}</Text>) : null}
         {!loading && !error && !hasNoVotes && overallWinner ? (
           <View style={styles.overallCard}>
             <Ionicons name="trophy" size={30} color={theme.primary} />
