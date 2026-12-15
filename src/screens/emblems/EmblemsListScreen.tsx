@@ -215,7 +215,8 @@ export default function EmblemsListScreen() {
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     scrollContent: {
-      paddingHorizontal: SPACING.lg,
+      paddingTop: 14,
+      paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.xxl * 2,
       flexGrow: 1,
     },
@@ -254,8 +255,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     itemImage: {
-      width: 64,
-      height: 64,
+      width: 48,
+      height: 48,
 
       borderRadius: RADIUS.pill,
 
@@ -316,7 +317,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       gap: 8,
 
-      marginBottom: 18,
+      marginBottom: 10,
     },
 
     tabChip: {

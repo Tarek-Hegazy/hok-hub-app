@@ -3,16 +3,16 @@
 import { StyleSheet } from "react-native";
 
 const FONT_FAMILIES = {
-  Alexandria: {
-    regular: require("../assets/fonts/Alexandria-Regular.ttf"),
-    medium: require("../assets/fonts/Alexandria-Medium.ttf"),
-    semibold: require("../assets/fonts/Alexandria-SemiBold.ttf"),
-    bold: require("../assets/fonts/Alexandria-Bold.ttf"),
+  Cairo: {
+    regular: require("@expo-google-fonts/cairo/Cairo_400Regular.ttf"),
+    medium: require("@expo-google-fonts/cairo/Cairo_500Medium.ttf"),
+    semibold: require("@expo-google-fonts/cairo/Cairo_600SemiBold.ttf"),
+    bold: require("@expo-google-fonts/cairo/Cairo_700Bold.ttf"),
   },
 } as const;
 
 /** Select a family registered above; Alexandria is currently the bundled app family. */
-export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Alexandria";
+export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Cairo";
 export const APP_FONT_ASSETS = FONT_FAMILIES[APP_FONT_FAMILY];
 
 export const APP_FONT = {
@@ -54,7 +54,7 @@ export const TYPOGRAPHY = StyleSheet.create({
   },
   h5: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 22,
   },
 
@@ -66,37 +66,37 @@ export const TYPOGRAPHY = StyleSheet.create({
 
   body: {
     fontFamily: APP_FONT.regular,
-    fontSize: 15,
+    fontSize: 13,
     lineHeight: 24,
   },
 
   bodySmall: {
     fontFamily: APP_FONT.regular,
-    fontSize: 14,
+    fontSize: 12,
     lineHeight: 22,
   },
 
   bigCaption: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 14,
+    fontSize: 12,
     lineHeight: 22,
   },
 
   caption: {
     fontFamily: APP_FONT.regular,
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 18,
   },
 
   chip: {
     fontFamily: APP_FONT.regular,
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 18,
   },
 
   button: {
     fontFamily: APP_FONT.semibold,
-    fontSize: 15,
+    fontSize: 13,
     lineHeight: 22,
   },
 

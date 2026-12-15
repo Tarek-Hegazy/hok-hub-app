@@ -14,6 +14,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
@@ -233,9 +234,9 @@ export default function OffersListScreen() {
   if (status === "loading" || status === "idle") {
     return (
       // 🔹 1. استخدمنا View عشان نخليه في النص
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        {/* 🔹 2. استبدلنا ActivityIndicator بـ AppLoader */}
-        <AppLoader visible={true} mode="inline" text="جاري تحميل العروض..." />
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text>
+        <SkeletonPlaceholder variant="list" rows={5} />
       </View>
     );
   }
@@ -281,15 +282,15 @@ const createStyles = (theme: ThemeColors) =>
     center: { flex: 1, justifyContent: "center", alignItems: "center" },
     container: { flex: 1 },
     emptyText: {
-      ...TYPOGRAPHY.body,
+      ...TYPOGRAPHY.bodySmall,
       textAlign: "center",
       marginTop: 50,
     },
     cardContainer: {
       overflow: "hidden",
-      marginHorizontal: 14,
-      marginTop: 10,
-      marginBottom: 14,
+      marginHorizontal: 12,
+      marginTop: 8,
+      marginBottom: 12,
       borderRadius: 16,
       elevation: 3,
       shadowOpacity: 0.1,
@@ -309,7 +310,7 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: "rgba(0,0,0,0.5)",
-      padding: 6,
+      padding: 5,
       borderRadius: 8,
     },
     companyLogo: {
@@ -326,20 +327,24 @@ const createStyles = (theme: ThemeColors) =>
     },
     offerTitle: {
       ...TYPOGRAPHY.h3,
-      fontSize: 18,
-      padding: 8,
+      fontSize: 16,
+      lineHeight: 23,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
       // textAlign: "right",
     },
     badgeContainer: {
       position: "absolute",
       top: 10,
       left: 10,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
       borderRadius: 6,
     },
     badgeText: {
       ...TYPOGRAPHY.bigCaption,
+      fontSize: 13,
+      lineHeight: 18,
       fontFamily: APP_FONT.bold,
     },
 
@@ -351,7 +356,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     editButton: {
       flex: 1, // ياخد نص المساحة
-      padding: 12,
+      padding: 9,
       alignItems: "center",
       borderBottomLeftRadius: 12,
       borderRightWidth: 0.5, // خط فاصل في النص
@@ -359,19 +364,19 @@ const createStyles = (theme: ThemeColors) =>
     },
     deleteButton: {
       flex: 1, // ياخد نص المساحة
-      padding: 12,
+      padding: 9,
       alignItems: "center",
       borderBottomRightRadius: 12,
       borderLeftWidth: 0.5, // خط فاصل في النص
       borderColor: theme.border,
     },
     editButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.h5,
       textAlign: "center",
       fontFamily: APP_FONT.bold,
     },
     deleteButtonText: {
-      ...TYPOGRAPHY.h4,
+      ...TYPOGRAPHY.h5,
       textAlign: "center",
       fontFamily: APP_FONT.bold,
     },
@@ -381,16 +386,16 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       bottom: 60,
       right: 30,
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: 56,
+      height: 56,
+      borderRadius: 28,
       justifyContent: "center",
       alignItems: "center",
       elevation: 8,
     },
     addButtonText: {
       fontFamily: APP_FONT.bold,
-      fontSize: 30,
-      lineHeight: 30,
+      fontSize: 27,
+      lineHeight: 27,
     },
   });

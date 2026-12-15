@@ -11,6 +11,10 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
@@ -56,6 +60,7 @@ export default function CommunityScreen({ route }: Props) {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
+  const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   const [expandedEventIds, setExpandedEventIds] = useState<string[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -287,16 +292,29 @@ export default function CommunityScreen({ route }: Props) {
     const expanded = expandedEventIds.includes(item.id);
     return (
       <View style={styles.card}>
-        {item.image_url && <ImageWithFallback uri={item.image_url} style={styles.banner} contentFit="cover" />}
-        <View style={styles.cardBody}>
-          <View style={styles.cardTop}>
-            <View style={styles.metadataRow}>
+        {item.image_url ? (
+          <View>
+            <ImageWithFallback uri={item.image_url} style={styles.banner} contentFit="cover" />
+            <View style={styles.bannerOverlay}>
               <Text style={styles.labelBadge}>{item.event_label}</Text>
-              <View style={styles.viewCount}>
-                <Ionicons name="eye-outline" size={15} color={theme.textMuted} />
-                <Text style={styles.viewCountText}>{item.views_count.toLocaleString("ar-EG")}</Text>
+              <View style={[styles.viewCount, styles.viewCountPill]}>
+                <Ionicons name="eye-outline" size={15} color="#FFFFFF" />
+                <Text style={[styles.viewCountText, { color: "#FFFFFF" }]}>{item.views_count.toLocaleString("ar-EG")}</Text>
               </View>
             </View>
+          </View>
+        ) : null}
+        <View style={styles.cardBody}>
+          <View style={styles.cardTop}>
+            {!item.image_url ? (
+              <View style={styles.metadataRow}>
+                <Text style={styles.labelBadge}>{item.event_label}</Text>
+                <View style={styles.viewCount}>
+                  <Ionicons name="eye-outline" size={15} color={theme.textMuted} />
+                  <Text style={styles.viewCountText}>{item.views_count.toLocaleString("ar-EG")}</Text>
+                </View>
+              </View>
+            ) : <View />}
             {isManager && (
               <View style={styles.managerActions}>
                 <Pressable onPress={() => openComposer(item)} accessibilityLabel="تعديل الحدث"><Ionicons name="create-outline" size={20} color={theme.textSecondary} /></Pressable>
@@ -315,7 +333,7 @@ export default function CommunityScreen({ route }: Props) {
               <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={17} color={theme.primary} />
               <Text style={styles.expandText}>{expanded ? "إخفاء التفاصيل" : "عرض التفاصيل"}</Text>
             </Pressable>
-            {item.stream_url && (
+            {/^https?:\/\//i.test(item.stream_url ?? "") && (
               <Pressable style={styles.streamButton} onPress={() => void openStreamUrl(item.stream_url!)}>
                 <Ionicons name="open-outline" size={16} color={theme.onPrimary} />
                 <Text style={styles.streamButtonText}>رابط البث / التقديم</Text>
@@ -339,7 +357,7 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.entriesHeading}>المشاركات ({item.entries.length})</Text>
               {item.entries.length === 0
                 ? <Text style={styles.emptyEntries}>{item.allow_comments ? "لا توجد مشاركات بعد." : "لا توجد مشاركات سابقة."}</Text>
-                : item.entries.map(renderEntry)}
+                : <ScrollView style={{ maxHeight: 340 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{item.entries.map(renderEntry)}</ScrollView>}
             </View>
           )}
         </View>
@@ -371,8 +389,10 @@ export default function CommunityScreen({ route }: Props) {
           </Pressable>
         </View>
       )}
-      {loading
-        ? <ActivityIndicator style={{ marginTop: 40 }} color={theme.primary} />
+      {isConnected === false
+        ? <NoInternetState onRetry={() => void load()} />
+        : loading
+        ? <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحديث الأحداث...</Text><EventsSkeleton /></View>
         : (
           <FlatList
             data={events}
@@ -442,7 +462,8 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.modalTitle}>{ownEntry ? "تعديل ردي / مشاركتي" : "إضافة ردي / مشاركتي"}</Text>
               <Pressable onPress={() => setEntryEvent(null)}><Ionicons name="close" size={24} color={theme.textPrimary} /></Pressable>
             </View>
-            <TextInput style={[styles.input, styles.multiline]} value={entryText} onChangeText={setEntryText} placeholder="اكتب ردك أو مشاركتك هنا" placeholderTextColor={theme.textMuted} multiline />
+            <TextInput style={[styles.input, styles.multiline]} value={entryText} onChangeText={setEntryText} placeholder="اكتب ردك أو مشاركتك هنا (100 حرف كحد أقصى)" placeholderTextColor={theme.textMuted} multiline maxLength={100} />
+            <Text style={{ color: theme.textMuted, textAlign: "left", fontSize: 11 }}>{entryText.length}/100</Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>
               {busy ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.createText}>حفظ المشاركة</Text>}
             </Pressable>
@@ -475,11 +496,13 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   archiveFilterActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   archiveFilterTextActive: { color: theme.onPrimary, fontWeight: "700" },
-  list: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: bottom + 14 },
+  list: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: bottom + 90 },
   emptyList: { flexGrow: 1, justifyContent: "center", paddingBottom: bottom },
   empty: { alignItems: "center", gap: 10 },
   emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   card: { backgroundColor: theme.surface, borderRadius: 17, overflow: "hidden", marginBottom: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
+  bannerOverlay: { position: "absolute", top: 10, left: 10, right: 10, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  viewCountPill: { backgroundColor: "rgba(0,0,0,0.55)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
   banner: { width: "100%", height: 150, backgroundColor: theme.surfaceElevated },
   cardBody: { padding: 12, gap: 7 },
   cardTop: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },

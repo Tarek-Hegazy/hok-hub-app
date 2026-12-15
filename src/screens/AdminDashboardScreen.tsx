@@ -69,6 +69,14 @@ export default function AdminDashboardScreen() {
   const [error, setError] = useState<string | null>(null);
   const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
   const [feedback, setFeedback] = useState<AdminFeedback[]>([]);
+  const [reports, setReports] = useState<any[]>([]);
+
+  const loadReports = useCallback(async () => {
+    const { data, error } = await supabase.rpc("admin_list_reports", { p_limit: 50 });
+    if (!error && Array.isArray(data)) setReports(data);
+  }, []);
+
+  useEffect(() => { void loadReports(); }, [loadReports]);
 
   const loadFeedback = useCallback(async () => {
     const { data, error } = await supabase.rpc("admin_list_feedback", { p_limit: 50 });
@@ -238,6 +246,45 @@ export default function AdminDashboardScreen() {
                 </Text>
                 <Text selectable style={styles.feedbackMessage}>{item.message}</Text>
               </TouchableOpacity>
+            ))}
+            <Text style={styles.sectionTitle}>
+              بلاغات الشات ({reports.filter((r) => !r.is_read).length} غير مقروءة)
+            </Text>
+            {reports.length === 0 ? (
+              <Text style={styles.hint}>لا توجد بلاغات بعد.</Text>
+            ) : reports.map((report) => (
+              <View key={report.id} style={[styles.feedbackCard, !report.is_read && styles.feedbackUnread]}>
+                <Text style={styles.feedbackMeta}>
+                  المُبلَّغ عنه: {report.reported_username ?? "-"} · آيدي {report.reported_short_id ?? "-"}
+                  {` · بلاغ من ${report.reporter_username ?? "-"}`}
+                  {` · ${new Date(report.created_at).toLocaleString("ar-EG")}`}
+                </Text>
+                <Text selectable style={styles.feedbackMessage}>{report.message_text}</Text>
+                <View style={{ flexDirection: "row-reverse", gap: 14 }}>
+                  <TouchableOpacity onPress={async () => {
+                    await supabase.rpc("admin_mute_user", { p_user_id: report.reported_user_id, p_hours: 24 });
+                    await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                    void loadReports();
+                  }}>
+                    <Text style={styles.feedbackMeta}>ميوت 24 ساعة</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={async () => {
+                    await supabase.rpc("admin_set_banned", { p_user_id: report.reported_user_id, p_banned: true });
+                    await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                    void loadReports();
+                  }}>
+                    <Text style={[styles.feedbackMeta, { color: theme.error }]}>حظر الحساب</Text>
+                  </TouchableOpacity>
+                  {!report.is_read ? (
+                    <TouchableOpacity onPress={async () => {
+                      await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                      void loadReports();
+                    }}>
+                      <Text style={styles.feedbackMeta}>تعليم كمقروء</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
             ))}
             <Text style={styles.sectionTitle}>المستخدمون</Text>
             <TouchableOpacity style={styles.copyButton} onPress={copyUsers}>

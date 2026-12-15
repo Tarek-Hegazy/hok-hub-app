@@ -42,8 +42,8 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   if (!normalizedBuilds.length) return null;
 
   const selectedBuild: HeroBuild = normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
-  // Reverse the source sequence so boots begin on the left in the RTL row.
-  const renderedItemIds = [...(selectedBuild.itemIds || [])].reverse();
+  // Boots are itemIds[0] in the data; keep source order so boots come first.
+  const renderedItemIds = [...(selectedBuild.itemIds || [])];
 
   const spell = allSpells.find((s) => String(s.id) === String(selectedBuild.spellId));
   const quickViewItem = allItems.find((item) => String(item.id) === quickViewItemId) ?? null;
@@ -233,7 +233,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     itemsGrid: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",

@@ -56,7 +56,7 @@ export default function GameplayQuestionsScreen() {
     setLoading(true);
     try {
       const finalTags = {
-        ...onboardingState, // يتضمن الجنس من الشاشة السابقة
+        gender: onboardingState.gender ?? null,
         main_hero_id: selectedHero.id,
         roles: selectedRoles,
         highest_rank_id,

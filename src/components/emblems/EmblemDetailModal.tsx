@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { TYPOGRAPHY } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import RoleIcon from "./RoleIcon";
 import { RootState } from "../../store/store";
 import { Emblem } from "../../store/slices/emblemsSlice";
 import { Talent } from "../../store/slices/talentsSlice";
@@ -70,10 +71,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
           <Pressable style={styles.modalContainer}>
             <View style={styles.header}>
               <View style={styles.iconWrapper}>
-                <ImageWithFallback
-                  uri={emblem.role_icon}
-                  style={styles.emblemImage}
-                />
+                <RoleIcon name={localizedText(emblem.name, "")} style={styles.emblemImage} />
               </View>
               <View style={styles.headerText}>
                 <Text style={styles.title} numberOfLines={2}>

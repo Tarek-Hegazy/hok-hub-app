@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -9,6 +9,7 @@ import {
   getCommunityAccountType,
 } from "../../constants/communityRoles";
 import { supabase } from "../../lib/supabaseClient";
+import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
 import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
@@ -57,6 +58,9 @@ export default function OwnerIdentityRow({
       Toast.show({ type: "error", text1: "تعذر فتح البروفايل" });
       return;
     }
+    const { data: rankRow } = data.highest_rank_id
+      ? await supabase.from("hok_ranks").select("id,name_ar,name_en,badge_url,tier_order,accent_color").eq("id", data.highest_rank_id).maybeSingle()
+      : { data: null };
     setAuthor({
       id: data.id,
       username: data.username,
@@ -66,7 +70,7 @@ export default function OwnerIdentityRow({
       tags: data.tags,
       highest_rank_id: data.highest_rank_id,
       active_background_id: data.active_background_id,
-      rank: null,
+      rank: rankRow ? { ...rankRow, rank_key: "community" } : FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null,
       favorite_hero: null,
     });
   };

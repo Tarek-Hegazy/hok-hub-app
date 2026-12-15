@@ -208,7 +208,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderWidth: 1,
       borderColor: theme.border,
       paddingHorizontal: 12,
-      height: compact ? 48 : 45,
+      height: compact ? 53 : 45,
       flex: 1,
     },
     pickerButtonText: {

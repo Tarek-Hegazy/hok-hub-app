@@ -115,7 +115,7 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       fontFamily: APP_FONT.bold,
       textAlign: "center",
       writingDirection: "rtl",
-      fontSize: 14,
+      fontSize: 13,
     },
     cancelButton: {
       flex: 1,
@@ -135,7 +135,7 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       color: theme.textPrimary,
       textAlign: "center",
       writingDirection: "rtl",
-      fontSize: 14,
+      fontSize: 13,
     },
   });
 };

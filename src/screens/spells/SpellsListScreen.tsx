@@ -85,7 +85,7 @@ export default function SpellsListScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: 0, paddingBottom: bottomPadding },
+          { paddingTop: 14, paddingBottom: bottomPadding },
         ]}
       >
         {status === "failed" ? (

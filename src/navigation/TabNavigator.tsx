@@ -4,7 +4,7 @@ import HomeScreen from "../screens/HomeScreen";
 // import HeroesScreen from "../screens/HeroesScreen";
 // import PartnersScreen from "../screens/PartnersScreen";
 import CommunityScreen from "../screens/CommunityScreen"; // <-- ضيف السطر ده
-import ChatScreen from "../screens/ChatsScreen"; // <-- وضيف السطر ده
+import ChatScreen from "../screens/TeamsScreen"; // <-- وضيف السطر ده
 import ProfileScreen from "../screens/ProfileScreen";
 import CustomTabBar from "./CustomTabBar"; // <-- 1. استيراد المكون الجديد
 import StoreScreen from "../screens/StoreScreen";
@@ -24,7 +24,7 @@ export default function TabNavigator() {
       <Tab.Screen name="الشحن" component={StoreScreen} />
       <Tab.Screen name="Community" component={CommunityScreen} />
       {/* <Tab.Screen name="الشركاء" component={PartnersScreen} /> */}
-      <Tab.Screen name="المحادثات" component={ChatScreen} />
+      <Tab.Screen name="الفرق" component={ChatScreen} />
       <Tab.Screen name="الحساب" component={ProfileScreen} />
     </Tab.Navigator>
   );

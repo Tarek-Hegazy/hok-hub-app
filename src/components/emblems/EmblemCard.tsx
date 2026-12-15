@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Text, StyleSheet, TouchableOpacity, View } from "react-native";
+import RoleIcon from "./RoleIcon";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -25,7 +26,7 @@ export default function EmblemCard({ emblem, onPress }: Props) {
       style={styles.container}
       onPress={onPress}
     >
-      <ImageWithFallback uri={emblem.role_icon} style={styles.icon} />
+      <RoleIcon name={localizedText(emblem.name, "")} style={styles.icon} />
 
       <Text style={styles.name} numberOfLines={2}>
         {localizedText(emblem.name, "ميزة")}
@@ -41,10 +42,10 @@ const createStyles = (theme: ThemeColors) =>
 
       alignItems: "center",
 
-      paddingVertical: 8,
+      paddingVertical: 6,
       paddingHorizontal: 4,
 
-      marginBottom: 10,
+      marginBottom: 8,
 
       borderRadius: 14,
 
@@ -55,12 +56,20 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     icon: {
-      width: 52,
-      height: 52,
+      width: 40,
+      height: 40,
 
       borderRadius: RADIUS.pill,
 
       marginBottom: 6,
+    },
+
+    iconBadge: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.badgeBackground,
+      borderWidth: 1,
+      borderColor: theme.primary,
     },
 
     name: {

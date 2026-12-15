@@ -62,7 +62,7 @@ export default function FilterControls({
 
   const targetHeight = showSearchInput
     ? hasFilters
-      ? SEARCH_WITH_FILTERS_HEIGHT - (compact ? 12 : 0)
+      ? SEARCH_WITH_FILTERS_HEIGHT - (compact ? 7 : 0)
       : SEARCH_ONLY_HEIGHT
     : FILTERS_ONLY_HEIGHT;
 
@@ -94,13 +94,6 @@ export default function FilterControls({
             color={theme.textSecondary}
             style={styles.searchIcon}
           /> */}
-          <TextInput
-            style={styles.input}
-            placeholder="ابحث بالاسم..."
-            placeholderTextColor={theme.textSecondary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
           {showInputClearButton ? (
             <TouchableOpacity
               onPress={() => setSearchQuery("")}
@@ -115,11 +108,18 @@ export default function FilterControls({
           ) : (
             <Ionicons
               name="search"
-              size={20}
+              size={17}
               color={theme.textSecondary}
               style={styles.searchIcon}
             />
           )}
+          <TextInput
+            style={styles.input}
+            placeholder="ابحث بالاسم..."
+            placeholderTextColor={theme.textSecondary}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
         </View>
       )}
       <View style={styles.separator} />
@@ -174,15 +174,14 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderRadius: 10,
       borderWidth: 1,
       borderColor: theme.border,
-      minHeight: 48,
-      paddingHorizontal: 10,
+      minHeight: 42,
+      paddingHorizontal: 12,
+      gap: 8,
       paddingVertical: 4,
       marginHorizontal: 15,
       marginTop: compact ? 5 : 7,
     },
-    searchIcon: {
-      marginLeft: 10,
-    },
+    searchIcon: { width: 20, textAlign: "center" },
     input: {
       flex: 1,
       ...TYPOGRAPHY.body,
@@ -192,7 +191,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       writingDirection: "rtl",
       paddingVertical: compact ? 4 : 6,
     },
-    inputClearButton: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
+    inputClearButton: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
     separator: {
       height: 0,
     },
@@ -214,7 +213,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderColor: theme.border,
       width: compact ? 48 : undefined,
       padding: compact ? 0 : 8,
-      height: compact ? 48 : 45,
+      height: compact ? 53 : 45,
       justifyContent: "center",
       alignItems: "center",
     },

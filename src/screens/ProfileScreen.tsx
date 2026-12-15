@@ -57,6 +57,8 @@ export default function ProfileScreen() {
     useAvatarUploader();
   // --- State for Modals ---
   const [isAvatarModalVisible, setAvatarModalVisible] = useState(false);
+  const [signOutConfirmVisible, setSignOutConfirmVisible] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [isUsernameModalVisible, setUsernameModalVisible] = useState(false);
   const [isGameplayModalVisible, setGameplayModalVisible] = useState(false);
   const [imageViewer, setImageViewer] = useState({
@@ -213,8 +215,18 @@ export default function ProfileScreen() {
         Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
         return;
       }
-      const { error } = await supabase.from("profiles").update({ username }).eq("id", user.id);
-      if (error) throw error;
+      const { error } = await supabase.rpc("change_username", { p_new_username: username });
+      if (error) {
+        if (error.message?.includes("USERNAME_COOLDOWN")) {
+          Toast.show({ type: "error", text1: "لسه بدري", text2: "تغيير الاسم كل 14 يوم." });
+          return;
+        }
+        if (error.message?.includes("USERNAME_TAKEN")) {
+          Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
+          return;
+        }
+        throw error;
+      }
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({
         type: "success",
@@ -278,8 +290,13 @@ export default function ProfileScreen() {
 
   // --- Sign Out ---
   // --- 🔹 3. الكود الكامل للدالة 🔹 ---
-  const handleSignOut = async () => {
+  const handleSignOut = () => setSignOutConfirmVisible(true);
+
+  const confirmSignOut = async () => {
+    setSignOutConfirmVisible(false);
+    setSigningOut(true);
     try {
+      await new Promise((resolve) => setTimeout(resolve, 1600));
       // 1. كلم Supabase
       const { error } = await supabase.auth.signOut();
       if (error) {
@@ -298,12 +315,13 @@ export default function ProfileScreen() {
       // هيعمل ده لوحده لأنه هيلاقي البروفايل بقى null)
       // navigation.navigate('Login');
     } catch (error: any) {
-      // (اعرض توست لليوزر إن الخروج فشل)
       Toast.show({
         type: "error",
         text1: "فشل تسجيل الخروج",
         text2: "تعذر تسجيل الخروج. حاول مرة أخرى.",
       });
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -327,7 +345,7 @@ export default function ProfileScreen() {
 
         <ScrollView
           style={styles.lowerContent}
-          contentContainerStyle={styles.lowerContentInner}
+          contentContainerStyle={[styles.lowerContentInner, { paddingBottom: 90 }]}
           showsVerticalScrollIndicator={false}
         >
           <ProfileMenuList theme={theme} />
@@ -357,6 +375,7 @@ export default function ProfileScreen() {
           <NameActionsModal
             visible={isUsernameModalVisible}
             currentUsername={profile.username}
+            usernameChangedAt={profile.username_changed_at}
             onSaveUsername={handleSaveUsername}
             onClose={() => setUsernameModalVisible(false)}
           />
@@ -385,6 +404,16 @@ export default function ProfileScreen() {
         mode="fullscreen"
         text={isPickerOpening ? "جاري فتح المعرض..." : "جاري تنفيذ طلبك..."}
       />
+          <ConfirmationModal
+        visible={signOutConfirmVisible}
+        title="تسجيل الخروج"
+        message="هل تريد تسجيل الخروج من حسابك؟"
+        confirmText="تأكيد"
+        cancelText="إلغاء"
+        onConfirm={confirmSignOut}
+        onCancel={() => setSignOutConfirmVisible(false)}
+      />
+      <AppLoader visible={signingOut} mode="fullscreen" text="جاري تسجيل الخروج..." />
     </ScreenContainer>
   );
 }
