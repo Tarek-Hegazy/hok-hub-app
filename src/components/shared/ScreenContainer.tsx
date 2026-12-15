@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { StyleSheet, ImageBackground, View } from "react-native";
 import { SafeAreaView, Edge } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
+import { LinearGradient } from "expo-linear-gradient";
 import { ThemeColors } from "../../theme/theme";
 
 interface Props {
@@ -35,6 +36,11 @@ export default function ScreenContainer({
 
   return (
     <SafeAreaView style={styles.container} edges={edges}>
+      <LinearGradient
+        colors={mode === "dark" ? ["#241A0C", "#111111", "#0B0B0B"] : ["#FBF3E2", "#F6F0E4", "#EFE4CE"]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
       {finalImageUri && (
         <>
           <ImageBackground
