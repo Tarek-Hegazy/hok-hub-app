@@ -219,9 +219,6 @@ export default function HeroDetailScreen() {
                 </Text>
               </View>
             </View>
-
-              ))}
-            </View>
           </View>
 
         </View>
