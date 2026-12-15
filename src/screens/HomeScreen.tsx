@@ -132,7 +132,10 @@ export default function HomeScreen() {
           ]}
         >
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
-          <Text style={styles.sectionTitle}>استكشف اللعبة</Text>
+          <View style={{ marginTop: 16, marginBottom: 6, alignItems: "flex-end" }}>
+            <Text style={[styles.sectionTitle, { marginVertical: 0 }]}>استكشف الأقسام</Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12 }}>كل ما تحتاجه للاحتراف</Text>
+          </View>
           <View style={styles.gridContainer}>
             {sections.map((section) => {
               const viewCount = sectionViews[section.key] || 0;
@@ -142,6 +145,7 @@ export default function HomeScreen() {
                     title={decodeUnicodeEscapes(section.title.ar)}
                     imageUri={section.image_url}
                     imageSource={CARD_IMAGES[section.key]}
+                    subtitle={{ heroes: "تعرف على جميع الأبطال", items: "ابنِ أقوى العتاد", emblems: "خصص قدراتك", spells: "اختر تعويذتك المثالية" }[section.key]}
                     viewCount={viewCount}
                     onPress={() => {
                       void supabase

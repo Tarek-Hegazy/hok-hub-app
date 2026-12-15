@@ -17,7 +17,8 @@ interface Props {
   imageUri: string | null | undefined;
   onPress: () => void;
   viewCount?: number;
-  imageSource?: any; // ✨ ١. إضافة prop جديد لاستقبال عدد المشاهدات
+  imageSource?: any;
+  subtitle?: string; // ✨ ١. إضافة prop جديد لاستقبال عدد المشاهدات
 }
 
 export default function QuickAccessCard({
@@ -26,6 +27,7 @@ export default function QuickAccessCard({
   onPress,
   viewCount,
   imageSource,
+  subtitle,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
@@ -34,7 +36,10 @@ export default function QuickAccessCard({
     <TouchableOpacity style={styles.container} onPress={onPress}>
       {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
       <View style={styles.overlay} />
-      <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
+      <View style={styles.textWrap}>
+        <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
 
       {viewCount !== undefined && (
         <View style={styles.viewCountBadge}>
@@ -50,13 +55,13 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       flex: 1,
-      aspectRatio: 1.8,
+      aspectRatio: 0.92,
 
       borderRadius: RADIUS.lg,
       overflow: "hidden",
 
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: "flex-end",
+      alignItems: "stretch",
 
       borderWidth: 1,
       borderColor: theme.primary,
@@ -76,14 +81,14 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       backgroundColor: "rgba(0,0,0,0.52)",
     },
 
+    textWrap: { padding: 12, alignItems: "flex-end" },
+    subtitle: { ...TYPOGRAPHY.bodySmall, color: "#E8DCC2", textAlign: "right", marginTop: 2 },
     title: {
       ...TYPOGRAPHY.h4,
 
       color: theme.onImage,
 
-      textAlign: "center",
-
-      paddingHorizontal: SPACING.sm,
+      textAlign: "right",
 
       textShadowColor: "rgba(0,0,0,0.8)",
       textShadowOffset: { width: 0, height: 1 },
