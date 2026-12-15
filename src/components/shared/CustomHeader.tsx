@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -83,7 +83,10 @@ export default function CustomHeader({
           )}
         </View>
         {/* Center */}
-        <View style={styles.titleContainer}>
+        <View style={[styles.titleContainer, { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }]}>
+          {!title ? (
+            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 34, height: 34, borderRadius: 17 }} />
+          ) : null}
           <Text style={styles.title} numberOfLines={1}>
             {title || APP_CONFIG.APP_NAME}
           </Text>
