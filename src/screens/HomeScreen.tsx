@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import {
   View,
   Text,
+  TouchableOpacity,
   StyleSheet,
   ScrollView,
 } from "react-native";
@@ -30,7 +31,6 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
-import TierListSection from "../components/home/TierListSection";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
@@ -145,7 +145,10 @@ export default function HomeScreen() {
               );
             })}
           </View>
-          <TierListSection />
+          <TouchableOpacity style={styles.tierCard} onPress={() => navigation.navigate("TierList" as any)}>
+            <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
+            <Text style={styles.tierCardSub}>ترتيب الأبطال حسب قوة الموسم الحالي</Text>
+          </TouchableOpacity>
         </ScrollView>
       )}
 
@@ -189,6 +192,9 @@ const createStyles = (theme: ThemeColors) =>
       alignSelf: "flex-end",
       marginVertical: 15,
     },
+    tierCard: { backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.primary, padding: 16, marginTop: 5 },
+    tierCardTitle: { ...TYPOGRAPHY.h4, color: theme.primary, writingDirection: "rtl" },
+    tierCardSub: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginTop: 4 },
     loadingText: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textSecondary,
