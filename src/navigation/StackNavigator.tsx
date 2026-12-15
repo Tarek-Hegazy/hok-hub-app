@@ -20,6 +20,7 @@ import HeroesListScreen from "../screens/heroes/HeroesListScreen";
 import HeroRankingScreen from "../screens/heroes/HeroRankingScreen";
 import TierListScreen from "../screens/heroes/TierListScreen";
 import RedeemCodesScreen from "../screens/RedeemCodesScreen";
+import BuildCompareScreen from "../screens/BuildCompareScreen";
 import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
 import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
@@ -109,6 +110,7 @@ export default function StackNavigator() {
       />
       <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تيير ليست موسم 16" }} />
       <Stack.Screen name="RedeemCodes" component={RedeemCodesScreen} options={{ title: "أكواد الاسترداد" }} />
+      <Stack.Screen name="BuildCompare" component={BuildCompareScreen} options={{ title: "مقارنة البيلدات" }} />
         <Stack.Screen
         name="HeroRanking"
         component={HeroRankingScreen}

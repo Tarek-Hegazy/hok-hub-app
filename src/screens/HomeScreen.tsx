@@ -154,13 +154,16 @@ export default function HomeScreen() {
               );
             })}
           </View>
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 5 }}>
-          <NeonCard style={{ flex: 1 }} onPress={() => navigation.navigate("TierList" as any)}>
-            <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
-          </NeonCard>
-          <NeonCard style={{ flex: 1 }} onPress={() => navigation.navigate("RedeemCodes" as any)}>
-            <Text style={styles.tierCardTitle}>أكواد الاسترداد</Text>
-          </NeonCard>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
+            {[
+              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.webp"), route: "TierList" },
+              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.webp"), route: "RedeemCodes" },
+              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.webp"), route: "BuildCompare" },
+            ].map((c) => (
+              <View key={c.route} style={{ flex: 1 }}>
+                <QuickAccessCard title={c.title} imageUri={null} imageSource={c.img} onPress={() => navigation.navigate(c.route as any)} />
+              </View>
+            ))}
           </View>
         </ScrollView>
       )}

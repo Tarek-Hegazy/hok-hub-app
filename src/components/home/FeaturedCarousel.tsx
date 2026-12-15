@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Linking,
+  Image,
 } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
@@ -51,6 +52,23 @@ export default function FeaturedCarousel() {
       return true;
     });
     return [
+      {
+        id: "season-updates-banner",
+        created_at: "",
+        updated_at: "",
+        title: "تحديثات الموسم 16",
+        subtitle: "تعديلات الأبطال وبطاقات الميتا",
+        image_url: "",
+        image_source: require("../../assets/images/cards/season.webp"),
+        action_type: "navigate" as const,
+        action_value: "Updates",
+        badge_text: "الموسم 16",
+        button_text: "استكشف الآن",
+        priority: Number.MAX_SAFE_INTEGER,
+        start_date: null,
+        end_date: null,
+        is_active: true,
+      },
       {
         id: "hero-voting-banner",
         created_at: "",
@@ -109,7 +127,7 @@ export default function FeaturedCarousel() {
             style={styles.card}
             onPress={() => handlePress(item)}
           >
-            <ImageWithFallback uri={item.image_url} style={styles.image} />
+            {(item as any).image_source ? <Image source={(item as any).image_source} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={item.image_url} style={styles.image} />}
 
             <View style={styles.overlay} />
 
