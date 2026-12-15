@@ -12,6 +12,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
@@ -146,12 +147,12 @@ export default function HomeScreen() {
             })}
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 5 }}>
-          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("TierList" as any)}>
+          <NeonCard style={{ flex: 1 }} onPress={() => navigation.navigate("TierList" as any)}>
             <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("RedeemCodes" as any)}>
+          </NeonCard>
+          <NeonCard style={{ flex: 1 }} onPress={() => navigation.navigate("RedeemCodes" as any)}>
             <Text style={styles.tierCardTitle}>أكواد الاسترداد</Text>
-          </TouchableOpacity>
+          </NeonCard>
           </View>
         </ScrollView>
       )}
