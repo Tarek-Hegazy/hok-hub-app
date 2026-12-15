@@ -40,12 +40,12 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
       </Svg>
       {axes.map((a, i) => {
         const [x, y] = point(i, 1.32);
-        return <Text key={a.label} style={[styles.label, { left: x - 28, top: y - 8 }]}>{a.label}</Text>;
+        return <Text key={a.label} style={[styles.label, { color: theme.textSecondary, left: x - 28, top: y - 8 }]}>{a.label}</Text>;
       })}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  wrap: { width: SIZE, height: SIZE, alignSelf: "center" },
-  label: { position: "absolute", width: 56, textAlign: "center", fontSize: 9, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 3, fontFamily: APP_FONT.medium },
+  wrap: { width: SIZE, height: SIZE, alignSelf: "center", marginTop: 6 },
+  label: { position: "absolute", width: 56, textAlign: "center", fontSize: 9, fontFamily: APP_FONT.medium },
 });
