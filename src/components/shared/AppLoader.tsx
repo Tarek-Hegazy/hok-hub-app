@@ -4,7 +4,7 @@ import ToastAwareModal from "./ToastAwareModal";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 
 interface Props {
   visible: boolean;
@@ -169,6 +169,7 @@ const createStyles = (theme: ThemeColors, themeMode: "light" | "dark") =>
     },
     text: {
       ...TYPOGRAPHY.body,
+      fontFamily: APP_FONT.semibold,
       color: "#FFFFFF",
       marginTop: 20,
     },
