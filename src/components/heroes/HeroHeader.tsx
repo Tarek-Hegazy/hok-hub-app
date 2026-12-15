@@ -39,10 +39,7 @@ export default function HeroHeader({ hero }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.heroImage}>
-        <View style={styles.heroImageHalf}>
-          <ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
-        </View>
-        <LinearGradient colors={["rgba(0,0,0,0)", "#000000"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.splitGradient} />
+<ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
         <LinearGradient
           colors={[
             colorWithAlpha(theme.background, 0),
@@ -54,9 +51,6 @@ export default function HeroHeader({ hero }: Props) {
           locations={[0, 0.35, 0.65, 0.9, 1]}
           style={styles.gradient}
         />
-        <View style={styles.hexOverlay}>
-          <HeroHexagon hero={hero} />
-        </View>
       </View>
 
       <View style={styles.content}>
@@ -80,6 +74,7 @@ export default function HeroHeader({ hero }: Props) {
           </View>}
         </View>
 
+        <HeroHexagon hero={hero} />
         {/* <View style={styles.roleContainer}>
           <Text style={styles.roleText}>
             {hero.role?.map((r) => r.ar).join(" • ")}
@@ -160,7 +155,6 @@ function createStyles(theme: ThemeColors) {
 
     heroImage: {
       height: 208,
-      backgroundColor: "#000000",
       justifyContent: "flex-end",
       overflow: "hidden",
       borderTopLeftRadius: 24,
