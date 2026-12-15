@@ -25,11 +25,13 @@ import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fetchTeamMembers, roleLabel, Team, TeamMember } from "../services/teams";
+import { fetchTeamMembers, roleLabel, TEAM_ROLES, Team, TeamMember } from "../services/teams";
+import * as ImagePicker from "expo-image-picker";
+import { uploadImageAnywhere } from "../lib/storage";
 
 interface Message {
   id: string;
@@ -72,6 +74,13 @@ export default function TeamDetailScreen() {
   const [cooldown, setCooldown] = useState(0);
   const [deleteText, setDeleteText] = useState("");
   const [messagesLoading, setMessagesLoading] = useState(true);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [editRoles, setEditRoles] = useState<string[]>([]);
+  const [editQuestion, setEditQuestion] = useState("");
+  const [editImage, setEditImage] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
 
   const me = members.find((m) => m.user_id === session?.user.id);
@@ -89,6 +98,38 @@ export default function TeamDetailScreen() {
     setMembers(memberRows);
     setLoading(false);
   }, [teamId]);
+
+  const openEdit = () => {
+    if (!team) return;
+    setEditName(team.name); setEditDesc(team.description ?? "");
+    setEditRoles(team.needed_roles ?? []); setEditQuestion(team.join_question ?? "");
+    setEditImage(team.image_url); setEditOpen(true);
+  };
+  const pickEditImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return;
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
+    if (!result.canceled) setEditImage(result.assets[0].uri);
+  };
+  const saveEdit = async () => {
+    if (!team || !session) return;
+    if (editName.trim().length < 3) { Toast.show({ type: "error", text1: "اسم الفريق قصير" }); return; }
+    setEditSaving(true);
+    try {
+      let imageUrl = team.image_url;
+      if (editImage && editImage !== team.image_url) imageUrl = await uploadImageAnywhere("account-images", editImage, session.user.id);
+      const { error } = await supabase.rpc("update_team", {
+        p_team_id: team.id, p_name: editName.trim(), p_description: editDesc.trim(),
+        p_image_url: imageUrl, p_required_rank_id: team.required_rank_id,
+        p_needed_roles: editRoles, p_join_question: editQuestion.trim(),
+      });
+      if (error) throw error;
+      Toast.show({ type: "success", text1: "تم تحديث الفريق" });
+      setEditOpen(false); await load();
+    } catch (e: any) {
+      Toast.show({ type: "error", text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN") ? "اسم الفريق مستخدم بالفعل" : "تعذر الحفظ" });
+    } finally { setEditSaving(false); }
+  };
 
   const loadMessages = useCallback(async () => {
     const { data } = await supabase
@@ -281,6 +322,36 @@ export default function TeamDetailScreen() {
                 {members.length} من 10 أعضاء
                 {(team.needed_roles ?? []).length ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}` : ""}
               </Text>
+              {isLeader && !editOpen ? (
+                <TouchableOpacity style={styles.leaveRow} onPress={openEdit}>
+                  <Text style={[styles.kickText, { color: theme.primary }]}>إعدادات الفرقة — تعديل الاسم والصورة والرولات</Text>
+                </TouchableOpacity>
+              ) : null}
+              {isLeader && editOpen ? (
+                <View style={{ gap: 10 }}>
+                  <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
+                  <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
+                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: 18 }} contentFit="cover" />
+                    <Text style={styles.hint}>تغيير صورة الفريق</Text>
+                  </TouchableOpacity>
+                  <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
+                  <TextInput value={editDesc} onChangeText={setEditDesc} style={styles.composerInput} placeholder="وصف الفريق" placeholderTextColor={theme.textMuted} multiline />
+                  <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
+                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
+                    {TEAM_ROLES.map((r) => (
+                      <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
+                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primary : theme.surface }}>
+                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimary : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <TextInput value={editQuestion} onChangeText={setEditQuestion} style={styles.composerInput} placeholder="سؤال للمنضمين (اختياري)" placeholderTextColor={theme.textMuted} />
+                  <TouchableOpacity style={styles.leaveRow} disabled={editSaving} onPress={() => void saveEdit()}>
+                    <Text style={[styles.kickText, { color: theme.primary }]}>{editSaving ? "جاري الحفظ..." : "حفظ التعديل"}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.closeRow} onPress={() => setEditOpen(false)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
+                </View>
+              ) : null}
               <Text style={styles.sectionTitle}>الأعضاء</Text>
               {members.map((member) => (
                 <View key={member.user_id} style={styles.memberRow}>

@@ -38,6 +38,8 @@ export type RootStackParamList = {
   // شاشات الأقسام الفرعية (زي ما كانت)
   HeroesList: undefined;
   HeroRanking: undefined;
+  TierList: undefined;
+  RedeemCodes: undefined;
   ItemsList: undefined;
   SpellsList: undefined;
   EmblemsList: undefined;

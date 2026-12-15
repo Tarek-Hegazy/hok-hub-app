@@ -249,14 +249,7 @@ export default function TeamsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
         <View style={{ flexDirection: "row-reverse", gap: 8 }}>
-          {session && myTeamId ? (
-            <TouchableOpacity
-              style={styles.requestsButton}
-              onPress={() => navigation.navigate("TeamDetail", { teamId: myTeamId, openSettings: true })}
-            >
-              <Text style={styles.requestsText}>إدارة</Text>
-            </TouchableOpacity>
-          ) : session ? (
+          {session && !myTeamId ? (
             <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
               <Text style={styles.requestsText}>
                 الطلبات ({myRequests.filter((r) => r.status === "pending").length}/5)

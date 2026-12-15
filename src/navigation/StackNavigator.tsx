@@ -18,6 +18,8 @@ import TermsOfServiceScreen from "../screens/TermsOfServiceScreen";
 
 import HeroesListScreen from "../screens/heroes/HeroesListScreen";
 import HeroRankingScreen from "../screens/heroes/HeroRankingScreen";
+import TierListScreen from "../screens/heroes/TierListScreen";
+import RedeemCodesScreen from "../screens/RedeemCodesScreen";
 import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
 import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
@@ -105,7 +107,9 @@ export default function StackNavigator() {
         component={HeroesListScreen}
         options={{ title: "الأبطال" }}
       />
-      <Stack.Screen
+      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تيير ليست موسم 16" }} />
+      <Stack.Screen name="RedeemCodes" component={RedeemCodesScreen} options={{ title: "أكواد الاسترداد" }} />
+        <Stack.Screen
         name="HeroRanking"
         component={HeroRankingScreen}
         options={{ title: "ترتيب الأبطال" }}

@@ -114,7 +114,7 @@ export default function CustomHeader({
               accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
             >
               <Ionicons
-                name="notifications-outline"
+                name="flash-outline"
                 size={ICON_SIZE.lg}
                 color={theme.primary}
               />

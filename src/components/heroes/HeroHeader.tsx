@@ -10,6 +10,7 @@ import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./
 import { getTierColor } from "../../theme/tierColors";
 import { RADIUS, SPACING } from "../../theme/layout";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import HeroHexagon from "./HeroHexagon";
 
 interface Props {
   hero: Hero;
@@ -38,7 +39,7 @@ export default function HeroHeader({ hero }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.heroImage}>
-        <ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+<ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
         <LinearGradient
           colors={[
             colorWithAlpha(theme.background, 0),
@@ -54,10 +55,8 @@ export default function HeroHeader({ hero }: Props) {
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <View style={styles.tierBadge}>
-            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>
-              {hero.tier || "-"}
-            </Text>
+          <View style={[styles.tierBadge, { borderColor: getTierColor(hero.tier, theme) }]}>
+            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>{hero.tier || "-"}</Text>
           </View>
 
           <View style={styles.heroInfo}>
@@ -88,7 +87,9 @@ export default function HeroHeader({ hero }: Props) {
         </View> */}
 
         {/* {!!hero.hero_tags?.length && (
-          <View style={styles.tagsContainer}>
+          <View style={styles.hexRow}>
+          <View style={styles.hexSide}>
+        <View style={styles.tagsContainer}>
             {hero.hero_tags.map((tag) => (
               <View key={tag} style={styles.tag}>
                 <Text style={styles.tagText}>{tag}</Text>
@@ -97,6 +98,8 @@ export default function HeroHeader({ hero }: Props) {
           </View>
         )} */}
 
+        <View style={styles.hexRow}>
+          <View style={styles.hexSide}>
         <View style={styles.tagsContainer}>
           {labels.map((label, index) => (
             <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
@@ -139,6 +142,9 @@ export default function HeroHeader({ hero }: Props) {
             ))}
           </View>
         </View>
+          </View>
+          <HeroHexagon hero={hero} />
+        </View>
       </View>
     </View>
   );
@@ -146,6 +152,11 @@ export default function HeroHeader({ hero }: Props) {
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
+    hexOverlay: { position: "absolute", right: 10, top: 34 },
+    heroImageHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: "62%" },
+    splitGradient: { position: "absolute", left: "38%", top: 0, bottom: 0, width: "30%" },
+    hexRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10 },
+    hexSide: { flex: 1, gap: 10 },
     container: {
       marginBottom: 10,
     },
@@ -178,22 +189,13 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 28,
-      height: 30,
-      paddingHorizontal: 4,
-      borderRadius: RADIUS.sm,
-      borderWidth: 0,
-      backgroundColor: "transparent",
-
-      justifyContent: "center",
-      alignItems: "center",
+      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: 12,
+      borderWidth: 1.5, borderColor: theme.primary, backgroundColor: "#111111",
+      justifyContent: "center", alignItems: "center",
+      shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
 
-    tierText: {
-      color: theme.textHighlight,
-      fontSize: 19,
-      fontWeight: "800",
-    },
+    tierText: { color: theme.primary, fontSize: 20, fontWeight: "900" },
 
     heroInfo: {
       flex: 1,
@@ -335,11 +337,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     tag: {
-      backgroundColor: "transparent",
-      paddingHorizontal: 2,
-      paddingVertical: 2,
-      borderRadius: 0,
-      borderWidth: 0,
+      backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border,
+      borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
     },
 
     tagText: {

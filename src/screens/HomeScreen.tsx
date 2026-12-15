@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import {
   View,
   Text,
+  TouchableOpacity,
   StyleSheet,
   ScrollView,
 } from "react-native";
@@ -144,6 +145,14 @@ export default function HomeScreen() {
               );
             })}
           </View>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 5 }}>
+          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("TierList" as any)}>
+            <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("RedeemCodes" as any)}>
+            <Text style={styles.tierCardTitle}>أكواد الاسترداد</Text>
+          </TouchableOpacity>
+          </View>
         </ScrollView>
       )}
 
@@ -187,6 +196,9 @@ const createStyles = (theme: ThemeColors) =>
       alignSelf: "flex-end",
       marginVertical: 15,
     },
+    tierCard: { backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.primary, padding: 16, marginTop: 5 },
+    tierCardTitle: { ...TYPOGRAPHY.h4, color: theme.primary, writingDirection: "rtl" },
+    tierCardSub: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginTop: 4 },
     loadingText: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textSecondary,
