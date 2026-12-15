@@ -32,6 +32,7 @@ import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
 import { GuideVideo } from "../../store/slices/heroesSlice";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
+import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { getHeroVideos, getHeroTextList, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
@@ -253,6 +254,7 @@ export default function HeroDetailScreen() {
             <HeroSkillsSection skills={hero.skills} />
             <HeroComboSection hero={hero} />
             <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
+            <HeroSkinsSection hero={hero} />
           </>}
 
           {activeTab === "playstyle" && <>
