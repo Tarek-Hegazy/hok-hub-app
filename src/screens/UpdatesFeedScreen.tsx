@@ -322,7 +322,7 @@ function PatchFeedContent({ payload, item, heroes, styles }: { payload: FeedObje
     if (entries.length > 0) break;
   }
   if (entries.length === 0) entries = patchEntries(payload);
-  const groups = new Map<string, { label: string; heroes: Map<string, { name: string; portraitUri?: string | null; notes: Set<string> }> }>();
+  const groups = new Map<string, { label: string; heroes: Map<string, { name: string; portraitUri?: string | null; notes: Set<string>; winRate?: number }>  }>();
   entries.forEach((entry, index) => {
     const heroInfo = asObject(entry.heroInfo ?? entry.hero_info);
     const title = firstText(entry, ["title", "heroName", "hero_name", "itemName", "item_name", "featureName", "feature_name", "name", "heading"])
@@ -347,6 +347,8 @@ function PatchFeedContent({ payload, item, heroes, styles }: { payload: FeedObje
     const key = normalizedTitle || (heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : `patch-${index}`);
     const heroKey = key;
     const hero = group.heroes.get(heroKey) ?? { name: heroName, portraitUri, notes: new Set<string>() };
+    const wr = Number(heroInfo.winningProbability ?? entry.winningProbability);
+    if (Number.isFinite(wr) && wr > 0) hero.winRate = wr;
     if (heroName && !hero.name) hero.name = heroName;
     if (!hero.portraitUri && portraitUri) hero.portraitUri = portraitUri;
     if (body) hero.notes.add(body);
@@ -373,6 +375,7 @@ function PatchFeedContent({ payload, item, heroes, styles }: { payload: FeedObje
                   </View>
                 ) : null}
                 {[...hero.notes].map((note) => <Text key={note} style={styles.patchHeroNote}>{note}</Text>)}
+                {hero.winRate ? <Text style={styles.patchHeroNote}>الفوز {(hero.winRate * 100).toFixed(1)}%</Text> : null}
               </View>
             ))}
           </View>
