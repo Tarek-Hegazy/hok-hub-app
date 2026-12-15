@@ -19,6 +19,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
+import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";
@@ -235,9 +236,9 @@ export default function TeamsScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <View style={styles.loadingGate}>
-          <ActivityIndicator color={theme.primary} size="large" />
-          <Text style={styles.empty}>جاري تحميل الفرق...</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
+          <SkeletonPlaceholder variant="list" rows={6} />
         </View>
       </ScreenContainer>
     );

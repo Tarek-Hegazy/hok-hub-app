@@ -14,6 +14,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
@@ -233,9 +234,9 @@ export default function OffersListScreen() {
   if (status === "loading" || status === "idle") {
     return (
       // 🔹 1. استخدمنا View عشان نخليه في النص
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        {/* 🔹 2. استبدلنا ActivityIndicator بـ AppLoader */}
-        <AppLoader visible={true} mode="inline" text="جاري تحميل العروض..." />
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text>
+        <SkeletonPlaceholder variant="list" rows={5} />
       </View>
     );
   }
