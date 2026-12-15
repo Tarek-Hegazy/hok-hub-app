@@ -9,7 +9,8 @@ const ICONS: Record<string, any> = {
   marksman: require("../../assets/images/roles/marksman.png"),
 };
 
-export function roleIconKey(name: string): string {
+export function roleIconKey(rawName: string): string {
+  const name = rawName.replace(/[\u064B-\u0652\u0640]/g, "");
   if (name.includes("ساحر")) return "mage";
   if (name.includes("رامي") || name.includes("قناص")) return "marksman";
   if (name.includes("مقاتل")) return "fighter";
