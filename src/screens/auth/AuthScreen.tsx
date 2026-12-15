@@ -161,8 +161,9 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 18,
     },
     logo: {
-      width: 78,
-      height: 78,
+      width: 130,
+      height: 130,
+      borderRadius: 24,
       marginBottom: 10,
     },
     title: {

@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -89,6 +90,7 @@ export default function SignUpScreen() {
     <ScreenContainer>
       <AuthBackButton />
       <View style={styles.container}>
+        <Image source={require("../../assets/images/MobaLogo.png")} style={styles.logo} />
         <Text style={styles.title}>إنشاء حساب جديد</Text>
 
         <TextInput
@@ -153,6 +155,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: 20,
       backgroundColor: theme.background,
     },
+    logo: { width: 130, height: 130, borderRadius: 24, alignSelf: "center", marginBottom: 14 },
     title: {
       ...TYPOGRAPHY.h1,
       color: theme.textPrimary,
