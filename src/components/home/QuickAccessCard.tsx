@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
@@ -35,7 +36,7 @@ export default function QuickAccessCard({
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
-      <View style={styles.overlay} />
+      <LinearGradient colors={["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"]} locations={[0.35, 0.7, 1]} style={styles.overlay} />
       <View style={styles.textWrap}>
         <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -80,7 +81,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.18)",
+      
     },
 
     textWrap: { padding: 12, alignItems: "flex-end" },

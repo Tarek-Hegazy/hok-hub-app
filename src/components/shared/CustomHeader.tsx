@@ -83,7 +83,7 @@ export default function CustomHeader({
           )}
         </View>
         {/* Center */}
-        <View style={[styles.titleContainer, { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }]}>
+        <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 8 }]}>
           {!title ? (
             <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
@@ -119,11 +119,7 @@ export default function CustomHeader({
               accessibilityLabel="\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a"
               accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
             >
-              <Ionicons
-                name="flash-outline"
-                size={ICON_SIZE.lg}
-                color={theme.primary}
-              />
+              <Image source={require("../../assets/images/icons/flash.jpg")} style={{ width: 30, height: 30, borderRadius: 15 }} />
 
               {notificationCount > 0 && (
                 <View style={styles.notificationBadge}>

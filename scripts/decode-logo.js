@@ -18,3 +18,9 @@ for(const k of ['heroes','items','emblems','spells','tier','codes','compare','se
   fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
 }
 console.log('card images decoded');
+for(const k of ['flash','home','charge','events']){
+  const b=fs.readFileSync(path.join(__dirname,'..','assets','icons',k+'.b64'),'utf8').trim();
+  const full=path.join(__dirname,'..','src','assets','images','icons',k+'.jpg');
+  fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
+}
+console.log('icons decoded');

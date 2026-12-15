@@ -127,7 +127,7 @@ export default function HomeScreen() {
           contentContainerStyle={[
             styles.container,
             {
-              paddingBottom: 30 + insets.bottom,
+              paddingBottom: 110 + insets.bottom,
             },
           ]}
         >

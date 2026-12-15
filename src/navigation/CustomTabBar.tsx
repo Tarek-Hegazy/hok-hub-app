@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Text, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +22,7 @@ interface TabBarButtonProps {
   theme: ThemeColors;
   badge?: boolean;
   badgeCount?: number;
+  imageSource?: any;
 }
 
 interface CentralTabButtonProps {
@@ -39,6 +40,7 @@ const TabBarButton = ({
   theme,
   badge,
   badgeCount,
+  imageSource,
 }: TabBarButtonProps) => {
   let finalIconName: React.ComponentProps<typeof Ionicons>["name"];
   const baseIconName = iconName.replace("-outline", "") as React.ComponentProps<
@@ -56,11 +58,11 @@ const TabBarButton = ({
   return (
     <TouchableOpacity accessibilityRole="button" style={styles.tabButton} onPress={onPress}>
       <View>
-        <Ionicons
-          name={finalIconName}
-          size={ICON_SIZE.lg}
-          color={isFocused ? theme.primary : theme.textSecondary}
-        />
+        {imageSource ? (
+          <Image source={imageSource} style={{ width: 28, height: 28, borderRadius: 14, opacity: isFocused ? 1 : 0.55 }} />
+        ) : (
+          <Ionicons name={finalIconName} size={ICON_SIZE.lg} color={isFocused ? theme.primary : theme.textSecondary} />
+        )}
         {badgeCount && badgeCount > 0 ? (
           <View style={{ position: "absolute", top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: theme.error, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
             <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
@@ -89,7 +91,7 @@ const CentralTabButton = ({
 }: CentralTabButtonProps) => (
     <TouchableOpacity accessibilityRole="button" style={styles.centralButtonContainer} onPress={onPress}>
     <View style={[styles.centralButton, getSchemeShadows(mode).modal, { backgroundColor: theme.primary }]}>
-      <Ionicons name={iconName} size={32} color={theme.onPrimary} />
+      <Image source={require("../assets/images/icons/events.jpg")} style={{ width: 44, height: 44, borderRadius: 22 }} />
     </View>
   </TouchableOpacity>
 );
@@ -168,14 +170,14 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
           label="الرئيسية"
-          iconName="home"
+          iconName="home" imageSource={require("../assets/images/icons/home.jpg")}
           onPress={() => navigation.navigate("الرئيسية")}
           isFocused={state.index === 0}
           theme={theme}
         />
         <TabBarButton
           label="الشحن"
-          iconName="diamond-outline"
+          iconName="diamond-outline" imageSource={require("../assets/images/icons/charge.jpg")}
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
           theme={theme}
