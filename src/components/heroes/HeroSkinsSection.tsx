@@ -4,13 +4,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import CollapsibleSection from "../shared/CollapsibleSection";
 
 type Skin = { name_en?: string; name_ar?: string; url?: string };
 type Wallpaper = { url?: string; title?: string };
 
 export default function HeroSkinsSection({ hero }: { hero: any }) {
   const { theme } = useTheme();
-  const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"skins" | "wallpapers">("skins");
   const [selected, setSelected] = useState<{ url: string; name: string } | null>(null);
   const skins: Skin[] = Array.isArray(hero?.hero_skins) ? hero.hero_skins : [];
@@ -20,13 +20,8 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
     ? skins.map((s) => ({ url: s.url || "", name: s.name_ar || s.name_en || "" }))
     : wallpapers.map((w) => ({ url: w.url || "", name: w.title || "" }))).filter((i) => i.url);
   return (
-    <View style={{ marginBottom: 14, borderRadius: 16, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, padding: 12 }}>
-      <TouchableOpacity onPress={() => setOpen(!open)} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={{ color: theme.textPrimary, fontSize: 16, fontFamily: APP_FONT.bold }}>الأزياء والخلفيات</Text>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={20} color={theme.primary} />
-      </TouchableOpacity>
-      {open && (
-        <View style={{ marginTop: 12 }}>
+    <CollapsibleSection title="الأزياء والخلفيات">
+        <View>
           <View style={{ flexDirection: "row-reverse", gap: 8, marginBottom: 12 }}>
             {([["skins", `الأزياء (${skins.length})`], ["wallpapers", `الخلفيات (${wallpapers.length})`]] as const).map(([key, label]) => (
               <TouchableOpacity key={key} onPress={() => setTab(key)} style={{
@@ -47,7 +42,6 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
             ))}
           </ScrollView>
         </View>
-      )}
       <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: 16 }}>
           <TouchableOpacity onPress={() => setSelected(null)} style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
@@ -61,6 +55,6 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           </TouchableOpacity>
         </View>
       </Modal>
-    </View>
+    </CollapsibleSection>
   );
 }
