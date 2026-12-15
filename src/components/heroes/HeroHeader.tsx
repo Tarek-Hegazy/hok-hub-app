@@ -55,8 +55,8 @@ export default function HeroHeader({ hero }: Props) {
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <View style={styles.tierBadge}>
-            <Text style={styles.tierText}>{hero.tier || "-"}</Text>
+          <View style={[styles.tierBadge, { borderColor: getTierColor(hero.tier, theme) }]}>
+            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>{hero.tier || "-"}</Text>
           </View>
 
           <View style={styles.heroInfo}>
