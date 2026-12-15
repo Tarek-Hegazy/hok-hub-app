@@ -32,6 +32,7 @@ import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
 import { GuideVideo } from "../../store/slices/heroesSlice";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { getHeroVideos, getHeroTextList, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
 import Animated, {
@@ -192,6 +193,7 @@ export default function HeroDetailScreen() {
             />
           </TouchableOpacity>
 
+          <ImageWithFallback uri={hero.image_url} style={styles.collapsedAvatar} contentFit="cover" />
           <View style={styles.collapsedCenter}>
             <View style={styles.collapsedTitleRow}>
               <Text numberOfLines={1} style={styles.collapsedName}>
@@ -218,9 +220,11 @@ export default function HeroDetailScreen() {
               </View>
             </View>
 
-            <Text numberOfLines={1} style={styles.collapsedRole}>
-              {[...roleLabels, ...laneLabels].map((label) => localizedText(label)).filter(Boolean).join(" • ")}
-            </Text>
+            <View style={styles.collapsedBadges}>
+              {[...roleLabels, ...laneLabels].map((label, i) => (
+                <View key={i} style={styles.collapsedBadge}><Text style={styles.collapsedBadgeText}>{localizedText(label)}</Text></View>
+              ))}
+            </View>
           </View>
 
         </View>
@@ -363,16 +367,20 @@ const createStyles = (theme: ThemeColors) =>
 
       zIndex: 999,
 
-      paddingTop: 40,
+      paddingTop: 36,
 
       paddingHorizontal: SPACING.lg,
-      paddingBottom: 15,
+      paddingBottom: 8,
 
       backgroundColor: theme.navbar,
 
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
     },
+    collapsedAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: theme.border },
+    collapsedBadges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 4 },
+    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
       flexDirection: "row",
       alignItems: "center",
