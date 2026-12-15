@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -17,11 +17,21 @@ export default function TierListScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<any>();
   const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
+  const [lane, setLane] = useState("الكل");
+  const LANES = ["الكل", "مسار الاشتباك", "قتال الأدغال", "المسار الأوسط", "مسار الحصاد", "تجوّل"];
+  const laneOf = (h: any) => { try { const l = typeof h.lane === "string" ? JSON.parse(h.lane) : h.lane; return l?.ar || ""; } catch { return ""; } };
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {LANES.map((l) => (
+          <TouchableOpacity key={l} onPress={() => setLane(l)} style={[styles.chip, lane === l && styles.chipActive]}>
+            <Text style={[styles.chipText, lane === l && styles.chipTextActive]}>{l}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
       {TIERS.map((tier) => {
-        const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier);
+        const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h) === lane));
         if (!list.length) return null;
         return (
           <View key={tier} style={styles.row}>
@@ -44,6 +54,11 @@ export default function TierListScreen() {
 }
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   container: { padding: 15, paddingBottom: 40 },
+  filters: { flexDirection: "row-reverse", gap: 8, paddingBottom: 14 },
+  chip: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: theme.surface },
+  chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
+  chipTextActive: { color: "#111111", fontFamily: APP_FONT.bold },
   subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginBottom: 15 },
   row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: 14, borderWidth: 1, borderColor: theme.border, padding: 10 },
   badge: { width: 40, alignSelf: "stretch", borderRadius: 10, alignItems: "center", justifyContent: "center", marginRight: 10 },
