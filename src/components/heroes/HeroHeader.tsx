@@ -51,14 +51,15 @@ export default function HeroHeader({ hero }: Props) {
           locations={[0, 0.35, 0.65, 0.9, 1]}
           style={styles.gradient}
         />
+        <View style={styles.hexOverlay}>
+          <HeroHexagon hero={hero} />
+        </View>
       </View>
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <View style={styles.tierBadge}>
-            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>
-              {hero.tier || "-"}
-            </Text>
+          <View style={[styles.tierBadge, { backgroundColor: getTierColor(hero.tier, theme) }]}>
+            <Text style={styles.tierText}>{hero.tier || "-"}</Text>
           </View>
 
           <View style={styles.heroInfo}>
@@ -76,7 +77,6 @@ export default function HeroHeader({ hero }: Props) {
           </View>}
         </View>
 
-        <HeroHexagon hero={hero} />
         {/* <View style={styles.roleContainer}>
           <Text style={styles.roleText}>
             {hero.role?.map((r) => r.ar).join(" • ")}
@@ -148,6 +148,7 @@ export default function HeroHeader({ hero }: Props) {
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
+    hexOverlay: { position: "absolute", right: 6, top: 18, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 18, padding: 4 },
     container: {
       marginBottom: 10,
     },
@@ -180,22 +181,13 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 28,
-      height: 30,
-      paddingHorizontal: 4,
-      borderRadius: RADIUS.sm,
-      borderWidth: 0,
-      backgroundColor: "transparent",
-
-      justifyContent: "center",
-      alignItems: "center",
+      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: 12,
+      borderWidth: 2, borderColor: "rgba(255,255,255,0.65)",
+      justifyContent: "center", alignItems: "center",
+      shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
 
-    tierText: {
-      color: theme.textHighlight,
-      fontSize: 19,
-      fontWeight: "800",
-    },
+    tierText: { color: "#111111", fontSize: 20, fontWeight: "900" },
 
     heroInfo: {
       flex: 1,

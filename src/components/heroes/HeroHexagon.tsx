@@ -5,7 +5,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 
-const SIZE = 150, C = SIZE / 2, R = 52;
+const SIZE = 132, C = SIZE / 2, R = 44;
 const TIER_SCORE: Record<string, number> = { S: 1, A: 0.8, B: 0.6, C: 0.4, D: 0.2 };
 
 function num(v: unknown): number {
@@ -40,12 +40,12 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
       </Svg>
       {axes.map((a, i) => {
         const [x, y] = point(i, 1.32);
-        return <Text key={a.label} style={[styles.label, { color: theme.textSecondary, left: x - 28, top: y - 8 }]}>{a.label}</Text>;
+        return <Text key={a.label} style={[styles.label, { left: x - 28, top: y - 8 }]}>{a.label}</Text>;
       })}
     </View>
   );
 }
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE, alignSelf: "center" },
-  label: { position: "absolute", width: 56, textAlign: "center", fontSize: 10, fontFamily: APP_FONT.medium },
+  label: { position: "absolute", width: 56, textAlign: "center", fontSize: 9, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 3, fontFamily: APP_FONT.medium },
 });

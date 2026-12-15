@@ -18,8 +18,8 @@ export default function TierListScreen() {
   const navigation = useNavigation<any>();
   const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
   const [lane, setLane] = useState("الكل");
-  const LANES = ["الكل", "مسار الاشتباك", "قتال الأدغال", "المسار الأوسط", "مسار الحصاد", "تجوّل"];
-  const laneOf = (h: any) => { try { const l = typeof h.lane === "string" ? JSON.parse(h.lane) : h.lane; return l?.ar || ""; } catch { return ""; } };
+  const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
+  const laneOf = (h: any) => { try { const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role; return (r?.all || [r?.ar]).join(" "); } catch { return ""; } };
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
@@ -31,7 +31,7 @@ export default function TierListScreen() {
         ))}
       </ScrollView>
       {TIERS.map((tier) => {
-        const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h) === lane));
+        const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)));
         if (!list.length) return null;
         return (
           <View key={tier} style={styles.row}>
@@ -53,8 +53,8 @@ export default function TierListScreen() {
   );
 }
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  container: { padding: 15, paddingBottom: 40 },
-  filters: { flexDirection: "row-reverse", gap: 8, paddingBottom: 14 },
+  container: { padding: 15, paddingBottom: 40, backgroundColor: theme.background, flexGrow: 1 },
+  filters: { flexDirection: "row-reverse", gap: 8, paddingBottom: 14, flexGrow: 1, justifyContent: "flex-start" },
   chip: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: theme.surface },
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
