@@ -20,7 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
@@ -428,7 +428,7 @@ export default function AccountMarketScreen() {
       </View>
 
       {loading ? (
-        <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text><SkeletonPlaceholder variant="grid" rows={6} columns={2} /></View>
+        <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text><AccountsSkeleton /></View>
       ) : (
         <FlatList
           data={offers}

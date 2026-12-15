@@ -11,7 +11,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
@@ -392,7 +392,7 @@ export default function CommunityScreen({ route }: Props) {
       {isConnected === false
         ? <NoInternetState onRetry={() => void load()} />
         : loading
-        ? <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحديث الأحداث...</Text><SkeletonPlaceholder variant="list" rows={5} /></View>
+        ? <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحديث الأحداث...</Text><EventsSkeleton /></View>
         : (
           <FlatList
             data={events}

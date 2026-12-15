@@ -19,7 +19,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";
@@ -238,7 +238,7 @@ export default function TeamsScreen() {
       <ScreenContainer>
         <View style={{ flex: 1 }}>
           <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
-          <SkeletonPlaceholder variant="list" rows={6} />
+          <TeamsSkeleton />
         </View>
       </ScreenContainer>
     );

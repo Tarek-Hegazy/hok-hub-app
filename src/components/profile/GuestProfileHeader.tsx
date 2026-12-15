@@ -41,7 +41,8 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       paddingBottom: 20,
       marginBottom: 5,
-      marginTop: -30,
+      marginTop: 0,
+      paddingTop: 24,
       backgroundColor: theme.surface, // يظل للـ fallback إذا لم تُحمل الصورة لأي سبب
     },
     headerOverlay: {
