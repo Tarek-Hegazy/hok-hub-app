@@ -1,7 +1,7 @@
 // src/components/shared/QuickAccessCard.tsx
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -16,7 +16,8 @@ interface Props {
   title: string;
   imageUri: string | null | undefined;
   onPress: () => void;
-  viewCount?: number; // ✨ ١. إضافة prop جديد لاستقبال عدد المشاهدات
+  viewCount?: number;
+  imageSource?: any; // ✨ ١. إضافة prop جديد لاستقبال عدد المشاهدات
 }
 
 export default function QuickAccessCard({
@@ -24,13 +25,14 @@ export default function QuickAccessCard({
   imageUri,
   onPress,
   viewCount,
+  imageSource,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
-      <ImageWithFallback uri={imageUri} style={styles.image} />
+      {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
       <View style={styles.overlay} />
       <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
 
@@ -57,7 +59,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       alignItems: "center",
 
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.primary,
 
       backgroundColor: theme.surface,
       position: "relative",

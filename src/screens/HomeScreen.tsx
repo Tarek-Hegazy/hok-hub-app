@@ -36,6 +36,13 @@ import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
 
+const CARD_IMAGES: Record<string, any> = {
+  heroes: require("../assets/images/cards/heroes.webp"),
+  items: require("../assets/images/cards/items.webp"),
+  emblems: require("../assets/images/cards/emblems.webp"),
+  spells: require("../assets/images/cards/spells.webp"),
+};
+
 export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -134,6 +141,7 @@ export default function HomeScreen() {
                   <QuickAccessCard
                     title={decodeUnicodeEscapes(section.title.ar)}
                     imageUri={section.image_url}
+                    imageSource={CARD_IMAGES[section.key]}
                     viewCount={viewCount}
                     onPress={() => {
                       void supabase

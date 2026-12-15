@@ -12,3 +12,9 @@ for(const k of ['fighter','jungler','mage','roamer','marksman']){
   fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
 }
 console.log('role icons decoded');
+for(const k of ['heroes','items','emblems','spells']){
+  const b=fs.readFileSync(path.join(__dirname,'..','assets','cards',k+'.b64'),'utf8').trim();
+  const full=path.join(__dirname,'..','src','assets','images','cards',k+'.webp');
+  fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
+}
+console.log('card images decoded');
