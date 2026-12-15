@@ -215,6 +215,7 @@ export default function EmblemsListScreen() {
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     scrollContent: {
+      paddingTop: 14,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.xxl * 2,
       flexGrow: 1,

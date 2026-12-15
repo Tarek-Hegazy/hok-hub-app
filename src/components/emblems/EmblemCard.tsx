@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Text, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -8,6 +9,16 @@ import { Emblem } from "../../store/slices/emblemsSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { localizedText } from "../heroes/heroData";
+
+function roleIcon(name: string): any {
+  if (name.includes("ساحر")) return "sparkles";
+  if (name.includes("رامي") || name.includes("قناص")) return "locate";
+  if (name.includes("مقاتل")) return "flame";
+  if (name.includes("مدرع") || name.includes("مدافع")) return "shield";
+  if (name.includes("سفاح") || name.includes("قاتل")) return "skull";
+  if (name.includes("داعم") || name.includes("دعم")) return "heart";
+  return "diamond";
+}
 
 interface Props {
   emblem: Emblem;
@@ -25,7 +36,9 @@ export default function EmblemCard({ emblem, onPress }: Props) {
       style={styles.container}
       onPress={onPress}
     >
-      <ImageWithFallback uri={emblem.role_icon} style={styles.icon} />
+      <View style={[styles.icon, styles.iconBadge]}>
+        <Ionicons name={roleIcon(localizedText(emblem.name, ""))} size={22} color={theme.primary} />
+      </View>
 
       <Text style={styles.name} numberOfLines={2}>
         {localizedText(emblem.name, "ميزة")}
@@ -61,6 +74,14 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
 
       marginBottom: 6,
+    },
+
+    iconBadge: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.badgeBackground,
+      borderWidth: 1,
+      borderColor: theme.primary,
     },
 
     name: {
