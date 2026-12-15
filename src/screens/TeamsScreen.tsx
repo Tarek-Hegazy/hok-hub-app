@@ -261,7 +261,13 @@ export default function TeamsScreen() {
         </View>
       </View>
       <View style={styles.searchWrap}>
-        <Ionicons name="search" size={17} color={theme.textMuted} />
+        {search.length > 0 ? (
+          <TouchableOpacity onPress={() => setSearch("")} hitSlop={8}>
+            <Ionicons name="close-circle" size={20} color={theme.textMuted} />
+          </TouchableOpacity>
+        ) : (
+          <Ionicons name="search" size={17} color={theme.textMuted} />
+        )}
         <TextInput
           value={search}
           onChangeText={setSearch}

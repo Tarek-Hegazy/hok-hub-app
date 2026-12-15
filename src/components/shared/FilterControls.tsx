@@ -62,7 +62,7 @@ export default function FilterControls({
 
   const targetHeight = showSearchInput
     ? hasFilters
-      ? SEARCH_WITH_FILTERS_HEIGHT - (compact ? 12 : 0)
+      ? SEARCH_WITH_FILTERS_HEIGHT - (compact ? 7 : 0)
       : SEARCH_ONLY_HEIGHT
     : FILTERS_ONLY_HEIGHT;
 
@@ -94,13 +94,6 @@ export default function FilterControls({
             color={theme.textSecondary}
             style={styles.searchIcon}
           /> */}
-          <TextInput
-            style={styles.input}
-            placeholder="ابحث بالاسم..."
-            placeholderTextColor={theme.textSecondary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
           {showInputClearButton ? (
             <TouchableOpacity
               onPress={() => setSearchQuery("")}
@@ -120,6 +113,13 @@ export default function FilterControls({
               style={styles.searchIcon}
             />
           )}
+          <TextInput
+            style={styles.input}
+            placeholder="ابحث بالاسم..."
+            placeholderTextColor={theme.textSecondary}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
         </View>
       )}
       <View style={styles.separator} />
@@ -214,7 +214,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderColor: theme.border,
       width: compact ? 48 : undefined,
       padding: compact ? 0 : 8,
-      height: compact ? 48 : 45,
+      height: compact ? 53 : 45,
       justifyContent: "center",
       alignItems: "center",
     },
