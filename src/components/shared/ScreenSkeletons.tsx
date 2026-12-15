@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
   row: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   card: { borderWidth: 1, borderRadius: 16, padding: 12, gap: 12 },
-  grid: { flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "space-between" },
-  accountCard: { width: "48.5%", borderWidth: 1, borderRadius: 16, padding: 10, gap: 10, marginBottom: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 0 },
+  accountCard: { width: "48%", borderWidth: 1, borderRadius: 16, padding: 10, gap: 10, marginBottom: 12 },
 });
