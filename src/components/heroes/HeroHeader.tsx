@@ -74,7 +74,6 @@ export default function HeroHeader({ hero }: Props) {
           </View>}
         </View>
 
-        <HeroHexagon hero={hero} />
         {/* <View style={styles.roleContainer}>
           <Text style={styles.roleText}>
             {hero.role?.map((r) => r.ar).join(" • ")}
@@ -88,7 +87,9 @@ export default function HeroHeader({ hero }: Props) {
         </View> */}
 
         {/* {!!hero.hero_tags?.length && (
-          <View style={styles.tagsContainer}>
+          <View style={styles.hexRow}>
+          <View style={styles.hexSide}>
+        <View style={styles.tagsContainer}>
             {hero.hero_tags.map((tag) => (
               <View key={tag} style={styles.tag}>
                 <Text style={styles.tagText}>{tag}</Text>
@@ -97,6 +98,8 @@ export default function HeroHeader({ hero }: Props) {
           </View>
         )} */}
 
+        <View style={styles.hexRow}>
+          <View style={styles.hexSide}>
         <View style={styles.tagsContainer}>
           {labels.map((label, index) => (
             <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
@@ -139,6 +142,9 @@ export default function HeroHeader({ hero }: Props) {
             ))}
           </View>
         </View>
+          </View>
+          <HeroHexagon hero={hero} />
+        </View>
       </View>
     </View>
   );
@@ -149,6 +155,8 @@ function createStyles(theme: ThemeColors) {
     hexOverlay: { position: "absolute", right: 10, top: 34 },
     heroImageHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: "62%" },
     splitGradient: { position: "absolute", left: "38%", top: 0, bottom: 0, width: "30%" },
+    hexRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10 },
+    hexSide: { flex: 1, gap: 10 },
     container: {
       marginBottom: 10,
     },
