@@ -39,7 +39,10 @@ export default function HeroHeader({ hero }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.heroImage}>
-        <ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+        <View style={styles.heroImageHalf}>
+          <ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+        </View>
+        <LinearGradient colors={["rgba(0,0,0,0)", "#000000"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.splitGradient} />
         <LinearGradient
           colors={[
             colorWithAlpha(theme.background, 0),
@@ -58,7 +61,7 @@ export default function HeroHeader({ hero }: Props) {
 
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <View style={[styles.tierBadge, { backgroundColor: getTierColor(hero.tier, theme) }]}>
+          <View style={styles.tierBadge}>
             <Text style={styles.tierText}>{hero.tier || "-"}</Text>
           </View>
 
@@ -148,13 +151,16 @@ export default function HeroHeader({ hero }: Props) {
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
-    hexOverlay: { position: "absolute", right: 6, top: 18, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 18, padding: 4 },
+    hexOverlay: { position: "absolute", right: 10, top: 34 },
+    heroImageHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: "62%" },
+    splitGradient: { position: "absolute", left: "38%", top: 0, bottom: 0, width: "30%" },
     container: {
       marginBottom: 10,
     },
 
     heroImage: {
       height: 208,
+      backgroundColor: "#000000",
       justifyContent: "flex-end",
       overflow: "hidden",
       borderTopLeftRadius: 24,
@@ -182,12 +188,12 @@ function createStyles(theme: ThemeColors) {
 
     tierBadge: {
       minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: 12,
-      borderWidth: 2, borderColor: "rgba(255,255,255,0.65)",
+      borderWidth: 1.5, borderColor: theme.primary, backgroundColor: "#111111",
       justifyContent: "center", alignItems: "center",
       shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
 
-    tierText: { color: "#111111", fontSize: 20, fontWeight: "900" },
+    tierText: { color: theme.primary, fontSize: 20, fontWeight: "900" },
 
     heroInfo: {
       flex: 1,
