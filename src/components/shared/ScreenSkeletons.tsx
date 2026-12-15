@@ -64,7 +64,7 @@ export function AccountsSkeleton() {
   const { theme } = useTheme();
   return (
     <View style={[styles.wrap, styles.grid]}>
-      {Array.from({ length: 6 }).map((_, i) => (
+      {Array.from({ length: 4 }).map((_, i) => (
         <View key={i} style={[styles.accountCard, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 110, borderRadius: 12 }} />
           <B style={{ width: "80%", height: 14 }} />
