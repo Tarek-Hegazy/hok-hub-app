@@ -108,7 +108,7 @@ export default function FilterControls({
           ) : (
             <Ionicons
               name="search"
-              size={20}
+              size={17}
               color={theme.textSecondary}
               style={styles.searchIcon}
             />
@@ -174,15 +174,13 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderRadius: 10,
       borderWidth: 1,
       borderColor: theme.border,
-      minHeight: 48,
+      minHeight: 42,
       paddingHorizontal: 10,
       paddingVertical: 4,
       marginHorizontal: 15,
       marginTop: compact ? 5 : 7,
     },
-    searchIcon: {
-      marginLeft: 10,
-    },
+    searchIcon: { width: 20, textAlign: "center" },
     input: {
       flex: 1,
       ...TYPOGRAPHY.body,
@@ -192,7 +190,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       writingDirection: "rtl",
       paddingVertical: compact ? 4 : 6,
     },
-    inputClearButton: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
+    inputClearButton: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
     separator: {
       height: 0,
     },

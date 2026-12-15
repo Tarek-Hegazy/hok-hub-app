@@ -21,6 +21,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
+import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import { RootState } from "../store/store";
@@ -238,7 +239,7 @@ export default function TeamDetailScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <ActivityIndicator color={theme.primary} size="large" style={{ marginTop: 60 }} />
+        <AppLoader visible mode="fullscreen" text="جاري تحميل بيانات الفريق..." />
       </ScreenContainer>
     );
   }

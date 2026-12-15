@@ -11,6 +11,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
@@ -385,7 +386,7 @@ export default function CommunityScreen({ route }: Props) {
         </View>
       )}
       {loading
-        ? <ActivityIndicator style={{ marginTop: 40 }} color={theme.primary} />
+        ? <AppLoader visible mode="fullscreen" text="جاري تحديث الأحداث..." />
         : (
           <FlatList
             data={events}
