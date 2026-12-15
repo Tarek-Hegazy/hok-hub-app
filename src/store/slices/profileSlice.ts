@@ -28,6 +28,7 @@ export interface Profile {
   account_type: string | null;
   is_banned?: boolean;
   last_seen_at?: string | null;
+  username_changed_at?: string | null;
   tags: ProfileTags | null;
   short_id: string | null;
   active_background_id: string | null; // ✨ أضف هذا السطر

@@ -5,11 +5,11 @@ import { sanitizeUsernameInput, USERNAME_MAX_LENGTH } from "../../utils/username
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { supabase } from "../../lib/supabaseClient";
 
-interface Props { visible: boolean; currentUsername: string; onSaveUsername: (name: string) => void; onClose: () => void }
+interface Props { visible: boolean; currentUsername: string; usernameChangedAt?: string | null; onSaveUsername: (name: string) => void; onClose: () => void }
 
 type CheckState = "idle" | "checking" | "available" | "taken" | "invalid" | "same" | "error";
 
-export default function NameActionsModal({ visible, currentUsername, onSaveUsername, onClose }: Props) {
+export default function NameActionsModal({ visible, currentUsername, usernameChangedAt, onSaveUsername, onClose }: Props) {
   const { theme } = useTheme();
   const [username, setUsername] = useState(currentUsername);
   const [check, setCheck] = useState<CheckState>("same");
@@ -51,7 +51,11 @@ export default function NameActionsModal({ visible, currentUsername, onSaveUsern
     return () => clearTimeout(timer);
   }, [username, visible, currentUsername]);
 
-  const canSave = check === "available";
+  const cooldownDaysLeft = usernameChangedAt
+    ? Math.ceil((new Date(usernameChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000 - Date.now()) / (24 * 60 * 60 * 1000))
+    : 0;
+  const inCooldown = cooldownDaysLeft > 0;
+  const canSave = check === "available" && !inCooldown;
 
   const statusText: Record<CheckState, string> = {
     idle: "",
@@ -105,6 +109,11 @@ export default function NameActionsModal({ visible, currentUsername, onSaveUsern
               {username.trim().length}/{USERNAME_MAX_LENGTH}
             </Text>
           </View>
+          <Text style={[styles.note, { color: inCooldown ? theme.error : theme.textSecondary }]}>
+            {inCooldown
+              ? `تقدر تغير اسمك تاني بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، التغيير كل 14 يوم.`
+              : "تغيير الاسم مجاني، وبعد التغيير ده تقدر تغيره تاني بعد 14 يوم."}
+          </Text>
           <View style={styles.actions}>
             <Pressable onPress={onClose}>
               <Text style={[styles.actionText, { color: theme.textSecondary }]}>إلغاء</Text>
@@ -129,6 +138,7 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 8, minHeight: 20 },
   statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
   counter: { ...TYPOGRAPHY.caption },
+  note: { ...TYPOGRAPHY.bodySmall, textAlign: "right", marginTop: 10 },
   actions: { flexDirection: "row-reverse", justifyContent: "space-between", marginTop: 16, paddingBottom: 10 },
   actionText: { ...TYPOGRAPHY.button, fontFamily: APP_FONT.semibold },
 });

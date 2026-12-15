@@ -215,8 +215,18 @@ export default function ProfileScreen() {
         Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
         return;
       }
-      const { error } = await supabase.from("profiles").update({ username }).eq("id", user.id);
-      if (error) throw error;
+      const { error } = await supabase.rpc("change_username", { p_new_username: username });
+      if (error) {
+        if (error.message?.includes("USERNAME_COOLDOWN")) {
+          Toast.show({ type: "error", text1: "لسه بدري", text2: "تغيير الاسم كل 14 يوم." });
+          return;
+        }
+        if (error.message?.includes("USERNAME_TAKEN")) {
+          Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
+          return;
+        }
+        throw error;
+      }
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({
         type: "success",
@@ -365,6 +375,7 @@ export default function ProfileScreen() {
           <NameActionsModal
             visible={isUsernameModalVisible}
             currentUsername={profile.username}
+            usernameChangedAt={profile.username_changed_at}
             onSaveUsername={handleSaveUsername}
             onClose={() => setUsernameModalVisible(false)}
           />
