@@ -55,7 +55,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       flex: 1,
-      aspectRatio: 0.92,
+      aspectRatio: 1.12,
 
       borderRadius: RADIUS.lg,
       overflow: "hidden",
@@ -78,7 +78,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.52)",
+      backgroundColor: "rgba(0,0,0,0.18)",
     },
 
     textWrap: { padding: 12, alignItems: "flex-end" },
