@@ -18,6 +18,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { fetchSpells, Spell } from "../../store/slices/spellsSlice";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -62,7 +63,7 @@ export default function SpellsListScreen() {
                 تعذر تحميل التعويذات. تحقق من اتصالك وحاول مرة أخرى.
               </Text>
               <TouchableOpacity style={styles.retryButton} onPress={retryFetch}>
-                <Ionicons name="refresh-outline" size={18} color={theme.onPrimary} />
+                <Ionicons name="refresh-outline" size={18} color={theme.onPrimaryFill} />
                 <Text style={styles.retryText}>إعادة المحاولة</Text>
               </TouchableOpacity>
             </>
@@ -134,10 +135,10 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       gap: 8,
       paddingHorizontal: 18,
-      borderRadius: 10,
-      backgroundColor: theme.primary,
+      borderRadius: RADIUS.chip,
+      backgroundColor: theme.primaryFill,
     },
-    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     refreshMessage: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
@@ -150,17 +151,17 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       backgroundColor: theme.surface,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
       padding: 12,
       minHeight: 88,
     },
     spellImage: {
       width: 60,
       height: 60,
-      borderRadius: 30,
-      borderWidth: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.focus,
       borderColor: theme.primary,
     },
     spellInfo: { flex: 1, minWidth: 0, marginRight: 12 },
