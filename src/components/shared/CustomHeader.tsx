@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, I18nManager } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +19,14 @@ import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../them
 interface CustomHeaderProps {
   title?: string;
 
+  /**
+   * Stack-screen header variant from the approved mockups: back chevron on the
+   * right, then the page title with its subtitle under it, packed right.
+   * Supplying it opts the screen into that shape; screens without it keep the
+   * centred title they have today.
+   */
+  subtitle?: string;
+
   canGoBack?: boolean;
 
   showSearch?: boolean;
@@ -31,6 +39,7 @@ interface CustomHeaderProps {
 
 export default function CustomHeader({
   title,
+  subtitle,
 
   canGoBack = false,
 
@@ -55,6 +64,45 @@ export default function CustomHeader({
   const taglineColor = isDark ? "#FFFFFF" : "#4A3A22";
 
   const styles = useMemo(() => createStyles(theme), [theme]);
+
+  if (title && subtitle) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.navbar,
+            paddingTop: insets.top,
+            height: HEADER.large + insets.top,
+            justifyContent: "flex-end",
+          },
+        ]}
+      >
+        <View
+          style={{
+            flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+            alignItems: "center",
+            gap: 6,
+            paddingHorizontal: 15,
+            paddingBottom: 8,
+          }}
+        >
+          <TouchableOpacity
+            style={{ width: 26, height: 34, alignItems: "center", justifyContent: "center" }}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primaryLight} />
+          </TouchableOpacity>
+          <View style={{ flexShrink: 1 }}>
+            <Text style={styles.pageTitle} numberOfLines={1}>{title}</Text>
+            <Text style={styles.pageSub} numberOfLines={1}>{subtitle}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -139,6 +187,23 @@ export default function CustomHeader({
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    pageTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 26,
+      lineHeight: 34,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    pageSub: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 1,
+    },
     container: {
       backgroundColor: theme.navbar,
 
