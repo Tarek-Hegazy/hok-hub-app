@@ -54,7 +54,9 @@ export default function BottomSheet({
               borderTopColor: theme.goldHairline,
               padding,
             },
-            maxHeightRatio ? { maxHeight: `${maxHeightRatio * 100}%` as const } : null,
+            maxHeightRatio
+              ? { maxHeight: `${maxHeightRatio * 100}%` as `${number}%` }
+              : null,
           ]}
           onPress={() => {}}
         >
