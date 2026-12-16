@@ -666,17 +666,19 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       maxWidth: "48.5%",
       marginBottom: 10,
-      borderRadius: 13,
+      borderRadius: 14,
       borderWidth: 1,
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
       overflow: "hidden",
     },
-    cardImage: { width: "100%", height: 110 },
+    cardImage: { width: "100%", height: 104 },
     mineBadge: {
       position: "absolute",
       top: 8,
-      start: 8,
+      // The owner pill owns the right corner; the mockup puts "عرضي" on the
+      // opposite one, and `start` collided with it under RTL.
+      left: 8,
       backgroundColor: theme.primary,
       borderRadius: 10,
       paddingHorizontal: 7,
@@ -694,7 +696,7 @@ const createStyles = (theme: ThemeColors) =>
   },
     mineBadgeText: { ...TYPOGRAPHY.chip, fontSize: 11, lineHeight: 15, color: theme.onPrimary, fontFamily: APP_FONT.bold },
     cardBody: { padding: 8, gap: 3 },
-    cardTitle: { ...TYPOGRAPHY.bodySmall, lineHeight: 20, color: theme.textPrimary, fontFamily: APP_FONT.bold },
+    cardTitle: { fontFamily: APP_FONT.bold, fontSize: 11.5, lineHeight: 17, color: theme.textPrimary, textAlign: "right" },
     cardPrice: { ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19, color: theme.primary, fontFamily: APP_FONT.bold },
     priceRow: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
