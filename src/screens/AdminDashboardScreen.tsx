@@ -64,6 +64,7 @@ export default function AdminDashboardScreen() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [search, setSearch] = useState("");
+  const [sectionViews, setSectionViews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export default function AdminDashboardScreen() {
     if (!error && Array.isArray(data)) setReports(data);
   }, []);
 
-  useEffect(() => { void loadReports(); }, [loadReports]);
+  useEffect(() => { void loadReports(); supabase.from("section_views").select("*").then(({data}) => { if (data) setSectionViews(data); }); }, [loadReports]);
 
   const loadFeedback = useCallback(async () => {
     const { data, error } = await supabase.rpc("admin_list_feedback", { p_limit: 50 });
@@ -217,9 +218,13 @@ export default function AdminDashboardScreen() {
                 </View>
               ))}
             </View>
+            <Text style={styles.sectionTitle}>مشاهدات الأقسام</Text>
+            {sectionViews.map((v: any) => (
+              <Text key={v.section_key} style={styles.userMeta}>{v.section_key}: {v.view_count}</Text>
+            ))}
             <TextInput
               style={styles.search}
-              placeholder="ابحث بالاسم أو الإيميل"
+              placeholder="ابحث بالـ ID أو الاسم أو الإيميل"
               placeholderTextColor={theme.textMuted}
               value={search}
               onChangeText={setSearch}
