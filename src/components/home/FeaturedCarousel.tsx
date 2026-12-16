@@ -355,10 +355,10 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     counterText: {
       fontFamily: TYPOGRAPHY.badge.fontFamily,
-      fontSize: 10,
-      color: "rgba(246,240,228,0.8)",
-      textShadowColor: "rgba(0,0,0,0.6)",
-      textShadowRadius: 3,
+      fontSize: 10.5,
+      color: "rgba(246,240,228,0.95)",
+      textShadowColor: "rgba(0,0,0,0.9)",
+      textShadowRadius: 4,
     },
 
     // --- remote carousel rows from the database keep the original treatment ---
