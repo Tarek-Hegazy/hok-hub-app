@@ -102,21 +102,21 @@ export default function FilterControls({
               <Ionicons
                 name="close-circle"
                 size={20}
-                color={theme.textSecondary}
+                color={theme.placeholder}
               />
             </TouchableOpacity>
           ) : (
             <Ionicons
               name="search"
               size={17}
-              color={theme.textSecondary}
+              color={theme.placeholder}
               style={styles.searchIcon}
             />
           )}
           <TextInput
             style={styles.input}
             placeholder="ابحث بالاسم..."
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.placeholder}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -170,22 +170,22 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     searchContainer: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      backgroundColor: theme.background,
-      borderRadius: 10,
+      backgroundColor: theme.card,
+      borderRadius: 12,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
       minHeight: 42,
       paddingHorizontal: 12,
       gap: 8,
       paddingVertical: 4,
       marginHorizontal: 15,
-      marginTop: compact ? 5 : 7,
+      marginTop: compact ? 5 : 12,
     },
     searchIcon: { width: 20, textAlign: "center" },
     input: {
       flex: 1,
       ...TYPOGRAPHY.body,
-      fontSize: 14,
+      fontSize: 12.5,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
