@@ -209,7 +209,14 @@ export default function FeaturedCarousel() {
     >
       <ImageWithFallback uri={item.image_url} style={styles.image} />
 
-      <View style={styles.overlay} />
+      {/* A bottom-anchored scrim, not a flat wash: the art stays visible in the
+          upper half and only the strip under the headline darkens. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"]}
+        locations={[0, 0.46, 0.74, 1]}
+        style={styles.overlay}
+      />
 
       {item.badge_text ? (
         <View style={styles.badge}>
@@ -356,8 +363,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     // --- remote carousel rows from the database keep the original treatment ---
     overlay: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.55)",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: "68%",
     },
 
     badge: {
