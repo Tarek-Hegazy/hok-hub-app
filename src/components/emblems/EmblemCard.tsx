@@ -7,7 +7,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Emblem } from "../../store/slices/emblemsSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { localizedText } from "../heroes/heroData";
 
 interface Props {
@@ -40,23 +40,23 @@ const createStyles = (theme: ThemeColors) =>
     container: {
       width: "32%",
       alignItems: "center",
-      paddingTop: 11,
-      paddingBottom: 10,
-      paddingHorizontal: 6,
-      marginBottom: 8,
-      borderRadius: 14,
+      paddingTop: SPACING.sm,
+      paddingBottom: SPACING.sm,
+      paddingHorizontal: SPACING.xs,
+      marginBottom: SPACING.xs,
+      borderRadius: RADIUS.card,
       backgroundColor: theme.card,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
 
     icon: {
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
 
       borderRadius: RADIUS.pill,
 
-      marginBottom: 6,
+      marginBottom: SPACING.xs,
     },
 
     iconBadge: {
@@ -76,8 +76,8 @@ const createStyles = (theme: ThemeColors) =>
 
       fontFamily: APP_FONT.bold,
 
-      lineHeight: 18,
-      minHeight: 36,
+      lineHeight: 16,
+      minHeight: 16,
       alignSelf: "stretch",
       writingDirection: "rtl",
     },

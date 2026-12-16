@@ -246,8 +246,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
-      marginTop: 15,
-      marginBottom: 10,
+      marginTop: SPACING.sm,
+      marginBottom: SPACING.sm,
     },
     sectionHeadRight: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
@@ -273,12 +273,12 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     scrollContent: {
       paddingTop: 2,
       paddingHorizontal: SPACING.md,
-      paddingBottom: SPACING.xxl * 2,
+      paddingBottom: SPACING.lg,
       flexGrow: 1,
     },
 
     categoryContainer: {
-      marginBottom: SPACING.xxl,
+      marginBottom: SPACING.md,
     },
 
     categoryTitle: {
@@ -286,7 +286,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       color: theme.textHighlight,
 
-      marginBottom: SPACING.lg,
+      marginBottom: SPACING.sm,
 
       paddingHorizontal: SPACING.xs,
 
@@ -331,10 +331,10 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       textAlign: "center",
 
-      marginTop: SPACING.sm,
+      marginTop: SPACING.xs,
 
-      minHeight: 36,
-      lineHeight: 18,
+      minHeight: 16,
+      lineHeight: 16,
       writingDirection: "rtl",
     },
 
@@ -355,7 +355,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       textAlign: "center",
     },
     arcanaSection: {
-      marginTop: 20,
+      marginTop: 0,
     },
 
     arcanaTitle: {
@@ -371,9 +371,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     tabsContainer: {
       flexDirection: "row",
 
-      gap: 8,
+      gap: SPACING.sm,
 
-      marginBottom: 10,
+      marginBottom: SPACING.sm,
     },
 
     tabChip: {
