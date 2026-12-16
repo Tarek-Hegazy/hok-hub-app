@@ -30,6 +30,7 @@ import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
+import { LinearGradient } from "expo-linear-gradient";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
@@ -69,6 +70,11 @@ const getArabicCategories = (field: any): string[] => {
 //     {} as Record<string, Equipment[]>,
 //   );
 // };
+
+// A colour at zero alpha, so a fade ends in its own backdrop rather than in
+// transparent black, which reads as a smudge on a light ground.
+const fadeOut = (color: string) =>
+  /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}00` : "transparent";
 
 export default function EquipmentsListScreen() {
   const { theme } = useTheme();
@@ -172,6 +178,7 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
+      <View style={styles.chipsWrap}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -204,6 +211,24 @@ export default function EquipmentsListScreen() {
           );
         })}
       </ScrollView>
+
+        {/* The row scrolls past both edges; these soften the cut instead of
+            leaving half a chip pressed against the margin. */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={[theme.navbar, fadeOut(theme.navbar)]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.chipFade, styles.chipFadeLeft]}
+        />
+        <LinearGradient
+          pointerEvents="none"
+          colors={[fadeOut(theme.navbar), theme.navbar]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.chipFade, styles.chipFadeRight]}
+        />
+      </View>
 
       <View style={styles.sectionHead}>
         <View style={styles.sectionHeadRight}>
@@ -408,6 +433,16 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
 
+    chipsWrap: { position: "relative" },
+    chipFade: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      width: 22,
+      zIndex: 2,
+    },
+    chipFadeLeft: { left: 0 },
+    chipFadeRight: { right: 0 },
     tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
