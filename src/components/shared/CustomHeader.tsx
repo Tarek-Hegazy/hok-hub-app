@@ -15,7 +15,6 @@ import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../them
 // The branded home header (logo + wordmark + tagline) keeps its own dark
 // background in both themes, so the gradient wordmark and the tagline stay
 // readable on the cream light background. Other screens keep the themed bar.
-const BRAND_HEADER_BG = "#141414";
 
 interface CustomHeaderProps {
   title?: string;
@@ -54,7 +53,7 @@ export default function CustomHeader({
       style={[
         styles.container,
         {
-          backgroundColor: title ? theme.navbar : BRAND_HEADER_BG,
+          backgroundColor: theme.navbar,
           paddingTop: insets.top,
           height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },

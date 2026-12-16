@@ -93,7 +93,9 @@ export const darkColors: ThemeColors = {
 
   surfaceElevated: "#2A2A2A",
 
-  navbar: "#141414",
+  // Deliberately the same value as `background`: the header must never read
+  // as a separate strip above the page. Change both together or not at all.
+  navbar: "#111111",
   inputBackground: "#1D1D1D",
 
   textPrimary: "#FFFFFF",
@@ -158,7 +160,7 @@ export const lightColors: ThemeColors = {
   surface: "#FFFDF8",
   surfaceElevated: "#FAF5EA",
 
-  navbar: "#FFFDF8",
+  navbar: "#F6F0E4",
   inputBackground: "#FFFDF8",
 
   textPrimary: "#1A2230",
