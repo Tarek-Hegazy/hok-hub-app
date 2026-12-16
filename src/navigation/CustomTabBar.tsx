@@ -66,7 +66,7 @@ const TabBarButton = ({
         <Ionicons name={finalIconName} size={23} color={tint} />
         {badgeCount && badgeCount > 0 ? (
           <View style={[styles.countBadge, { backgroundColor: theme.error }]}>
-            <Text style={styles.countBadgeText}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
+            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
           </View>
         ) : badge ? (
           <View style={[styles.dotBadge, { backgroundColor: theme.error }]} />
@@ -289,7 +289,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   countBadgeText: {
-    color: theme.onImage,
     fontSize: 10,
     fontFamily: APP_FONT.bold,
   },
