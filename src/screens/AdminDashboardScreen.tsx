@@ -321,6 +321,14 @@ export default function AdminDashboardScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+              {[1,3,7,30,0].map((d) => (
+                <TouchableOpacity key={d} onPress={async () => { await supabase.rpc("admin_mute_user_days", { p_user_id: item.id, p_days: d }); load(search); }}
+                  style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: "#444" }}>
+                  <Text style={{ color: "#fff", fontSize: 10 }}>{d === 0 ? "فك الميوت" : `ميوت ${d} يوم`}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             {!item.is_admin && (
               <TouchableOpacity
                 style={[
