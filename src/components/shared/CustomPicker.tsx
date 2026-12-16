@@ -209,7 +209,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.inputBorder,
       paddingHorizontal: 12,
-      height: compact ? 53 : 45,
+      height: compact ? 39 : 45,
       flex: 1,
     },
     pickerButtonText: {

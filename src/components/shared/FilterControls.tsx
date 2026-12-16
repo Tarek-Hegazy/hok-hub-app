@@ -67,8 +67,11 @@ export default function FilterControls({
     : FILTERS_ONLY_HEIGHT;
 
   // ثانيًا، نستخدم الارتفاع الصحيح في الأنميشن
-  const containerHeight =
-    alwaysVisible || !animation
+  // In compact mode the fixed height left a tail of empty space under the
+  // filter row, so the block sizes itself to its content instead.
+  const containerHeight = compact
+    ? undefined
+    : alwaysVisible || !animation
       ? targetHeight
       : animation.interpolate({
           inputRange: [0, 1],
@@ -213,7 +216,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderColor: theme.goldHairline,
       width: compact ? 48 : undefined,
       padding: compact ? 0 : 8,
-      height: compact ? 53 : 45,
+      height: compact ? 39 : 45,
       justifyContent: "center",
       alignItems: "center",
     },
