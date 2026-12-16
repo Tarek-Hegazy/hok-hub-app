@@ -325,7 +325,7 @@ function createStyles(theme: ThemeColors) {
 
     difficultySegment: {
       flex: 1,
-      height: 3,
+      height: 6,
       borderRadius: RADIUS.pill,
     },
 

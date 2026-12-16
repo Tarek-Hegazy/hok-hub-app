@@ -5,7 +5,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 
-const SIZE = 132, C = SIZE / 2, R = 44;
+const SIZE = 168, C = SIZE / 2, R = 48;
 const TIER_SCORE: Record<string, number> = { S: 1, A: 0.8, B: 0.6, C: 0.4, D: 0.2 };
 
 function num(v: unknown): number {
@@ -39,13 +39,13 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
         {axes.map((a, i) => { const [x, y] = point(i, Math.max(0.08, a.value)); return <Circle key={i} cx={x} cy={y} r={3} fill={theme.primary} />; })}
       </Svg>
       {axes.map((a, i) => {
-        const [x, y] = point(i, 1.32);
-        return <Text key={a.label} style={[styles.label, { color: theme.textPrimary, left: x - 28, top: y - 8 }]}>{a.label}</Text>;
+        const [x, y] = point(i, 1.22);
+        return <Text key={a.label} style={[styles.label, { color: theme.textPrimary, left: x - 26, top: y - 7 }]}>{a.label}</Text>;
       })}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  wrap: { width: SIZE, height: SIZE, alignSelf: "center", marginTop: 6 },
-  label: { position: "absolute", width: 56, textAlign: "center", fontSize: 10, fontFamily: APP_FONT.bold },
+  wrap: { width: SIZE, height: SIZE, alignSelf: "center", marginTop: 6, overflow: "visible" },
+  label: { position: "absolute", width: 52, textAlign: "center", fontSize: 9, lineHeight: 14, fontFamily: APP_FONT.bold },
 });
