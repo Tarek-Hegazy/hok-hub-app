@@ -160,7 +160,7 @@ export default function UserProfileHeader({
                 )}
                 <TouchableOpacity style={styles.idContainer} onPress={onCopyId}>
                   <Ionicons name="copy-outline" size={12} color="#CFC6B4" />
-                  <Text style={styles.shortId}>ID: {profile.short_id}</Text>
+                  <Text style={styles.shortId}>ID: {profile.short_id ?? "—"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
