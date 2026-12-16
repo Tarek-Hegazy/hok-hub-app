@@ -77,6 +77,7 @@ export default function EquipmentsListScreen() {
   // const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
   const navigation = useNavigation<AppNavigationProp>();
 
+  const chipsRef = useRef<ScrollView | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -176,6 +177,13 @@ export default function EquipmentsListScreen() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.tabsWrap}
         style={styles.tabsScroll}
+        // The web build lays a horizontal row out from the left, so the row is
+        // parked at its end: the first category then sits on the right edge and
+        // the rest run off to the left, which is how the mockup reads.
+        onContentSizeChange={(w) => {
+          if (!I18nManager.isRTL) chipsRef.current?.scrollToEnd({ animated: false });
+        }}
+        ref={chipsRef}
       >
         {categories.map((cat) => {
           const active = selectedCategory === cat;
