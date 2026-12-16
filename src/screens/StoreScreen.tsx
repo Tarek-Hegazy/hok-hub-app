@@ -9,8 +9,9 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { AppNavigationProp } from "../navigation/types";
-import { PAGE_TYPE, SECTION_TYPE, APP_FONT } from "../theme/typography";
+import { PAGE_TYPE, APP_FONT } from "../theme/typography";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,30 +48,33 @@ export default function StoreScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
+      <View style={styles.topbar}>
         <Text style={styles.title}>المتجر</Text>
         <Text style={styles.subtitle}>اختر الخدمة التي تريدها</Text>
       </View>
 
-      <View style={styles.sectionHead}>
-        <View style={styles.sectionRule} />
-        <View>
-          <Text style={styles.sectionTitle}>الخدمات</Text>
-          <Text style={styles.sectionSub}>الشحن والحسابات</Text>
-        </View>
-      </View>
-
-      <View style={styles.list}>
+      <View style={styles.tiles}>
         {services.map((service) => (
-          <TouchableOpacity key={service.key} style={styles.card} onPress={service.onPress}>
-            <View style={styles.iconTile}>
-              <Ionicons name={service.icon} size={21} color={theme.primary} />
+          <TouchableOpacity key={service.key} style={styles.tile} activeOpacity={0.9} onPress={service.onPress}>
+            <LinearGradient
+              colors={[theme.primary + "24", theme.card + "00"]}
+              start={{ x: 0.84, y: 0 }}
+              end={{ x: 0.2, y: 1 }}
+              style={StyleSheet.absoluteFill as any}
+              pointerEvents="none"
+            />
+            <View style={styles.tileHead}>
+              <View style={styles.ring}>
+                <Ionicons name={service.icon} size={24} color={theme.primary} />
+              </View>
+              <View style={styles.tileInfo}>
+                <Text style={styles.tileTitle}>{service.title}</Text>
+              </View>
+              <View style={styles.tileChevron}>
+                <Ionicons name="chevron-back" size={15} color={theme.primary} />
+              </View>
             </View>
-            <View style={styles.cardInfo}>
-              <Text style={styles.cardTitle}>{service.title}</Text>
-              <Text style={styles.cardDescription} numberOfLines={2}>{service.description}</Text>
-            </View>
-            <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
+            <Text style={styles.tileDesc}>{service.description}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -85,36 +89,47 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
       paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
     },
-    header: { paddingHorizontal: 15, paddingTop: 16 },
+    topbar: { paddingHorizontal: 20, paddingTop: 16 },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
     subtitle: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
-    sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 15, marginTop: 14, marginBottom: 8 },
-    sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
-    sectionTitle: { ...SECTION_TYPE.title, color: theme.textPrimary, textAlign: "right" },
-    sectionSub: { ...SECTION_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: -1 },
-    list: { paddingHorizontal: 15, gap: 10 },
-    card: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 10,
+    tiles: { flex: 1, justifyContent: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 94 },
+    tile: {
+      borderRadius: 18,
+      padding: 16,
       backgroundColor: theme.card,
-      borderRadius: 16,
       borderWidth: 1,
-      borderColor: theme.primary + "42",
-      paddingHorizontal: 12,
-      paddingVertical: 12,
+      borderColor: theme.primary + "33",
+      overflow: "hidden",
     },
-    iconTile: {
-      width: 44,
-      height: 44,
-      borderRadius: 12,
+    tileHead: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
+    ring: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: theme.primary + "1F",
-      borderWidth: 1,
-      borderColor: theme.primary + "45",
+      borderWidth: 1.5,
+      borderColor: theme.primary + "38",
+      backgroundColor: theme.surfaceElevated,
     },
-    cardInfo: { flex: 1, minWidth: 0 },
-    cardTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.cream, textAlign: "right" },
-    cardDescription: { fontSize: 11, lineHeight: 17, color: theme.textSecondary, textAlign: "right", marginTop: 2 },
+    tileInfo: { flex: 1, minWidth: 0, alignItems: "flex-end" },
+    tileTitle: { fontFamily: APP_FONT.bold, fontSize: 18, lineHeight: 26, color: theme.textPrimary, textAlign: "right" },
+    tileChevron: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: theme.primary + "24",
+      backgroundColor: theme.primary + "14",
+    },
+    tileDesc: {
+      marginTop: 10,
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      textAlign: "right",
+    },
   });
