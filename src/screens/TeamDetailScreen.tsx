@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  I18nManager,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -28,7 +29,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
-import { RADIUS, BORDER } from "../theme/layout";
+import { RADIUS, BORDER, SPACING } from "../theme/layout";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -522,9 +523,22 @@ export default function TeamDetailScreen() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const mine = item.sender_id === session?.user.id;
+            const previous = index > 0 ? messages[index - 1] : undefined;
+            const startsNewDay =
+              index > 0 &&
+              Boolean(previous) &&
+              !isSameLocalDay(new Date(previous!.created_at), new Date(item.created_at));
             return (
+              <>
+              {startsNewDay ? (
+                <View style={styles.dayDivider}>
+                  <View style={styles.dayDividerLine} />
+                  <Text style={styles.dayDividerText}>{formatChatDayLabel(item.created_at)}</Text>
+                  <View style={styles.dayDividerLine} />
+                </View>
+              ) : null}
               <TouchableOpacity
                 activeOpacity={0.9}
                 onLongPress={() => setReportTarget(item)}
@@ -536,6 +550,7 @@ export default function TeamDetailScreen() {
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
                 </Text>
               </TouchableOpacity>
+              </>
             );
           }}
         />
@@ -602,6 +617,33 @@ export default function TeamDetailScreen() {
   );
 }
 
+const startOfLocalDay = (value: Date): Date => {
+  const day = new Date(value);
+  day.setHours(0, 0, 0, 0);
+  return day;
+};
+
+const isSameLocalDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/** «اليوم» / «أمس» / «الاثنين ١٥ ديسمبر ٢٠٢٦» — computed at render time, never stored. */
+const formatChatDayLabel = (createdAt: string): string => {
+  const messageDay = startOfLocalDay(new Date(createdAt));
+  const today = startOfLocalDay(new Date());
+  const dayDiff = Math.round((today.getTime() - messageDay.getTime()) / 86400000);
+  if (dayDiff === 0) return "اليوم";
+  if (dayDiff === 1) return "أمس";
+  const parts = new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).formatToParts(messageDay);
+  return parts.filter((part) => part.type !== "literal").map((part) => part.value).join(" ");
+};
+
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   list: { padding: 16, paddingBottom: 24 },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
@@ -637,6 +679,21 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   messageText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
   myMessageText: { color: theme.onPrimaryFill },
   messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
+  dayDivider: {
+    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+    alignItems: "center",
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  dayDividerLine: { flex: 1, height: BORDER.hairline, backgroundColor: theme.goldHairline, borderRadius: RADIUS.xs },
+  dayDividerText: {
+    ...TYPOGRAPHY.caption,
+    color: theme.textSecondary,
+    textAlign: "center",
+    writingDirection: "rtl",
+    paddingHorizontal: SPACING.xs,
+  },
   composer: {
     flexDirection: "row-reverse",
     alignItems: "center",
