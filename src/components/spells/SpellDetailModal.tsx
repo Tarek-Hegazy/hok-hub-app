@@ -45,26 +45,30 @@ export default function SpellDetailModal({ item, onClose }: Props) {
               <Ionicons name="close" size={24} color={theme.textPrimary} />
             </TouchableOpacity>
 
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.scrollContent}
-            >
-              <View style={styles.header}>
-                <View style={styles.heroRow}>
-                  <ImageWithFallback
-                    uri={item.image_url}
-                    style={styles.itemImage}
-                  />
+            {/* The mockup keeps the name and the art pinned: only the cards
+                below scroll, so the spell never loses its identity. */}
+            <View style={styles.header}>
+              <View style={styles.heroRow}>
+                <ImageWithFallback
+                  uri={item.image_url}
+                  style={styles.itemImage}
+                />
 
-                  <View style={styles.infoContainer}>
-                    <Text style={styles.itemName}>{item.name?.ar}</Text>
+                <View style={styles.infoContainer}>
+                  <Text style={styles.itemName}>{item.name?.ar}</Text>
 
-                    {!!item.name?.en && (
-                      <Text style={styles.englishName}>{item.name.en}</Text>
-                    )}
-                  </View>
+                  {!!item.name?.en && (
+                    <Text style={styles.englishName}>{item.name.en}</Text>
+                  )}
                 </View>
               </View>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={styles.scroll}
+              contentContainerStyle={styles.scrollContent}
+            >
 
               {/* The cooldown stands on its own: a spell can have one without
                   recommended roles, and it is not a role chip. */}
@@ -177,8 +181,9 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.goldHairline,
     },
-    scrollContent: { padding: 14 },
-    header: { marginBottom: 0 },
+    scroll: { flexShrink: 1 },
+    scrollContent: { paddingHorizontal: 14, paddingBottom: 14 },
+    header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
     heroRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
