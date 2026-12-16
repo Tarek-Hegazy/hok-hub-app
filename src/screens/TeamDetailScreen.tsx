@@ -28,6 +28,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
+import { RADIUS, BORDER } from "../theme/layout";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -385,8 +386,8 @@ export default function TeamDetailScreen() {
                   <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primary : theme.surface }}>
-                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimary : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
+                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, borderColor: theme.goldHairline }}>
+                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -579,7 +580,7 @@ export default function TeamDetailScreen() {
               maxLength={2000}
             />
             <TouchableOpacity style={[styles.sendButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => void send()}>
-              <Ionicons name="send" size={19} color={theme.onPrimary} />
+              <Ionicons name="send" size={19} color={theme.onPrimaryFill} />
             </TouchableOpacity>
           </View>
         ) : null}
@@ -610,8 +611,8 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
   hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
   nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, alignSelf: "flex-end", maxWidth: "100%" },
-  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden", alignSelf: "flex-end" },
-  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 46, borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: theme.surface },
+  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldRim, borderRadius: RADIUS.sm, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden", alignSelf: "flex-end" },
+  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 46, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.card, paddingHorizontal: 12, backgroundColor: theme.surface },
   pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
   fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
   memberRow: {
@@ -619,22 +620,22 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     gap: 10,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: 14,
+    borderWidth: BORDER.hairline,
+    borderColor: theme.goldHairline,
+    borderRadius: RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800" },
   kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontWeight: "700" },
-  approveButton: { backgroundColor: theme.primary, borderRadius: 999, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
-  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "800" },
-  bubble: { maxWidth: "82%", borderRadius: 16, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
-  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primary },
-  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+  approveButton: { backgroundColor: theme.primaryFill, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
+  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontWeight: "800" },
+  bubble: { maxWidth: "82%", borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
+  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primaryFill },
+  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline },
   senderName: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800", textAlign: "right" },
   messageText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  myMessageText: { color: theme.onPrimary },
+  myMessageText: { color: theme.onPrimaryFill },
   messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
   composer: {
     flexDirection: "row-reverse",
@@ -642,18 +643,18 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: theme.border,
-    backgroundColor: theme.background,
+    borderTopWidth: BORDER.hairline,
+    borderTopColor: theme.goldHairline,
+    backgroundColor: theme.surface,
   },
   composerInput: {
     flex: 1,
     ...TYPOGRAPHY.body,
     maxHeight: 110,
     minHeight: 46,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: 14,
+    borderWidth: BORDER.hairline,
+    borderColor: theme.goldHairline,
+    borderRadius: RADIUS.card,
     paddingHorizontal: 13,
     paddingVertical: 10,
     backgroundColor: theme.surface,
@@ -661,20 +662,20 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     textAlign: "right",
     writingDirection: "rtl",
   },
-  sendButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" },
-  leaveButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
-  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 10 },
-  headerImage: { width: 44, height: 44, borderRadius: 14, overflow: "hidden" },
-  settingsButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  sendButton: { width: 46, height: 46, borderRadius: RADIUS.pill, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
+  leaveButton: { width: 46, height: 46, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
+  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 10 },
+  headerImage: { width: 44, height: 44, borderRadius: RADIUS.card, overflow: "hidden" },
+  settingsButton: { width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
   redDot: { position: "absolute", top: 6, left: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error },
-  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
+  modalBackdrop: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },
+  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: RADIUS.xxl, borderTopRightRadius: RADIUS.xxl, maxHeight: "92%" },
   requestCard: { gap: 6 },
   requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
-  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border },
-  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border, paddingHorizontal: 10 },
+  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline },
+  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline, paddingHorizontal: 10 },
   emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
-  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
+  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 14 },
 });
