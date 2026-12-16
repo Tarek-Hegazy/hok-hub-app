@@ -16,6 +16,7 @@ import { Hero, HeroBuild } from "../../store/slices/heroesSlice";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { getHeroBuilds, localizedText } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   builds: Hero["builds"];
@@ -201,9 +202,9 @@ function createStyles(theme: ThemeColors) {
     tabChip: {
       backgroundColor: theme.surfaceElevated,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
       paddingHorizontal: 14,
       paddingVertical: 8,
     },
@@ -239,8 +240,8 @@ function createStyles(theme: ThemeColors) {
       gap: 8,
       paddingHorizontal: 8,
       paddingVertical: 10,
-      borderRadius: 16,
-      borderWidth: 1,
+      borderRadius: RADIUS.lg,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
     },
@@ -272,7 +273,7 @@ function createStyles(theme: ThemeColors) {
 
       backgroundColor: theme.contentOverlay,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
 
       borderColor: theme.accent,
     },
@@ -293,8 +294,8 @@ function createStyles(theme: ThemeColors) {
     arcanaContainer: {
       gap: 8,
       padding: 12,
-      borderRadius: 14,
-      borderWidth: 1,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surface,
     },
@@ -312,8 +313,8 @@ function createStyles(theme: ThemeColors) {
       minHeight: 82,
       margin: 3,
       paddingVertical: 5,
-      borderRadius: 10,
-      borderWidth: 1,
+      borderRadius: RADIUS.chip,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
 
@@ -324,7 +325,7 @@ function createStyles(theme: ThemeColors) {
       width: 40,
       height: 40,
 
-      borderRadius: 20,
+      borderRadius: RADIUS.xl,
     },
 
     arcanaCount: {
@@ -353,8 +354,8 @@ function createStyles(theme: ThemeColors) {
       alignItems: "center",
       minWidth: 76,
       padding: 8,
-      borderRadius: 12,
-      borderWidth: 1,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
     },
@@ -363,9 +364,9 @@ function createStyles(theme: ThemeColors) {
       width: 40,
       height: 40,
 
-      borderRadius: 20,
+      borderRadius: RADIUS.xl,
 
-      borderWidth: 2,
+      borderWidth: BORDER.focus,
 
       borderColor: theme.primary,
     },
@@ -382,12 +383,12 @@ function createStyles(theme: ThemeColors) {
       width: "100%",
       maxWidth: 440,
       maxHeight: "82%",
-      borderRadius: 20,
-      borderWidth: 1,
+      borderRadius: RADIUS.xl,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
       overflow: "hidden",
-      shadowColor: "#000000",
+      shadowColor: theme.shadowInk,
       shadowOpacity: 0.45,
       shadowRadius: 20,
       shadowOffset: { width: 0, height: 18 },
@@ -403,11 +404,11 @@ function createStyles(theme: ThemeColors) {
       textAlign: "right",
       writingDirection: "rtl",
     },
-    closeButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
+    closeButton: { width: 44, height: 44, borderRadius: RADIUS.pill, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
     quickViewContent: { alignItems: "center", padding: 15, gap: 10 },
-    quickViewImage: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: theme.goldHairline },
+    quickViewImage: { width: 76, height: 76, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline },
     quickViewCost: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 20, color: theme.primary },
-    quickViewGroup: { width: "100%", borderRadius: 14, padding: 10, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.separator },
+    quickViewGroup: { width: "100%", borderRadius: RADIUS.card, padding: 10, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.separator },
     quickViewLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12,

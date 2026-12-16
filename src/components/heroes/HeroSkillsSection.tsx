@@ -11,6 +11,7 @@ import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
 const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
@@ -227,7 +228,7 @@ const createStyles = (theme: ThemeColors) =>
       minWidth: 64,
       paddingVertical: 5,
       paddingHorizontal: 4,
-      borderRadius: 10,
+      borderRadius: RADIUS.chip,
       borderBottomWidth: 2,
       borderBottomColor: "transparent",
       backgroundColor: "transparent",
@@ -242,8 +243,8 @@ const createStyles = (theme: ThemeColors) =>
     skillTabImage: {
       width: 52,
       height: 52,
-      borderRadius: 26,
-      borderWidth: 1,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
       borderColor: theme.primary,
     },
 
@@ -260,13 +261,13 @@ const createStyles = (theme: ThemeColors) =>
 
       paddingHorizontal: 6,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
     },
 
     skillBadgeActive: {
       backgroundColor: theme.badgeBackground,
       borderColor: theme.primary,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
     },
 
     skillBadgeText: {
@@ -314,7 +315,7 @@ const createStyles = (theme: ThemeColors) =>
       width: 72,
       height: 72,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
     },
 
@@ -341,8 +342,8 @@ const createStyles = (theme: ThemeColors) =>
 
     tag: {
       backgroundColor: theme.badgeBackground,
-      borderRadius: 999,
-      borderWidth: 1,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       paddingHorizontal: 8,
@@ -364,13 +365,13 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       lineHeight: 22,
     },
-    videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+    videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: RADIUS.chip, paddingHorizontal: 14, paddingVertical: 9 },
     videoButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
     videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
-    videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: 14, overflow: "hidden" },
+    videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: RADIUS.card, overflow: "hidden" },
     videoPlayer: { flex: 1, backgroundColor: "#000" },
-    videoFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.8)", padding: 12, borderRadius: 10 },
+    videoFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.8)", padding: 12, borderRadius: RADIUS.chip },
     videoFallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
     videoFallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
-    videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(0,0,0,0.7)", alignItems: "center", justifyContent: "center" },
+    videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: RADIUS.pill, backgroundColor: theme.inkPill, alignItems: "center", justifyContent: "center" },
   });

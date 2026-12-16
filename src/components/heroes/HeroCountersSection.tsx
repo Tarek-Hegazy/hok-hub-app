@@ -10,6 +10,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   goodAgainst: Hero["goodAgainstHeroIds"];
@@ -186,9 +187,9 @@ function createStyles(theme: ThemeColors) {
     card: {
       backgroundColor: theme.surface,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
 
-      borderRadius: 14,
+      borderRadius: RADIUS.card,
 
       padding: 12,
 

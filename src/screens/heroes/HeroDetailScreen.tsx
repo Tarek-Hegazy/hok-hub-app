@@ -309,8 +309,8 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     emptyState: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: SPACING.sm },
     emptyMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "center" },
-    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primary, alignItems: "center" },
-    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primaryFill, alignItems: "center" },
+    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     centered: {
       flex: 1,
       justifyContent: "center",
@@ -371,9 +371,9 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
     },
-    collapsedAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: theme.border },
+    collapsedAvatar: { width: 38, height: 38, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.border },
     collapsedBadges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 4 },
-    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
     collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
       flexDirection: "row",
@@ -410,7 +410,7 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: RADIUS.sm,
 
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
 
       justifyContent: "center",
       alignItems: "center",

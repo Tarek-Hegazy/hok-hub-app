@@ -7,6 +7,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { getHeroTextList } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 type Props = {
   playstyleTips?: unknown;
@@ -36,9 +37,9 @@ function TipsCard({
     <View
       style={{
         backgroundColor: theme.surface,
-        borderWidth: 1,
+        borderWidth: BORDER.hairline,
         borderColor: color,
-        borderRadius: 14,
+        borderRadius: RADIUS.card,
         overflow: "hidden",
         marginBottom: 10,
       }}

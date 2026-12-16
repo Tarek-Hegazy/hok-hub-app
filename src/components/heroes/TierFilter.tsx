@@ -10,7 +10,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "./heroData";
-import { RADIUS } from "../../theme/layout";
+import { BORDER, RADIUS } from "../../theme/layout";
 
 interface Props {
   tiers: string[];
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: RADIUS.chip,
-    borderWidth: 1,
+    borderWidth: BORDER.hairline,
     justifyContent: "center",
     alignItems: "center",
   },

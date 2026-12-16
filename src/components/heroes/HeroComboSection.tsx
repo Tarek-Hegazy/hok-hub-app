@@ -14,6 +14,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { decodeUnicodeEscapes, getHeroCombos, getHeroSkills, localizedText } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   hero: Hero;
@@ -163,8 +164,8 @@ function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     container: {
       padding: 10,
-      borderRadius: 16,
-      borderWidth: 1,
+      borderRadius: RADIUS.lg,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
     },
@@ -184,8 +185,8 @@ function createStyles(theme: ThemeColors) {
 
       backgroundColor: theme.surface,
 
-      borderWidth: 1,
-      borderRadius: 12,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.md,
       borderColor: theme.border,
     },
 
@@ -222,8 +223,8 @@ function createStyles(theme: ThemeColors) {
       width: "100%",
       padding: 10,
       marginTop: 3,
-      borderRadius: 13,
-      borderWidth: 1,
+      borderRadius: RADIUS.tile,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surface,
     },
@@ -251,8 +252,8 @@ function createStyles(theme: ThemeColors) {
     comboStepImage: {
       width: 40,
       height: 40,
-      borderRadius: 20,
-      borderWidth: 2,
+      borderRadius: RADIUS.xl,
+      borderWidth: BORDER.focus,
       borderColor: theme.primary,
     },
 
@@ -277,9 +278,9 @@ function createStyles(theme: ThemeColors) {
 
       backgroundColor: theme.badgeBackground,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.primary,
-      borderRadius: 20,
+      borderRadius: RADIUS.xl,
       shadowColor: theme.primary,
       shadowOpacity: 0.14,
       shadowRadius: 5,
