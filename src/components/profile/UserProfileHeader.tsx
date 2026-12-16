@@ -11,6 +11,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ImageBackground,
+  useWindowDimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -35,6 +36,9 @@ interface Props {
   onSettingsPress: () => void;
   onBackgroundPress: () => void;
   onCopyId: () => void;
+  // A guest sees the same band, with the same shape, minus the controls that
+  // only make sense for an account.
+  editable?: boolean;
 }
 
 export default function UserProfileHeader({
@@ -45,8 +49,13 @@ export default function UserProfileHeader({
   onSettingsPress,
   onBackgroundPress,
   onCopyId,
+  editable = true,
 }: Props) {
-  const styles = createStyles(theme);
+  const { height: windowHeight } = useWindowDimensions();
+  // The mockup sizes the band from the viewport (100vh - 576, clamped), so the
+  // page keeps the same shape on a tall phone instead of stretching the art.
+  const bandHeight = Math.max(214, Math.min(300, windowHeight - 576));
+  const styles = createStyles(theme, bandHeight);
   const highestRank = useSelector((state: RootState) =>
     state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
   );
@@ -80,6 +89,7 @@ export default function UserProfileHeader({
             style={styles.bottomFade}
           />
 
+          {editable && (
           <TouchableOpacity
             style={styles.settingsIcon}
             onPress={onSettingsPress}
@@ -88,6 +98,8 @@ export default function UserProfileHeader({
           >
             <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
           </TouchableOpacity>
+          )}
+          {editable && (
           <TouchableOpacity
             style={styles.editBackgroundIcon}
             onPress={onBackgroundPress}
@@ -96,6 +108,7 @@ export default function UserProfileHeader({
           >
             <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
           </TouchableOpacity>
+          )}
 
           <View style={styles.avatarGlow} pointerEvents="none" />
 
@@ -158,7 +171,7 @@ export default function UserProfileHeader({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, bandHeight: number) =>
   StyleSheet.create({
     profileHeaderRoot: {
       backgroundColor: theme.background,
@@ -166,7 +179,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     profileHeaderContainer: {
       width: "100%",
-      height: 268,
+      height: bandHeight,
       backgroundColor: theme.surface,
       overflow: "hidden",
     },

@@ -60,8 +60,8 @@ const createStyles = (theme: ThemeColors) =>
     menuContainer: { paddingHorizontal: 15, paddingTop: 0, gap: 6 },
     menuItem: {
       backgroundColor: theme.surface,
-      minHeight: 44,
-      height: 44,
+      minHeight: 42,
+      height: 42,
       paddingHorizontal: 12,
       borderRadius: 12,
       flexDirection: "row-reverse",

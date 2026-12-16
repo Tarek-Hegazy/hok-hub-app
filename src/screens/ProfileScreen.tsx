@@ -10,14 +10,13 @@ import { signOut } from "../services/authService";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { Hero } from "../store/slices/heroesSlice";
-import { fetchProfile } from "../store/slices/profileSlice";
+import { fetchProfile, Profile } from "../store/slices/profileSlice";
 import { useAvatarUploader } from "../hooks/useAvatarUploader";
 import { supabase } from "../lib/supabaseClient";
 
 // استيراد المكونات
 import UserProfileHeader from "../components/profile/UserProfileHeader";
 import ProfileStats from "../components/profile/ProfileStats";
-import GuestProfileHeader from "../components/profile/GuestProfileHeader";
 import ProfileMenuList from "../components/profile/ProfileMenuList";
 import ProfileAuthActions from "../components/profile/ProfileAuthActions";
 import NameActionsModal from "../components/profile/NameActionsModal";
@@ -36,6 +35,31 @@ import { sanitizeUsernameInput, USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH } 
 import { GAMEPLAY_ROLE_OPTIONS } from "../components/shared/GameplayEditor";
 import { fetchRanks } from "../store/slices/ranksSlice";
 
+
+// A guest renders the same screen as a signed-in user, with placeholder values
+// in place of the account's own. One layout, two data states.
+const GUEST_PROFILE: Profile = {
+  id: "guest",
+  updated_at: null,
+  username: "زائر",
+  avatar_url: null,
+  background_url: null,
+  age: null,
+  gender: null,
+  points: 0,
+  level: 0,
+  xp: 0,
+  is_verified: false,
+  is_premium: false,
+  account_type: null,
+  tags: null,
+  short_id: null,
+  active_background_id: null,
+  active_color_id: null,
+  active_font_id: null,
+  active_border_id: null,
+  highest_rank_id: null,
+};
 
 export default function ProfileScreen() {
   const navigation = useNavigation<AppNavigationProp>(); // ✨ أضف هذا السطر هنا
@@ -330,29 +354,25 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
-        {session && profile ? (
-          <UserProfileHeader
-            profile={profile}
-            theme={theme}
-            onAvatarPress={handleAvatarPress}
-            onUsernamePress={handleUsernamePress}
-            onTagsPress={() => {}}
-            onSettingsPress={handleSettingsPress} // ✨ سنضيف هذا الـ prop
-            onBackgroundPress={handleBackgroundPress} // ✨ مرر الدالة الجديدة هنا
-            onCopyId={handleCopyId} // ✨ مرر الدالة الجديدة
-          />
-        ) : (
-          <GuestProfileHeader theme={theme} />
-        )}
+        <UserProfileHeader
+          profile={profile ?? GUEST_PROFILE}
+          theme={theme}
+          editable={!!(session && profile)}
+          onAvatarPress={profile ? handleAvatarPress : () => {}}
+          onUsernamePress={profile ? handleUsernamePress : () => {}}
+          onTagsPress={() => {}}
+          onSettingsPress={handleSettingsPress}
+          onBackgroundPress={handleBackgroundPress}
+          onCopyId={profile ? handleCopyId : () => {}}
+        />
 
         <ScrollView
           style={styles.lowerContent}
-          contentContainerStyle={[styles.lowerContentInner, { paddingBottom: 90 }]}
+          contentContainerStyle={styles.lowerContentInner}
           showsVerticalScrollIndicator={false}
         >
-          {profile ? (
-            <View style={styles.profileTopBlock}>
-              <ProfileStats profile={profile} theme={theme} />
+          <View style={styles.profileTopBlock}>
+              <ProfileStats profile={profile ?? GUEST_PROFILE} theme={theme} />
               <View style={styles.sectionHead}>
                 <View style={styles.sectionHeadRight}>
                   <View style={styles.sectionRule} />
@@ -363,7 +383,6 @@ export default function ProfileScreen() {
                 </View>
               </View>
             </View>
-          ) : null}
           <ProfileMenuList theme={theme} />
           <ProfileAuthActions
             isLoggedIn={!!session}
@@ -437,13 +456,13 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    profileTopBlock: { paddingHorizontal: 15, paddingTop: 12 },
+    profileTopBlock: { paddingHorizontal: 15, paddingTop: 10 },
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
-      marginTop: 12,
-      marginBottom: 8,
+      marginTop: 10,
+      marginBottom: 6,
     },
     sectionHeadRight: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
@@ -454,5 +473,5 @@ const createStyles = (theme: ThemeColors) =>
     sectionTitle: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
     sectionSub: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
     lowerContent: { flex: 1, backgroundColor: theme.background },
-    lowerContentInner: { flexGrow: 1, backgroundColor: theme.background },
+    lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 84 },
   });
