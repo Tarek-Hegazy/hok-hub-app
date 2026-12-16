@@ -28,7 +28,7 @@ import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 import GradientText from "../shared/GradientText";
 import RankBadge from "../shared/RankBadge";
-import BottomSheet from "../shared/BottomSheet";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import UserAvatar from "../profile/UserAvatar";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
@@ -73,8 +73,12 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} padding={0} maxHeightRatio={0.9}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}>
+    <ToastAwareModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="إغلاق الملف الشخصي" />
+        <View style={styles.sheet}>
+          <View style={styles.handle} />
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
             {author && <>
               <ImageBackground
                 source={backgroundFailed ? getProfileBackground(null) : getProfileBackground(author.active_background_id)}
@@ -118,12 +122,28 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
           <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
             <Text style={styles.closeText}>إغلاق</Text>
           </Pressable>
-    </BottomSheet>
+        </View>
+      </View>
+    </ToastAwareModal>
   );
 }
 
 const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: theme.backdrop },
+  sheet: {
+    width: "100%",
+    maxHeight: "90%",
+    backgroundColor: theme.background,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    overflow: "hidden",
+    paddingBottom: bottom,
+    shadowColor: "#000000",
+    shadowOpacity: 0.45,
+    shadowRadius: 25,
+    shadowOffset: { width: 0, height: -18 },
   },
+  handle: { alignSelf: "center", width: 42, height: 4, borderRadius: 4, backgroundColor: theme.border, marginTop: 10, marginBottom: 4 },
   scrollContent: { paddingBottom: 0 },
   profileHeaderContainer: { width: "100%", height: 270, backgroundColor: theme.surface, overflow: "hidden" },
   profileBackgroundImage: { resizeMode: "cover" },

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, TouchableWithoutFeedback, ScrollView, useWindowDimensions } from "react-native";
-import BottomSheet from "../shared/BottomSheet";
+import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
@@ -90,13 +90,17 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   };
 
   return (
-    <BottomSheet
+    <>
+    <ToastAwareModal
       visible={modalVisible}
-      onClose={onClose}
-      padding={0}
+      transparent={true}
       animationType="none"
-      maxHeightRatio={0.92}
+      onRequestClose={onClose}
+      statusBarTranslucent={true}
     >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={[styles.modalContainer, { paddingTop: insets.top + 12 }]}>
+          <TouchableWithoutFeedback>
             <Animated.View
               style={[
                 styles.bottomSheet,
@@ -138,14 +142,28 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
                 </View>
               </SafeAreaView>
             </Animated.View>
-    </BottomSheet>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </ToastAwareModal>
+    </>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    modalContainer: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: theme.backdrop,
+    },
     bottomSheet: {
       width: "100%",
+      backgroundColor: theme.background,
+      borderTopLeftRadius: RADIUS.xl,
+      borderTopRightRadius: RADIUS.xl,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
       paddingHorizontal: 20,
       paddingTop: 18,
       overflow: "hidden",
