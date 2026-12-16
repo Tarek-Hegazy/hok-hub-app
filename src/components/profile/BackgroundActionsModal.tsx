@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Modal, Pressable, ImageBackground, StyleSheet, Text, View } from "react-native";
+import { Pressable, ImageBackground, StyleSheet, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "../../context/ThemeContext";
 import { PROFILE_BACKGROUNDS, ProfileBackgroundId } from "../../constants/profileBackgrounds";
@@ -9,6 +9,8 @@ import { setActiveBackgroundId } from "../../store/slices/profileSlice";
 import { getProfileBackgroundId } from "../../constants/profileBackgrounds";
 import Toast from "react-native-toast-message";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
+import BottomSheet from "../shared/BottomSheet";
 
 interface Props { visible: boolean; onClose: () => void }
 
@@ -69,9 +71,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
     }
   };
 
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <Pressable style={styles.backdrop} onPress={onClose}>
-      <Pressable style={[styles.sheet, { backgroundColor: theme.background }]} onPress={() => {}}>
+  return <BottomSheet visible={visible} onClose={onClose} padding={18}>
         <Text style={[styles.title, { color: theme.textPrimary }]}>اختر خلفية الملف الشخصي</Text>
         <View style={styles.grid}>
           {PROFILE_BACKGROUNDS.map((background) => <Pressable key={background.id} onPress={() => void selectBackground(background.id)} accessibilityRole="button" accessibilityLabel={`الخلفية ${background.label}`}>
@@ -80,17 +80,13 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
             </ImageBackground>
           </Pressable>)}
         </View>
-      </Pressable>
-    </Pressable>
-  </Modal>;
+  </BottomSheet>;
 }
 
 const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
-  sheet: { padding: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "center", marginBottom: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
-  option: { width: 100, height: 78, borderWidth: 3, borderRadius: 12, justifyContent: "flex-end", alignItems: "flex-end", overflow: "hidden" },
-  image: { borderRadius: 9 },
-  label: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.medium, color: theme.onImage, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 8, paddingVertical: 3, borderTopLeftRadius: 8 },
+  option: { width: 100, height: 78, borderWidth: BORDER.focus, borderRadius: RADIUS.md, justifyContent: "flex-end", alignItems: "flex-end", overflow: "hidden" },
+  image: { borderRadius: RADIUS.sm },
+  label: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.medium, color: theme.onImage, backgroundColor: theme.glassDeep, paddingHorizontal: 8, paddingVertical: 3, borderTopLeftRadius: RADIUS.sm },
 });

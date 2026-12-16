@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { sanitizeUsernameInput, USERNAME_MAX_LENGTH } from "../../utils/username";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { supabase } from "../../lib/supabaseClient";
+import { RADIUS, BORDER } from "../../theme/layout";
+import BottomSheet from "../shared/BottomSheet";
 
 interface Props { visible: boolean; currentUsername: string; usernameChangedAt?: string | null; onSaveUsername: (name: string) => void; onClose: () => void }
 
@@ -74,9 +76,7 @@ export default function NameActionsModal({ visible, currentUsername, usernameCha
         : theme.textSecondary;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { backgroundColor: theme.background }]} onPress={() => {}}>
+    <BottomSheet visible={visible} onClose={onClose}>
           <Text style={[styles.title, { color: theme.textPrimary }]}>تغيير اسم المستخدم</Text>
           <TextInput
             value={username}
@@ -124,17 +124,13 @@ export default function NameActionsModal({ visible, currentUsername, usernameCha
               </Pressable>
             )}
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
-  sheet: { padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "right", marginBottom: 14 },
-  input: { ...TYPOGRAPHY.body, fontFamily: APP_FONT.regular, borderWidth: 1, borderRadius: 10, padding: 12, textAlign: "right" },
+  input: { ...TYPOGRAPHY.body, fontFamily: APP_FONT.regular, borderWidth: BORDER.hairline, borderRadius: RADIUS.md, padding: 12, textAlign: "right" },
   statusRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 8, minHeight: 20 },
   statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
   counter: { ...TYPOGRAPHY.caption },

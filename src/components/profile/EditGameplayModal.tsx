@@ -8,6 +8,7 @@ import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
@@ -154,13 +155,13 @@ const createStyles = (theme: ThemeColors) =>
     modalContainer: {
       flex: 1,
       justifyContent: "flex-end",
-      backgroundColor: "rgba(0,0,0,0.5)",
+      backgroundColor: theme.backdrop,
     },
     bottomSheet: {
       width: "100%",
       backgroundColor: theme.background,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: RADIUS.xl,
+      borderTopRightRadius: RADIUS.xl,
       borderBottomLeftRadius: 0,
       borderBottomRightRadius: 0,
       paddingHorizontal: 20,
@@ -191,9 +192,9 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 46,
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: 12,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.md,
       paddingHorizontal: 12,
       backgroundColor: theme.surface,
       marginBottom: 12,
@@ -210,7 +211,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     confirmButton: {
       flex: 1,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
       backgroundColor: theme.primary,
       alignItems: "center",
@@ -222,12 +223,12 @@ const createStyles = (theme: ThemeColors) =>
     },
     cancelButton: {
       flex: 1,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
       backgroundColor: theme.surface,
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     cancelButtonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
   });
