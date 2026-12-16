@@ -224,7 +224,7 @@ const createStyles = (theme: ThemeColors) =>
     sectionSub: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12.5,
-      color: "#CBBFA6",
+      color: theme.sectionSubtitle,
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: 1,

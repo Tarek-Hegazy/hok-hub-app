@@ -21,7 +21,6 @@ const GOLD = {
   deep: "#A97835",
 };
 
-const IDLE_ICON = "#9C8F79";
 const DISC_GLYPH = "#241804";
 
 interface TabBarButtonProps {
@@ -63,7 +62,7 @@ const TabBarButton = ({
     >["name"];
   }
 
-  const tint = isFocused ? GOLD.mid : IDLE_ICON;
+  const tint = isFocused ? theme.barActive : theme.barIdle;
 
   return (
     <TouchableOpacity
@@ -85,7 +84,7 @@ const TabBarButton = ({
       <Text style={[styles.tabLabel, { color: tint }]} numberOfLines={1}>
         {label}
       </Text>
-      <View style={[styles.activeDot, { backgroundColor: isFocused ? GOLD.mid : "transparent" }]} />
+      <View style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]} />
     </TouchableOpacity>
   );
 };
@@ -97,12 +96,12 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
     style={styles.centralButtonContainer}
     onPress={onPress}
   >
-    <View style={styles.centralHalo} />
+    <View style={[styles.centralHalo, { borderColor: `${theme.barActive}29` }]} />
     <View
       style={[
         styles.centralDiscWrap,
         getSchemeShadows(mode).modal,
-        { borderColor: isFocused ? GOLD.bright : "rgba(231,194,122,0.45)" },
+        { borderColor: isFocused ? `${theme.barActive}FF` : `${theme.barActive}73` },
       ]}
     >
       <LinearGradient
@@ -114,7 +113,7 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
         <Ionicons name="calendar" size={24} color={DISC_GLYPH} />
       </LinearGradient>
     </View>
-    <Text style={[styles.centralLabel, { color: isFocused ? GOLD.bright : GOLD.mid }]}>الأحداث</Text>
+    <Text style={[styles.centralLabel, { color: theme.barActive }]}>الأحداث</Text>
   </TouchableOpacity>
 );
 
@@ -178,12 +177,12 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     <View style={[styles.container, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
       <LinearGradient colors={barColors} style={styles.barFill} />
       <LinearGradient
-        colors={["rgba(231,194,122,0)", "rgba(231,194,122,0.75)", "rgba(231,194,122,0)"]}
+        colors={[`${theme.barActive}00`, `${theme.barActive}BF`, `${theme.barActive}00`]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.topRule}
       />
-      {isDark ? <View style={styles.centerGlow} /> : null}
+      {isDark ? <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} /> : <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />}
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
@@ -256,7 +255,6 @@ const styles = StyleSheet.create({
     width: 160,
     height: 110,
     borderRadius: 80,
-    backgroundColor: "rgba(204,156,83,0.11)",
   },
   buttonsContainer: {
     ...StyleSheet.absoluteFillObject,
@@ -327,7 +325,6 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 1,
-    borderColor: "rgba(231,194,122,0.16)",
   },
   centralDiscWrap: {
     position: "absolute",

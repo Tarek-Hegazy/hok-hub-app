@@ -30,6 +30,11 @@ export interface ThemeColors {
   textSecondary: string;
   textMuted: string;
   textHighlight: string;
+  /** Muted warm body copy under section heads. */
+  sectionSubtitle: string;
+  /** Bottom bar: idle icon/label, and the active icon/label + rule + halo. */
+  barIdle: string;
+  barActive: string;
   onImage: string;
   placeholder: string;
   link: string;
@@ -104,6 +109,9 @@ export const darkColors: ThemeColors = {
 
   textMuted: "#949494",
   textHighlight: "#E7C27A",
+  sectionSubtitle: "#CBBFA6",
+  barIdle: "#9C8F79",
+  barActive: "#E7C27A",
   onImage: "#FFFFFF",
   placeholder: "#8A8A8A",
   link: "#E7C27A",
@@ -167,6 +175,9 @@ export const lightColors: ThemeColors = {
   textSecondary: "#596273",
   textMuted: "#5D6878",
   textHighlight: "#815820",
+  sectionSubtitle: "#6B5B44",
+  barIdle: "#6E6047",
+  barActive: "#8F642C",
   onImage: "#FFFFFF",
   placeholder: "#8A8272",
   link: "#815820",
