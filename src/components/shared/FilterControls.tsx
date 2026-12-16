@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { MIN_TOUCH_TARGET } from "../../theme/layout";
+import { MIN_TOUCH_TARGET, RADIUS, BORDER } from "../../theme/layout";
 
 // --- 👇 التعديل هنا: إضافة كلمة 'export' 👇 ---
 export interface FilterConfig {
@@ -171,8 +171,8 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       backgroundColor: theme.card,
-      borderRadius: 12,
-      borderWidth: 1,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       minHeight: 42,
       paddingHorizontal: 12,
@@ -208,9 +208,9 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     },
     mainClearButton: {
       backgroundColor: compact ? "transparent" : theme.background,
-      borderRadius: 4,
-      borderWidth: compact ? 0 : 1,
-      borderColor: theme.border,
+      borderRadius: RADIUS.sm,
+      borderWidth: compact ? 0 : BORDER.hairline,
+      borderColor: theme.goldHairline,
       width: compact ? 48 : undefined,
       padding: compact ? 0 : 8,
       height: compact ? 53 : 45,

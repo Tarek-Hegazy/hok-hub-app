@@ -7,6 +7,8 @@ import { SafeAreaView } from "react-native-safe-area-context"; //
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS, BORDER } from "../../theme/layout";
+import { getSchemeShadows } from "../../theme/shadows";
 
 // شعار التطبيق الذي سيظهر في المودال
 const appLogo = require("../../assets/images/MobaLogo.png");
@@ -24,8 +26,8 @@ export default function AlertModal({
   message,
   onClose,
 }: AlertModalProps) {
-  const { theme } = useTheme();
-  const styles = createStyles(theme);
+  const { theme, mode } = useTheme();
+  const styles = createStyles(theme, mode);
 
   return (
     <ToastAwareModal
@@ -53,31 +55,24 @@ export default function AlertModal({
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     centeredView: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: "rgba(0, 0, 0, 0.7)", // يمكن زيادة التعتيم هنا
+      backgroundColor: theme.backdrop,
     },
     // ٤. تعديل ستايل المودال ليكون أبسط
     modalView: {
       width: "75%",
       backgroundColor: theme.background, // لون خلفية صلب
-      borderRadius: 8,
+      borderRadius: RADIUS.card,
       padding: 15,
       alignItems: "center",
-      shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 4,
-      },
-      shadowOpacity: 0.3,
-      shadowRadius: 5,
-      elevation: 10,
-      borderWidth: 1, // إضافة حد
-      borderColor: theme.border, // لون الحد من الثيم
+      ...getSchemeShadows(mode).modal,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     logo: {
       width: 60,
@@ -98,7 +93,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     button: {
       alignSelf: "stretch", // لجعل الزر يمتد بعرض المودال
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
       backgroundColor: theme.primaryFill,
       alignItems: "center",

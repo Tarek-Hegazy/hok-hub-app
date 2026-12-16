@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../../theme/theme";
 
@@ -60,9 +61,9 @@ const createStyles = (theme: ThemeColors) =>
     input: {
       ...TYPOGRAPHY.body,
       backgroundColor: theme.surface,
-      borderColor: theme.border, // (اللون الافتراضي)
-      borderWidth: 1,
-      borderRadius: 8,
+      borderColor: theme.inputBorder,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.sm,
       padding: 12,
       color: theme.textPrimary,
       textAlign: "right",
@@ -74,7 +75,7 @@ const createStyles = (theme: ThemeColors) =>
     // (ستايل البوردر الأحمر)
     errorBorder: {
       borderColor: theme.error,
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
     },
     // (ستايل رسالة الخطأ)
     errorText: {

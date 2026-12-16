@@ -12,6 +12,8 @@ export const SPACING = {
 };
 
 export const RADIUS = {
+  /** 4px: inner pills, small badges, the tightest corners in the mockups. */
+  xs: 4,
   sm: 8,
   md: 12,
   /** Card ground in the approved mockups (13-14). */

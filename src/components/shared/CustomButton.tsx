@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
 
 interface CustomButtonProps {
   title: string;
@@ -29,7 +30,7 @@ export default function CustomButton({
     button: {
       backgroundColor: theme.primaryFill,
       padding: 15,
-      borderRadius: 8,
+      borderRadius: RADIUS.sm,
       alignItems: "center",
       opacity: disabled || loading ? 0.6 : 1,
     },

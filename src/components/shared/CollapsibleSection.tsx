@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 if (
   Platform.OS === "android" &&
@@ -79,10 +80,10 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       backgroundColor: theme.surface,
 
-      borderRadius: 18,
+      borderRadius: RADIUS.xl,
 
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
 
       overflow: "hidden",
       shadowColor: theme.primary,
@@ -120,7 +121,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: 4,
       height: 22,
 
-      borderRadius: 99,
+      borderRadius: RADIUS.pill,
 
       backgroundColor: theme.primary,
     },
@@ -137,7 +138,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: 30,
       height: 30,
 
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
 
       backgroundColor: theme.surfaceElevated,
 

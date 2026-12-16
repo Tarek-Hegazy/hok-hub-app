@@ -6,6 +6,7 @@ import ToastAwareModal from "./ToastAwareModal";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   visible: boolean;
@@ -72,17 +73,17 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: "rgba(0, 0, 0, 0.7)",
+      backgroundColor: theme.backdrop,
     },
     modalView: {
       width: Math.min(screenWidth - 32, 440),
       backgroundColor: theme.background,
       maxWidth: "100%",
-      borderRadius: 8,
+      borderRadius: RADIUS.card,
       padding: 15,
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     modalTitle: {
       ...TYPOGRAPHY.modalTitle,
@@ -105,7 +106,7 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       flex: 1,
       minWidth: 0,
       minHeight: 44,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingHorizontal: 8,
       paddingVertical: 8,
       backgroundColor: theme.primaryFill,
@@ -121,9 +122,9 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       fontSize: 13,
     },
     confirmButtonDestructive: {
-      backgroundColor: theme.error + "29",
-      borderWidth: 1,
-      borderColor: theme.error + "8C",
+      backgroundColor: theme.primarySoft,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.error,
     },
     confirmButtonTextDestructive: {
       color: theme.error,
@@ -132,14 +133,14 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       flex: 1,
       minWidth: 0,
       minHeight: 44,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingHorizontal: 8,
       paddingVertical: 8,
       backgroundColor: theme.surface,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     cancelButtonText: {
       ...TYPOGRAPHY.button,

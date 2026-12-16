@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { ThemeColors } from "../../theme/theme";
 
 export interface PickerItem {
@@ -204,9 +205,9 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       alignItems: "center",
       justifyContent: "space-between",
       backgroundColor: theme.background,
-      borderRadius: 4,
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.inputBorder,
       paddingHorizontal: 12,
       height: compact ? 53 : 45,
       flex: 1,
@@ -218,12 +219,12 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     overlay: {
       flex: 1,
       justifyContent: "flex-end",
-      backgroundColor: "rgba(0,0,0,0.5)",
+      backgroundColor: theme.backdrop,
     },
     bottomSheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: RADIUS.lg,
+      borderTopRightRadius: RADIUS.lg,
       maxHeight: "50%", // لا يتجاوز نصف الشاشة
       marginBottom: 10,
     },
@@ -231,7 +232,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       width: 40,
       height: 4,
 
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
 
       backgroundColor: theme.border,
 
@@ -244,8 +245,8 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       padding: 20,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.separator,
     },
 
     optionText: {
@@ -286,13 +287,13 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
 
       marginBottom: 10,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
 
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
 
-      borderRadius: 8,
+      borderRadius: RADIUS.md,
 
-      backgroundColor: theme.surface,
+      backgroundColor: theme.card,
     },
 
     optionChip: {
@@ -310,19 +311,19 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
 
       marginBottom: 8,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
 
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
 
-      borderRadius: 8,
+      borderRadius: RADIUS.md,
 
-      backgroundColor: theme.surface,
+      backgroundColor: theme.card,
     },
 
     optionChipSelected: {
       borderColor: theme.primary,
       backgroundColor: theme.badgeBackground,
 
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
     },
   });
