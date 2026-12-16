@@ -328,7 +328,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     dotsRow: {
       position: "absolute",
-      bottom: 9,
+      bottom: 12,
       left: CARD_INSET + SPACING.lg,
       flexDirection: "row",
       alignItems: "center",
@@ -349,7 +349,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     counter: {
       position: "absolute",
-      bottom: 6,
+      bottom: 9,
       right: CARD_INSET + SPACING.lg,
     },
 
