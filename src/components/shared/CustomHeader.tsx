@@ -53,15 +53,14 @@ export default function CustomHeader({
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
 
   // The wordmark and the tagline are theme-aware: cream and white on the dark
   // bar, deep gold and dark ink on the light one. The bar itself stays the
   // theme's navbar colour.
-  const isDark = mode === "dark";
-  const wordmarkLeft = isDark ? ["#F6F0E4", "#EAD9B8"] : ["#A97835", "#8F642C"];
-  const wordmarkRight = isDark ? ["#E8C47A", "#CC9C53", "#9A6B2F"] : ["#8F642C", "#704A1D"];
-  const taglineColor = isDark ? "#FFFFFF" : "#4A3A22";
+  const wordmarkLeft = theme.wordmarkGradient;
+  const wordmarkRight = theme.wordmarkGradientStrong;
+  const taglineColor = theme.headerTagline;
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -210,7 +209,7 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: 0,
       borderBottomColor: theme.separator,
 
-      shadowColor: "#000",
+      shadowColor: theme.shadowInk,
       shadowOpacity: 0.08,
       shadowRadius: 6,
       shadowOffset: {
