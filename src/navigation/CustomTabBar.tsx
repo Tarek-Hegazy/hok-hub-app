@@ -111,7 +111,7 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
         end={{ x: 0.82, y: 1 }}
         style={styles.centralDisc}
       >
-        <Ionicons name="calendar" size={25} color={DISC_GLYPH} />
+        <Ionicons name="calendar" size={24} color={DISC_GLYPH} />
       </LinearGradient>
     </View>
     <Text style={[styles.centralLabel, { color: isFocused ? GOLD.bright : GOLD.mid }]}>الأحداث</Text>
@@ -252,10 +252,10 @@ const styles = StyleSheet.create({
   centerGlow: {
     position: "absolute",
     alignSelf: "center",
-    bottom: -40,
-    width: 168,
-    height: 120,
-    borderRadius: 84,
+    bottom: -34,
+    width: 160,
+    height: 110,
+    borderRadius: 80,
     backgroundColor: "rgba(204,156,83,0.11)",
   },
   buttonsContainer: {
@@ -316,30 +316,32 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "flex-end",
-    paddingBottom: 5,
+    // Matches the side labels' baseline (icon 23 + 3 + label 16 inside a 60pt bar),
+    // so الأحداث sits on the same line as الرئيسية and the rest.
+    paddingBottom: 12,
   },
   centralHalo: {
     position: "absolute",
-    bottom: 19,
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    bottom: 26,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
     borderWidth: 1,
     borderColor: "rgba(231,194,122,0.16)",
   },
   centralDiscWrap: {
     position: "absolute",
-    bottom: 25,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    bottom: 31,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     borderWidth: 1.5,
     padding: 3,
     backgroundColor: "transparent",
   },
   centralDisc: {
     flex: 1,
-    borderRadius: 29,
+    borderRadius: 27,
     alignItems: "center",
     justifyContent: "center",
   },
