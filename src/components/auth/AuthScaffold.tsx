@@ -67,17 +67,17 @@ export function AuthPrimaryButton({ label, onPress, loading, style }: PrimaryPro
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   return (
-    <TouchableOpacity onPress={onPress} disabled={loading} activeOpacity={0.9} style={style}>
-      <LinearGradient
-        colors={theme.primaryGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.primary}
-      >
-        {loading
-          ? <ActivityIndicator color={theme.onPrimary} />
-          : <Text style={styles.primaryText}>{label}</Text>}
-      </LinearGradient>
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={loading}
+      activeOpacity={0.9}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!loading }}
+      style={[styles.primary, style]}
+    >
+      {loading
+        ? <ActivityIndicator color={theme.onPrimaryFill} />
+        : <Text style={styles.primaryText}>{label}</Text>}
     </TouchableOpacity>
   );
 }
@@ -117,6 +117,9 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
+    // The settled filled-button treatment: the app gold itself in both modes,
+    // with a dark label. A gradient ran to bronze in light mode.
+    backgroundColor: theme.primaryFill,
     shadowColor: theme.primary,
     shadowOpacity: 0.22,
     shadowRadius: 24,
@@ -127,6 +130,6 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     fontFamily: APP_FONT.bold,
     fontSize: 15,
     lineHeight: 22,
-    color: theme.onPrimary,
+    color: theme.onPrimaryFill,
   },
 });

@@ -10,7 +10,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Ionicons } from "@expo/vector-icons";
-import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
@@ -77,13 +76,11 @@ export default function AuthScreen() {
         error={formik.touched.password ? formik.errors.password ?? null : null}
       />
 
-      <TouchableOpacity
-        style={styles.forgot}
-        onPress={() => Toast.show({ type: "info", text1: "قريبًا", text2: "استعادة كلمة المرور لسه مش متاحة." })}
-        accessibilityRole="button"
-      >
+      {/* There is no reset flow, so this stays a label: a link that only shows
+          a "coming soon" toast reads as a broken action. */}
+      <View style={styles.forgot}>
         <Text style={styles.forgotText}>نسيت كلمة المرور؟</Text>
-      </TouchableOpacity>
+      </View>
 
       <AuthPrimaryButton
         label="تسجيل الدخول"

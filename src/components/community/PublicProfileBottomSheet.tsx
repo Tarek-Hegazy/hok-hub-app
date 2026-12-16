@@ -88,7 +88,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                 onError={() => setBackgroundFailed(true)}
               >
                 <View style={styles.headerOverlay}>
-                  <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.62)"]} locations={[0, 0.55, 1]} style={styles.identityScrim} />
+                  <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.72)"]} locations={[0, 0.5, 1]} style={styles.identityScrim} />
                   <LinearGradient pointerEvents="none" colors={["transparent", theme.background]} locations={[0, 1]} style={styles.bottomFade} />
                   <View style={styles.userInfoContainer}>
                     <UserAvatar avatarUri={author.avatar_url} border={null} size={70} />
@@ -147,11 +147,13 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   scrollContent: { paddingBottom: 0 },
   profileHeaderContainer: { width: "100%", height: 270, backgroundColor: theme.surface, overflow: "hidden" },
   profileBackgroundImage: { resizeMode: "cover" },
-  headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 18 },
-  identityScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "72%" },
-  // 84, not a short strip: in light mode the band has to dissolve into the
-  // cream page, not stop on a grey line.
-  bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 84 },
+  headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 34 },
+  // The identity row stands on this scrim, so it stays dark enough for white
+  // type even in light mode, where the fade below washes the band to cream.
+  identityScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "78%" },
+  // The band has to dissolve into the cream page rather than stop on a grey
+  // line, but the fade only covers the bottom strip the text does not use.
+  bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 30 },
   userInfoContainer: { flexDirection: "row-reverse", alignItems: "flex-end", paddingHorizontal: 20, gap: 14 },
   userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 4 },
   nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
@@ -180,7 +182,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   },
   subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
   subtitleText: {
-    fontFamily: APP_FONT.regular,
+    fontFamily: APP_FONT.semibold,
     fontSize: 11,
     lineHeight: 18,
     color: "#FFFFFF",
@@ -199,7 +201,14 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   },
   shortId: { fontFamily: APP_FONT.regular, fontSize: 11, lineHeight: 18, color: "#FFFFFF", writingDirection: "ltr" },
   tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 4, paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
-  tagChip: { backgroundColor: theme.surfaceElevated, borderRadius: 15, paddingHorizontal: 8, paddingVertical: 3 },
+  tagChip: {
+    backgroundColor: theme.surfaceElevated,
+    borderWidth: 1,
+    borderColor: theme.goldHairline,
+    borderRadius: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
   tagChipText: { fontFamily: APP_FONT.regular, fontSize: 11, lineHeight: 18, color: theme.textSecondary },
   closeButton: {
     marginHorizontal: 18,
