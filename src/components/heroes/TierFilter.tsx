@@ -10,6 +10,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "./heroData";
+import { RADIUS } from "../../theme/layout";
 
 interface Props {
   tiers: string[];
@@ -55,16 +56,16 @@ function TierChip({ label, active, onPress, theme }: { label: string; active: bo
       style={[
         styles.chip,
         {
-          backgroundColor: active ? theme.primary : theme.surfaceElevated,
-
-          borderColor: active ? theme.primary : theme.border,
+          backgroundColor: active ? theme.primaryFill : theme.surfaceElevated,
+          borderColor: active ? theme.primaryFill : theme.border,
         },
       ]}
     >
       <Text
         style={{
           ...TYPOGRAPHY.caption,
-          color: active ? theme.background : theme.textSecondary,
+          color: active ? theme.onPrimaryFill : theme.textSecondary,
+          fontWeight: active ? "700" : "500",
           writingDirection: "rtl",
         }}
       >
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: 12,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
 
     justifyContent: "center",
