@@ -338,7 +338,8 @@ export default function CommunityScreen({ route }: Props) {
             ? <ImageWithFallback uri={item.image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
             : <LinearGradient colors={[theme.primary + "4D", theme.card, theme.background]} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 1 }} style={StyleSheet.absoluteFill as any} />}
           <LinearGradient
-            colors={["rgba(0,0,0,0.10)", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.86)"]}
+            colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.94)"]}
+            locations={[0, 0.42, 1]}
             style={StyleSheet.absoluteFill as any}
           />
           <View style={styles.coverTop}>
