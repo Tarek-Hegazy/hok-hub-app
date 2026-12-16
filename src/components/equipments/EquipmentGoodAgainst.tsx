@@ -6,6 +6,7 @@ import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
+import SectionHead from "../shared/SectionHead";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 
 interface Props {
@@ -25,7 +26,10 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
   if (!heroIds.length) return null;
 
   const content = (
-    <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u062c\u064a\u062f \u0636\u062f"} color={theme.error} icon="skull-outline" />
+    <>
+      <SectionHead title="\u062c\u064a\u062f \u0636\u062f" />
+      <EquipmentHeroRadialDiagram heroIds={heroIds} color={theme.error} icon="skull-outline" />
+    </>
   );
 
   return <View style={styles.container}>{withBox ? <View style={styles.box}>{content}</View> : content}</View>;

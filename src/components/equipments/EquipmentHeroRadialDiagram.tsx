@@ -10,7 +10,7 @@ import { BORDER } from "../../theme/layout";
 
 interface Props {
   heroIds: string[];
-  label: string;
+  label?: string;
   color: string;
   icon: React.ComponentProps<typeof Ionicons>["name"];
 }
@@ -202,9 +202,11 @@ export default function EquipmentHeroRadialDiagram({
         ]}
       >
         <Ionicons name={icon} size={21} color={color} />
-        <Text style={styles.centerLabel} numberOfLines={2}>
-          {label}
-        </Text>
+        {label ? (
+          <Text style={styles.centerLabel} numberOfLines={2}>
+            {label}
+          </Text>
+        ) : null}
       </View>
         </View>
       )}

@@ -6,6 +6,7 @@ import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
+import SectionHead from "../shared/SectionHead";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 
 interface Props {
@@ -25,7 +26,10 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
   if (!heroIds.length) return null;
 
   const content = (
-    <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0640"} color={theme.primary} icon="thumbs-up-outline" />
+    <>
+      <SectionHead title="\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0640" />
+      <EquipmentHeroRadialDiagram heroIds={heroIds} color={theme.primary} icon="thumbs-up-outline" />
+    </>
   );
 
   return <View style={styles.container}>{withBox ? <View style={styles.box}>{content}</View> : content}</View>;
