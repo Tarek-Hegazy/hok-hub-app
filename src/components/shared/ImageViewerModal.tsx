@@ -69,12 +69,12 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 40,
       paddingVertical: 12,
       borderRadius: 8,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderWidth: 1,
       borderColor: "rgba(255, 255, 255, 0.3)",
     },
     closeButtonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
     },
   });

@@ -63,14 +63,14 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { paddingHorizontal: 15, paddingBottom: 40, paddingTop: 10 },
     authButton: {
-      backgroundColor: theme.primary,
-      padding: 15,
-      borderRadius: 4,
+      backgroundColor: theme.primaryFill,
+      paddingVertical: 14,
+      borderRadius: 12,
       alignItems: "center",
     },
     authButtonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     signOutButton: {

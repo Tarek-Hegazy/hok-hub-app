@@ -4,6 +4,14 @@ export interface ThemeColors {
   primaryLight: string;
   primaryDark: string;
   onPrimary: string;
+  /**
+   * Filled-button ground: the brand gold itself in both modes, with a dark
+   * label. Kept apart from `primary` because in light mode that one has to
+   * stay deep for gold text on cream, while a filled button should still read
+   * as the app gold.
+   */
+  primaryFill: string;
+  onPrimaryFill: string;
 
   // Tier colors use the existing HeroDetail palette as canonical: it was the
   // only source with distinct S/A/B/C values; list colors were generic status colors.
@@ -100,6 +108,8 @@ export const darkColors: ThemeColors = {
   primaryLight: "#F6D79B",
   primaryDark: "#CC9C53",
   onPrimary: "#1A1408",
+  primaryFill: "#E7C27A",
+  onPrimaryFill: "#1A1408",
 
   accent: "#D9B87C",
   onAccent: "#1A1408",
@@ -179,6 +189,8 @@ export const lightColors: ThemeColors = {
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",
   onPrimary: "#FFFFFF",
+  primaryFill: "#E7C27A",
+  onPrimaryFill: "#1A1408",
 
   accent: "#815820",
   onAccent: "#FFFFFF",

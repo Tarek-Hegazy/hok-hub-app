@@ -100,12 +100,12 @@ const createStyles = (theme: ThemeColors) =>
       alignSelf: "stretch", // لجعل الزر يمتد بعرض المودال
       borderRadius: 4,
       paddingVertical: 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
     },
     buttonText: {
       ...TYPOGRAPHY.h4,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
   });

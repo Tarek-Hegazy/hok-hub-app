@@ -27,7 +27,7 @@ export default function CustomButton({
 
   const styles = StyleSheet.create({
     button: {
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       padding: 15,
       borderRadius: 8,
       alignItems: "center",
@@ -35,7 +35,7 @@ export default function CustomButton({
     },
     text: {
       ...TYPOGRAPHY.h4,
-      color: theme.onPrimary, // لون نص عكس الخلفية
+      color: theme.onPrimaryFill, // لون نص عكس الخلفية
       // fontWeight: "bold",
     },
   });
@@ -47,7 +47,7 @@ export default function CustomButton({
       disabled={disabled || loading}
     >
       {loading ? (
-        <ActivityIndicator color={theme.onPrimary} />
+        <ActivityIndicator color={theme.onPrimaryFill} />
       ) : (
         <Text style={styles.text}>{title}</Text>
       )}
