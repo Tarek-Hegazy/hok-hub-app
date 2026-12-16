@@ -356,7 +356,7 @@ export default function TeamDetailScreen() {
                 <View style={{ gap: 10 }}>
                   <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
                   <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
-                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: 18 }} contentFit="cover" />
+                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card }} contentFit="cover" />
                     <Text style={styles.hint}>تغيير صورة الفريق</Text>
                   </TouchableOpacity>
                   <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
@@ -386,7 +386,7 @@ export default function TeamDetailScreen() {
                   <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, borderColor: theme.goldHairline }}>
+                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface }}>
                         <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
