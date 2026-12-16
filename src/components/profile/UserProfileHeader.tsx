@@ -76,16 +76,19 @@ export default function UserProfileHeader({
         resizeMode="cover"
       >
         <View style={styles.headerOverlay}>
+          {/* These sit on artwork, so they darken in both modes: the band reads
+              the same on a bright default art and on a dark one, and the
+              identity row always lands on the dark part of the gradient. */}
           <LinearGradient
             pointerEvents="none"
-            colors={["transparent", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.62)"]}
-            locations={[0, 0.55, 1]}
+            colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.76)"]}
+            locations={[0, 0.5, 1]}
             style={styles.identityScrim}
           />
           <LinearGradient
             pointerEvents="none"
-            colors={["transparent", theme.backgroundSecondary, theme.background]}
-            locations={[0, 0.58, 1]}
+            colors={["transparent", "rgba(0,0,0,0.26)", theme.background]}
+            locations={[0, 0.55, 1]}
             style={styles.bottomFade}
           />
 
@@ -201,7 +204,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       left: 0,
       right: 0,
       bottom: 0,
-      height: 66,
+      height: 84,
     },
     avatarGlow: {
       position: "absolute",
