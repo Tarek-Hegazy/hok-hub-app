@@ -1,3 +1,17 @@
+import { Platform } from "react-native";
+
+// Wikia/Fandom answer any image request that carries a Referer with a generic
+// "no image" graphic instead of the real file, so remote artwork only loads
+// when the browser sends no referrer. expo-image exposes no referrerPolicy, so
+// the policy is set once for the whole web document before images load.
+if (Platform.OS === "web" && typeof document !== "undefined") {
+  const existing = document.querySelector('meta[name="referrer"]');
+  const meta = existing ?? document.createElement("meta");
+  meta.setAttribute("name", "referrer");
+  meta.setAttribute("content", "no-referrer");
+  if (!existing) document.head.appendChild(meta);
+}
+
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
 import React, {
