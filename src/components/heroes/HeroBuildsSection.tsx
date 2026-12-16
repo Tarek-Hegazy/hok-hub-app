@@ -169,7 +169,7 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
               <Text style={styles.quickViewLabel}>الخصائص</Text>
               {item.attributes.map((attribute, index) => <Text key={`${localizedText(attribute.name)}-${index}`} style={styles.quickViewText}>
                 {`${localizedText(attribute.name)}${attribute.value != null ? ": " : ""}`}
-                {attribute.value != null && <Text style={styles.quickViewValue}>{String(attribute.value)}</Text>}
+                {attribute.value != null && <Text style={styles.quickViewValue}>{`\u200E${String(attribute.value)}\u200E`}</Text>}
               </Text>)}
             </View>}
             {!!item.passives?.length && <View style={styles.quickViewGroup}>
