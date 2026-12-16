@@ -19,6 +19,15 @@ export function normalizeTeamTag(input: string): string {
   return /^[A-Za-z0-9]+$/.test(raw) ? raw.toUpperCase() : raw;
 }
 
+/**
+ * The tag a team gets when the leader leaves the field empty: the first four
+ * characters of the team name, whatever script it is written in. Team names
+ * are at least three characters, so the result always satisfies the 2-4 rule.
+ */
+export function deriveTeamTag(name: string): string {
+  return normalizeTeamTag(name).slice(0, TEAM_TAG_MAX);
+}
+
 // بيرجع نص الخطأ أو null لو التاج سليم.
 export function validateTeamTag(input: string): string | null {
   const value = normalizeTeamTag(input);

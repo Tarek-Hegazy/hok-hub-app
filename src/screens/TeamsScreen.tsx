@@ -29,7 +29,10 @@ import { TYPOGRAPHY } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { HOK_RANKS } from "../constants/ranks";
-import { fetchMyTeamId, fetchTeams, findMyTeamIdForLeader, normalizeTeamTag, roleLabel, Team, TEAM_ROLES, TEAM_TAG_MAX, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import { deriveTeamTag,  fetchMyTeamId, fetchTeams, findMyTeamIdForLeader, normalizeTeamTag, roleLabel, Team, TEAM_ROLES, TEAM_TAG_MAX, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+
+/** A team created without a country gets مصر. */
+const DEFAULT_TEAM_COUNTRY = "EG";
 import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
@@ -143,19 +146,32 @@ export default function TeamsScreen() {
     setNeededRoles(team?.needed_roles ?? TEAM_ROLES.map((r) => r.key));
     setRequiredRank(team?.required_rank_id ?? null);
     setJoinQuestion(team?.join_question ?? "");
-    setCountry(team?.country ?? null);
+    // A new team starts on مصر; the tag follows the name until the leader
+    // types one of their own.
+    setCountry(team?.country ?? (team ? null : DEFAULT_TEAM_COUNTRY));
     setTag(team?.tag ?? "");
     setImageUri(team?.image_url ?? null);
     setFormOpen(true);
   };
+
+  // Show the tag a new team will actually get while the leader types its name.
+  useEffect(() => {
+    if (editing) return;
+    if (tag.trim()) return;
+    const derived = deriveTeamTag(name);
+    if (derived && derived !== tag) setTag(derived);
+  }, [name, tag, editing]);
 
   const save = async () => {
     if (name.trim().length < 3) {
       Toast.show({ type: "error", text1: "اسم الفريق قصير" });
       return;
     }
-    const tagValue = normalizeTeamTag(tag);
-    const tagError = tagValue ? validateTeamTag(tagValue) : null;
+    // Defaults when the leader left them empty: مصر, and the first four
+    // characters of the name for the tag.
+    const countryValue = editing ? country : country || DEFAULT_TEAM_COUNTRY;
+    const tagValue = normalizeTeamTag(tag) || deriveTeamTag(name);
+    const tagError = validateTeamTag(tagValue);
     if (tagError) {
       Toast.show({ type: "error", text1: tagError });
       return;
@@ -188,7 +204,7 @@ export default function TeamsScreen() {
           ?? createdId
           ?? (session ? await findMyTeamIdForLeader(session.user.id) : null);
         if (teamId) {
-          await updateTeamCountryAndTag(teamId, { country: country || null, tag: tagValue || null });
+          await updateTeamCountryAndTag(teamId, { country: countryValue || null, tag: tagValue || null });
           invalidateTeamTags();
         } else {
           extrasSaved = false;
