@@ -40,7 +40,18 @@ const SLIDE_INK = "#1A1408";
 const SLIDE_GOLD = "#CC9C53";
 const SLIDE_CTA_STOPS: [string, string, string] = ["#FFE3A3", "#CC9C53", "#8F642C"];
 
+// The database carousel rows still load and are kept, but they no longer show:
+// the carousel is exactly the three designed slides. Flip this to bring them back.
+const SHOW_REMOTE_CAROUSEL = false;
+
 const BAKED_SLIDES = [
+  {
+    id: "community",
+    image: require("../../assets/images/carousel/slide3_community.jpg"),
+    badge: "المجتمع",
+    cta: "انضم للمجتمع",
+    target: "Community",
+  },
   {
     id: "season-updates",
     image: require("../../assets/images/carousel/slide1_updates.jpg"),
@@ -54,13 +65,6 @@ const BAKED_SLIDES = [
     badge: "تصويت الأبطال",
     cta: "صوّت الآن",
     target: "HeroRanking",
-  },
-  {
-    id: "community",
-    image: require("../../assets/images/carousel/slide3_community.jpg"),
-    badge: "المجتمع",
-    cta: "انضم للمجتمع",
-    target: "Community",
   },
 ];
 
@@ -104,7 +108,9 @@ export default function FeaturedCarousel() {
 
     return [
       ...BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide })),
-      ...remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item })),
+      ...(SHOW_REMOTE_CAROUSEL
+        ? remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item }))
+        : []),
     ];
   }, [carouselItems]);
 
