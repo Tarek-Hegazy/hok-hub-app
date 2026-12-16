@@ -28,7 +28,7 @@ import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 import GradientText from "../shared/GradientText";
 import RankBadge from "../shared/RankBadge";
-import ToastAwareModal from "../shared/ToastAwareModal";
+import BottomSheet from "../shared/BottomSheet";
 import UserAvatar from "../profile/UserAvatar";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
@@ -40,7 +40,7 @@ interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () 
 export default function PublicProfileBottomSheet({ visible, author, onClose }: Props) {
   const { theme } = useTheme();
   const bottomPadding = useBottomSafeAreaPadding();
-  const styles = createStyles(theme, bottomPadding);
+  const styles = createStyles(theme);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const [teamTag, setTeamTag] = useState<string | null>(null);
@@ -73,12 +73,8 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   };
 
   return (
-    <ToastAwareModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="إغلاق الملف الشخصي" />
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <BottomSheet visible={visible} onClose={onClose} padding={0} maxHeightRatio={0.9}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}>
             {author && <>
               <ImageBackground
                 source={backgroundFailed ? getProfileBackground(null) : getProfileBackground(author.active_background_id)}
@@ -122,28 +118,11 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
           <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
             <Text style={styles.closeText}>إغلاق</Text>
           </Pressable>
-        </View>
-      </View>
-    </ToastAwareModal>
+    </BottomSheet>
   );
 }
 
-const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: theme.backdrop },
-  sheet: {
-    width: "100%",
-    maxHeight: "90%",
-    backgroundColor: theme.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    overflow: "hidden",
-    paddingBottom: bottom,
-    shadowColor: "#000000",
-    shadowOpacity: 0.45,
-    shadowRadius: 25,
-    shadowOffset: { width: 0, height: -18 },
-  },
-  handle: { alignSelf: "center", width: 42, height: 4, borderRadius: 4, backgroundColor: theme.border, marginTop: 10, marginBottom: 4 },
+const createStyles = (theme: ThemeColors) => StyleSheet.create({
   scrollContent: { paddingBottom: 0 },
   profileHeaderContainer: { width: "100%", height: 270, backgroundColor: theme.surface, overflow: "hidden" },
   profileBackgroundImage: { resizeMode: "cover" },
