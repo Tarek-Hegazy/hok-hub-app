@@ -94,9 +94,11 @@ export const darkColors: ThemeColors = {
   tierA: "#6DBB4F",
   tierB: "#E38B3D",
   tierC: "#8B8B8B",
-  primary: "#CC9C53",
-  primaryLight: "#E7C27A",
-  primaryDark: "#A97835",
+  // The app's gold, the one the wordmarks and the tab bar ring use. The old
+  // muted brown-gold that used to sit here is gone; every screen reads this.
+  primary: "#E7C27A",
+  primaryLight: "#F6D79B",
+  primaryDark: "#CC9C53",
   onPrimary: "#1A1408",
 
   accent: "#D9B87C",
@@ -143,7 +145,7 @@ export const darkColors: ThemeColors = {
   separator: "#2B2B2B",
   inputBorder: "#3D3D3D",
 
-  primaryGradient: ["#E7C27A", "#CC9C53", "#A97835"],
+  primaryGradient: ["#F6D79B", "#E7C27A", "#CC9C53"],
 
   cardGradient: ["#2A2A2A", "#212121"],
   badgeBackground: "#2C2417",
@@ -173,12 +175,12 @@ export const lightColors: ThemeColors = {
   tierA: "#3A7424",
   tierB: "#A25115",
   tierC: "#5F5F5F",
-  primary: "#8F642C",
+  primary: "#815820",
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",
   onPrimary: "#FFFFFF",
 
-  accent: "#8F642C",
+  accent: "#815820",
   onAccent: "#FFFFFF",
   whatsapp: "#25D366",
   onWhatsapp: "#06281A",
@@ -198,7 +200,7 @@ export const lightColors: ThemeColors = {
   textHighlight: "#815820",
   sectionSubtitle: "#6B5B44",
   barIdle: "#6E6047",
-  barActive: "#8F642C",
+  barActive: "#815820",
   card: "#FFFDF8",
   goldBright: "#8F642C",
   cream: "#815820",
@@ -216,7 +218,7 @@ export const lightColors: ThemeColors = {
   separator: "#E1D8C9",
   inputBorder: "#C9BEAA",
 
-  primaryGradient: ["#D6B477", "#8F642C", "#704A1D"],
+  primaryGradient: ["#D6B477", "#815820", "#704A1D"],
 
   cardGradient: ["#FFFDF8", "#F6F0E4"],
 

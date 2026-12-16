@@ -226,7 +226,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       height: 80,
       borderRadius: 40,
       borderWidth: 2,
-      borderColor: "#CC9C53",
+      borderColor: "#E7C27A",
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "rgba(204,156,83,0.14)",

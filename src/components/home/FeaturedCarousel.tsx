@@ -37,8 +37,8 @@ const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 // the CTA and the pagination on top. Their colours are fixed because they sit
 // on the artwork, not on the app surface, so they must not follow the theme.
 const SLIDE_INK = "#1A1408";
-const SLIDE_GOLD = "#CC9C53";
-const SLIDE_CTA_STOPS: [string, string, string] = ["#FFE3A3", "#CC9C53", "#8F642C"];
+const SLIDE_GOLD = "#E7C27A";
+const SLIDE_CTA_STOPS: [string, string, string] = ["#FFE3A3", "#E7C27A", "#CC9C53"];
 
 // The database carousel rows still load and are kept, but they no longer show:
 // the carousel is exactly the three designed slides. Flip this to bring them back.
