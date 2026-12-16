@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "./heroData";
 import { RADIUS } from "../../theme/layout";
 
@@ -22,7 +22,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 48 }}>
+    <View style={{ height: 40 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -65,7 +65,8 @@ function TierChip({ label, active, onPress, theme }: { label: string; active: bo
         style={{
           ...TYPOGRAPHY.caption,
           color: active ? theme.onPrimaryFill : theme.textSecondary,
-          fontWeight: active ? "700" : "500",
+          fontFamily: APP_FONT.bold,
+          fontSize: 11.5,
           writingDirection: "rtl",
         }}
       >
@@ -77,15 +78,15 @@ function TierChip({ label, active, onPress, theme }: { label: string; active: bo
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 2,
+    marginTop: 0,
     paddingHorizontal: 14,
     gap: 6,
-    paddingBottom: 2,
+    paddingBottom: 0,
   },
 
   chip: {
     minHeight: 36,
-    paddingHorizontal: 11,
+    paddingHorizontal: 9,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
 
