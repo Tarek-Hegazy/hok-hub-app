@@ -72,7 +72,7 @@ export default function CustomPicker({
         onPress={() => setModalVisible(true)}
       >
         <Text style={styles.pickerButtonText}>{selectedLabel}</Text>
-        <Ionicons name="chevron-down" size={20} color={theme.textSecondary} />
+        <Ionicons name="chevron-down" size={20} color={theme.primary} />
       </TouchableOpacity>
 
       <ToastAwareModal

@@ -107,6 +107,6 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 12,
       lineHeight: 14,
       marginTop: -2,
-      color: theme.goldBright,
+      color: theme.primary,
     },
   });

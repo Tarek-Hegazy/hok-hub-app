@@ -23,7 +23,7 @@ export default function AuthBackButton() {
       <Ionicons
         name={I18nManager.isRTL ? "chevron-forward" : "chevron-back"}
         size={24}
-        color={theme.textPrimary}
+        color={theme.primary}
       />
     </TouchableOpacity>
   );

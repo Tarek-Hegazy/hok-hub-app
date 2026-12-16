@@ -176,7 +176,7 @@ export default function HeroDetailScreen() {
           <Ionicons
             name="chevron-forward-outline"
             size={28}
-            color={theme.accent}
+            color={theme.primary}
           />
         </TouchableOpacity>
       </Animated.View>
@@ -190,7 +190,7 @@ export default function HeroDetailScreen() {
             <Ionicons
               name="chevron-forward-outline"
               size={24}
-              color={theme.accent}
+              color={theme.primary}
             />
           </TouchableOpacity>
 

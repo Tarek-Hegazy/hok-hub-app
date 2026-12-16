@@ -92,7 +92,7 @@ export default function CustomHeader({
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            <Ionicons name="chevron-forward" size={26} color={theme.primaryLight} />
+            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
           </TouchableOpacity>
           <View style={{ flexShrink: 1 }}>
             <Text style={styles.pageTitle} numberOfLines={1}>{title}</Text>

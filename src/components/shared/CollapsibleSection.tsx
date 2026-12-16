@@ -63,7 +63,7 @@ export default function CollapsibleSection({ title, children, defaultExpanded = 
           <Ionicons
             name={isCollapsed ? "chevron-down-outline" : "chevron-up-outline"}
             size={18}
-            color={theme.textHighlight}
+            color={theme.primary}
           />
         </View>
       </TouchableOpacity>

@@ -383,7 +383,7 @@ export default function AccountMarketScreen() {
       <Ionicons
         name="chevron-down"
         size={14}
-        color={active ? theme.primary : theme.textSecondary}
+        color={theme.primary}
       />
     </TouchableOpacity>
   );

@@ -368,7 +368,7 @@ export default function TeamsScreen() {
           <Text style={[styles.chipText, countryFilter && styles.chipTextActive]}>
             {countryFilter ? countryLabel(countryFilter) : "الدولة"}
           </Text>
-          <Ionicons name="chevron-down" size={13} color={countryFilter ? theme.onPrimary : theme.textSecondary} />
+          <Ionicons name="chevron-down" size={13} color={countryFilter ? theme.onPrimary : theme.primary} />
         </TouchableOpacity>
       </View>
       {(
@@ -489,7 +489,7 @@ export default function TeamsScreen() {
               <Text style={[styles.pickerFieldText, !country && { color: theme.textMuted }]}>
                 {country ? countryLabel(country) : "اختر الدولة"}
               </Text>
-              <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+              <Ionicons name="chevron-down" size={18} color={theme.primary} />
             </TouchableOpacity>
             <Text style={styles.label}>تاج الفريق (من 2 إلى 4 حروف)</Text>
             <TextInput

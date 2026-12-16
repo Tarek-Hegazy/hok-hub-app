@@ -406,7 +406,7 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.evMetaText}>{entriesLabel(item.entries.length)}</Text>
             </View>
           </View>
-          <Ionicons name={expanded ? "chevron-up" : "chevron-back"} size={16} color={theme.textMuted} style={styles.chev} />
+          <Ionicons name={expanded ? "chevron-up" : "chevron-back"} size={16} color={theme.primary} style={styles.chev} />
         </Pressable>
         {renderExpanded(item)}
       </View>

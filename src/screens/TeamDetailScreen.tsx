@@ -328,7 +328,7 @@ export default function TeamDetailScreen() {
       <ScreenContainer>
         <View style={styles.chatHeader}>
           <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
-            <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+            <Ionicons name="chevron-forward" size={22} color={theme.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, alignItems: "flex-end" }}>
             <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
@@ -380,7 +380,7 @@ export default function TeamDetailScreen() {
                     <Text style={[styles.pickerFieldText, !editCountry && { color: theme.textMuted }]}>
                       {editCountry ? countryLabel(editCountry) : "اختر الدولة"}
                     </Text>
-                    <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+                    <Ionicons name="chevron-down" size={18} color={theme.primary} />
                   </TouchableOpacity>
                   <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
                   <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
@@ -489,7 +489,7 @@ export default function TeamDetailScreen() {
             <View style={{ gap: 8, marginBottom: 12 }}>
               <View style={styles.chatHeader}>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
-                  <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+                  <Ionicons name="chevron-forward" size={22} color={theme.primary} />
                 </TouchableOpacity>
                 <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
