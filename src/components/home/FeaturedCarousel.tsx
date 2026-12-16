@@ -29,7 +29,7 @@ import { decodeUnicodeEscapes } from "../heroes/heroData";
 const { width } = Dimensions.get("window");
 
 const CAROUSEL_WIDTH = width - 30;
-const CAROUSEL_HEIGHT = 160;
+const CAROUSEL_HEIGHT = 148;
 const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
@@ -313,7 +313,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     bakedCta: {
       position: "absolute",
       left: SPACING.lg,
-      bottom: 24,
+      bottom: 26,
       paddingVertical: 6,
       paddingLeft: 32,
       paddingRight: 14,

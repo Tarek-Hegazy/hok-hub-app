@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +18,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
 import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
+import SectionTile from "../components/home/SectionTile";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
@@ -132,21 +133,28 @@ export default function HomeScreen() {
           ]}
         >
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
-          <View style={{ marginTop: 16, marginBottom: 6, alignItems: "flex-end" }}>
-            <Text style={[styles.sectionTitle, { marginVertical: 0 }]}>استكشف الأقسام</Text>
-            <Text style={{ color: theme.textSecondary, fontSize: 12 }}>كل ما تحتاجه للاحتراف</Text>
+          <View style={styles.sectionHead}>
+            <View style={styles.sectionHeadRight}>
+              <View style={styles.sectionRule} />
+              <View>
+                <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
+                <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
+              </View>
+            </View>
+            <View style={styles.viewAll}>
+              <Text style={styles.viewAllChevron}>‹</Text>
+              <Text style={styles.viewAllText}>عرض الكل</Text>
+            </View>
           </View>
           <View style={styles.gridContainer}>
             {sections.map((section) => {
               const viewCount = sectionViews[section.key] || 0;
               return (
                 <View key={section.id} style={styles.cardWrapper}>
-                  <QuickAccessCard
+                  <SectionTile
                     title={decodeUnicodeEscapes(section.title.ar)}
-                    imageUri={section.image_url}
                     imageSource={CARD_IMAGES[section.key]}
                     subtitle={{ heroes: "تعرف على جميع الأبطال", items: "ابنِ أقوى العتاد", emblems: "خصص قدراتك", spells: "اختر تعويذتك المثالية" }[section.key]}
-                    viewCount={viewCount}
                     onPress={() => {
                       void supabase
                         .rpc("increment_section_view", { p_section_key: section.key })
@@ -185,11 +193,53 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       marginBottom: 10,
     },
+    sectionHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 14,
+      marginBottom: 8,
+    },
+    sectionHeadRight: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    sectionRule: {
+      width: 3,
+      height: 34,
+      borderRadius: 2,
+      backgroundColor: theme.primary,
+    },
     sectionTitle: {
-      ...TYPOGRAPHY.h4,
+      fontFamily: APP_FONT.bold,
+      fontSize: 17,
       color: theme.textPrimary,
       writingDirection: "rtl",
-      marginVertical: 15,
+      textAlign: "right",
+    },
+    sectionSub: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      color: "#CBBFA6",
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 1,
+    },
+    viewAll: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    viewAllText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11.5,
+      color: theme.primaryLight,
+    },
+    viewAllChevron: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12,
+      color: theme.primaryLight,
     },
 
     gridContainer: {
