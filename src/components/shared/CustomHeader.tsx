@@ -12,6 +12,11 @@ import GradientText from "./GradientText";
 import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
 
+// The branded home header (logo + wordmark + tagline) keeps its own dark
+// background in both themes, so the gradient wordmark and the tagline stay
+// readable on the cream light background. Other screens keep the themed bar.
+const BRAND_HEADER_BG = "#141414";
+
 interface CustomHeaderProps {
   title?: string;
 
@@ -49,6 +54,7 @@ export default function CustomHeader({
       style={[
         styles.container,
         {
+          backgroundColor: title ? theme.navbar : BRAND_HEADER_BG,
           paddingTop: insets.top,
           height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
@@ -76,7 +82,7 @@ export default function CustomHeader({
           {!title ? (
             <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
-          <View style={{ alignItems: "flex-start", marginTop: -8 }}>
+          <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
                 <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
