@@ -95,7 +95,7 @@ export default function EquipmentsListScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <CustomHeader title="المعدات" canGoBack={navigation.canGoBack()} />
+        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
       ),
     });
   }, [navigation]);
@@ -157,7 +157,7 @@ export default function EquipmentsListScreen() {
   if (status !== "succeeded" && allItems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <CustomHeader title="المعدات" canGoBack={navigation.canGoBack()} />
+        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
         <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
       </ScreenContainer>
     );
@@ -408,11 +408,12 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
 
-    tabsScroll: { flexGrow: 0 },
+    tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       gap: 8,
-      paddingHorizontal: 15,
+      paddingHorizontal: 0,
       paddingTop: 11,
+      paddingBottom: 2,
     },
   });
