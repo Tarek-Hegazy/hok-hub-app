@@ -69,8 +69,9 @@ const createStyles = (theme: ThemeColors) =>
       height: "100%",
     },
     textWrap: {
-      paddingHorizontal: 12,
-      paddingBottom: 10,
+      paddingLeft: 34,
+      paddingRight: 12,
+      paddingBottom: 8,
       alignItems: "flex-end",
     },
     title: {
@@ -91,7 +92,7 @@ const createStyles = (theme: ThemeColors) =>
     arrow: {
       position: "absolute",
       left: 10,
-      bottom: 16,
+      bottom: 12,
       width: 22,
       height: 22,
       borderRadius: 11,

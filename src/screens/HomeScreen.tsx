@@ -142,8 +142,8 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.viewAll}>
-              <Text style={styles.viewAllChevron}>‹</Text>
               <Text style={styles.viewAllText}>عرض الكل</Text>
+              <Text style={styles.viewAllChevron}>‹</Text>
             </View>
           </View>
           <View style={styles.gridContainer}>
