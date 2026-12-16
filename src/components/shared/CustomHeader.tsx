@@ -23,11 +23,6 @@ interface CustomHeaderProps {
 
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightIconPress?: () => void;
-
-  showNotifications?: boolean;
-  notificationCount?: number;
-  notificationUnread?: boolean;
-  onNotificationPress?: () => void;
 }
 
 export default function CustomHeader({
@@ -41,11 +36,6 @@ export default function CustomHeader({
 
   rightIcon,
   onRightIconPress,
-
-  showNotifications = false,
-  notificationCount = 0,
-  notificationUnread = false,
-  onNotificationPress,
 }: CustomHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -60,7 +50,7 @@ export default function CustomHeader({
         styles.container,
         {
           paddingTop: insets.top,
-          height: HEADER.height + insets.top,
+          height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
       ]}
     >
@@ -86,12 +76,12 @@ export default function CustomHeader({
         {/* Center */}
         <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 6 }]}>
           {!title ? (
-            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: theme.primary }} />
+            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
           <View>
             {!title ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={{ fontSize: 26, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
+                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={{ fontSize: 24, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
                 
               </View>
             ) : (
@@ -115,28 +105,6 @@ export default function CustomHeader({
                 size={ICON_SIZE.lg}
                 color={theme.primary}
               />
-            </TouchableOpacity>
-          ) : showNotifications ? (
-            <TouchableOpacity
-              style={styles.iconButton}
-              activeOpacity={0.7}
-              onPress={onNotificationPress}
-              accessibilityRole="button"
-              accessibilityLabel="\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a"
-              accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
-            >
-              <View />
-
-              {notificationCount > 0 && (
-                <View style={styles.notificationBadge}>
-                  <Text style={styles.notificationBadgeText}>
-                    {notificationCount > 99 ? "99+" : notificationCount}
-                  </Text>
-                </View>
-              )}
-              {notificationUnread && notificationCount === 0 && (
-                <View style={styles.notificationDot} />
-              )}
             </TouchableOpacity>
           ) : rightIcon ? (
             <TouchableOpacity
@@ -222,41 +190,5 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 19,
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
-    },
-
-    notificationBadge: {
-      position: "absolute",
-
-      top: 0,
-      right: 0,
-
-      minWidth: 18,
-      height: 18,
-
-      borderRadius: 9,
-
-      backgroundColor: theme.error,
-
-      justifyContent: "center",
-      alignItems: "center",
-
-      paddingHorizontal: 4,
-    },
-
-    notificationBadgeText: {
-      color: theme.onError,
-      fontSize: 10,
-      fontFamily: APP_FONT.bold,
-    },
-    notificationDot: {
-      position: "absolute",
-      top: 4,
-      right: 5,
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      borderWidth: 1.5,
-      borderColor: theme.navbar,
-      backgroundColor: theme.error,
     },
   });
