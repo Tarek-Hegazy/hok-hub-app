@@ -16,7 +16,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { Ionicons } from "@expo/vector-icons";
@@ -337,17 +337,15 @@ const createStyles = (theme: ThemeColors) =>
       width: 42,
       height: 42,
 
-      borderRadius: 21,
+      borderRadius: RADIUS.pill,
 
-      // Intentional translucent dark control over hero artwork, retained for contrast.
-      backgroundColor: "rgba(0,0,0,0.45)",
+      backgroundColor: theme.inkPill,
 
       justifyContent: "center",
       alignItems: "center",
 
-      borderWidth: 1,
-      // Intentional subtle white outline over hero artwork.
-      borderColor: "rgba(255,255,255,0.08)",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
 
     scrollContent: {
@@ -451,7 +449,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabLabel: { ...TYPOGRAPHY.chip, color: theme.textSecondary, textAlign: "center" },
     tabLabelSelected: { color: theme.textHighlight },
-    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
+    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.goldHairline, borderWidth: BORDER.hairline, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
     heroTextGroupTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginBottom: SPACING.sm },
     heroTextGroupLine: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, textAlign: "right", writingDirection: "rtl", lineHeight: 20, marginTop: 3 },
   });

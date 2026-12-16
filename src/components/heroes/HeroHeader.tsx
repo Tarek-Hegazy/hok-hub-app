@@ -189,8 +189,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: 12,
-      borderWidth: 1.5, borderColor: theme.primary, backgroundColor: "#111111",
+      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: RADIUS.md,
+      borderWidth: 1.5, borderColor: theme.primary, backgroundColor: theme.inkPill,
       justifyContent: "center", alignItems: "center",
       shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
