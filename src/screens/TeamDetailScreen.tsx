@@ -639,7 +639,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
   composer: {
     flexDirection: "row-reverse",
-    alignItems: "flex-end",
+    alignItems: "center",
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
