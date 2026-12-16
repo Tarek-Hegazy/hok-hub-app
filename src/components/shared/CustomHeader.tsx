@@ -81,7 +81,7 @@ export default function CustomHeader({
           <View>
             {!title ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={{ fontSize: 24, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
+                <GradientText colors={["#F5D9A8", "#E0B36A", "#B8860B"]} style={{ fontSize: 24, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
                 
               </View>
             ) : (
