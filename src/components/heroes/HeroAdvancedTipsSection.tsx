@@ -115,13 +115,13 @@ export default function HeroAdvancedTipsSection({
     <CollapsibleSection title="نصائح متقدمة">
       <View style={styles.container}>
         {!!tips.length && (
-          <TipsCard title="🧠 نصائح اللعب" color="#3B82F6">
+          <TipsCard title="🧠 نصائح اللعب" color={theme.info}>
             <Text style={styles.longText}>{tips.join("\n")}</Text>
           </TipsCard>
         )}
 
         {!!picks.length && (
-          <TipsCard title="✅ اختر البطل عندما" color="#22C55E">
+          <TipsCard title="✅ اختر البطل عندما" color={theme.success}>
             {picks.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
@@ -131,7 +131,7 @@ export default function HeroAdvancedTipsSection({
         )}
 
         {!!avoids.length && (
-          <TipsCard title="❌ تجنب البطل عندما" color="#EF4444">
+          <TipsCard title="❌ تجنب البطل عندما" color={theme.error}>
             {avoids.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
@@ -151,7 +151,7 @@ export default function HeroAdvancedTipsSection({
         )}
 
         {!!mistakes.length && (
-          <TipsCard title="⚠️ أخطاء شائعة" color="#F59E0B">
+          <TipsCard title="⚠️ أخطاء شائعة" color={theme.warning}>
             {mistakes.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
