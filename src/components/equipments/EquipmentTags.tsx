@@ -3,8 +3,9 @@ import { View, Text, StyleSheet } from "react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import SectionHead from "../shared/SectionHead";
 
 interface Props {
   tags?: string[] | null;
@@ -75,7 +76,7 @@ export default function EquipmentTags({ tags }: Props) {
 
   return (
     <View style={styles.container}>
-      {/* <Text style={styles.title}>التصنيفات</Text> */}
+      <SectionHead title="التصنيفات" />
 
       <View style={styles.tagsContainer}>
         {tags.map((rawTag, index) => {
@@ -93,40 +94,28 @@ export default function EquipmentTags({ tags }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      marginHorizontal: 16,
-      // marginTop: 4,
-      marginBottom: 12,
-    },
-
-    title: {
-      ...TYPOGRAPHY.caption,
-      fontSize: 13,
-      color: theme.textHighlight,
-      marginBottom: 8,
-    },
+    container: { marginBottom: 2 },
 
     tagsContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
       gap: 6,
+      paddingHorizontal: 14,
     },
 
     tag: {
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-
+      paddingHorizontal: 11,
+      paddingVertical: 4,
       borderRadius: 999,
-
-      backgroundColor: theme.badgeBackground,
-
+      backgroundColor: theme.backgroundSecondary,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
     },
 
     tagText: {
-      ...TYPOGRAPHY.chip,
+      fontFamily: APP_FONT.medium,
       fontSize: 11,
-      color: theme.textPrimary,
+      lineHeight: 16,
+      color: theme.sectionSubtitle,
     },
   });

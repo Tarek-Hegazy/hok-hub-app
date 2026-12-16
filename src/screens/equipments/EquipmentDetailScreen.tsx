@@ -63,8 +63,8 @@ export default function EquipmentDetailScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingBottom: TAB_BAR_HEIGHT + bottomPadding }]}
         style={{ paddingTop: HEADER_HEIGHT }}
       >
-        <EquipmentTags tags={item.tags} />
         <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
+        <EquipmentTags tags={item.tags} />
         <EquipmentPassives passives={item.passives} />
         <EquipmentActiveSkill activeSkill={item.active_skill} />
         <EquipmentRecipe recipe={item.recipe} />

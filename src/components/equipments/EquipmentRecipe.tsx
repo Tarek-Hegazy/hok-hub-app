@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet, I18nManager } from "react-native";
 
-import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { RADIUS, SPACING } from "../../theme/layout";
 
 import RecipeItemRenderer from "./RecipeItemRenderer";
+import SectionHead from "../shared/SectionHead";
 
 interface RecipeItem {
   item_id: string;
@@ -30,7 +29,7 @@ export default function EquipmentRecipe({ recipe }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>الوصفة</Text>
+      <SectionHead title="الوصفة" />
 
       <View style={styles.row}>
         {recipe.map((item) => (
@@ -53,38 +52,11 @@ export default function EquipmentRecipe({ recipe }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      marginHorizontal: 16,
-      marginTop: 6,
-      marginBottom: 8,
-
-      padding: SPACING.md,
-
-      // backgroundColor: theme.backgroundSecondary,
-
-      // borderRadius: RADIUS.lg,
-
-      // borderWidth: 1,
-      // borderColor: theme.border,
-    },
-
-    title: {
-      ...TYPOGRAPHY.bigCaption,
-
-      fontSize: 13,
-
-      color: theme.textHighlight,
-
-      marginBottom: 6,
-    },
+    container: { marginBottom: 2 },
 
     row: {
-      flexDirection: "row-reverse",
-
-      flexWrap: "wrap",
-
-      justifyContent: "center",
-
-      gap: 8,
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      gap: 7,
+      paddingHorizontal: 14,
     },
   });

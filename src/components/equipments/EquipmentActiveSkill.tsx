@@ -1,13 +1,13 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, I18nManager } from "react-native";
 
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { RADIUS, SPACING } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import SectionHead from "../shared/SectionHead";
 
 interface Props {
   activeSkill: Equipment["active_skill"];
@@ -24,23 +24,34 @@ export default function EquipmentActiveSkill({ activeSkill }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.mainTitle}>⚡ المهارة النشطة</Text>
+      <SectionHead title="المهارة النشطة" />
 
-      <View style={styles.skillCard}>
-        <Text style={styles.skillName}>{decodeUnicodeEscapes(activeSkill.name?.ar)}</Text>
+      <View style={styles.stack}>
+        <View style={styles.skillCard}>
+          <View style={styles.ring}>
+            <Ionicons name="flash-outline" size={22} color={theme.goldBright} />
+          </View>
 
-        <Text style={styles.skillDescription}>
-          {decodeUnicodeEscapes(activeSkill.description?.ar)}
-        </Text>
+          <View style={styles.info}>
+            <View style={styles.nameRow}>
+              <Text style={styles.skillName} numberOfLines={1}>
+                {decodeUnicodeEscapes(activeSkill.name?.ar)}
+              </Text>
 
-        {!!activeSkill.cooldown && (
-          <View style={styles.cooldownBadge}>
-            <Ionicons name="time-outline" size={14} color={theme.primary} />
-            <Text style={styles.cooldownText}>
-              {decodeUnicodeEscapes(activeSkill.cooldown)} ثانية
+              {!!activeSkill.cooldown && (
+                <View style={styles.cooldownBadge}>
+                  <Text style={styles.cooldownText}>
+                    {decodeUnicodeEscapes(activeSkill.cooldown)} ث
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            <Text style={styles.skillDescription}>
+              {decodeUnicodeEscapes(activeSkill.description?.ar)}
             </Text>
           </View>
-        )}
+        </View>
       </View>
     </View>
   );
@@ -48,74 +59,72 @@ export default function EquipmentActiveSkill({ activeSkill }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      marginHorizontal: SPACING.md,
-      marginVertical: SPACING.sm,
+    container: { marginBottom: 2 },
 
-      backgroundColor: theme.surface,
-
-      borderRadius: RADIUS.lg,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-
-      padding: SPACING.md,
-    },
-
-    mainTitle: {
-      ...TYPOGRAPHY.bigCaption,
-
-      color: theme.textHighlight,
-
-      marginBottom: 10,
-    },
+    stack: { paddingHorizontal: 14 },
 
     skillCard: {
-      padding: SPACING.md,
-
-      borderRadius: RADIUS.md,
-
-      backgroundColor: theme.badgeBackground,
-
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 9,
+      backgroundColor: theme.card,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
+      borderRadius: 13,
+      paddingHorizontal: 11,
+      paddingVertical: 10,
+    },
+
+    ring: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.5,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.backgroundSecondary,
+    },
+
+    info: { flex: 1, minWidth: 0 },
+
+    nameRow: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
     },
 
     skillName: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.accent,
-
-      marginBottom: SPACING.xs,
+      flexShrink: 1,
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      lineHeight: 19,
+      color: theme.textPrimary,
     },
 
     skillDescription: {
-      ...TYPOGRAPHY.badge,
-
-      color: theme.textPrimary,
+      marginTop: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      lineHeight: 16,
+      color: theme.textMuted,
       textAlign: "right",
       writingDirection: "rtl",
     },
 
     cooldownBadge: {
-      alignSelf: "flex-start",
-      display: "flex",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: SPACING.sm,
-      marginTop: SPACING.sm,
-
-      paddingHorizontal: SPACING.sm,
-      paddingVertical: 4,
-
+      paddingHorizontal: 8,
       borderRadius: 999,
-
-      backgroundColor: theme.contentOverlay,
+      backgroundColor: theme.goldWash,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
     },
 
     cooldownText: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.textHighlight,
+      fontFamily: APP_FONT.bold,
+      fontSize: 10.5,
+      lineHeight: 18,
+      color: theme.primaryLight,
     },
   });

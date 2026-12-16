@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -35,7 +35,7 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
     <View style={styles.container}>
       {cost && (
         <View style={styles.costChip}>
-          <Ionicons name="cash-outline" size={14} color={theme.accent} />
+          <Ionicons name="cash-outline" size={14} color={theme.onPrimaryFill} />
           <Text style={styles.costValue}>{cost}</Text>
         </View>
       )}
@@ -63,70 +63,51 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     container: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-
-      justifyContent: "center",
-
-      gap: 8,
-
-      paddingHorizontal: 15,
-
-      marginBottom: 10,
-    },
-
-    attrChip: {
-      flexDirection: "row-reverse",
-
-      alignItems: "center",
-
-      backgroundColor: theme.surface,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-
-      borderRadius: 999,
-
-      paddingHorizontal: 10,
-      paddingVertical: 5,
+      gap: 7,
+      paddingHorizontal: 14,
     },
 
     costChip: {
       flexDirection: "row-reverse",
-
       alignItems: "center",
-
-      backgroundColor: theme.badgeBackground,
-
-      borderWidth: 1,
-      borderColor: theme.accent,
-
-      borderRadius: 999,
-
+      gap: 6,
+      height: 30,
       paddingHorizontal: 12,
-      paddingVertical: 5,
+      borderRadius: 999,
+      backgroundColor: theme.primaryFill,
     },
 
     costValue: {
-      ...TYPOGRAPHY.chip,
+      fontFamily: APP_FONT.bold,
+      fontSize: 12,
+      lineHeight: 18,
+      color: theme.onPrimaryFill,
+    },
 
-      color: theme.accent,
-
-      marginRight: 4,
+    attrChip: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      height: 30,
+      paddingHorizontal: 11,
+      borderRadius: 999,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.separator,
     },
 
     attrName: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.textPrimary,
-
-      marginRight: 5,
-      writingDirection: "rtl",
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      lineHeight: 16,
+      color: theme.sectionSubtitle,
     },
 
     statValue: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.primary,
-
-      marginRight: 5,
+      fontFamily: APP_FONT.bold,
+      fontSize: 11,
+      lineHeight: 16,
+      color: theme.primaryLight,
+      writingDirection: "ltr",
     },
   });

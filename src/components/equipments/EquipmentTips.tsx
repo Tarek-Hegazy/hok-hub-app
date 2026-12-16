@@ -1,12 +1,11 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { View, Text, StyleSheet, I18nManager } from "react-native";
+import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import SectionHead from "../shared/SectionHead";
 
 interface Props {
   tips: Equipment["tips"];
@@ -22,73 +21,44 @@ export default function EquipmentTips({ tips }: Props) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.iconWrapper}>
-          <Ionicons name="bulb-outline" size={16} color={theme.accent} />
-        </View>
-        <Text style={styles.title}>نصيحة الاستخدام</Text>
-      </View>
+      <SectionHead title="نصيحة الاستخدام" />
 
-      <Text style={styles.descriptionText}>{decodeUnicodeEscapes(tips)}</Text>
+      <View style={styles.tips}>
+        <View style={styles.bar} />
+        <Text style={styles.text}>{decodeUnicodeEscapes(tips)}</Text>
+      </View>
     </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      marginHorizontal: SPACING.md,
-      marginVertical: SPACING.sm,
+    container: { marginBottom: 2 },
 
-      backgroundColor: theme.surface,
-
-      borderRadius: RADIUS.lg,
-
+    tips: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      gap: 9,
+      marginHorizontal: 14,
+      padding: 11,
+      borderRadius: 13,
+      backgroundColor: theme.goldWash,
       borderWidth: 1,
-      borderColor: theme.border,
-
-      padding: SPACING.md,
+      borderColor: theme.goldHairline,
     },
 
-    header: {
-      flexDirection: "row",
-
-      alignItems: "center",
-
-      marginBottom: SPACING.sm,
-
-      // paddingBottom: SPACING.sm,
-
-      // borderBottomWidth: 1,
-      // borderBottomColor: theme.separator,
+    bar: {
+      width: 3,
+      borderRadius: 2,
+      backgroundColor: theme.primary,
     },
 
-    title: {
-      ...TYPOGRAPHY.body,
-
-      color: theme.textHighlight,
-
-      marginLeft: SPACING.xs,
-    },
-
-    descriptionText: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.textPrimary,
+    text: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.sectionSubtitle,
       textAlign: "right",
       writingDirection: "rtl",
-    },
-    iconWrapper: {
-      width: 30,
-      height: 30,
-
-      borderRadius: 15,
-
-      justifyContent: "center",
-      alignItems: "center",
-
-      backgroundColor: theme.badgeBackground,
-
-      marginRight: 8,
     },
   });

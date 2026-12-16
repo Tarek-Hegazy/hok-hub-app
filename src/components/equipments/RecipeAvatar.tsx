@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 
 import { RootState } from "../../store/store";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
@@ -43,25 +43,21 @@ export default function RecipeAvatar({
       onPress={onPress}
       style={styles.container}
     >
-      <View>
+      <View style={styles.ring}>
         <ImageWithFallback
           uri={component?.image_url}
           style={[styles.avatar, expanded && styles.avatarExpanded]}
         />
-
-        {quantity > 1 && (
-          <View style={styles.quantityBadge}>
-            <Text style={styles.quantityText}>x{quantity}</Text>
-          </View>
-        )}
       </View>
 
       <Text
-        numberOfLines={2}
+        numberOfLines={1}
         style={[styles.name, expanded && styles.nameExpanded]}
       >
         {displayName}
       </Text>
+
+      <Text style={styles.quantityText}>{`×${quantity}`}</Text>
 
       {expanded && <Text style={styles.arrow}>▼</Text>}
 
@@ -87,16 +83,34 @@ export default function RecipeAvatar({
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
+      flex: 1,
+      minWidth: 0,
       alignItems: "center",
-      width: 80,
+      gap: 3,
+      paddingVertical: 9,
+      paddingHorizontal: 4,
+      borderRadius: 12,
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+    },
+
+    ring: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.2,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.backgroundSecondary,
+      overflow: "hidden",
     },
 
     avatar: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      borderWidth: 1.5,
-      overflow: "hidden",
+      width: 30,
+      height: 30,
+      borderRadius: 15,
     },
 
     avatarExpanded: {
@@ -104,81 +118,51 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     name: {
-      ...TYPOGRAPHY.caption,
+      fontFamily: APP_FONT.medium,
       fontSize: 10,
-      color: theme.textPrimary,
+      lineHeight: 14,
+      color: theme.sectionSubtitle,
       textAlign: "center",
-      marginTop: 4,
     },
     nameExpanded: {
       color: theme.primary,
     },
     arrow: {
-      fontSize: 12,
-
+      fontSize: 11,
       color: theme.primary,
-
-      marginTop: 2,
-
-      marginBottom: 4,
     },
-    quantityBadge: {
-      position: "absolute",
-      bottom: -2,
-      right: -2,
-
-      minWidth: 18,
-      height: 18,
-
-      borderRadius: 9,
-
-      backgroundColor: theme.accent,
-
-      justifyContent: "center",
-      alignItems: "center",
-    },
-
     quantityText: {
-      fontSize: 9,
-      color: theme.onAccent,
-      fontWeight: "700",
+      fontFamily: APP_FONT.bold,
+      fontSize: 10,
+      lineHeight: 14,
+      color: theme.primaryLight,
+      writingDirection: "ltr",
     },
 
     expansionCard: {
       marginTop: 6,
-
       width: 170,
-
       backgroundColor: theme.backgroundSecondary,
-
-      borderWidth: 1.5,
-      borderColor: theme.accent,
-
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
       borderRadius: 10,
-
       padding: 8,
       ...getSchemeShadows(mode).card,
     },
     description: {
-      ...TYPOGRAPHY.caption,
-
+      fontFamily: APP_FONT.regular,
       fontSize: 10,
-
+      lineHeight: 16,
       color: theme.textSecondary,
-
       textAlign: "right",
       writingDirection: "rtl",
-
       marginBottom: 6,
     },
-
     attribute: {
-      ...TYPOGRAPHY.caption,
-
+      fontFamily: APP_FONT.regular,
       fontSize: 10,
-
+      lineHeight: 16,
       color: theme.textPrimary,
-
       marginTop: 2,
       textAlign: "right",
       writingDirection: "rtl",
