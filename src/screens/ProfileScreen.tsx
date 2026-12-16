@@ -1,13 +1,14 @@
 // src/screens/ProfileScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import { View, ScrollView, StyleSheet, Platform } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Platform, I18nManager } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
 import { signOut } from "../services/authService";
 import { ThemeColors } from "../theme/theme";
+import { APP_FONT } from "../theme/typography";
 import { Hero } from "../store/slices/heroesSlice";
 import { fetchProfile } from "../store/slices/profileSlice";
 import { useAvatarUploader } from "../hooks/useAvatarUploader";
@@ -15,6 +16,7 @@ import { supabase } from "../lib/supabaseClient";
 
 // استيراد المكونات
 import UserProfileHeader from "../components/profile/UserProfileHeader";
+import ProfileStats from "../components/profile/ProfileStats";
 import GuestProfileHeader from "../components/profile/GuestProfileHeader";
 import ProfileMenuList from "../components/profile/ProfileMenuList";
 import ProfileAuthActions from "../components/profile/ProfileAuthActions";
@@ -348,6 +350,20 @@ export default function ProfileScreen() {
           contentContainerStyle={[styles.lowerContentInner, { paddingBottom: 90 }]}
           showsVerticalScrollIndicator={false}
         >
+          {profile ? (
+            <View style={styles.profileTopBlock}>
+              <ProfileStats profile={profile} theme={theme} />
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionHeadRight}>
+                  <View style={styles.sectionRule} />
+                  <View>
+                    <Text style={styles.sectionTitle}>إعدادات الحساب</Text>
+                    <Text style={styles.sectionSub}>المظهر والتفضيلات</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          ) : null}
           <ProfileMenuList theme={theme} />
           <ProfileAuthActions
             isLoggedIn={!!session}
@@ -421,6 +437,22 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
+    profileTopBlock: { paddingHorizontal: 15, paddingTop: 12 },
+    sectionHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      marginTop: 12,
+      marginBottom: 8,
+    },
+    sectionHeadRight: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 8,
+    },
+    sectionRule: { width: 3, height: 34, borderRadius: 2, backgroundColor: theme.primary },
+    sectionTitle: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
+    sectionSub: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
     lowerContent: { flex: 1, backgroundColor: theme.background },
     lowerContentInner: { flexGrow: 1, backgroundColor: theme.background },
   });

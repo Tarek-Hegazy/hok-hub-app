@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppNavigationProp } from "../../navigation/types";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ThemeSwitch from "../settings/ThemeSwitch";
 import { useSelector } from "react-redux";
@@ -48,7 +48,7 @@ export default function ProfileMenuList({ theme }: Props) {
           accessibilityRole="button"
         >
           <Text style={styles.menuItemText}>{label}</Text>
-          <Ionicons name={icon} size={19} color={theme.textSecondary} />
+          <Ionicons name={icon} size={19} color={theme.primary} />
         </TouchableOpacity>
       ))}
     </View>
@@ -57,22 +57,23 @@ export default function ProfileMenuList({ theme }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    menuContainer: { paddingHorizontal: 16, paddingTop: 6, gap: 0 },
+    menuContainer: { paddingHorizontal: 15, paddingTop: 0, gap: 6 },
     menuItem: {
       backgroundColor: theme.surface,
-      minHeight: 42,
+      minHeight: 44,
+      height: 44,
       paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 10,
+      borderRadius: 12,
       flexDirection: "row-reverse",
       justifyContent: "space-between",
       alignItems: "center",
-      marginTop: 6,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: "rgba(204,156,83,0.20)",
     },
     menuItemText: {
-      ...TYPOGRAPHY.bodySmall,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 13,
+      lineHeight: 20,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
