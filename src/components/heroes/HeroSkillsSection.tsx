@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Pressable, Platform, Linking, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, Platform, Linking, ScrollView, I18nManager } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -37,7 +37,12 @@ export default function HeroSkillsSection({ skills }: Props) {
   useEffect(() => {
     setSelectedIndex(0);
     const frame = requestAnimationFrame(() => {
-      tabsScrollRef.current?.scrollTo({ x: 0, animated: false });
+      // The row lays out right-to-left, so its start is the scroller's right end.
+      if (I18nManager.isRTL) {
+        tabsScrollRef.current?.scrollToEnd({ animated: false });
+      } else {
+        tabsScrollRef.current?.scrollTo({ x: 0, animated: false });
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [skillListKey]);
