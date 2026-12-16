@@ -1,27 +1,26 @@
-import React, { useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Image,
-} from "react-native";
-import { useTheme } from "../../context/ThemeContext";
-import { ThemeColors } from "../../theme/theme";
-import ScreenContainer from "../../components/shared/ScreenContainer";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+// src/screens/auth/SignUpScreen.tsx
+//
+// Email and password sign-up, styled to the approved signup mockup: the same
+// hex mark and field treatment as the login screen, a confirm field whose
+// mismatch shows inline, the note about the username, and the terms line.
+
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { AppNavigationProp } from "../../navigation/types";
-import { signUpWithEmail } from "../../services/authService";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
-import { useDispatch } from "react-redux"; // 1. استيراد useDispatch
-import { AppDispatch } from "../../store/store"; // 1. استيراد AppDispatch
-import { setSession } from "../../store/slices/authSlice"; // 1. استيراد setSession
-import AuthBackButton from "../../components/auth/AuthBackButton";
+import { useDispatch } from "react-redux";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { APP_FONT } from "../../theme/typography";
+import { AppNavigationProp } from "../../navigation/types";
+import { signUpWithEmail } from "../../services/authService";
+import { AppDispatch } from "../../store/store";
+import { setSession } from "../../store/slices/authSlice";
+import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
+import AuthField from "../../components/auth/AuthField";
 
 const SignUpSchema = Yup.object().shape({
   email: Yup.string()
@@ -33,41 +32,22 @@ const SignUpSchema = Yup.object().shape({
     .matches(/[A-Z]/, "يجب أن تحتوي على حرف كبير واحد على الأقل")
     .matches(/[0-9]/, "يجب أن تحتوي على رقم واحد على الأقل")
     .required("كلمة المرور مطلوبة"),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref("password")], "كلمتا المرور غير متطابقتين")
+    .required("تأكيد كلمة المرور مطلوب"),
 });
 
 export default function SignUpScreen() {
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
-  const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
+  const dispatch = useDispatch<AppDispatch>();
 
   const formik = useFormik({
-    initialValues: { email: "", password: "" },
+    initialValues: { email: "", password: "", confirmPassword: "" },
     validationSchema: SignUpSchema,
-    // onSubmit: async (values, { setFieldError }) => {
-    //   const { data, error } = await signUpWithEmail(
-    //     values.email,
-    //     values.password
-    //   );
-
-    //   if (error) {
-    //     if (error.message.includes("User already registered")) {
-    //       setFieldError("email", "هذا البريد مسجل بالفعل.");
-    //     } else {
-    //       Toast.show({ type: "error", text1: "خطأ", text2: error.message });
-    //     }
-    //   } else if (data.session) {
-    //     // --- 3. التعديل الجوهري هنا ---
-    //     // عند النجاح، نقوم بتحديث الـ session يدويًا وفورًا
-    //     dispatch(setSession(data.session));
-    //   }
-    // },
     onSubmit: async (values, { setFieldError }) => {
-      const { data, error } = await signUpWithEmail(
-        values.email,
-        values.password,
-      );
-
+      const { data, error } = await signUpWithEmail(values.email, values.password);
       if (error) {
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
@@ -75,131 +55,125 @@ export default function SignUpScreen() {
           Toast.show({ type: "error", text1: "خطأ", text2: error.message });
         }
       } else if (data.session) {
-        // تحديث الـsession
         dispatch(setSession(data.session));
-        // 👇 التوجيه الإجباري إلى شاشة الأسئلة (Onboarding)
-        // setTimeout(() => {
-        //   navigation.replace("Onboarding", { screen: "Username" });
-        // }, 500);
-      } else {
       }
     },
   });
 
   return (
-    <ScreenContainer>
-      <AuthBackButton />
-      <View style={styles.container}>
-        <Image source={require("../../assets/images/MobaLogo.png")} style={styles.logo} />
-        <Text style={styles.title}>إنشاء حساب جديد</Text>
+    <AuthScaffold title="إنشاء حساب" subtitle="دقيقة واحدة وتكون جاهزًا">
+      <AuthField
+        first
+        label="البريد الإلكتروني"
+        placeholder="name@example.com"
+        keyboardType="email-address"
+        value={formik.values.email}
+        onChangeText={formik.handleChange("email")}
+        onBlur={formik.handleBlur("email")}
+        error={formik.touched.email ? formik.errors.email ?? null : null}
+      />
+      <AuthField
+        label="كلمة المرور"
+        placeholder="••••••••"
+        secure
+        hint="8 أحرف على الأقل، بحرف كبير وصغير ورقم"
+        value={formik.values.password}
+        onChangeText={formik.handleChange("password")}
+        onBlur={formik.handleBlur("password")}
+        error={formik.touched.password ? formik.errors.password ?? null : null}
+      />
+      <AuthField
+        label="تأكيد كلمة المرور"
+        placeholder="••••••••"
+        secure
+        value={formik.values.confirmPassword}
+        onChangeText={formik.handleChange("confirmPassword")}
+        onBlur={formik.handleBlur("confirmPassword")}
+        error={formik.touched.confirmPassword ? formik.errors.confirmPassword ?? null : null}
+      />
 
-        <TextInput
-          style={[
-            styles.input,
-            formik.touched.email && formik.errors.email && styles.errorInput,
-          ]}
-          placeholder="البريد الإلكتروني"
-          placeholderTextColor={theme.textSecondary}
-          value={formik.values.email}
-          onChangeText={formik.handleChange("email")}
-          onBlur={formik.handleBlur("email")}
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
-        {formik.touched.email && formik.errors.email && (
-          <Text style={styles.errorText}>{formik.errors.email}</Text>
-        )}
+      <View style={styles.note}>
+        <Ionicons name="information-circle-outline" size={15} color={theme.primary} style={styles.noteIcon} />
+        <Text style={styles.noteText}>
+          اسم المستخدم بيتكوّن من أول جزء من بريدك، وتقدر تغيّره بعدين من البروفايل.
+        </Text>
+      </View>
 
-        <TextInput
-          style={[
-            styles.input,
-            formik.touched.password &&
-              formik.errors.password &&
-              styles.errorInput,
-          ]}
-          placeholder="كلمة المرور"
-          placeholderTextColor={theme.textSecondary}
-          value={formik.values.password}
-          onChangeText={formik.handleChange("password")}
-          onBlur={formik.handleBlur("password")}
-          secureTextEntry
-        />
-        {formik.touched.password && formik.errors.password && (
-          <Text style={styles.errorText}>{formik.errors.password}</Text>
-        )}
+      <AuthPrimaryButton
+        label="إنشاء حساب"
+        loading={formik.isSubmitting}
+        onPress={() => formik.handleSubmit()}
+        style={styles.primary}
+      />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => formik.handleSubmit()}
-          disabled={formik.isSubmitting}
-        >
-          {formik.isSubmitting ? (
-            <ActivityIndicator color={theme.onPrimary} />
-          ) : (
-            <Text style={styles.buttonText}>إنشاء حساب</Text>
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("Auth")}>
-          <Text style={styles.linkText}>لديك حساب بالفعل؟ تسجيل الدخول</Text>
+      <Text style={styles.terms}>
+        بالمتابعة أنت توافق على{" "}
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>الشروط والأحكام</Text>
+        {" "}و{" "}
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>سياسة الخصوصية</Text>
+      </Text>
+
+      <View style={styles.switchLine}>
+        <Text style={styles.switchQuestion}>لديك حساب؟</Text>
+        <TouchableOpacity onPress={() => navigation.navigate("Auth")} accessibilityRole="button">
+          <Text style={styles.switchAction}>تسجيل الدخول</Text>
         </TouchableOpacity>
       </View>
-    </ScreenContainer>
+    </AuthScaffold>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      justifyContent: "center",
-      padding: 20,
-      backgroundColor: theme.background,
-    },
-    logo: { width: 130, height: 130, borderRadius: 24, alignSelf: "center", marginBottom: 14 },
-    title: {
-      ...TYPOGRAPHY.h1,
-      color: theme.textPrimary,
-      marginBottom: 30,
-      textAlign: "center",
-    },
-    input: {
-      width: "100%",
-      height: 50,
-      backgroundColor: theme.surface,
-      borderRadius: 4,
-      paddingHorizontal: 15,
-      color: theme.textPrimary,
-      ...TYPOGRAPHY.body,
+    note: {
+      marginTop: 14,
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      gap: 7,
+      paddingVertical: 10,
+      paddingHorizontal: 11,
+      borderRadius: 12,
+      backgroundColor: theme.surfaceElevated,
       borderWidth: 1,
-      borderColor: theme.border,
-      marginBottom: 5,
+      borderColor: theme.goldHairline,
+    },
+    noteIcon: { marginTop: 2 },
+    noteText: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: 11.5,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
       textAlign: "right",
+      writingDirection: "rtl",
     },
-    errorInput: { borderColor: theme.error },
-    errorText: {
-      ...TYPOGRAPHY.caption,
-      color: theme.error,
-      alignSelf: "flex-end",
-      marginBottom: 10,
-    },
-    button: {
-      width: "100%",
-      height: 50,
-      backgroundColor: theme.primary,
-      borderRadius: 4,
-      justifyContent: "center",
-      alignItems: "center",
-      marginTop: 10,
-    },
-    buttonText: {
-      ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
-      fontFamily: APP_FONT.bold,
-    },
-    linkText: {
-      ...TYPOGRAPHY.body,
-      color: theme.textSecondary,
+    primary: { marginTop: 16 },
+    terms: {
+      marginTop: 12,
       textAlign: "center",
-      marginTop: 20,
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      lineHeight: 18,
+      color: theme.textMuted,
+    },
+    termsLink: { fontFamily: APP_FONT.bold, color: theme.primary },
+    switchLine: {
+      marginTop: 14,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+    },
+    switchQuestion: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.sectionSubtitle,
+    },
+    switchAction: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.primary,
     },
   });
