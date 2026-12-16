@@ -128,6 +128,9 @@ export interface ThemeColors {
   /** Destructive surfaces: the wash and the edge of a "sign out"-style button. */
   errorWash: string;
   errorBorder: string;
+  /** Tinted wash behind status chips that use success/info hues. */
+  successWash: string;
+  infoWash: string;
   onSuccess: string;
   onError: string;
   info: string;
@@ -245,6 +248,8 @@ export const darkColors: ThemeColors = {
   error: "#FF5D5D",
   errorWash: "rgba(255,93,93,0.07)",
   errorBorder: "rgba(255,93,93,0.30)",
+  successWash: "rgba(65,201,122,0.12)",
+  infoWash: "rgba(93,169,233,0.12)",
   onError: "#2B0D0D",
   info: "#5DA9E9",
   disabled: "#2E2E2E",
@@ -351,6 +356,8 @@ export const lightColors: ThemeColors = {
   error: "#C23F45",
   errorWash: "rgba(194,63,69,0.08)",
   errorBorder: "rgba(194,63,69,0.30)",
+  successWash: "rgba(35,122,75,0.10)",
+  infoWash: "rgba(29,111,184,0.10)",
   onError: "#FFFFFF",
   info: "#1D6FB8",
   disabled: "#E7DFCE",

@@ -150,7 +150,7 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "red" && [
                     styles.tabChipActive,
-                    { borderColor: theme.error, backgroundColor: "rgba(255,93,93,0.12)" },
+                    { borderColor: theme.error, backgroundColor: theme.errorWash },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("red")}
@@ -170,12 +170,12 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "blue" && [
                     styles.tabChipActive,
-                    { borderColor: "#3B82F6", backgroundColor: "rgba(59,130,246,0.12)" },
+                    { borderColor: theme.info, backgroundColor: theme.infoWash },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("blue")}
               >
-                <View style={[styles.tabDot, { backgroundColor: "#3B82F6" }]} />
+                <View style={[styles.tabDot, { backgroundColor: theme.info }]} />
                 <Text
                   style={[
                     styles.tabText,
@@ -190,7 +190,7 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "green" && [
                     styles.tabChipActive,
-                    { borderColor: theme.success, backgroundColor: "rgba(65,201,122,0.12)" },
+                    { borderColor: theme.success, backgroundColor: theme.successWash },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("green")}
@@ -317,7 +317,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       borderRadius: RADIUS.pill,
 
       borderWidth: 1.5,
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
 
       backgroundColor: theme.surface,
 
@@ -383,9 +383,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       justifyContent: "center",
       gap: 6,
       height: 38,
-      borderRadius: 11,
+      borderRadius: RADIUS.chip,
       borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.10)",
+      borderColor: theme.goldHairline,
       backgroundColor: theme.backgroundSecondary,
     },
 
@@ -395,7 +395,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       fontFamily: APP_FONT.bold,
       fontSize: 12.5,
       lineHeight: 18,
-      color: "#B9AF9E",
+      color: theme.textSecondary,
     },
 
     tabTextActive: {
