@@ -19,7 +19,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT } from "../theme/typography";
 import {
   CommunityAuthor, ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getAccessibleNameColors, getCommunityAccountType,
 } from "../constants/communityRoles";
@@ -33,6 +33,7 @@ import ToastAwareModal from "../components/shared/ToastAwareModal";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import PublicProfileBottomSheet from "../components/community/PublicProfileBottomSheet";
 import GradientText from "../components/shared/GradientText";
+import { LinearGradient } from "expo-linear-gradient";
 import UserAvatar from "../components/profile/UserAvatar";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 
@@ -292,79 +293,121 @@ export default function CommunityScreen({ route }: Props) {
     </View>
   );
 
-  const renderEvent = ({ item }: { item: CommunityEvent }) => {
-    const expanded = expandedEventIds.includes(item.id);
+  const renderExpanded = (item: CommunityEvent) => {
+    if (!expandedEventIds.includes(item.id)) return null;
     return (
-      <View style={styles.card}>
-        {item.image_url ? (
-          <View>
-            <ImageWithFallback uri={item.image_url} style={styles.banner} contentFit="cover" />
-            <View style={styles.bannerOverlay}>
-              <Text style={styles.labelBadge}>{item.event_label}</Text>
-              <View style={[styles.viewCount, styles.viewCountPill]}>
-                <Ionicons name="eye-outline" size={15} color="#FFFFFF" />
-                <Text style={[styles.viewCountText, { color: "#FFFFFF" }]}>{item.views_count.toLocaleString("ar-EG")}</Text>
-              </View>
+      <View style={styles.expandedContent}>
+        {isManager && (
+          <View style={styles.managerActions}>
+            <Pressable onPress={() => openComposer(item)} accessibilityLabel="تعديل الحدث"><Ionicons name="create-outline" size={20} color={theme.textSecondary} /></Pressable>
+            <Pressable onPress={() => void toggleEventArchived(item)} accessibilityLabel={item.is_active ? "أرشفة الحدث" : "استعادة الحدث"}>
+              <Ionicons name={item.is_active ? "archive-outline" : "refresh-outline"} size={20} color={theme.textSecondary} />
+            </Pressable>
+            <Pressable onPress={() => setEventPendingDelete(item)} accessibilityLabel="حذف الحدث"><Ionicons name="trash-outline" size={19} color={theme.error} /></Pressable>
+          </View>
+        )}
+        {!item.allow_comments && (
+          <View style={styles.closedNotice}>
+            <Ionicons name="lock-closed-outline" size={17} color={theme.warning} />
+            <Text style={styles.closedNoticeText}>المشاركات مقفولة لهذا الحدث.</Text>
+          </View>
+        )}
+        {item.allow_comments && sessionUser?.id && (
+          <Pressable style={styles.entryButton} onPress={() => setEntryEvent(item)}>
+            <Ionicons name={item.entries.some((entry) => entry.user_id === sessionUser.id) ? "create-outline" : "add-circle-outline"} size={18} color={theme.onPrimaryFill} />
+            <Text style={styles.entryButtonText}>{item.entries.some((entry) => entry.user_id === sessionUser.id) ? "تعديل ردي / مشاركتي" : "إضافة ردي / مشاركتي"}</Text>
+          </Pressable>
+        )}
+        <Text style={styles.entriesHeading}>المشاركات ({item.entries.length})</Text>
+        {item.entries.length === 0
+          ? <Text style={styles.emptyEntries}>{item.allow_comments ? "لا توجد مشاركات بعد." : "لا توجد مشاركات سابقة."}</Text>
+          : <ScrollView style={{ maxHeight: 340 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{item.entries.map(renderEntry)}</ScrollView>}
+      </View>
+    );
+  };
+
+  const entriesLabel = (count: number) => `${count} مشاركة`;
+
+  const renderFeatured = (item: CommunityEvent) => {
+    const expanded = expandedEventIds.includes(item.id);
+    const hasStream = /^https?:\/\//i.test(item.stream_url ?? "");
+    return (
+      <View style={styles.feat}>
+        <View style={styles.featCover}>
+          {item.image_url
+            ? <ImageWithFallback uri={item.image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
+            : <LinearGradient colors={[theme.primary + "4D", theme.card, theme.background]} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 1 }} style={StyleSheet.absoluteFill as any} />}
+          <LinearGradient
+            colors={["rgba(0,0,0,0.10)", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.86)"]}
+            style={StyleSheet.absoluteFill as any}
+          />
+          <View style={styles.coverTop}>
+            <Text style={styles.coverLabel}>{item.event_label}</Text>
+            <View style={styles.viewPill}>
+              <Ionicons name="eye-outline" size={12} color="#F2EADA" />
+              <Text style={styles.viewPillText}>{item.views_count.toLocaleString("ar-EG")}</Text>
             </View>
           </View>
-        ) : null}
-        <View style={styles.cardBody}>
-          <View style={styles.cardTop}>
-            {!item.image_url ? (
-              <View style={styles.metadataRow}>
-                <Text style={styles.labelBadge}>{item.event_label}</Text>
-                <View style={styles.viewCount}>
-                  <Ionicons name="eye-outline" size={15} color={theme.textMuted} />
-                  <Text style={styles.viewCountText}>{item.views_count.toLocaleString("ar-EG")}</Text>
-                </View>
-              </View>
-            ) : <View />}
-            {isManager && (
-              <View style={styles.managerActions}>
-                <Pressable onPress={() => openComposer(item)} accessibilityLabel="تعديل الحدث"><Ionicons name="create-outline" size={20} color={theme.textSecondary} /></Pressable>
-                <Pressable onPress={() => void toggleEventArchived(item)} accessibilityLabel={item.is_active ? "أرشفة الحدث" : "استعادة الحدث"}>
-                  <Ionicons name={item.is_active ? "archive-outline" : "refresh-outline"} size={20} color={theme.textSecondary} />
-                </Pressable>
-                <Pressable onPress={() => setEventPendingDelete(item)} accessibilityLabel="حذف الحدث"><Ionicons name="trash-outline" size={19} color={theme.error} /></Pressable>
-              </View>
-            )}
+          <Text style={styles.featTitle} numberOfLines={2}>{item.title}</Text>
+        </View>
+        <View style={styles.featBody}>
+          <Text style={styles.featDesc} numberOfLines={expanded ? undefined : 2}>{item.description}</Text>
+          <View style={styles.featMeta}>
+            {authorName(item.creator, () => item.creator && setActiveAuthor(item.creator))}
+            <View style={styles.entriesCount}>
+              <Ionicons name="chatbubble-ellipses-outline" size={12} color={theme.sectionSubtitle} />
+              <Text style={styles.entriesCountText}>{entriesLabel(item.entries.length)}</Text>
+            </View>
           </View>
-          <Text style={styles.eventTitle}>{item.title}</Text>
-          <Text style={styles.description} numberOfLines={expanded ? undefined : 3}>{item.description}</Text>
-          {authorName(item.creator, () => item.creator && setActiveAuthor(item.creator))}
-          <View style={styles.cardActions}>
-            <Pressable style={styles.expandButton} onPress={() => void openEvent(item.id)}>
-              <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={17} color={theme.primary} />
-              <Text style={styles.expandText}>{expanded ? "إخفاء التفاصيل" : "عرض التفاصيل"}</Text>
+          <View style={styles.featActions}>
+            <Pressable style={styles.ghostButton} onPress={() => void openEvent(item.id)}>
+              <Text style={styles.ghostButtonText}>{expanded ? "إخفاء التفاصيل" : "عرض التفاصيل"}</Text>
+              <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={12} color={theme.primary} />
             </Pressable>
-            {/^https?:\/\//i.test(item.stream_url ?? "") && (
+            {hasStream && (
               <Pressable style={styles.streamButton} onPress={() => void openStreamUrl(item.stream_url!)}>
-                <Ionicons name="open-outline" size={16} color={theme.onPrimary} />
                 <Text style={styles.streamButtonText}>رابط البث / التقديم</Text>
+                <Ionicons name="open-outline" size={11} color={theme.onPrimaryFill} />
               </Pressable>
             )}
           </View>
-          {expanded && (
-            <View style={styles.expandedContent}>
-              {!item.allow_comments && (
-                <View style={styles.closedNotice}>
-                  <Ionicons name="lock-closed-outline" size={17} color={theme.warning} />
-                  <Text style={styles.closedNoticeText}>المشاركات مقفولة لهذا الحدث.</Text>
-                </View>
-              )}
-              {item.allow_comments && sessionUser?.id && (
-                <Pressable style={styles.entryButton} onPress={() => setEntryEvent(item)}>
-                  <Ionicons name={item.entries.some((entry) => entry.user_id === sessionUser.id) ? "create-outline" : "add-circle-outline"} size={18} color={theme.onPrimary} />
-                  <Text style={styles.entryButtonText}>{item.entries.some((entry) => entry.user_id === sessionUser.id) ? "تعديل ردي / مشاركتي" : "إضافة ردي / مشاركتي"}</Text>
-                </Pressable>
-              )}
-              <Text style={styles.entriesHeading}>المشاركات ({item.entries.length})</Text>
-              {item.entries.length === 0
-                ? <Text style={styles.emptyEntries}>{item.allow_comments ? "لا توجد مشاركات بعد." : "لا توجد مشاركات سابقة."}</Text>
-                : <ScrollView style={{ maxHeight: 340 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{item.entries.map(renderEntry)}</ScrollView>}
-            </View>
-          )}
+          {renderExpanded(item)}
         </View>
+      </View>
+    );
+  };
+
+  const renderEvent = ({ item }: { item: CommunityEvent }) => {
+    const expanded = expandedEventIds.includes(item.id);
+    const creatorName = item.creator?.username ?? "عضو";
+    return (
+      <View style={styles.evCard}>
+        <Pressable style={styles.evRow} onPress={() => void openEvent(item.id)}>
+          <View style={styles.thumb}>
+            {item.image_url
+              ? <ImageWithFallback uri={item.image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
+              : <LinearGradient colors={[theme.primary + "40", theme.card]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill as any} />}
+          </View>
+          <View style={styles.evInfo}>
+            <View style={styles.evTop}>
+              <Text style={styles.evLabel}>{item.event_label}</Text>
+              <View style={styles.evViews}>
+                <Ionicons name="eye-outline" size={11} color={theme.textMuted} />
+                <Text style={styles.evViewsText}>{item.views_count.toLocaleString("ar-EG")}</Text>
+              </View>
+            </View>
+            <Text style={styles.evTitle} numberOfLines={1}>{item.title}</Text>
+            <Text style={styles.evDesc} numberOfLines={1}>{item.description}</Text>
+            <View style={styles.evMeta}>
+              <View style={styles.metaAv}><Text style={styles.metaAvText}>{creatorName.charAt(0)}</Text></View>
+              <Text style={styles.evMetaText}>{creatorName}</Text>
+              <Text style={styles.evSep}>·</Text>
+              <Text style={styles.evMetaText}>{entriesLabel(item.entries.length)}</Text>
+            </View>
+          </View>
+          <Ionicons name={expanded ? "chevron-up" : "chevron-back"} size={16} color={theme.textMuted} style={styles.chev} />
+        </Pressable>
+        {renderExpanded(item)}
       </View>
     );
   };
@@ -372,13 +415,13 @@ export default function CommunityScreen({ route }: Props) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.heading}>الأحداث</Text>
           <Text style={styles.subheading}>أخبار ومشاركات مجتمع HOK Hub</Text>
         </View>
         {isManager && (
           <Pressable style={styles.createButton} onPress={() => openComposer()}>
-            <Ionicons name="add" size={19} color={theme.onPrimary} />
+            <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
             <Text style={styles.createText}>إنشاء حدث</Text>
           </Pressable>
         )}
@@ -399,12 +442,26 @@ export default function CommunityScreen({ route }: Props) {
         ? <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحديث الأحداث...</Text><EventsSkeleton /></View>
         : (
           <FlatList
-            data={events}
+            data={events.slice(1)}
             keyExtractor={(event) => event.id}
             renderItem={renderEvent}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={theme.primary} />}
-            contentContainerStyle={events.length ? styles.list : styles.emptyList}
-            ListEmptyComponent={<View style={styles.empty}><Ionicons name="calendar-outline" size={42} color={theme.textMuted} /><Text style={styles.emptyTitle}>لا توجد أحداث نشطة حالياً</Text></View>}
+            contentContainerStyle={styles.list}
+            ListHeaderComponent={(
+              <View>
+                {events[0] ? renderFeatured(events[0]) : null}
+                {events.length > 1 && (
+                  <View style={styles.sectionHead}>
+                    <View style={styles.sectionRule} />
+                    <View>
+                      <Text style={styles.sectionTitle}>أحداث أخرى</Text>
+                      <Text style={styles.sectionSub}>اضغط على أي حدث لعرض التفاصيل والمشاركات</Text>
+                    </View>
+                  </View>
+                )}
+              </View>
+            )}
+            ListEmptyComponent={events.length ? null : <View style={styles.empty}><Ionicons name="calendar-outline" size={42} color={theme.textMuted} /><Text style={styles.emptyTitle}>لا توجد أحداث نشطة حالياً</Text></View>}
             showsVerticalScrollIndicator={false}
           />
         )}
@@ -490,53 +547,36 @@ export default function CommunityScreen({ route }: Props) {
 
 const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.background },
-  header: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14 },
-  heading: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
-  subheading: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right", marginTop: 3 },
-  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: theme.primary, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 9 },
-  createText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontWeight: "700" },
-  archiveFilters: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 14, paddingBottom: 10 },
+  header: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 15, paddingTop: 16, paddingBottom: 6 },
+  heading: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
+  subheading: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
+  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: theme.primaryFill, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 },
+  createText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, fontWeight: "700" },
+  archiveFilters: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingBottom: 8 },
   archiveFilter: { borderRadius: 14, backgroundColor: theme.surface, paddingHorizontal: 12, paddingVertical: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
-  archiveFilterActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  archiveFilterActive: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
   archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-  archiveFilterTextActive: { color: theme.onPrimary, fontWeight: "700" },
-  list: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: bottom + 90 },
-  emptyList: { flexGrow: 1, justifyContent: "center", paddingBottom: bottom },
-  empty: { alignItems: "center", gap: 10 },
+  archiveFilterTextActive: { color: theme.onPrimaryFill, fontWeight: "700" },
+  list: { paddingHorizontal: 15, paddingBottom: bottom + 90 },
+  empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
   emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
-  card: { backgroundColor: theme.surface, borderRadius: 17, overflow: "hidden", marginBottom: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
-  bannerOverlay: { position: "absolute", top: 10, left: 10, right: 10, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  viewCountPill: { backgroundColor: "rgba(0,0,0,0.55)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
-  banner: { width: "100%", height: 150, backgroundColor: theme.surfaceElevated },
-  cardBody: { padding: 12, gap: 7 },
-  cardTop: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-  metadataRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
-  labelBadge: { ...TYPOGRAPHY.caption, color: theme.primary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12 },
-  viewCount: { flexDirection: "row", alignItems: "center", gap: 4 },
-  viewCountText: { ...TYPOGRAPHY.caption, color: theme.textMuted },
   managerActions: { flexDirection: "row", gap: 12 },
-  eventTitle: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right" },
-  description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", lineHeight: 22 },
   authorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingVertical: 2 },
   authorName: { ...TYPOGRAPHY.caption, fontWeight: "700" },
   authorNamePill: { backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   authorNameOnPill: { color: "#FFFFFF" },
   roleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
-  cardActions: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  expandButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, paddingVertical: 5 },
-  expandText: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "700" },
-  streamButton: { flexDirection: "row-reverse", alignItems: "center", gap: 5, backgroundColor: theme.primary, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 7 },
-  streamButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontWeight: "700" },
-  expandedContent: { gap: 9, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+  streamButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 32, borderRadius: 10, backgroundColor: theme.primaryFill },
+  streamButtonText: { fontSize: 10.5, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+  expandedContent: { gap: 9, paddingTop: 9, paddingHorizontal: 10, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   closedNotice: { flexDirection: "row-reverse", alignItems: "center", gap: 7, backgroundColor: theme.surfaceElevated, borderRadius: 10, padding: 10 },
   closedNoticeText: { ...TYPOGRAPHY.caption, color: theme.warning, textAlign: "right" },
-  entryButton: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: 6, backgroundColor: theme.primary, borderRadius: 12, paddingVertical: 10 },
-  entryButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontWeight: "700" },
+  entryButton: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: 6, backgroundColor: theme.primaryFill, borderRadius: 12, paddingVertical: 10 },
+  entryButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontWeight: "700" },
   entriesHeading: { ...TYPOGRAPHY.caption, color: theme.textPrimary, fontWeight: "700", textAlign: "right" },
   emptyEntries: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
   entryCard: { backgroundColor: theme.background, borderRadius: 12, padding: 10, gap: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
   codeText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "auto" },
-  noteText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
   entryActions: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
   copyButton: { flexDirection: "row-reverse", alignItems: "center", gap: 5, padding: 5 },
   copyText: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "700" },
@@ -549,9 +589,9 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   multiline: { minHeight: 110, textAlignVertical: "top" },
   suggestionRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginBottom: 10 },
   suggestionChip: { borderRadius: 14, backgroundColor: theme.surfaceElevated, paddingHorizontal: 9, paddingVertical: 6 },
-  suggestionChipActive: { backgroundColor: theme.primary },
+  suggestionChipActive: { backgroundColor: theme.primaryFill },
   suggestionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-  suggestionTextActive: { color: theme.onPrimary },
+  suggestionTextActive: { color: theme.onPrimaryFill },
   switchRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 6 },
   switchLabels: { alignItems: "flex-end", gap: 2 },
   switchTitle: { ...TYPOGRAPHY.caption, color: theme.textPrimary, fontWeight: "700" },
@@ -559,5 +599,41 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   imagePicker: { flexDirection: "row-reverse", alignItems: "center", gap: 7, padding: 10 },
   pickText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   preview: { width: "100%", height: 130, borderRadius: 12, marginBottom: 10, backgroundColor: theme.surfaceElevated },
-  saveButton: { alignItems: "center", justifyContent: "center", minHeight: 44, backgroundColor: theme.primary, borderRadius: 12, marginTop: 5, marginBottom: 8 },
+  saveButton: { alignItems: "center", justifyContent: "center", minHeight: 44, backgroundColor: theme.primaryFill, borderRadius: 12, marginTop: 5, marginBottom: 8 },
+  headerText: { alignItems: "flex-end" },
+  feat: { backgroundColor: theme.card, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: theme.primary + "4D" },
+  featCover: { height: 150, justifyContent: "flex-end" },
+  coverTop: { position: "absolute", top: 10, right: 11, left: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+  coverLabel: { fontSize: 10, lineHeight: 20, paddingHorizontal: 8, borderRadius: 6, overflow: "hidden", color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, backgroundColor: theme.primaryFill },
+  viewPill: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 20, paddingHorizontal: 8, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  viewPillText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: "#F2EADA" },
+  featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 25, color: "#FFFFFF", textAlign: "right", textShadowColor: "rgba(0,0,0,0.75)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
+  featBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 },
+  featDesc: { fontSize: 11.5, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
+  featMeta: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+  entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+  entriesCountText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
+  featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
+  ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 32, borderRadius: 10, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
+  ghostButtonText: { fontSize: 10.5, fontFamily: APP_FONT.semibold, color: theme.primary },
+  evCard: { backgroundColor: theme.card, borderRadius: 15, borderWidth: 1, borderColor: theme.primary + "3D", overflow: "hidden", marginBottom: 10 },
+  evRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, padding: 10 },
+  thumb: { width: 62, height: 62, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: theme.primary + "59", backgroundColor: theme.surfaceElevated },
+  evInfo: { flex: 1, minWidth: 0 },
+  evTop: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  evLabel: { fontSize: 9, lineHeight: 18, paddingHorizontal: 6, borderRadius: 6, overflow: "hidden", color: theme.primary, fontFamily: APP_FONT.bold, backgroundColor: theme.primary + "1A", borderWidth: 1, borderColor: theme.primary + "33" },
+  evViews: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
+  evViewsText: { fontSize: 9.5, fontFamily: APP_FONT.semibold, color: theme.textMuted },
+  evTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.textPrimary, textAlign: "right", marginTop: 3 },
+  evDesc: { fontSize: 10.5, lineHeight: 16, color: theme.textSecondary, textAlign: "right", marginTop: 2 },
+  evMeta: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 5 },
+  metaAv: { width: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.primary + "6B" },
+  metaAvText: { fontSize: 8, fontFamily: APP_FONT.bold, color: theme.primary },
+  evMetaText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+  evSep: { fontSize: 10, color: theme.textMuted },
+  chev: { alignSelf: "center" },
+  sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 14, marginBottom: 8 },
+  sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
+  sectionTitle: { ...SECTION_TYPE.title, color: theme.textPrimary, textAlign: "right" },
+  sectionSub: { ...SECTION_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: -1 },
 });
