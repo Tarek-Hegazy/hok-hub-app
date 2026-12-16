@@ -39,20 +39,15 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
       width: "32%",
-
       alignItems: "center",
-
-      paddingVertical: 6,
-      paddingHorizontal: 4,
-
+      paddingTop: 11,
+      paddingBottom: 10,
+      paddingHorizontal: 6,
       marginBottom: 8,
-
       borderRadius: 14,
-
-      backgroundColor: theme.surface,
-
+      backgroundColor: theme.card,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: theme.goldHairline,
     },
 
     icon: {

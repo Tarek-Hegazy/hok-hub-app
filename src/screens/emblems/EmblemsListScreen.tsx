@@ -5,6 +5,7 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  I18nManager,
 } from "react-native";
 import { useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -16,10 +17,10 @@ import { Emblem } from "../../store/slices/emblemsSlice";
 import { Talent } from "../../store/slices/talentsSlice";
 import { RootState } from "../../store/store";
 import { useNavigation } from "@react-navigation/native";
-// import CustomHeader from "../../components/shared/CustomHeader";
+import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, SECTION_TYPE, APP_FONT } from "../../theme/typography";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
@@ -62,6 +63,18 @@ export default function EmblemsListScreen() {
   const greenArcana = useMemo(
     () => allArcana.filter((item) => item.arcana_color === "green"),
     [allArcana],
+  );
+
+  const sectionHead = (title: string, sub: string) => (
+    <View style={styles.sectionHead}>
+      <View style={styles.sectionHeadRight}>
+        <View style={styles.sectionRule} />
+        <View>
+          <Text style={styles.sectionTitle}>{title}</Text>
+          <Text style={styles.sectionSub}>{sub}</Text>
+        </View>
+      </View>
+    </View>
   );
 
   const renderArcanaSection = (title: string, data: Talent[]) => (
@@ -109,8 +122,12 @@ export default function EmblemsListScreen() {
   }
 
   return (
-    <ScreenContainer withImage>
-      {/* <CustomHeader title="الشعارات" canGoBack={navigation.canGoBack()} /> */}
+    <ScreenContainer withImage={false}>
+      <CustomHeader
+        title="الأركانا"
+        subtitle="الشعارات وأحجار الأركانا"
+        canGoBack={navigation.canGoBack()}
+      />
       <FlatList
         data={emblems}
         numColumns={3}
@@ -122,18 +139,23 @@ export default function EmblemsListScreen() {
           <EmblemCard emblem={item} onPress={() => setSelectedEmblem(item)} />
         )}
         contentContainerStyle={[styles.scrollContent]}
+        ListHeaderComponent={sectionHead("الشعارات", "اختر شعارًا لعرض تفاصيله")}
         ListFooterComponent={
           <View style={styles.arcanaSection}>
-            <Text style={styles.arcanaTitle}>الأركانا</Text>
+            {sectionHead("أحجار الأركانا", "اختر الحجر لعرض تفاصيله")}
 
             <View style={styles.tabsContainer}>
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "red" && [styles.tabChipActive, { borderColor: theme.error }],
+                  selectedArcanaTab === "red" && [
+                    styles.tabChipActive,
+                    { borderColor: theme.error, backgroundColor: "rgba(255,93,93,0.12)" },
+                  ],
                 ]}
                 onPress={() => setSelectedArcanaTab("red")}
               >
+                <View style={[styles.tabDot, { backgroundColor: theme.error }]} />
                 <Text
                   style={[
                     styles.tabText,
@@ -143,14 +165,17 @@ export default function EmblemsListScreen() {
                   أحمر
                 </Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "blue" && [styles.tabChipActive, { borderColor: "#3B82F6" }],
+                  selectedArcanaTab === "blue" && [
+                    styles.tabChipActive,
+                    { borderColor: "#3B82F6", backgroundColor: "rgba(59,130,246,0.12)" },
+                  ],
                 ]}
                 onPress={() => setSelectedArcanaTab("blue")}
               >
+                <View style={[styles.tabDot, { backgroundColor: "#3B82F6" }]} />
                 <Text
                   style={[
                     styles.tabText,
@@ -160,14 +185,17 @@ export default function EmblemsListScreen() {
                   أزرق
                 </Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[
                   styles.tabChip,
-                  selectedArcanaTab === "green" && [styles.tabChipActive, { borderColor: theme.success }],
+                  selectedArcanaTab === "green" && [
+                    styles.tabChipActive,
+                    { borderColor: theme.success, backgroundColor: "rgba(65,201,122,0.12)" },
+                  ],
                 ]}
                 onPress={() => setSelectedArcanaTab("green")}
               >
+                <View style={[styles.tabDot, { backgroundColor: theme.success }]} />
                 <Text
                   style={[
                     styles.tabText,
@@ -214,8 +242,36 @@ export default function EmblemsListScreen() {
 
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
+    sectionHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      marginTop: 15,
+      marginBottom: 10,
+    },
+    sectionHeadRight: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 8,
+    },
+    sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
+    sectionTitle: {
+      ...SECTION_TYPE.title,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    sectionSub: {
+      ...SECTION_TYPE.subtitle,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: -1,
+    },
+    tabDot: { width: 7, height: 7, borderRadius: 4 },
+
     scrollContent: {
-      paddingTop: 14,
+      paddingTop: 2,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.xxl * 2,
       flexGrow: 1,
@@ -322,29 +378,27 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     tabChip: {
       flex: 1,
-
+      flexDirection: "row",
       alignItems: "center",
-
-      paddingVertical: 10,
-
-      borderRadius: 12,
-
+      justifyContent: "center",
+      gap: 6,
+      height: 38,
+      borderRadius: 11,
       borderWidth: 1,
-
-      borderColor: theme.border,
-
-      backgroundColor: theme.surface,
+      borderColor: "rgba(255,255,255,0.10)",
+      backgroundColor: theme.backgroundSecondary,
     },
 
-    tabChipActive: { backgroundColor: theme.badgeBackground, borderColor: theme.primary },
+    tabChipActive: {},
 
     tabText: {
-      ...TYPOGRAPHY.bigCaption,
-
-      color: theme.textSecondary,
+      fontFamily: APP_FONT.bold,
+      fontSize: 12.5,
+      lineHeight: 18,
+      color: "#B9AF9E",
     },
 
     tabTextActive: {
-      color: theme.textPrimary,
+      color: "#FFFFFF",
     },
   });
