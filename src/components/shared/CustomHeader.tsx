@@ -10,7 +10,7 @@ import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import GradientText from "./GradientText";
 import { APP_CONFIG } from "../../constants/app";
-import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
+import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET, BORDER } from "../../theme/layout";
 
 // The branded home header (logo + wordmark + tagline) keeps its own dark
 // background in both themes, so the gradient wordmark and the tagline stay
@@ -74,6 +74,8 @@ export default function CustomHeader({
             paddingTop: insets.top,
             height: HEADER.large + insets.top,
             justifyContent: "flex-end",
+            borderBottomWidth: BORDER.hairline,
+            borderBottomColor: theme.goldHairline,
           },
         ]}
       >
