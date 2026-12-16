@@ -313,6 +313,14 @@ export default function AdminDashboardScreen() {
                   : ""}
               </Text>
             </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+              {["USER","MODERATOR","SHOP_OWNER","STREAMER","CONTENT_CREATOR","ADMIN"].map((t) => (
+                <TouchableOpacity key={t} onPress={async () => { await supabase.rpc("admin_set_account_type", { p_user_id: item.id, p_type: t }); load(search); }}
+                  style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: (item.account_type ?? "USER") === t ? "#CC9C53" : "#333" }}>
+                  <Text style={{ color: "#fff", fontSize: 10 }}>{t}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             {!item.is_admin && (
               <TouchableOpacity
                 style={[
