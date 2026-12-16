@@ -24,3 +24,10 @@ for(const k of ['flash','home','charge','events']){
   fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
 }
 console.log('icons decoded');
+
+for(const k of ['slide1_updates','slide2_vote','slide3_community']){
+  const b=fs.readFileSync(path.join(__dirname,'..','assets','carousel',k+'.b64'),'utf8').trim();
+  const full=path.join(__dirname,'..','src','assets','images','carousel',k+'.jpg');
+  fs.mkdirSync(path.dirname(full),{recursive:true}); fs.writeFileSync(full,Buffer.from(b,'base64'));
+}
+console.log('carousel slides decoded');
