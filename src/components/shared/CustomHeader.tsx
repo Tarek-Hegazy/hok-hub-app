@@ -44,7 +44,15 @@ export default function CustomHeader({
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+
+  // The wordmark and the tagline are theme-aware: cream and white on the dark
+  // bar, deep gold and dark ink on the light one. The bar itself stays the
+  // theme's navbar colour.
+  const isDark = mode === "dark";
+  const wordmarkLeft = isDark ? ["#F6F0E4", "#EAD9B8"] : ["#A97835", "#8F642C"];
+  const wordmarkRight = isDark ? ["#E8C47A", "#CC9C53", "#9A6B2F"] : ["#8F642C", "#704A1D"];
+  const taglineColor = isDark ? "#FFFFFF" : "#4A3A22";
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -84,14 +92,14 @@ export default function CustomHeader({
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
-                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
-                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
+                <GradientText colors={wordmarkLeft} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
+                <GradientText colors={wordmarkRight} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
                 
               </View>
             ) : (
               <Text style={styles.title} numberOfLines={1}>{title}</Text>
             )}
-            {!title ? <Text style={{ color: "#FFFFFF", fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+            {!title ? <Text style={{ color: taglineColor, fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
           </View>
         </View>
 

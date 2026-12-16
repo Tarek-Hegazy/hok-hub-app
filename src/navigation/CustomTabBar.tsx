@@ -102,7 +102,7 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
       style={[
         styles.centralDiscWrap,
         getSchemeShadows(mode).modal,
-        { borderColor: isFocused ? "rgba(255,240,210,0.85)" : "rgba(255,236,199,0.55)" },
+        { borderColor: isFocused ? GOLD.bright : "rgba(231,194,122,0.45)" },
       ]}
     >
       <LinearGradient
