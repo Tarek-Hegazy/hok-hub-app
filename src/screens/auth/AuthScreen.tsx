@@ -109,7 +109,7 @@ export default function AuthScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    forgot: { marginTop: 10, alignSelf: "flex-start" },
+    forgot: { marginTop: 10, alignSelf: "flex-end" },
     forgotText: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12,

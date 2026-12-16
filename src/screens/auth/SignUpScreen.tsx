@@ -109,8 +109,7 @@ export default function SignUpScreen() {
       <Text style={styles.terms}>
         بالمتابعة أنت توافق على{" "}
         <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>الشروط والأحكام</Text>
-        {" "}و{" "}
-        <Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>سياسة الخصوصية</Text>
+        {" "}و<Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>سياسة الخصوصية</Text>
       </Text>
 
       <View style={styles.switchLine}>
@@ -152,7 +151,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 12,
       textAlign: "center",
       fontFamily: APP_FONT.medium,
-      fontSize: 11,
+      fontSize: 10.5,
       lineHeight: 18,
       color: theme.textMuted,
     },

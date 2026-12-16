@@ -7,7 +7,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
 import { useTheme } from "../../context/ThemeContext";
@@ -37,9 +37,9 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
       <AuthBackButton />
       <View style={styles.body}>
         <View style={styles.brand}>
-          <Ionicons name="hexagon-outline" size={58} color={theme.primary} />
+          <MaterialCommunityIcons name="hexagon-outline" size={58} color={theme.primary} />
           <View pointerEvents="none" style={styles.hexInner}>
-            <Ionicons name="hexagon-outline" size={34} color={theme.primary} />
+            <MaterialCommunityIcons name="hexagon-outline" size={34} color={theme.primary} />
           </View>
         </View>
         <Text style={styles.title}>{title}</Text>
