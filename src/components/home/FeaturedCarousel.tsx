@@ -6,13 +6,13 @@ import {
   TouchableOpacity,
   Dimensions,
   Linking,
-  Image,
 } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { Image as ExpoImage } from "expo-image";
 
 import { RootState } from "../../store/store";
 import { CarouselItem } from "../../store/slices/carouselSlice";
@@ -139,7 +139,7 @@ export default function FeaturedCarousel() {
       style={styles.card}
       onPress={() => handlePress(slide)}
     >
-      <Image source={slide.image} style={styles.image} resizeMode="cover" />
+      <ExpoImage source={slide.image} style={styles.image} contentFit="cover" cachePolicy="memory-disk" />
 
       <View style={styles.bakedBadge}>
         <Text style={styles.bakedBadgeText}>{slide.badge}</Text>
@@ -243,8 +243,14 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       ...getSchemeShadows(mode).card,
     },
 
+    // expo-image needs a real box: an absolutely positioned fill without
+    // explicit dimensions leaves it at the file's natural size on web.
     image: {
-      ...StyleSheet.absoluteFillObject,
+      position: "absolute",
+      top: 0,
+      left: 0,
+      width: CAROUSEL_WIDTH - 2,
+      height: CAROUSEL_HEIGHT - 2,
     },
 
     // --- designed slides: badge and CTA only, positioned exactly as designed ---
