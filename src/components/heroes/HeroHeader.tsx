@@ -6,9 +6,9 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
-import { RADIUS, SPACING } from "../../theme/layout";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import HeroHexagon from "./HeroHexagon";
 
@@ -337,8 +337,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     tag: {
-      backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border,
-      borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+      backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldHairline,
+      borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 4,
     },
 
     tagText: {
