@@ -157,10 +157,10 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="إغلاق" />
         {item && <View style={styles.quickViewCard}>
           <View style={styles.quickViewHeader}>
-            <Text style={styles.quickViewTitle} numberOfLines={1}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="إغلاق">
               <Ionicons name="close" size={22} color={theme.textPrimary} />
             </TouchableOpacity>
+            <Text style={styles.quickViewTitle} numberOfLines={1}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
           </View>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.quickViewContent}>
             <ImageWithFallback uri={item.image_url} style={styles.quickViewImage} />
@@ -172,13 +172,11 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
                 {attribute.value != null && <Text style={styles.quickViewValue}>{`\u200E${String(attribute.value)}\u200E`}</Text>}
               </Text>)}
             </View>}
-            {!!item.passives?.length && <View style={styles.quickViewGroup}>
-              <Text style={styles.quickViewLabel}>التأثيرات</Text>
-              {item.passives.map((passive, index) => <View key={`${localizedText(passive.name)}-${index}`} style={styles.passiveRow}>
-                {!!localizedText(passive.name) && <Text style={styles.quickViewLabel}>{localizedText(passive.name)}</Text>}
-                {!!localizedText(passive.description) && <Text style={styles.quickViewText}>{localizedText(passive.description)}</Text>}
-              </View>)}
-            </View>}
+            {item.passives?.map((passive, index) => <View key={`${localizedText(passive.name)}-${index}`} style={styles.quickViewGroup}>
+              {index === 0 && <Text style={styles.quickViewLabel}>التأثيرات</Text>}
+              {!!localizedText(passive.name) && <Text style={styles.quickViewLabel}>{localizedText(passive.name)}</Text>}
+              {!!localizedText(passive.description) && <Text style={styles.quickViewText}>{localizedText(passive.description)}</Text>}
+            </View>)}
             {!!localizedText(item.active_skill?.description) && <View style={styles.quickViewGroup}>
               <Text style={styles.quickViewLabel}>{localizedText(item.active_skill?.name, "المهارة النشطة")}</Text>
               <Text style={styles.quickViewText}>{localizedText(item.active_skill?.description)}</Text>

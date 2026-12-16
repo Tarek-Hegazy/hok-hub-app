@@ -92,9 +92,9 @@ const createStyles = (theme: ThemeColors) =>
     topbar: { paddingHorizontal: 20, paddingTop: 16 },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
     subtitle: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
-    // The drawing puts the two tiles right under the title, not centred in the
-    // empty page, so the stack starts at the top and keeps its bottom clearance.
-    tiles: { flex: 1, justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 94 },
+    // The store reference centres the two tiles around mid-screen, between the
+    // title block and the tab bar.
+    tiles: { flex: 1, justifyContent: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 94 },
     tile: {
       borderRadius: 18,
       padding: 16,
