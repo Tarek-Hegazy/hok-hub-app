@@ -1,6 +1,6 @@
 // src/navigation/RootNavigator.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { NavigationContainer, useNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,14 +16,9 @@ import LoginScreen from "../screens/auth/LoginScreen";
 import SignUpScreen from "../screens/auth/SignUpScreen";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { useTheme } from "../context/ThemeContext";
-import { ThemeColors } from "../theme/theme";
-import { RADIUS } from "../theme/layout";
 import { signOut } from "../services/authService";
 
 function BannedScreen() {
-  const { theme } = useTheme();
-  const bannedStyles = useMemo(() => createBannedStyles(theme), [theme]);
   return (
     <View style={bannedStyles.container}>
       <Text style={bannedStyles.title}>تم حظر حسابك</Text>
@@ -40,28 +35,27 @@ function BannedScreen() {
   );
 }
 
-const createBannedStyles = (theme: ThemeColors) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 24,
-      gap: 12,
-      backgroundColor: theme.background,
-    },
-    title: { fontSize: 24, fontWeight: "bold", color: theme.error },
-    text: { fontSize: 16, color: theme.textSecondary, textAlign: "center" },
-    button: {
-      backgroundColor: theme.primaryFill,
-      borderRadius: RADIUS.md,
-      paddingHorizontal: 24,
-      minHeight: 48,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    buttonText: { fontSize: 16, color: theme.onPrimaryFill },
-  });
+const bannedStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    gap: 12,
+    backgroundColor: "#111111",
+  },
+  title: { fontSize: 24, fontWeight: "bold", color: "#FF5D5D" },
+  text: { fontSize: 16, color: "#CCCCCC", textAlign: "center" },
+  button: {
+    backgroundColor: "#CC9C53",
+    borderRadius: 12,
+    paddingHorizontal: 24,
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { fontSize: 16, color: "#1A1408" },
+});
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
 
