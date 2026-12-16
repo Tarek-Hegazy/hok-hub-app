@@ -473,5 +473,5 @@ const createStyles = (theme: ThemeColors) =>
     sectionTitle: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
     sectionSub: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
     lowerContent: { flex: 1, backgroundColor: theme.background },
-    lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 84 },
+    lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 48 },
   });
