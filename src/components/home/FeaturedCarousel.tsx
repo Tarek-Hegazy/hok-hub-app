@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
 
@@ -30,11 +30,12 @@ const { width } = Dimensions.get("window");
 
 const CAROUSEL_WIDTH = width - 30;
 const CAROUSEL_HEIGHT = 160;
+const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
-// Arabic headline are baked into the image, so the card only draws the badge
-// and the CTA on top. Their colours are fixed because they sit on the artwork,
-// not on the app surface, so they must not follow the light/dark theme.
+// Arabic headline are baked into the image, so the card only draws the badge,
+// the CTA and the pagination on top. Their colours are fixed because they sit
+// on the artwork, not on the app surface, so they must not follow the theme.
 const SLIDE_INK = "#1A1408";
 const SLIDE_GOLD = "#CC9C53";
 const SLIDE_CTA_STOPS: [string, string, string] = ["#FFE3A3", "#CC9C53", "#8F642C"];
@@ -79,6 +80,7 @@ type Slide = BakedSlide | RemoteSlide;
 export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
   const { theme, mode } = useTheme();
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
@@ -139,9 +141,20 @@ export default function FeaturedCarousel() {
       style={styles.card}
       onPress={() => handlePress(slide)}
     >
-      <ExpoImage source={slide.image} style={styles.image} contentFit="cover" cachePolicy="memory-disk" />
+      <ExpoImage
+        source={slide.image}
+        style={styles.image}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+      />
 
       <View style={styles.bakedBadge}>
+        <MaterialCommunityIcons
+          name="crown"
+          size={12}
+          color={SLIDE_INK}
+          style={styles.bakedBadgeCrown}
+        />
         <Text style={styles.bakedBadgeText}>{slide.badge}</Text>
       </View>
 
@@ -217,10 +230,26 @@ export default function FeaturedCarousel() {
         data={slides}
         pagingEnabled
         snapEnabled
+        onSnapToItem={(index) => setActiveIndex(index)}
         renderItem={({ item }) =>
           item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
         }
       />
+
+      <View style={styles.dotsRow} pointerEvents="none">
+        {slides.map((slide, index) => (
+          <View
+            key={slide.id}
+            style={[styles.dot, index === activeIndex && styles.dotActive]}
+          />
+        ))}
+      </View>
+
+      <View style={styles.counter} pointerEvents="none">
+        <Text style={styles.counterText}>
+          {Math.min(activeIndex + 1, slides.length)} / {slides.length}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -253,15 +282,22 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       height: CAROUSEL_HEIGHT - 2,
     },
 
-    // --- designed slides: badge and CTA only, positioned exactly as designed ---
+    // --- designed slides: badge, CTA and pagination only ---
     bakedBadge: {
       position: "absolute",
       top: SPACING.md,
       left: SPACING.md,
       backgroundColor: SLIDE_GOLD,
       borderRadius: RADIUS.pill,
-      paddingHorizontal: SPACING.md,
+      paddingLeft: 27,
+      paddingRight: SPACING.md,
       paddingVertical: 4,
+    },
+
+    bakedBadgeCrown: {
+      position: "absolute",
+      left: 11,
+      top: 6,
     },
 
     bakedBadgeText: {
@@ -272,7 +308,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     bakedCta: {
       position: "absolute",
       left: SPACING.lg,
-      bottom: SPACING.lg,
+      bottom: 24,
       paddingVertical: 6,
       paddingLeft: 32,
       paddingRight: 14,
@@ -288,6 +324,41 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       position: "absolute",
       left: 13,
       top: 11,
+    },
+
+    dotsRow: {
+      position: "absolute",
+      bottom: 9,
+      left: CARD_INSET + SPACING.lg,
+      flexDirection: "row",
+      alignItems: "center",
+    },
+
+    dot: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      marginRight: 4,
+      backgroundColor: "rgba(246,240,228,0.45)",
+    },
+
+    dotActive: {
+      width: 14,
+      backgroundColor: SLIDE_GOLD,
+    },
+
+    counter: {
+      position: "absolute",
+      bottom: 6,
+      right: CARD_INSET + SPACING.lg,
+    },
+
+    counterText: {
+      fontFamily: TYPOGRAPHY.badge.fontFamily,
+      fontSize: 10,
+      color: "rgba(246,240,228,0.8)",
+      textShadowColor: "rgba(0,0,0,0.6)",
+      textShadowRadius: 3,
     },
 
     // --- remote carousel rows from the database keep the original treatment ---
