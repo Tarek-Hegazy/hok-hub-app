@@ -54,7 +54,7 @@ export default function UserProfileHeader({
   const { height: windowHeight } = useWindowDimensions();
   // The mockup sizes the band from the viewport (100vh - 576, clamped), so the
   // page keeps the same shape on a tall phone instead of stretching the art.
-  const bandHeight = Math.max(214, Math.min(300, windowHeight - 576));
+  const bandHeight = Math.max(200, Math.min(290, windowHeight - 610));
   const styles = createStyles(theme, bandHeight);
   const highestRank = useSelector((state: RootState) =>
     state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
