@@ -27,11 +27,9 @@ export default function TeamTagBadge({ tag, compact = false }: Props) {
 const createStyles = (theme: ThemeColors, compact: boolean) =>
   StyleSheet.create({
     badge: {
-      borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.75)",
-      backgroundColor: "rgba(204,156,83,0.16)",
-      borderRadius: compact ? 5 : 6,
-      paddingHorizontal: compact ? 4 : 6,
+      backgroundColor: theme.primaryFill,
+      borderRadius: compact ? 5 : 5,
+      paddingHorizontal: compact ? 4 : 5,
       paddingVertical: compact ? 0 : 1,
       alignSelf: "flex-start",
     },
@@ -40,7 +38,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       fontSize: compact ? 9 : 10,
       lineHeight: compact ? 12 : 14,
       letterSpacing: 0.6,
-      color: theme.primary,
+      color: theme.onPrimaryFill,
       writingDirection: "ltr",
     },
   });

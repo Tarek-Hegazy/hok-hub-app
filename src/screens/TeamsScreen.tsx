@@ -25,7 +25,7 @@ import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/s
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, PAGE_TYPE, APP_FONT } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { HOK_RANKS } from "../constants/ranks";
@@ -406,59 +406,65 @@ export default function TeamsScreen() {
                 style={[styles.card, mine && styles.myCard]}
                 onPress={() => navigation.navigate("TeamDetail", { teamId: item.id })}
               >
-                <View style={styles.cardTop}>
+                <View style={styles.cardRow}>
                   <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
                   <View style={styles.cardInfo}>
                     <View style={styles.nameRow}>
-                      <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
                       <TeamTagBadge tag={item.tag} />
+                      <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
                     </View>
-                    <OwnerIdentityRow
-                      ownerId={item.leader_id}
-                      username={item.leader_username}
-                      avatarUrl={item.leader_avatar_url}
-                      accountType={item.leader_account_type}
-                      size={24}
-                    />
-                    <Text style={styles.meta}>
-                      {item.member_count} من 10 أعضاء
-                      {rankLabel(item.required_rank_id) ? ` · رانك ${rankLabel(item.required_rank_id)}+` : ""}
-                    </Text>
-                    {item.country ? (
-                      <Text style={styles.countryChip}>{countryLabel(item.country)}</Text>
-                    ) : null}
+                    <View style={styles.metaRow}>
+                      {item.country ? (
+                        <>
+                          <Text style={styles.metaText}>{countryLabel(item.country)}</Text>
+                          <Text style={styles.metaSep}>·</Text>
+                        </>
+                      ) : null}
+                      <Text style={styles.metaText}>
+                        {rankLabel(item.required_rank_id) ? `رانك ${rankLabel(item.required_rank_id)}+` : "بدون رانك مطلوب"}
+                      </Text>
+                    </View>
                   </View>
                   <Text style={[styles.countBadge, full && styles.fullBadge]}>
                     {full ? "ممتلئ" : `${item.member_count}/10`}
                   </Text>
                 </View>
-                {item.description ? (
-                  <Text numberOfLines={2} style={styles.description}>{item.description}</Text>
-                ) : null}
                 <View style={styles.rolesRow}>
                   {(item.needed_roles.length ? item.needed_roles : TEAM_ROLES.map((r) => r.key)).map((r) => (
-                    <Text key={r} style={styles.roleChip}>{roleLabel(r)}</Text>
+                    <Text key={r} style={[styles.roleChip, item.needed_roles.length ? styles.roleChipWant : null]}>{roleLabel(r)}</Text>
                   ))}
                 </View>
-                {mine ? (
-                  <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-                    <Text style={styles.mineText}>تم الانضمام — اضغط لفتح الشات</Text>
-                    {item.leader_id === session?.user.id ? (
-                      <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)}>
-                        <Ionicons name="create-outline" size={18} color={theme.primary} />
-                      </TouchableOpacity>
-                    ) : null}
+                <View style={styles.cardFoot}>
+                  <View style={styles.leaderRow}>
+                    <Text style={styles.leaderLabel}>القائد:</Text>
+                    <OwnerIdentityRow
+                      ownerId={item.leader_id}
+                      username={item.leader_username}
+                      avatarUrl={item.leader_avatar_url}
+                      accountType={item.leader_account_type}
+                      size={20}
+                    />
                   </View>
-                ) : myRequests.some((r) => r.team_id === item.id && r.status === "pending") ? (
-                  <View style={styles.sentButton}>
-                    <Ionicons name="checkmark-circle" size={16} color={theme.primary} />
-                    <Text style={styles.sentText}>تم إرسال الطلب</Text>
-                  </View>
-                ) : !myTeamId && !full ? (
-                  <TouchableOpacity style={styles.joinButton} onPress={() => requestJoin(item)}>
-                    <Text style={styles.joinText}>طلب انضمام</Text>
-                  </TouchableOpacity>
-                ) : null}
+                  {mine ? (
+                    <View style={styles.footMine}>
+                      <Text style={styles.mineText}>تم الانضمام</Text>
+                      {item.leader_id === session?.user.id ? (
+                        <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)}>
+                          <Ionicons name="create-outline" size={15} color={theme.primary} />
+                        </TouchableOpacity>
+                      ) : null}
+                    </View>
+                  ) : myRequests.some((r) => r.team_id === item.id && r.status === "pending") ? (
+                    <View style={styles.sentButton}>
+                      <Ionicons name="checkmark-circle" size={13} color={theme.primary} />
+                      <Text style={styles.sentText}>تم إرسال الطلب</Text>
+                    </View>
+                  ) : !myTeamId && !full ? (
+                    <TouchableOpacity style={styles.joinButton} onPress={() => requestJoin(item)}>
+                      <Text style={styles.joinText}>طلب انضمام</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
               </TouchableOpacity>
             );
           }}
@@ -627,12 +633,12 @@ export default function TeamsScreen() {
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  header: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 14 },
-  title: { ...TYPOGRAPHY.h3, color: theme.textPrimary },
-  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: theme.primary, borderRadius: 999, paddingHorizontal: 14, minHeight: 40 },
-  createText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "700" },
-  filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  chip: { minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
+  header: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 15, paddingTop: 16 },
+  title: { ...PAGE_TYPE.title, color: theme.textPrimary },
+  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 34, borderRadius: 999, paddingHorizontal: 12, backgroundColor: theme.primaryFill },
+  createText: { fontSize: 12, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+  filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7, paddingHorizontal: 15, paddingTop: 8 },
+  chip: { height: 29, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "2E", alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
   chipWithIcon: { flexDirection: "row-reverse", gap: 4 },
   nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
   countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
@@ -640,27 +646,27 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
   fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
   fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-  chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
-  chipTextActive: { color: theme.onPrimary },
-  list: { padding: 16, gap: 12, paddingBottom: 110 },
+  chipActive: { backgroundColor: theme.primary + "21", borderColor: theme.primary + "6B" },
+  chipText: { fontSize: 11, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+  chipTextActive: { color: theme.primary },
+  list: { paddingHorizontal: 15, paddingTop: 4, gap: 10, paddingBottom: 110 },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 40 },
   loadingGate: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
-  card: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14, gap: 10 },
-  myCard: { borderColor: theme.primary },
+  card: { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "42", borderRadius: 16, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10 },
+  myCard: { borderColor: theme.primary + "A6" },
   cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
-  teamImage: { width: 48, height: 48, borderRadius: 16, overflow: "hidden" },
-  cardInfo: { flex: 1, alignItems: "flex-end", gap: 3 },
-  teamName: { ...TYPOGRAPHY.body, fontWeight: "800", color: theme.textPrimary, textAlign: "right" },
+  teamImage: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.primary + "73", overflow: "hidden" },
+  cardInfo: { flex: 1, alignItems: "flex-end", gap: 2, minWidth: 0 },
+  teamName: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.cream, textAlign: "right" },
   meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-  countBadge: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800" },
-  fullBadge: { color: theme.error },
+  countBadge: { fontSize: 10.5, lineHeight: 24, height: 24, paddingHorizontal: 8, borderRadius: 999, overflow: "hidden", fontFamily: APP_FONT.bold, color: theme.primary, backgroundColor: theme.primary + "21", borderWidth: 1, borderColor: theme.primary + "66" },
+  fullBadge: { color: theme.textMuted, backgroundColor: "transparent", borderColor: theme.border },
   description: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
-  rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
-  roleChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" },
-  mineText: { ...TYPOGRAPHY.bodySmall, color: theme.primary, fontWeight: "700", textAlign: "right" },
-  joinButton: { backgroundColor: theme.primary, borderRadius: 12, minHeight: 40, alignItems: "center", justifyContent: "center" },
-  joinText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+  rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
+  roleChip: { fontSize: 9.5, lineHeight: 18, paddingHorizontal: 7, borderRadius: 5, overflow: "hidden", fontFamily: APP_FONT.semibold, color: theme.textSecondary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
+  mineText: { fontSize: 11, fontFamily: APP_FONT.semibold, color: theme.primary },
+  joinButton: { height: 28, paddingHorizontal: 13, borderRadius: 999, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
+  joinText: { fontSize: 11, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
   modalTitle: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right" },
@@ -672,18 +678,27 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   requestsButton: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 12, minHeight: 38, alignItems: "center", justifyContent: "center", backgroundColor: theme.surface },
   requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
-  searchWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderColor: theme.border, borderRadius: 12, backgroundColor: theme.surface, paddingHorizontal: 12, minHeight: 42 },
-  searchInput: { flex: 1, ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", paddingVertical: 8 },
-  sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6, borderWidth: 1, borderColor: theme.primary, borderRadius: 12, minHeight: 40 },
-  sentText: { ...TYPOGRAPHY.bodySmall, color: theme.primary, fontWeight: "800" },
+  searchWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 15, marginTop: 11, height: 40, borderWidth: 1, borderColor: theme.primary + "38", borderRadius: 12, backgroundColor: theme.surface, paddingHorizontal: 12 },
+  searchInput: { flex: 1, fontSize: 12.5, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", paddingVertical: 6 },
+  sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 28, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.primary + "61", borderRadius: 999, backgroundColor: theme.primary + "1A" },
+  sentText: { fontSize: 11, fontFamily: APP_FONT.semibold, color: theme.primary },
   imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
   imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden" },
   imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
-  tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-  tabButton: { flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
-  tabButtonActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  tabText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "800" },
-  tabTextActive: { color: theme.onPrimary },
-  editIcon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
+  tabButton: { flex: 1, height: 32, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "33", backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
+  tabButtonActive: { backgroundColor: theme.primary + "24", borderColor: theme.primary + "80" },
+  tabText: { fontSize: 12.5, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+  tabTextActive: { color: theme.primary },
+  editIcon: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: theme.primary + "4D", alignItems: "center", justifyContent: "center" },
   requestRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 12 },
+  cardRow: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
+  metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
+  metaText: { fontSize: 10, lineHeight: 15, fontFamily: APP_FONT.semibold, color: theme.textMuted },
+  metaSep: { fontSize: 10, color: theme.textMuted },
+  roleChipWant: { color: theme.primary, backgroundColor: theme.primary + "1A", borderColor: theme.primary + "52" },
+  cardFoot: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 7, paddingTop: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+  leaderRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  leaderLabel: { fontSize: 10.5, fontFamily: APP_FONT.semibold, color: theme.textMuted },
+  footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
 });
