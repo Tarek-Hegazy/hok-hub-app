@@ -41,29 +41,7 @@ export default function ImageWithFallback({
     setHasLoadError(false);
   }, [uri]);
 
-  const usableUri = !isInvalidAvatarUrl(uri) && !hasLoadError ? uri! : null;
-  const source = usableUri ? { uri: usableUri } : placeholderImage;
-
-  // Some hosts (wikia/fandom in particular) answer a request that carries a
-  // Referer with a generic 300x171 "no image" graphic instead of the real file,
-  // so remote artwork only loads without one. expo-image exposes no
-  // referrerPolicy, so on web a plain img carries the request.
-  if (Platform.OS === "web" && usableUri && /^https?:\/\//i.test(usableUri)) {
-    return (
-      <View style={[style, { overflow: "hidden" }]}>
-        <img
-          src={usableUri}
-          referrerPolicy="no-referrer"
-          style={{ width: "100%", height: "100%", objectFit: contentFit as any }}
-          onError={() => {
-            setHasLoadError(true);
-            onError?.({} as any);
-          }}
-        />
-        {children && <View style={StyleSheet.absoluteFill}>{children}</View>}
-      </View>
-    );
-  }
+  const source = !isInvalidAvatarUrl(uri) && !hasLoadError ? { uri: uri! } : placeholderImage;
 
   // --- 2. بنستخدم المترجم هنا ---
   const contentFit = convertResizeModeToContentFit(props.resizeMode);
