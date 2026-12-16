@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import EquipmentAvatar from "../equipments/EquipmentAvatar";
 
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 
@@ -157,7 +157,7 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="إغلاق" />
         {item && <View style={styles.quickViewCard}>
           <View style={styles.quickViewHeader}>
-            <Text style={styles.quickViewTitle}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
+            <Text style={styles.quickViewTitle} numberOfLines={1}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="إغلاق">
               <Ionicons name="close" size={22} color={theme.textPrimary} />
             </TouchableOpacity>
@@ -168,7 +168,8 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
             {!!item.attributes?.length && <View style={styles.quickViewGroup}>
               <Text style={styles.quickViewLabel}>الخصائص</Text>
               {item.attributes.map((attribute, index) => <Text key={`${localizedText(attribute.name)}-${index}`} style={styles.quickViewText}>
-                {`${localizedText(attribute.name)}${attribute.value != null ? `: ${attribute.value}` : ""}`}
+                {`${localizedText(attribute.name)}${attribute.value != null ? ": " : ""}`}
+                {attribute.value != null && <Text style={styles.quickViewValue}>{String(attribute.value)}</Text>}
               </Text>)}
             </View>}
             {!!item.passives?.length && <View style={styles.quickViewGroup}>
@@ -379,16 +380,55 @@ function createStyles(theme: ThemeColors) {
       marginTop: 4,
     },
     modalBackdrop: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: theme.backdrop },
-    quickViewCard: { width: "100%", maxWidth: 440, maxHeight: "82%", borderRadius: 20, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, overflow: "hidden" },
+    quickViewCard: {
+      width: "100%",
+      maxWidth: 440,
+      maxHeight: "82%",
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+      shadowColor: "#000000",
+      shadowOpacity: 0.45,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 18 },
+    },
     quickViewHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: theme.separator },
-    quickViewTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, flex: 1, textAlign: "right" },
+    quickViewTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 17,
+      lineHeight: 26,
+      color: theme.textPrimary,
+      flex: 1,
+      minWidth: 0,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     closeButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
-    quickViewContent: { alignItems: "center", padding: 18, gap: 12 },
-    quickViewImage: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: theme.border },
-    quickViewCost: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
-    quickViewGroup: { width: "100%", borderRadius: 14, padding: 12, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
-    quickViewLabel: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
-    quickViewText: { ...TYPOGRAPHY.caption, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", lineHeight: 21 },
+    quickViewContent: { alignItems: "center", padding: 15, gap: 10 },
+    quickViewImage: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: theme.goldHairline },
+    quickViewCost: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 20, color: theme.primary },
+    quickViewGroup: { width: "100%", borderRadius: 14, padding: 10, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.separator },
+    quickViewLabel: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12,
+      lineHeight: 20,
+      color: theme.primary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    quickViewText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    // Attribute values are latin: "+10%" has to keep its own direction inside
+    // the Arabic line, or the sign jumps to the wrong end.
+    quickViewValue: { writingDirection: "ltr" },
     passiveRow: { gap: 3, paddingTop: 4 },
   });
 }
