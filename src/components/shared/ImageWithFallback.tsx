@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
-import RemoteArtworkImage, { isRemoteArtworkUrl } from "./RemoteArtworkImage";
 
 const placeholderImage = require("../../assets/images/placeholder.png");
 
@@ -46,22 +45,6 @@ export default function ImageWithFallback({
 
   // --- 2. بنستخدم المترجم هنا ---
   const contentFit = convertResizeModeToContentFit(props.resizeMode);
-
-  if (Platform.OS === "web" && isRemoteArtworkUrl(source === placeholderImage ? null : uri)) {
-    return (
-      <RemoteArtworkImage
-        uri={uri!}
-        style={style}
-        objectFit={contentFit}
-        onError={() => {
-          setHasLoadError(true);
-          onError?.({} as any);
-        }}
-      >
-        {children}
-      </RemoteArtworkImage>
-    );
-  }
 
   return (
     <View style={[style, { overflow: "hidden" }]}>
