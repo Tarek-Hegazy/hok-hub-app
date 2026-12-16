@@ -16,6 +16,8 @@ export const RADIUS = {
   xs: 4,
   sm: 8,
   md: 12,
+  /** 10px: square filter badges that read as tiles rather than pills. */
+  chip: 10,
   /** Card ground in the approved mockups (13-14). */
   card: 14,
   tile: 13,

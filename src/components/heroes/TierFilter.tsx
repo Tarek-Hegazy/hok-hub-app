@@ -22,7 +22,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 36 }}>
+    <View style={{ height: 32 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -33,6 +33,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
           active={selectedTier === null}
           onPress={() => onSelect(null)}
           theme={theme}
+          wide
         />
 
         {tiers.map((tier) => (
@@ -49,12 +50,14 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   );
 }
 
-function TierChip({ label, active, onPress, theme }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors }) {
+function TierChip({ label, active, onPress, theme, wide }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors; wide?: boolean }) {
   return (
     <TouchableOpacity
       onPress={onPress}
+      hitSlop={4}
       style={[
         styles.chip,
+        wide ? styles.chipWide : null,
         {
           backgroundColor: active ? theme.primaryFill : theme.surfaceElevated,
           borderColor: active ? theme.primaryFill : theme.border,
@@ -85,12 +88,16 @@ const styles = StyleSheet.create({
   },
 
   chip: {
-    minHeight: 36,
-    paddingHorizontal: 9,
-    borderRadius: RADIUS.pill,
+    width: 32,
+    height: 32,
+    borderRadius: RADIUS.chip,
     borderWidth: 1,
-
     justifyContent: "center",
     alignItems: "center",
+  },
+
+  chipWide: {
+    width: undefined,
+    paddingHorizontal: 10,
   },
 });

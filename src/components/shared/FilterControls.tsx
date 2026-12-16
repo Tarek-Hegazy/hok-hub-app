@@ -200,7 +200,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       alignItems: "center",
       paddingHorizontal: 15,
       marginTop: compact ? 6 : 10,
-      paddingBottom: compact ? 4 : 10,
+      paddingBottom: compact ? 2 : 10,
     },
     pickerContainer: {
       flex: 1,
