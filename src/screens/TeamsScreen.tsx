@@ -337,13 +337,7 @@ export default function TeamsScreen() {
       <View style={styles.tabsRow}>
         <TouchableOpacity
           style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
-          onPress={() => {
-            if (myTeamId) {
-              navigation.navigate("TeamDetail", { teamId: myTeamId });
-            } else {
-              setActiveTab("mine");
-            }
-          }}
+          onPress={() => setActiveTab("mine")}
         >
           <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
         </TouchableOpacity>
