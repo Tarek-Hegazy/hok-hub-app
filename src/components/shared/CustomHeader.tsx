@@ -56,7 +56,7 @@ export default function CustomHeader({
     >
       <View style={styles.contentContainer}>
         {/* Left Side */}
-        <View style={styles.sideComponent}>
+        <View style={[styles.sideComponent, { width: canGoBack ? 56 : 8 }]}>
           {canGoBack ? (
             <TouchableOpacity
               style={styles.iconButton}
@@ -69,31 +69,30 @@ export default function CustomHeader({
                 color={theme.primary}
               />
             </TouchableOpacity>
-          ) : (
-            <View style={styles.placeholder} />
-          )}
+          ) : null}
         </View>
         {/* Center */}
-        <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 6 }]}>
+        <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 10 }]}>
           {!title ? (
             <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
-          <View style={{ alignItems: "flex-end" }}>
+          <View style={{ alignItems: "flex-start", marginTop: -8 }}>
             {!title ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <GradientText colors={["#F5D9A8", "#E0B36A", "#B8860B"]} style={{ fontSize: 24, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
+              <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
+                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
+                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
                 
               </View>
             ) : (
               <Text style={styles.title} numberOfLines={1}>{title}</Text>
             )}
-            {!title ? <Text style={{ color: "#C9B48A", fontSize: 11, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+            {!title ? <Text style={{ color: "#FFFFFF", fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
           </View>
         </View>
 
         {/* Right Side */}
 
-        <View style={styles.sideComponent}>
+        <View style={[styles.sideComponent, { width: showSearch || rightIcon ? 56 : 8 }]}>
           {showSearch ? (
             <TouchableOpacity
               style={styles.iconButton}
@@ -118,9 +117,7 @@ export default function CustomHeader({
                 color={theme.primary}
               />
             </TouchableOpacity>
-          ) : (
-            <View style={styles.placeholder} />
-          )}
+          ) : null}
         </View>
       </View>
     </View>
