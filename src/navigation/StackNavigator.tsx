@@ -129,7 +129,8 @@ export default function StackNavigator() {
       <Stack.Screen
         name="EmblemsList"
         component={EmblemsListScreen}
-        options={{ title: "الأركانا" }}
+        // The screen draws the mockups' stack header itself.
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="HeroDetail"
