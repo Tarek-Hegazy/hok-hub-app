@@ -142,10 +142,6 @@ export default function HomeScreen() {
                 <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
               </View>
             </View>
-            <View style={styles.viewAll}>
-              <Text style={styles.viewAllText}>عرض الكل</Text>
-              <Text style={styles.viewAllChevron}>‹</Text>
-            </View>
           </View>
           <View style={styles.gridContainer}>
             {sections.map((section) => {
@@ -202,7 +198,7 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 14,
+      marginTop: 6,
       marginBottom: 8,
     },
     sectionHeadRight: {
@@ -230,21 +226,6 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: 1,
-    },
-    viewAll: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-    },
-    viewAllText: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 11.5,
-      color: theme.primaryLight,
-    },
-    viewAllChevron: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 12,
-      color: theme.primaryLight,
     },
 
     gridContainer: {
