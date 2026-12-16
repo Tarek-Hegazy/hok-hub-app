@@ -35,6 +35,19 @@ export interface ThemeColors {
   /** Bottom bar: idle icon/label, and the active icon/label + rule + halo. */
   barIdle: string;
   barActive: string;
+  /** Card ground, one step above the page. */
+  card: string;
+  /** The brightest gold, for text and rims on dark surfaces. */
+  goldBright: string;
+  /** Warm cream for values on cards. */
+  cream: string;
+  /** Gold wash / hairline / border, the three alphas the mockups use. */
+  goldWash: string;
+  goldHairline: string;
+  goldBorder: string;
+  /** Round buttons and pills that sit over artwork. Same in both modes. */
+  glass: string;
+  glassDeep: string;
   onImage: string;
   placeholder: string;
   link: string;
@@ -112,6 +125,14 @@ export const darkColors: ThemeColors = {
   sectionSubtitle: "#CBBFA6",
   barIdle: "#9C8F79",
   barActive: "#E7C27A",
+  card: "#1B1B1B",
+  goldBright: "#F6D79B",
+  cream: "#F5D9A8",
+  goldWash: "rgba(204,156,83,0.13)",
+  goldHairline: "rgba(204,156,83,0.22)",
+  goldBorder: "rgba(204,156,83,0.34)",
+  glass: "rgba(0,0,0,0.45)",
+  glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
   placeholder: "#8A8A8A",
   link: "#E7C27A",
@@ -178,6 +199,14 @@ export const lightColors: ThemeColors = {
   sectionSubtitle: "#6B5B44",
   barIdle: "#6E6047",
   barActive: "#8F642C",
+  card: "#FFFDF8",
+  goldBright: "#8F642C",
+  cream: "#815820",
+  goldWash: "rgba(143,100,44,0.10)",
+  goldHairline: "rgba(143,100,44,0.20)",
+  goldBorder: "rgba(143,100,44,0.28)",
+  glass: "rgba(0,0,0,0.45)",
+  glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
   placeholder: "#8A8272",
   link: "#815820",

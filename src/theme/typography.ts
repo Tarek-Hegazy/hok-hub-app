@@ -106,3 +106,15 @@ export const TYPOGRAPHY = StyleSheet.create({
     lineHeight: 16,
   },
 });
+
+/** Page and section type from the approved mockups. */
+export const PAGE_TYPE = {
+  title: { fontFamily: APP_FONT.bold, fontSize: 26, lineHeight: 34 },
+  subtitle: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19 },
+} as const;
+
+export const SECTION_TYPE = {
+  title: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24 },
+  subtitle: { fontFamily: APP_FONT.semibold, fontSize: 13, lineHeight: 20 },
+  rule: { width: 3, height: 34, borderRadius: 2 },
+} as const;
