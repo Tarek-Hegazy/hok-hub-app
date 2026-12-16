@@ -24,7 +24,7 @@ export default function ToolCard({ title, imageSource, onPress }: Props) {
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"]}
+        colors={theme.scrimDeep}
         locations={[0.2, 0.58, 1]}
         style={StyleSheet.absoluteFillObject}
       />
@@ -44,7 +44,7 @@ const createStyles = (theme: ThemeColors) =>
       height: 108,
       borderRadius: 12,
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.5)",
+      borderColor: theme.goldRimStrong,
       overflow: "hidden",
       backgroundColor: theme.surface,
       justifyContent: "flex-end",
@@ -64,10 +64,10 @@ const createStyles = (theme: ThemeColors) =>
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 10.5,
-      color: "#FDF0D2",
+      color: theme.onImageBright,
       textAlign: "right",
       writingDirection: "rtl",
-      textShadowColor: "rgba(0,0,0,0.9)",
+      textShadowColor: theme.textShadowInk,
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 6,
     },

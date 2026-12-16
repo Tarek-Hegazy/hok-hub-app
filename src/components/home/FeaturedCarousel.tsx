@@ -34,11 +34,9 @@ const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
 // Arabic headline are baked into the image, so the card only draws the badge,
-// the CTA and the pagination on top. Their colours are fixed because they sit
-// on the artwork, not on the app surface, so they must not follow the theme.
-const SLIDE_INK = "#1A1408";
-const SLIDE_GOLD = "#E7C27A";
-const SLIDE_CTA_STOPS: [string, string, string] = ["#FFE3A3", "#E7C27A", "#CC9C53"];
+// the CTA and the pagination on top. Their colours come from the artwork
+// tokens, which are the same in both modes because they sit on the picture
+// rather than on the app surface.
 
 // The database carousel rows still load and are kept, but they no longer show:
 // the carousel is exactly the three designed slides. Flip this to bring them back.
@@ -185,7 +183,7 @@ export default function FeaturedCarousel() {
       />
 
       <LinearGradient
-        colors={SLIDE_CTA_STOPS}
+        colors={theme.ctaGradientOnImage}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.bakedCta}
@@ -194,7 +192,7 @@ export default function FeaturedCarousel() {
         <Ionicons
           name="chevron-back"
           size={12}
-          color={SLIDE_INK}
+          color={theme.onPrimaryFill}
           style={styles.bakedCtaArrow}
         />
       </LinearGradient>
@@ -213,7 +211,7 @@ export default function FeaturedCarousel() {
           upper half and only the strip under the headline darkens. */}
       <LinearGradient
         pointerEvents="none"
-        colors={["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"]}
+        colors={theme.scrimHero}
         locations={[0, 0.46, 0.74, 1]}
         style={styles.overlay}
       />
@@ -226,7 +224,7 @@ export default function FeaturedCarousel() {
 
       <View style={styles.content}>
         {item.title ? (
-          <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={styles.title}>
+          <GradientText colors={theme.titleGradientOnImage} style={styles.title}>
             {decodeUnicodeEscapes(item.title)}
           </GradientText>
         ) : null}
@@ -239,7 +237,7 @@ export default function FeaturedCarousel() {
 
         {item.button_text && item.action_type !== "none" ? (
           <LinearGradient
-            colors={["#FFE3A3", "#CC9C53", "#8F642C"]}
+            colors={theme.ctaGradientOnImage}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.button}
@@ -298,7 +296,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       overflow: "hidden",
       borderRadius: RADIUS.lg,
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.55)",
+      borderColor: theme.goldRimStrong,
       backgroundColor: theme.surface,
       ...getSchemeShadows(mode).card,
     },
@@ -329,7 +327,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     bakedCtaText: {
       ...TYPOGRAPHY.button,
-      color: SLIDE_INK,
+      color: theme.onPrimaryFill,
     },
 
     bakedCtaArrow: {
@@ -351,12 +349,12 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       height: 5,
       borderRadius: 3,
       marginRight: 4,
-      backgroundColor: "rgba(246,240,228,0.45)",
+      backgroundColor: theme.paperVeil,
     },
 
     dotActive: {
       width: 14,
-      backgroundColor: SLIDE_GOLD,
+      backgroundColor: theme.primaryFill,
     },
 
 

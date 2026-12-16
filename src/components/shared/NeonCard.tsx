@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function NeonCard({ children, onPress, style }: { children: React.ReactNode; onPress?: () => void; style?: ViewStyle }) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 4000, easing: Easing.linear, useNativeDriver: true }));
@@ -12,9 +12,7 @@ export default function NeonCard({ children, onPress, style }: { children: React
     return () => loop.stop();
   }, [spin]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
-  const colors = mode === "dark"
-    ? ["#CC9C53", "#2E9BFF", "#CC9C53", "#8FDCFF", "#CC9C53"]
-    : ["#8F642C", "#E8B34B", "#8F642C", "#2E9BFF", "#8F642C"];
+  const colors = theme.neonRing;
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={[{ borderRadius: 16, overflow: "hidden", padding: 1.5 }, style]}>
       <Animated.View style={{ position: "absolute", top: -120, left: -120, right: -120, bottom: -120, transform: [{ rotate }] }}>

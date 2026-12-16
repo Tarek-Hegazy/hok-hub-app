@@ -28,7 +28,7 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"]}
+        colors={theme.scrimStrong}
         locations={[0.35, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
@@ -56,7 +56,7 @@ const createStyles = (theme: ThemeColors) =>
       aspectRatio: TILE_ASPECT,
       borderRadius: 14,
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.45)",
+      borderColor: theme.goldRim,
       overflow: "hidden",
       backgroundColor: theme.surface,
       justifyContent: "flex-end",
@@ -77,14 +77,14 @@ const createStyles = (theme: ThemeColors) =>
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 15,
-      color: "#F5D9A8",
+      color: theme.onImageSoft,
       textAlign: "right",
       writingDirection: "rtl",
     },
     subtitle: {
       fontFamily: APP_FONT.semibold,
       fontSize: 9.5,
-      color: "#E8DCC2",
+      color: theme.onImageBody,
       textAlign: "right",
       writingDirection: "rtl",
       marginTop: 2,
@@ -97,8 +97,8 @@ const createStyles = (theme: ThemeColors) =>
       height: 22,
       borderRadius: 11,
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.6)",
-      backgroundColor: "rgba(20,17,12,0.65)",
+      borderColor: theme.goldRimStrong,
+      backgroundColor: theme.inkPill,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -107,6 +107,6 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 12,
       lineHeight: 14,
       marginTop: -2,
-      color: "#E7C27A",
+      color: theme.goldBright,
     },
   });

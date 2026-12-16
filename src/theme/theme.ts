@@ -68,6 +68,24 @@ export interface ThemeColors {
    */
   scrim: [string, string, string];
   scrimSoft: [string, string];
+  /** Deeper scrims for the section tiles and the taller tool cards. */
+  scrimStrong: [string, string, string];
+  scrimDeep: [string, string, string];
+  /** Four-stop scrim for the wide hero slide. */
+  scrimHero: [string, string, string, string];
+  /** Brightest and mid warm creams for copy sitting on artwork. */
+  onImageBright: string;
+  onImageBody: string;
+  /** Dark ink pill and the shadow under artwork copy. */
+  inkPill: string;
+  textShadowInk: string;
+  /** Gold gradient for a call to action that sits on artwork. */
+  ctaGradientOnImage: [string, string, string];
+  titleGradientOnImage: [string, string, string];
+  /** Paper veil behind copy on a bright slide. */
+  paperVeil: string;
+  /** The neon ring around an accent card. */
+  neonRing: [string, string, string, string, string];
   onImageSoft: string;
   onImageDim: string;
   hairlineOnImage: string;
@@ -173,6 +191,17 @@ export const darkColors: ThemeColors = {
   onImage: "#FFFFFF",
   scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
   scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
+  scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
+  scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  onImageBright: "#FDF0D2",
+  onImageBody: "#E8DCC2",
+  inkPill: "rgba(20,17,12,0.65)",
+  textShadowInk: "rgba(0,0,0,0.9)",
+  ctaGradientOnImage: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
+  paperVeil: "rgba(246,240,228,0.45)",
+  neonRing: ["#CC9C53", "#2E9BFF", "#CC9C53", "#8FDCFF", "#CC9C53"],
   onImageSoft: "#F5D9A8",
   onImageDim: "#CFC6B4",
   hairlineOnImage: "rgba(255,255,255,0.10)",
@@ -263,6 +292,17 @@ export const lightColors: ThemeColors = {
   onImage: "#FFFFFF",
   scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
   scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
+  scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
+  scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  onImageBright: "#FDF0D2",
+  onImageBody: "#E8DCC2",
+  inkPill: "rgba(20,17,12,0.65)",
+  textShadowInk: "rgba(0,0,0,0.9)",
+  ctaGradientOnImage: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
+  paperVeil: "rgba(246,240,228,0.45)",
+  neonRing: ["#8F642C", "#E8B34B", "#8F642C", "#2E9BFF", "#8F642C"],
   onImageSoft: "#F5D9A8",
   onImageDim: "#CFC6B4",
   hairlineOnImage: "rgba(255,255,255,0.10)",
