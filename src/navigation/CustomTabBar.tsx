@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
@@ -252,15 +252,17 @@ const styles = StyleSheet.create({
   centerGlow: {
     position: "absolute",
     alignSelf: "center",
-    bottom: -46,
-    width: 190,
-    height: 150,
-    borderRadius: 95,
-    backgroundColor: "rgba(204,156,83,0.13)",
+    bottom: -40,
+    width: 168,
+    height: 120,
+    borderRadius: 84,
+    backgroundColor: "rgba(204,156,83,0.11)",
   },
   buttonsContainer: {
     ...StyleSheet.absoluteFillObject,
-    flexDirection: "row",
+    // Stated, not inherited: native flips `row` under RTL, the web build does
+    // not, so الرئيسية sits on the right on both instead of mirroring between them.
+    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
     paddingTop: SPACING.xs,
   },
   tabButton: {
@@ -314,20 +316,20 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "flex-end",
-    paddingBottom: 3,
+    paddingBottom: 5,
   },
   centralHalo: {
     position: "absolute",
-    bottom: 13,
-    width: 86,
-    height: 86,
-    borderRadius: 43,
+    bottom: 19,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     borderWidth: 1,
-    borderColor: "rgba(231,194,122,0.20)",
+    borderColor: "rgba(231,194,122,0.16)",
   },
   centralDiscWrap: {
     position: "absolute",
-    bottom: 23,
+    bottom: 25,
     width: 64,
     height: 64,
     borderRadius: 32,
