@@ -12,6 +12,7 @@ import { Hero } from "../store/slices/heroesSlice";
 import { fetchProfile } from "../store/slices/profileSlice";
 import { useAvatarUploader } from "../hooks/useAvatarUploader";
 import { supabase } from "../lib/supabaseClient";
+import { updateProfileCountry } from "../services/profileExtras";
 
 // استيراد المكونات
 import UserProfileHeader from "../components/profile/UserProfileHeader";
@@ -245,7 +246,7 @@ export default function ProfileScreen() {
   };
 
   // --- Handler for Gameplay Info Change ---
-  const handleSaveGameplay = async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {
+  const handleSaveGameplay = async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null; country: string | null }) => {
     if (!user || !profile) return;
     const heroId = data.hero ? allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null : null;
     if (data.hero && !heroId) return;
@@ -268,12 +269,28 @@ export default function ProfileScreen() {
         .update({ tags: newTags, highest_rank_id: rank?.id ?? null })
         .eq("id", user.id);
       if (error) throw error;
+      // الدولة بتتحفظ لوحدها: لو عمود profiles.country مش مسموح للتحديث
+      // من التطبيق، بنقولها للمستخدم بدل ما نضيّع باقي التعديل.
+      let countrySaved = true;
+      try {
+        await updateProfileCountry(user.id, data.country ?? null);
+      } catch {
+        countrySaved = false;
+      }
       await dispatch(fetchProfile({ user, lastSync: null }));
-      Toast.show({
-        type: "success",
-        text1: "تم بنجاح",
-        text2: "تم تحديث معلومات اللعب!",
-      });
+      if (countrySaved) {
+        Toast.show({
+          type: "success",
+          text1: "تم بنجاح",
+          text2: "تم تحديث معلومات اللعب!",
+        });
+      } else {
+        Toast.show({
+          type: "error",
+          text1: "الدولة لم تُحفظ",
+          text2: "معلومات اللعب اتحدثت، لكن حفظ الدولة محتاج صلاحية على قاعدة البيانات.",
+        });
+      }
     } catch (err: any) {
       Toast.show({
         type: "error",

@@ -10,6 +10,8 @@ import Toast from "react-native-toast-message";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
+import TeamTagBadge from "../components/shared/TeamTagBadge";
+import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
@@ -52,6 +54,7 @@ export default function CommunityScreen({ route }: Props) {
   const { theme } = useTheme();
   const bottom = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme, bottom), [theme, bottom]);
+  const teamTags = useTeamTags();
   const sessionUser = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
   const accountType = String(profile?.account_type ?? "").toUpperCase();
@@ -262,6 +265,7 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={[styles.authorName, styles.authorNameOnPill]}>{author.username}</Text>
             </View>
           )}
+        <TeamTagBadge tag={teamTags[author.id]} compact />
         {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
       </Pressable>
     );

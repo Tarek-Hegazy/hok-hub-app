@@ -72,4 +72,5 @@ export interface CommunityAuthor {
   highest_rank_id: string | null;
   rank: { id: string; name_ar: string; name_en: string; badge_url: string | null; tier_order: number; accent_color: string } | null;
   favorite_hero: { id: string; name?: { ar?: string } } | null;
+  country?: string | null;
 }

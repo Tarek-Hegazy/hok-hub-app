@@ -15,6 +15,10 @@ import RankBadge from "../shared/RankBadge";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import UserAvatar from "../profile/UserAvatar";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
+import { countryLabel } from "../../constants/countries";
+import { fetchProfileCountry } from "../../services/profileExtras";
+import { fetchTeamTagForUser } from "../../services/teams";
+import TeamTagBadge from "../shared/TeamTagBadge";
 
 interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () => void }
 
@@ -24,7 +28,21 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme, bottomPadding);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
+  const [country, setCountry] = useState<string | null>(null);
+  const [teamTag, setTeamTag] = useState<string | null>(null);
   useEffect(() => setBackgroundFailed(false), [author?.id, author?.active_background_id]);
+  useEffect(() => {
+    let alive = true;
+    setCountry(null);
+    setTeamTag(null);
+    if (!author?.id) return () => { alive = false; };
+    // البلد جاية من الـ view لو موجودة، وإلا بنقراها من profiles
+    if (!author.country) {
+      void fetchProfileCountry(author.id).then((value) => { if (alive) setCountry(value); });
+    }
+    void fetchTeamTagForUser(author.id).then((value) => { if (alive) setTeamTag(value); });
+    return () => { alive = false; };
+  }, [author?.id]);
 
   const accountType = String(author?.account_type ?? "USER").toUpperCase();
   const isNonUserRole = accountType !== "USER";
@@ -80,6 +98,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                       <View style={styles.subtitleRow}>
                         {rank && <RankBadge rank={rank} size={22} />}
                         {rank && <Text style={styles.subtitleText}>{rank.name_ar}</Text>}
+                        <TeamTagBadge tag={teamTag} />
                       </View>
                       <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
                         <Ionicons name="copy-outline" size={14} color={theme.onImage} />
@@ -92,6 +111,11 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
 
               <View style={styles.tagsSection}>
                 <View style={styles.tagsContainer}>
+                  {(author.country ?? country) ? (
+                    <View style={[styles.tagChip, styles.countryChip]}>
+                      <Text style={[styles.tagChipText, styles.countryChipText]}>{countryLabel(author.country ?? country)}</Text>
+                    </View>
+                  ) : null}
                   {author.favorite_hero?.name?.ar && <View style={styles.tagChip}><Text style={styles.tagChipText}>{author.favorite_hero.name.ar}</Text></View>}
                   {author.tags?.roles?.map((role) => <View key={role} style={styles.tagChip}><Text style={styles.tagChipText}>{role}</Text></View>)}
                 </View>
@@ -133,6 +157,8 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 4 },
   tagChip: { backgroundColor: theme.surfaceElevated, borderRadius: 15, paddingHorizontal: 8, paddingVertical: 3 },
   tagChipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+  countryChip: { borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", backgroundColor: "rgba(204,156,83,0.12)" },
+  countryChipText: { color: theme.primary, fontFamily: APP_FONT.semibold },
   closeButton: { marginHorizontal: 18, marginTop: 12, paddingVertical: 12, alignItems: "center", backgroundColor: theme.surfaceElevated, borderRadius: 12 },
   closeText: { ...TYPOGRAPHY.body, color: theme.textPrimary, fontWeight: "700" },
 });

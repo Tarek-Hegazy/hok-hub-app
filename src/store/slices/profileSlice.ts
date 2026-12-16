@@ -36,6 +36,7 @@ export interface Profile {
   active_font_id: string | null;
   active_border_id: string | null;
   highest_rank_id: string | null;
+  country: string | null;
 }
 
 // ٢. تحديث شكل الحالة لإضافة lastSync
@@ -125,6 +126,9 @@ const profileSlice = createSlice({
     setProfileAvatarUrl: (state, action: PayloadAction<string>) => {
       if (state.profile) state.profile.avatar_url = action.payload;
     },
+    setProfileCountry: (state, action: PayloadAction<string | null>) => {
+      if (state.profile) state.profile.country = action.payload;
+    },
     setActiveBackgroundId: (state, action: PayloadAction<ProfileBackgroundId>) => {
       if (state.profile) state.profile.active_background_id = action.payload;
     },
@@ -157,5 +161,5 @@ const profileSlice = createSlice({
   },
 });
 
-export const { clearProfile, setProfileAvatarUrl, setActiveBackgroundId } = profileSlice.actions;
+export const { clearProfile, setProfileAvatarUrl, setActiveBackgroundId, setProfileCountry } = profileSlice.actions;
 export default profileSlice.reducer;

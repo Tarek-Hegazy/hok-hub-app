@@ -22,6 +22,7 @@ import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
+import { countryLabel } from "../../constants/countries";
 
 
 // ٢. ✨ تحديث الـ Props لتستقبل كل دوال الضغط
@@ -164,6 +165,11 @@ export default function UserProfileHeader({
       </ImageBackground>
       <TouchableOpacity onPress={onTagsPress} style={styles.tagsSection}>
         <View style={styles.tagsContainer}>
+          {profile.country ? (
+            <View style={[styles.tagChip, styles.countryChip]}>
+              <Text style={[styles.tagChipText, styles.countryChipText]}>{countryLabel(profile.country)}</Text>
+            </View>
+          ) : null}
           {favoriteHero && (
             <View style={styles.tagChip}>
               <Text style={styles.tagChipText}>{favoriteHero.name?.ar}</Text>
@@ -282,6 +288,8 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 8,
       paddingVertical: 3,
     },
+    countryChip: { borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", backgroundColor: "rgba(204,156,83,0.12)" },
+    countryChipText: { color: theme.primary, fontFamily: APP_FONT.semibold },
     tagChipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     settingsIcon: {
       position: "absolute",

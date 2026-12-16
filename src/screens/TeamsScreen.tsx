@@ -17,6 +17,8 @@ import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import TeamTagBadge from "../components/shared/TeamTagBadge";
+import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
@@ -27,7 +29,9 @@ import { TYPOGRAPHY } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { HOK_RANKS } from "../constants/ranks";
-import { fetchMyTeamId, fetchTeams, roleLabel, Team, TEAM_ROLES } from "../services/teams";
+import { fetchMyTeamId, fetchTeams, findMyTeamIdForLeader, normalizeTeamTag, roleLabel, Team, TEAM_ROLES, TEAM_TAG_MAX, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import { countryLabel } from "../constants/countries";
+import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 
@@ -56,6 +60,11 @@ export default function TeamsScreen() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [joinQuestion, setJoinQuestion] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const [tag, setTag] = useState("");
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  const [countryFilter, setCountryFilter] = useState<string | null>(null);
+  const [filterPickerOpen, setFilterPickerOpen] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [requestsOpen, setRequestsOpen] = useState(false);
@@ -116,6 +125,7 @@ export default function TeamsScreen() {
     if (activeTab === "others" && t.id === myTeamId) return false;
     if (search.trim() && !t.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (availableOnly && t.member_count >= 10) return false;
+    if (countryFilter && (t.country ?? "") !== countryFilter) return false;
     if (forMe && t.needed_roles.length > 0 &&
         !t.needed_roles.some((r) => myRoles.includes(r))) return false;
     return true;
@@ -133,6 +143,8 @@ export default function TeamsScreen() {
     setNeededRoles(team?.needed_roles ?? TEAM_ROLES.map((r) => r.key));
     setRequiredRank(team?.required_rank_id ?? null);
     setJoinQuestion(team?.join_question ?? "");
+    setCountry(team?.country ?? null);
+    setTag(team?.tag ?? "");
     setImageUri(team?.image_url ?? null);
     setFormOpen(true);
   };
@@ -140,6 +152,12 @@ export default function TeamsScreen() {
   const save = async () => {
     if (name.trim().length < 3) {
       Toast.show({ type: "error", text1: "اسم الفريق قصير" });
+      return;
+    }
+    const tagValue = normalizeTeamTag(tag);
+    const tagError = tagValue ? validateTeamTag(tagValue) : null;
+    if (tagError) {
+      Toast.show({ type: "error", text1: tagError });
       return;
     }
     setSaving(true);
@@ -156,12 +174,32 @@ export default function TeamsScreen() {
         p_needed_roles: neededRoles,
         p_join_question: joinQuestion.trim(),
       };
-      const { error } = editing
+      const { data: rpcData, error } = editing
         ? await supabase.rpc("update_team", { p_team_id: editing.id, ...args })
         : await supabase.rpc("create_team", args);
       if (error) throw error;
+      // الدولة والتاج على صف الفريق مباشرة بعد الـ RPC
+      let extrasSaved = true;
+      try {
+        const createdId = typeof rpcData === "string"
+          ? rpcData
+          : (rpcData as any)?.id ?? (rpcData as any)?.team_id ?? null;
+        const teamId = editing?.id
+          ?? createdId
+          ?? (session ? await findMyTeamIdForLeader(session.user.id) : null);
+        if (teamId) {
+          await updateTeamCountryAndTag(teamId, { country: country || null, tag: tagValue || null });
+          invalidateTeamTags();
+        } else {
+          extrasSaved = false;
+        }
+      } catch {
+        extrasSaved = false;
+      }
       setFormOpen(false);
-      Toast.show({ type: "success", text1: editing ? "تم تحديث الفريق" : "تم إنشاء فريقك" });
+      Toast.show(extrasSaved
+        ? { type: "success", text1: editing ? "تم تحديث الفريق" : "تم إنشاء فريقك" }
+        : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" });
       await load();
     } catch (e: any) {
       Toast.show({
@@ -313,6 +351,15 @@ export default function TeamsScreen() {
         >
           <Text style={[styles.chipText, forMe && styles.chipTextActive]}>محتاجة دوري</Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.chip, styles.chipWithIcon, countryFilter && styles.chipActive]}
+          onPress={() => setFilterPickerOpen(true)}
+        >
+          <Text style={[styles.chipText, countryFilter && styles.chipTextActive]}>
+            {countryFilter ? countryLabel(countryFilter) : "الدولة"}
+          </Text>
+          <Ionicons name="chevron-down" size={13} color={countryFilter ? theme.onPrimary : theme.textSecondary} />
+        </TouchableOpacity>
       </View>
       {(
         <FlatList
@@ -346,7 +393,10 @@ export default function TeamsScreen() {
                 <View style={styles.cardTop}>
                   <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
                   <View style={styles.cardInfo}>
-                    <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
+                    <View style={styles.nameRow}>
+                      <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
+                      <TeamTagBadge tag={item.tag} />
+                    </View>
                     <OwnerIdentityRow
                       ownerId={item.leader_id}
                       username={item.leader_username}
@@ -358,6 +408,9 @@ export default function TeamsScreen() {
                       {item.member_count} من 10 أعضاء
                       {rankLabel(item.required_rank_id) ? ` · رانك ${rankLabel(item.required_rank_id)}+` : ""}
                     </Text>
+                    {item.country ? (
+                      <Text style={styles.countryChip}>{countryLabel(item.country)}</Text>
+                    ) : null}
                   </View>
                   <Text style={[styles.countBadge, full && styles.fullBadge]}>
                     {full ? "ممتلئ" : `${item.member_count}/10`}
@@ -415,28 +468,31 @@ export default function TeamsScreen() {
             </TouchableOpacity>
             <Text style={styles.label}>سؤال للمتقدمين (اختياري)</Text>
             <TextInput value={joinQuestion} onChangeText={setJoinQuestion} style={styles.input} maxLength={200} placeholder="مثال: مواعيد اللعب مناسبة ليك؟" placeholderTextColor={theme.textMuted} />
+            <Text style={styles.label}>الدولة</Text>
+            <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
+              <Text style={[styles.pickerFieldText, !country && { color: theme.textMuted }]}>
+                {country ? countryLabel(country) : "اختر الدولة"}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+            </TouchableOpacity>
+            <Text style={styles.label}>تاج الفريق (من 2 إلى 4 حروف)</Text>
+            <TextInput
+              value={tag}
+              onChangeText={(value) => setTag(value.slice(0, TEAM_TAG_MAX))}
+              style={styles.input}
+              maxLength={TEAM_TAG_MAX}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              placeholder="مثال: HOK"
+              placeholderTextColor={theme.textMuted}
+            />
+            {tag.trim() && validateTeamTag(tag) ? (
+              <Text style={styles.fieldError}>{validateTeamTag(tag)}</Text>
+            ) : (
+              <Text style={styles.fieldHint}>التاج بيظهر جنب اسم اللاعب في الشات والأحداث.</Text>
+            )}
             <Text style={styles.label}>الأدوار المطلوبة</Text>
-            <View style={styles.tabsRow}>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
-          onPress={() => {
-            if (myTeamId) {
-              navigation.navigate("TeamDetail", { teamId: myTeamId });
-            } else {
-              setActiveTab("mine");
-            }
-          }}
-        >
-          <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
-          onPress={() => setActiveTab("others")}
-        >
-          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.filterRow}>
+            <View style={styles.filterRow}>
               {TEAM_ROLES.map((r) => {
                 const active = neededRoles.includes(r.key);
                 return (
@@ -451,27 +507,7 @@ export default function TeamsScreen() {
               })}
             </View>
             <Text style={styles.label}>الحد الأدنى للرانك (اختياري)</Text>
-            <View style={styles.tabsRow}>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
-          onPress={() => {
-            if (myTeamId) {
-              navigation.navigate("TeamDetail", { teamId: myTeamId });
-            } else {
-              setActiveTab("mine");
-            }
-          }}
-        >
-          <Text style={[styles.tabText, activeTab === "mine" && styles.tabTextActive]}>فريقي</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
-          onPress={() => setActiveTab("others")}
-        >
-          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.filterRow}>
+            <View style={styles.filterRow}>
               <TouchableOpacity style={[styles.chip, !requiredRank && styles.chipActive]} onPress={() => setRequiredRank(null)}>
                 <Text style={[styles.chipText, !requiredRank && styles.chipTextActive]}>الكل</Text>
               </TouchableOpacity>
@@ -521,8 +557,7 @@ export default function TeamsScreen() {
         </View>
       </Modal>
 
-      <Modal visible={requestsOpen} transparent animationType="slide" onRequestClose={() => setRequestsOpen(false)}>
-        <View style={styles.modalBackdrop}>
+      <Modal visible={requestsOpen} transparent animationType="slide" onRequestClose={() => setRequestsOpen(false)}>        <View style={styles.modalBackdrop}>
           <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
             <Text style={styles.modalTitle}>طلباتي</Text>
             {myRequests.length === 0 ? (
@@ -553,6 +588,24 @@ export default function TeamsScreen() {
           </ScrollView>
         </View>
       </Modal>
+
+      <CountryPicker
+        visible={countryPickerOpen}
+        selected={country}
+        onSelect={setCountry}
+        onClose={() => setCountryPickerOpen(false)}
+        title="دولة الفريق"
+      />
+
+      <CountryPicker
+        visible={filterPickerOpen}
+        selected={countryFilter}
+        onSelect={setCountryFilter}
+        onClose={() => setFilterPickerOpen(false)}
+        title="فلترة الفرق بالدولة"
+        allowAll
+        allLabel="كل الدول"
+      />
     </ScreenContainer>
   );
 }
@@ -564,6 +617,13 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   createText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "700" },
   filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   chip: { minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
+  chipWithIcon: { flexDirection: "row-reverse", gap: 4 },
+  nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
+  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
+  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 50, borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 14, backgroundColor: theme.surface },
+  pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+  fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
+  fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
   chipTextActive: { color: theme.onPrimary },

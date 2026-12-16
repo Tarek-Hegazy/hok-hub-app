@@ -19,6 +19,8 @@ import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
+import TeamTagBadge from "../components/shared/TeamTagBadge";
+import CountryPicker from "../components/shared/CountryPicker";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
 import NoInternetState from "../components/shared/NoInternetState";
@@ -29,7 +31,9 @@ import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fetchTeamMembers, roleLabel, TEAM_ROLES, Team, TeamMember } from "../services/teams";
+import { fetchTeamMembers, normalizeTeamTag, roleLabel, TEAM_ROLES, TEAM_TAG_MAX, Team, TeamMember, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import { countryLabel } from "../constants/countries";
+import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 
@@ -80,6 +84,9 @@ export default function TeamDetailScreen() {
   const [editRoles, setEditRoles] = useState<string[]>([]);
   const [editQuestion, setEditQuestion] = useState("");
   const [editImage, setEditImage] = useState<string | null>(null);
+  const [editCountry, setEditCountry] = useState<string | null>(null);
+  const [editTag, setEditTag] = useState("");
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
 
@@ -103,6 +110,7 @@ export default function TeamDetailScreen() {
     if (!team) return;
     setEditName(team.name); setEditDesc(team.description ?? "");
     setEditRoles(team.needed_roles ?? []); setEditQuestion(team.join_question ?? "");
+    setEditCountry(team.country ?? null); setEditTag(team.tag ?? "");
     setEditImage(team.image_url); setEditOpen(true);
   };
   const pickEditImage = async () => {
@@ -114,6 +122,9 @@ export default function TeamDetailScreen() {
   const saveEdit = async () => {
     if (!team || !session) return;
     if (editName.trim().length < 3) { Toast.show({ type: "error", text1: "اسم الفريق قصير" }); return; }
+    const tagValue = normalizeTeamTag(editTag);
+    const tagError = tagValue ? validateTeamTag(tagValue) : null;
+    if (tagError) { Toast.show({ type: "error", text1: tagError }); return; }
     setEditSaving(true);
     try {
       let imageUrl = team.image_url;
@@ -124,7 +135,16 @@ export default function TeamDetailScreen() {
         p_needed_roles: editRoles, p_join_question: editQuestion.trim(),
       });
       if (error) throw error;
-      Toast.show({ type: "success", text1: "تم تحديث الفريق" });
+      let extrasSaved = true;
+      try {
+        await updateTeamCountryAndTag(team.id, { country: editCountry || null, tag: tagValue || null });
+        invalidateTeamTags();
+      } catch {
+        extrasSaved = false;
+      }
+      Toast.show(extrasSaved
+        ? { type: "success", text1: "تم تحديث الفريق" }
+        : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" });
       setEditOpen(false); await load();
     } catch (e: any) {
       Toast.show({ type: "error", text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN") ? "اسم الفريق مستخدم بالفعل" : "تعذر الحفظ" });
@@ -316,12 +336,16 @@ export default function TeamDetailScreen() {
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
-              <Text style={styles.teamName}>{team.name}</Text>
+              <View style={styles.nameRow}>
+                <Text style={styles.teamName}>{team.name}</Text>
+                <TeamTagBadge tag={team.tag} />
+              </View>
               {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
               <Text style={styles.meta}>
                 {members.length} من 10 أعضاء
                 {(team.needed_roles ?? []).length ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}` : ""}
               </Text>
+              {team.country ? <Text style={styles.countryChip}>{countryLabel(team.country)}</Text> : null}
               {isLeader && !editOpen ? (
                 <TouchableOpacity style={styles.leaveRow} onPress={openEdit}>
                   <Text style={[styles.kickText, { color: theme.primary }]}>إعدادات الفرقة — تعديل الاسم والصورة والرولات</Text>
@@ -336,6 +360,27 @@ export default function TeamDetailScreen() {
                   </TouchableOpacity>
                   <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
                   <TextInput value={editDesc} onChangeText={setEditDesc} style={styles.composerInput} placeholder="وصف الفريق" placeholderTextColor={theme.textMuted} multiline />
+                  <Text style={styles.hint}>تاج الفريق (من 2 إلى 4 حروف)</Text>
+                  <TextInput
+                    value={editTag}
+                    onChangeText={(value) => setEditTag(value.slice(0, TEAM_TAG_MAX))}
+                    style={styles.composerInput}
+                    maxLength={TEAM_TAG_MAX}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    placeholder="مثال: HOK"
+                    placeholderTextColor={theme.textMuted}
+                  />
+                  {editTag.trim() && validateTeamTag(editTag) ? (
+                    <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
+                  ) : null}
+                  <Text style={styles.hint}>دولة الفريق</Text>
+                  <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
+                    <Text style={[styles.pickerFieldText, !editCountry && { color: theme.textMuted }]}>
+                      {editCountry ? countryLabel(editCountry) : "اختر الدولة"}
+                    </Text>
+                    <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+                  </TouchableOpacity>
                   <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
                   <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
                     {TEAM_ROLES.map((r) => (
@@ -426,6 +471,13 @@ export default function TeamDetailScreen() {
               ) : null}
               </View>
         </ScrollView>
+        <CountryPicker
+          visible={countryPickerOpen}
+          selected={editCountry}
+          onSelect={setEditCountry}
+          onClose={() => setCountryPickerOpen(false)}
+          title="دولة الفريق"
+        />
       </ScreenContainer>
     );
   }
@@ -440,7 +492,10 @@ export default function TeamDetailScreen() {
                 </TouchableOpacity>
                 <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                  <View style={styles.nameRow}>
+                    <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                    <TeamTagBadge tag={team.tag} />
+                  </View>
                   <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
                 </View>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
@@ -474,7 +529,7 @@ export default function TeamDetailScreen() {
                 onLongPress={() => setReportTarget(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
-                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /><Text style={styles.senderName}>{item.username}</Text></View>) : null}
+                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /><Text style={styles.senderName}>{item.username}</Text><TeamTagBadge tag={team.tag} compact /></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
@@ -554,6 +609,11 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
   sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
   hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+  nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, alignSelf: "flex-end", maxWidth: "100%" },
+  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden", alignSelf: "flex-end" },
+  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 46, borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: theme.surface },
+  pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+  fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
   memberRow: {
     flexDirection: "row-reverse",
     alignItems: "center",

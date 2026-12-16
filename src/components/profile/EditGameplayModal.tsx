@@ -12,11 +12,14 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import GameplayEditor from "../shared/GameplayEditor"; // استيراد المكون الأساسي
+import CountryPicker from "../shared/CountryPicker";
+import { countryLabel } from "../../constants/countries";
+import { Ionicons } from "@expo/vector-icons";
 
 interface Props {
   visible: boolean;
   onClose: () => void;
-  onSave: (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => void;
+  onSave: (data: { hero: Hero | null; roles: string[]; highestRankId: string | null; country: string | null }) => void;
 }
 
 export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
@@ -48,6 +51,8 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
     roles: initialRoles,
     highestRankId: initialHighestRankId,
   });
+  const [tempCountry, setTempCountry] = useState<string | null>(profile?.country ?? null);
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [modalVisible, setModalVisible] = useState(visible);
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
 
@@ -56,6 +61,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
     if (visible) {
       // إعادة تعيين الحالة إلى البيانات الأصلية في كل مرة يفتح فيها المودال
       setTempSelections({ hero: initialHero, roles: initialRoles, highestRankId: initialHighestRankId });
+      setTempCountry(profile?.country ?? null);
       setModalVisible(true);
       Animated.timing(slideAnim, {
         toValue: 0,
@@ -75,12 +81,14 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
 
   // --- دوال الأزرار ---
   const handleSavePress = () => {
+    const countryChanged = (tempCountry ?? null) !== (profile?.country ?? null);
     // التأكد من أن البيانات المؤقتة صالحة قبل الحفظ
     if (
       (tempSelections.hero && tempSelections.roles.length > 0) ||
-      tempSelections.highestRankId !== initialHighestRankId
+      tempSelections.highestRankId !== initialHighestRankId ||
+      countryChanged
     ) {
-      onSave(tempSelections);
+      onSave({ ...tempSelections, country: tempCountry ?? null });
     } else {
       // إذا كانت البيانات غير صالحة، أغلق المودال فقط
       onClose();
@@ -88,6 +96,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   };
 
   return (
+    <>
     <ToastAwareModal
       visible={modalVisible}
       transparent={true}
@@ -115,6 +124,14 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
                   keyboardShouldPersistTaps="handled"
                   nestedScrollEnabled
                 >
+                  <Text style={styles.sectionLabel}>الدولة</Text>
+                  <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
+                    <Text style={[styles.pickerFieldText, !tempCountry && { color: theme.textMuted }]}>
+                      {tempCountry ? countryLabel(tempCountry) : "اختر الدولة"}
+                    </Text>
+                    <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
+                  </TouchableOpacity>
+                  <View style={styles.sectionDivider} />
                   <GameplayEditor
                     initialHero={initialHero}
                     initialRoles={initialRoles}
@@ -143,6 +160,14 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
         </View>
       </TouchableWithoutFeedback>
     </ToastAwareModal>
+    <CountryPicker
+      visible={countryPickerOpen}
+      selected={tempCountry}
+      onSelect={setTempCountry}
+      onClose={() => setCountryPickerOpen(false)}
+      title="دولتك"
+    />
+    </>
   );
 }
 
@@ -176,6 +201,27 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 12,
       // textAlign: "right",
     },
+    sectionLabel: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.semibold,
+      textAlign: "right",
+      marginBottom: 6,
+    },
+    pickerField: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 46,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      backgroundColor: theme.surface,
+      marginBottom: 12,
+    },
+    pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    sectionDivider: { height: 1, backgroundColor: theme.separator, marginBottom: 12 },
     formScroll: { flex: 1 },
     formContent: { paddingBottom: 8 },
     buttonsRow: {
