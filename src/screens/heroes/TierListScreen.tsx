@@ -9,6 +9,7 @@ import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { getTierColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { localizedText } from "../../components/heroes/heroData";
+import { RADIUS } from "../../theme/layout";
 
 const TIERS = ["S", "A", "B", "C", "D"];
 
@@ -58,13 +59,13 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   chip: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: theme.surface },
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
-  chipTextActive: { color: "#111111", fontFamily: APP_FONT.bold },
+  chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
   subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginBottom: 15 },
-  row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: 14, borderWidth: 1, borderColor: theme.border, padding: 10 },
-  badge: { width: 40, alignSelf: "stretch", borderRadius: 10, alignItems: "center", justifyContent: "center", marginRight: 10 },
-  badgeText: { fontFamily: APP_FONT.bold, fontSize: 18, color: "#111111" },
+  row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: theme.border, padding: 10 },
+  badge: { width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center", marginRight: 10 },
+  badgeText: { fontFamily: APP_FONT.bold, fontSize: 18, color: theme.onPrimaryFill },
   grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
   hero: { width: 56, alignItems: "center" },
-  img: { width: 52, height: 52, borderRadius: 12 },
-  name: { fontSize: 10, fontFamily: APP_FONT.medium, color: theme.textSecondary, marginTop: 3, writingDirection: "rtl" },
+  img: { width: 52, height: 52, borderRadius: RADIUS.md },
+  name: { width: "100%", textAlign: "center", fontSize: 10, fontFamily: APP_FONT.medium, color: theme.textSecondary, marginTop: 3, writingDirection: "rtl" },
 });
