@@ -212,21 +212,15 @@ export default function EquipmentsListScreen() {
         })}
       </ScrollView>
 
-        {/* The row scrolls past both edges; these soften the cut instead of
-            leaving half a chip pressed against the margin. */}
+        {/* The row is parked at its end, so only the left edge runs on past the
+            margin. This fades that edge out instead of leaving half a chip
+            pressed against the screen. */}
         <LinearGradient
           pointerEvents="none"
           colors={[theme.navbar, fadeOut(theme.navbar)]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
-          style={[styles.chipFade, styles.chipFadeLeft]}
-        />
-        <LinearGradient
-          pointerEvents="none"
-          colors={[fadeOut(theme.navbar), theme.navbar]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={[styles.chipFade, styles.chipFadeRight]}
+          style={styles.chipFade}
         />
       </View>
 
@@ -438,11 +432,10 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       top: 0,
       bottom: 0,
-      width: 22,
+      left: 0,
+      width: 42,
       zIndex: 2,
     },
-    chipFadeLeft: { left: 0 },
-    chipFadeRight: { right: 0 },
     tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
