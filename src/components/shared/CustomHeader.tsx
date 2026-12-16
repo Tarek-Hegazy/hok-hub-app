@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
+import GradientText from "./GradientText";
 import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
 
@@ -22,11 +23,6 @@ interface CustomHeaderProps {
 
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightIconPress?: () => void;
-
-  showNotifications?: boolean;
-  notificationCount?: number;
-  notificationUnread?: boolean;
-  onNotificationPress?: () => void;
 }
 
 export default function CustomHeader({
@@ -40,11 +36,6 @@ export default function CustomHeader({
 
   rightIcon,
   onRightIconPress,
-
-  showNotifications = false,
-  notificationCount = 0,
-  notificationUnread = false,
-  onNotificationPress,
 }: CustomHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -59,13 +50,13 @@ export default function CustomHeader({
         styles.container,
         {
           paddingTop: insets.top,
-          height: HEADER.height + insets.top,
+          height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
       ]}
     >
       <View style={styles.contentContainer}>
         {/* Left Side */}
-        <View style={styles.sideComponent}>
+        <View style={[styles.sideComponent, { width: canGoBack ? 56 : 8 }]}>
           {canGoBack ? (
             <TouchableOpacity
               style={styles.iconButton}
@@ -78,20 +69,30 @@ export default function CustomHeader({
                 color={theme.primary}
               />
             </TouchableOpacity>
-          ) : (
-            <View style={styles.placeholder} />
-          )}
+          ) : null}
         </View>
         {/* Center */}
-        <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={1}>
-            {title || APP_CONFIG.APP_NAME}
-          </Text>
+        <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 10 }]}>
+          {!title ? (
+            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
+          ) : null}
+          <View style={{ alignItems: "flex-start", marginTop: -8 }}>
+            {!title ? (
+              <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
+                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
+                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
+                
+              </View>
+            ) : (
+              <Text style={styles.title} numberOfLines={1}>{title}</Text>
+            )}
+            {!title ? <Text style={{ color: "#FFFFFF", fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+          </View>
         </View>
 
         {/* Right Side */}
 
-        <View style={styles.sideComponent}>
+        <View style={[styles.sideComponent, { width: showSearch || rightIcon ? 56 : 8 }]}>
           {showSearch ? (
             <TouchableOpacity
               style={styles.iconButton}
@@ -103,32 +104,6 @@ export default function CustomHeader({
                 size={ICON_SIZE.lg}
                 color={theme.primary}
               />
-            </TouchableOpacity>
-          ) : showNotifications ? (
-            <TouchableOpacity
-              style={styles.iconButton}
-              activeOpacity={0.7}
-              onPress={onNotificationPress}
-              accessibilityRole="button"
-              accessibilityLabel="\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a"
-              accessibilityHint={notificationUnread ? "\u064a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b \u062c\u062f\u064a\u062f" : undefined}
-            >
-              <Ionicons
-                name="flash-outline"
-                size={ICON_SIZE.lg}
-                color={theme.primary}
-              />
-
-              {notificationCount > 0 && (
-                <View style={styles.notificationBadge}>
-                  <Text style={styles.notificationBadgeText}>
-                    {notificationCount > 99 ? "99+" : notificationCount}
-                  </Text>
-                </View>
-              )}
-              {notificationUnread && notificationCount === 0 && (
-                <View style={styles.notificationDot} />
-              )}
             </TouchableOpacity>
           ) : rightIcon ? (
             <TouchableOpacity
@@ -142,9 +117,7 @@ export default function CustomHeader({
                 color={theme.primary}
               />
             </TouchableOpacity>
-          ) : (
-            <View style={styles.placeholder} />
-          )}
+          ) : null}
         </View>
       </View>
     </View>
@@ -156,7 +129,7 @@ const createStyles = (theme: ThemeColors) =>
     container: {
       backgroundColor: theme.navbar,
 
-      borderBottomWidth: 1,
+      borderBottomWidth: 0,
       borderBottomColor: theme.separator,
 
       shadowColor: "#000",
@@ -181,7 +154,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     sideComponent: {
-      width: 56,
+      width: 8,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -214,41 +187,5 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 19,
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
-    },
-
-    notificationBadge: {
-      position: "absolute",
-
-      top: 0,
-      right: 0,
-
-      minWidth: 18,
-      height: 18,
-
-      borderRadius: 9,
-
-      backgroundColor: theme.error,
-
-      justifyContent: "center",
-      alignItems: "center",
-
-      paddingHorizontal: 4,
-    },
-
-    notificationBadgeText: {
-      color: theme.onError,
-      fontSize: 10,
-      fontFamily: APP_FONT.bold,
-    },
-    notificationDot: {
-      position: "absolute",
-      top: 4,
-      right: 5,
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      borderWidth: 1.5,
-      borderColor: theme.navbar,
-      backgroundColor: theme.error,
     },
   });

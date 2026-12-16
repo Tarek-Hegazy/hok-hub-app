@@ -12,6 +12,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
@@ -34,6 +35,13 @@ import FeaturedCarousel from "../components/home/FeaturedCarousel";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
+
+const CARD_IMAGES: Record<string, any> = {
+  heroes: require("../assets/images/cards/heroes.jpg"),
+  items: require("../assets/images/cards/items.jpg"),
+  emblems: require("../assets/images/cards/emblems.jpg"),
+  spells: require("../assets/images/cards/spells.jpg"),
+};
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -119,12 +127,15 @@ export default function HomeScreen() {
           contentContainerStyle={[
             styles.container,
             {
-              paddingBottom: 30 + insets.bottom,
+              paddingBottom: 110 + insets.bottom,
             },
           ]}
         >
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
-          <Text style={styles.sectionTitle}>استكشف اللعبة</Text>
+          <View style={{ marginTop: 16, marginBottom: 6, alignItems: "flex-end" }}>
+            <Text style={[styles.sectionTitle, { marginVertical: 0 }]}>استكشف الأقسام</Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12 }}>كل ما تحتاجه للاحتراف</Text>
+          </View>
           <View style={styles.gridContainer}>
             {sections.map((section) => {
               const viewCount = sectionViews[section.key] || 0;
@@ -133,6 +144,8 @@ export default function HomeScreen() {
                   <QuickAccessCard
                     title={decodeUnicodeEscapes(section.title.ar)}
                     imageUri={section.image_url}
+                    imageSource={CARD_IMAGES[section.key]}
+                    subtitle={{ heroes: "تعرف على جميع الأبطال", items: "ابنِ أقوى العتاد", emblems: "خصص قدراتك", spells: "اختر تعويذتك المثالية" }[section.key]}
                     viewCount={viewCount}
                     onPress={() => {
                       void supabase
@@ -145,13 +158,16 @@ export default function HomeScreen() {
               );
             })}
           </View>
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 5 }}>
-          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("TierList" as any)}>
-            <Text style={styles.tierCardTitle}>تيير ليست موسم 16</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.tierCard, { flex: 1 }]} onPress={() => navigation.navigate("RedeemCodes" as any)}>
-            <Text style={styles.tierCardTitle}>أكواد الاسترداد</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
+            {[
+              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
+              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
+            ].map((c) => (
+              <View key={c.route} style={{ flex: 1 }}>
+                <QuickAccessCard title={c.title} imageUri={null} imageSource={c.img} onPress={() => navigation.navigate(c.route as any)} />
+              </View>
+            ))}
           </View>
         </ScrollView>
       )}

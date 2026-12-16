@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Linking,
+  Image,
 } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
@@ -19,6 +20,8 @@ import { SPACING, RADIUS } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { LinearGradient } from "expo-linear-gradient";
+import GradientText from "../shared/GradientText";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 const { width } = Dimensions.get("window");
@@ -51,6 +54,23 @@ export default function FeaturedCarousel() {
       return true;
     });
     return [
+      {
+        id: "season-updates-banner",
+        created_at: "",
+        updated_at: "",
+        title: "تحديثات الموسم 16",
+        subtitle: "تعديلات الأبطال وبطاقات الميتا",
+        image_url: "",
+        image_source: require("../../assets/images/cards/season.jpg"),
+        action_type: "navigate" as const,
+        action_value: "Updates",
+        badge_text: "الموسم 16",
+        button_text: "استكشف الآن",
+        priority: Number.MAX_SAFE_INTEGER,
+        start_date: null,
+        end_date: null,
+        is_active: true,
+      },
       {
         id: "hero-voting-banner",
         created_at: "",
@@ -109,7 +129,7 @@ export default function FeaturedCarousel() {
             style={styles.card}
             onPress={() => handlePress(item)}
           >
-            <ImageWithFallback uri={item.image_url} style={styles.image} />
+            {(item as any).image_source ? <Image source={(item as any).image_source} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={item.image_url} style={styles.image} />}
 
             <View style={styles.overlay} />
 
@@ -121,9 +141,7 @@ export default function FeaturedCarousel() {
 
             <View style={styles.content}>
               {item.title ? (
-                <Text numberOfLines={2} style={styles.title}>
-                  {decodeUnicodeEscapes(item.title)}
-                </Text>
+                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={styles.title}>{decodeUnicodeEscapes(item.title)}</GradientText>
               ) : null}
 
               {item.subtitle ? (
@@ -133,9 +151,9 @@ export default function FeaturedCarousel() {
               ) : null}
 
               {item.button_text && item.action_type !== "none" ? (
-                <View style={styles.button}>
+                <LinearGradient colors={["#FFE3A3", "#CC9C53", "#8F642C"]} start={{x:0,y:0}} end={{x:1,y:1}} style={styles.button}>
                   <Text style={styles.buttonText}>{decodeUnicodeEscapes(item.button_text)}</Text>
-                </View>
+                </LinearGradient>
               ) : null}
             </View>
           </TouchableOpacity>
@@ -158,7 +176,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       overflow: "hidden",
       borderRadius: RADIUS.lg,
       borderWidth: 1,
-      borderColor: theme.border,
+      borderColor: "rgba(204,156,83,0.55)",
       backgroundColor: theme.surface,
       ...getSchemeShadows(mode).card,
     },
@@ -212,8 +230,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       paddingHorizontal: 14,
       paddingVertical: 6,
       borderRadius: RADIUS.pill,
-      backgroundColor: theme.primary,
-    },
+      },
 
     buttonText: {
       ...TYPOGRAPHY.button,
