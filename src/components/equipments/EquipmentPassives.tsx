@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SectionHead from "../shared/SectionHead";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   passives: Equipment["passives"];
@@ -50,9 +51,9 @@ const createStyles = (theme: ThemeColors) =>
 
     card: {
       backgroundColor: theme.card,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      borderRadius: 13,
+      borderRadius: RADIUS.tile,
       paddingHorizontal: 11,
       paddingVertical: 10,
     },

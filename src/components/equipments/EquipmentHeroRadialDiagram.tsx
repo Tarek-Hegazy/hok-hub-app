@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import HeroAvatar from "../heroes/HeroAvatar";
+import { BORDER } from "../../theme/layout";
 
 interface Props {
   heroIds: string[];
@@ -233,7 +234,7 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       zIndex: 2,
       borderRadius: CENTER_SIZE / 2,
-      borderWidth: 2,
+      borderWidth: BORDER.focus,
       backgroundColor: theme.surface,
       alignItems: "center",
       justifyContent: "center",

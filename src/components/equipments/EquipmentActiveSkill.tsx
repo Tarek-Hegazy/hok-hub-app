@@ -8,6 +8,7 @@ import { ThemeColors } from "../../theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SectionHead from "../shared/SectionHead";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   activeSkill: Equipment["active_skill"];
@@ -68,9 +69,9 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       gap: 9,
       backgroundColor: theme.card,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      borderRadius: 13,
+      borderRadius: RADIUS.tile,
       paddingHorizontal: 11,
       paddingVertical: 10,
     },
@@ -78,10 +79,10 @@ const createStyles = (theme: ThemeColors) =>
     ring: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: RADIUS.pill,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
       borderColor: theme.goldBorder,
       backgroundColor: theme.backgroundSecondary,
     },
@@ -115,9 +116,9 @@ const createStyles = (theme: ThemeColors) =>
 
     cooldownBadge: {
       paddingHorizontal: 8,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
       backgroundColor: theme.goldWash,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
     },
 

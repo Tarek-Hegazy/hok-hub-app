@@ -6,6 +6,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SectionHead from "../shared/SectionHead";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   tags?: string[] | null;
@@ -106,9 +107,9 @@ const createStyles = (theme: ThemeColors) =>
     tag: {
       paddingHorizontal: 11,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
 

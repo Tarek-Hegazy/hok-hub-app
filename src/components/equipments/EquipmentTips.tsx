@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SectionHead from "../shared/SectionHead";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   tips: Equipment["tips"];
@@ -40,9 +41,9 @@ const createStyles = (theme: ThemeColors) =>
       gap: 9,
       marginHorizontal: 14,
       padding: 11,
-      borderRadius: 13,
+      borderRadius: RADIUS.tile,
       backgroundColor: theme.goldWash,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
 

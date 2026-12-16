@@ -4,7 +4,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import EquipmentAvatar from "../equipments/EquipmentAvatar";
 import { useTheme } from "../../context/ThemeContext";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -98,7 +98,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light"
 
       padding: SPACING.md,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       ...getSchemeShadows(mode).card,
@@ -165,10 +165,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light"
     effectChip: {
       backgroundColor: theme.badgeBackground,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
 
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -185,7 +185,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light"
     notesBox: {
       backgroundColor: theme.badgeBackground,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       borderRadius: RADIUS.md,

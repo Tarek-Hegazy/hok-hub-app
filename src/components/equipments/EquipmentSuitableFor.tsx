@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 
@@ -33,5 +33,5 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
 
 const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
   container: { marginTop: SPACING.xs, marginBottom: SPACING.xs },
-  box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: theme.border, padding: SPACING.md },
+  box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: BORDER.hairline, borderColor: theme.border, padding: SPACING.md },
 });

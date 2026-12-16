@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 const ATTRIBUTE_ICONS: {
   [key: string]: React.ComponentProps<typeof Ionicons>["name"];
@@ -73,7 +74,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       gap: 6,
       height: 30,
       paddingHorizontal: 12,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
       backgroundColor: theme.primaryFill,
     },
 
@@ -90,9 +91,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       gap: 5,
       height: 30,
       paddingHorizontal: 11,
-      borderRadius: 999,
+      borderRadius: RADIUS.pill,
       backgroundColor: theme.surface,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.separator,
     },
 

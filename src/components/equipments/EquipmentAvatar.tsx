@@ -10,6 +10,7 @@ import { TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   itemId?: string;
@@ -49,8 +50,8 @@ const createStyles = (theme: ThemeColors) =>
     avatar: {
       width: 40,
       height: 40,
-      borderRadius: 20,
-      borderWidth: 1.5,
+      borderRadius: RADIUS.xl,
+      borderWidth: BORDER.control,
       borderColor: theme.primary,
     },
     name: {
