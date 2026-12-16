@@ -19,6 +19,7 @@ import { RootState, AppDispatch } from "../store/store";
 import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
+import ToolCard from "../components/home/ToolCard";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
@@ -166,15 +167,19 @@ export default function HomeScreen() {
               );
             })}
           </View>
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
-              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
-              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
-              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
+              { title: "تيير ليست موسم 16", caption: "TIER LIST", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "أكواد الاسترداد", caption: "REDEEM CODES", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
+              { title: "مقارنة البيلدات", caption: "BUILD VS", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
-              <View key={c.route} style={{ flex: 1 }}>
-                <QuickAccessCard title={c.title} imageUri={null} imageSource={c.img} onPress={() => navigation.navigate(c.route as any)} />
-              </View>
+              <ToolCard
+                key={c.route}
+                title={c.title}
+                caption={c.caption}
+                imageSource={c.img}
+                onPress={() => navigation.navigate(c.route as any)}
+              />
             ))}
           </View>
         </ScrollView>
