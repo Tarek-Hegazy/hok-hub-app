@@ -216,7 +216,7 @@ const createStyles = (theme: ThemeColors) =>
 
     tabsContainer: {
       flexDirection: "row-reverse",
-      gap: 8,
+      gap: 6,
       paddingHorizontal: 0,
       paddingVertical: 2,
     },
@@ -224,10 +224,10 @@ const createStyles = (theme: ThemeColors) =>
     tabsScroll: { width: "100%", flexGrow: 0, flexShrink: 1 },
 
     skillTab: {
-      width: 68,
+      width: 64,
       flexShrink: 0,
       alignItems: "center",
-      minWidth: 64,
+      minWidth: 60,
       paddingVertical: 5,
       paddingHorizontal: 4,
       borderRadius: RADIUS.chip,
@@ -243,8 +243,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     skillTabImage: {
-      width: 52,
-      height: 52,
+      width: 50,
+      height: 50,
       borderRadius: RADIUS.pill,
       borderWidth: BORDER.hairline,
       borderColor: theme.primary,
