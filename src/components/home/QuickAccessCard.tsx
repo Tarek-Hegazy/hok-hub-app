@@ -42,9 +42,6 @@ export default function QuickAccessCard({
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
-      </Text>
-        </View>
-      )}
     </TouchableOpacity>
   );
 }
