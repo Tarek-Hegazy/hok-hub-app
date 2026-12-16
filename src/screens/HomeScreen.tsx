@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  I18nManager,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -194,14 +195,16 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 10,
     },
     sectionHead: {
+      // Right-packed in both directions: native flips row order under RTL,
+      // the web build does not, so each case is stated rather than inherited.
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
+      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
       marginTop: 6,
       marginBottom: 8,
     },
     sectionHeadRight: {
-      flexDirection: "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",
       gap: 8,
     },
