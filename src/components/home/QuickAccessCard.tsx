@@ -42,10 +42,7 @@ export default function QuickAccessCard({
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
-      {viewCount !== undefined && (
-        <View style={styles.viewCountBadge}>
-          <Ionicons name="people-outline" size={14} color={theme.onImage} />
-          <Text style={styles.viewCountText}>{formatViewCount(viewCount)}</Text>
+      </Text>
         </View>
       )}
     </TouchableOpacity>
