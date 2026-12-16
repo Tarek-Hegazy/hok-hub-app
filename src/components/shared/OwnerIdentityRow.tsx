@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
+import { ThemeColors } from "../../theme/theme";
 import {
   CommunityAuthor,
   getAccountTypeNameColors,
@@ -37,12 +39,13 @@ export default function OwnerIdentityRow({
   onImage = false,
   maxNameWidth,
 }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
 
   const role = getCommunityAccountType(accountType);
   const nameColors = role
-    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")
+    ? getAccountTypeNameColors(role, mode === "dark")
     : [theme.textPrimary];
   const nameColor = nameColors[0];
 
@@ -110,7 +113,8 @@ export default function OwnerIdentityRow({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
   row: {
     flexDirection: "row-reverse",
     alignItems: "center",
@@ -119,12 +123,12 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     minHeight: 36,
   },
-  name: { ...TYPOGRAPHY.caption, fontWeight: "700" },
+  name: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.bold },
   namePill: {
-    backgroundColor: "rgba(0,0,0,0.55)",
-    borderRadius: 999,
+    backgroundColor: theme.glass,
+    borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  nameOnPill: { color: "#FFFFFF" },
+  nameOnPill: { color: theme.onImage },
 });

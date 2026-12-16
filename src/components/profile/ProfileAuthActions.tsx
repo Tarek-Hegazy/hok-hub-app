@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
@@ -76,12 +77,12 @@ const createStyles = (theme: ThemeColors) =>
     signOutButton: {
       minHeight: 44,
       height: 44,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "rgba(255,93,93,0.07)",
-      borderWidth: 1,
-      borderColor: "rgba(255,93,93,0.30)",
+      backgroundColor: theme.errorWash,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
     },
     signOutButtonText: { fontFamily: APP_FONT.semibold, fontSize: 13, lineHeight: 20, color: theme.error },
   });

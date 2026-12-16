@@ -68,7 +68,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "space-between",
       alignItems: "center",
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.20)",
+      borderColor: theme.goldHairline,
     },
     menuItemText: {
       fontFamily: APP_FONT.semibold,

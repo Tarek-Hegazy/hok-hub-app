@@ -98,6 +98,9 @@ export interface ThemeColors {
   success: string;
   warning: string;
   error: string;
+  /** Destructive surfaces: the wash and the edge of a "sign out"-style button. */
+  errorWash: string;
+  errorBorder: string;
   onSuccess: string;
   onError: string;
   info: string;
@@ -197,6 +200,8 @@ export const darkColors: ThemeColors = {
   onSuccess: "#0B2417",
   warning: "#F4B942",
   error: "#FF5D5D",
+  errorWash: "rgba(255,93,93,0.07)",
+  errorBorder: "rgba(255,93,93,0.30)",
   onError: "#2B0D0D",
   info: "#5DA9E9",
   disabled: "#2E2E2E",
@@ -285,6 +290,8 @@ export const lightColors: ThemeColors = {
   onSuccess: "#FFFFFF",
   warning: "#936314",
   error: "#C23F45",
+  errorWash: "rgba(194,63,69,0.08)",
+  errorBorder: "rgba(194,63,69,0.30)",
   onError: "#FFFFFF",
   info: "#1D6FB8",
   disabled: "#E7DFCE",

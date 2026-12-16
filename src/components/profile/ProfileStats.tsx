@@ -52,7 +52,7 @@ const createStyles = (theme: ThemeColors) =>
       minWidth: 0,
       backgroundColor: theme.surface,
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.34)",
+      borderColor: theme.goldBorder,
       borderRadius: 14,
       paddingHorizontal: 12,
       paddingTop: 11,
