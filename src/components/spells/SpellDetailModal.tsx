@@ -1,3 +1,10 @@
+// src/components/spells/SpellDetailModal.tsx
+//
+// The spell sheet that floats over the spells list. Sizes follow the approved
+// spell-modal mockup: a 68 ring with the spell art, the name centred over its
+// English line, the cooldown on its own before the role chips, and one card per
+// block of copy at 12.5/21.
+
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Pressable } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
@@ -7,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Spell } from "../../store/slices/spellsSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
 
@@ -34,7 +41,7 @@ export default function SpellDetailModal({ item, onClose }: Props) {
       <Pressable style={styles.overlay} onPress={onClose}>
         <SafeAreaView style={styles.modalSafeArea}>
           <Pressable style={styles.modalContainer}>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
               <Ionicons name="close" size={24} color={theme.textPrimary} />
             </TouchableOpacity>
 
@@ -42,7 +49,6 @@ export default function SpellDetailModal({ item, onClose }: Props) {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.scrollContent}
             >
-              {/* Header */}
               <View style={styles.header}>
                 <View style={styles.heroRow}>
                   <ImageWithFallback
@@ -58,33 +64,29 @@ export default function SpellDetailModal({ item, onClose }: Props) {
                     )}
                   </View>
                 </View>
-                <>
-                  {!!item.recommended_roles?.length && (
-                    <View style={styles.rolesContainer}>
-                      {!!item.cooldown && (
-                        <View style={styles.cooldownBadge}>
-                          <Ionicons
-                            name="time-outline"
-                            size={14}
-                            color={theme.primary}
-                          />
-
-                          <Text style={styles.cooldownTime}>
-                            {item.cooldown} ثانية
-                          </Text>
-                        </View>
-                      )}
-                      {item.recommended_roles.map((role, index) => (
-                        <View key={index} style={styles.roleChip}>
-                          <Text style={styles.roleChipText}>{role}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </>
               </View>
 
-              {/* Summary */}
+              {/* The cooldown stands on its own: a spell can have one without
+                  recommended roles, and it is not a role chip. */}
+              {!!item.cooldown && (
+                <View style={styles.cooldownRow}>
+                  <View style={styles.cooldownBadge}>
+                    <Ionicons name="time-outline" size={14} color={theme.primaryLight} />
+                    <Text style={styles.cooldownTime}>{item.cooldown} ثانية</Text>
+                  </View>
+                </View>
+              )}
+
+              {!!item.recommended_roles?.length && (
+                <View style={styles.rolesContainer}>
+                  {item.recommended_roles.map((role, index) => (
+                    <View key={index} style={styles.roleChip}>
+                      <Text style={styles.roleChipText}>{role}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
               {!!item.summary?.ar && (
                 <View style={styles.sectionCard}>
                   <Text style={styles.sectionTitle}>نبذة</Text>
@@ -92,7 +94,6 @@ export default function SpellDetailModal({ item, onClose }: Props) {
                 </View>
               )}
 
-              {/* Description */}
               {!!item.description?.ar && (
                 <View style={styles.sectionCard}>
                   <Text style={styles.sectionTitle}>الوصف</Text>
@@ -100,28 +101,26 @@ export default function SpellDetailModal({ item, onClose }: Props) {
                 </View>
               )}
 
-              {/* متى تستخدمها */}
               {!!item.use_cases?.length && (
                 <View style={styles.sectionCard}>
                   <Text style={styles.sectionTitle}>متى تستخدمها</Text>
 
                   {item.use_cases.map((useCase, index) => (
                     <View key={index} style={styles.bulletRow}>
-                      <Text style={styles.bullet}>•</Text>
+                      <View style={styles.bullet} />
                       <Text style={styles.bulletText}>{useCase}</Text>
                     </View>
                   ))}
                 </View>
               )}
 
-              {/* متى تتجنبها */}
               {!!item.avoid_cases?.length && (
                 <View style={styles.sectionCard}>
                   <Text style={styles.sectionTitle}>متى تتجنبها</Text>
 
                   {item.avoid_cases.map((avoidCase, index) => (
                     <View key={index} style={styles.bulletRow}>
-                      <Text style={styles.bullet}>•</Text>
+                      <View style={styles.bullet} />
                       <Text style={styles.bulletText}>{avoidCase}</Text>
                     </View>
                   ))}
@@ -139,232 +138,166 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-
-      backgroundColor: "rgba(0,0,0,0.75)",
+      backgroundColor: theme.backdrop,
       justifyContent: "center",
       alignItems: "center",
-
       padding: 20,
     },
-
     modalSafeArea: {
       width: "100%",
       justifyContent: "center",
       alignItems: "center",
     },
-
-    cooldownText: {
-      ...TYPOGRAPHY.badge,
-      color: theme.textPrimary,
+    modalContainer: {
+      width: "100%",
+      maxWidth: 440,
+      maxHeight: "88%",
+      backgroundColor: theme.background,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      overflow: "hidden",
+      shadowColor: "#000000",
+      shadowOpacity: 0.5,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 18 },
+      elevation: 12,
     },
-    cooldownTime: {
-      ...TYPOGRAPHY.badge,
-      // marginLeft: 4,
-      color: theme.primaryDark,
+    closeButton: {
+      position: "absolute",
+      top: 14,
+      left: 14,
+      zIndex: 10,
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
     },
+    scrollContent: { padding: 14 },
+    header: { marginBottom: 0 },
     heroRow: {
       flexDirection: "row-reverse",
-
       alignItems: "center",
-
+      gap: 12,
+      marginTop: 10,
+      // Clears the close button, which sits in its own corner.
+      marginLeft: 46,
+    },
+    itemImage: {
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      borderWidth: 2,
+      borderColor: theme.primary,
+    },
+    infoContainer: { flex: 1, minWidth: 0, alignItems: "center", paddingHorizontal: 6 },
+    itemName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 20,
+      lineHeight: 28,
+      color: theme.textPrimary,
+      textAlign: "center",
+    },
+    englishName: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: 2,
+      writingDirection: "ltr",
+    },
+    cooldownRow: {
+      flexDirection: "row",
+      justifyContent: "center",
       marginTop: 10,
     },
-
-    infoContainer: {
-      flex: 1,
-
-      marginRight: 12,
+    cooldownBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      height: 26,
+      paddingHorizontal: 10,
+      borderRadius: 999,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.primary,
     },
-
-    header: {
-      marginBottom: 12,
+    cooldownTime: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11.5,
+      lineHeight: 16,
+      color: theme.primary,
     },
-
     rolesContainer: {
       flexDirection: "row",
       justifyContent: "center",
       flexWrap: "wrap",
-
       gap: 6,
-
-      marginTop: 10,
-    },
-    separator: {
-      height: 1,
-
-      backgroundColor: theme.separator,
-
-      marginVertical: 10,
-    },
-
-    bulletRow: {
-      flexDirection: "row",
-
-      alignItems: "flex-start",
-
-      marginBottom: 3,
-    },
-
-    bullet: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.primary,
-
-      marginRight: 6,
-    },
-
-    bulletText: {
-      ...TYPOGRAPHY.badge,
-
-      flex: 1,
-
-      color: theme.textSecondary,
-    },
-
-    modalContainer: {
-      width: "100%",
-      // maxHeight: "92%",
-
-      backgroundColor: theme.background,
-
-      borderRadius: 20,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-
-      overflow: "hidden",
-    },
-
-    closeButton: {
-      position: "absolute",
-
-      top: 14,
-      left: 14,
-
-      zIndex: 10,
-
-      width: 42,
-      height: 42,
-
-      borderRadius: 21,
-
-      justifyContent: "center",
-      alignItems: "center",
-
-      backgroundColor: theme.surfaceElevated,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-
-    scrollContent: {
-      paddingHorizontal: 14,
-      paddingVertical: 14,
-    },
-
-    imageContainer: {
-      alignItems: "center",
-      flex: 1,
-    },
-
-    itemImage: {
-      width: 68,
-      height: 68,
-
-      borderRadius: 34,
-
-      borderWidth: 2,
-      borderColor: theme.primary,
-    },
-
-    itemName: {
-      ...TYPOGRAPHY.modalTitle,
-
-      color: theme.textPrimary,
-
       marginTop: 8,
-
-      textAlign: "center",
     },
-
-    englishName: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.textSecondary,
-
-      marginTop: 2,
-
-      textAlign: "center",
-    },
-
-    cooldownBadge: {
-      flexDirection: "row",
-
-      alignItems: "center",
-      alignSelf: "center",
-
-      gap: 5,
-
-      backgroundColor: theme.surface,
-
-      borderWidth: 1,
-
-      borderColor: theme.primary,
-
-      paddingHorizontal: 10,
-
-      paddingVertical: 5,
-
+    roleChip: {
+      height: 24,
+      justifyContent: "center",
+      paddingHorizontal: 8,
       borderRadius: 999,
+      backgroundColor: theme.badgeBackground,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
     },
-
+    roleChipText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      lineHeight: 18,
+      color: theme.textPrimary,
+    },
     sectionCard: {
       backgroundColor: theme.surface,
-
       borderWidth: 1,
-
-      borderColor: theme.border,
-
+      borderColor: theme.goldHairline,
       borderRadius: 14,
-
       padding: 12,
-
-      marginBottom: 8,
+      marginTop: 8,
     },
-
     sectionTitle: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.textHighlight,
-
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12,
+      lineHeight: 20,
+      color: theme.primary,
       marginBottom: 6,
     },
-
     sectionText: {
-      ...TYPOGRAPHY.caption,
-
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 21,
       color: theme.textSecondary,
-
-      // lineHeight: 18,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
-
-    roleChip: {
-      backgroundColor: theme.badgeBackground,
-
-      borderWidth: 1,
-
-      borderColor: theme.border,
-
-      paddingHorizontal: 8,
-
-      paddingVertical: 4,
-
-      borderRadius: 999,
+    bulletRow: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      gap: 6,
+      marginBottom: 3,
     },
-
-    roleChipText: {
-      ...TYPOGRAPHY.chip,
-
-      color: theme.textPrimary,
+    bullet: {
+      width: 5,
+      height: 5,
+      borderRadius: 2.5,
+      backgroundColor: theme.primary,
+      marginTop: 8,
+    },
+    bulletText: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 21,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
   });
