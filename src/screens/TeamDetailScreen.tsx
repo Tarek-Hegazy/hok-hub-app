@@ -386,7 +386,7 @@ export default function TeamDetailScreen() {
                   <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ minHeight: 34, paddingHorizontal: 11, paddingVertical: 4, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, alignItems: "center", justifyContent: "center" }}>
+                        style={{ minHeight: 36, paddingHorizontal: 11, paddingVertical: 4, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, alignItems: "center", justifyContent: "center" }}>
                         <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 12.5 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
