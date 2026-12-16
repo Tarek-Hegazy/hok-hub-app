@@ -6,8 +6,9 @@
 // this is the single place those are decided.
 
 import React, { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import ToastAwareModal from "./ToastAwareModal";
 import { useTheme } from "../../context/ThemeContext";
 import { RADIUS, BORDER } from "../../theme/layout";
 
@@ -17,6 +18,8 @@ interface Props {
   children: ReactNode;
   /** Sheet padding. The profile sheets use 20, the compact ones 16. */
   padding?: number;
+  /** Cap the sheet height, e.g. 0.9 for the tall profile sheet. */
+  maxHeightRatio?: number;
   animationType?: "fade" | "slide" | "none";
 }
 
@@ -25,16 +28,18 @@ export default function BottomSheet({
   onClose,
   children,
   padding = 20,
+  maxHeightRatio,
   animationType = "slide",
 }: Props) {
   const { theme } = useTheme();
 
   return (
-    <Modal
+    <ToastAwareModal
       visible={visible}
       transparent
       animationType={animationType}
       onRequestClose={onClose}
+      statusBarTranslucent
     >
       <Pressable
         style={[styles.backdrop, { backgroundColor: theme.backdrop }]}
@@ -49,6 +54,9 @@ export default function BottomSheet({
               borderTopColor: theme.goldHairline,
               padding,
             },
+            maxHeightRatio
+              ? { maxHeight: `${maxHeightRatio * 100}%` as `${number}%` }
+              : null,
           ]}
           onPress={() => {}}
         >
@@ -56,7 +64,7 @@ export default function BottomSheet({
           {children}
         </Pressable>
       </Pressable>
-    </Modal>
+    </ToastAwareModal>
   );
 }
 
