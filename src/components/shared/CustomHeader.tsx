@@ -157,7 +157,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     sideComponent: {
-      width: 56,
+      width: 8,
       alignItems: "center",
       justifyContent: "center",
     },
