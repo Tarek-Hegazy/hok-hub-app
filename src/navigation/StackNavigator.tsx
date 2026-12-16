@@ -146,7 +146,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="OffersList"
         component={OffersListScreen}
-        options={{ title: "عروض الشحن" }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="OfferDetail"

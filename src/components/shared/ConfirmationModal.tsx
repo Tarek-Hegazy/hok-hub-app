@@ -15,6 +15,8 @@ interface Props {
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  /** Destructive confirms (delete, remove) read red instead of gold. */
+  destructive?: boolean;
   children?: React.ReactNode; // ✨ 1. إضافة children لاستقبال محتوى مخصص
 }
 
@@ -26,6 +28,7 @@ export default function ConfirmationModal({
   onCancel,
   confirmText = "تأكيد",
   cancelText = "إلغاء",
+  destructive = false,
   children, // ✨ 2. استقبال children هنا
 }: Props) {
   const { theme } = useTheme();
@@ -52,8 +55,8 @@ export default function ConfirmationModal({
             <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.cancelButtonText}>{cancelText}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.confirmButton} onPress={onConfirm}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.confirmButtonText}>{confirmText}</Text>
+            <TouchableOpacity style={[styles.confirmButton, destructive && styles.confirmButtonDestructive]} onPress={onConfirm}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.confirmButtonText, destructive && styles.confirmButtonTextDestructive]}>{confirmText}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -116,6 +119,14 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       textAlign: "center",
       writingDirection: "rtl",
       fontSize: 13,
+    },
+    confirmButtonDestructive: {
+      backgroundColor: theme.error + "29",
+      borderWidth: 1,
+      borderColor: theme.error + "8C",
+    },
+    confirmButtonTextDestructive: {
+      color: theme.error,
     },
     cancelButton: {
       flex: 1,
