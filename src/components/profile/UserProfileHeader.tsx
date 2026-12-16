@@ -266,9 +266,11 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       alignItems: "center",
       gap: 5,
       maxWidth: 150,
-      backgroundColor: "rgba(204,156,83,0.13)",
+      // A dark glass, not a theme surface: these pills sit on artwork, so they
+      // must read the same in both modes.
+      backgroundColor: "rgba(20,16,10,0.55)",
       borderWidth: 1,
-      borderColor: "rgba(204,156,83,0.38)",
+      borderColor: "rgba(204,156,83,0.45)",
       paddingHorizontal: 8,
       paddingVertical: 1,
       borderRadius: 8,
