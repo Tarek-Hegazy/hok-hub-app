@@ -206,6 +206,8 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
       width: "100%",
+      minWidth: 0,
+      overflow: "hidden",
       backgroundColor: "transparent",
       borderWidth: 0,
       padding: 2,
@@ -213,13 +215,12 @@ const createStyles = (theme: ThemeColors) =>
 
     tabsContainer: {
       flexDirection: "row-reverse",
-      flexGrow: 1,
-      justifyContent: "center",
       gap: 8,
-      paddingHorizontal: 8,
+      paddingHorizontal: 0,
+      paddingVertical: 2,
     },
 
-    tabsScroll: { width: "100%" },
+    tabsScroll: { width: "100%", flexGrow: 0, flexShrink: 1 },
 
     skillTab: {
       width: 68,
