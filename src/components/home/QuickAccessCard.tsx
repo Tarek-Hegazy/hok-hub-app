@@ -89,7 +89,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     title: {
       ...TYPOGRAPHY.h4,
 
-      color: theme.onImage,
+      color: "#F5D9A8",
 
       textAlign: "right",
 
