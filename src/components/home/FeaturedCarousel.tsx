@@ -10,7 +10,7 @@ import {
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
 
@@ -117,9 +117,9 @@ export default function FeaturedCarousel() {
 
   const slideCount = slides.length;
 
-  // The dots and the counter must describe the page that is actually showing,
-  // so they are derived from the carousel's own position instead of from a
-  // snap callback that can land late. All three sources feed one normalised
+  // The dots must describe the page that is actually showing, so they are
+  // derived from the carousel's own position instead of from a snap callback
+  // that can land late. All three sources feed one normalised
   // index: with `loop` the carousel reports indices in its virtual space, so
   // the modulo is what keeps the reading inside 1..slideCount.
   const applyIndex = useCallback(
@@ -183,16 +183,6 @@ export default function FeaturedCarousel() {
         contentFit="cover"
         cachePolicy="memory-disk"
       />
-
-      <View style={styles.bakedBadge}>
-        <MaterialCommunityIcons
-          name="crown"
-          size={12}
-          color={SLIDE_INK}
-          style={styles.bakedBadgeCrown}
-        />
-        <Text style={styles.bakedBadgeText}>{slide.badge}</Text>
-      </View>
 
       <LinearGradient
         colors={SLIDE_CTA_STOPS}
@@ -284,12 +274,6 @@ export default function FeaturedCarousel() {
           />
         ))}
       </View>
-
-      <View style={styles.counter} pointerEvents="none">
-        <Text style={styles.counterText}>
-          {activeIndex + 1} / {slideCount}
-        </Text>
-      </View>
     </View>
   );
 }
@@ -323,27 +307,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     // --- designed slides: badge, CTA and pagination only ---
-    bakedBadge: {
-      position: "absolute",
-      top: SPACING.md,
-      left: SPACING.md,
-      backgroundColor: SLIDE_GOLD,
-      borderRadius: RADIUS.pill,
-      paddingLeft: 27,
-      paddingRight: SPACING.md,
-      paddingVertical: 4,
-    },
 
-    bakedBadgeCrown: {
-      position: "absolute",
-      left: 11,
-      top: 6,
-    },
 
-    bakedBadgeText: {
-      ...TYPOGRAPHY.badge,
-      color: SLIDE_INK,
-    },
 
     bakedCta: {
       position: "absolute",
@@ -387,19 +352,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       backgroundColor: SLIDE_GOLD,
     },
 
-    counter: {
-      position: "absolute",
-      bottom: 9,
-      right: CARD_INSET + SPACING.lg,
-    },
 
-    counterText: {
-      fontFamily: TYPOGRAPHY.badge.fontFamily,
-      fontSize: 10.5,
-      color: "rgba(246,240,228,0.95)",
-      textShadowColor: "rgba(0,0,0,0.9)",
-      textShadowRadius: 4,
-    },
 
     // --- remote carousel rows from the database keep the original treatment ---
     overlay: {
