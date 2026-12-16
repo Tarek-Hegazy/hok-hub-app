@@ -14,10 +14,20 @@ export const SPACING = {
 export const RADIUS = {
   sm: 8,
   md: 12,
+  /** Card ground in the approved mockups (13-14). */
+  card: 14,
+  tile: 13,
   lg: 16,
   xl: 20,
   xxl: 24,
   pill: 999,
+};
+
+/** Border widths. `hairline` is the default card/control edge. */
+export const BORDER = {
+  hairline: 1,
+  control: 1.5,
+  focus: 2,
 };
 
 export const SCREEN_PADDING = 16;

@@ -9,7 +9,7 @@ import { View, Text, StyleSheet, I18nManager } from "react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { APP_FONT } from "../../theme/typography";
+import { SECTION_TYPE } from "../../theme/typography";
 
 interface Props {
   title: string;
@@ -41,15 +41,12 @@ const createStyles = (theme: ThemeColors) =>
     },
     wrapCompact: { marginTop: 10 },
     rule: {
-      width: 3,
+      ...SECTION_TYPE.rule,
       height: 26,
-      borderRadius: 2,
       backgroundColor: theme.primary,
     },
     title: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 15.5,
-      lineHeight: 24,
+      ...SECTION_TYPE.head,
       color: theme.textPrimary,
     },
   });

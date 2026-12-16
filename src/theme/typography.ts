@@ -115,6 +115,8 @@ export const PAGE_TYPE = {
 
 export const SECTION_TYPE = {
   title: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24 },
+  /** The detail-screen head: rule plus a 15.5/24 bold title. */
+  head: { fontFamily: APP_FONT.bold, fontSize: 15.5, lineHeight: 24 },
   subtitle: { fontFamily: APP_FONT.semibold, fontSize: 13, lineHeight: 20 },
   rule: { width: 3, height: 34, borderRadius: 2 },
 } as const;

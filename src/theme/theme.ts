@@ -53,10 +53,30 @@ export interface ThemeColors {
   goldWash: string;
   goldHairline: string;
   goldBorder: string;
+  /** Stronger gold rims: rings and cover outlines. */
+  goldRim: string;
+  goldRimStrong: string;
   /** Round buttons and pills that sit over artwork. Same in both modes. */
   glass: string;
   glassDeep: string;
   onImage: string;
+  /**
+   * Artwork overlays. Cover images carry a bottom-up scrim so text stays
+   * legible, and the copy on top of it is warm cream rather than pure white.
+   * These are mode-independent by design: they sit on a photograph, not on the
+   * page surface.
+   */
+  scrim: [string, string, string];
+  scrimSoft: [string, string];
+  onImageSoft: string;
+  onImageDim: string;
+  hairlineOnImage: string;
+  hairlineOnImageStrong: string;
+  /** Brand wordmark, call-to-action and title gradient stops. */
+  wordmarkGradient: [string, string];
+  wordmarkGradientStrong: [string, string, string];
+  ctaGradient: [string, string, string];
+  titleGradient: [string, string, string];
   placeholder: string;
   link: string;
   onDisabled: string;
@@ -143,9 +163,21 @@ export const darkColors: ThemeColors = {
   goldWash: "rgba(204,156,83,0.13)",
   goldHairline: "rgba(204,156,83,0.22)",
   goldBorder: "rgba(204,156,83,0.34)",
+  goldRim: "rgba(204,156,83,0.45)",
+  goldRimStrong: "rgba(204,156,83,0.60)",
   glass: "rgba(0,0,0,0.45)",
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
+  scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  onImageSoft: "#F5D9A8",
+  onImageDim: "#CFC6B4",
+  hairlineOnImage: "rgba(255,255,255,0.10)",
+  hairlineOnImageStrong: "rgba(255,255,255,0.40)",
+  wordmarkGradient: ["#F6F0E4", "#EAD9B8"],
+  wordmarkGradientStrong: ["#E8C47A", "#CC9C53", "#9A6B2F"],
+  ctaGradient: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradient: ["#FFF3D6", "#E8C47A", "#CC9C53"],
   placeholder: "#8A8A8A",
   link: "#E7C27A",
   onDisabled: "#8A8A8A",
@@ -219,9 +251,21 @@ export const lightColors: ThemeColors = {
   goldWash: "rgba(143,100,44,0.10)",
   goldHairline: "rgba(143,100,44,0.20)",
   goldBorder: "rgba(143,100,44,0.28)",
+  goldRim: "rgba(143,100,44,0.40)",
+  goldRimStrong: "rgba(143,100,44,0.55)",
   glass: "rgba(0,0,0,0.45)",
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
+  scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  onImageSoft: "#F5D9A8",
+  onImageDim: "#CFC6B4",
+  hairlineOnImage: "rgba(255,255,255,0.10)",
+  hairlineOnImageStrong: "rgba(255,255,255,0.40)",
+  wordmarkGradient: ["#A97835", "#8F642C"],
+  wordmarkGradientStrong: ["#8F642C", "#704A1D", "#5C3A16"],
+  ctaGradient: ["#D6B477", "#C39A5A", "#A97835"],
+  titleGradient: ["#8F642C", "#704A1D", "#5C3A16"],
   placeholder: "#8A8272",
   link: "#815820",
   onDisabled: "#8A8272",
