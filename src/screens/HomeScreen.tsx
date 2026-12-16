@@ -165,14 +165,13 @@ export default function HomeScreen() {
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
-              { title: "تيير ليست موسم 16", caption: "TIER LIST", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
-              { title: "أكواد الاسترداد", caption: "REDEEM CODES", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
-              { title: "مقارنة البيلدات", caption: "BUILD VS", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
+              { title: "تيير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
+              { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
               <ToolCard
                 key={c.route}
                 title={c.title}
-                caption={c.caption}
                 imageSource={c.img}
                 onPress={() => navigation.navigate(c.route as any)}
               />

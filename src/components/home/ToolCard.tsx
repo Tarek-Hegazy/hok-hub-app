@@ -1,7 +1,7 @@
 // src/components/home/ToolCard.tsx
 //
 // One of the three tool cards under the sections grid: artwork, a dark wash
-// under the copy, the Arabic title and its latin caption.
+// under the copy, and the Arabic title on a single line.
 
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
@@ -12,12 +12,11 @@ import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   title: string;
-  caption: string;
   imageSource: any;
   onPress: () => void;
 }
 
-export default function ToolCard({ title, caption, imageSource, onPress }: Props) {
+export default function ToolCard({ title, imageSource, onPress }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -25,16 +24,13 @@ export default function ToolCard({ title, caption, imageSource, onPress }: Props
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.6)", "rgba(0,0,0,0.93)"]}
-        locations={[0.25, 0.66, 1]}
+        colors={["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"]}
+        locations={[0.2, 0.58, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.textWrap}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           {title}
-        </Text>
-        <Text style={styles.caption} numberOfLines={1}>
-          {caption}
         </Text>
       </View>
     </TouchableOpacity>
@@ -61,23 +57,18 @@ const createStyles = (theme: ThemeColors) =>
       height: "100%",
     },
     textWrap: {
-      paddingHorizontal: 8,
-      paddingBottom: 9,
+      paddingHorizontal: 7,
+      paddingBottom: 10,
       alignItems: "flex-end",
     },
     title: {
       fontFamily: APP_FONT.bold,
-      fontSize: 11.5,
-      color: "#F5D9A8",
+      fontSize: 10.5,
+      color: "#FDF0D2",
       textAlign: "right",
       writingDirection: "rtl",
-    },
-    caption: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 7,
-      letterSpacing: 0.9,
-      color: "#C8AA78",
-      textAlign: "right",
-      marginTop: 2,
+      textShadowColor: "rgba(0,0,0,0.9)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
     },
   });
