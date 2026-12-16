@@ -125,6 +125,6 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: 10.5,
       lineHeight: 18,
-      color: theme.primaryLight,
+      color: theme.goldBright,
     },
   });

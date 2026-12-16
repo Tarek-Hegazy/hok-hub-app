@@ -107,7 +107,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       fontFamily: APP_FONT.bold,
       fontSize: 11,
       lineHeight: 16,
-      color: theme.primaryLight,
+      color: theme.goldBright,
       writingDirection: "ltr",
     },
   });

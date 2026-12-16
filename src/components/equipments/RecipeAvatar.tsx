@@ -135,7 +135,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       fontFamily: APP_FONT.bold,
       fontSize: 10,
       lineHeight: 14,
-      color: theme.primaryLight,
+      color: theme.goldBright,
       writingDirection: "ltr",
     },
 
