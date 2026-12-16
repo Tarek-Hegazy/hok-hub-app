@@ -4,10 +4,10 @@ import { useSelector } from "react-redux";
 
 import { RootState } from "../../store/store";
 import { APP_FONT } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
@@ -59,23 +59,7 @@ export default function RecipeAvatar({
 
       <Text style={styles.quantityText}>{`×${quantity}`}</Text>
 
-      {expanded && <Text style={styles.arrow}>▼</Text>}
-
-      {expanded && component && (
-        <View style={styles.expansionCard}>
-          {!!component.short_description?.ar && (
-            <Text style={styles.description}>
-              {decodeUnicodeEscapes(component.short_description.ar)}
-            </Text>
-          )}
-
-          {component.attributes?.slice(0, 3).map((attr, index) => (
-            <Text key={index} style={styles.attribute}>
-              • {decodeUnicodeEscapes(attr.name?.ar)}: {attr.value}
-            </Text>
-          ))}
-        </View>
-      )}
+      {expanded && <View style={styles.expandedMark} />}
     </TouchableOpacity>
   );
 }
@@ -89,19 +73,19 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       gap: 3,
       paddingVertical: 9,
       paddingHorizontal: 4,
-      borderRadius: 12,
+      borderRadius: RADIUS.card,
       backgroundColor: theme.card,
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
 
     ring: {
       width: 34,
       height: 34,
-      borderRadius: 17,
+      borderRadius: RADIUS.pill,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1.2,
+      borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
       backgroundColor: theme.backgroundSecondary,
       overflow: "hidden",
@@ -110,7 +94,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     avatar: {
       width: 30,
       height: 30,
-      borderRadius: 15,
+      borderRadius: RADIUS.pill,
     },
 
     avatarExpanded: {
@@ -127,9 +111,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     nameExpanded: {
       color: theme.primary,
     },
-    arrow: {
-      fontSize: 11,
-      color: theme.primary,
+    expandedMark: {
+      width: 18,
+      height: 2,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primary,
     },
     quantityText: {
       fontFamily: APP_FONT.bold,
@@ -139,32 +125,4 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       writingDirection: "ltr",
     },
 
-    expansionCard: {
-      marginTop: 6,
-      width: 170,
-      backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
-      borderColor: theme.goldBorder,
-      borderRadius: 10,
-      padding: 8,
-      ...getSchemeShadows(mode).card,
-    },
-    description: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 10,
-      lineHeight: 16,
-      color: theme.textSecondary,
-      textAlign: "right",
-      writingDirection: "rtl",
-      marginBottom: 6,
-    },
-    attribute: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 10,
-      lineHeight: 16,
-      color: theme.textPrimary,
-      marginTop: 2,
-      textAlign: "right",
-      writingDirection: "rtl",
-    },
   });
