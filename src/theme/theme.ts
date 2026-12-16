@@ -86,6 +86,15 @@ export interface ThemeColors {
   paperVeil: string;
   /** The neon ring around an accent card. */
   neonRing: [string, string, string, string, string];
+  /** The tab bar's gold disc and the glyph printed on it. */
+  goldDiscGradient: [string, string, string];
+  discGlyph: string;
+  /** Tab bar ground, top to bottom. */
+  barGradient: [string, string];
+  /** Wordmark tagline ink on the header bar. */
+  headerTagline: string;
+  /** Neutral shadow ink, the one value every elevation shares. */
+  shadowInk: string;
   onImageSoft: string;
   onImageDim: string;
   hairlineOnImage: string;
@@ -202,6 +211,11 @@ export const darkColors: ThemeColors = {
   titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
   paperVeil: "rgba(246,240,228,0.45)",
   neonRing: ["#CC9C53", "#2E9BFF", "#CC9C53", "#8FDCFF", "#CC9C53"],
+  goldDiscGradient: ["#F6D79B", "#E7C27A", "#A97835"],
+  discGlyph: "#241804",
+  barGradient: ["#191309", "#0B0906"],
+  headerTagline: "#FFFFFF",
+  shadowInk: "#000000",
   onImageSoft: "#F5D9A8",
   onImageDim: "#CFC6B4",
   hairlineOnImage: "rgba(255,255,255,0.10)",
@@ -303,6 +317,11 @@ export const lightColors: ThemeColors = {
   titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
   paperVeil: "rgba(246,240,228,0.45)",
   neonRing: ["#8F642C", "#E8B34B", "#8F642C", "#2E9BFF", "#8F642C"],
+  goldDiscGradient: ["#F6D79B", "#E7C27A", "#A97835"],
+  discGlyph: "#241804",
+  barGradient: ["#F6F0E4", "#EFE6D4"],
+  headerTagline: "#4A3A22",
+  shadowInk: "#000000",
   onImageSoft: "#F5D9A8",
   onImageDim: "#CFC6B4",
   hairlineOnImage: "rgba(255,255,255,0.10)",

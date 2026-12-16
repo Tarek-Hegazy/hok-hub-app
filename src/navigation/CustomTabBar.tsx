@@ -14,15 +14,6 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 
-/** The bar's gold, in the three stops the home artwork uses. */
-const GOLD = {
-  bright: "#F6D79B",
-  mid: "#E7C27A",
-  deep: "#A97835",
-};
-
-const DISC_GLYPH = "#241804";
-
 interface TabBarButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
   label: string;
@@ -105,12 +96,12 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
       ]}
     >
       <LinearGradient
-        colors={[GOLD.bright, GOLD.mid, GOLD.deep]}
+        colors={theme.goldDiscGradient}
         start={{ x: 0.18, y: 0 }}
         end={{ x: 0.82, y: 1 }}
         style={styles.centralDisc}
       >
-        <Ionicons name="calendar" size={24} color={DISC_GLYPH} />
+        <Ionicons name="calendar" size={24} color={theme.discGlyph} />
       </LinearGradient>
     </View>
     <Text style={[styles.centralLabel, { color: theme.barActive }]}>الأحداث</Text>
@@ -171,7 +162,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   }, [session?.user.id, state.index]);
 
   const isDark = mode === "dark";
-  const barColors: [string, string] = isDark ? ["#191309", "#0B0906"] : [theme.navbar, theme.backgroundSecondary];
+  const barColors: [string, string] = theme.barGradient;
 
   return (
     <View style={[styles.container, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
@@ -298,7 +289,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   countBadgeText: {
-    color: "#fff",
+    color: theme.onImage,
     fontSize: 10,
     fontFamily: APP_FONT.bold,
   },
