@@ -383,11 +383,11 @@ export default function TeamDetailScreen() {
                     <Ionicons name="chevron-down" size={18} color={theme.textSecondary} />
                   </TouchableOpacity>
                   <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
-                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
+                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface }}>
-                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
+                        style={{ minHeight: 34, paddingHorizontal: 11, paddingVertical: 4, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 12.5 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>

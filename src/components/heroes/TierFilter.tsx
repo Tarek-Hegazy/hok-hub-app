@@ -84,8 +84,8 @@ const styles = StyleSheet.create({
   },
 
   chip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
+    minHeight: 34,
+    paddingHorizontal: 11,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
 
