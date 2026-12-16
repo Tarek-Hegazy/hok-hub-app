@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
+import GradientText from "./GradientText";
 import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
 
@@ -88,10 +89,15 @@ export default function CustomHeader({
             <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
           <View>
-            <Text style={[styles.title, !title && { color: theme.primary, fontSize: 24 }]} numberOfLines={1}>
-              {title || APP_CONFIG.APP_NAME}
-            </Text>
-            {!title ? <Text style={{ color: theme.textSecondary, fontSize: 10, textAlign: "center" }}>دليلك الشامل لعالم Honor of Kings</Text> : null}
+            {!title ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <GradientText colors={["#FFF3D6", "#E8C47A", "#CC9C53"]} style={{ fontSize: 26, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
+                <Image source={require("../../assets/images/icons/flash.png")} style={{ width: 22, height: 22 }} />
+              </View>
+            ) : (
+              <Text style={styles.title} numberOfLines={1}>{title}</Text>
+            )}
+            {!title ? <Text style={{ color: "#C9B48A", fontSize: 11, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
           </View>
         </View>
 
