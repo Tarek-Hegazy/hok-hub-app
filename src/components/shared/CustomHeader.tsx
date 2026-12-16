@@ -78,7 +78,7 @@ export default function CustomHeader({
           {!title ? (
             <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
-          <View>
+          <View style={{ alignItems: "flex-end" }}>
             {!title ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                 <GradientText colors={["#F5D9A8", "#E0B36A", "#B8860B"]} style={{ fontSize: 24, fontFamily: APP_FONT.bold }}>HOK Hub</GradientText>
