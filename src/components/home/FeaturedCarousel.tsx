@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -85,6 +85,7 @@ export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
   const { theme, mode } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef<any>(null);
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
@@ -113,6 +114,35 @@ export default function FeaturedCarousel() {
         : []),
     ];
   }, [carouselItems]);
+
+  const slideCount = slides.length;
+
+  // The dots and the counter must describe the page that is actually showing,
+  // so they are derived from the carousel's own position instead of from a
+  // snap callback that can land late. All three sources feed one normalised
+  // index: with `loop` the carousel reports indices in its virtual space, so
+  // the modulo is what keeps the reading inside 1..slideCount.
+  const applyIndex = useCallback(
+    (raw: number) => {
+      if (!slideCount || typeof raw !== "number" || Number.isNaN(raw)) return;
+      const next = ((Math.round(raw) % slideCount) + slideCount) % slideCount;
+      setActiveIndex((prev) => (prev === next ? prev : next));
+    },
+    [slideCount]
+  );
+
+  // Belt and braces: read the pager's own current index on a short tick, so the
+  // reading still follows an autoplay step whose callbacks were swallowed.
+  useEffect(() => {
+    if (slideCount < 2) return;
+    const id = setInterval(() => {
+      const instance = carouselRef.current;
+      if (instance && typeof instance.getCurrentIndex === "function") {
+        applyIndex(instance.getCurrentIndex());
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [slideCount, applyIndex]);
 
   const handlePress = async (slide: Slide) => {
     try {
@@ -227,6 +257,7 @@ export default function FeaturedCarousel() {
   return (
     <View style={styles.wrapper}>
       <Carousel
+        ref={carouselRef}
         loop
         autoPlay
         autoPlayInterval={5000}
@@ -236,7 +267,10 @@ export default function FeaturedCarousel() {
         data={slides}
         pagingEnabled
         snapEnabled
-        onSnapToItem={(index) => setActiveIndex(index)}
+        onSnapToItem={applyIndex}
+        onProgressChange={(_offsetProgress, absoluteProgress) =>
+          applyIndex(absoluteProgress)
+        }
         renderItem={({ item }) =>
           item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
         }
@@ -253,7 +287,7 @@ export default function FeaturedCarousel() {
 
       <View style={styles.counter} pointerEvents="none">
         <Text style={styles.counterText}>
-          {Math.min(activeIndex + 1, slides.length)} / {slides.length}
+          {activeIndex + 1} / {slideCount}
         </Text>
       </View>
     </View>
