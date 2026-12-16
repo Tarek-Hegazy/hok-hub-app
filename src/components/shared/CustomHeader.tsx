@@ -85,8 +85,8 @@ export default function CustomHeader({
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
-                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
-                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
+                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
+                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
                 
               </View>
             ) : (
