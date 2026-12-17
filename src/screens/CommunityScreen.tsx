@@ -22,7 +22,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT } from "../theme/typography";
+import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import {
   CommunityAuthor, ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getAccessibleNameColors, getCommunityAccountType,
 } from "../constants/communityRoles";
@@ -541,7 +541,7 @@ export default function CommunityScreen({ route }: Props) {
               <Pressable onPress={() => setEntryEvent(null)}><Ionicons name="close" size={24} color={theme.textPrimary} /></Pressable>
             </View>
             <TextInput style={[styles.input, styles.multiline]} value={entryText} onChangeText={setEntryText} placeholder="اكتب ردك أو مشاركتك هنا (100 حرف كحد أقصى)" placeholderTextColor={theme.textMuted} multiline maxLength={100} />
-            <Text style={{ color: theme.textMuted, textAlign: "left", fontSize: 11 }}>{entryText.length}/100</Text>
+            <Text style={{ color: theme.textMuted, textAlign: "left", fontSize: TYPE.label }}>{entryText.length}/100</Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>
               {busy ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.createText}>حفظ المشاركة</Text>}
             </Pressable>
@@ -582,9 +582,9 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   authorName: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.bold },
   authorNamePill: { backgroundColor: theme.inkPill, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
   authorNameOnPill: { color: theme.onImage },
-  roleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
+  roleBadge: { ...TYPOGRAPHY.caption, fontSize: TYPE.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   streamButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, backgroundColor: theme.primaryFill },
-  streamButtonText: { fontSize: 10.5, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+  streamButtonText: { fontSize: TYPE.caption, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
   expandedContent: { gap: 9, paddingTop: 9, paddingHorizontal: 10, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   closedNotice: { flexDirection: "row-reverse", alignItems: "center", gap: 7, backgroundColor: theme.surfaceElevated, borderRadius: 10, padding: 10 },
   closedNoticeText: { ...TYPOGRAPHY.caption, color: theme.warning, textAlign: "right" },
@@ -621,33 +621,33 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   feat: { backgroundColor: theme.card, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: theme.primary + "4D" },
   featCover: { height: 150, justifyContent: "flex-end" },
   coverTop: { position: "absolute", top: 10, right: 11, left: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-  coverLabel: { fontSize: 10, lineHeight: 20, paddingHorizontal: 8, borderRadius: 6, overflow: "hidden", color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, backgroundColor: theme.primaryFill },
+  coverLabel: { fontSize: TYPE.caption, lineHeight: 20, paddingHorizontal: 8, borderRadius: 6, overflow: "hidden", color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, backgroundColor: theme.primaryFill },
   viewPill: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 20, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: theme.inkPill, borderWidth: 1, borderColor: theme.goldRim },
-  viewPillText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.onImage },
-  featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 25, color: theme.onImage, textAlign: "right", textShadowColor: theme.textShadowInk, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
+  viewPillText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.onImage },
+  featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: TYPE.section, lineHeight: 25, color: theme.onImage, textAlign: "right", textShadowColor: theme.textShadowInk, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
   featBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 },
-  featDesc: { fontSize: 11.5, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
+  featDesc: { fontSize: TYPE.label, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
   featMeta: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
-  entriesCountText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
+  entriesCountText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
   featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
   ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
-  ghostButtonText: { fontSize: 10.5, fontFamily: APP_FONT.semibold, color: theme.primary },
+  ghostButtonText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.primary },
   evCard: { backgroundColor: theme.card, borderRadius: 15, borderWidth: 1, borderColor: theme.primary + "3D", overflow: "hidden", marginBottom: 10 },
   evRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, padding: 10 },
   thumb: { width: 62, height: 62, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: theme.primary + "59", backgroundColor: theme.surfaceElevated },
   evInfo: { flex: 1, minWidth: 0 },
   evTop: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
-  evLabel: { fontSize: 9, lineHeight: 18, paddingHorizontal: 6, borderRadius: 6, overflow: "hidden", color: theme.primary, fontFamily: APP_FONT.bold, backgroundColor: theme.primary + "1A", borderWidth: 1, borderColor: theme.primary + "33" },
+  evLabel: { fontSize: TYPE.caption, lineHeight: 18, paddingHorizontal: 6, borderRadius: 6, overflow: "hidden", color: theme.primary, fontFamily: APP_FONT.bold, backgroundColor: theme.primary + "1A", borderWidth: 1, borderColor: theme.primary + "33" },
   evViews: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
-  evViewsText: { fontSize: 9.5, fontFamily: APP_FONT.semibold, color: theme.textMuted },
-  evTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.textPrimary, textAlign: "right", marginTop: 3 },
-  evDesc: { fontSize: 10.5, lineHeight: 16, color: theme.textSecondary, textAlign: "right", marginTop: 2 },
+  evViewsText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
+  evTitle: { fontFamily: APP_FONT.bold, fontSize: TYPE.sub, lineHeight: 21, color: theme.textPrimary, textAlign: "right", marginTop: 3 },
+  evDesc: { fontSize: TYPE.caption, lineHeight: 16, color: theme.textSecondary, textAlign: "right", marginTop: 2 },
   evMeta: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 5 },
   metaAv: { width: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.primary + "6B" },
   metaAvText: { fontSize: 8, fontFamily: APP_FONT.bold, color: theme.primary },
-  evMetaText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
-  evSep: { fontSize: 10, color: theme.textMuted },
+  evMetaText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+  evSep: { fontSize: TYPE.caption, color: theme.textMuted },
   chev: { alignSelf: "center" },
   sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 14, marginBottom: 8 },
   sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
