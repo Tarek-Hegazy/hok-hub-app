@@ -41,12 +41,24 @@ export default function RedeemCodesSection() {
       ) : (
         codes.map((c) => (
           <TouchableOpacity key={c.code} onPress={async () => { await Clipboard.setStringAsync(c.code); Toast.show({ type: "success", text1: "تم نسخ الكود" }); }}
-            style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 44, paddingVertical: 9, borderTopWidth: 1, borderTopColor: theme.border }}>
+            style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 44, paddingVertical: 10, borderTopWidth: 1, borderTopColor: theme.border }}>
             <View style={{ flex: 1 }}>
               <Text selectable style={{ ...TYPOGRAPHY.body, color: theme.primary, fontFamily: APP_FONT.bold, textAlign: "right" }}>{c.code}</Text>
-              {!!c.reward && <Text style={{ ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" }}>{c.reward}{c.expires_at ? ` • ينتهي ${c.expires_at}` : ""}</Text>}
+              {!!c.reward && <Text style={{ ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" }}>{c.reward}</Text>}
+              {!!c.expires_at && (
+                <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 4, marginTop: 3 }}>
+                  <Ionicons name="time-outline" size={11} color={theme.textSecondary} />
+                  <Text style={{ ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" }}>ينتهي {c.expires_at}</Text>
+                </View>
+              )}
             </View>
-            <Ionicons name="copy-outline" size={19} color={theme.textSecondary} />
+            <View style={{
+              width: 36, height: 36, borderRadius: RADIUS.chip,
+              borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceElevated,
+              alignItems: "center", justifyContent: "center",
+            }}>
+              <Ionicons name="copy-outline" size={16} color={theme.primary} />
+            </View>
           </TouchableOpacity>
         ))
       )}
