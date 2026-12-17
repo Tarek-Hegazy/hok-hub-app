@@ -7,6 +7,9 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -93,6 +96,16 @@ export default function PersonalQuestionsScreen() {
 
   return (
     <ScreenContainer>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          showsVerticalScrollIndicator={false}
+        >
       <View style={styles.container}>
         <Text style={styles.title}>بعض المعلومات عنك</Text>
         <Text style={styles.subtitle}>
@@ -184,6 +197,8 @@ export default function PersonalQuestionsScreen() {
           </TouchableOpacity>
         </View>
       </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <CountryPicker
         visible={countryPickerOpen}
         selected={country}
@@ -203,8 +218,9 @@ export default function PersonalQuestionsScreen() {
 // الستايلات بدون تغيير
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    scrollContent: { flexGrow: 1 },
     container: {
-      flex: 1,
+      flexGrow: 1,
       justifyContent: "center",
       alignItems: "center",
       padding: 20,
