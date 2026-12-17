@@ -256,7 +256,7 @@ export default function AccountOfferFormScreen() {
                   <Text style={styles.coverBadgeText}>الغلاف</Text>
                 </View>
               )}
-              <TouchableOpacity style={styles.thumbRemove} onPress={() => removeImage(index)}>
+              <TouchableOpacity style={styles.thumbRemove} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} onPress={() => removeImage(index)}>
                 <Ionicons name="close" size={14} color={theme.onError} />
               </TouchableOpacity>
               {index !== 0 && (
@@ -444,9 +444,9 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       top: 6,
       end: 6,
-      width: 24,
-      height: 24,
-      borderRadius: 12,
+      width: 32,
+      height: 32,
+      borderRadius: 16,
       backgroundColor: theme.error,
       alignItems: "center",
       justifyContent: "center",
