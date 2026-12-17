@@ -39,6 +39,7 @@ import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
 import AdminCustomizationScreen from "../screens/admin/AdminCustomizationScreen";
 import AdminPermissionsScreen from "../screens/admin/AdminPermissionsScreen";
 import AdminSectionsScreen from "../screens/admin/AdminSectionsScreen";
+import AdminTierListScreen from "../screens/admin/AdminTierListScreen";
 import LiveTournamentScreen from "../screens/LiveTournamentScreen";
 import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
@@ -225,6 +226,11 @@ export default function StackNavigator() {
       <Stack.Screen
         name="LiveTournament"
         component={LiveTournamentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminTierList"
+        component={AdminTierListScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

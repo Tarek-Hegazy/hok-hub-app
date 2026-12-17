@@ -85,6 +85,12 @@ export default function AdminDashboardScreen() {
             onPress={() => navigation.navigate("AdminCustomization")}
           />
           <AdminCard
+            title="تعديل التير ليست"
+            subtitle="تغيير تير بطل وتثبيته ضد السكربت"
+            icon="podium-outline"
+            onPress={() => navigation.navigate("AdminTierList")}
+          />
+          <AdminCard
             title="تعديل الصلاحيات"
             subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
             icon="key-outline"
