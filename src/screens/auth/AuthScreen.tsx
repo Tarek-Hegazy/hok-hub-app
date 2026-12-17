@@ -76,11 +76,13 @@ export default function AuthScreen() {
         error={formik.touched.password ? formik.errors.password ?? null : null}
       />
 
-      {/* There is no reset flow, so this stays a label: a link that only shows
-          a "coming soon" toast reads as a broken action. */}
-      <View style={styles.forgot}>
+      <TouchableOpacity
+        style={styles.forgot}
+        onPress={() => navigation.navigate("ForgotPassword")}
+        accessibilityRole="button"
+      >
         <Text style={styles.forgotText}>نسيت كلمة المرور؟</Text>
-      </View>
+      </TouchableOpacity>
 
       <AuthPrimaryButton
         label="تسجيل الدخول"

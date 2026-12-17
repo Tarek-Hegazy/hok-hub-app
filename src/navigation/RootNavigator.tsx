@@ -14,6 +14,9 @@ import OnboardingNavigator from "./OnboardingNavigator";
 import AuthScreen from "../screens/auth/AuthScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import SignUpScreen from "../screens/auth/SignUpScreen";
+import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
+import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
+import { supabase } from "../lib/supabaseClient";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
@@ -68,6 +71,24 @@ import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+const RECOVERY_FLAG = "hokhub-password-recovery";
+const readRecoveryFlag = () => {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(RECOVERY_FLAG) === "1";
+  } catch {
+    return false;
+  }
+};
+const writeRecoveryFlag = (value: boolean) => {
+  try {
+    if (typeof localStorage === "undefined") return;
+    if (value) localStorage.setItem(RECOVERY_FLAG, "1");
+    else localStorage.removeItem(RECOVERY_FLAG);
+  } catch {
+    // التخزين مش متاح: الحالة تفضل في الذاكرة بس
+  }
+};
+
 export default function RootNavigator() {
   const session = useSelector((state: RootState) => state.auth.session);
   const isInitialized = useSelector(
@@ -86,6 +107,20 @@ export default function RootNavigator() {
   );
   const dispatch = useDispatch<AppDispatch>();
   const profileRetries = React.useRef(0);
+  // (لينك استعادة كلمة المرور بيرجع بجلسة استعادة، فبنعرض شاشة كلمة مرور جديدة)
+  const [recoveryMode, setRecoveryMode] = useState(readRecoveryFlag);
+
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        writeRecoveryFlag(true);
+        setRecoveryMode(true);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Signed in but profile not loaded yet (first login / transient failure):
   // keep retrying instead of falling back to the guest stack, which showed
@@ -153,8 +188,21 @@ export default function RootNavigator() {
         key={session ? "app-stack" : "auth-stack"}
         screenOptions={{ headerShown: false }}
       >
+        {/* --- استعادة كلمة المرور: شاشة واحدة بس --- */}
+        {recoveryMode ? (
+          <Stack.Screen name="ResetPassword">
+            {() => (
+              <ResetPasswordScreen
+                onDone={() => {
+                  writeRecoveryFlag(false);
+                  setRecoveryMode(false);
+                }}
+              />
+            )}
+          </Stack.Screen>
+        ) : null}
         {/* --- الحالة الأولى: التحميل --- */}
-        {!isInitialized || (session && !profile && profileRetries.current < 5) ? (
+        {recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (
@@ -177,6 +225,7 @@ export default function RootNavigator() {
             />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
           </>
         )}
       </Stack.Navigator>

@@ -71,6 +71,28 @@ export const signInWithGoogle = async () => {
   }
 };
 
+// --- استعادة كلمة المرور بلينك سوبابيز الافتراضي ---
+// اللينك بيرجع للتطبيق بجلسة استعادة، وبنعرض شاشة كلمة المرور الجديدة.
+export const sendRecoveryLink = async (email: string) => {
+  const redirectTo =
+    typeof window !== "undefined" && (window as any).location?.origin
+      ? (window as any).location.origin
+      : Linking.createURL("auth/callback");
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  return { error };
+};
+
+export const updatePassword = async (password: string) => {
+  const { data, error } = await supabase.auth.updateUser({ password });
+  return { data, error };
+};
+
+// (الحساب المسجل بجوجل مالوش كلمة مرور، فبنقوله يدخل بجوجل)
+export const getCurrentAuthProvider = async () => {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.app_metadata?.provider ?? null;
+};
+
 export const signOut = async () => {
   const { error } = await supabase.auth.signOut();
   if (error) {
