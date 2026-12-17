@@ -11,6 +11,7 @@ import { Profile } from "../../store/slices/profileSlice";
 import { RootState } from "../../store/store";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
+import MarqueeText from "../shared/MarqueeText";
 
 interface Props {
   profile: Profile;
@@ -37,7 +38,7 @@ export default function ProfileStats({ profile, theme }: Props) {
       {cards.map((card) => (
         <View key={card.label} style={styles.stat}>
           <Text style={styles.lbl} numberOfLines={1}>{card.label}</Text>
-          <Text style={styles.val} numberOfLines={2} ellipsizeMode="tail">{card.value}</Text>
+          <MarqueeText text={card.value} style={styles.val} />
         </View>
       ))}
     </View>
