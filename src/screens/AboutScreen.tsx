@@ -12,7 +12,6 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
-import CustomHeader from "../components/shared/CustomHeader";
 import AppLogo from "../components/shared/AppLogo";
 
 type Section = {
@@ -54,7 +53,6 @@ export default function AboutScreen() {
 
   return (
     <View style={styles.root}>
-      <CustomHeader title="عن التطبيق" subtitle="HOK Hub" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
