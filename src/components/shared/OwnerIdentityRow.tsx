@@ -18,7 +18,7 @@ import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
 import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
-import AdminRing, { getAdminNameStyle, isAdminAccount } from "./AdminIdentity";
+import AdminRing, { isAdminAccount } from "./AdminIdentity";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {
@@ -71,7 +71,6 @@ export default function OwnerIdentityRow({
     : [theme.textPrimary];
   const nameColor = nameColors[0];
   const admin = showAdminFrame && isAdminAccount(accountType);
-  const adminNameStyle = admin ? getAdminNameStyle(theme, adminVariant, onImage, mode === "dark") : null;
 
   const openProfile = async () => {
     // اسمك انت: روح على تبويب حسابي بدل ما تفتح شيت البروفايل العام.
@@ -121,30 +120,16 @@ export default function OwnerIdentityRow({
         <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2} variant={adminVariant}>
           <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
         </AdminRing>
-        {admin ? (
-          <View style={onImage ? styles.namePill : null}>
-            <Text
-              style={[
-                styles.name,
-                onImage ? styles.nameOnPill : { color: theme.textPrimary },
-                adminNameStyle,
-                maxNameWidth ? { maxWidth: maxNameWidth } : null,
-              ]}
-              numberOfLines={1}
-            >
-              {username}
-            </Text>
-          </View>
-        ) : nameColors.length > 1 ? (
-          <GradientText colors={nameColors} style={[styles.name, maxNameWidth ? { maxWidth: maxNameWidth } : null]} numberOfLines={1}>
-            {username}
-          </GradientText>
-        ) : (
+        {/* لون الاسم من جدول account_type_styles لكل الأنواع، بما فيها الأدمن.
+            الشادو بيفضل للاسم اللي واقف على صورة. */}
         <View style={onImage ? styles.namePill : null}>
           <Text
             style={[
               styles.name,
-              onImage ? styles.nameOnPill : { color: theme.textPrimary },
+              onImage ? styles.nameOnPill : null,
+              { color: nameColor },
+              admin ? { fontFamily: APP_FONT.bold } : null,
+              admin && onImage ? styles.nameShadow : null,
               maxNameWidth ? { maxWidth: maxNameWidth } : null,
             ]}
             numberOfLines={1}
@@ -152,7 +137,6 @@ export default function OwnerIdentityRow({
             {username}
           </Text>
         </View>
-        )}
       </Pressable>
       {interactive && (
         <PublicProfileBottomSheet
@@ -181,6 +165,11 @@ const createStyles = (theme: ThemeColors) =>
     borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
+  },
+  nameShadow: {
+    textShadowColor: "rgba(0,0,0,0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   nameOnPill: { color: theme.onImage },
 });

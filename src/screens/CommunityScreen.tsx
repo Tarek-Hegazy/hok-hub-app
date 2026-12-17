@@ -11,7 +11,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
-import AdminRing, { getAdminNameStyle, isAdminAccount } from "../components/shared/AdminIdentity";
+import AdminRing, { isAdminAccount } from "../components/shared/AdminIdentity";
 import useAccountTypeStyles from "../hooks/useAccountTypeStyles";
 import { RADIUS } from "../theme/layout";
 import useTeamTags from "../hooks/useTeamTags";
@@ -271,25 +271,23 @@ export default function CommunityScreen({ route }: Props) {
       ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF")
       : [theme.textPrimary];
     const admin = isAdminAccount(author.account_type);
-    const adminName = admin ? getAdminNameStyle(theme, "a", false, mode === "dark") : null;
     return (
       <Pressable onPress={onPress} style={styles.authorRow}>
         <AdminRing accountType={author.account_type} radius={16}>
           <UserAvatar avatarUri={author.avatar_url} border={null} size={32} showBorder={!admin} />
         </AdminRing>
-        {admin
-          ? (
-            <View style={styles.authorNamePill}>
-              <Text style={[styles.authorName, styles.authorNameOnPill, adminName]}>{author.username}</Text>
-            </View>
-          )
-          : colors.length > 1
-          ? <GradientText colors={colors} style={styles.authorName}>{author.username}</GradientText>
-          : (
-            <View style={styles.authorNamePill}>
-              <Text style={[styles.authorName, styles.authorNameOnPill]}>{author.username}</Text>
-            </View>
-          )}
+        <View style={styles.authorNamePill}>
+          <Text
+            style={[
+              styles.authorName,
+              styles.authorNameOnPill,
+              { color: colors[0] },
+              admin ? { fontFamily: APP_FONT.bold } : null,
+            ]}
+          >
+            {author.username}
+          </Text>
+        </View>
         <TeamTagBadge tag={teamTags[author.id]} compact />
         {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
       </Pressable>

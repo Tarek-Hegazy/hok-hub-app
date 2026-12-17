@@ -22,7 +22,7 @@ import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import GradientText from "../shared/GradientText";
-import { getAdminNameStyle, getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
+import { getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
@@ -67,12 +67,20 @@ export default function UserProfileHeader({
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
   const adminIdentity = isAdminAccount(profile.account_type);
-  // The name sits on the artwork, so it keeps its shadow; its colour is the one
-  // saved for the account type, per theme.
-  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme, "a", true, darkMode) : null;
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, darkMode)
     : ["#FFFFFF"];
+  // الاسم بياخد لون نوع الحساب من الجدول زي أي اسم تاني في التطبيق؛
+  // الأدمن بس بيزيد وزن الخط والظل عشان الاسم واقف على الصورة.
+  const adminNameStyle = adminIdentity
+    ? {
+        color: usernameColors[0],
+        fontFamily: APP_FONT.bold,
+        textShadowColor: "rgba(0,0,0,0.85)",
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 6,
+      }
+    : null;
   const usernameFont = APP_FONT.bold;
 
   return (

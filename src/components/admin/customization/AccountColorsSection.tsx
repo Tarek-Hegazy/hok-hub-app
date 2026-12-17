@@ -17,7 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../../context/ThemeContext";
 import { darkColors, lightColors, ThemeColors } from "../../../theme/theme";
-import { TYPOGRAPHY } from "../../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../../theme/layout";
 import { supabase } from "../../../lib/supabaseClient";
 import {
@@ -361,6 +361,28 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                 </View>
               </View>
 
+              {(() => {
+                // تحذير جنب المعاينة نفسها: اللون اللي بيختفي على واحد من
+                // الخلفيتين لازم يبان قبل الحفظ، مش بعده.
+                const darkRatio = isValidHex(row.dark) ? contrastRatio(row.dark, darkColors.card) : null;
+                const lightRatio = isValidHex(row.light) ? contrastRatio(row.light, lightColors.card) : null;
+                const weakDark = darkRatio !== null && darkRatio < 4.5;
+                const weakLight = lightRatio !== null && lightRatio < 4.5;
+                if (!weakDark && !weakLight) return null;
+                const parts = [
+                  weakDark ? `الداكن ${darkRatio!.toFixed(1)}:1` : null,
+                  weakLight ? `الفاتح ${lightRatio!.toFixed(1)}:1` : null,
+                ].filter(Boolean);
+                return (
+                  <View style={styles.previewWarning}>
+                    <Ionicons name="warning-outline" size={14} color={theme.warning} />
+                    <Text style={styles.previewWarningText}>
+                      اللون مش مقروء على {parts.join(" و ")} — أقل من 4.5:1
+                    </Text>
+                  </View>
+                );
+              })()}
+
               {renderColorField(row, "dark")}
               {renderColorField(row, "light")}
             </View>
@@ -423,7 +445,21 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     typeKey: { ...TYPOGRAPHY.caption, color: theme.textMuted, writingDirection: "ltr" },
-    previews: { flexDirection: "row-reverse", gap: SPACING.sm },
+    previewWarning: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 6,
+  },
+  previewWarningText: {
+    fontFamily: APP_FONT.medium,
+    fontSize: 11.5,
+    lineHeight: 18,
+    color: theme.warning,
+    flexShrink: 1,
+    textAlign: "right",
+  },
+  previews: { flexDirection: "row-reverse", gap: SPACING.sm },
     preview: {
       flex: 1,
       borderRadius: RADIUS.md,
