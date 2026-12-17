@@ -14,7 +14,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
-import { ThemeColors } from "../../theme/theme";
+import { ThemeColors, RADIUS } from "../../theme/theme";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
 
 interface FormImagePickerProps {
@@ -101,6 +101,7 @@ export default function FormImagePicker({
         {selectedImageUri ? (
           <Image
             source={{ uri: selectedImageUri }}
+            resizeMode="contain"
             style={styles.imagePreview}
           />
         ) : (
@@ -133,7 +134,7 @@ const createStyles = (theme: ThemeColors) =>
     imagePreviewContainer: {
       width: 120,
       height: 120,
-      borderRadius: 8,
+      borderRadius: RADIUS.chip,
       backgroundColor: theme.surface,
       borderColor: theme.border,
       borderWidth: 1,
@@ -145,6 +146,7 @@ const createStyles = (theme: ThemeColors) =>
     imagePreview: {
       width: "100%",
       height: "100%",
+      borderRadius: RADIUS.chip,
     },
     placeholderIcon: {
       opacity: 0.5,
