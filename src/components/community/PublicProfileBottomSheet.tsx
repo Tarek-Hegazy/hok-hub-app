@@ -101,8 +101,8 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           : usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
-                        {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
                         <TeamTagBadge tag={teamTag} compact />
+                        {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
                       </View>
                       {/* One line under the name: rank, team tag, the hero and role
                           chips, then the ID. The ID is the first thing that gives
