@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable,
   ActivityIndicator,
-  Alert,
   FlatList,
   I18nManager,
   KeyboardAvoidingView,
@@ -39,6 +38,7 @@ import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
+import { showAppAlert } from "../lib/appAlert";
 
 interface Message {
   id: string;
@@ -313,7 +313,7 @@ export default function TeamDetailScreen() {
   };
 
   const leave = () => {
-    Alert.alert(
+    showAppAlert(
       isLeader ? "حذف الفريق" : "مغادرة الفريق",
       isLeader ? "حذف الفريق هيمسح الأعضاء والشات نهائيًا." : "هتطلع من الفريق وتقدر تنضم لغيره.",
       [
