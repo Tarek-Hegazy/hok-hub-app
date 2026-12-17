@@ -207,6 +207,16 @@ export default function TeamDetailScreen() {
   }, [teamId]);
 
   useEffect(() => { void load(); }, [load]);
+  // The chat must open on the newest message. The list content grows after the
+  // first layout (avatars, day dividers, late messages), so a single
+  // scrollToEnd on content size lands short; retry once the layout settles.
+  useEffect(() => {
+    if (!isMember || messages.length === 0) return;
+    const scroll = () => listRef.current?.scrollToEnd({ animated: false });
+    const timers = [60, 250, 600].map((delay) => setTimeout(scroll, delay));
+    return () => timers.forEach(clearTimeout);
+  }, [isMember, messages.length]);
+
   useEffect(() => {
     if (!isMember) return;
     void loadMessages();
@@ -519,9 +529,11 @@ export default function TeamDetailScreen() {
             </View>
         <FlatList
           ref={listRef}
+          style={{ flex: 1 }}
           data={isMember ? messages : []}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
+          onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item, index }) => {
             const mine = item.sender_id === session?.user.id;
