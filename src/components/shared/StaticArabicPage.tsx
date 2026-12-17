@@ -29,7 +29,6 @@ export default function StaticArabicPage({ title, introduction, sections }: Prop
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
       >
-        <Text style={styles.title}>{title}</Text>
         <Text style={styles.introduction}>{introduction}</Text>
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>

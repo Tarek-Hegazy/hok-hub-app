@@ -95,7 +95,6 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
         >
-          <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>
           <Text style={styles.label}>حدد الموضوع</Text>
           <View style={styles.categoryRow}>
