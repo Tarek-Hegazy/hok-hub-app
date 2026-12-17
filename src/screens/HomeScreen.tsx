@@ -136,7 +136,7 @@ export default function HomeScreen() {
           ]}
         >
           <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.carousel" title="كاروسيل الرئيسية" />
+            <SectionEditGate permissionKey="ui.edit_carousel" title="كاروسيل الرئيسية" />
           </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
           <View style={styles.sectionHead}>
@@ -148,7 +148,7 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.editRowInline}>
-              <SectionEditGate permissionKey="ui.sections" title="الأقسام" />
+              <SectionEditGate permissionKey="ui.edit_sections" title="الأقسام" />
             </View>
           </View>
           <View style={styles.gridContainer}>
@@ -172,7 +172,7 @@ export default function HomeScreen() {
             })}
           </View>
           <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.tier_list" title="تير ليست" />
+            <SectionEditGate permissionKey="ui.edit_tierlist" title="تير ليست" />
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[

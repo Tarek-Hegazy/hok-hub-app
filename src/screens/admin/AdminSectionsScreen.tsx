@@ -20,7 +20,10 @@ import EditSectionButton from "../../components/admin/EditSectionButton";
 import useHasPermission from "../../hooks/useHasPermission";
 
 interface SectionDef {
+  /** مفتاح ظهور الزرار (ui.*). */
   permissionKey: string;
+  /** مفتاح الصلاحية نفسها اللي المحرر هيسأل عنها جوه. */
+  editKey: string;
   title: string;
   description: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -29,25 +32,29 @@ interface SectionDef {
 /** كل قسم هنا بيقابل مفتاح ui.* في permissions_catalog. */
 const SECTIONS: SectionDef[] = [
   {
-    permissionKey: "ui.carousel",
+    permissionKey: "ui.edit_carousel",
+    editKey: "carousel.edit",
     title: "كاروسيل الرئيسية",
     description: "الصور والباندجات اللي بتتحرك فوق في الرئيسية",
     icon: "images-outline",
   },
   {
-    permissionKey: "ui.tier_list",
+    permissionKey: "ui.edit_tierlist",
+    editKey: "tierlist.edit",
     title: "تير ليست",
     description: "ترتيب الأبطال في تير ليست الموسم",
     icon: "podium-outline",
   },
   {
-    permissionKey: "ui.heroes",
+    permissionKey: "ui.edit_heroes",
+    editKey: "heroes.edit",
     title: "محتوى الأبطال",
     description: "بيانات الأبطال والمهارات والبيلدات",
     icon: "people-outline",
   },
   {
-    permissionKey: "ui.sections",
+    permissionKey: "ui.edit_sections",
+    editKey: "sections.edit",
     title: "الأقسام",
     description: "كروت «استكشف الأقسام» اللي في الرئيسية",
     icon: "grid-outline",
@@ -68,6 +75,7 @@ function SectionRow({ section }: { section: SectionDef }) {
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>{section.title}</Text>
         <Text style={styles.rowDesc}>{section.description}</Text>
+        <Text style={styles.rowKeys}>{section.permissionKey} · {section.editKey}</Text>
       </View>
       <View style={styles.rowActions}>
         <View style={[styles.stateChip, canEdit ? styles.stateOn : styles.stateOff]}>
@@ -186,6 +194,13 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+    rowKeys: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "ltr",
     },
     rowActions: { alignItems: "flex-end", gap: 6 },
     stateChip: {
