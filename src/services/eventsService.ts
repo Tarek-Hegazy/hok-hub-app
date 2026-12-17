@@ -17,6 +17,9 @@ export interface CommunityEvent {
   expires_at: string | null;
   mode: "announcement" | "single_entry";
   is_active: boolean;
+  is_pinned?: boolean | null;
+  is_official?: boolean | null;
+  is_hidden?: boolean | null;
   created_at: string;
   updated_at: string;
   creator: CommunityAuthor | null;
@@ -104,10 +107,13 @@ async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAutho
 
 export async function fetchCommunityEvents(archived = false): Promise<CommunityEvent[]> {
   const now = new Date().toISOString();
+  // المخفي مش بيظهر لحد (والفلتر ده احتياطي فوق RLS)، والمثبّت فوق الجديد.
   const { data, error } = await supabase.from("community_events")
     .select("*")
     .eq("is_active", !archived)
     .or(`expires_at.is.null,expires_at.gt.${now}`)
+    .filter("is_hidden", "not.is", true)
+    .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) throw error;
   const events = (data ?? []) as Array<Record<string, any>>;
@@ -133,6 +139,9 @@ export async function fetchCommunityEvents(archived = false): Promise<CommunityE
     allow_comments: event.allow_comments !== false,
     stream_url: typeof event.stream_url === "string" ? event.stream_url : null,
     views_count: Number(event.views_count) || 0,
+    is_pinned: event.is_pinned === true,
+    is_official: event.is_official === true,
+    is_hidden: event.is_hidden === true,
     expires_at: typeof event.expires_at === "string" ? event.expires_at : null,
     creator: authors.get(String(event.created_by)) ?? null,
     entries: entriesByEvent.get(String(event.id)) ?? [],
@@ -249,4 +258,16 @@ export async function uploadEventImage(uri: string, userId: string): Promise<str
   });
   if (error) throw error;
   return supabase.storage.from("community-posts").getPublicUrl(data.path).data.publicUrl;
+}
+
+/** إدارة البوستات من لوحة الأدمن: تثبيت، إعلان رسمي، إخفاء، وإيقاف (حذف ناعم). */
+export async function setCommunityEventFlag(
+  eventId: string,
+  flags: { is_pinned?: boolean; is_official?: boolean; is_hidden?: boolean; is_active?: boolean },
+): Promise<void> {
+  const { error } = await supabase
+    .from("community_events")
+    .update({ ...flags, updated_at: new Date().toISOString() })
+    .eq("id", eventId);
+  if (error) throw error;
 }

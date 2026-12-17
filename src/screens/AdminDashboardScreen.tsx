@@ -85,6 +85,12 @@ export default function AdminDashboardScreen() {
             icon="color-palette-outline"
             onPress={() => navigation.navigate("AdminCustomization")}
           />
+          <AdminCard
+            title="إدارة البوستات"
+            subtitle="تثبيت، إعلان رسمي، إخفاء وحذف ناعم"
+            icon="newspaper-outline"
+            onPress={() => navigation.navigate("AdminPosts")}
+          />
           <PermissionGate permissionKey="ui.edit_heroes">
             <AdminCard
               title="تعديل محتوى الأبطال"

@@ -68,6 +68,7 @@ export type RootStackParamList = {
   AdminTierList: undefined;
   AdminCarousel: undefined;
   AdminHeroContent: undefined;
+  AdminPosts: undefined;
   ChangePassword: undefined;
   AccountSettings: undefined;
   TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
