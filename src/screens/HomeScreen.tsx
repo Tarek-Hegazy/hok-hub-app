@@ -1,6 +1,6 @@
 // src/screens/HomeScreen.tsx
 
-import React, { useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -21,7 +21,7 @@ import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
 import ToolCard from "../components/home/ToolCard";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import { supabase } from "../lib/supabaseClient";
@@ -36,6 +36,8 @@ import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
 import SectionEditGate from "../components/admin/SectionEditGate";
+import LiveTournamentCard from "../components/home/LiveTournamentCard";
+import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
@@ -53,6 +55,19 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
+
+  // البطولة المباشرة: بتتقرأ كل مرة الشاشة تظهر، فالكارت بيختفي لوحده أول ما
+  // is_live ترجع false من غير ما نعمل أي حاجة.
+  const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
+  const loadLiveTournament = useCallback(async () => {
+    const row = await fetchLiveTournament();
+    setLiveTournament(row);
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      void loadLiveTournament();
+    }, [loadLiveTournament]),
+  );
 
   // سحب كل تواريخ المزامنة
   const { lastSync: heroesLastSync } = useSelector(
@@ -139,6 +154,14 @@ export default function HomeScreen() {
             <SectionEditGate permissionKey="ui.edit_carousel" title="كاروسيل الرئيسية" />
           </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
+          {liveTournament ? (
+            <View style={styles.liveCardRow}>
+              <LiveTournamentCard
+                tournament={liveTournament}
+                onPress={() => navigation.navigate("LiveTournament")}
+              />
+            </View>
+          ) : null}
           <View style={styles.sectionHead}>
             <View style={styles.sectionHeadRight}>
               <View style={styles.sectionRule} />
@@ -205,6 +228,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 10,
     },
     editRow: { alignItems: "flex-start", marginTop: 8 },
+    liveCardRow: { marginTop: 10 },
     editRowInline: { marginStart: 10 },
     sectionHead: {
       // Right-packed in both directions: native flips row order under RTL,

@@ -63,6 +63,7 @@ export type RootStackParamList = {
   AdminUsers: undefined;
   AdminCustomization: undefined;
   AdminPermissions: undefined;
+  LiveTournament: undefined;
   AdminSections: undefined;
   ChangePassword: undefined;
   AccountSettings: undefined;

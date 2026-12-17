@@ -39,6 +39,9 @@ import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
 import AdminCustomizationScreen from "../screens/admin/AdminCustomizationScreen";
 import AdminPermissionsScreen from "../screens/admin/AdminPermissionsScreen";
 import AdminSectionsScreen from "../screens/admin/AdminSectionsScreen";
+import LiveTournamentScreen from "../screens/LiveTournamentScreen";
+import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
+import { View } from "react-native";
 import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
 import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
@@ -54,6 +57,7 @@ export default function StackNavigator() {
   const hasUnreadUpdates = useSelector((state: RootState) => state?.hokFeed?.hasUnread === true);
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack.Navigator
       screenOptions={{
         header: (props: NativeStackHeaderProps) => {
@@ -219,6 +223,11 @@ export default function StackNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="LiveTournament"
+        component={LiveTournamentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="AdminPermissions"
         component={AdminPermissionsScreen}
         options={{ headerShown: false }}
@@ -244,5 +253,7 @@ export default function StackNavigator() {
         options={{ title: "إدارة عرضي" }}
       />
     </Stack.Navigator>
+      <LiveTournamentNotice />
+    </View>
   );
 }
