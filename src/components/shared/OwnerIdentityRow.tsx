@@ -15,6 +15,7 @@ import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
 import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
+import AdminRing, { getAdminNameStyle, isAdminAccount } from "./AdminIdentity";
 
 interface Props {
   ownerId: string;
@@ -24,6 +25,8 @@ interface Props {
   size?: number;
   onImage?: boolean;
   maxNameWidth?: number;
+  /** يشغّل إطار الأدمن وستايل اسمه (بيستخدم في شاشات الفريق بس). */
+  showAdminFrame?: boolean;
 }
 
 /**
@@ -38,6 +41,7 @@ export default function OwnerIdentityRow({
   size = 28,
   onImage = false,
   maxNameWidth,
+  showAdminFrame = false,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -48,6 +52,8 @@ export default function OwnerIdentityRow({
     ? getAccountTypeNameColors(role, mode === "dark")
     : [theme.textPrimary];
   const nameColor = nameColors[0];
+  const admin = showAdminFrame && isAdminAccount(accountType);
+  const adminNameStyle = admin ? getAdminNameStyle(theme) : null;
 
   const openProfile = async () => {
     const { data, error } = await supabase
@@ -88,8 +94,19 @@ export default function OwnerIdentityRow({
         accessibilityRole="button"
         accessibilityLabel={`بروفايل ${username}`}
       >
-        <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
-        {nameColors.length > 1 ? (
+        <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2}>
+          <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
+        </AdminRing>
+        {admin ? (
+          <View style={styles.namePill}>
+            <Text
+              style={[styles.name, styles.nameOnPill, adminNameStyle, maxNameWidth ? { maxWidth: maxNameWidth } : null]}
+              numberOfLines={1}
+            >
+              {username}
+            </Text>
+          </View>
+        ) : nameColors.length > 1 ? (
           <GradientText colors={nameColors} style={[styles.name, maxNameWidth ? { maxWidth: maxNameWidth } : null]} numberOfLines={1}>
             {username}
           </GradientText>

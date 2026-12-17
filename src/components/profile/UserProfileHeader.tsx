@@ -22,6 +22,7 @@ import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import GradientText from "../shared/GradientText";
+import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
@@ -62,6 +63,8 @@ export default function UserProfileHeader({
 
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
+  const adminIdentity = isAdminAccount(profile.account_type);
+  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme) : null;
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
     : ["#FFFFFF"];
@@ -116,14 +119,25 @@ export default function UserProfileHeader({
           <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-            <TouchableOpacity onPress={onAvatarPress} style={styles.avatarRing}>
-              <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} />
-            </TouchableOpacity>
+            <AdminRing accountType={profile.account_type} radius={40}>
+              <TouchableOpacity onPress={onAvatarPress} style={styles.avatarRing}>
+                <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} />
+              </TouchableOpacity>
+            </AdminRing>
 
             <View style={styles.userInfoText}>
               <TouchableOpacity onPress={onUsernamePress}>
                 <View style={styles.nameAndBadgeContainer}>
-                  {communityAccountType ? (
+                  {adminIdentity ? (
+                    <Text
+                      style={[styles.username, { fontFamily: usernameFont }, adminNameStyle]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.65}
+                    >
+                      {profile.username}
+                    </Text>
+                  ) : communityAccountType ? (
                     <GradientText
                       colors={usernameColors}
                       style={[styles.username, { fontFamily: usernameFont }]}
