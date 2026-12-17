@@ -373,7 +373,7 @@ export default function TeamDetailScreen() {
           <View style={{ flex: 1, alignItems: "flex-end" }}>
             <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
           </View>
-          <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+          <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="contain" />
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
@@ -396,7 +396,7 @@ export default function TeamDetailScreen() {
                 <View style={{ gap: 10 }}>
                   <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
                   <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
-                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card }} contentFit="cover" />
+                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card, backgroundColor: theme.surface }} contentFit="contain" />
                     <Text style={styles.hint}>تغيير صورة الفريق</Text>
                   </TouchableOpacity>
                   <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
@@ -533,7 +533,7 @@ export default function TeamDetailScreen() {
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
                   <Ionicons name="chevron-forward" size={22} color={theme.primary} />
                 </TouchableOpacity>
-                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="contain" />
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
                   <View style={styles.nameRow}>
                     <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
@@ -769,7 +769,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   sendButton: { width: 46, height: 46, borderRadius: RADIUS.pill, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
   leaveButton: { width: 46, height: 46, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
   chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 10 },
-  headerImage: { width: 44, height: 44, borderRadius: RADIUS.card, overflow: "hidden" },
+  headerImage: { width: 44, height: 44, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surface },
   settingsButton: { width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
   redDot: { position: "absolute", top: 6, left: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error },
   modalBackdrop: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },

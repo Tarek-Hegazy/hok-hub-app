@@ -416,7 +416,7 @@ export default function TeamsScreen() {
                 onPress={() => navigation.navigate("TeamDetail", { teamId: item.id })}
               >
                 <View style={styles.cardRow}>
-                  <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
+                  <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="contain" />
                   <View style={styles.cardInfo}>
                     <View style={styles.nameRow}>
                       <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
@@ -498,7 +498,7 @@ export default function TeamsScreen() {
             <Text style={styles.label}>صورة الفريق</Text>
             <TouchableOpacity style={styles.imagePick} onPress={() => void pickTeamImage()}>
               {imageUri ? (
-                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="cover" />
+                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="contain" />
               ) : (
                 <Ionicons name="image-outline" size={26} color={theme.primary} />
               )}
@@ -671,7 +671,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   card: { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "42", borderRadius: 16, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10 },
   myCard: { borderColor: theme.primary + "A6" },
   cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
-  teamImage: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.primary + "73", overflow: "hidden" },
+  teamImage: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.primary + "73", overflow: "hidden", backgroundColor: theme.surface },
   cardInfo: { flex: 1, alignItems: "flex-end", gap: 2, minWidth: 0 },
   teamName: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.cream, textAlign: "right", flexShrink: 1 },
   meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
@@ -709,7 +709,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 28, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.primary + "61", borderRadius: 999, backgroundColor: theme.primary + "1A" },
   sentText: { fontSize: 11, fontFamily: APP_FONT.semibold, color: theme.primary },
   imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
-  imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden" },
+  imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden", backgroundColor: theme.surface },
   imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
   tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
   tabButton: { flex: 1, height: 32, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "33", backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
