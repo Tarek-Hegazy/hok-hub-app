@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, I18nManager } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
+import AppLogo from "./AppLogo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -136,7 +137,7 @@ export default function CustomHeader({
         {/* Center */}
         <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 10 }]}>
           {!title ? (
-            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
+            <AppLogo size={52} style={{ borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (

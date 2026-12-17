@@ -1,17 +1,15 @@
 // src/components/shared/AlertModal.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
+import AppLogo from "./AppLogo";
 import { SafeAreaView } from "react-native-safe-area-context"; //
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS, BORDER } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
-
-// شعار التطبيق الذي سيظهر في المودال
-const appLogo = require("../../assets/images/MobaLogo.png");
 
 interface AlertModalProps {
   visible: boolean;
@@ -55,7 +53,7 @@ export default function AlertModal({
         {/* ٢. العودة إلى View بسيط للمودال */}
         <View style={styles.modalView}>
           {/* ٣. إعادة الشعار ليكون عنصرًا داخليًا */}
-          <Image source={appLogo} style={styles.logo} />
+          <AppLogo size={60} style={{ marginBottom: 15 }} />
 
           <Text style={styles.modalTitle}>{title}</Text>
           <Text style={styles.modalText}>{message}</Text>
