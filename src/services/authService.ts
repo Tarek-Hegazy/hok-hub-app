@@ -2,6 +2,7 @@ import { supabase } from "../lib/supabaseClient";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 import { Alert } from "react-native";
+import { NATIVE_RECOVERY_REDIRECT } from "./authDeepLink";
 
 const redirectTo = Linking.createURL("auth/callback");
 
@@ -74,10 +75,12 @@ export const signInWithGoogle = async () => {
 // --- استعادة كلمة المرور بلينك سوبابيز الافتراضي ---
 // اللينك بيرجع للتطبيق بجلسة استعادة، وبنعرض شاشة كلمة المرور الجديدة.
 export const sendRecoveryLink = async (email: string) => {
-  const redirectTo =
-    typeof window !== "undefined" && (window as any).location?.origin
-      ? (window as any).location.origin
-      : Linking.createURL("auth/callback");
+  // على الموبايل لازم redirectTo صريح بالـ scheme، مش معتمدين على الإعداد الافتراضي.
+  // على الويب بنرجع لنفس الأصل والتوكنز بتيجي في الهاش.
+  const isWeb = typeof window !== "undefined" && !!(window as any).location?.origin;
+  const redirectTo = isWeb
+    ? (window as any).location.origin
+    : NATIVE_RECOVERY_REDIRECT;
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
   return { error };
 };

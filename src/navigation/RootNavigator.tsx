@@ -66,6 +66,7 @@ const createBannedStyles = (theme: ThemeColors) =>
     buttonText: { fontSize: 16, color: theme.onPrimaryFill },
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
+import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
 import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
 import { APP_FONT } from "../theme/typography";
 
@@ -121,6 +122,16 @@ export default function RootNavigator() {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  // لينك hokhub://auth/callback: بنحوّل التوكنز لجلسة وبعدها نفتح شاشة كلمة مرور جديدة
+  useEffect(
+    () =>
+      subscribeToAuthDeepLinks(() => {
+        writeRecoveryFlag(true);
+        setRecoveryMode(true);
+      }),
+    [],
+  );
 
   // Signed in but profile not loaded yet (first login / transient failure):
   // keep retrying instead of falling back to the guest stack, which showed
