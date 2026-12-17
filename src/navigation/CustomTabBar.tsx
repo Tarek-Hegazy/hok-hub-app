@@ -13,6 +13,7 @@ import { getSchemeShadows } from "../theme/shadows";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
+import { onTeamBadgesChanged } from "../lib/teamBadges";
 
 interface TabBarButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
@@ -168,7 +169,10 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     };
     void check();
     const timer = setInterval(() => void check(), 30000);
-    return () => { cancelled = true; clearInterval(timer); };
+    // Reading the chat or the requests screen must clear the dot immediately,
+    // not on the next 30s tick.
+    const unsubscribe = onTeamBadgesChanged(() => void check());
+    return () => { cancelled = true; clearInterval(timer); unsubscribe(); };
   }, [session?.user.id, state.index]);
 
   const isDark = mode === "dark";

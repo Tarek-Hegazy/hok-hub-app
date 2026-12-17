@@ -33,6 +33,7 @@ import { RADIUS, BORDER, SPACING } from "../theme/layout";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { notifyTeamBadgesChanged } from "../lib/teamBadges";
 import { fetchTeamMembers, normalizeTeamTag, roleLabel, TEAM_ROLES, TEAM_TAG_MAX, Team, TeamMember, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
 import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
@@ -166,6 +167,7 @@ export default function TeamDetailScreen() {
     if (!settingsOnly || !newestRequestAt) return;
     setRequestsSeen(newestRequestAt);
     void AsyncStorage.setItem(`team-requests-seen-${teamId}`, newestRequestAt);
+    notifyTeamBadgesChanged();
   }, [settingsOnly, newestRequestAt, teamId]);
 
   useEffect(() => {
@@ -194,6 +196,7 @@ export default function TeamDetailScreen() {
       "",
     );
     void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
+    notifyTeamBadgesChanged();
   }, [teamId]);
 
   const loadRequests = useCallback(async () => {
