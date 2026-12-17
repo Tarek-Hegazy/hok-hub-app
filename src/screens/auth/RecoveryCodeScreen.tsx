@@ -48,6 +48,32 @@ export default function RecoveryCodeScreen() {
 
   const code = digits.join("");
 
+  const applyFullCode = (raw: string) => {
+    const clean = raw.replace(/\D/g, "").slice(0, CODE_LENGTH);
+    if (!clean) return;
+    const next = Array(CODE_LENGTH).fill("");
+    clean.split("").forEach((char, i) => (next[i] = char));
+    setDigits(next);
+    setError(null);
+    inputs.current[Math.min(clean.length, CODE_LENGTH) - 1]?.focus();
+  };
+
+  // على الويب اللصق بييجي كحدث paste على الـ input نفسه، وبنستقبله هنا عشان
+  // الكود الكامل يتوزع على الخانات مرة واحدة.
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const handler = (event: any) => {
+      const text = String(event.clipboardData?.getData("text") ?? "").replace(/\D/g, "");
+      if (text.length > 1) {
+        event.preventDefault();
+        applyFullCode(text);
+      }
+    };
+    const nodes = inputs.current.filter(Boolean) as any[];
+    nodes.forEach((node) => node?.addEventListener?.("paste", handler));
+    return () => nodes.forEach((node) => node?.removeEventListener?.("paste", handler));
+  }, [phase]);
+
   const setDigit = (index: number, value: string) => {
     const clean = value.replace(/\D/g, "");
     if (!clean) {
