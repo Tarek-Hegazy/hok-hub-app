@@ -9,6 +9,7 @@ import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "./heroData";
+import SkillDescriptionText from "./SkillDescriptionText";
 import { RADIUS, BORDER } from "../../theme/layout";
 import { showAppAlert } from "../../lib/appAlert";
 
@@ -210,13 +211,13 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
   return (
     <>
     <View style={styles.container}>
-      {!!description && <Text style={styles.descriptionText}>{description}</Text>}
+      {!!description && <SkillDescriptionText description={description} style={styles.descriptionText} />}
       {!!storyVideo && !hideStoryVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={0.85}>
         {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View>}
         <Text style={styles.videoActionText}>{storyVideoTitle}</Text>
         {!!storyVideoSubtitle && <Text style={styles.descriptionText}>{storyVideoSubtitle}</Text>}
       </TouchableOpacity>}
-      {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><Text style={styles.descriptionText}>{playstyle}</Text></>}
+      {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><SkillDescriptionText description={playstyle} style={styles.descriptionText} /></>}
       {!!storyText && <><Text style={styles.sectionTitle}>القصة</Text><Text style={styles.descriptionText}>{storyText}</Text></>}
       {!!storyDetails.length && <View style={styles.storyDetails}>{storyDetails.map(({ key, text }) => <Text key={key} style={styles.descriptionText}><Text style={styles.detailLabel}>{key === "title" ? "Story: " : key === "region" ? "Region: " : key === "identity" ? "Identity: " : "Description: "}</Text>{text}</Text>)}</View>}
       {!!worldText && <><Text style={styles.sectionTitle}>العالم</Text><Text style={styles.descriptionText}>{worldText}</Text></>}

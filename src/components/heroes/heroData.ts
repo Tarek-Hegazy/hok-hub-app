@@ -67,6 +67,15 @@ export function parseSkillDescription(value: unknown): Array<{ text: string; col
   return segments.length ? segments : [{ text: source }];
 }
 
+// نفس قراءة parseSkillDescription بس من غير تجزئة: نص عادي من غير تاجات ألوان.
+// بيستخدم في حقول التعديل عشان الأدمن يشوف الكلام مش التاجات.
+export function stripColorTags(value: unknown): string {
+  const source = decodeUnicodeEscapes(typeof value === "string" ? value : localizedText(value))
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li)\s*>/gi, "\n");
+  return source.replace(/<[^>]*>/g, "");
+}
+
 function jsonValue(value: unknown): unknown {
   if (typeof value !== "string") return value;
   try { return JSON.parse(value) as unknown; } catch { return value; }

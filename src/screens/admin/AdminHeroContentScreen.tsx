@@ -26,7 +26,7 @@ import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import useHasPermission from "../../hooks/useHasPermission";
-import { localizedText } from "../../components/heroes/heroData";
+import { localizedText, parseSkillDescription, stripColorTags } from "../../components/heroes/heroData";
 
 interface HeroRow {
   id: string;
@@ -59,6 +59,29 @@ const textEnOf = (value: any): string => {
   return typeof value.en === "string" ? value.en : "";
 };
 
+// الوصف وأسلوب اللعب مخزّنين فيهم تاجات ألوان (color=#...). بنعرضهم من غير
+// تاجات في الحقول عشان الأدمن يقرأ الكلام، وبنرجّع النص الأصلي زي ما هو لو
+// الحقل ماتلمسش — فالألوان ماتضيعش من غير ما حد يقصد.
+const resolveText = (raw: string, current: string): string => {
+  if (!raw) return current.trim();
+  return stripColorTags(raw) === current ? raw : current.trim();
+};
+
+const hasColorTag = (value: string): boolean => /<color\s*=/i.test(value);
+
+function ColorPreview({ text, style }: { text: string; style?: any }) {
+  const segments = parseSkillDescription(text);
+  return (
+    <Text style={style}>
+      {segments.map((segment, index) => (
+        <Text key={index} style={segment.color ? { color: segment.color } : undefined}>
+          {segment.text}
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
 export default function AdminHeroContentScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -79,6 +102,8 @@ export default function AdminHeroContentScreen() {
   });
   const [skills, setSkills] = useState<SkillDraft[]>([]);
   const [videos, setVideos] = useState<VideoDraft[]>([]);
+  const [rawText, setRawText] = useState({ descriptionAr: "", descriptionEn: "", playstyleAr: "" });
+  const [rawSkillDesc, setRawSkillDesc] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -102,19 +127,26 @@ export default function AdminHeroContentScreen() {
 
   const pick = (hero: HeroRow) => {
     setSelected(hero);
+    const raw = {
+      descriptionAr: textOf(hero.description),
+      descriptionEn: textEnOf(hero.description),
+      playstyleAr: textOf(hero.playstyleGuide),
+    };
+    setRawText(raw);
     setForm({
       nameAr: textOf(hero.name),
       nameEn: textEnOf(hero.name),
       titleAr: textOf(hero.hero_title),
-      descriptionAr: textOf(hero.description),
-      descriptionEn: textEnOf(hero.description),
-      playstyleAr: textOf(hero.playstyleGuide),
+      descriptionAr: stripColorTags(raw.descriptionAr),
+      descriptionEn: stripColorTags(raw.descriptionEn),
+      playstyleAr: stripColorTags(raw.playstyleAr),
     });
     const rawSkills = Array.isArray(hero.skills) ? hero.skills : [];
+    setRawSkillDesc(rawSkills.map((skill: any) => textOf(skill?.description ?? skill?.skillDesc)));
     setSkills(
       rawSkills.map((skill: any) => ({
         nameAr: textOf(skill?.name ?? skill?.skillName),
-        descAr: textOf(skill?.description ?? skill?.skillDesc),
+        descAr: stripColorTags(textOf(skill?.description ?? skill?.skillDesc)),
       })),
     );
     const rawVideos = Array.isArray(hero.guideVideos) ? hero.guideVideos : [];
@@ -149,12 +181,14 @@ export default function AdminHeroContentScreen() {
     const nextSkills = existingSkills.map((skill: any, index: number) => {
       const draft = skills[index];
       if (!draft) return skill;
+      const rawDesc = rawSkillDesc[index] ?? "";
+      const nextDesc = resolveText(rawDesc, draft.descAr);
       return {
         ...skill,
         name: skill?.name ? merge(skill.name, draft.nameAr, textEnOf(skill.name)) : draft.nameAr,
         description: skill?.description
-          ? merge(skill.description, draft.descAr, textEnOf(skill.description))
-          : draft.descAr,
+          ? merge(skill.description, nextDesc, textEnOf(skill.description))
+          : nextDesc,
       };
     });
 
@@ -163,8 +197,12 @@ export default function AdminHeroContentScreen() {
       .update({
         name: merge(selected.name, form.nameAr, form.nameEn),
         hero_title: merge(selected.hero_title, form.titleAr, textEnOf(selected.hero_title)),
-        description: merge(selected.description, form.descriptionAr, form.descriptionEn),
-        playstyleGuide: merge(selected.playstyleGuide, form.playstyleAr, textEnOf(selected.playstyleGuide)),
+        description: merge(
+          selected.description,
+          resolveText(rawText.descriptionAr, form.descriptionAr),
+          resolveText(rawText.descriptionEn, form.descriptionEn),
+        ),
+        playstyleGuide: merge(selected.playstyleGuide, resolveText(rawText.playstyleAr, form.playstyleAr), textEnOf(selected.playstyleGuide)),
         guideVideos,
         skills: nextSkills,
         updated_at: new Date().toISOString(),
@@ -201,6 +239,9 @@ export default function AdminHeroContentScreen() {
   }
 
   if (selected) {
+    const resolvedDescAr = resolveText(rawText.descriptionAr, form.descriptionAr);
+    const resolvedDescEn = resolveText(rawText.descriptionEn, form.descriptionEn);
+    const resolvedPlaystyle = resolveText(rawText.playstyleAr, form.playstyleAr);
     return (
       <View style={styles.container}>
         <CustomHeader title={textOf(selected.name) || "تعديل بطل"} subtitle="محتوى البطل" canGoBack />
@@ -212,6 +253,9 @@ export default function AdminHeroContentScreen() {
             <ImageWithFallback uri={selected.image_url} style={styles.avatar} contentFit="cover" />
             <Text style={styles.heroName}>{textOf(selected.name)}</Text>
           </View>
+          <Text style={styles.hint}>
+            تاجات الألوان متشالة من الحقول عشان التعديل يبقى مقروء. لو الحقل ماتعدلش بيتحفظ زي ما هو بالألوان، ولو عدّلته بيتحفظ النص الجديد من غير تاجات.
+          </Text>
 
           <Text style={styles.label}>الاسم بالعربي</Text>
           <TextInput value={form.nameAr} onChangeText={(v) => setForm({ ...form, nameAr: v })} style={styles.input} maxLength={60} />
@@ -231,6 +275,12 @@ export default function AdminHeroContentScreen() {
             maxLength={1200}
             textAlignVertical="top"
           />
+          {hasColorTag(resolvedDescAr) && (
+            <View style={styles.previewBox}>
+              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <ColorPreview text={resolvedDescAr} style={styles.preview} />
+            </View>
+          )}
 
           <Text style={styles.label}>الوصف (إنجليزي)</Text>
           <TextInput
@@ -241,6 +291,12 @@ export default function AdminHeroContentScreen() {
             maxLength={1200}
             textAlignVertical="top"
           />
+          {hasColorTag(resolvedDescEn) && (
+            <View style={styles.previewBox}>
+              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <ColorPreview text={resolvedDescEn} style={[styles.preview, styles.ltrInput]} />
+            </View>
+          )}
 
           <Text style={styles.label}>أسلوب اللعب (عربي)</Text>
           <TextInput
@@ -251,6 +307,12 @@ export default function AdminHeroContentScreen() {
             maxLength={1200}
             textAlignVertical="top"
           />
+          {hasColorTag(resolvedPlaystyle) && (
+            <View style={styles.previewBox}>
+              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <ColorPreview text={resolvedPlaystyle} style={styles.preview} />
+            </View>
+          )}
 
           <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle}>المهارات ({skills.length})</Text>
@@ -258,7 +320,9 @@ export default function AdminHeroContentScreen() {
           {skills.length === 0 ? (
             <Text style={styles.hint}>البطل ده مفيهوش مهارات مسجلة.</Text>
           ) : (
-            skills.map((skill, index) => (
+            skills.map((skill, index) => {
+              const resolvedSkillDesc = resolveText(rawSkillDesc[index] ?? "", skill.descAr);
+              return (
               <View key={`skill-${index}`} style={styles.skillBox}>
                 <Text style={styles.skillIndex}>مهارة {index + 1}</Text>
                 <TextInput
@@ -287,8 +351,15 @@ export default function AdminHeroContentScreen() {
                   maxLength={800}
                   textAlignVertical="top"
                 />
+                {hasColorTag(resolvedSkillDesc) && (
+                  <View style={styles.previewBox}>
+                    <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+                    <ColorPreview text={resolvedSkillDesc} style={styles.preview} />
+                  </View>
+                )}
               </View>
-            ))
+              );
+            })
           )}
 
           <View style={styles.sectionHead}>
@@ -449,6 +520,29 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,
       color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    previewBox: {
+      gap: 4,
+      padding: SPACING.sm,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    previewLabel: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    preview: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 22,
+      color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
     },
