@@ -101,6 +101,15 @@ export const updatePassword = async (password: string) => {
   return { data, error };
 };
 
+/**
+ * التحقق من كلمة المرور الحالية قبل تغييرها.
+ * signInWithPassword بيرجع خطأ لو الكلمة غلط، ولو صح بيجدّد نفس الجلسة.
+ */
+export const verifyCurrentPassword = async (email: string, password: string) => {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return { error };
+};
+
 // (الحساب المسجل بجوجل مالوش كلمة مرور، فبنقوله يدخل بجوجل)
 export const getCurrentAuthProvider = async () => {
   const { data } = await supabase.auth.getSession();
