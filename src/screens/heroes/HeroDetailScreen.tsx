@@ -250,6 +250,7 @@ export default function HeroDetailScreen() {
               alignSelf: "flex-end",
               minHeight: 36,
               paddingHorizontal: 14,
+              marginTop: 58,
               marginBottom: 10,
               borderRadius: 999,
               borderWidth: 1,
