@@ -79,6 +79,12 @@ export default function AdminDashboardScreen() {
             onPress={() => navigation.navigate("AdminReports")}
           />
           <AdminCard
+            title="التعديلات"
+            subtitle="ألوان الحسابات وتخصيص الشكل"
+            icon="color-palette-outline"
+            onPress={() => navigation.navigate("AdminCustomization")}
+          />
+          <AdminCard
             title="إدارة المستخدمين"
             subtitle="بحث، أدوار، ميوت وحظر"
             icon="people-outline"

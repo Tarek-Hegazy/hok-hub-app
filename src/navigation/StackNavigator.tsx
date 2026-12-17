@@ -36,6 +36,7 @@ import AdminSectionViewsScreen from "../screens/admin/AdminSectionViewsScreen";
 import AdminMessagesScreen from "../screens/admin/AdminMessagesScreen";
 import AdminReportsScreen from "../screens/admin/AdminReportsScreen";
 import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
+import AdminCustomizationScreen from "../screens/admin/AdminCustomizationScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -206,6 +207,11 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AdminUsers"
         component={AdminUsersScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminCustomization"
+        component={AdminCustomizationScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
