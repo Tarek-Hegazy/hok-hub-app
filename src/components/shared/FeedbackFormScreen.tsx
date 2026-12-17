@@ -143,7 +143,7 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
             disabled={submitting || !message.trim()}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={[styles.submitText, (submitting || !message.trim()) && styles.submitTextDisabled]}>{submitLabel}</Text>}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -194,6 +194,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     borderRadius: RADIUS.chip,
     backgroundColor: theme.primary,
   },
-  disabledButton: { opacity: 0.55 },
+  disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+  submitTextDisabled: { color: theme.textMuted },
   submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
 });
