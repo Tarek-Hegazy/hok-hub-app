@@ -204,7 +204,9 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    chips: { flexDirection: "row-reverse", gap: SPACING.sm, paddingVertical: 2 },
+    // الويب مش بيقلب ترتيب الصف مع RTL زي الموبايل، فبنكتب الاتجاه صريح عشان
+    // أول نوع حساب (لاعب/عضو) يفضل على اليمين في الاتنين.
+    chips: { flexDirection: "row", gap: SPACING.sm, paddingVertical: 2 },
     chip: {
       minHeight: MIN_TOUCH_TARGET,
       justifyContent: "center",
