@@ -1,3 +1,4 @@
+import { initAccountTypeStyles } from "./src/services/accountTypeStyles";
 import { Platform } from "react-native";
 
 // Wikia/Fandom answer any image request that carries a Referer with a generic

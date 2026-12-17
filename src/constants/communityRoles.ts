@@ -1,4 +1,5 @@
 import { darkColors, lightColors } from "../theme/theme";
+import { getAccountTypeNameColorsFromStyles } from "../services/accountTypeStyles";
 
 export type CommunityColorAccountType = "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "SHOP_OWNER";
 
@@ -15,6 +16,9 @@ export const ACCOUNT_TYPE_NAME_COLORS: Record<CommunityColorAccountType, string[
 };
 
 export function getAccountTypeNameColors(accountType: CommunityColorAccountType, darkMode: boolean): string[] {
+  // الألوان بتيجي من جدول account_type_styles (مع كاش)، ولو مش متاح بترجع للثيم.
+  const fromServer = getAccountTypeNameColorsFromStyles(accountType, darkMode);
+  if (fromServer?.length) return fromServer;
   const palette = paletteFor(darkMode);
   switch (accountType) {
     case "STREAMER":
