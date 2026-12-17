@@ -19,6 +19,9 @@ export type AccountTypeStyleKey =
 interface StylePair {
   light: string[];
   dark: string[];
+  badgeBg?: string;
+  badgeFg?: string;
+  label?: string;
 }
 
 const CACHE_KEY = "hokhub-account-type-styles-v1";
@@ -42,8 +45,13 @@ let styles: Record<string, StylePair> = { ...ACCOUNT_TYPE_STYLE_FALLBACK };
 const normalizeKey = (value: unknown) =>
   String(value ?? "").trim().toUpperCase().replace(/^SHOP_OWNER$/, "STORE_OWNER");
 
-/** الصف ممكن يجي بأسماء أعمدة مختلفة، فبنقرأ أول عمود موجود وصالح. */
+/**
+ * الأعمدة الفعلية: name_color_dark / name_color_light.
+ * القراءة المتسامحة (light_start/light_end ... إلخ) طبقة احتياطية بس.
+ */
 const readColors = (row: Record<string, any>, mode: "light" | "dark"): string[] => {
+  const primary = row[`name_color_${mode}`];
+  if (isHex(primary)) return [primary.trim()];
   const start = row[`${mode}_start`] ?? row[`${mode}_color`] ?? row[`color_${mode}`] ?? row[mode];
   const end = row[`${mode}_end`] ?? row[`${mode}_color_end`] ?? row[`color_${mode}_end`];
   const first = isHex(start) ? start.trim() : null;
@@ -64,6 +72,9 @@ const mergeRows = (rows: any[]) => {
     next[key] = {
       light: light.length ? light : base?.light ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.light,
       dark: dark.length ? dark : base?.dark ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.dark,
+      badgeBg: isHex(row?.badge_bg) ? row.badge_bg.trim() : base?.badgeBg,
+      badgeFg: isHex(row?.badge_fg) ? row.badge_fg.trim() : base?.badgeFg,
+      label: typeof row?.label_ar === "string" && row.label_ar.trim() ? row.label_ar.trim() : base?.label,
     };
   });
   return next;
@@ -97,6 +108,17 @@ export const initAccountTypeStyles = async () => {
   await hydrateAccountTypeStyles();
   void refreshAccountTypeStyles();
 };
+
+/** خلفية ونص بادج نوع الحساب لو الجدول فيه قيم، وإلا null (الثيم هو الافتراضي). */
+export const getAccountTypeBadgeColors = (accountType: string): { bg: string; fg: string } | null => {
+  const pair = styles[normalizeKey(accountType)];
+  if (!pair?.badgeBg || !pair?.badgeFg) return null;
+  return { bg: pair.badgeBg, fg: pair.badgeFg };
+};
+
+/** الاسم العربي للنوع من الجدول لو موجود. */
+export const getAccountTypeLabelFromStyles = (accountType: string): string | null =>
+  styles[normalizeKey(accountType)]?.label ?? null;
 
 export const getAccountTypeNameColorsFromStyles = (
   accountType: string,

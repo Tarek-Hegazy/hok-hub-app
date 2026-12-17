@@ -34,6 +34,7 @@ import UserAvatar from "../profile/UserAvatar";
 import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
+import { getAccountTypeBadgeColors, getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
 import TeamTagBadge from "../shared/TeamTagBadge";
 
 interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () => void }
@@ -56,7 +57,10 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   }, [author?.id]);
 
   const communityAccountType = getCommunityAccountType(author?.account_type);
-  const accountTypeLabel = communityAccountType ? ACCOUNT_TYPE_LABELS[communityAccountType] : "";
+  const accountTypeLabel = communityAccountType
+    ? getAccountTypeLabelFromStyles(communityAccountType) ?? ACCOUNT_TYPE_LABELS[communityAccountType]
+    : "";
+  const accountBadgeColors = communityAccountType ? getAccountTypeBadgeColors(communityAccountType) : null;
   const rank: HokRank | null = author?.rank ? { ...author.rank, rank_key: "community" } : null;
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
@@ -102,7 +106,18 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
                         <TeamTagBadge tag={teamTag} compact />
-                        {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
+                        {!!accountTypeLabel && (
+                          <Text
+                            style={[
+                              styles.communityRoleBadge,
+                              accountBadgeColors
+                                ? { backgroundColor: accountBadgeColors.bg, borderColor: accountBadgeColors.bg, color: accountBadgeColors.fg }
+                                : null,
+                            ]}
+                          >
+                            {accountTypeLabel}
+                          </Text>
+                        )}
                       </View>
                       {/* One line under the name: rank, team tag, the hero and role
                           chips, then the ID. The ID is the first thing that gives
