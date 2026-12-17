@@ -85,6 +85,17 @@ export const sendRecoveryLink = async (email: string) => {
   return { error };
 };
 
+// كود الاستعادة (6 أرقام) بدل اللينك: التمبليت في سوبابيز بيبعت {{ .Token }}.
+export const sendRecoveryCode = async (email: string) => {
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  return { error };
+};
+
+export const verifyRecoveryCode = async (email: string, token: string) => {
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "recovery" });
+  return { data, error };
+};
+
 export const updatePassword = async (password: string) => {
   const { data, error } = await supabase.auth.updateUser({ password });
   return { data, error };

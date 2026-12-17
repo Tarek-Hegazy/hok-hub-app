@@ -32,6 +32,7 @@ export type RootStackParamList = {
   SignUp: undefined;
   ForgotPassword: undefined;
   ResetPassword: undefined;
+  RecoveryCode: { email: string };
 
   // شاشات استكمال البيانات (بتظهر فوق التطبيق عند الحاجة)
   Onboarding: NavigatorScreenParams<OnboardingStackParamList>;

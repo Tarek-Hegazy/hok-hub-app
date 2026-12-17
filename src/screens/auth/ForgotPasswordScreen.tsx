@@ -1,7 +1,7 @@
 // src/screens/auth/ForgotPasswordScreen.tsx
 //
-// نسيت كلمة المرور: بنكتب البريد، سوبابيز تبعت لينك الاستعادة الافتراضي،
-// واللينك بيرجع للتطبيق على شاشة كلمة المرور الجديدة (ResetPasswordScreen).
+// نسيت كلمة المرور: بنكتب البريد، سوبابيز تبعت كود من 6 أرقام،
+// وبعدها RecoveryCodeScreen بتحقق من الكود وتاخد كلمة المرور الجديدة.
 
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
@@ -22,7 +22,6 @@ export default function ForgotPasswordScreen() {
 
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const send = async () => {
@@ -42,53 +41,19 @@ export default function ForgotPasswordScreen() {
     }
     const { error: sendError } = await sendRecoveryLink(clean);
     if (sendError) {
-      setError("تعذّر إرسال اللينك. راجع البريد وجرّب تاني.");
+      setError("تعذّر إرسال الكود. راجع البريد وجرّب تاني.");
       setBusy(false);
       return;
     }
-    setEmail(clean);
-    setSent(true);
     setBusy(false);
+    navigation.navigate("RecoveryCode", { email: clean });
   };
-
-  if (sent) {
-    return (
-      <AuthScaffold
-        title="بص على بريدك"
-        subtitle="بعتنالك لينك لتعيين كلمة مرور جديدة"
-        footer="لو اللينك ما وصلش، بص في مجلد الرسائل غير المرغوب فيها"
-      >
-        <View style={styles.sentBox}>
-          <Ionicons name="mail-unread-outline" size={42} color={theme.primary} />
-          <Text style={styles.sentText}>
-            بعتنا لينك إعادة التعيين على {email}. افتح اللينك وهترجع هنا تختار كلمة المرور الجديدة.
-          </Text>
-        </View>
-        <AuthPrimaryButton
-          label="فتحت اللينك، كمّل"
-          loading={false}
-          onPress={() => navigation.navigate("Auth")}
-          style={styles.primary}
-        />
-        <TouchableOpacity
-          style={styles.secondary}
-          onPress={() => {
-            setSent(false);
-            setError(null);
-          }}
-          accessibilityRole="button"
-        >
-          <Text style={styles.secondaryText}>بريد تاني؟ اكتبه من جديد</Text>
-        </TouchableOpacity>
-      </AuthScaffold>
-    );
-  }
 
   return (
     <AuthScaffold
       title="نسيت كلمة المرور"
-      subtitle="اكتب بريدك ونبعتلك لينك لتعيين كلمة مرور جديدة"
-      footer="اللينك صالح لفترة محدودة وللاستخدام مرة واحدة"
+      subtitle="اكتب بريدك ونبعتلك كود من 6 أرقام"
+      footer="الكود صالح لفترة محدودة وللاستخدام مرة واحدة"
     >
       <AuthField
         first
@@ -103,7 +68,7 @@ export default function ForgotPasswordScreen() {
         error={error}
       />
       <AuthPrimaryButton
-        label="أرسل اللينك"
+        label="أرسل الكود"
         loading={busy}
         onPress={() => void send()}
         style={styles.primary}

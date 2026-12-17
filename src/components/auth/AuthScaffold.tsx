@@ -5,9 +5,8 @@
 // follow the approved login and signup mockups.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
 import { useTheme } from "../../context/ThemeContext";
@@ -37,10 +36,12 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
       <AuthBackButton />
       <View style={styles.body}>
         <View style={styles.brand}>
-          <MaterialCommunityIcons name="hexagon-outline" size={58} color={theme.primary} />
-          <View pointerEvents="none" style={styles.hexInner}>
-            <MaterialCommunityIcons name="hexagon-outline" size={34} color={theme.primary} />
-          </View>
+          <Image
+            source={require("../../../assets/logo.png")}
+            style={styles.brandLogo}
+            resizeMode="contain"
+            accessibilityLabel="شعار HOK Hub"
+          />
         </View>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
@@ -86,6 +87,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   wash: { position: "absolute", top: 0, left: 0, right: 0, height: 340 },
   body: { flex: 1, justifyContent: "center", paddingHorizontal: 22 },
   brand: { alignItems: "center", justifyContent: "center" },
+  brandLogo: { width: 76, height: 76, borderRadius: 38 },
   hexInner: { position: "absolute", alignItems: "center", justifyContent: "center", opacity: 0.35 },
   title: {
     marginTop: 18,
