@@ -11,6 +11,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
+import { RADIUS } from "../theme/layout";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
@@ -338,14 +339,14 @@ export default function CommunityScreen({ route }: Props) {
             ? <ImageWithFallback uri={item.image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
             : <LinearGradient colors={[theme.primary + "4D", theme.card, theme.background]} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 1 }} style={StyleSheet.absoluteFill as any} />}
           <LinearGradient
-            colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.94)"]}
+            colors={theme.scrimStrong as unknown as [string, string, string]}
             locations={[0, 0.42, 1]}
             style={StyleSheet.absoluteFill as any}
           />
           <View style={styles.coverTop}>
             <Text style={styles.coverLabel}>{item.event_label}</Text>
             <View style={styles.viewPill}>
-              <Ionicons name="eye-outline" size={12} color="#F2EADA" />
+              <Ionicons name="eye-outline" size={12} color={theme.onImage} />
               <Text style={styles.viewPillText}>{item.views_count.toLocaleString("ar-EG")}</Text>
             </View>
           </View>
@@ -493,7 +494,7 @@ export default function CommunityScreen({ route }: Props) {
                   <Text style={styles.switchTitle}>التعليقات / المشاركات</Text>
                   <Text style={styles.switchDescription}>{allowComments ? "مفتوحة" : "مقفولة"}</Text>
                 </View>
-                <Switch value={allowComments} onValueChange={setAllowComments} trackColor={{ false: theme.border, true: theme.primary }} thumbColor="#fff" />
+                <Switch value={allowComments} onValueChange={setAllowComments} trackColor={{ false: theme.border, true: theme.primary }} thumbColor={theme.onImage} />
               </View>
               <Text style={styles.fieldLabel}>موعد انتهاء الحدث</Text>
               <View style={styles.suggestionRow}>
@@ -551,10 +552,10 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   header: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 15, paddingTop: 16, paddingBottom: 6 },
   heading: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
   subheading: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
-  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: theme.primaryFill, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 },
+  createButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 4, backgroundColor: theme.primaryFill, borderRadius: RADIUS.md, paddingHorizontal: 12, minHeight: 36, paddingVertical: 8 },
   createText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, fontWeight: "700" },
   archiveFilters: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingBottom: 8 },
-  archiveFilter: { borderRadius: 14, backgroundColor: theme.surface, paddingHorizontal: 12, paddingVertical: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
+  archiveFilter: { borderRadius: RADIUS.card, backgroundColor: theme.surface, paddingHorizontal: 12, minHeight: 36, justifyContent: "center", paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.border },
   archiveFilterActive: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
   archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   archiveFilterTextActive: { color: theme.onPrimaryFill, fontWeight: "700" },
@@ -564,15 +565,15 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   managerActions: { flexDirection: "row", gap: 12 },
   authorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingVertical: 2 },
   authorName: { ...TYPOGRAPHY.caption, fontWeight: "700" },
-  authorNamePill: { backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  authorNameOnPill: { color: "#FFFFFF" },
+  authorNamePill: { backgroundColor: theme.inkPill, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  authorNameOnPill: { color: theme.onImage },
   roleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
-  streamButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 32, borderRadius: 10, backgroundColor: theme.primaryFill },
+  streamButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, backgroundColor: theme.primaryFill },
   streamButtonText: { fontSize: 10.5, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
   expandedContent: { gap: 9, paddingTop: 9, paddingHorizontal: 10, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   closedNotice: { flexDirection: "row-reverse", alignItems: "center", gap: 7, backgroundColor: theme.surfaceElevated, borderRadius: 10, padding: 10 },
   closedNoticeText: { ...TYPOGRAPHY.caption, color: theme.warning, textAlign: "right" },
-  entryButton: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: 6, backgroundColor: theme.primaryFill, borderRadius: 12, paddingVertical: 10 },
+  entryButton: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: 6, backgroundColor: theme.primaryFill, borderRadius: RADIUS.md, minHeight: 40, paddingVertical: 10 },
   entryButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontWeight: "700" },
   entriesHeading: { ...TYPOGRAPHY.caption, color: theme.textPrimary, fontWeight: "700", textAlign: "right" },
   emptyEntries: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
@@ -589,7 +590,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   input: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", backgroundColor: theme.surface, borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderColor: theme.border, marginBottom: 9 },
   multiline: { minHeight: 110, textAlignVertical: "top" },
   suggestionRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginBottom: 10 },
-  suggestionChip: { borderRadius: 14, backgroundColor: theme.surfaceElevated, paddingHorizontal: 9, paddingVertical: 6 },
+  suggestionChip: { borderRadius: RADIUS.card, backgroundColor: theme.surfaceElevated, paddingHorizontal: 10, minHeight: 36, justifyContent: "center", paddingVertical: 8 },
   suggestionChipActive: { backgroundColor: theme.primaryFill },
   suggestionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   suggestionTextActive: { color: theme.onPrimaryFill },
@@ -606,16 +607,16 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   featCover: { height: 150, justifyContent: "flex-end" },
   coverTop: { position: "absolute", top: 10, right: 11, left: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
   coverLabel: { fontSize: 10, lineHeight: 20, paddingHorizontal: 8, borderRadius: 6, overflow: "hidden", color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, backgroundColor: theme.primaryFill },
-  viewPill: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 20, paddingHorizontal: 8, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  viewPillText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: "#F2EADA" },
-  featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 25, color: "#FFFFFF", textAlign: "right", textShadowColor: "rgba(0,0,0,0.75)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
+  viewPill: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 20, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: theme.inkPill, borderWidth: 1, borderColor: theme.goldRim },
+  viewPillText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.onImage },
+  featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 25, color: theme.onImage, textAlign: "right", textShadowColor: theme.textShadowInk, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
   featBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 },
   featDesc: { fontSize: 11.5, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
   featMeta: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
   entriesCountText: { fontSize: 10, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
   featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
-  ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 32, borderRadius: 10, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
+  ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
   ghostButtonText: { fontSize: 10.5, fontFamily: APP_FONT.semibold, color: theme.primary },
   evCard: { backgroundColor: theme.card, borderRadius: 15, borderWidth: 1, borderColor: theme.primary + "3D", overflow: "hidden", marginBottom: 10 },
   evRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, padding: 10 },
