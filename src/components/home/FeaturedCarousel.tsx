@@ -30,7 +30,8 @@ import { resolveDestination } from "../../services/destinations";
 const { width } = Dimensions.get("window");
 
 const CAROUSEL_WIDTH = width - 30;
-const CAROUSEL_HEIGHT = 148;
+// 180 مش 148: نص السلايدات محروق جوه الصور نفسها، والارتفاع القديم كان بيقصّه.
+const CAROUSEL_HEIGHT = 180;
 const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
