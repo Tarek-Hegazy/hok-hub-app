@@ -284,6 +284,9 @@ function AppContent() {
 
   useEffect(() => {
     console.log("App content mounted. Fetching all video views...");
+    // ألوان أنواع الحسابات (الاسم والبادج) بتتحمل من الكاش فورًا وبعدين من
+    // الجدول. من غير النداء ده الشاشات كانت بتفضل على ألوان الثيم.
+    void initAccountTypeStyles();
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());

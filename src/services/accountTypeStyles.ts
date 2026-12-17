@@ -42,6 +42,32 @@ const isHex = (value: unknown): value is string =>
 
 let styles: Record<string, StylePair> = { ...ACCOUNT_TYPE_STYLE_FALLBACK };
 
+/**
+ * المفاتيح اللي جالها صف حقيقي من الجدول. الفرق مهم: لو النوع مالوش صف،
+ * الشاشات بترجع للنص العادي بدل ما تفترض لون.
+ */
+const serverKeys = new Set<string>();
+
+const listeners = new Set<() => void>();
+
+/** بتتنادى لما الألوان تتحدث من الكاش أو السيرفر، عشان الشاشات ترسم تاني. */
+export const subscribeAccountTypeStyles = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+const notify = () => {
+  listeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // مستمع واقع مايوقفش الباقي
+    }
+  });
+};
+
 const normalizeKey = (value: unknown) =>
   String(value ?? "").trim().toUpperCase().replace(/^SHOP_OWNER$/, "STORE_OWNER");
 
@@ -66,6 +92,7 @@ const mergeRows = (rows: any[]) => {
   rows.forEach((row) => {
     const key = normalizeKey(row?.account_type ?? row?.type ?? row?.role);
     if (!key) return;
+    serverKeys.add(key);
     const light = readColors(row, "light");
     const dark = readColors(row, "dark");
     const base = next[key] ?? ACCOUNT_TYPE_STYLE_FALLBACK[key as AccountTypeStyleKey];
@@ -86,7 +113,10 @@ export const hydrateAccountTypeStyles = async () => {
     const raw = await AsyncStorage.getItem(CACHE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) styles = mergeRows(parsed);
+    if (Array.isArray(parsed)) {
+      styles = mergeRows(parsed);
+      notify();
+    }
   } catch {
     // كاش تالف: بنكمل بالـ fallback
   }
@@ -97,6 +127,7 @@ export const refreshAccountTypeStyles = async () => {
     const { data, error } = await supabase.from("account_type_styles").select("*");
     if (error || !Array.isArray(data) || !data.length) return;
     styles = mergeRows(data);
+    notify();
     void AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
   } catch {
     // الجدول مش موجود بعد أو الشبكة وقعت: القيم الحالية تفضل شغالة
@@ -107,6 +138,20 @@ export const refreshAccountTypeStyles = async () => {
 export const initAccountTypeStyles = async () => {
   await hydrateAccountTypeStyles();
   void refreshAccountTypeStyles();
+};
+
+/** فيه صف حقيقي في الجدول للنوع ده؟ */
+export const hasAccountTypeRow = (accountType: string): boolean => serverKeys.has(normalizeKey(accountType));
+
+/**
+ * لون نص الاسم من الجدول للنوع ده في الوضع الحالي، أو null لو النوع مالوش صف.
+ * الشاشات بتستخدم النص العادي (foreground) في حالة الـ null.
+ */
+export const getAccountTypeTextColor = (accountType: string, darkMode: boolean): string | null => {
+  const key = normalizeKey(accountType);
+  if (!serverKeys.has(key)) return null;
+  const colors = darkMode ? styles[key]?.dark : styles[key]?.light;
+  return colors?.length ? colors[0] : null;
 };
 
 /** خلفية ونص بادج نوع الحساب لو الجدول فيه قيم، وإلا null (الثيم هو الافتراضي). */

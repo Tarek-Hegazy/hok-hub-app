@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
 import AdminRing, { getAdminNameStyle, isAdminAccount } from "../components/shared/AdminIdentity";
+import useAccountTypeStyles from "../hooks/useAccountTypeStyles";
 import { RADIUS } from "../theme/layout";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
@@ -54,7 +55,8 @@ interface Props {
 }
 
 export default function CommunityScreen({ route }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  useAccountTypeStyles();
   const bottom = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme, bottom), [theme, bottom]);
   const teamTags = useTeamTags();
@@ -269,7 +271,7 @@ export default function CommunityScreen({ route }: Props) {
       ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF")
       : [theme.textPrimary];
     const admin = isAdminAccount(author.account_type);
-    const adminName = admin ? getAdminNameStyle(theme) : null;
+    const adminName = admin ? getAdminNameStyle(theme, "a", false, mode === "dark") : null;
     return (
       <Pressable onPress={onPress} style={styles.authorRow}>
         <AdminRing accountType={author.account_type} radius={16}>

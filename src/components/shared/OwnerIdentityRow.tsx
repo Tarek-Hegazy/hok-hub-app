@@ -19,6 +19,7 @@ import UserAvatar from "../profile/UserAvatar";
 import GradientText from "./GradientText";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
 import AdminRing, { getAdminNameStyle, isAdminAccount } from "./AdminIdentity";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {
   ownerId: string;
@@ -56,6 +57,7 @@ export default function OwnerIdentityRow({
   avatarSide = "start",
 }: Props) {
   const { theme, mode } = useTheme();
+  useAccountTypeStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
   const navigation = useNavigation<any>();
@@ -69,7 +71,7 @@ export default function OwnerIdentityRow({
     : [theme.textPrimary];
   const nameColor = nameColors[0];
   const admin = showAdminFrame && isAdminAccount(accountType);
-  const adminNameStyle = admin ? getAdminNameStyle(theme, adminVariant) : null;
+  const adminNameStyle = admin ? getAdminNameStyle(theme, adminVariant, onImage, mode === "dark") : null;
 
   const openProfile = async () => {
     // اسمك انت: روح على تبويب حسابي بدل ما تفتح شيت البروفايل العام.

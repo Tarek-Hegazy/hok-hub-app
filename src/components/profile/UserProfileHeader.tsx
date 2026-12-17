@@ -18,7 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { Profile } from "../../store/slices/profileSlice";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
-import { ThemeColors } from "../../theme/theme";
+import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import GradientText from "../shared/GradientText";
@@ -27,6 +27,7 @@ import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {
   profile: Profile;
@@ -53,6 +54,8 @@ export default function UserProfileHeader({
   editable = true,
 }: Props) {
   const { height: windowHeight } = useWindowDimensions();
+  useAccountTypeStyles();
+  const darkMode = isDarkTheme(theme);
   // The mockup sizes the band from the viewport (100vh - 576, clamped), so the
   // page keeps the same shape on a tall phone instead of stretching the art.
   const bandHeight = Math.max(200, Math.min(290, windowHeight - 610));
@@ -64,9 +67,11 @@ export default function UserProfileHeader({
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
   const adminIdentity = isAdminAccount(profile.account_type);
-  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme, "a") : null;
+  // The name sits on the artwork, so it keeps its shadow; its colour is the one
+  // saved for the account type, per theme.
+  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme, "a", true, darkMode) : null;
   const usernameColors = communityAccountType
-    ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
+    ? getAccountTypeNameColors(communityAccountType, darkMode)
     : ["#FFFFFF"];
   const usernameFont = APP_FONT.bold;
 

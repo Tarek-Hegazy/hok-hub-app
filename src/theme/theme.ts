@@ -159,6 +159,12 @@ export interface ThemeColors {
   contentOverlay: string;
 }
 
+/**
+ * الوضع الحالي من الألوان نفسها، للكومبوننتس اللي بتاخد theme كـ prop مش من
+ * useTheme. النص الأساسي في الدارك أبيض وفي اللايت حبر غامق.
+ */
+export const isDarkTheme = (theme: ThemeColors): boolean => theme.textPrimary === "#FFFFFF";
+
 export const darkColors: ThemeColors = {
   tierS: "#D4A84F",
   tierA: "#6DBB4F",

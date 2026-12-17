@@ -32,6 +32,7 @@ import RankBadge from "../shared/RankBadge";
 import BottomSheet from "../shared/BottomSheet";
 import UserAvatar from "../profile/UserAvatar";
 import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
 import { getAccountTypeBadgeColors, getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
@@ -41,7 +42,8 @@ interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () 
 
 
 export default function PublicProfileBottomSheet({ visible, author, onClose }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  useAccountTypeStyles();
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
@@ -101,7 +103,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                     <View style={styles.userInfoText}>
                       <View style={styles.nameAndBadgeContainer}>
                         {isAdminAccount(author.account_type)
-                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b", true)]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
+                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b", true, mode === "dark")]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
                           : usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}

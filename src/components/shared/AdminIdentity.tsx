@@ -5,6 +5,7 @@ import { StyleSheet, TextStyle, View, ViewStyle } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
+import { getAccountTypeTextColor } from "../../services/accountTypeStyles";
 
 /**
  * نسخة الإطار:
@@ -44,21 +45,22 @@ export const ADMIN_NAME_ON_IMAGE = "#E0564C";
 export function getAdminNameStyle(
   theme: ThemeColors,
   variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
-  /** الاسم واقف على صورة/سكريم، فلازم يفضل أبيض زي باقي الأسماء هناك. */
+  /** الاسم واقف على صورة/سكريم، فبياخد ظل عشان يفضل مقروء. */
   onImage = false,
+  /** وضع الثيم: اللون بيتغير مع الوضع زي الجدول (light/dark). */
+  darkMode = false,
 ): TextStyle {
-  if (variant === "b") {
-    // اسم الإدارة على البانر بلونه الأحمر الدموي. الدرجة أفتح شوية من الأحمر
-    // الغامق عشان تفضل فوق 4.5:1 على السكريم الغامق، ومعاها ظل خفيف.
-    return {
-      color: onImage ? theme.nameAdminOnImage : theme.nameAdmin,
-      fontFamily: APP_FONT.bold,
-      ...(onImage
-        ? { textShadowColor: "rgba(0,0,0,0.85)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }
-        : null),
-    };
-  }
-  return { color: theme.primary, fontFamily: APP_FONT.bold };
+  // لون اسم الإدارة من جدول account_type_styles (نفس اللون اللي بيتحفظ في
+  // شاشة «ألوان الحسابات»). لو النوع مالوش صف، النص العادي.
+  const tableColor = getAccountTypeTextColor("ADMIN", darkMode);
+  const color = tableColor ?? theme.textPrimary;
+  return {
+    color,
+    fontFamily: APP_FONT.bold,
+    ...(onImage
+      ? { textShadowColor: "rgba(0,0,0,0.85)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }
+      : null),
+  };
 }
 
 interface AdminRingProps {
