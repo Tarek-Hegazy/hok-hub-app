@@ -384,7 +384,7 @@ export default function TeamDetailScreen() {
           <View style={{ flex: 1, alignItems: "flex-end" }}>
             <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
           </View>
-          <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="contain" />
+          <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
@@ -407,7 +407,7 @@ export default function TeamDetailScreen() {
                 <View style={{ gap: 10 }}>
                   <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
                   <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
-                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card, backgroundColor: theme.surface }} contentFit="contain" />
+                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card, backgroundColor: theme.surface }} contentFit="cover" />
                     <Text style={styles.hint}>تغيير صورة الفريق</Text>
                   </TouchableOpacity>
                   <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
@@ -548,7 +548,7 @@ export default function TeamDetailScreen() {
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
                   <Ionicons name="chevron-forward" size={22} color={theme.primary} />
                 </TouchableOpacity>
-                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="contain" />
+                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
                   <View style={styles.nameRow}>
                     <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>

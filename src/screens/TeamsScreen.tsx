@@ -416,7 +416,7 @@ export default function TeamsScreen() {
                 onPress={() => navigation.navigate("TeamDetail", { teamId: item.id })}
               >
                 <View style={styles.cardRow}>
-                  <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="contain" />
+                  <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
                   <View style={styles.cardInfo}>
                     <View style={styles.nameRow}>
                       <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
@@ -500,7 +500,7 @@ export default function TeamsScreen() {
             <Text style={styles.label}>صورة الفريق</Text>
             <TouchableOpacity style={styles.imagePick} onPress={() => void pickTeamImage()}>
               {imageUri ? (
-                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="contain" />
+                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="cover" />
               ) : (
                 <Ionicons name="image-outline" size={26} color={theme.primary} />
               )}
