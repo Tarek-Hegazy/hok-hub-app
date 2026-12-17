@@ -82,7 +82,7 @@ export default function MarqueeText({ text, style }: Props) {
           onLayout={(event) => {
             if (Platform.OS !== "web") setTextWidth(event.nativeEvent.layout.width);
           }}
-          style={[styles.text, style]}
+          style={[styles.text, Platform.OS === "web" ? ({ textOverflow: "clip" } as any) : null, style]}
         >
           {text}
         </Text>

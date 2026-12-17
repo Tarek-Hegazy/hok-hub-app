@@ -64,13 +64,37 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const heroName = allHeroes.find((hero) => String(hero.id) === String(author?.tags?.main_hero_id ?? ""))?.name?.ar ?? null;
   const roles = author?.tags?.roles ?? [];
 
-  // One line only: the chips keep their full size, and the ID is the block that
-  // steps aside when the line has no room left for it.
+  // One line only, and the ID never leaves it: the rank, the team badge and the
+  // ID keep their place, and the hero/role chips are the ones that give way,
+  // folding into a single "+N" chip when the line runs out of room.
+  const GAP = 5;
+  const chips = [
+    ...(heroName ? [{ key: "hero", label: heroName }] : []),
+    ...(roles.length ? [{ key: "roles", label: roles.join(" · ") }] : []),
+  ];
   const [rowWidth, setRowWidth] = useState(0);
-  const [chipsWidth, setChipsWidth] = useState(0);
+  const [rankWidth, setRankWidth] = useState(0);
+  const [teamWidth, setTeamWidth] = useState(0);
   const [idWidth, setIdWidth] = useState(0);
-  const idDropped =
-    rowWidth > 0 && chipsWidth > 0 && idWidth > 0 && chipsWidth + idWidth + 5 > rowWidth;
+  const [chipWidths, setChipWidths] = useState<number[]>([]);
+  const fixedWidth =
+    rankWidth + teamWidth + idWidth + (rank ? GAP : 0) + (teamTag ? GAP : 0) + GAP;
+  const room = rowWidth > 0 && fixedWidth > 0 ? rowWidth - fixedWidth : Number.POSITIVE_INFINITY;
+  const budget = Number.isFinite(room) ? room - 30 : room;
+  const shown: number[] = [];
+  let used = 0;
+  chips.forEach((chip, index) => {
+    const width = chipWidths[index] ?? 0;
+    if (width === 0) {
+      shown.push(index);
+      return;
+    }
+    if (used + width + GAP <= budget) {
+      shown.push(index);
+      used += width + GAP;
+    }
+  });
+  const hidden = chips.length - shown.length;
 
   const copyId = async () => {
     if (!author?.short_id) return;
@@ -113,27 +137,43 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           chips, then the ID. The ID is the first thing that gives
                           way when the line runs out of room. */}
                       <View style={styles.metaRow} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
-                        <View style={styles.metaChips} onLayout={(e) => setChipsWidth(e.nativeEvent.layout.width)}>
                         {rank && (
-                          <View style={styles.rankChip}>
+                          <View style={styles.rankChip} onLayout={(e) => setRankWidth(e.nativeEvent.layout.width)}>
                             <RankBadge rank={rank} size={20} />
                             <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>
                           </View>
                         )}
-                        <TeamTagBadge tag={teamTag} />
-                        {!!heroName && (
-                          <View style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{heroName}</Text></View>
-                        )}
-                        {roles.map((role) => (
-                          <View key={role} style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{role}</Text></View>
-                        ))}
+                        <View onLayout={(e) => setTeamWidth(e.nativeEvent.layout.width)}>
+                          <TeamTagBadge tag={teamTag} />
                         </View>
-                        {!idDropped && (
+                        {shown.map((index) => (
+                          <View key={chips[index].key} style={styles.tagChip}>
+                            <Text style={styles.tagChipText} numberOfLines={1}>{chips[index].label}</Text>
+                          </View>
+                        ))}
+                        {hidden > 0 && (
+                          <View style={styles.tagChip}><Text style={styles.tagChipText}>+{hidden}</Text></View>
+                        )}
                         <Pressable style={styles.idContainer} onLayout={(e) => setIdWidth(e.nativeEvent.layout.width)} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
                           <Ionicons name="copy-outline" size={12} color={theme.onImage} />
                           <Text style={styles.shortId} numberOfLines={1}>{author.short_id ?? "—"}</Text>
                         </Pressable>
-                        )}
+                        {/* Invisible copies, only here to measure each chip once. */}
+                        <View style={styles.measureRow} pointerEvents="none">
+                          {chips.map((chip, index) => (
+                            <View
+                              key={chip.key}
+                              style={styles.tagChip}
+                              onLayout={(e) => setChipWidths((prev) => {
+                                const next = [...prev];
+                                next[index] = e.nativeEvent.layout.width;
+                                return next;
+                              })}
+                            >
+                              <Text style={styles.tagChipText}>{chip.label}</Text>
+                            </View>
+                          ))}
+                        </View>
                       </View>
                     </View>
                   </View>
@@ -192,7 +232,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   // Every chip can give up a little width with an ellipsis, and the ID gives up
   // the most, so nothing is ever sliced down the middle.
   rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 0 },
-  metaChips: { flexDirection: "row-reverse", alignItems: "center", gap: 5, flexShrink: 0 },
+  measureRow: { position: "absolute", top: 0, left: -9999, flexDirection: "row-reverse", alignItems: "center", gap: 5, opacity: 0 },
   subtitleText: {
     fontFamily: APP_FONT.semibold,
     fontSize: 11,
