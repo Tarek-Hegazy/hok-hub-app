@@ -14,6 +14,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import AdminRing, { isAdminAccount } from "../components/shared/AdminIdentity";
 import useAccountTypeStyles from "../hooks/useAccountTypeStyles";
 import { RADIUS } from "../theme/layout";
+import { CHIP } from "../theme/chips";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
@@ -344,6 +345,27 @@ export default function CommunityScreen({ route }: Props) {
 
   const entriesLabel = (count: number) => `${count} مشاركة`;
 
+  const postBadges = (item: CommunityEvent, onImage = false) => {
+    if (item.is_pinned !== true && item.is_official !== true) return null;
+    const textColor = onImage ? theme.onImage : theme.primary;
+    return (
+      <View style={styles.badgeRow}>
+        {item.is_pinned === true && (
+          <View style={[styles.badge, onImage ? styles.badgeOnImage : styles.badgePlain]}>
+            <Ionicons name="pin" size={9} color={textColor} />
+            <Text style={[styles.badgeText, { color: textColor }]}>مثبّت</Text>
+          </View>
+        )}
+        {item.is_official === true && (
+          <View style={[styles.badge, onImage ? styles.badgeOnImage : styles.badgePlain]}>
+            <Ionicons name="shield-checkmark" size={9} color={textColor} />
+            <Text style={[styles.badgeText, { color: textColor }]}>إعلان رسمي</Text>
+          </View>
+        )}
+      </View>
+    );
+  };
+
   const renderFeatured = (item: CommunityEvent) => {
     const expanded = expandedEventIds.includes(item.id);
     const hasStream = /^https?:\/\//i.test(item.stream_url ?? "");
@@ -359,7 +381,10 @@ export default function CommunityScreen({ route }: Props) {
             style={StyleSheet.absoluteFill as any}
           />
           <View style={styles.coverTop}>
-            <Text style={styles.coverLabel}>{item.event_label}</Text>
+            <View style={styles.badgeRow}>
+              <Text style={styles.coverLabel}>{item.event_label}</Text>
+              {postBadges(item, true)}
+            </View>
             <View style={styles.viewPill}>
               <Ionicons name="eye-outline" size={12} color={theme.onImage} />
               <Text style={styles.viewPillText}>{item.views_count.toLocaleString("ar-EG")}</Text>
@@ -408,6 +433,7 @@ export default function CommunityScreen({ route }: Props) {
           <View style={styles.evInfo}>
             <View style={styles.evTop}>
               <Text style={styles.evLabel}>{item.event_label}</Text>
+              {postBadges(item)}
               <View style={styles.evViews}>
                 <Ionicons name="eye-outline" size={11} color={theme.textMuted} />
                 <Text style={styles.evViewsText}>{item.views_count.toLocaleString("ar-EG")}</Text>
@@ -638,6 +664,19 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   thumb: { width: 62, height: 62, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: theme.primary + "59", backgroundColor: theme.surfaceElevated },
   evInfo: { flex: 1, minWidth: 0 },
   evTop: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  badgeRow: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+  badge: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 3,
+    height: 18,
+    paddingHorizontal: 6,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+  },
+  badgeOnImage: { backgroundColor: theme.inkPill, borderColor: theme.goldRim },
+  badgePlain: { backgroundColor: theme.primary + "1A", borderColor: theme.primary + "33" },
+  badgeText: { ...CHIP, fontSize: 9, lineHeight: 12 },
   evLabel: { fontSize: TYPE.caption, lineHeight: 18, paddingHorizontal: 6, borderRadius: 6, overflow: "hidden", color: theme.primary, fontFamily: APP_FONT.bold, backgroundColor: theme.primary + "1A", borderWidth: 1, borderColor: theme.primary + "33" },
   evViews: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
   evViewsText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
