@@ -35,7 +35,18 @@ interface HeroRow {
   description: any;
   playstyleGuide: any;
   guideVideos: any;
+  skills: any;
   image_url: string | null;
+}
+
+interface SkillDraft {
+  nameAr: string;
+  descAr: string;
+}
+
+interface VideoDraft {
+  youtubeId: string;
+  title: string;
 }
 
 const textOf = (value: any): string => {
@@ -65,15 +76,16 @@ export default function AdminHeroContentScreen() {
     descriptionAr: "",
     descriptionEn: "",
     playstyleAr: "",
-    videoId: "",
   });
+  const [skills, setSkills] = useState<SkillDraft[]>([]);
+  const [videos, setVideos] = useState<VideoDraft[]>([]);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("heroes")
-      .select("id,name,hero_title,description,playstyleGuide,guideVideos,image_url")
+      .select("id,name,hero_title,description,playstyleGuide,guideVideos,skills,image_url")
       .order("name", { ascending: true });
     if (error) {
       Toast.show({ type: "error", text1: "مقدرتش أقرأ الأبطال", text2: error.message.slice(0, 80) });
@@ -89,7 +101,6 @@ export default function AdminHeroContentScreen() {
   }, [load]);
 
   const pick = (hero: HeroRow) => {
-    const video = Array.isArray(hero.guideVideos) ? hero.guideVideos[0] : null;
     setSelected(hero);
     setForm({
       nameAr: textOf(hero.name),
@@ -98,8 +109,21 @@ export default function AdminHeroContentScreen() {
       descriptionAr: textOf(hero.description),
       descriptionEn: textEnOf(hero.description),
       playstyleAr: textOf(hero.playstyleGuide),
-      videoId: (video?.youtubeId ?? video?.videoId ?? "") as string,
     });
+    const rawSkills = Array.isArray(hero.skills) ? hero.skills : [];
+    setSkills(
+      rawSkills.map((skill: any) => ({
+        nameAr: textOf(skill?.name ?? skill?.skillName),
+        descAr: textOf(skill?.description ?? skill?.skillDesc),
+      })),
+    );
+    const rawVideos = Array.isArray(hero.guideVideos) ? hero.guideVideos : [];
+    setVideos(
+      rawVideos.map((video: any) => ({
+        youtubeId: (video?.youtubeId ?? video?.videoId ?? "") as string,
+        title: textOf(video?.title),
+      })),
+    );
   };
 
   const save = async () => {
@@ -114,12 +138,25 @@ export default function AdminHeroContentScreen() {
       return { ...base, ar: ar.trim(), en: en.trim() };
     };
     const existingVideos = Array.isArray(selected.guideVideos) ? selected.guideVideos : [];
-    const guideVideos = form.videoId.trim()
-      ? [
-          { ...(existingVideos[0] ?? {}), youtubeId: form.videoId.trim() },
-          ...existingVideos.slice(1),
-        ]
-      : existingVideos;
+    const guideVideos = videos
+      .filter((video) => video.youtubeId.trim())
+      .map((video, index) => ({
+        ...(existingVideos[index] ?? {}),
+        youtubeId: video.youtubeId.trim(),
+        title: video.title.trim() || (existingVideos[index]?.title ?? null),
+      }));
+    const existingSkills = Array.isArray(selected.skills) ? selected.skills : [];
+    const nextSkills = existingSkills.map((skill: any, index: number) => {
+      const draft = skills[index];
+      if (!draft) return skill;
+      return {
+        ...skill,
+        name: skill?.name ? merge(skill.name, draft.nameAr, textEnOf(skill.name)) : draft.nameAr,
+        description: skill?.description
+          ? merge(skill.description, draft.descAr, textEnOf(skill.description))
+          : draft.descAr,
+      };
+    });
 
     const { error } = await supabase
       .from("heroes")
@@ -129,6 +166,7 @@ export default function AdminHeroContentScreen() {
         description: merge(selected.description, form.descriptionAr, form.descriptionEn),
         playstyleGuide: merge(selected.playstyleGuide, form.playstyleAr, textEnOf(selected.playstyleGuide)),
         guideVideos,
+        skills: nextSkills,
         updated_at: new Date().toISOString(),
       })
       .eq("id", selected.id);
@@ -214,16 +252,93 @@ export default function AdminHeroContentScreen() {
             textAlignVertical="top"
           />
 
-          <Text style={styles.label}>لينك فيديو الشرح (YouTube ID)</Text>
-          <TextInput
-            value={form.videoId}
-            onChangeText={(v) => setForm({ ...form, videoId: v })}
-            style={[styles.input, styles.ltrInput]}
-            placeholder="dQw4w9WgXcQ"
-            placeholderTextColor={theme.textMuted}
-            autoCapitalize="none"
-            maxLength={20}
-          />
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>المهارات ({skills.length})</Text>
+          </View>
+          {skills.length === 0 ? (
+            <Text style={styles.hint}>البطل ده مفيهوش مهارات مسجلة.</Text>
+          ) : (
+            skills.map((skill, index) => (
+              <View key={`skill-${index}`} style={styles.skillBox}>
+                <Text style={styles.skillIndex}>مهارة {index + 1}</Text>
+                <TextInput
+                  value={skill.nameAr}
+                  onChangeText={(v) => {
+                    const next = [...skills];
+                    next[index] = { ...skill, nameAr: v };
+                    setSkills(next);
+                  }}
+                  style={styles.input}
+                  placeholder="اسم المهارة"
+                  placeholderTextColor={theme.textMuted}
+                  maxLength={60}
+                />
+                <TextInput
+                  value={skill.descAr}
+                  onChangeText={(v) => {
+                    const next = [...skills];
+                    next[index] = { ...skill, descAr: v };
+                    setSkills(next);
+                  }}
+                  style={[styles.input, styles.multiline]}
+                  placeholder="وصف المهارة"
+                  placeholderTextColor={theme.textMuted}
+                  multiline
+                  maxLength={800}
+                  textAlignVertical="top"
+                />
+              </View>
+            ))
+          )}
+
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>فيديوهات الشرح ({videos.length})</Text>
+            <TouchableOpacity
+              onPress={() => setVideos([...videos, { youtubeId: "", title: "" }])}
+              style={styles.addButton}
+              accessibilityRole="button"
+            >
+              <Ionicons name="add" size={14} color={theme.primary} />
+              <Text style={styles.addText}>إضافة فيديو</Text>
+            </TouchableOpacity>
+          </View>
+          {videos.map((video, index) => (
+            <View key={`video-${index}`} style={styles.videoRow}>
+              <TextInput
+                value={video.youtubeId}
+                onChangeText={(v) => {
+                  const next = [...videos];
+                  next[index] = { ...video, youtubeId: v };
+                  setVideos(next);
+                }}
+                style={[styles.input, styles.videoInput, styles.ltrInput]}
+                placeholder="YouTube ID"
+                placeholderTextColor={theme.textMuted}
+                autoCapitalize="none"
+                maxLength={20}
+              />
+              <TextInput
+                value={video.title}
+                onChangeText={(v) => {
+                  const next = [...videos];
+                  next[index] = { ...video, title: v };
+                  setVideos(next);
+                }}
+                style={[styles.input, styles.videoTitle]}
+                placeholder="عنوان الفيديو"
+                placeholderTextColor={theme.textMuted}
+                maxLength={80}
+              />
+              <TouchableOpacity
+                onPress={() => setVideos(videos.filter((_, i) => i !== index))}
+                style={styles.removeButton}
+                accessibilityRole="button"
+                accessibilityLabel="حذف الفيديو"
+              >
+                <Ionicons name="trash-outline" size={14} color={theme.error} />
+              </TouchableOpacity>
+            </View>
+          ))}
 
           <TouchableOpacity
             style={[styles.primaryButton, saving && styles.disabledButton]}
@@ -318,6 +433,64 @@ const createStyles = (theme: ThemeColors) =>
     },
     ltrInput: { writingDirection: "ltr", textAlign: "left" },
     multiline: { minHeight: 96 },
+    sectionHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: SPACING.sm,
+    },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    hint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    skillBox: {
+      gap: 6,
+      padding: SPACING.sm,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    skillIndex: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption,
+      color: theme.primary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    addButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 3,
+      minHeight: 32,
+      paddingHorizontal: SPACING.sm,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+    },
+    addText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.primary, writingDirection: "rtl" },
+    videoRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    videoInput: { width: 130 },
+    videoTitle: { flex: 1 },
+    removeButton: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
     primaryButton: {
       minHeight: MIN_TOUCH_TARGET + 4,
       alignItems: "center",
