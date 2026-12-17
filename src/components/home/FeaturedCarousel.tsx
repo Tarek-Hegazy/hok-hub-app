@@ -43,9 +43,14 @@ const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 // the carousel is exactly the three designed slides. Flip this to bring them back.
 const SHOW_REMOTE_CAROUSEL = false;
 
-// سلايد المجتمع بقت سلايد مصممة (نص حقيقي) بدل ما النص يبقى محروق جوه الصورة
-// وحجمه صغير ومقطوع — شوف renderCommunity تحت.
 const BAKED_SLIDES = [
+  {
+    id: "community",
+    image: require("../../assets/images/carousel/slide3_community.jpg"),
+    badge: "المجتمع",
+    cta: "انضم للمجتمع",
+    target: "Community",
+  },
   {
     id: "season-updates",
     image: require("../../assets/images/carousel/slide1_updates.jpg"),
@@ -73,10 +78,7 @@ type BakedSlide = {
 
 type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 
-// سلايد المجتمع: الصورة نفسها، بس النص نص حقيقي مقروء فوقها.
-type CommunitySlide = { kind: "community"; id: string; target: string };
-
-type Slide = BakedSlide | RemoteSlide | CommunitySlide;
+type Slide = BakedSlide | RemoteSlide;
 
 export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
@@ -105,7 +107,6 @@ export default function FeaturedCarousel() {
     });
 
     return [
-      { kind: "community", id: "community", target: "Community" } as Slide,
       ...BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide })),
       ...(SHOW_REMOTE_CAROUSEL
         ? remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item }))
@@ -144,7 +145,7 @@ export default function FeaturedCarousel() {
 
   const handlePress = async (slide: Slide) => {
     try {
-      if (slide.kind === "baked" || slide.kind === "community") {
+      if (slide.kind === "baked") {
         navigation.navigate(slide.target);
         return;
       }
@@ -201,36 +202,6 @@ export default function FeaturedCarousel() {
           style={styles.bakedCtaArrow}
         />
       </LinearGradient>
-    </TouchableOpacity>
-  );
-
-  const renderCommunity = (slide: CommunitySlide) => (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      style={styles.card}
-      onPress={() => void handlePress(slide)}
-      accessibilityRole="button"
-      accessibilityLabel="أول مجتمع عربي لـ Honor of Kings"
-    >
-      <ExpoImage
-        source={require("../../assets/images/carousel/slide3_community.jpg")}
-        style={styles.image}
-        contentFit="cover"
-        cachePolicy="memory-disk"
-      />
-      <LinearGradient
-        colors={theme.scrimHero}
-        locations={[0, 0.42, 0.72, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-      <View style={styles.welcomeBody}>
-        <Text style={styles.welcomeTitle} numberOfLines={2}>أول مجتمع عربي لـ Honor of Kings</Text>
-        <Text style={styles.welcomeSub} numberOfLines={1}>أبطال، معدات، تحديثات وتصويت في مكان واحد.</Text>
-      </View>
-      <View style={styles.welcomeCta}>
-        <Text style={styles.welcomeCtaText}>انضم للمجتمع</Text>
-        <Ionicons name="chevron-back" size={12} color={theme.onPrimaryFill} />
-      </View>
     </TouchableOpacity>
   );
 
@@ -302,11 +273,7 @@ export default function FeaturedCarousel() {
           applyIndex(absoluteProgress)
         }
         renderItem={({ item }) =>
-          item.kind === "baked"
-            ? renderBaked(item)
-            : item.kind === "community"
-              ? renderCommunity(item)
-              : renderRemote(item.item)
+          item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
         }
       />
 
@@ -349,45 +316,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: CAROUSEL_WIDTH - 2,
       height: CAROUSEL_HEIGHT - 2,
     },
-
-    welcomeCard: { justifyContent: "center" },
-    welcomeBody: { paddingHorizontal: SPACING.lg, paddingBottom: 34, gap: 3, alignItems: "flex-end" },
-    welcomeKicker: {
-      fontFamily: TYPOGRAPHY.button.fontFamily,
-      fontSize: 10.5,
-      letterSpacing: 0.4,
-      color: theme.primary,
-      writingDirection: "rtl",
-    },
-    welcomeTitle: {
-      fontFamily: TYPOGRAPHY.button.fontFamily,
-      fontSize: 18,
-      lineHeight: 24,
-      color: theme.textPrimary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    welcomeSub: {
-      fontFamily: TYPOGRAPHY.button.fontFamily,
-      fontSize: 12,
-      lineHeight: 18,
-      color: theme.textSecondary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    welcomeCta: {
-      position: "absolute",
-      left: SPACING.lg,
-      bottom: 12,
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 4,
-      paddingVertical: 5,
-      paddingHorizontal: 12,
-      borderRadius: RADIUS.pill,
-      backgroundColor: theme.primaryFill,
-    },
-    welcomeCtaText: { fontFamily: TYPOGRAPHY.button.fontFamily, fontSize: 12, color: theme.onPrimaryFill, writingDirection: "rtl" },
 
     // --- designed slides: badge, CTA and pagination only ---
 
