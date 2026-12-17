@@ -78,7 +78,10 @@ type BakedSlide = {
 
 type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 
-type Slide = BakedSlide | RemoteSlide;
+// سلايد الترحيب: نص مصمم بدل صورة، لأن نص الصورة القديمة كان صغير ومقطوع.
+type WelcomeSlide = { kind: "welcome"; id: string; target: string };
+
+type Slide = BakedSlide | RemoteSlide | WelcomeSlide;
 
 export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
@@ -107,6 +110,7 @@ export default function FeaturedCarousel() {
     });
 
     return [
+      { kind: "welcome", id: "welcome", target: "ExploreMore" } as Slide,
       ...BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide })),
       ...(SHOW_REMOTE_CAROUSEL
         ? remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item }))
@@ -145,7 +149,7 @@ export default function FeaturedCarousel() {
 
   const handlePress = async (slide: Slide) => {
     try {
-      if (slide.kind === "baked") {
+      if (slide.kind === "baked" || slide.kind === "welcome") {
         navigation.navigate(slide.target);
         return;
       }
@@ -202,6 +206,32 @@ export default function FeaturedCarousel() {
           style={styles.bakedCtaArrow}
         />
       </LinearGradient>
+    </TouchableOpacity>
+  );
+
+  const renderWelcome = (slide: WelcomeSlide) => (
+    <TouchableOpacity
+      activeOpacity={0.9}
+      style={[styles.card, styles.welcomeCard]}
+      onPress={() => void handlePress(slide)}
+      accessibilityRole="button"
+      accessibilityLabel="مرحباً بك في HOK Hub"
+    >
+      <LinearGradient
+        colors={theme.cardGradient}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={StyleSheet.absoluteFillObject}
+      />
+      <View style={styles.welcomeBody}>
+        <Text style={styles.welcomeKicker}>أول مجتمع عربي</Text>
+        <Text style={styles.welcomeTitle}>مرحباً بك في HOK Hub</Text>
+        <Text style={styles.welcomeSub}>أبطال، معدات، تحديثات وتصويت — كله في مكان واحد.</Text>
+      </View>
+      <View style={styles.welcomeCta}>
+        <Text style={styles.welcomeCtaText}>استكشف الآن</Text>
+        <Ionicons name="chevron-back" size={12} color={theme.onPrimaryFill} />
+      </View>
     </TouchableOpacity>
   );
 
@@ -273,7 +303,11 @@ export default function FeaturedCarousel() {
           applyIndex(absoluteProgress)
         }
         renderItem={({ item }) =>
-          item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
+          item.kind === "baked"
+            ? renderBaked(item)
+            : item.kind === "welcome"
+              ? renderWelcome(item)
+              : renderRemote(item.item)
         }
       />
 
@@ -316,6 +350,45 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: CAROUSEL_WIDTH - 2,
       height: CAROUSEL_HEIGHT - 2,
     },
+
+    welcomeCard: { justifyContent: "center" },
+    welcomeBody: { paddingHorizontal: SPACING.lg, paddingBottom: 34, gap: 3, alignItems: "flex-end" },
+    welcomeKicker: {
+      fontFamily: TYPOGRAPHY.button.fontFamily,
+      fontSize: 10.5,
+      letterSpacing: 0.4,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    welcomeTitle: {
+      fontFamily: TYPOGRAPHY.button.fontFamily,
+      fontSize: 19,
+      lineHeight: 25,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    welcomeSub: {
+      fontFamily: TYPOGRAPHY.button.fontFamily,
+      fontSize: 12,
+      lineHeight: 18,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    welcomeCta: {
+      position: "absolute",
+      left: SPACING.lg,
+      bottom: 12,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      paddingVertical: 5,
+      paddingHorizontal: 12,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+    },
+    welcomeCtaText: { fontFamily: TYPOGRAPHY.button.fontFamily, fontSize: 12, color: theme.onPrimaryFill, writingDirection: "rtl" },
 
     // --- designed slides: badge, CTA and pagination only ---
 

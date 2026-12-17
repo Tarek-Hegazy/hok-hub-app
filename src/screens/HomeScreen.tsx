@@ -9,6 +9,7 @@ import {
   ScrollView,
   I18nManager,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
@@ -35,7 +36,6 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
-import SectionEditGate from "../components/admin/SectionEditGate";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -48,6 +48,18 @@ const CARD_IMAGES: Record<string, any> = {
   emblems: require("../assets/images/cards/emblems.jpg"),
   spells: require("../assets/images/cards/spells.jpg"),
 };
+
+// شبكة «استكشف الأقسام»: ستة عناصر، اتنين في السطر (2×3). الأركانا ومقارنة
+// البيلد اتشالوا من هنا بقرار طارق (الأهم الأبطال والمعدات)، والاتنين ليهم
+// مكان في «استكشف المزيد». أي عنصر جديد بيتضاف في القايمة دي وبس.
+const EXPLORE_ITEMS = [
+  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
+  { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
+  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList", img: require("../assets/images/cards/spells.jpg") },
+  { key: "updates", title: "التحديثات", subtitle: "جديد الموسم", route: "Updates", img: require("../assets/images/cards/season.jpg") },
+  { key: "vote", title: "تصويت الأبطال", subtitle: "صوّت لأبطالك", route: "HeroRanking", img: require("../assets/images/cards/tier.jpg") },
+  { key: "codes", title: "أكواد الاسترداد", subtitle: "أكواد شغالة", route: "RedeemCodes", img: require("../assets/images/cards/codes.jpg") },
+];
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -150,9 +162,6 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.edit_carousel" title="كاروسيل الرئيسية" />
-          </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
           {liveTournament ? (
             <View style={styles.liveCardRow}>
@@ -170,37 +179,40 @@ export default function HomeScreen() {
                 <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
               </View>
             </View>
-            <View style={styles.editRowInline}>
-              <SectionEditGate permissionKey="ui.edit_sections" title="الأقسام" />
+            <View style={styles.sectionHeadTail}>
+              <TouchableOpacity
+                style={styles.moreButton}
+                onPress={() => navigation.navigate("ExploreMore")}
+                accessibilityRole="button"
+                accessibilityLabel="عرض المزيد"
+              >
+                <Text style={styles.moreText}>عرض المزيد</Text>
+                <Ionicons name="chevron-back" size={13} color={theme.primary} />
+              </TouchableOpacity>
             </View>
           </View>
           <View style={styles.gridContainer}>
-            {sections.map((section) => {
-              const viewCount = sectionViews[section.key] || 0;
-              return (
-                <View key={section.id} style={styles.cardWrapper}>
-                  <SectionTile
-                    title={decodeUnicodeEscapes(section.title.ar)}
-                    imageSource={CARD_IMAGES[section.key]}
-                    subtitle={{ heroes: "تعرف على جميع الأبطال", items: "ابنِ أقوى العتاد", emblems: "خصص قدراتك", spells: "اختر تعويذتك المثالية" }[section.key]}
-                    onPress={() => {
+            {EXPLORE_ITEMS.map((item) => (
+              <View key={item.key} style={styles.cardWrapper}>
+                <SectionTile
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  imageSource={item.img}
+                  onPress={() => {
+                    if (["heroes", "items", "spells", "emblems"].includes(item.key)) {
                       void supabase
-                        .rpc("increment_section_view", { p_section_key: section.key })
+                        .rpc("increment_section_view", { p_section_key: item.key })
                         .then(() => undefined, () => undefined);
-                      navigation.navigate(section.navigateto as any);
-                    }}
-                  />
-                </View>
-              );
-            })}
-          </View>
-          <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.edit_tierlist" title="تير ليست" />
+                    }
+                    navigation.navigate(item.route as any);
+                  }}
+                />
+              </View>
+            ))}
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
               { title: "تير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
-              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
               { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
               <ToolCard
@@ -269,9 +281,27 @@ const createStyles = (theme: ThemeColors) =>
     gridContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      marginHorizontal: -5,
+      marginHorizontal: -6,
     },
-    cardWrapper: { width: "50%", padding: 5 },
+    cardWrapper: { width: "50%", padding: 6 },
+    sectionHeadTail: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    moreButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 3,
+      height: 30,
+      paddingHorizontal: 10,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    moreText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
     skeletonCarousel: {
       height: 190,
       borderRadius: 20,

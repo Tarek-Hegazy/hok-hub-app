@@ -1,8 +1,11 @@
 // src/components/home/SectionTile.tsx
 //
 // One tile of the «استكشف الأقسام» grid: full-bleed artwork, a dark gradient
-// under the copy so the title and subtitle always read at 390px, and the
-// circular arrow button in the bottom-left corner.
+// under the copy so the title and subtitle always read, and the small arrow.
+//
+// Compact by design: six tiles have to fit two per row in three rows without
+// pushing the rest of the home page off the screen, so the height is fixed
+// instead of following the artwork's aspect ratio.
 
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
@@ -10,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
 
 interface Props {
   title: string;
@@ -17,8 +21,6 @@ interface Props {
   imageSource: any;
   onPress: () => void;
 }
-
-const TILE_ASPECT = 174 / 152;
 
 export default function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
   const { theme } = useTheme();
@@ -29,7 +31,7 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimStrong}
-        locations={[0.35, 0.72, 1]}
+        locations={[0.3, 0.7, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.textWrap}>
@@ -52,9 +54,8 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
-      flex: 1,
-      aspectRatio: TILE_ASPECT,
-      borderRadius: 14,
+      height: 108,
+      borderRadius: RADIUS.md,
       borderWidth: 1,
       borderColor: theme.goldRim,
       overflow: "hidden",
@@ -69,44 +70,47 @@ const createStyles = (theme: ThemeColors) =>
       height: "100%",
     },
     textWrap: {
-      paddingLeft: 34,
-      paddingRight: 12,
-      paddingBottom: 12,
+      paddingLeft: 30,
+      paddingRight: 10,
+      paddingBottom: 9,
       alignItems: "flex-end",
     },
     title: {
       fontFamily: APP_FONT.bold,
-      fontSize: 15,
-      color: theme.onImageSoft,
-      textAlign: "right",
+      fontSize: 17,
+      lineHeight: 23,
+      color: theme.onImageBright,
       writingDirection: "rtl",
+      textAlign: "right",
+      textShadowColor: theme.textShadowInk,
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
     },
     subtitle: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 9.5,
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 16,
       color: theme.onImageBody,
-      textAlign: "right",
       writingDirection: "rtl",
-      marginTop: 2,
+      textAlign: "right",
     },
     arrow: {
       position: "absolute",
-      left: 10,
-      bottom: 14,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
-      borderWidth: 1,
-      borderColor: theme.goldRimStrong,
-      backgroundColor: theme.inkPill,
+      left: 8,
+      bottom: 10,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
+      backgroundColor: theme.inkPill,
+      borderWidth: 1,
+      borderColor: theme.goldRim,
     },
     arrowGlyph: {
       fontFamily: APP_FONT.bold,
       fontSize: 12,
       lineHeight: 14,
-      marginTop: -2,
-      color: theme.primary,
+      color: theme.onImage,
     },
   });
