@@ -20,9 +20,6 @@ export interface Profile {
   // الحقول الجديدة
   age: number | null;
   gender: "male" | "female" | null;
-  points: number;
-  level: number;
-  xp: number;
   is_verified: boolean;
   is_premium: boolean;
   account_type: string | null;
