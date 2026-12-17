@@ -4,17 +4,14 @@
 // الكومبوننت مابيعرضش أي حاجة والـ token بيفضل null — يعني التطبيق شغال عادي
 // لحد ما المفتاح يتحط، ومفيش أي كسر في تسجيل الدخول أو إنشاء الحساب.
 //
-// المفتاح: EXPO_PUBLIC_TURNSTILE_SITE_KEY (إكسبو بتحقنه وقت البناء على الويب).
-// VITE_TURNSTILE_SITE_KEY مقروء كاسم بديل، بس إكسبو مش بيحقق المتغير ده.
+// المفتاح في src/config/captcha.ts (مفتاح عام)، وبيتغيّر من
+// EXPO_PUBLIC_TURNSTILE_SITE_KEY وقت البناء لو حبيت.
 
 import React, { useEffect, useRef } from "react";
 import { Platform, View } from "react-native";
+import { TURNSTILE_SITE_KEY } from "../../config/captcha";
 
-const SITE_KEY = String(
-  (process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ??
-    (process.env as Record<string, string | undefined>).VITE_TURNSTILE_SITE_KEY ??
-    ""),
-).trim();
+const SITE_KEY = TURNSTILE_SITE_KEY;
 
 export const isCaptchaEnabled = Platform.OS === "web" && SITE_KEY.length > 0;
 
