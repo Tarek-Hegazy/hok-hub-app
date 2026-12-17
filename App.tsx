@@ -12,6 +12,29 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   if (!existing) document.head.appendChild(meta);
 }
 
+// نسخة الويب تفتح بمقاس موبايل في نص الشاشة، والموبايل الأصلي مش متأثر.
+if (Platform.OS === "web" && typeof document !== "undefined") {
+  const frameStyleId = "hok-web-mobile-frame";
+  if (!document.getElementById(frameStyleId)) {
+    const frameStyle = document.createElement("style");
+    frameStyle.id = frameStyleId;
+    frameStyle.textContent = `
+      html, body { margin: 0; background: #0F0F10; }
+      #root {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: #000;
+        box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
+      }
+    `;
+    document.head.appendChild(frameStyle);
+  }
+}
+
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
 import React, {
