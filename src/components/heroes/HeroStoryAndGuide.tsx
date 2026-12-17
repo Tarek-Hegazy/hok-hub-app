@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
@@ -10,6 +10,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "./heroData";
 import { RADIUS, BORDER } from "../../theme/layout";
+import { showAppAlert } from "../../lib/appAlert";
 
 interface Props { hero: Hero; hideStoryVideo?: boolean; onPlayVideo?: (target: string, title: string, subtitle: string) => void }
 type RecordValue = Record<string, unknown>;
@@ -179,9 +180,9 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       const extension = previewUri.match(/\.(jpg|jpeg|png|webp)(?:[?#]|$)/i)?.[1] || "jpg";
       const destination = `${directory}hokhub-${Date.now()}.${extension}`;
       await FileSystem.downloadAsync(previewUri, destination);
-      Alert.alert("تم التحميل", "تم حفظ الصورة في مساحة تخزين التطبيق.");
+      showAppAlert("تم التحميل", "تم حفظ الصورة في مساحة تخزين التطبيق.");
     } catch {
-      Alert.alert("تعذر التحميل", "لم نتمكن من حفظ الصورة. حاول مرة أخرى.");
+      showAppAlert("تعذر التحميل", "لم نتمكن من حفظ الصورة. حاول مرة أخرى.");
     } finally {
       setDownloading(false);
     }
