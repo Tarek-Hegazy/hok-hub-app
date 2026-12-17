@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -10,6 +10,7 @@ import { getTierColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { localizedText } from "../../components/heroes/heroData";
 import { RADIUS } from "../../theme/layout";
+import { supabase } from "../../lib/supabaseClient";
 
 const TIERS = ["S", "A", "B", "C", "D"];
 
@@ -20,6 +21,11 @@ export default function TierListScreen() {
   const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
   const [lane, setLane] = useState("الكل");
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
+  useEffect(() => {
+    void supabase
+      .rpc("increment_section_view", { p_section_key: "tier_list" })
+      .then(() => undefined, () => undefined);
+  }, []);
   const laneOf = (h: any) => { try { const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role; return (r?.all || [r?.ar]).join(" "); } catch { return ""; } };
   return (
     <ScrollView contentContainerStyle={styles.container}>
