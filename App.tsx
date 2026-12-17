@@ -30,6 +30,17 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
         background: #000;
         box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
       }
+      /* react-native-web بيرسم المودال في portal على body برّه #root، فبنحصوره في نفس الفريم. */
+      body > div:has([role="dialog"]) {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 100%;
+        max-width: 430px;
+        transform: translateX(-50%) translateZ(0);
+        z-index: 10;
+      }
     `;
     document.head.appendChild(frameStyle);
   }
