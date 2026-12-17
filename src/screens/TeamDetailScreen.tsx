@@ -68,6 +68,7 @@ export default function TeamDetailScreen() {
   const [team, setTeam] = useState<Team | null>(null);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
+  const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -153,6 +154,24 @@ export default function TeamDetailScreen() {
     } finally { setEditSaving(false); }
   };
 
+  const newestRequestAt = useMemo(
+    () => requests.reduce((max: string, r: any) => (!max || String(r.created_at) > max ? String(r.created_at) : max), ""),
+    [requests],
+  );
+  const hasUnseenRequests = isLeader && requests.length > 0 && (!requestsSeen || newestRequestAt > requestsSeen);
+
+  // Opening the requests screen clears the gear dot: the dot marks new
+  // requests, and the pending list itself still shows every open request.
+  useEffect(() => {
+    if (!settingsOnly || !newestRequestAt) return;
+    setRequestsSeen(newestRequestAt);
+    void AsyncStorage.setItem(`team-requests-seen-${teamId}`, newestRequestAt);
+  }, [settingsOnly, newestRequestAt, teamId]);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(`team-requests-seen-${teamId}`).then(setRequestsSeen);
+  }, [teamId]);
+
   const loadMessages = useCallback(async () => {
     const { data } = await supabase
       .from("team_messages")
@@ -167,14 +186,21 @@ export default function TeamDetailScreen() {
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
     setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null })));
     setMessagesLoading(false);
-    void AsyncStorage.setItem(`team-last-read-${teamId}`, new Date().toISOString());
+    // Mark as read up to the newest message the server returned. Using the
+    // device clock here leaves the badge stuck whenever the phone clock runs
+    // behind the server clock.
+    const newestAt = (data ?? []).reduce(
+      (max: string, m: any) => (!max || String(m.created_at) > max ? String(m.created_at) : max),
+      "",
+    );
+    void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
   }, [teamId]);
 
   const loadRequests = useCallback(async () => {
     try {
     const { data, error } = await supabase
       .from("team_join_requests")
-      .select("id, user_id, message")
+      .select("id, user_id, message, created_at")
       .eq("team_id", teamId)
       .eq("status", "pending")
       .order("created_at", { ascending: true });
@@ -512,7 +538,7 @@ export default function TeamDetailScreen() {
                 </View>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
                   <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
-                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
+                  {hasUnseenRequests ? <View style={styles.redDot} /> : null}
                 </TouchableOpacity>
               </View>
 

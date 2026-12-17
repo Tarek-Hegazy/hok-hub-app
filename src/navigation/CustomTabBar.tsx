@@ -135,8 +135,8 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         .select("team_id")
         .eq("user_id", session.user.id)
         .maybeSingle();
+      const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
       if (membership) {
-        const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
         const lastRead = await AsyncStorage.getItem(`team-last-read-${membership.team_id}`);
         let query = supabase
           .from("team_messages")
@@ -149,12 +149,22 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       } else if (!cancelled) {
         setUnreadMessages(0);
       }
-      const { count } = await supabase
+      // The requests dot marks *new* requests: it clears once the leader opens
+      // the requests screen, which stores the newest pending created_at.
+      const { data: newestRequest } = await supabase
         .from("team_join_requests")
-        .select("id", { count: "exact", head: true })
+        .select("created_at")
         .eq("team_id", myTeam?.id ?? "")
-        .eq("status", "pending");
-      if (!cancelled) setHasTeamRequests((count ?? 0) > 0);
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const newestRequestAt = newestRequest?.[0]?.created_at ? String(newestRequest[0].created_at) : "";
+      const requestsSeen = myTeam?.id
+        ? await AsyncStorage.getItem(`team-requests-seen-${myTeam.id}`)
+        : null;
+      if (!cancelled) {
+        setHasTeamRequests(!!newestRequestAt && (!requestsSeen || newestRequestAt > requestsSeen));
+      }
     };
     void check();
     const timer = setInterval(() => void check(), 30000);
