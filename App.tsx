@@ -89,7 +89,11 @@ import { fetchCarousel } from "./src/store/slices/carouselSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
+  // الزائر من غير جلسة مالوش هوية، فمفيش presence يتسجل له. الدالة نفسها
+  // مقفولة على anon في الداتا، فالنداء من غير جلسة بيرجع permission denied.
+  const hasSession = useSelector((state: RootState) => !!state.auth.session);
   useEffect(() => {
+    if (!hasSession) return;
     let deviceId: string | null = null;
     let cancelled = false;
     const beat = async () => {
@@ -117,7 +121,7 @@ function PresenceManager() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [hasSession]);
   return null;
 }
 
