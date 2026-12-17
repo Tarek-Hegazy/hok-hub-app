@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { MIN_TOUCH_TARGET } from "../../theme/layout";
+import { MIN_TOUCH_TARGET, RADIUS, BORDER } from "../../theme/layout";
 
 // --- 👇 التعديل هنا: إضافة كلمة 'export' 👇 ---
 export interface FilterConfig {
@@ -67,8 +67,11 @@ export default function FilterControls({
     : FILTERS_ONLY_HEIGHT;
 
   // ثانيًا، نستخدم الارتفاع الصحيح في الأنميشن
-  const containerHeight =
-    alwaysVisible || !animation
+  // In compact mode the fixed height left a tail of empty space under the
+  // filter row, so the block sizes itself to its content instead.
+  const containerHeight = compact
+    ? undefined
+    : alwaysVisible || !animation
       ? targetHeight
       : animation.interpolate({
           inputRange: [0, 1],
@@ -102,21 +105,21 @@ export default function FilterControls({
               <Ionicons
                 name="close-circle"
                 size={20}
-                color={theme.textSecondary}
+                color={theme.placeholder}
               />
             </TouchableOpacity>
           ) : (
             <Ionicons
               name="search"
               size={17}
-              color={theme.textSecondary}
+              color={theme.placeholder}
               style={styles.searchIcon}
             />
           )}
           <TextInput
             style={styles.input}
             placeholder="ابحث بالاسم..."
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.placeholder}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -170,22 +173,22 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     searchContainer: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      backgroundColor: theme.background,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: theme.border,
+      backgroundColor: theme.card,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
       minHeight: 42,
       paddingHorizontal: 12,
       gap: 8,
       paddingVertical: 4,
       marginHorizontal: 15,
-      marginTop: compact ? 5 : 7,
+      marginTop: compact ? 5 : 12,
     },
     searchIcon: { width: 20, textAlign: "center" },
     input: {
       flex: 1,
       ...TYPOGRAPHY.body,
-      fontSize: 14,
+      fontSize: 12.5,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -200,7 +203,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       alignItems: "center",
       paddingHorizontal: 15,
       marginTop: compact ? 6 : 10,
-      paddingBottom: compact ? 6 : 10,
+      paddingBottom: compact ? 2 : 10,
     },
     pickerContainer: {
       flex: 1,
@@ -208,12 +211,12 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     },
     mainClearButton: {
       backgroundColor: compact ? "transparent" : theme.background,
-      borderRadius: 4,
-      borderWidth: compact ? 0 : 1,
-      borderColor: theme.border,
+      borderRadius: RADIUS.sm,
+      borderWidth: compact ? 0 : BORDER.hairline,
+      borderColor: theme.goldHairline,
       width: compact ? 48 : undefined,
       padding: compact ? 0 : 8,
-      height: compact ? 53 : 45,
+      height: compact ? 39 : 45,
       justifyContent: "center",
       alignItems: "center",
     },

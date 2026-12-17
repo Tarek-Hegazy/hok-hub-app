@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect, useCallback } from "react";
-import { View, StyleSheet, FlatList, Text, TouchableOpacity } from "react-native";
+import { View, StyleSheet, FlatList, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -10,8 +10,10 @@ import FilterControls, {
   FilterConfig,
 } from "../../components/shared/FilterControls";
 import HeroListRow from "../../components/heroes/HeroListRow";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { AppNavigationProp } from "../../navigation/types";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -128,6 +130,8 @@ export default function HeroesListScreen() {
   const [votingDialog, setVotingDialog] = useState<VotingDialog | null>(null);
   const [showVoteTip, setShowVoteTip] = useState(false);
   const [tipChecked, setTipChecked] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [expandedHeroId, setExpandedHeroId] = useState<string | null>(null);
   const isConnected = useNetworkStatus();
 
   const { data: allHeroes, status } = useSelector(
@@ -366,11 +370,23 @@ export default function HeroesListScreen() {
         alwaysVisible
         compact
       />
-      <TierFilter
-        tiers={tiers}
-        selectedTier={selectedTier}
-        onSelect={setSelectedTier}
-      />
+      <View style={styles.tierRow}>
+        <View style={{ flex: 1 }}>
+          <TierFilter
+            tiers={tiers}
+            selectedTier={selectedTier}
+            onSelect={setSelectedTier}
+          />
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={compact ? "عرض الصفوف" : "عرض المربعات"}
+          onPress={() => { setCompact((v) => !v); setExpandedHeroId(null); }}
+          style={styles.viewToggle}
+        >
+          <Ionicons name={compact ? "list-outline" : "grid-outline"} size={17} color={theme.primary} />
+        </TouchableOpacity>
+      </View>
       <View
         style={{
           flex: 1,
@@ -384,26 +400,64 @@ export default function HeroesListScreen() {
           borderColor: theme.border,
         }}
       >
-        <FlatList
-          style={{ flex: 1, minHeight: 0 }}
-          data={filteredHeroes}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
-            <HeroListRow
-              hero={item}
-              onVotePress={() => { void handleVote(item); }}
-              isVoted={userVotes.some((vote) => vote.role_key === getPrimaryHeroVoteRole(item) && vote.hero_id === item.id)}
-              voteDisabled={isSubmittingVote}
-              onPress={() =>
-                navigation.navigate("HeroDetail", {
-                  heroId: item.id,
-                })
-              }
-            />
-          )}
-        />
+        {compact ? (
+          <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={styles.gridContent}>
+            {(() => {
+              const rows: Hero[][] = [];
+              for (let i = 0; i < filteredHeroes.length; i += 4) rows.push(filteredHeroes.slice(i, i + 4));
+              return rows.map((row, index) => (
+                <View key={`row-${index}`}>
+                  <View style={styles.gridRow}>
+                    {row.map((hero) => (
+                      <TouchableOpacity
+                        key={hero.id}
+                        style={styles.square}
+                        onPress={() => setExpandedHeroId((current) => (current === hero.id ? null : hero.id))}
+                      >
+                        <ImageWithFallback uri={hero.image_url} style={styles.squareImg} contentFit="cover" />
+                        <Text style={styles.squareName} numberOfLines={1}>{localizedText(hero.name, "")}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {row
+                    .filter((hero) => hero.id === expandedHeroId)
+                    .map((hero) => (
+                      <View key={`expanded-${hero.id}`} style={styles.expandedCard}>
+                        <HeroListRow
+                          hero={hero}
+                          onVotePress={() => { void handleVote(hero); }}
+                          isVoted={userVotes.some((vote) => vote.role_key === getPrimaryHeroVoteRole(hero) && vote.hero_id === hero.id)}
+                          voteDisabled={isSubmittingVote}
+                          onPress={() => navigation.navigate("HeroDetail", { heroId: hero.id })}
+                        />
+                      </View>
+                    ))}
+                </View>
+              ));
+            })()}
+          </ScrollView>
+        ) : (
+          <FlatList
+            style={{ flex: 1, minHeight: 0 }}
+            data={filteredHeroes}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.listContent}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <HeroListRow
+                hero={item}
+                onVotePress={() => { void handleVote(item); }}
+                isVoted={userVotes.some((vote) => vote.role_key === getPrimaryHeroVoteRole(item) && vote.hero_id === item.id)}
+                voteDisabled={isSubmittingVote}
+                onPress={() =>
+                  navigation.navigate("HeroDetail", {
+                    heroId: item.id,
+                  })
+                }
+              />
+            )}
+          />
+        )}
       </View>
     </ScreenContainer>
   );
@@ -415,6 +469,68 @@ const createStyles = (theme: ThemeColors) =>
       paddingTop: 4,
       paddingBottom: 24,
       flexGrow: 1,
+    },
+
+    tierRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingRight: 8,
+    },
+
+    viewToggle: {
+      width: 34,
+      height: 32,
+      borderRadius: RADIUS.chip,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: "center",
+      justifyContent: "center",
+      marginRight: 4,
+    },
+
+    gridContent: {
+      paddingTop: 8,
+      paddingBottom: 24,
+    },
+
+    gridRow: {
+      flexDirection: "row-reverse",
+      gap: 8,
+      paddingHorizontal: 10,
+      marginBottom: 8,
+    },
+
+    square: {
+      flex: 1,
+      alignItems: "center",
+    },
+
+    squareImg: {
+      width: "100%",
+      aspectRatio: 1,
+      borderRadius: RADIUS.md,
+    },
+
+    squareName: {
+      width: "100%",
+      textAlign: "center",
+      fontSize: 10,
+      fontFamily: APP_FONT.medium,
+      color: theme.textSecondary,
+      marginTop: 3,
+      writingDirection: "rtl",
+    },
+
+    expandedCard: {
+      marginHorizontal: 10,
+      marginBottom: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.card,
+      overflow: "hidden",
+      backgroundColor: theme.surface,
     },
 
     row: {

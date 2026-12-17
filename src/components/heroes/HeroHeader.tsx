@@ -6,11 +6,13 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { CHIP } from "../../theme/chips";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
-import { RADIUS, SPACING } from "../../theme/layout";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import HeroHexagon from "./HeroHexagon";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   hero: Hero;
@@ -135,7 +137,9 @@ export default function HeroHeader({ hero }: Props) {
                               : theme.error,
                       }
                     : {
-                        backgroundColor: theme.surfaceElevated,
+                        backgroundColor: "transparent",
+                        borderWidth: 1,
+                        borderColor: theme.primary,
                       },
                 ]}
               />
@@ -189,13 +193,13 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: 12,
-      borderWidth: 1.5, borderColor: theme.primary, backgroundColor: "#111111",
+      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: RADIUS.md,
+      borderWidth: BORDER.control, borderColor: theme.primary, backgroundColor: theme.surfaceElevated,
       justifyContent: "center", alignItems: "center",
-      shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
+      shadowColor: theme.shadowInk, shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
 
-    tierText: { color: theme.primary, fontSize: 20, fontWeight: "900" },
+    tierText: { color: theme.primary, fontSize: 20, fontFamily: APP_FONT.bold },
 
     heroInfo: {
       flex: 1,
@@ -325,7 +329,7 @@ function createStyles(theme: ThemeColors) {
 
     difficultySegment: {
       flex: 1,
-      height: 3,
+      height: 6,
       borderRadius: RADIUS.pill,
     },
 
@@ -337,8 +341,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     tag: {
-      backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border,
-      borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+      backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldHairline,
+      borderRadius: CHIP.borderRadius, paddingHorizontal: CHIP.paddingHorizontal, paddingVertical: CHIP.paddingVertical,
     },
 
     tagText: {

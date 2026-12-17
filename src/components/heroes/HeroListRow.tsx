@@ -8,9 +8,10 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   hero: Hero;
@@ -199,10 +200,10 @@ const createStyles = (theme: ThemeColors) =>
       width: 54,
       height: 54,
 
-      borderRadius: 30,
+      borderRadius: RADIUS.pill,
       overflow: "hidden",
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
     },
 
@@ -250,7 +251,7 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: RADIUS.md,
 
-      borderWidth: 2,
+      borderWidth: BORDER.focus,
 
       justifyContent: "center",
       alignItems: "center",
@@ -258,6 +259,6 @@ const createStyles = (theme: ThemeColors) =>
 
     tierText: {
       fontSize: 18,
-      fontWeight: "800",
+      fontFamily: APP_FONT.bold,
     },
   });

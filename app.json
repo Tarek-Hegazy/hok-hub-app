@@ -1,7 +1,7 @@
 {
   "expo": {
     "notification": {
-      "icon": "./assets/images/notification-icon.png",
+      "icon": "./assets/logo.png",
       "color": "#3b82f6"
     },
     "scheme": "hokhub",
@@ -9,10 +9,10 @@
     "slug": "HokHub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#111111"
     },
@@ -21,17 +21,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/logo.png",
         "backgroundColor": "#111111"
       },
       "package": "com.tarekhegazy.MobaHub",
       "edgeToEdgeEnabled": true
     },
     "web": {
-      "favicon": "./assets/favicon.png",
+      "favicon": "./assets/logo.png",
       "bundler": "metro",
       "output": "single"
     },
-    "plugins": ["expo-font", "expo-web-browser"]
+    "plugins": [
+      "expo-font",
+      "expo-web-browser"
+    ]
   }
 }

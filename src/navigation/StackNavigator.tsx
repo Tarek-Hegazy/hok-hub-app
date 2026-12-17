@@ -31,6 +31,21 @@ import AccountMarketScreen from "../screens/AccountMarketScreen";
 import AccountOfferDetailScreen from "../screens/AccountOfferDetailScreen";
 import AccountOfferFormScreen from "../screens/AccountOfferFormScreen";
 import AdminDashboardScreen from "../screens/AdminDashboardScreen";
+import AdminStatsScreen from "../screens/admin/AdminStatsScreen";
+import AdminSectionViewsScreen from "../screens/admin/AdminSectionViewsScreen";
+import AdminMessagesScreen from "../screens/admin/AdminMessagesScreen";
+import AdminReportsScreen from "../screens/admin/AdminReportsScreen";
+import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
+import AdminCustomizationScreen from "../screens/admin/AdminCustomizationScreen";
+import AdminPermissionsScreen from "../screens/admin/AdminPermissionsScreen";
+import AdminSectionsScreen from "../screens/admin/AdminSectionsScreen";
+import AdminTierListScreen from "../screens/admin/AdminTierListScreen";
+import AdminCarouselScreen from "../screens/admin/AdminCarouselScreen";
+import LiveTournamentScreen from "../screens/LiveTournamentScreen";
+import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
+import { View } from "react-native";
+import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
+import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -44,6 +59,7 @@ export default function StackNavigator() {
   const hasUnreadUpdates = useSelector((state: RootState) => state?.hokFeed?.hasUnread === true);
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack.Navigator
       screenOptions={{
         header: (props: NativeStackHeaderProps) => {
@@ -108,7 +124,7 @@ export default function StackNavigator() {
         component={HeroesListScreen}
         options={{ title: "الأبطال" }}
       />
-      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تيير ليست موسم 16" }} />
+      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تير ليست موسم 16" }} />
       <Stack.Screen name="RedeemCodes" component={RedeemCodesScreen} options={{ title: "أكواد الاسترداد" }} />
       <Stack.Screen name="BuildCompare" component={BuildCompareScreen} options={{ title: "مقارنة البيلدات" }} />
         <Stack.Screen
@@ -129,7 +145,8 @@ export default function StackNavigator() {
       <Stack.Screen
         name="EmblemsList"
         component={EmblemsListScreen}
-        options={{ title: "الأركانا" }}
+        // The screen draws the mockups' stack header itself.
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="HeroDetail"
@@ -145,7 +162,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="OffersList"
         component={OffersListScreen}
-        options={{ title: "عروض الشحن" }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="OfferDetail"
@@ -175,7 +192,72 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AdminDashboard"
         component={AdminDashboardScreen}
-        options={{ title: "لوحة الأدمن" }}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminStats"
+        component={AdminStatsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminSectionViews"
+        component={AdminSectionViewsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminMessages"
+        component={AdminMessagesScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminReports"
+        component={AdminReportsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminUsers"
+        component={AdminUsersScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminCustomization"
+        component={AdminCustomizationScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="LiveTournament"
+        component={LiveTournamentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminCarousel"
+        component={AdminCarouselScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminTierList"
+        component={AdminTierListScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminPermissions"
+        component={AdminPermissionsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminSections"
+        component={AdminSectionsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ChangePassword"
+        component={ChangePasswordScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AccountSettings"
+        component={AccountSettingsScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="ShopManagement"
@@ -183,5 +265,7 @@ export default function StackNavigator() {
         options={{ title: "إدارة عرضي" }}
       />
     </Stack.Navigator>
+      <LiveTournamentNotice />
+    </View>
   );
 }

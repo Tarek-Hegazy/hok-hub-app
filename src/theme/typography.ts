@@ -28,6 +28,28 @@ export const APP_FONT_ALIASES = {
   "Orbitron-Bold": APP_FONT_ASSETS.bold,
 } as const;
 
+// مقياس واحد لكل أحجام النصوص في التطبيق. أي شاشة بتحتاج حجم تكتبه من هنا،
+// مش رقم بإيديها — الأرقام المتقاربة (10/10.5، 11/11.5، 12/12.5، 13/13.5)
+// كانت بتعمل نفس الشغل بأربع درجات مختلفة.
+export const TYPE = {
+  /** أصغر نص: كابشن، عدّادات، تلميحات صغيرة. */
+  caption: 10,
+  /** ليبل فوق حقل أو شيب صغير. */
+  label: 11.5,
+  /** النص الأساسي في الشاشات. */
+  body: 13,
+  /** نص فرعي أغمق قليلًا: وصف تحت عنوان. */
+  sub: 14.5,
+  /** عنوان قسم جوه صفحة. */
+  section: 17,
+  /** عنوان شاشة أو مودال. */
+  title: 20,
+  /** عنوان كبير في الهيدر. */
+  display: 24,
+  /** أكبر حجم: اسم البطل/البانر. */
+  hero: 30,
+} as const;
+
 export const TYPOGRAPHY = StyleSheet.create({
   h1: {
     fontFamily: APP_FONT.bold,
@@ -106,3 +128,17 @@ export const TYPOGRAPHY = StyleSheet.create({
     lineHeight: 16,
   },
 });
+
+/** Page and section type from the approved mockups. */
+export const PAGE_TYPE = {
+  title: { fontFamily: APP_FONT.bold, fontSize: 26, lineHeight: 34 },
+  subtitle: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19 },
+} as const;
+
+export const SECTION_TYPE = {
+  title: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24 },
+  /** The detail-screen head: rule plus a 15.5/24 bold title. */
+  head: { fontFamily: APP_FONT.bold, fontSize: 15.5, lineHeight: 24 },
+  subtitle: { fontFamily: APP_FONT.semibold, fontSize: 13, lineHeight: 20 },
+  rule: { width: 3, height: 34, borderRadius: 2 },
+} as const;

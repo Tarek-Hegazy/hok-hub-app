@@ -8,6 +8,7 @@ export interface OnboardingState {
   avatarUrl: string;
   age: string;
   gender: "male" | "female" | null;
+  country: string | null;
   selectedHero: Hero | null;
   selectedRoles: string[];
   highest_rank_id: string | null;
@@ -18,6 +19,7 @@ const initialState: OnboardingState = {
   avatarUrl: "",
   age: "",
   gender: null,
+  country: null,
   selectedHero: null,
   selectedRoles: [],
   highest_rank_id: null,
@@ -36,6 +38,9 @@ const onboardingSlice = createSlice({
     },
     setGender: (state, action: PayloadAction<"male" | "female" | null>) => {
       state.gender = action.payload;
+    },
+    setCountry: (state, action: PayloadAction<string | null>) => {
+      state.country = action.payload;
     },
     setSelectedHero: (state, action: PayloadAction<Hero | null>) => {
       state.selectedHero = action.payload;
@@ -58,6 +63,7 @@ export const {
   setUsername,
   setAge,
   setGender,
+  setCountry,
   setSelectedHero,
   setSelectedRoles,
   setHighestRankId,

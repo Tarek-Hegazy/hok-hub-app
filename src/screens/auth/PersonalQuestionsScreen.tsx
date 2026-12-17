@@ -7,7 +7,11 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -17,7 +21,9 @@ import { useSelector, useDispatch } from "react-redux"; // ١. استيراد us
 import { RootState, AppDispatch } from "../../store/store"; // ١. استيراد AppDispatch
 import { useNavigation } from "@react-navigation/native";
 import { OnboardingNavigationProp } from "../../navigation/types";
-import { setAge, setGender } from "../../store/slices/onboardingSlice"; // ٢. استيراد Actions
+import { setAge, setGender, setCountry } from "../../store/slices/onboardingSlice";
+import CountryPicker from "../../components/shared/CountryPicker";
+import { countryLabel } from "../../constants/countries"; // ٢. استيراد Actions
 import AlertModal from "../../components/shared/AlertModal"; // استيراد المودال الجديد
 export default function PersonalQuestionsScreen() {
   const { theme } = useTheme();
@@ -28,7 +34,10 @@ export default function PersonalQuestionsScreen() {
   const user = useSelector((state: RootState) => state.auth.session?.user);
 
   // ٤. قراءة البيانات من Redux بدلاً من useState
-  const { age, gender } = useSelector((state: RootState) => state.onboarding);
+  const { age, gender, country } = useSelector((state: RootState) => state.onboarding);
+
+  // اختيار الدولة
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
 
   // الحالة المحلية فقط للتحميل
   const [loading, setLoading] = useState(false);
@@ -44,6 +53,7 @@ export default function PersonalQuestionsScreen() {
     if (
       !user ||
       !gender ||
+      !country ||
       !age.trim() ||
       isNaN(ageNumber) ||
       ageNumber < 13 ||
@@ -51,7 +61,7 @@ export default function PersonalQuestionsScreen() {
     ) {
       setAlertInfo({
         title: "بيانات غير مكتملة",
-        message: "الرجاء إدخال عمر صحيح واختيار الجنس.",
+        message: "الرجاء إدخال عمر صحيح واختيار الجنس والدولة.",
       });
       setAlertVisible(true);
       return;
@@ -66,6 +76,7 @@ export default function PersonalQuestionsScreen() {
         .update({
           age: ageNumber,
           gender: gender,
+          country: country,
         })
         .eq("id", user.id);
 
@@ -85,12 +96,23 @@ export default function PersonalQuestionsScreen() {
 
   return (
     <ScreenContainer>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          showsVerticalScrollIndicator={false}
+        >
       <View style={styles.container}>
         <Text style={styles.title}>بعض المعلومات عنك</Text>
         <Text style={styles.subtitle}>
           هذه المعلومات تساعدنا في تخصيص تجربتك.
         </Text>
 
+        <Text style={styles.fieldLabel}>العمر</Text>
         <TextInput
           style={styles.input}
           value={age} // ٧. القيمة مقروءة من Redux
@@ -109,7 +131,14 @@ export default function PersonalQuestionsScreen() {
             ]}
             onPress={() => dispatch(setGender("male"))} // ١٠. التحديث يذهب إلى Redux
           >
-            <Text style={styles.genderButtonText}>ذكر</Text>
+            <Text
+              style={[
+                styles.genderButtonText,
+                gender === "male" && styles.genderButtonTextSelected,
+              ]}
+            >
+              ذكر
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
@@ -118,9 +147,33 @@ export default function PersonalQuestionsScreen() {
             ]}
             onPress={() => dispatch(setGender("female"))} // ١٠. التحديث يذهب إلى Redux
           >
-            <Text style={styles.genderButtonText}>أنثى</Text>
+            <Text
+              style={[
+                styles.genderButtonText,
+                gender === "female" && styles.genderButtonTextSelected,
+              ]}
+            >
+              أنثى
+            </Text>
           </TouchableOpacity>
         </View>
+
+        <Text style={styles.fieldLabel}>الدولة</Text>
+        <TouchableOpacity
+          style={styles.pickerField}
+          onPress={() => setCountryPickerOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Text
+            style={[
+              styles.pickerFieldText,
+              !country && { color: theme.textMuted },
+            ]}
+          >
+            {country ? countryLabel(country) : "اختر الدولة"}
+          </Text>
+          <Ionicons name="chevron-down" size={16} color={theme.primary} />
+        </TouchableOpacity>
 
         {/* ✨✨✨ التعديل هنا: إضافة أزرار التالي والرجوع ✨✨✨ */}
         <View style={styles.buttonsContainer}>
@@ -144,6 +197,14 @@ export default function PersonalQuestionsScreen() {
           </TouchableOpacity>
         </View>
       </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+      <CountryPicker
+        visible={countryPickerOpen}
+        selected={country}
+        onSelect={(code) => dispatch(setCountry(code))}
+        onClose={() => setCountryPickerOpen(false)}
+      />
       <AlertModal
         visible={isAlertVisible}
         title={alertInfo.title}
@@ -157,8 +218,9 @@ export default function PersonalQuestionsScreen() {
 // الستايلات بدون تغيير
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    scrollContent: { flexGrow: 1 },
     container: {
-      flex: 1,
+      flexGrow: 1,
       justifyContent: "center",
       alignItems: "center",
       padding: 20,
@@ -170,6 +232,16 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       marginBottom: 40,
       textAlign: "center",
+    },
+    fieldLabel: {
+      width: "100%",
+      marginBottom: 6,
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      lineHeight: 20,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     input: {
       ...TYPOGRAPHY.h3,
@@ -202,9 +274,29 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary,
       borderColor: theme.primary,
     },
+    pickerField: {
+      width: "100%",
+      height: 50,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: 15,
+      backgroundColor: theme.surface,
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: theme.border,
+      marginBottom: 20,
+    },
+    pickerFieldText: {
+      ...TYPOGRAPHY.h3,
+      color: theme.textPrimary,
+    },
     genderButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.textPrimary,
+    },
+    genderButtonTextSelected: {
+      color: theme.onPrimary,
     },
     // ✨✨✨ الستايلات الجديدة هنا ✨✨✨
     buttonsContainer: {

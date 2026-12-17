@@ -36,7 +36,7 @@ export default function QuickAccessCard({
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
-      <LinearGradient colors={["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"]} locations={[0.35, 0.7, 1]} style={styles.overlay} />
+      <LinearGradient colors={theme.scrimStrong} locations={[0.35, 0.7, 1]} style={styles.overlay} />
       <View style={styles.textWrap}>
         <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -79,15 +79,15 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     textWrap: { padding: 12, alignItems: "flex-end" },
-    subtitle: { ...TYPOGRAPHY.bodySmall, color: "#E8DCC2", textAlign: "right", marginTop: 2 },
+    subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.onImageBody, textAlign: "right", marginTop: 2 },
     title: {
       ...TYPOGRAPHY.h4,
 
-      color: "#F5D9A8",
+      color: theme.onImageSoft,
 
       textAlign: "right",
 
-      textShadowColor: "rgba(0,0,0,0.8)",
+      textShadowColor: theme.textShadowInk,
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 8,
     },
@@ -101,7 +101,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
 
-      backgroundColor: "rgba(0,0,0,0.55)",
+      backgroundColor: theme.inkPill,
 
       borderWidth: 1,
       borderColor: theme.badgeBorder,

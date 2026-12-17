@@ -20,7 +20,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const systemMode = useColorScheme();
-  const [preference, setPreference] = useState<ThemeModePreference>("system");
+  // Dark is the app default. "system" and "light" are opt-ins from settings.
+  const [preference, setPreference] = useState<ThemeModePreference>("dark");
   const [preferenceLoaded, setPreferenceLoaded] = useState(false);
   const preferenceChangedByUser = useRef(false);
 
@@ -60,7 +61,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const mode: ResolvedThemeMode = preference === "system" ? (systemMode ?? "light") : preference;
+  const mode: ResolvedThemeMode = preference === "system" ? (systemMode ?? "dark") : preference;
   const theme = mode === "light" ? lightColors : darkColors;
   const value = { theme, mode, preference, setThemeMode, toggleTheme };
 

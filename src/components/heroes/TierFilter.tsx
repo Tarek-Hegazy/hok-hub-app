@@ -8,8 +8,9 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { decodeUnicodeEscapes } from "./heroData";
+import { BORDER, RADIUS } from "../../theme/layout";
 
 interface Props {
   tiers: string[];
@@ -21,7 +22,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={{ height: 48 }}>
+    <View style={{ height: 32 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -32,6 +33,7 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
           active={selectedTier === null}
           onPress={() => onSelect(null)}
           theme={theme}
+          wide
         />
 
         {tiers.map((tier) => (
@@ -48,23 +50,26 @@ export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
   );
 }
 
-function TierChip({ label, active, onPress, theme }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors }) {
+function TierChip({ label, active, onPress, theme, wide }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors; wide?: boolean }) {
   return (
     <TouchableOpacity
       onPress={onPress}
+      hitSlop={4}
       style={[
         styles.chip,
+        wide ? styles.chipWide : null,
         {
-          backgroundColor: active ? theme.primary : theme.surfaceElevated,
-
-          borderColor: active ? theme.primary : theme.border,
+          backgroundColor: active ? theme.primaryFill : theme.surfaceElevated,
+          borderColor: active ? theme.primaryFill : theme.border,
         },
       ]}
     >
       <Text
         style={{
           ...TYPOGRAPHY.caption,
-          color: active ? theme.background : theme.textSecondary,
+          color: active ? theme.onPrimaryFill : theme.textSecondary,
+          fontFamily: APP_FONT.bold,
+          fontSize: 11.5,
           writingDirection: "rtl",
         }}
       >
@@ -76,19 +81,23 @@ function TierChip({ label, active, onPress, theme }: { label: string; active: bo
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 2,
+    marginTop: 0,
     paddingHorizontal: 14,
     gap: 6,
-    paddingBottom: 2,
+    paddingBottom: 0,
   },
 
   chip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-
+    width: 32,
+    height: 32,
+    borderRadius: RADIUS.chip,
+    borderWidth: BORDER.hairline,
     justifyContent: "center",
     alignItems: "center",
+  },
+
+  chipWide: {
+    width: undefined,
+    paddingHorizontal: 10,
   },
 });

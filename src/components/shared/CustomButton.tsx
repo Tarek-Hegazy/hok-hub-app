@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
 
 interface CustomButtonProps {
   title: string;
@@ -27,15 +28,15 @@ export default function CustomButton({
 
   const styles = StyleSheet.create({
     button: {
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       padding: 15,
-      borderRadius: 8,
+      borderRadius: RADIUS.sm,
       alignItems: "center",
       opacity: disabled || loading ? 0.6 : 1,
     },
     text: {
       ...TYPOGRAPHY.h4,
-      color: theme.onPrimary, // لون نص عكس الخلفية
+      color: theme.onPrimaryFill, // لون نص عكس الخلفية
       // fontWeight: "bold",
     },
   });
@@ -47,7 +48,7 @@ export default function CustomButton({
       disabled={disabled || loading}
     >
       {loading ? (
-        <ActivityIndicator color={theme.onPrimary} />
+        <ActivityIndicator color={theme.onPrimaryFill} />
       ) : (
         <Text style={styles.text}>{title}</Text>
       )}

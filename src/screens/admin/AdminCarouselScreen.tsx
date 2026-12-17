@@ -1,0 +1,439 @@
+// src/screens/admin/AdminCarouselScreen.tsx
+//
+// «تعديل الكاروسيل»: شرائح الرئيسية (carousel_items) — صورة ونص وشارة وزرار
+// ووجهة. كل شريحة ليه حالة تشغيل وترتيب ومدة. الوجهة بتتاخد من
+// DestinationPicker (قايمة) مش نص مكتوب بإيد.
+//
+// ملاحظة مهمة: الرئيسية دلوقتي بتعرض ثلاث شرائح مصمّمة جوه الكود
+// (BAKED_SLIDES في FeaturedCarousel مع SHOW_REMOTE_CAROUSEL = false)، فالشرائح
+// اللي بتتحفظ هنا بتتخزن صح لكن مش بتظهر على الرئيسية غير لما المفتاح ده
+// يتفتح — القرار ده لطارق.
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import Toast from "react-native-toast-message";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { APP_FONT, TYPE } from "../../theme/typography";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { supabase } from "../../lib/supabaseClient";
+import CustomHeader from "../../components/shared/CustomHeader";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import DestinationPicker from "../../components/admin/DestinationPicker";
+import { CarouselItem } from "../../store/slices/carouselSlice";
+import { resolveDestination } from "../../services/destinations";
+
+const EMPTY: Partial<CarouselItem> = {
+  title: "",
+  subtitle: "",
+  image_url: "",
+  action_type: "none",
+  action_value: null,
+  badge_text: "",
+  button_text: "",
+  priority: 0,
+  is_active: true,
+};
+
+export default function AdminCarouselScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const insets = useSafeAreaInsets();
+
+  const [items, setItems] = useState<CarouselItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Partial<CarouselItem> | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error: loadError } = await supabase
+      .from("carousel_items")
+      .select("*")
+      .order("priority", { ascending: false });
+    if (loadError) {
+      setError("مقدرتش أقرأ شرائح الكاروسيل: " + loadError.message.slice(0, 80));
+      setItems([]);
+    } else {
+      setItems((data ?? []) as CarouselItem[]);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const save = async () => {
+    if (!draft) return;
+    if (!draft.title?.trim() || !draft.image_url?.trim()) {
+      Toast.show({ type: "error", text1: "ناقص بيانات", text2: "العنوان والصورة مطلوبين." });
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      title: draft.title?.trim(),
+      subtitle: draft.subtitle?.trim() || null,
+      image_url: draft.image_url?.trim(),
+      action_type: draft.action_type ?? "none",
+      action_value: draft.action_value || null,
+      badge_text: draft.badge_text?.trim() || null,
+      button_text: draft.button_text?.trim() || null,
+      priority: Number(draft.priority ?? 0),
+      is_active: draft.is_active !== false,
+      updated_at: new Date().toISOString(),
+    };
+    const { error: saveError } = draft.id
+      ? await supabase.from("carousel_items").update(payload).eq("id", draft.id)
+      : await supabase.from("carousel_items").insert(payload);
+    setSaving(false);
+    if (saveError) {
+      Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.message.slice(0, 90) });
+      return;
+    }
+    setDraft(null);
+    await load();
+  };
+
+  const remove = async (item: CarouselItem) => {
+    const { error: deleteError } = await supabase.from("carousel_items").delete().eq("id", item.id);
+    if (deleteError) {
+      Toast.show({ type: "error", text1: "مش اتحذف", text2: deleteError.message.slice(0, 90) });
+      return;
+    }
+    await load();
+  };
+
+  const toggleActive = async (item: CarouselItem) => {
+    const { error: updateError } = await supabase
+      .from("carousel_items")
+      .update({ is_active: !item.is_active })
+      .eq("id", item.id);
+    if (updateError) {
+      Toast.show({ type: "error", text1: "مش اتحفظ" });
+      return;
+    }
+    await load();
+  };
+
+  const destinationLabel = useMemo(() => {
+    if (!draft?.action_value) return "مفيش وجهة";
+    const resolved = resolveDestination(draft.action_value);
+    return resolved?.route ? draft.action_value : draft.action_value;
+  }, [draft?.action_value]);
+
+  if (draft) {
+    return (
+      <View style={styles.container}>
+        <CustomHeader title={draft.id ? "تعديل شريحة" : "شريحة جديدة"} subtitle="كاروسيل الرئيسية" canGoBack />
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.label}>العنوان</Text>
+          <TextInput
+            value={draft.title ?? ""}
+            onChangeText={(value) => setDraft({ ...draft, title: value })}
+            style={styles.input}
+            placeholder="عنوان الشريحة"
+            placeholderTextColor={theme.textMuted}
+            maxLength={80}
+          />
+
+          <Text style={styles.label}>نص تحت العنوان (اختياري)</Text>
+          <TextInput
+            value={draft.subtitle ?? ""}
+            onChangeText={(value) => setDraft({ ...draft, subtitle: value })}
+            style={styles.input}
+            placeholder="سطر قصير"
+            placeholderTextColor={theme.textMuted}
+            maxLength={120}
+          />
+
+          <Text style={styles.label}>رابط الصورة</Text>
+          <TextInput
+            value={draft.image_url ?? ""}
+            onChangeText={(value) => setDraft({ ...draft, image_url: value })}
+            style={[styles.input, styles.urlInput]}
+            placeholder="https://..."
+            placeholderTextColor={theme.textMuted}
+            autoCapitalize="none"
+          />
+          {!!draft.image_url ? (
+            <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
+          ) : null}
+
+          <Text style={styles.label}>الشارة (اختياري)</Text>
+          <TextInput
+            value={draft.badge_text ?? ""}
+            onChangeText={(value) => setDraft({ ...draft, badge_text: value })}
+            style={styles.input}
+            placeholder="موسم 16"
+            placeholderTextColor={theme.textMuted}
+            maxLength={24}
+          />
+
+          <Text style={styles.label}>نص الزرار (اختياري)</Text>
+          <TextInput
+            value={draft.button_text ?? ""}
+            onChangeText={(value) => setDraft({ ...draft, button_text: value })}
+            style={styles.input}
+            placeholder="استكشف الآن"
+            placeholderTextColor={theme.textMuted}
+            maxLength={24}
+          />
+
+          <Text style={styles.label}>وجهة الزرار</Text>
+          <TouchableOpacity style={styles.destinationRow} onPress={() => setPickerOpen(true)} accessibilityRole="button">
+            <Ionicons name="map-outline" size={14} color={theme.primary} />
+            <Text style={styles.destinationText} numberOfLines={1}>{destinationLabel}</Text>
+            <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
+          </TouchableOpacity>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>مفعّلة</Text>
+            <Switch
+              value={draft.is_active !== false}
+              onValueChange={(value) => setDraft({ ...draft, is_active: value })}
+              trackColor={{ false: theme.surfaceElevated, true: theme.primary }}
+              thumbColor={theme.textPrimary}
+              ios_backgroundColor={theme.surfaceElevated}
+            />
+          </View>
+
+          <Text style={styles.label}>الترتيب (الأكبر يظهر الأول)</Text>
+          <TextInput
+            value={String(draft.priority ?? 0)}
+            onChangeText={(value) => setDraft({ ...draft, priority: Number(value.replace(/[^\d-]/g, "")) || 0 })}
+            style={styles.input}
+            keyboardType="number-pad"
+          />
+
+          <TouchableOpacity
+            style={[styles.primaryButton, saving && styles.disabledButton]}
+            onPress={() => void save()}
+            disabled={saving}
+            accessibilityRole="button"
+          >
+            {saving ? <ActivityIndicator color={theme.onPrimaryFill} /> : <Text style={styles.primaryText}>حفظ</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.ghostButton} onPress={() => setDraft(null)} accessibilityRole="button">
+            <Text style={styles.ghostText}>إلغاء</Text>
+          </TouchableOpacity>
+        </ScrollView>
+
+        <DestinationPicker
+          visible={pickerOpen}
+          value={draft.action_value ?? null}
+          onClose={() => setPickerOpen(false)}
+          onPick={(value) => setDraft({ ...draft, action_type: "navigate", action_value: value })}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <CustomHeader title="تعديل الكاروسيل" subtitle="شرائح الرئيسية" canGoBack />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.noteBanner}>
+          <Ionicons name="information-circle-outline" size={15} color={theme.primary} />
+          <Text style={styles.noteText}>
+            الشرائح بتتحفظ هنا، والرئيسية دلوقتي بتعرض ثلاث شرائح مصمّمة جوه التطبيق. تشغيل الشرائح دي على الرئيسية قرار منفصل.
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.primaryButton}
+          onPress={() => setDraft({ ...EMPTY })}
+          accessibilityRole="button"
+        >
+          <Text style={styles.primaryText}>إضافة شريحة</Text>
+        </TouchableOpacity>
+
+        {loading ? (
+          <View style={styles.center}><ActivityIndicator color={theme.primary} /></View>
+        ) : error ? (
+          <Text style={styles.warnText}>{error}</Text>
+        ) : items.length === 0 ? (
+          <Text style={styles.warnText}>مفيش شرائح متسجلة.</Text>
+        ) : (
+          items.map((item) => (
+            <View key={item.id} style={styles.card}>
+              <ImageWithFallback uri={item.image_url} style={styles.thumb} contentFit="cover" />
+              <View style={styles.cardInfo}>
+                <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+                <Text style={styles.cardMeta} numberOfLines={1}>
+                  {item.is_active ? "مفعّلة" : "موقوفة"} · ترتيب {item.priority}
+                </Text>
+                <Text style={styles.cardMeta} numberOfLines={1}>
+                  {item.action_value ?? "بدون وجهة"}
+                </Text>
+              </View>
+              <View style={styles.cardActions}>
+                <TouchableOpacity onPress={() => void toggleActive(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="تشغيل أو إيقاف">
+                  <Ionicons name={item.is_active ? "pause-outline" : "play-outline"} size={15} color={theme.primary} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setDraft(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="تعديل">
+                  <Ionicons name="create-outline" size={15} color={theme.primary} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => void remove(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="حذف">
+                  <Ionicons name="trash-outline" size={15} color={theme.error} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.background },
+    content: { padding: SPACING.lg, gap: SPACING.sm },
+    noteBanner: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: SPACING.sm,
+    },
+    noteText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 18,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    label: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    input: {
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.inputBackground,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    urlInput: { writingDirection: "ltr", textAlign: "left" },
+    preview: { width: "100%", height: 120, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
+    destinationRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    destinationText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    switchRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: MIN_TOUCH_TARGET },
+    primaryButton: {
+      minHeight: MIN_TOUCH_TARGET + 4,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+      marginTop: SPACING.xs,
+    },
+    primaryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.body, color: theme.onPrimaryFill, writingDirection: "rtl" },
+    disabledButton: { opacity: 0.6 },
+    ghostButton: {
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+    },
+    ghostText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.textPrimary, writingDirection: "rtl" },
+    center: { paddingVertical: SPACING.xl, alignItems: "center" },
+    warnText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.warning,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    card: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      padding: SPACING.sm,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    thumb: { width: 64, height: 44, borderRadius: RADIUS.sm, backgroundColor: theme.surfaceElevated },
+    cardInfo: { flex: 1, gap: 2 },
+    cardTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    cardMeta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    cardActions: { flexDirection: "row-reverse", gap: 4 },
+    iconButton: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+  });

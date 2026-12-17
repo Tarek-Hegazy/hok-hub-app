@@ -3,11 +3,11 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 
 import { RootState } from "../../store/store";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
-import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
@@ -43,43 +43,23 @@ export default function RecipeAvatar({
       onPress={onPress}
       style={styles.container}
     >
-      <View>
+      <View style={styles.ring}>
         <ImageWithFallback
           uri={component?.image_url}
           style={[styles.avatar, expanded && styles.avatarExpanded]}
         />
-
-        {quantity > 1 && (
-          <View style={styles.quantityBadge}>
-            <Text style={styles.quantityText}>x{quantity}</Text>
-          </View>
-        )}
       </View>
 
       <Text
-        numberOfLines={2}
+        numberOfLines={1}
         style={[styles.name, expanded && styles.nameExpanded]}
       >
         {displayName}
       </Text>
 
-      {expanded && <Text style={styles.arrow}>▼</Text>}
+      <Text style={styles.quantityText}>{`×${quantity}`}</Text>
 
-      {expanded && component && (
-        <View style={styles.expansionCard}>
-          {!!component.short_description?.ar && (
-            <Text style={styles.description}>
-              {decodeUnicodeEscapes(component.short_description.ar)}
-            </Text>
-          )}
-
-          {component.attributes?.slice(0, 3).map((attr, index) => (
-            <Text key={index} style={styles.attribute}>
-              • {decodeUnicodeEscapes(attr.name?.ar)}: {attr.value}
-            </Text>
-          ))}
-        </View>
-      )}
+      {expanded && <View style={styles.expandedMark} />}
     </TouchableOpacity>
   );
 }
@@ -87,16 +67,34 @@ export default function RecipeAvatar({
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
+      flex: 1,
+      minWidth: 0,
       alignItems: "center",
-      width: 80,
+      gap: 3,
+      paddingVertical: 9,
+      paddingHorizontal: 4,
+      borderRadius: RADIUS.card,
+      backgroundColor: theme.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+
+    ring: {
+      width: 34,
+      height: 34,
+      borderRadius: RADIUS.pill,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.backgroundSecondary,
+      overflow: "hidden",
     },
 
     avatar: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      borderWidth: 1.5,
-      overflow: "hidden",
+      width: 30,
+      height: 30,
+      borderRadius: RADIUS.pill,
     },
 
     avatarExpanded: {
@@ -104,83 +102,27 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     name: {
-      ...TYPOGRAPHY.caption,
+      fontFamily: APP_FONT.medium,
       fontSize: 10,
-      color: theme.textPrimary,
+      lineHeight: 14,
+      color: theme.sectionSubtitle,
       textAlign: "center",
-      marginTop: 4,
     },
     nameExpanded: {
       color: theme.primary,
     },
-    arrow: {
-      fontSize: 12,
-
-      color: theme.primary,
-
-      marginTop: 2,
-
-      marginBottom: 4,
+    expandedMark: {
+      width: 18,
+      height: 2,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primary,
     },
-    quantityBadge: {
-      position: "absolute",
-      bottom: -2,
-      right: -2,
-
-      minWidth: 18,
-      height: 18,
-
-      borderRadius: 9,
-
-      backgroundColor: theme.accent,
-
-      justifyContent: "center",
-      alignItems: "center",
-    },
-
     quantityText: {
-      fontSize: 9,
-      color: theme.onAccent,
-      fontWeight: "700",
-    },
-
-    expansionCard: {
-      marginTop: 6,
-
-      width: 170,
-
-      backgroundColor: theme.backgroundSecondary,
-
-      borderWidth: 1.5,
-      borderColor: theme.accent,
-
-      borderRadius: 10,
-
-      padding: 8,
-      ...getSchemeShadows(mode).card,
-    },
-    description: {
-      ...TYPOGRAPHY.caption,
-
+      fontFamily: APP_FONT.bold,
       fontSize: 10,
-
-      color: theme.textSecondary,
-
-      textAlign: "right",
-      writingDirection: "rtl",
-
-      marginBottom: 6,
+      lineHeight: 14,
+      color: theme.goldBright,
+      writingDirection: "ltr",
     },
 
-    attribute: {
-      ...TYPOGRAPHY.caption,
-
-      fontSize: 10,
-
-      color: theme.textPrimary,
-
-      marginTop: 2,
-      textAlign: "right",
-      writingDirection: "rtl",
-    },
   });

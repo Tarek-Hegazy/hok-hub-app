@@ -13,6 +13,7 @@ import { ThemeColors } from "../../theme/theme";
 import { decodeUnicodeEscapes } from "./heroData";
 import OfflineBanner from "../shared/OfflineBanner"; // ١. استيراد المكون
 import { useNetworkStatus } from "../../hooks/useNetworkStatus"; // ٢
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   visible: boolean;
@@ -226,7 +227,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: "#000" },
-    playbackFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.82)", padding: 12, borderRadius: 10 },
+    playbackFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.82)", padding: 12, borderRadius: RADIUS.chip },
     fallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
     fallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
 
@@ -238,7 +239,7 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: "#000",
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
     },
 
@@ -248,7 +249,7 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: theme.contentOverlay,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       padding: 12,

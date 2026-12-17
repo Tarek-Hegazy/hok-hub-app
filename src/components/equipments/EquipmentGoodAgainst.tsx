@@ -4,8 +4,9 @@ import { useSelector } from "react-redux";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import EquipmentHeroRadialDiagram from "./EquipmentHeroRadialDiagram";
+import SectionHead from "../shared/SectionHead";
 import { resolveEquipmentHeroIds } from "./heroMatchups";
 
 interface Props {
@@ -25,7 +26,10 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
   if (!heroIds.length) return null;
 
   const content = (
-    <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u062c\u064a\u062f \u0636\u062f"} color={theme.error} icon="skull-outline" />
+    <>
+      <SectionHead title="\u062c\u064a\u062f \u0636\u062f" />
+      <EquipmentHeroRadialDiagram heroIds={heroIds} color={theme.error} icon="skull-outline" />
+    </>
   );
 
   return <View style={styles.container}>{withBox ? <View style={styles.box}>{content}</View> : content}</View>;
@@ -33,5 +37,5 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
 
 const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
   container: { marginTop: SPACING.xs, marginBottom: SPACING.xs },
-  box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: theme.border, padding: SPACING.md },
+  box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: BORDER.hairline, borderColor: theme.border, padding: SPACING.md },
 });

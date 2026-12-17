@@ -1,17 +1,39 @@
+import { darkColors, lightColors } from "../theme/theme";
+import { getAccountTypeNameColorsFromStyles } from "../services/accountTypeStyles";
+
 export type CommunityColorAccountType = "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "SHOP_OWNER";
 
+// لون اسم المستخدم بيتحدد من نوع الحساب، وكل الألوان جاية من الثيم عشان
+// كل شاشة بترسم اسم مستخدم تقرأ من نفس المكان.
+const paletteFor = (darkMode: boolean) => (darkMode ? darkColors : lightColors);
+
 export const ACCOUNT_TYPE_NAME_COLORS: Record<CommunityColorAccountType, string[]> = {
-  STREAMER: ["#8A5A00"],
-  CONTENT_CREATOR: ["#8A5A00"],
-  SHOP_OWNER: ["#8FDCFF", "#2E9BFF"],
-  MODERATOR: ["#B42332"],
-  ADMIN: ["#B42332"],
+  STREAMER: [lightColors.nameStreamer],
+  CONTENT_CREATOR: [lightColors.nameCreator],
+  SHOP_OWNER: [lightColors.nameShopStart, lightColors.nameShopEnd],
+  MODERATOR: [lightColors.nameModerator],
+  ADMIN: [lightColors.nameAdmin],
 };
 
 export function getAccountTypeNameColors(accountType: CommunityColorAccountType, darkMode: boolean): string[] {
-  if (accountType === "CONTENT_CREATOR" || accountType === "STREAMER") return [darkMode ? "#E2B84A" : "#805600"];
-  if (accountType === "SHOP_OWNER") return ["#8FDCFF", "#2E9BFF"];
-  return [darkMode ? "#FF6675" : "#B42332"];
+  // الألوان بتيجي من جدول account_type_styles (مع كاش)، ولو مش متاح بترجع للثيم.
+  const fromServer = getAccountTypeNameColorsFromStyles(accountType, darkMode);
+  if (fromServer?.length) return fromServer;
+  const palette = paletteFor(darkMode);
+  switch (accountType) {
+    case "STREAMER":
+      return [palette.nameStreamer];
+    case "CONTENT_CREATOR":
+      return [palette.nameCreator];
+    case "SHOP_OWNER":
+      return [palette.nameShopStart, palette.nameShopEnd];
+    case "MODERATOR":
+      return [palette.nameModerator];
+    case "ADMIN":
+      return [palette.nameAdmin];
+    default:
+      return [palette.textPrimary];
+  }
 }
 
 export const ACCOUNT_TYPE_LABELS: Record<CommunityColorAccountType, string> = {
@@ -72,4 +94,5 @@ export interface CommunityAuthor {
   highest_rank_id: string | null;
   rank: { id: string; name_ar: string; name_en: string; badge_url: string | null; tier_order: number; accent_color: string } | null;
   favorite_hero: { id: string; name?: { ar?: string } } | null;
+  country?: string | null;
 }

@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, StyleSheet, Text, Image } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-import { TYPOGRAPHY } from "../theme/typography";
+import { APP_FONT } from "../theme/typography";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { ThemeColors } from "../theme/theme";
-import { SPACING, RADIUS, ICON_SIZE, TAB_BAR_HEIGHT, MIN_TOUCH_TARGET } from "../theme/layout";
+import { SPACING, MIN_TOUCH_TARGET, TAB_BAR_HEIGHT } from "../theme/layout";
 
 import { getSchemeShadows } from "../theme/shadows";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
+import { onTeamBadgesChanged } from "../lib/teamBadges";
 
 interface TabBarButtonProps {
   iconName: React.ComponentProps<typeof Ionicons>["name"];
@@ -22,14 +23,13 @@ interface TabBarButtonProps {
   theme: ThemeColors;
   badge?: boolean;
   badgeCount?: number;
-  imageSource?: any;
 }
 
 interface CentralTabButtonProps {
-  iconName: React.ComponentProps<typeof Ionicons>["name"];
   onPress: () => void;
   theme: ThemeColors;
   mode: "light" | "dark";
+  isFocused: boolean;
 }
 
 const TabBarButton = ({
@@ -40,7 +40,6 @@ const TabBarButton = ({
   theme,
   badge,
   badgeCount,
-  imageSource,
 }: TabBarButtonProps) => {
   let finalIconName: React.ComponentProps<typeof Ionicons>["name"];
   const baseIconName = iconName.replace("-outline", "") as React.ComponentProps<
@@ -55,59 +54,59 @@ const TabBarButton = ({
     >["name"];
   }
 
+  const tint = isFocused ? theme.barActive : theme.barIdle;
+
   return (
-    <TouchableOpacity accessibilityRole="button" style={styles.tabButton} onPress={onPress}>
-      <View>
-        {imageSource ? (
-          <Image source={imageSource} style={{ width: 28, height: 28, borderRadius: 14, opacity: isFocused ? 1 : 0.55 }} />
-        ) : (
-          <Ionicons name={finalIconName} size={ICON_SIZE.lg} color={isFocused ? theme.primary : theme.textSecondary} />
-        )}
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={styles.tabButton}
+      onPress={onPress}
+    >
+      <View style={styles.iconWrap}>
+        <Ionicons name={finalIconName} size={23} color={tint} />
         {badgeCount && badgeCount > 0 ? (
-          <View style={{ position: "absolute", top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: theme.error, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
-            <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800" }}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
+          <View style={[styles.countBadge, { backgroundColor: theme.error }]}>
+            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
           </View>
         ) : badge ? (
-          <View style={{ position: "absolute", top: -2, right: -6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error }} />
+          <View style={[styles.dotBadge, { backgroundColor: theme.error }]} />
         ) : null}
       </View>
-      <Text
-        style={[
-          styles.tabLabel,
-          { color: isFocused ? theme.primary : theme.textSecondary },
-        ]}
-      >
+      <Text style={[styles.tabLabel, { color: tint }]} numberOfLines={1}>
         {label}
       </Text>
+      <View style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]} />
     </TouchableOpacity>
   );
 };
 
-const CentralTabButton = ({
-  iconName,
-  onPress,
-  theme,
-  mode,
-}: CentralTabButtonProps) => (
-    <TouchableOpacity accessibilityRole="button" style={styles.centralButtonContainer} onPress={onPress}>
-    <View style={[styles.centralButton, getSchemeShadows(mode).modal, { backgroundColor: theme.primary }]}>
-      <Image source={require("../assets/images/icons/events.png")} style={{ width: 44, height: 44, borderRadius: 22 }} />
-    </View>
-  </TouchableOpacity>
-);
-
-const TabBarBackground = ({ color }: { color: string }) => (
-  <Svg
-    width="100%"
-    height="100%"
-    viewBox="0 0 512 90"
-    preserveAspectRatio="none"
+const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonProps) => (
+  <TouchableOpacity
+    accessibilityRole="button"
+    accessibilityLabel="الأحداث"
+    style={styles.centralButtonContainer}
+    onPress={onPress}
   >
-    <Path
-      fill={color}
-      d="M0 20 C0 8 8 0 20 0 H190 C200 0 205 5 210 15 L256 35 L302 15 C307 5 312 0 322 0 H492 C504 0 512 8 512 20 V90 H0 Z"
-    />
-  </Svg>
+    <View style={[styles.centralHalo, { borderColor: `${theme.barActive}29` }]} />
+    <View
+      style={[
+        styles.centralDiscWrap,
+        getSchemeShadows(mode).modal,
+        { borderColor: isFocused ? `${theme.barActive}FF` : `${theme.barActive}73` },
+      ]}
+    >
+      <LinearGradient
+        colors={theme.goldDiscGradient}
+        start={{ x: 0.18, y: 0 }}
+        end={{ x: 0.82, y: 1 }}
+        style={styles.centralDisc}
+      >
+        <Ionicons name="calendar" size={24} color={theme.discGlyph} />
+      </LinearGradient>
+    </View>
+    <Text style={[styles.centralLabel, { color: theme.barActive }]}>الأحداث</Text>
+  </TouchableOpacity>
 );
 
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
@@ -137,8 +136,8 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         .select("team_id")
         .eq("user_id", session.user.id)
         .maybeSingle();
+      const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
       if (membership) {
-        const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
         const lastRead = await AsyncStorage.getItem(`team-last-read-${membership.team_id}`);
         let query = supabase
           .from("team_messages")
@@ -151,42 +150,65 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       } else if (!cancelled) {
         setUnreadMessages(0);
       }
-      const { count } = await supabase
+      // The requests dot marks *new* requests: it clears once the leader opens
+      // the requests screen, which stores the newest pending created_at.
+      const { data: newestRequest } = await supabase
         .from("team_join_requests")
-        .select("id", { count: "exact", head: true })
+        .select("created_at")
         .eq("team_id", myTeam?.id ?? "")
-        .eq("status", "pending");
-      if (!cancelled) setHasTeamRequests((count ?? 0) > 0);
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const newestRequestAt = newestRequest?.[0]?.created_at ? String(newestRequest[0].created_at) : "";
+      const requestsSeen = myTeam?.id
+        ? await AsyncStorage.getItem(`team-requests-seen-${myTeam.id}`)
+        : null;
+      if (!cancelled) {
+        setHasTeamRequests(!!newestRequestAt && (!requestsSeen || newestRequestAt > requestsSeen));
+      }
     };
     void check();
     const timer = setInterval(() => void check(), 30000);
-    return () => { cancelled = true; clearInterval(timer); };
+    // Reading the chat or the requests screen must clear the dot immediately,
+    // not on the next 30s tick.
+    const unsubscribe = onTeamBadgesChanged(() => void check());
+    return () => { cancelled = true; clearInterval(timer); unsubscribe(); };
   }, [session?.user.id, state.index]);
 
+  const isDark = mode === "dark";
+  const barColors: [string, string] = theme.barGradient;
+
   return (
-    <View style={[styles.container, getSchemeShadows(mode).card, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
-      <TabBarBackground color={theme.navbar} />
+    <View style={[styles.container, { height: TAB_BAR_HEIGHT + insets.bottom }]}>
+      <LinearGradient colors={barColors} style={styles.barFill} />
+      <LinearGradient
+        colors={[`${theme.barActive}00`, `${theme.barActive}BF`, `${theme.barActive}00`]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.topRule}
+      />
+      {isDark ? <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} /> : <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />}
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
           label="الرئيسية"
-          iconName="home" imageSource={require("../assets/images/icons/home.png")}
+          iconName="home"
           onPress={() => navigation.navigate("الرئيسية")}
           isFocused={state.index === 0}
           theme={theme}
         />
         <TabBarButton
           label="الشحن"
-          iconName="diamond-outline" imageSource={require("../assets/images/icons/charge.png")}
+          iconName="diamond-outline"
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
           theme={theme}
         />
         <CentralTabButton
-          iconName="calendar"
           onPress={() => navigation.navigate("Community")}
           theme={theme}
           mode={mode}
+          isFocused={state.index === 2}
         />
         <TabBarButton
           label="الفرق"
@@ -210,16 +232,40 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  centralLabel: { fontSize: 11, fontWeight: "700", textAlign: "center", marginTop: 2 },
   container: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
+    overflow: "visible",
+  },
+  barFill: {
+    ...StyleSheet.absoluteFillObject,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
+  topRule: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1.5,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
+  centerGlow: {
+    position: "absolute",
+    alignSelf: "center",
+    bottom: -34,
+    width: 160,
+    height: 110,
+    borderRadius: 80,
   },
   buttonsContainer: {
     ...StyleSheet.absoluteFillObject,
-    flexDirection: "row",
+    // Stated, not inherited: native flips `row` under RTL, the web build does
+    // not, so الرئيسية sits on the right on both instead of mirroring between them.
+    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
     paddingTop: SPACING.xs,
   },
   tabButton: {
@@ -228,23 +274,82 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  iconWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   tabLabel: {
-    ...TYPOGRAPHY.caption,
-    fontSize: 12,
-    marginTop: 2,
-    includeFontPadding: true,
+    fontFamily: APP_FONT.semibold,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 3,
+    textAlign: "center",
+  },
+  activeDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 3,
+  },
+  countBadge: {
+    position: "absolute",
+    top: -6,
+    right: -12,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
+  countBadgeText: {
+    fontSize: 10,
+    fontFamily: APP_FONT.bold,
+  },
+  dotBadge: {
+    position: "absolute",
+    top: -2,
+    right: -6,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
   centralButtonContainer: {
     flex: 1,
     alignItems: "center",
+    justifyContent: "flex-end",
+    // Matches the side labels' baseline (icon 23 + 3 + label 16 inside a 60pt bar),
+    // so الأحداث sits on the same line as الرئيسية and the rest.
+    paddingBottom: 12,
   },
-  centralButton: {
+  centralHalo: {
+    position: "absolute",
+    bottom: 26,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 1,
+  },
+  centralDiscWrap: {
+    position: "absolute",
+    bottom: 31,
     width: 60,
     height: 60,
-    borderRadius: RADIUS.pill,
-    justifyContent: "center",
+    borderRadius: 30,
+    borderWidth: 1.5,
+    padding: 3,
+    backgroundColor: "transparent",
+  },
+  centralDisc: {
+    flex: 1,
+    borderRadius: 27,
     alignItems: "center",
-    position: "absolute",
-    bottom: 0,
+    justifyContent: "center",
+  },
+  centralLabel: {
+    fontFamily: APP_FONT.bold,
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: "center",
   },
 });

@@ -18,6 +18,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { localizedText } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   video: GuideVideo;
@@ -90,9 +91,9 @@ const createStyles = (theme: ThemeColors) =>
 
       backgroundColor: theme.surface,
 
-      borderRadius: 14,
+      borderRadius: RADIUS.card,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       padding: 10,
@@ -101,14 +102,14 @@ const createStyles = (theme: ThemeColors) =>
     thumbnail: {
       width: 130,
       height: 76,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
 
       justifyContent: "center",
       alignItems: "center",
 
       backgroundColor: theme.surface,
 
-      borderWidth: 1,
+      borderWidth: BORDER.hairline,
       borderColor: theme.border,
 
       marginLeft: 12,
@@ -125,7 +126,7 @@ const createStyles = (theme: ThemeColors) =>
       width: 46,
       height: 46,
 
-      borderRadius: 23,
+      borderRadius: RADIUS.pill,
 
       backgroundColor: "rgba(0,0,0,0.35)",
 

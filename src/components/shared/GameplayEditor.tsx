@@ -107,7 +107,14 @@ export default function GameplayEditor({
             ]}
             onPress={() => handleSelectRole(role)}
           >
-            <Text style={styles.roleChipText}>{role}</Text>
+            <Text
+              style={[
+                styles.roleChipText,
+                selectedRoles.includes(role) && styles.roleChipTextSelected,
+              ]}
+            >
+              {role}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -225,6 +232,9 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary,
     },
     roleChipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
+    // A filled chip needs the on-primary label; textPrimary is near-black in the
+    // light theme and disappears on the gold fill.
+    roleChipTextSelected: { color: theme.onPrimary },
     ranksContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",

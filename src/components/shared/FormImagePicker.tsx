@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  Alert,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
@@ -15,7 +14,9 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS } from "../../theme/layout";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
+import { showAppAlert } from "../../lib/appAlert";
 
 interface FormImagePickerProps {
   label: string;
@@ -49,7 +50,7 @@ export default function FormImagePicker({
   const requestPermissions = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
+      showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
       return false;
     }
     return true;
@@ -101,6 +102,7 @@ export default function FormImagePicker({
         {selectedImageUri ? (
           <Image
             source={{ uri: selectedImageUri }}
+            resizeMode="contain"
             style={styles.imagePreview}
           />
         ) : (
@@ -133,7 +135,7 @@ const createStyles = (theme: ThemeColors) =>
     imagePreviewContainer: {
       width: 120,
       height: 120,
-      borderRadius: 8,
+      borderRadius: RADIUS.chip,
       backgroundColor: theme.surface,
       borderColor: theme.border,
       borderWidth: 1,
@@ -145,6 +147,7 @@ const createStyles = (theme: ThemeColors) =>
     imagePreview: {
       width: "100%",
       height: "100%",
+      borderRadius: RADIUS.chip,
     },
     placeholderIcon: {
       opacity: 0.5,

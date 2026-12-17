@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
+import { Pressable,
   ActivityIndicator,
-  Alert,
   FlatList,
+  I18nManager,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -19,19 +19,27 @@ import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
+import TeamTagBadge from "../components/shared/TeamTagBadge";
+import CountryPicker from "../components/shared/CountryPicker";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
+import { RADIUS, BORDER, SPACING } from "../theme/layout";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fetchTeamMembers, roleLabel, TEAM_ROLES, Team, TeamMember } from "../services/teams";
+import { notifyTeamBadgesChanged } from "../lib/teamBadges";
+import { fetchTeamMembers, normalizeTeamTag, roleLabel, TEAM_ROLES, TEAM_TAG_MAX, Team, TeamMember, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import { countryLabel } from "../constants/countries";
+import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
+import { showAppAlert } from "../lib/appAlert";
 
 interface Message {
   id: string;
@@ -62,6 +70,7 @@ export default function TeamDetailScreen() {
   const [team, setTeam] = useState<Team | null>(null);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
+  const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -80,8 +89,20 @@ export default function TeamDetailScreen() {
   const [editRoles, setEditRoles] = useState<string[]>([]);
   const [editQuestion, setEditQuestion] = useState("");
   const [editImage, setEditImage] = useState<string | null>(null);
+  const [editCountry, setEditCountry] = useState<string | null>(null);
+  const [editTag, setEditTag] = useState("");
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
+
+  // الكيبورد لما يفتح بيقصّ الليستة، فبننزّل لآخر رسالة عشان تفضل ظاهرة
+  // زي واتساب. نفس الهوك بيغطي الموبايل والويب.
+  const keyboardVisible = useKeyboardVisible();
+  useEffect(() => {
+    if (!keyboardVisible) return;
+    const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
+    return () => clearTimeout(timer);
+  }, [keyboardVisible]);
 
   const me = members.find((m) => m.user_id === session?.user.id);
   const isMember = !!me;
@@ -103,6 +124,7 @@ export default function TeamDetailScreen() {
     if (!team) return;
     setEditName(team.name); setEditDesc(team.description ?? "");
     setEditRoles(team.needed_roles ?? []); setEditQuestion(team.join_question ?? "");
+    setEditCountry(team.country ?? null); setEditTag(team.tag ?? "");
     setEditImage(team.image_url); setEditOpen(true);
   };
   const pickEditImage = async () => {
@@ -114,6 +136,9 @@ export default function TeamDetailScreen() {
   const saveEdit = async () => {
     if (!team || !session) return;
     if (editName.trim().length < 3) { Toast.show({ type: "error", text1: "اسم الفريق قصير" }); return; }
+    const tagValue = normalizeTeamTag(editTag);
+    const tagError = tagValue ? validateTeamTag(tagValue) : null;
+    if (tagError) { Toast.show({ type: "error", text1: tagError }); return; }
     setEditSaving(true);
     try {
       let imageUrl = team.image_url;
@@ -124,12 +149,40 @@ export default function TeamDetailScreen() {
         p_needed_roles: editRoles, p_join_question: editQuestion.trim(),
       });
       if (error) throw error;
-      Toast.show({ type: "success", text1: "تم تحديث الفريق" });
+      let extrasSaved = true;
+      try {
+        await updateTeamCountryAndTag(team.id, { country: editCountry || null, tag: tagValue || null });
+        invalidateTeamTags();
+      } catch {
+        extrasSaved = false;
+      }
+      Toast.show(extrasSaved
+        ? { type: "success", text1: "تم تحديث الفريق" }
+        : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" });
       setEditOpen(false); await load();
     } catch (e: any) {
       Toast.show({ type: "error", text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN") ? "اسم الفريق مستخدم بالفعل" : "تعذر الحفظ" });
     } finally { setEditSaving(false); }
   };
+
+  const newestRequestAt = useMemo(
+    () => requests.reduce((max: string, r: any) => (!max || String(r.created_at) > max ? String(r.created_at) : max), ""),
+    [requests],
+  );
+  const hasUnseenRequests = isLeader && requests.length > 0 && (!requestsSeen || newestRequestAt > requestsSeen);
+
+  // Opening the requests screen clears the gear dot: the dot marks new
+  // requests, and the pending list itself still shows every open request.
+  useEffect(() => {
+    if (!settingsOnly || !newestRequestAt) return;
+    setRequestsSeen(newestRequestAt);
+    void AsyncStorage.setItem(`team-requests-seen-${teamId}`, newestRequestAt);
+    notifyTeamBadgesChanged();
+  }, [settingsOnly, newestRequestAt, teamId]);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(`team-requests-seen-${teamId}`).then(setRequestsSeen);
+  }, [teamId]);
 
   const loadMessages = useCallback(async () => {
     const { data } = await supabase
@@ -140,19 +193,27 @@ export default function TeamDetailScreen() {
       .limit(200);
     const ids = [...new Set((data ?? []).map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
-      ? await supabase.from("community_author_profiles").select("id, username, avatar_url").in("id", ids)
+      ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
-    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null })));
+    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null })));
     setMessagesLoading(false);
-    void AsyncStorage.setItem(`team-last-read-${teamId}`, new Date().toISOString());
+    // Mark as read up to the newest message the server returned. Using the
+    // device clock here leaves the badge stuck whenever the phone clock runs
+    // behind the server clock.
+    const newestAt = (data ?? []).reduce(
+      (max: string, m: any) => (!max || String(m.created_at) > max ? String(m.created_at) : max),
+      "",
+    );
+    void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
+    notifyTeamBadgesChanged();
   }, [teamId]);
 
   const loadRequests = useCallback(async () => {
     try {
     const { data, error } = await supabase
       .from("team_join_requests")
-      .select("id, user_id, message")
+      .select("id, user_id, message, created_at")
       .eq("team_id", teamId)
       .eq("status", "pending")
       .order("created_at", { ascending: true });
@@ -185,6 +246,16 @@ export default function TeamDetailScreen() {
   }, [teamId]);
 
   useEffect(() => { void load(); }, [load]);
+  // The chat must open on the newest message. The list content grows after the
+  // first layout (avatars, day dividers, late messages), so a single
+  // scrollToEnd on content size lands short; retry once the layout settles.
+  useEffect(() => {
+    if (!isMember || messages.length === 0) return;
+    const scroll = () => listRef.current?.scrollToEnd({ animated: false });
+    const timers = [60, 250, 600].map((delay) => setTimeout(scroll, delay));
+    return () => timers.forEach(clearTimeout);
+  }, [isMember, messages.length]);
+
   useEffect(() => {
     if (!isMember) return;
     void loadMessages();
@@ -252,7 +323,7 @@ export default function TeamDetailScreen() {
   };
 
   const leave = () => {
-    Alert.alert(
+    showAppAlert(
       isLeader ? "حذف الفريق" : "مغادرة الفريق",
       isLeader ? "حذف الفريق هيمسح الأعضاء والشات نهائيًا." : "هتطلع من الفريق وتقدر تنضم لغيره.",
       [
@@ -307,7 +378,7 @@ export default function TeamDetailScreen() {
       <ScreenContainer>
         <View style={styles.chatHeader}>
           <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
-            <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+            <Ionicons name="chevron-forward" size={22} color={theme.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, alignItems: "flex-end" }}>
             <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
@@ -316,12 +387,16 @@ export default function TeamDetailScreen() {
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
-              <Text style={styles.teamName}>{team.name}</Text>
+              <View style={styles.nameRow}>
+                <Text style={styles.teamName}>{team.name}</Text>
+                <TeamTagBadge tag={team.tag} />
+              </View>
               {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
               <Text style={styles.meta}>
                 {members.length} من 10 أعضاء
                 {(team.needed_roles ?? []).length ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}` : ""}
               </Text>
+              {team.country ? <Text style={styles.countryChip}>{countryLabel(team.country)}</Text> : null}
               {isLeader && !editOpen ? (
                 <TouchableOpacity style={styles.leaveRow} onPress={openEdit}>
                   <Text style={[styles.kickText, { color: theme.primary }]}>إعدادات الفرقة — تعديل الاسم والصورة والرولات</Text>
@@ -331,17 +406,38 @@ export default function TeamDetailScreen() {
                 <View style={{ gap: 10 }}>
                   <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
                   <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
-                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: 18 }} contentFit="cover" />
+                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card, backgroundColor: theme.surface }} contentFit="cover" />
                     <Text style={styles.hint}>تغيير صورة الفريق</Text>
                   </TouchableOpacity>
                   <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
                   <TextInput value={editDesc} onChangeText={setEditDesc} style={styles.composerInput} placeholder="وصف الفريق" placeholderTextColor={theme.textMuted} multiline />
+                  <Text style={styles.hint}>تاج الفريق (من 2 إلى 4 حروف)</Text>
+                  <TextInput
+                    value={editTag}
+                    onChangeText={(value) => setEditTag(value.slice(0, TEAM_TAG_MAX))}
+                    style={styles.composerInput}
+                    maxLength={TEAM_TAG_MAX}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    placeholder="مثال: HOK"
+                    placeholderTextColor={theme.textMuted}
+                  />
+                  {editTag.trim() && validateTeamTag(editTag) ? (
+                    <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
+                  ) : null}
+                  <Text style={styles.hint}>دولة الفريق</Text>
+                  <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
+                    <Text style={[styles.pickerFieldText, !editCountry && { color: theme.textMuted }]}>
+                      {editCountry ? countryLabel(editCountry) : "اختر الدولة"}
+                    </Text>
+                    <Ionicons name="chevron-down" size={18} color={theme.primary} />
+                  </TouchableOpacity>
                   <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
-                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }}>
+                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
                     {TEAM_ROLES.map((r) => (
                       <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: theme.border, backgroundColor: editRoles.includes(r.key) ? theme.primary : theme.surface }}>
-                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimary : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{r.label}</Text>
+                        style={{ minHeight: 36, paddingHorizontal: 11, paddingVertical: 4, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 12.5 }}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -361,6 +457,8 @@ export default function TeamDetailScreen() {
                     avatarUrl={member.avatar_url}
                     accountType={member.account_type}
                     size={32}
+                    showAdminFrame
+                    adminVariant="b"
                   />
                   <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
                   {isLeader && member.role === "member" && kickTarget !== member.user_id ? (
@@ -426,26 +524,40 @@ export default function TeamDetailScreen() {
               ) : null}
               </View>
         </ScrollView>
+        <CountryPicker
+          visible={countryPickerOpen}
+          selected={editCountry}
+          onSelect={setEditCountry}
+          onClose={() => setCountryPickerOpen(false)}
+          title="دولة الفريق"
+        />
       </ScreenContainer>
     );
   }
 
   return (
     <ScreenContainer>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={0}
+      >
             <View style={{ gap: 8, marginBottom: 12 }}>
               <View style={styles.chatHeader}>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
-                  <Ionicons name="chevron-forward" size={22} color={theme.textPrimary} />
+                  <Ionicons name="chevron-forward" size={22} color={theme.primary} />
                 </TouchableOpacity>
                 <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                  <View style={styles.nameRow}>
+                    <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
+                    <TeamTagBadge tag={team.tag} />
+                  </View>
                   <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
                 </View>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
                   <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
-                  {isLeader && requests.length > 0 ? <View style={styles.redDot} /> : null}
+                  {hasUnseenRequests ? <View style={styles.redDot} /> : null}
                 </TouchableOpacity>
               </View>
 
@@ -462,33 +574,52 @@ export default function TeamDetailScreen() {
             </View>
         <FlatList
           ref={listRef}
+          style={{ flex: 1 }}
           data={isMember ? messages : []}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
+          onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const mine = item.sender_id === session?.user.id;
+            const previous = index > 0 ? messages[index - 1] : undefined;
+            const startsNewDay =
+              index > 0 &&
+              Boolean(previous) &&
+              !isSameLocalDay(new Date(previous!.created_at), new Date(item.created_at));
             return (
+              <>
+              {startsNewDay ? (
+                <View style={styles.dayDivider}>
+                  <View style={styles.dayDividerLine} />
+                  <Text style={styles.dayDividerText}>{formatChatDayLabel(item.created_at)}</Text>
+                  <View style={styles.dayDividerLine} />
+                </View>
+              ) : null}
               <TouchableOpacity
                 activeOpacity={0.9}
                 onLongPress={() => setReportTarget(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
-                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /><Text style={styles.senderName}>{item.username}</Text></View>) : null}
+                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={(item as any).avatar_url} accountType={(item as any).account_type} size={28} interactive={false} avatarSide="end" showAdminFrame={false} /></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
                 </Text>
               </TouchableOpacity>
+              </>
             );
           }}
         />
+        {isMember && emojiOpen && cooldown === 0 ? (
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEmojiOpen(false)} />
+        ) : null}
         {isMember && emojiOpen && cooldown === 0 ? (
           <View style={styles.emojiPanel}>
             <View style={{ flexDirection: "row", gap: 14, justifyContent: "center", paddingVertical: 6 }}>
               {["😀 وجوه","🎮 لعب","❤️ قلوب"].map((t, i) => (
                 <TouchableOpacity key={t} onPress={() => setEmojiTab(i)}>
-                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontWeight: "700" }}>{t}</Text>
+                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{t}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -520,11 +651,12 @@ export default function TeamDetailScreen() {
               placeholder={cooldown > 0 ? `تقدر تبعت تاني بعد ${cooldown}` : "اكتب رسالة للفريق..."}
               placeholderTextColor={theme.textMuted}
               multiline
+              onFocus={() => setEmojiOpen(false)}
               editable={cooldown === 0}
               maxLength={2000}
             />
             <TouchableOpacity style={[styles.sendButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => void send()}>
-              <Ionicons name="send" size={19} color={theme.onPrimary} />
+              <Ionicons name="send" size={19} color={theme.onPrimaryFill} />
             </TouchableOpacity>
           </View>
         ) : null}
@@ -546,6 +678,33 @@ export default function TeamDetailScreen() {
   );
 }
 
+const startOfLocalDay = (value: Date): Date => {
+  const day = new Date(value);
+  day.setHours(0, 0, 0, 0);
+  return day;
+};
+
+const isSameLocalDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/** «اليوم» / «أمس» / «الاثنين ١٥ ديسمبر ٢٠٢٦» — computed at render time, never stored. */
+const formatChatDayLabel = (createdAt: string): string => {
+  const messageDay = startOfLocalDay(new Date(createdAt));
+  const today = startOfLocalDay(new Date());
+  const dayDiff = Math.round((today.getTime() - messageDay.getTime()) / 86400000);
+  if (dayDiff === 0) return "اليوم";
+  if (dayDiff === 1) return "أمس";
+  const parts = new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).formatToParts(messageDay);
+  return parts.filter((part) => part.type !== "literal").map((part) => part.value).join(" ");
+};
+
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   list: { padding: 16, paddingBottom: 24 },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
@@ -554,46 +713,66 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
   sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
   hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+  nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, alignSelf: "flex-end", maxWidth: "100%" },
+  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldRim, borderRadius: RADIUS.sm, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden", alignSelf: "flex-end" },
+  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 46, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.card, paddingHorizontal: 12, backgroundColor: theme.surface },
+  pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+  fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
   memberRow: {
     flexDirection: "row-reverse",
     alignItems: "center",
     gap: 10,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: 14,
+    borderWidth: BORDER.hairline,
+    borderColor: theme.goldHairline,
+    borderRadius: RADIUS.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800" },
-  kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontWeight: "700" },
-  approveButton: { backgroundColor: theme.primary, borderRadius: 999, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
-  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontWeight: "800" },
-  bubble: { maxWidth: "82%", borderRadius: 16, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
-  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primary },
-  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
-  senderName: { ...TYPOGRAPHY.caption, color: theme.primary, fontWeight: "800", textAlign: "right" },
+  memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
+  kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontFamily: APP_FONT.bold },
+  approveButton: { backgroundColor: theme.primaryFill, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
+  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
+  bubble: { maxWidth: "82%", borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
+  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primaryFill },
+  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline },
+  senderName: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold, textAlign: "right" },
   messageText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  myMessageText: { color: theme.onPrimary },
+  myMessageText: { color: theme.onPrimaryFill },
   messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
+  dayDivider: {
+    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+    alignItems: "center",
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  dayDividerLine: { flex: 1, height: BORDER.hairline, backgroundColor: theme.goldHairline, borderRadius: RADIUS.xs },
+  dayDividerText: {
+    ...TYPOGRAPHY.caption,
+    color: theme.textSecondary,
+    textAlign: "center",
+    writingDirection: "rtl",
+    paddingHorizontal: SPACING.xs,
+  },
   composer: {
     flexDirection: "row-reverse",
-    alignItems: "flex-end",
+    alignItems: "center",
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: theme.border,
-    backgroundColor: theme.background,
+    borderTopWidth: BORDER.hairline,
+    borderTopColor: theme.goldHairline,
+    backgroundColor: theme.surface,
   },
   composerInput: {
     flex: 1,
     ...TYPOGRAPHY.body,
     maxHeight: 110,
     minHeight: 46,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: 14,
+    borderWidth: BORDER.hairline,
+    borderColor: theme.goldHairline,
+    borderRadius: RADIUS.card,
     paddingHorizontal: 13,
     paddingVertical: 10,
     backgroundColor: theme.surface,
@@ -601,20 +780,20 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     textAlign: "right",
     writingDirection: "rtl",
   },
-  sendButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" },
-  leaveButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
-  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 10 },
-  headerImage: { width: 44, height: 44, borderRadius: 14, overflow: "hidden" },
-  settingsButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: theme.border, alignItems: "center", justifyContent: "center" },
+  sendButton: { width: 46, height: 46, borderRadius: RADIUS.pill, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
+  leaveButton: { width: 46, height: 46, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
+  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 10 },
+  headerImage: { width: 44, height: 44, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surface },
+  settingsButton: { width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
   redDot: { position: "absolute", top: 6, left: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error },
-  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
+  modalBackdrop: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },
+  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: RADIUS.xxl, borderTopRightRadius: RADIUS.xxl, maxHeight: "92%" },
   requestCard: { gap: 6 },
   requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
   leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
-  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border },
-  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: 1, borderColor: theme.border, paddingHorizontal: 10 },
+  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline },
+  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline, paddingHorizontal: 10 },
   emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
-  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 16, padding: 14 },
+  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 14 },
 });

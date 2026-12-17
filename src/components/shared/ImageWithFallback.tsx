@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, StyleProp, ViewStyle } from "react-native";
+import { Platform, View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
 
@@ -51,9 +51,11 @@ export default function ImageWithFallback({
       <Image
         source={source}
         style={styles.image}
-        placeholder={placeholderImage}
+        // expo-image's web build can leave its placeholder layer on top of the
+        // real image (stuck cross-dissolve), so the fade-in only runs on native.
+        placeholder={Platform.OS === "web" ? undefined : placeholderImage}
         cachePolicy="memory-disk"
-        transition={300}
+        transition={Platform.OS === "web" ? 0 : 300}
         onError={(event) => {
           setHasLoadError(true);
           onError?.(event);

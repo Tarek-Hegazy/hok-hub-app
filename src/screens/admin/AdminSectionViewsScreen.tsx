@@ -1,0 +1,159 @@
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  ActivityIndicator,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSelector } from "react-redux";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { TYPOGRAPHY } from "../../theme/typography";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { supabase } from "../../lib/supabaseClient";
+import { RootState } from "../../store/store";
+import CustomHeader from "../../components/shared/CustomHeader";
+
+const SECTION_KEY_LABELS: Record<string, string> = {
+  heroes: "الأبطال",
+  items: "المعدات",
+  spells: "التعويذات",
+  emblems: "الأركانا",
+  tier_list: "تير ليست",
+  redeem_codes: "أكواد الاسترداد",
+  build_compare: "قارن البيلد",
+};
+
+interface SectionView {
+  section_key: string;
+  view_count: number;
+}
+
+export default function AdminSectionViewsScreen() {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  const sections = useSelector((state: RootState) => state.sections.data);
+  const [views, setViews] = useState<SectionView[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, error: queryError } = await supabase
+      .from("section_views")
+      .select("*")
+      .order("view_count", { ascending: false });
+    if (queryError) {
+      setError(queryError.message);
+      return;
+    }
+    setError(null);
+    setViews((data ?? []) as SectionView[]);
+  }, []);
+
+  useEffect(() => {
+    load().finally(() => setLoading(false));
+  }, [load]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const label = (key: string) => {
+    const match = sections.find((section) => section.key === key || section.id === key);
+    return match?.title?.ar ?? SECTION_KEY_LABELS[key] ?? key;
+  };
+
+  const total = views.reduce((sum, item) => sum + (item.view_count ?? 0), 0);
+  const top = views.length ? Math.max(...views.map((item) => item.view_count ?? 0)) : 0;
+
+  return (
+    <View style={styles.container}>
+      <CustomHeader title="مشاهدات الأقسام" subtitle={`${total} مشاهدة إجمالًا`} canGoBack />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {loading ? (
+          <ActivityIndicator color={theme.primary} size="large" style={styles.loader} />
+        ) : error ? (
+          <View style={styles.errorRow}>
+            <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : views.length === 0 ? (
+          <Text style={styles.hint}>لا توجد مشاهدات مسجلة بعد.</Text>
+        ) : (
+          <View style={styles.listCard}>
+            {views.map((item, index) => (
+              <View
+                key={item.section_key}
+                style={[styles.row, index < views.length - 1 && styles.rowDivider]}
+              >
+                <Text style={styles.rowLabel}>{label(item.section_key)}</Text>
+                <View style={styles.barTrack}>
+                  <View
+                    style={[
+                      styles.barFill,
+                      { width: `${top > 0 ? Math.max(6, Math.round(((item.view_count ?? 0) / top) * 100)) : 0}%` },
+                    ]}
+                  />
+                </View>
+                <Text style={styles.rowValue}>{item.view_count}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.background },
+    content: { padding: SPACING.lg },
+    loader: { marginTop: SPACING.xxxl },
+    listCard: {
+      backgroundColor: theme.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      paddingHorizontal: SPACING.md,
+    },
+    row: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.md,
+      minHeight: MIN_TOUCH_TARGET,
+    },
+    rowDivider: { borderBottomWidth: BORDER.hairline, borderBottomColor: theme.separator },
+    rowLabel: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", minWidth: 76 },
+    barTrack: {
+      flex: 1,
+      height: 6,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.surfaceElevated,
+      overflow: "hidden",
+      flexDirection: "row-reverse",
+    },
+    barFill: { height: 6, borderRadius: RADIUS.pill, backgroundColor: theme.primary },
+    rowValue: { ...TYPOGRAPHY.body, color: theme.primary, minWidth: 44, textAlign: "left" },
+    hint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center", marginTop: SPACING.xl },
+    errorRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      backgroundColor: theme.errorWash,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
+      borderRadius: RADIUS.md,
+      padding: SPACING.md,
+    },
+    errorText: { ...TYPOGRAPHY.bodySmall, color: theme.error, textAlign: "right", flex: 1 },
+  });

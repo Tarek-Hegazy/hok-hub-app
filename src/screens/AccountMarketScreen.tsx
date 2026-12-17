@@ -20,9 +20,10 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
+import { I18nManager } from "react-native";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
@@ -75,10 +76,14 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
         <Text style={styles.cardTitle} numberOfLines={2}>
           {offer.title}
         </Text>
-        <Text style={styles.cardPrice}>
-          {formatPrice(offer.price, offer.currency)}
-          {offer.negotiable ? " · قابل للتفاوض" : ""}
-        </Text>
+        <View style={styles.priceRow}>
+          <Text style={styles.cardPrice}>
+            {formatPrice(offer.price, offer.currency)}
+          </Text>
+          {!!offer.negotiable && (
+            <Text style={styles.negotiableChip}>تفاوض</Text>
+          )}
+        </View>
         <View style={styles.cardMetaRow}>
           <Text style={styles.cardMeta}>{rankNameAr(offer.rank_key)}</Text>
           <Text style={styles.cardMeta}>{offer.skins_count} سكين</Text>
@@ -378,7 +383,7 @@ export default function AccountMarketScreen() {
       <Ionicons
         name="chevron-down"
         size={14}
-        color={active ? theme.primary : theme.textSecondary}
+        color={theme.primary}
       />
     </TouchableOpacity>
   );
@@ -428,9 +433,11 @@ export default function AccountMarketScreen() {
       </View>
 
       {loading ? (
-        <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text><AccountsSkeleton /></View>
+        <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
       ) : (
         <FlatList
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
           data={offers}
           keyExtractor={(item) => item.id}
           numColumns={2}
@@ -651,22 +658,29 @@ const createStyles = (theme: ThemeColors) =>
     listItemText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary },
     listItemTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
     listContent: { padding: 12, paddingBottom: 96 },
-    columnWrapper: { gap: 10 },
+    columnWrapper: {
+      gap: 10,
+      // The web build does not mirror `row` under RTL, so a lone card used to
+      // land on the left edge. State the direction.
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+    },
     card: {
       flex: 1,
       maxWidth: "48.5%",
       marginBottom: 10,
       borderRadius: 14,
       borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surface,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
       overflow: "hidden",
     },
-    cardImage: { width: "100%", height: 110 },
+    cardImage: { width: "100%", height: 104 },
     mineBadge: {
       position: "absolute",
       top: 8,
-      start: 8,
+      // The owner pill owns the right corner; the mockup puts "عرضي" on the
+      // opposite one, and `start` collided with it under RTL.
+      left: 8,
       backgroundColor: theme.primary,
       borderRadius: 10,
       paddingHorizontal: 7,
@@ -684,10 +698,25 @@ const createStyles = (theme: ThemeColors) =>
   },
     mineBadgeText: { ...TYPOGRAPHY.chip, fontSize: 11, lineHeight: 15, color: theme.onPrimary, fontFamily: APP_FONT.bold },
     cardBody: { padding: 8, gap: 3 },
-    cardTitle: { ...TYPOGRAPHY.bodySmall, lineHeight: 20, color: theme.textPrimary, fontFamily: APP_FONT.bold },
+    cardTitle: { fontFamily: APP_FONT.bold, fontSize: 11.5, lineHeight: 17, color: theme.textPrimary, textAlign: "right" },
     cardPrice: { ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19, color: theme.primary, fontFamily: APP_FONT.bold },
+    priceRow: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 6,
+    },
+    negotiableChip: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10,
+      lineHeight: 16,
+      paddingHorizontal: 7,
+      borderRadius: 999,
+      overflow: "hidden",
+      color: theme.primaryLight,
+      backgroundColor: theme.goldWash,
+    },
     cardMetaRow: {
-      flexDirection: "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       flexWrap: "wrap",
       alignItems: "center",
       gap: 6,

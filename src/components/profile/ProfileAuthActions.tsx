@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 
@@ -38,7 +39,7 @@ export default function ProfileAuthActions({
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color={theme.onError} />
+            <ActivityIndicator color={theme.error} />
           ) : (
             <Text style={styles.signOutButtonText}>تسجيل الخروج</Text>
           )}
@@ -61,23 +62,27 @@ export default function ProfileAuthActions({
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: { paddingHorizontal: 20, paddingBottom: 40, paddingTop: 20 },
+    container: { paddingHorizontal: 15, paddingBottom: 40, paddingTop: 10 },
     authButton: {
-      backgroundColor: theme.primary,
-      padding: 15,
-      borderRadius: 4,
+      backgroundColor: theme.primaryFill,
+      paddingVertical: 14,
+      borderRadius: 12,
       alignItems: "center",
     },
     authButtonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     signOutButton: {
-      backgroundColor: theme.error,
-      padding: 12,
-      borderRadius: 4,
+      minHeight: 44,
+      height: 44,
+      borderRadius: RADIUS.md,
       alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.errorWash,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
     },
-    signOutButtonText: { ...TYPOGRAPHY.h3, color: theme.onError },
+    signOutButtonText: { fontFamily: APP_FONT.semibold, fontSize: 13, lineHeight: 20, color: theme.error },
   });

@@ -12,8 +12,8 @@ export default function NoInternetState({ onRetry }: { onRetry?: () => void }) {
       <Text style={[styles.title, { color: theme.textPrimary }]}>لا يوجد اتصال بالإنترنت</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>تأكد من الاتصال وحاول مرة أخرى</Text>
       {onRetry ? (
-        <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={onRetry}>
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>حاول مرة أخرى</Text>
+        <TouchableOpacity style={[styles.button, { backgroundColor: theme.primaryFill }]} onPress={onRetry}>
+          <Text style={[styles.buttonText, { color: theme.onPrimaryFill }]}>حاول مرة أخرى</Text>
         </TouchableOpacity>
       ) : null}
     </View>

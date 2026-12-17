@@ -1,18 +1,21 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
-import { TYPOGRAPHY } from "../../theme/typography";
-import {
-  CommunityAuthor,
-  getAccountTypeNameColors,
-  getCommunityAccountType,
-} from "../../constants/communityRoles";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
+import { ThemeColors } from "../../theme/theme";
+import { CommunityAuthor } from "../../constants/communityRoles";
 import { supabase } from "../../lib/supabaseClient";
 import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
-import GradientText from "./GradientText";
+import UserName from "./UserName";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
+import AdminRing, { isAdminAccount } from "./AdminIdentity";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {
   ownerId: string;
@@ -22,6 +25,14 @@ interface Props {
   size?: number;
   onImage?: boolean;
   maxNameWidth?: number;
+  /** يشغّل إطار الأدمن وستايل اسمه. */
+  showAdminFrame?: boolean;
+  /** نسخة شكل إطار الأدمن: a = ذهبي رفيع، b = لون التطبيق. */
+  adminVariant?: "a" | "b";
+  /** false = صف للعرض بس، من غير ضغط ولا شيت (زي رسايل شات الفرقة). */
+  interactive?: boolean;
+  /** مكان الصورة: start = يمين الاسم (افتراضي)، end = شمال الاسم زي واتساب. */
+  avatarSide?: "start" | "end";
 }
 
 /**
@@ -36,17 +47,28 @@ export default function OwnerIdentityRow({
   size = 28,
   onImage = false,
   maxNameWidth,
+  showAdminFrame = true,
+  adminVariant = "a",
+  interactive = true,
+  avatarSide = "start",
 }: Props) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  useAccountTypeStyles();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
+  const navigation = useNavigation<any>();
+  const myId = useSelector(
+    (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
+  );
 
-  const role = getCommunityAccountType(accountType);
-  const nameColors = role
-    ? getAccountTypeNameColors(role, theme.textPrimary === "#FFFFFF")
-    : [theme.textPrimary];
-  const nameColor = nameColors[0];
+  const admin = showAdminFrame && isAdminAccount(accountType);
 
   const openProfile = async () => {
+    // اسمك انت: روح على تبويب حسابي بدل ما تفتح شيت البروفايل العام.
+    if (myId && ownerId === myId) {
+      navigation.navigate("الحساب");
+      return;
+    }
     const { data, error } = await supabase
       .from("community_author_profiles")
       .select(
@@ -80,37 +102,46 @@ export default function OwnerIdentityRow({
   return (
     <>
       <Pressable
-        onPress={openProfile}
-        style={styles.row}
-        accessibilityRole="button"
-        accessibilityLabel={`بروفايل ${username}`}
+        onPress={interactive ? openProfile : undefined}
+        disabled={!interactive}
+        style={[styles.row, avatarSide === "end" ? { flexDirection: "row" } : null]}
+        accessibilityRole={interactive ? "button" : undefined}
+        accessibilityLabel={interactive ? `بروفايل ${username}` : undefined}
       >
-        <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
-        {nameColors.length > 1 ? (
-          <GradientText colors={nameColors} style={[styles.name, maxNameWidth ? { maxWidth: maxNameWidth } : null]} numberOfLines={1}>
-            {username}
-          </GradientText>
-        ) : (
-        <View style={styles.namePill}>
-          <Text
-            style={[styles.name, styles.nameOnPill, maxNameWidth ? { maxWidth: maxNameWidth } : null]}
+        <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2} variant={adminVariant}>
+          <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
+        </AdminRing>
+        {/* لون الاسم من جدول account_type_styles لكل الأنواع، بما فيها الأدمن.
+            الشادو بيفضل للاسم اللي واقف على صورة. */}
+        <View style={onImage ? styles.namePill : null}>
+          <UserName
+            name={username}
+            accountType={accountType}
+            surface={onImage ? "image" : "page"}
+            style={[
+              styles.name,
+              onImage ? styles.nameOnPill : null,
+              admin ? { fontFamily: APP_FONT.bold } : null,
+              admin && onImage ? styles.nameShadow : null,
+              maxNameWidth ? { maxWidth: maxNameWidth } : null,
+            ]}
             numberOfLines={1}
-          >
-            {username}
-          </Text>
+          />
         </View>
-        )}
       </Pressable>
-      <PublicProfileBottomSheet
-        visible={!!author}
-        author={author}
-        onClose={() => setAuthor(null)}
-      />
+      {interactive && (
+        <PublicProfileBottomSheet
+          visible={!!author}
+          author={author}
+          onClose={() => setAuthor(null)}
+        />
+      )}
     </>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
   row: {
     flexDirection: "row-reverse",
     alignItems: "center",
@@ -119,12 +150,17 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     minHeight: 36,
   },
-  name: { ...TYPOGRAPHY.caption, fontWeight: "700" },
+  name: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.bold },
   namePill: {
-    backgroundColor: "rgba(0,0,0,0.55)",
-    borderRadius: 999,
+    backgroundColor: theme.glass,
+    borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  nameOnPill: { color: "#FFFFFF" },
+  nameShadow: {
+    textShadowColor: "rgba(0,0,0,0.85)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
+  },
+  nameOnPill: { color: theme.onImage },
 });

@@ -1,21 +1,30 @@
 // src/components/shared/AlertModal.tsx
 
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
+import AppLogo from "./AppLogo";
 import { SafeAreaView } from "react-native-safe-area-context"; //
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
-
-// شعار التطبيق الذي سيظهر في المودال
-const appLogo = require("../../assets/images/MobaLogo.png");
+import { RADIUS, BORDER } from "../../theme/layout";
+import { getSchemeShadows } from "../../theme/shadows";
 
 interface AlertModalProps {
   visible: boolean;
   title: string;
   message: string;
   onClose: () => void;
+  /**
+   * لو اتبعتت، المودال بيبقى تأكيد بزرارين (إلغاء + تأكيد).
+   * لو ما اتبعتتش، بيفضل تنبيه بزرار واحد زي الأول.
+   */
+  onConfirm?: () => void;
+  confirmText?: string;
+  cancelText?: string;
+  /** أزرار الحذف/الإزالة بتتقرا بالأحمر بدل الدهبي. */
+  destructive?: boolean;
 }
 
 export default function AlertModal({
@@ -23,9 +32,14 @@ export default function AlertModal({
   title,
   message,
   onClose,
+  onConfirm,
+  confirmText,
+  cancelText,
+  destructive = false,
 }: AlertModalProps) {
-  const { theme } = useTheme();
-  const styles = createStyles(theme);
+  const { theme, mode } = useTheme();
+  const { width } = useWindowDimensions();
+  const styles = createStyles(theme, mode, width);
 
   return (
     <ToastAwareModal
@@ -39,45 +53,77 @@ export default function AlertModal({
         {/* ٢. العودة إلى View بسيط للمودال */}
         <View style={styles.modalView}>
           {/* ٣. إعادة الشعار ليكون عنصرًا داخليًا */}
-          <Image source={appLogo} style={styles.logo} />
+          <AppLogo size={60} style={{ marginBottom: 15 }} />
 
           <Text style={styles.modalTitle}>{title}</Text>
           <Text style={styles.modalText}>{message}</Text>
 
-          <TouchableOpacity style={styles.button} onPress={onClose}>
-            <Text style={styles.buttonText}>حسنًا</Text>
-          </TouchableOpacity>
+          {onConfirm ? (
+            <View style={styles.buttonsRow}>
+              <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  style={styles.cancelButtonText}
+                >
+                  {cancelText ?? "إلغاء"}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.confirmButton,
+                  destructive && styles.confirmButtonDestructive,
+                ]}
+                onPress={onConfirm}
+              >
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  style={[
+                    styles.confirmButtonText,
+                    destructive && styles.confirmButtonTextDestructive,
+                  ]}
+                >
+                  {confirmText ?? "تأكيد"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity style={styles.button} onPress={onClose}>
+              <Text style={styles.buttonText}>{confirmText ?? "حسنًا"}</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </SafeAreaView>
     </ToastAwareModal>
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
-  StyleSheet.create({
+const createStyles = (
+  theme: ThemeColors,
+  mode: "light" | "dark",
+  screenWidth: number,
+) => {
+  const isNarrow = screenWidth < 360;
+  return StyleSheet.create({
     centeredView: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: "rgba(0, 0, 0, 0.7)", // يمكن زيادة التعتيم هنا
+      backgroundColor: theme.backdrop,
     },
     // ٤. تعديل ستايل المودال ليكون أبسط
     modalView: {
       width: "75%",
       backgroundColor: theme.background, // لون خلفية صلب
-      borderRadius: 8,
+      borderRadius: RADIUS.card,
       padding: 15,
       alignItems: "center",
-      shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 4,
-      },
-      shadowOpacity: 0.3,
-      shadowRadius: 5,
-      elevation: 10,
-      borderWidth: 1, // إضافة حد
-      borderColor: theme.border, // لون الحد من الثيم
+      ...getSchemeShadows(mode).modal,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     logo: {
       width: 60,
@@ -98,14 +144,67 @@ const createStyles = (theme: ThemeColors) =>
     },
     button: {
       alignSelf: "stretch", // لجعل الزر يمتد بعرض المودال
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
     },
     buttonText: {
       ...TYPOGRAPHY.h4,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
+    buttonsRow: {
+      width: "100%",
+      flexDirection: isNarrow ? "column" : "row-reverse",
+      gap: 10,
+    },
+    confirmButton: {
+      flex: 1,
+      minWidth: 0,
+      minHeight: 44,
+      borderRadius: RADIUS.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 8,
+      backgroundColor: theme.primaryFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    confirmButtonText: {
+      ...TYPOGRAPHY.button,
+      color: theme.onPrimaryFill,
+      fontFamily: APP_FONT.bold,
+      textAlign: "center",
+      writingDirection: "rtl",
+      fontSize: 13,
+    },
+    confirmButtonDestructive: {
+      backgroundColor: theme.primarySoft,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.error,
+    },
+    confirmButtonTextDestructive: {
+      color: theme.error,
+    },
+    cancelButton: {
+      flex: 1,
+      minWidth: 0,
+      minHeight: 44,
+      borderRadius: RADIUS.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 8,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    cancelButtonText: {
+      ...TYPOGRAPHY.button,
+      color: theme.textPrimary,
+      textAlign: "center",
+      writingDirection: "rtl",
+      fontSize: 13,
+    },
   });
+};

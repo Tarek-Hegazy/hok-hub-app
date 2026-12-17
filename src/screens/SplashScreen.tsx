@@ -1,15 +1,16 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, Image, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY } from "../theme/typography";
+import AppLogo from "../components/shared/AppLogo";
 
 export default function SplashScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.container}>
-      <Image source={require("../assets/images/MobaLogo.png")} style={styles.logo} />
+      <AppLogo size={160} />
       <ActivityIndicator color={theme.primary} size="small" style={styles.spinner} />
       <Text style={styles.text}>جاري التحميل...</Text>
     </View>

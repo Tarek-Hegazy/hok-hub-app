@@ -1,3 +1,52 @@
+import { initAccountTypeStyles } from "./src/services/accountTypeStyles";
+import { Platform } from "react-native";
+
+// Wikia/Fandom answer any image request that carries a Referer with a generic
+// "no image" graphic instead of the real file, so remote artwork only loads
+// when the browser sends no referrer. expo-image exposes no referrerPolicy, so
+// the policy is set once for the whole web document before images load.
+if (Platform.OS === "web" && typeof document !== "undefined") {
+  const existing = document.querySelector('meta[name="referrer"]');
+  const meta = existing ?? document.createElement("meta");
+  meta.setAttribute("name", "referrer");
+  meta.setAttribute("content", "no-referrer");
+  if (!existing) document.head.appendChild(meta);
+}
+
+// نسخة الويب تفتح بمقاس موبايل في نص الشاشة، والموبايل الأصلي مش متأثر.
+if (Platform.OS === "web" && typeof document !== "undefined") {
+  const frameStyleId = "hok-web-mobile-frame";
+  if (!document.getElementById(frameStyleId)) {
+    const frameStyle = document.createElement("style");
+    frameStyle.id = frameStyleId;
+    frameStyle.textContent = `
+      html, body { margin: 0; background: #0F0F10; }
+      #root {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: #000;
+        box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
+      }
+      /* react-native-web بيرسم المودال في portal على body برّه #root، فبنحصوره في نفس الفريم. */
+      body > div:has([role="dialog"]) {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 100%;
+        max-width: 430px;
+        transform: translateX(-50%) translateZ(0);
+        z-index: 10;
+      }
+    `;
+    document.head.appendChild(frameStyle);
+  }
+}
+
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
 import React, {
@@ -33,13 +82,18 @@ import { RealtimeChannel } from "@supabase/supabase-js"; // ١
 import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
+import AppAlertHost from "./src/components/shared/AppAlertHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 import { fetchCarousel } from "./src/store/slices/carouselSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
+  // الزائر من غير جلسة مالوش هوية، فمفيش presence يتسجل له. الدالة نفسها
+  // مقفولة على anon في الداتا، فالنداء من غير جلسة بيرجع permission denied.
+  const hasSession = useSelector((state: RootState) => !!state.auth.session);
   useEffect(() => {
+    if (!hasSession) return;
     let deviceId: string | null = null;
     let cancelled = false;
     const beat = async () => {
@@ -67,7 +121,7 @@ function PresenceManager() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [hasSession]);
   return null;
 }
 
@@ -234,6 +288,9 @@ function AppContent() {
 
   useEffect(() => {
     console.log("App content mounted. Fetching all video views...");
+    // ألوان أنواع الحسابات (الاسم والبادج) بتتحمل من الكاش فورًا وبعدين من
+    // الجدول. من غير النداء ده الشاشات كانت بتفضل على ألوان الثيم.
+    void initAccountTypeStyles();
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());
@@ -247,6 +304,7 @@ function AppContent() {
       <RealtimeManager />
       <StatusBar style={mode === "light" ? "dark" : "light"} />
       <ToastHost />
+      <AppAlertHost />
     </GestureHandlerRootView>
   );
 }

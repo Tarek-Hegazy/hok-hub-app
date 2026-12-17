@@ -18,7 +18,9 @@ import { useTheme } from "../../context/ThemeContext";
 import { RootState } from "../../store/store";
 import { supabase } from "../../lib/supabaseClient";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS } from "../../theme/layout";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   category?: string;
@@ -94,7 +96,6 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
         >
-          <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>
           <Text style={styles.label}>حدد الموضوع</Text>
           <View style={styles.categoryRow}>
@@ -143,7 +144,7 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
             disabled={submitting || !message.trim()}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={[styles.submitText, (submitting || !message.trim()) && styles.submitTextDisabled]}>{submitLabel}</Text>}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -156,7 +157,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   categoryChip: {
     minHeight: 40,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
     borderColor: theme.border,
     backgroundColor: theme.surface,
@@ -164,7 +165,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     justifyContent: "center",
   },
   categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
   categoryChipTextActive: { color: theme.onPrimary },
   flex: { flex: 1 },
   content: { padding: 20, gap: 10 },
@@ -176,7 +177,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     minHeight: 50,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: RADIUS.chip,
     borderWidth: 1,
     borderColor: theme.border,
     backgroundColor: theme.surface,
@@ -191,9 +192,10 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     justifyContent: "center",
     marginTop: 8,
     paddingHorizontal: 20,
-    borderRadius: 10,
+    borderRadius: RADIUS.chip,
     backgroundColor: theme.primary,
   },
-  disabledButton: { opacity: 0.55 },
+  disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+  submitTextDisabled: { color: theme.textMuted },
   submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
 });

@@ -7,6 +7,8 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { getHeroTextList } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
+import { APP_FONT } from "../../theme/typography";
 
 type Props = {
   playstyleTips?: unknown;
@@ -36,9 +38,9 @@ function TipsCard({
     <View
       style={{
         backgroundColor: theme.surface,
-        borderWidth: 1,
+        borderWidth: BORDER.hairline,
         borderColor: color,
-        borderRadius: 14,
+        borderRadius: RADIUS.card,
         overflow: "hidden",
         marginBottom: 10,
       }}
@@ -67,7 +69,7 @@ function TipsCard({
           style={{
             color,
             fontSize: 18,
-            fontWeight: "700",
+            fontFamily: APP_FONT.bold,
           }}
         >
           {expanded ? "−" : "+"}
@@ -114,13 +116,13 @@ export default function HeroAdvancedTipsSection({
     <CollapsibleSection title="نصائح متقدمة">
       <View style={styles.container}>
         {!!tips.length && (
-          <TipsCard title="🧠 نصائح اللعب" color="#3B82F6">
+          <TipsCard title="🧠 نصائح اللعب" color={theme.info}>
             <Text style={styles.longText}>{tips.join("\n")}</Text>
           </TipsCard>
         )}
 
         {!!picks.length && (
-          <TipsCard title="✅ اختر البطل عندما" color="#22C55E">
+          <TipsCard title="✅ اختر البطل عندما" color={theme.success}>
             {picks.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
@@ -130,7 +132,7 @@ export default function HeroAdvancedTipsSection({
         )}
 
         {!!avoids.length && (
-          <TipsCard title="❌ تجنب البطل عندما" color="#EF4444">
+          <TipsCard title="❌ تجنب البطل عندما" color={theme.error}>
             {avoids.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}
@@ -150,7 +152,7 @@ export default function HeroAdvancedTipsSection({
         )}
 
         {!!mistakes.length && (
-          <TipsCard title="⚠️ أخطاء شائعة" color="#F59E0B">
+          <TipsCard title="⚠️ أخطاء شائعة" color={theme.warning}>
             {mistakes.map((item, index) => (
               <Text key={index} style={styles.listItem}>
                 • {item}

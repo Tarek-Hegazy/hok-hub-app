@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
@@ -9,112 +9,129 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
-// 1. استيراد الهوك الخاص بالثيم (زي ما في التوست كارد)
-
-// 2. استيراد أنواع النافيجيشن
+import { LinearGradient } from "expo-linear-gradient";
 import { AppNavigationProp } from "../navigation/types";
-import { TYPOGRAPHY } from "../theme/typography";
+import { PAGE_TYPE, APP_FONT } from "../theme/typography";
+import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 
+interface ServiceCard {
+  key: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  title: string;
+  description: string;
+  onPress: () => void;
+}
+
 export default function StoreScreen() {
-  // --- 3. جلب الثيم والنافجيشن ---
-  const { theme } = useTheme(); // <-- 🌟 دي أهم نقطة (زي التوست كارد)
+  const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
-  // دالة توديك لشاشة عروض الشحن (اللي خلصناها)
-  const handleNavigateToOffers = () => {
-    navigation.navigate("OffersList");
-  };
-
-  // دالة توديك لشاشة شراء الحسابات (اللي مش هنركز عليها)
-  const handleNavigateToAccounts = () => {
-    // 📌 زي ما قولت، دي ممكن توديها لشاشة فاضية
-    // أو منضفهاش في الـ types وميوديش في حتة دلوقتي
-    // أنا لسه سايبها زي ما هي
-    navigation.navigate("AccountMarket");
-  };
-
-  // --- 4. تعريف الـ Styles "داخل" المكون ---
-  // ده ضروري عشان نقدر نستخدم متغير "theme" اللي جاي من الهوك
-  const styles = StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: theme.background, // <-- من الثيم
-      paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+  const services: ServiceCard[] = [
+    {
+      key: "offers",
+      icon: "diamond-outline",
+      title: "عروض الشحن",
+      description: "اشحن رصيدك بأفضل الأسعار عبر شركائنا.",
+      onPress: () => navigation.navigate("OffersList"),
     },
-    container: {
-      flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 20,
+    {
+      key: "accounts",
+      icon: "people-outline",
+      title: "سوق الحسابات",
+      description: "تصفح وشراء حسابات مميزة من مستخدمين آخرين.",
+      onPress: () => navigation.navigate("AccountMarket"),
     },
-    headerTitle: {
-      ...TYPOGRAPHY.h1,
-      color: theme.textPrimary, // <-- من الثيم
-      marginBottom: 8,
-      // textAlign: "right",
-    },
-    subTitle: {
-      ...TYPOGRAPHY.body, // (افترضت إنك ضايفه في التايبوجرافي)
-      fontSize: 16,
-      color: theme.textSecondary, // <-- من الثيم
-      marginBottom: 30,
-      // textAlign: "right",
-    },
-    card: {
-      backgroundColor: theme.surface, // <-- من الثيم
-      borderRadius: 18,
-      padding: 18,
-      marginBottom: 14,
-      borderColor: theme.border, // <-- من الثيم
-      borderWidth: 1.5,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 5,
-      elevation: 8,
-    },
-    cardTitle: {
-      ...TYPOGRAPHY.h2, // (افترضت إنك ضايفه في التايبوجرافي)
-      color: theme.textHighlight, // <-- من الثيم
-      marginBottom: 10,
-      // textAlign: "right",
-    },
-    cardHeading: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
-    cardDescription: {
-      ...TYPOGRAPHY.body,
-      color: theme.textSecondary, // <-- من الثيم
-      // textAlign: "right",
-      lineHeight: 20,
-    },
-  });
-  // --- نهاية تعريف الـ Styles ---
+  ];
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.headerTitle}>المتجر</Text>
-        <Text style={styles.subTitle}>اختر الخدمة التي تريدها</Text>
+      <View style={styles.topbar}>
+        <Text style={styles.title}>المتجر</Text>
+        <Text style={styles.subtitle}>اختر الخدمة التي تريدها</Text>
+      </View>
 
-        {/* الكارت الأول: شحن الجواهر (جاهز) */}
-        <TouchableOpacity style={styles.card} onPress={handleNavigateToOffers}>
-          <View style={styles.cardHeading}><Ionicons name="diamond-outline" size={21} color={theme.primary} /><Text style={styles.cardTitle}>عروض الشحن</Text></View>
-          <Text style={styles.cardDescription}>
-            اشحن رصيدك بأفضل الأسعار عبر شركائنا.
-          </Text>
-        </TouchableOpacity>
-
-        {/* الكارت الثاني: شراء الحسابات (للتجاهل حاليًا) */}
-        <TouchableOpacity
-          style={styles.card}
-          onPress={handleNavigateToAccounts}
-        >
-          <View style={styles.cardHeading}><Ionicons name="people-outline" size={21} color={theme.primary} /><Text style={styles.cardTitle}>سوق الحسابات</Text></View>
-          <Text style={styles.cardDescription}>
-            تصفح وشراء حسابات مميزة من مستخدمين آخرين.
-          </Text>
-        </TouchableOpacity>
+      <View style={styles.tiles}>
+        {services.map((service) => (
+          <TouchableOpacity key={service.key} style={styles.tile} activeOpacity={0.9} onPress={service.onPress}>
+            <LinearGradient
+              colors={[theme.primary + "24", theme.card + "00"]}
+              start={{ x: 0.84, y: 0 }}
+              end={{ x: 0.2, y: 1 }}
+              style={StyleSheet.absoluteFill as any}
+              pointerEvents="none"
+            />
+            <View style={styles.tileHead}>
+              <View style={styles.ring}>
+                <Ionicons name={service.icon} size={24} color={theme.primary} />
+              </View>
+              <View style={styles.tileInfo}>
+                <Text style={styles.tileTitle}>{service.title}</Text>
+              </View>
+              <View style={styles.tileChevron}>
+                <Ionicons name="chevron-back" size={15} color={theme.primary} />
+              </View>
+            </View>
+            <Text style={styles.tileDesc}>{service.description}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
     </SafeAreaView>
   );
 }
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: theme.background,
+      paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+    },
+    topbar: { paddingHorizontal: 20, paddingTop: 16 },
+    title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
+    subtitle: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
+    // The store reference centres the two tiles around mid-screen, between the
+    // title block and the tab bar.
+    tiles: { flex: 1, justifyContent: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 94 },
+    tile: {
+      borderRadius: 18,
+      padding: 16,
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.primary + "33",
+      overflow: "hidden",
+    },
+    tileHead: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
+    ring: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1.5,
+      borderColor: theme.primary + "38",
+      backgroundColor: theme.surfaceElevated,
+    },
+    tileInfo: { flex: 1, minWidth: 0, alignItems: "flex-end" },
+    tileTitle: { fontFamily: APP_FONT.bold, fontSize: 18, lineHeight: 26, color: theme.textPrimary, textAlign: "right" },
+    tileChevron: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: theme.primary + "24",
+      backgroundColor: theme.primary + "14",
+    },
+    tileDesc: {
+      marginTop: 10,
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      textAlign: "right",
+    },
+  });

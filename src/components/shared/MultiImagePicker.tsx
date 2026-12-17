@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  Alert,
   FlatList, // 🔹 (لازم دي)
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -17,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../../theme/theme";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
+import { showAppAlert } from "../../lib/appAlert";
 interface MultiImagePickerProps {
   initialUrls: string[];
   onImagesChanged: (urls: string[]) => void;
@@ -47,7 +47,7 @@ export default function MultiImagePicker({
   const requestPermissions = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
+      showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
       return false;
     }
     return true;
@@ -57,7 +57,7 @@ export default function MultiImagePicker({
   // --- 🔹 (الدالة كاملة) 🔹 ---
   const pickImage = async () => {
     if (imageUris.length >= MAX_IMAGES) {
-      Alert.alert("حد أقصى", `لا يمكن إضافة أكثر من ${MAX_IMAGES} صور.`);
+      showAppAlert("حد أقصى", `لا يمكن إضافة أكثر من ${MAX_IMAGES} صور.`);
       return;
     }
 

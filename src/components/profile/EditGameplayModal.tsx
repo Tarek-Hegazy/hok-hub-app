@@ -2,16 +2,18 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, TouchableWithoutFeedback, ScrollView, useWindowDimensions } from "react-native";
-import ToastAwareModal from "../shared/ToastAwareModal";
+import BottomSheet from "../shared/BottomSheet";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS, BORDER } from "../../theme/layout";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import GameplayEditor from "../shared/GameplayEditor"; // استيراد المكون الأساسي
+import { Ionicons } from "@expo/vector-icons";
 
 interface Props {
   visible: boolean;
@@ -80,7 +82,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
       (tempSelections.hero && tempSelections.roles.length > 0) ||
       tempSelections.highestRankId !== initialHighestRankId
     ) {
-      onSave(tempSelections);
+      onSave({ ...tempSelections });
     } else {
       // إذا كانت البيانات غير صالحة، أغلق المودال فقط
       onClose();
@@ -88,16 +90,13 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   };
 
   return (
-    <ToastAwareModal
+    <BottomSheet
       visible={modalVisible}
-      transparent={true}
+      onClose={onClose}
+      padding={0}
       animationType="none"
-      onRequestClose={onClose}
-      statusBarTranslucent={true}
+      maxHeightRatio={0.92}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={[styles.modalContainer, { paddingTop: insets.top + 12 }]}>
-          <TouchableWithoutFeedback>
             <Animated.View
               style={[
                 styles.bottomSheet,
@@ -139,27 +138,14 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
                 </View>
               </SafeAreaView>
             </Animated.View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </ToastAwareModal>
+    </BottomSheet>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    modalContainer: {
-      flex: 1,
-      justifyContent: "flex-end",
-      backgroundColor: "rgba(0,0,0,0.5)",
-    },
     bottomSheet: {
       width: "100%",
-      backgroundColor: theme.background,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-      borderBottomLeftRadius: 0,
-      borderBottomRightRadius: 0,
       paddingHorizontal: 20,
       paddingTop: 18,
       overflow: "hidden",
@@ -176,6 +162,27 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 12,
       // textAlign: "right",
     },
+    sectionLabel: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.semibold,
+      textAlign: "right",
+      marginBottom: 6,
+    },
+    pickerField: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 46,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.md,
+      paddingHorizontal: 12,
+      backgroundColor: theme.surface,
+      marginBottom: 12,
+    },
+    pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    sectionDivider: { height: 1, backgroundColor: theme.separator, marginBottom: 12 },
     formScroll: { flex: 1 },
     formContent: { paddingBottom: 8 },
     buttonsRow: {
@@ -186,7 +193,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     confirmButton: {
       flex: 1,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
       backgroundColor: theme.primary,
       alignItems: "center",
@@ -198,12 +205,12 @@ const createStyles = (theme: ThemeColors) =>
     },
     cancelButton: {
       flex: 1,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingVertical: 12,
       backgroundColor: theme.surface,
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     cancelButtonText: { ...TYPOGRAPHY.button, color: theme.textPrimary },
   });

@@ -30,6 +30,9 @@ export type RootStackParamList = {
   Auth: undefined;
   Login: undefined;
   SignUp: undefined;
+  ForgotPassword: undefined;
+  ResetPassword: undefined;
+  RecoveryCode: { email: string };
 
   // شاشات استكمال البيانات (بتظهر فوق التطبيق عند الحاجة)
   Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
@@ -53,6 +56,19 @@ export type RootStackParamList = {
   AccountOfferDetail: { offerId: string };
   AccountOfferForm: undefined;
   AdminDashboard: undefined;
+  AdminStats: undefined;
+  AdminSectionViews: undefined;
+  AdminMessages: undefined;
+  AdminReports: undefined;
+  AdminUsers: undefined;
+  AdminCustomization: undefined;
+  AdminPermissions: undefined;
+  LiveTournament: undefined;
+  AdminSections: undefined;
+  AdminTierList: undefined;
+  AdminCarousel: undefined;
+  ChangePassword: undefined;
+  AccountSettings: undefined;
   TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
 
   EditProfile: undefined; // ✅ أضف هذا السطر

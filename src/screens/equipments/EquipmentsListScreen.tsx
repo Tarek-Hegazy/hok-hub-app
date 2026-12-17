@@ -12,6 +12,8 @@ import {
   TouchableOpacity,
   FlatList,
   Animated,
+  ScrollView,
+  I18nManager,
 } from "react-native";
 import { useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
@@ -24,10 +26,11 @@ import FilterControls, {
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
+import { LinearGradient } from "expo-linear-gradient";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
@@ -68,6 +71,11 @@ const getArabicCategories = (field: any): string[] => {
 //   );
 // };
 
+// A colour at zero alpha, so a fade ends in its own backdrop rather than in
+// transparent black, which reads as a smudge on a light ground.
+const fadeOut = (color: string) =>
+  /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}00` : "transparent";
+
 export default function EquipmentsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -75,6 +83,7 @@ export default function EquipmentsListScreen() {
   // const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
   const navigation = useNavigation<AppNavigationProp>();
 
+  const chipsRef = useRef<ScrollView | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -92,7 +101,7 @@ export default function EquipmentsListScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <CustomHeader title="المعدات" canGoBack={navigation.canGoBack()} />
+        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
       ),
     });
   }, [navigation]);
@@ -154,7 +163,7 @@ export default function EquipmentsListScreen() {
   if (status !== "succeeded" && allItems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <CustomHeader title="المعدات" canGoBack={navigation.canGoBack()} />
+        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
         <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
       </ScreenContainer>
     );
@@ -169,7 +178,20 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
-      <View style={styles.tabsWrap}>
+      <View style={styles.chipsWrap}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.tabsWrap}
+        style={styles.tabsScroll}
+        // The web build lays a horizontal row out from the left, so the row is
+        // parked at its end: the first category then sits on the right edge and
+        // the rest run off to the left, which is how the mockup reads.
+        onContentSizeChange={(w) => {
+          if (!I18nManager.isRTL) chipsRef.current?.scrollToEnd({ animated: false });
+        }}
+        ref={chipsRef}
+      >
         {categories.map((cat) => {
           const active = selectedCategory === cat;
 
@@ -188,6 +210,33 @@ export default function EquipmentsListScreen() {
             </TouchableOpacity>
           );
         })}
+      </ScrollView>
+
+        {/* The row is parked at its end, so only the left edge runs on past the
+            margin. This fades that edge out instead of leaving half a chip
+            pressed against the screen. */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={[theme.navbar, fadeOut(theme.navbar)]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.chipFade}
+        />
+      </View>
+
+      <View style={styles.sectionHead}>
+        <View style={styles.sectionHeadRight}>
+          <View style={styles.sectionRule} />
+          <View>
+            <Text style={styles.sectionTitle}>
+              {selectedCategory ? `معدات ${selectedCategory}` : "المعدات"}
+            </Text>
+            <Text style={styles.sectionSub}>اضغط على أي معدة لعرض تفاصيلها</Text>
+          </View>
+        </View>
+        <View style={styles.countPill}>
+          <Text style={styles.countText}>{filteredItems.length} معدة</Text>
+        </View>
       </View>
     </View>
   );
@@ -210,9 +259,15 @@ export default function EquipmentsListScreen() {
           >
             <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
 
-            <Text style={styles.itemName} numberOfLines={2}>
+            <Text style={styles.itemName} numberOfLines={1}>
               {getArabicName(item.name)}
             </Text>
+            {item.cost != null ? (
+              <View style={styles.costRow}>
+                <View style={styles.coin} />
+                <Text style={styles.costText}>{item.cost}</Text>
+              </View>
+            ) : null}
           </TouchableOpacity>
         )}
         ListHeaderComponent={HeaderSection}
@@ -251,71 +306,116 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tabChip: {
-      backgroundColor: theme.surfaceElevated,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-
+      flexShrink: 0,
+      height: 32,
+      justifyContent: "center",
+      paddingHorizontal: 15,
       borderRadius: 999,
-
-      paddingHorizontal: 12,
-      paddingVertical: 8,
+      backgroundColor: theme.backgroundSecondary,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
     },
 
     tabChipActive: {
-      backgroundColor: theme.primarySoft,
-      borderColor: theme.primary,
-      borderWidth: 2,
+      backgroundColor: theme.goldWash,
+      borderColor: theme.goldBorder,
     },
 
     tabChipText: {
-      ...TYPOGRAPHY.chip,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      lineHeight: 18,
       color: theme.textSecondary,
     },
 
     tabChipTextActive: {
-      color: theme.primary,
-      fontFamily: TYPOGRAPHY.button.fontFamily,
+      color: theme.goldBright,
     },
 
     columnWrapper: {
       justifyContent: "center",
       gap: 6,
+      paddingHorizontal: 15,
     },
 
     itemCard: {
       width: "23%",
-
       alignItems: "center",
-
-      marginBottom: 18,
+      marginBottom: 12,
       paddingVertical: 8,
+      paddingHorizontal: 2,
       borderRadius: 12,
       borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surface,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
     },
 
     itemImage: {
       width: 60,
       height: 60,
-
       borderRadius: 30,
-
       borderWidth: 1.5,
-      borderColor: theme.primary,
+      borderColor: `${theme.primary}BF`,
+      backgroundColor: theme.surfaceElevated,
     },
 
     itemName: {
-      ...TYPOGRAPHY.caption,
-
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11,
+      lineHeight: 16,
       color: theme.textPrimary,
-
       textAlign: "center",
       writingDirection: "rtl",
-      lineHeight: 18,
-
       marginTop: 6,
+    },
+    costRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      marginTop: 2,
+    },
+    coin: {
+      width: 9,
+      height: 9,
+      borderRadius: 5,
+      backgroundColor: theme.primary,
+    },
+    costText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10.5,
+      lineHeight: 14,
+      color: theme.barActive,
+    },
+    sectionHead: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 14,
+      marginBottom: 9,
+      paddingHorizontal: 15,
+    },
+    sectionHeadRight: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 8,
+    },
+    sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
+    sectionTitle: { ...SECTION_TYPE.title, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
+    sectionSub: { ...SECTION_TYPE.subtitle, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
+    countPill: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      paddingHorizontal: 9,
+      borderRadius: 999,
+      backgroundColor: theme.goldWash,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+    },
+    countText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11,
+      lineHeight: 20,
+      color: theme.goldBright,
     },
     stickySection: {
       backgroundColor: theme.navbar,
@@ -327,15 +427,21 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
 
+    chipsWrap: { position: "relative" },
+    chipFade: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      width: 42,
+      zIndex: 2,
+    },
+    tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
-      flexDirection: "row",
-
-      flexWrap: "wrap",
-
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       gap: 8,
-
-      paddingHorizontal: 15,
-
-      paddingTop: 4,
+      paddingHorizontal: 0,
+      paddingTop: 11,
+      paddingBottom: 2,
     },
   });

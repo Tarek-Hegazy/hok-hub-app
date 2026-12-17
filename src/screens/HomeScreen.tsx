@@ -1,16 +1,17 @@
 // src/screens/HomeScreen.tsx
 
-import React, { useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  I18nManager,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
+import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,7 +19,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
 import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
-import { useNavigation } from "@react-navigation/native";
+import SectionTile from "../components/home/SectionTile";
+import ToolCard from "../components/home/ToolCard";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import { supabase } from "../lib/supabaseClient";
@@ -32,6 +35,9 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
+import SectionEditGate from "../components/admin/SectionEditGate";
+import LiveTournamentCard from "../components/home/LiveTournamentCard";
+import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
@@ -49,6 +55,19 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
+
+  // البطولة المباشرة: بتتقرأ كل مرة الشاشة تظهر، فالكارت بيختفي لوحده أول ما
+  // is_live ترجع false من غير ما نعمل أي حاجة.
+  const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
+  const loadLiveTournament = useCallback(async () => {
+    const row = await fetchLiveTournament();
+    setLiveTournament(row);
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      void loadLiveTournament();
+    }, [loadLiveTournament]),
+  );
 
   // سحب كل تواريخ المزامنة
   const { lastSync: heroesLastSync } = useSelector(
@@ -131,22 +150,39 @@ export default function HomeScreen() {
             },
           ]}
         >
+          <View style={styles.editRow}>
+            <SectionEditGate permissionKey="ui.edit_carousel" title="كاروسيل الرئيسية" />
+          </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
-          <View style={{ marginTop: 16, marginBottom: 6, alignItems: "flex-end" }}>
-            <Text style={[styles.sectionTitle, { marginVertical: 0 }]}>استكشف الأقسام</Text>
-            <Text style={{ color: theme.textSecondary, fontSize: 12 }}>كل ما تحتاجه للاحتراف</Text>
+          {liveTournament ? (
+            <View style={styles.liveCardRow}>
+              <LiveTournamentCard
+                tournament={liveTournament}
+                onPress={() => navigation.navigate("LiveTournament")}
+              />
+            </View>
+          ) : null}
+          <View style={styles.sectionHead}>
+            <View style={styles.sectionHeadRight}>
+              <View style={styles.sectionRule} />
+              <View>
+                <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
+                <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
+              </View>
+            </View>
+            <View style={styles.editRowInline}>
+              <SectionEditGate permissionKey="ui.edit_sections" title="الأقسام" />
+            </View>
           </View>
           <View style={styles.gridContainer}>
             {sections.map((section) => {
               const viewCount = sectionViews[section.key] || 0;
               return (
                 <View key={section.id} style={styles.cardWrapper}>
-                  <QuickAccessCard
+                  <SectionTile
                     title={decodeUnicodeEscapes(section.title.ar)}
-                    imageUri={section.image_url}
                     imageSource={CARD_IMAGES[section.key]}
                     subtitle={{ heroes: "تعرف على جميع الأبطال", items: "ابنِ أقوى العتاد", emblems: "خصص قدراتك", spells: "اختر تعويذتك المثالية" }[section.key]}
-                    viewCount={viewCount}
                     onPress={() => {
                       void supabase
                         .rpc("increment_section_view", { p_section_key: section.key })
@@ -158,15 +194,21 @@ export default function HomeScreen() {
               );
             })}
           </View>
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
+          <View style={styles.editRow}>
+            <SectionEditGate permissionKey="ui.edit_tierlist" title="تير ليست" />
+          </View>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
-              { title: "تيير ليست موسم 16", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "تير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
               { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
-              { title: "مقارنة البيلدات", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
+              { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
-              <View key={c.route} style={{ flex: 1 }}>
-                <QuickAccessCard title={c.title} imageUri={null} imageSource={c.img} onPress={() => navigation.navigate(c.route as any)} />
-              </View>
+              <ToolCard
+                key={c.route}
+                title={c.title}
+                imageSource={c.img}
+                onPress={() => navigation.navigate(c.route as any)}
+              />
             ))}
           </View>
         </ScrollView>
@@ -185,11 +227,43 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       marginBottom: 10,
     },
+    editRow: { alignItems: "flex-start", marginTop: 8 },
+    liveCardRow: { marginTop: 10 },
+    editRowInline: { marginStart: 10 },
+    sectionHead: {
+      // Right-packed in both directions: native flips row order under RTL,
+      // the web build does not, so each case is stated rather than inherited.
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      marginTop: 6,
+      marginBottom: 8,
+    },
+    sectionHeadRight: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: 8,
+    },
+    sectionRule: {
+      width: 3,
+      height: 34,
+      borderRadius: 2,
+      backgroundColor: theme.primary,
+    },
     sectionTitle: {
-      ...TYPOGRAPHY.h4,
+      fontFamily: APP_FONT.bold,
+      fontSize: 17,
       color: theme.textPrimary,
       writingDirection: "rtl",
-      marginVertical: 15,
+      textAlign: "right",
+    },
+    sectionSub: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 1,
     },
 
     gridContainer: {

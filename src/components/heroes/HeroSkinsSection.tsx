@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import CollapsibleSection from "../shared/CollapsibleSection";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 type Skin = { name_en?: string; name_ar?: string; url?: string };
 type Wallpaper = { url?: string; title?: string };
@@ -25,7 +26,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           <View style={{ flexDirection: "row-reverse", gap: 8, marginBottom: 12 }}>
             {([["skins", `الأزياء (${skins.length})`], ["wallpapers", `الخلفيات (${wallpapers.length})`]] as const).map(([key, label]) => (
               <TouchableOpacity key={key} onPress={() => setTab(key)} style={{
-                paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, borderWidth: 1,
+                paddingHorizontal: 16, paddingVertical: 7, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline,
                 borderColor: tab === key ? theme.primary : theme.border,
                 backgroundColor: tab === key ? theme.primary : theme.surfaceElevated,
               }}>
@@ -35,7 +36,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row-reverse", gap: 10, paddingBottom: 4 }}>
             {items.map((item, idx) => (
-              <TouchableOpacity key={idx} onPress={() => setSelected(item)} style={{ width: 210, borderRadius: 14, overflow: "hidden", backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border }}>
+              <TouchableOpacity key={idx} onPress={() => setSelected(item)} style={{ width: 210, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border }}>
                 <ImageWithFallback uri={item.url} style={{ width: "100%", height: 130 }} contentFit="cover" />
                 <Text numberOfLines={1} style={{ color: theme.textPrimary, fontSize: 12, fontFamily: APP_FONT.semibold, textAlign: "right", paddingHorizontal: 10, paddingVertical: 8 }}>{item.name}</Text>
               </TouchableOpacity>
@@ -44,12 +45,12 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
         </View>
       <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: 16 }}>
-          <TouchableOpacity onPress={() => setSelected(null)} style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
+          <TouchableOpacity onPress={() => setSelected(null)} style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: RADIUS.xl, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close" size={22} color="#FFFFFF" />
           </TouchableOpacity>
-          {selected && <ImageWithFallback uri={selected.url} style={{ width: "100%", height: "62%", borderRadius: 16 }} contentFit="contain" />}
+          {selected && <ImageWithFallback uri={selected.url} style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}
           <Text style={{ color: "#FFFFFF", fontSize: 16, fontFamily: APP_FONT.bold, textAlign: "center", marginTop: 14 }}>{selected?.name}</Text>
-          <TouchableOpacity onPress={() => selected && Linking.openURL(selected.url)} style={{ marginTop: 14, alignSelf: "center", flexDirection: "row-reverse", gap: 8, alignItems: "center", backgroundColor: theme.primary, paddingHorizontal: 22, paddingVertical: 11, borderRadius: 999 }}>
+          <TouchableOpacity onPress={() => selected && Linking.openURL(selected.url)} style={{ marginTop: 14, alignSelf: "center", flexDirection: "row-reverse", gap: 8, alignItems: "center", backgroundColor: theme.primary, paddingHorizontal: 22, paddingVertical: 11, borderRadius: RADIUS.pill }}>
             <Ionicons name="download-outline" size={19} color="#111111" />
             <Text style={{ color: "#111111", fontFamily: APP_FONT.bold, fontSize: 14 }}>تحميل</Text>
           </TouchableOpacity>

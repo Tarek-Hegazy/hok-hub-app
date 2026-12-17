@@ -8,7 +8,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
@@ -125,7 +125,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       borderRadius: RADIUS.pill,
 
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
       borderColor: theme.primary,
 
       backgroundColor: theme.surface,

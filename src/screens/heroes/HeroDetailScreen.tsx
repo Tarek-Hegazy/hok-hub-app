@@ -16,7 +16,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { Ionicons } from "@expo/vector-icons";
@@ -176,7 +176,7 @@ export default function HeroDetailScreen() {
           <Ionicons
             name="chevron-forward-outline"
             size={28}
-            color={theme.accent}
+            color={theme.primary}
           />
         </TouchableOpacity>
       </Animated.View>
@@ -190,7 +190,7 @@ export default function HeroDetailScreen() {
             <Ionicons
               name="chevron-forward-outline"
               size={24}
-              color={theme.accent}
+              color={theme.primary}
             />
           </TouchableOpacity>
 
@@ -309,8 +309,8 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     emptyState: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: SPACING.sm },
     emptyMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "center" },
-    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primary, alignItems: "center" },
-    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primaryFill, alignItems: "center" },
+    emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     centered: {
       flex: 1,
       justifyContent: "center",
@@ -337,17 +337,15 @@ const createStyles = (theme: ThemeColors) =>
       width: 42,
       height: 42,
 
-      borderRadius: 21,
+      borderRadius: RADIUS.pill,
 
-      // Intentional translucent dark control over hero artwork, retained for contrast.
-      backgroundColor: "rgba(0,0,0,0.45)",
+      backgroundColor: theme.inkPill,
 
       justifyContent: "center",
       alignItems: "center",
 
-      borderWidth: 1,
-      // Intentional subtle white outline over hero artwork.
-      borderColor: "rgba(255,255,255,0.08)",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
 
     scrollContent: {
@@ -373,9 +371,9 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
     },
-    collapsedAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: theme.border },
+    collapsedAvatar: { width: 38, height: 38, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.border },
     collapsedBadges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 4 },
-    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
     collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
       flexDirection: "row",
@@ -412,7 +410,7 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: RADIUS.sm,
 
-      borderWidth: 1.5,
+      borderWidth: BORDER.control,
 
       justifyContent: "center",
       alignItems: "center",
@@ -451,7 +449,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabLabel: { ...TYPOGRAPHY.chip, color: theme.textSecondary, textAlign: "center" },
     tabLabelSelected: { color: theme.textHighlight },
-    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
+    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.goldHairline, borderWidth: BORDER.hairline, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
     heroTextGroupTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginBottom: SPACING.sm },
     heroTextGroupLine: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, textAlign: "right", writingDirection: "rtl", lineHeight: 20, marginTop: 3 },
   });

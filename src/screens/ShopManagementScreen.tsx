@@ -286,7 +286,7 @@ export default function ShopManagementScreen() {
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.background }]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Text style={styles.title}>
           {isNewOffer ? "إضافة عرض شحن جديد" : "تعديل عرض الشحن"}
         </Text>

@@ -1,6 +1,6 @@
 // src/screens/auth/GameplayQuestionsScreen.tsx
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -18,6 +18,8 @@ import { RootState, AppDispatch } from "../../store/store";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../../navigation/types";
 import { fetchProfile } from "../../store/slices/profileSlice";
+import { fetchRanks } from "../../store/slices/ranksSlice";
+import { fetchHeroes } from "../../store/slices/heroesSlice";
 import {
   setSelectedHero,
   setSelectedRoles,
@@ -38,6 +40,17 @@ export default function GameplayQuestionsScreen() {
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const onboardingState = useSelector((state: RootState) => state.onboarding);
   const { selectedHero, selectedRoles, highest_rank_id } = onboardingState;
+
+  // الرانكات والأبطال في البروفايل بيتجيبوا من الداتا وقت فتح البروفايل؛
+  // هنا بنجيبهم من نفس المصدر عشان صور الرانكات والأبطال تطلع زي البروفايل بالظبط.
+  const ranksStatus = useSelector((state: RootState) => state.ranks.status);
+  const heroesStatus = useSelector((state: RootState) => state.heroes.status);
+  const heroesLastSync = useSelector((state: RootState) => state.heroes.lastSync);
+
+  useEffect(() => {
+    if (ranksStatus === "idle") void dispatch(fetchRanks());
+    if (heroesStatus === "idle") void dispatch(fetchHeroes(heroesLastSync));
+  }, [ranksStatus, heroesStatus, heroesLastSync, dispatch]);
 
   const [isAlertVisible, setAlertVisible] = useState(false);
   const [alertInfo, setAlertInfo] = useState({ title: "", message: "" });

@@ -6,6 +6,7 @@ import ToastAwareModal from "./ToastAwareModal";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   visible: boolean;
@@ -15,6 +16,8 @@ interface Props {
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  /** Destructive confirms (delete, remove) read red instead of gold. */
+  destructive?: boolean;
   children?: React.ReactNode; // ✨ 1. إضافة children لاستقبال محتوى مخصص
 }
 
@@ -26,6 +29,7 @@ export default function ConfirmationModal({
   onCancel,
   confirmText = "تأكيد",
   cancelText = "إلغاء",
+  destructive = false,
   children, // ✨ 2. استقبال children هنا
 }: Props) {
   const { theme } = useTheme();
@@ -52,8 +56,8 @@ export default function ConfirmationModal({
             <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.cancelButtonText}>{cancelText}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.confirmButton} onPress={onConfirm}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.confirmButtonText}>{confirmText}</Text>
+            <TouchableOpacity style={[styles.confirmButton, destructive && styles.confirmButtonDestructive]} onPress={onConfirm}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.confirmButtonText, destructive && styles.confirmButtonTextDestructive]}>{confirmText}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -69,17 +73,17 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: "rgba(0, 0, 0, 0.7)",
+      backgroundColor: theme.backdrop,
     },
     modalView: {
       width: Math.min(screenWidth - 32, 440),
       backgroundColor: theme.background,
       maxWidth: "100%",
-      borderRadius: 8,
+      borderRadius: RADIUS.card,
       padding: 15,
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     modalTitle: {
       ...TYPOGRAPHY.modalTitle,
@@ -102,33 +106,41 @@ const createStyles = (theme: ThemeColors, screenWidth: number) => {
       flex: 1,
       minWidth: 0,
       minHeight: 44,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingHorizontal: 8,
       paddingVertical: 8,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
     },
     confirmButtonText: {
       ...TYPOGRAPHY.button,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
       textAlign: "center",
       writingDirection: "rtl",
       fontSize: 13,
     },
+    confirmButtonDestructive: {
+      backgroundColor: theme.primarySoft,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.error,
+    },
+    confirmButtonTextDestructive: {
+      color: theme.error,
+    },
     cancelButton: {
       flex: 1,
       minWidth: 0,
       minHeight: 44,
-      borderRadius: 4,
+      borderRadius: RADIUS.sm,
       paddingHorizontal: 8,
       paddingVertical: 8,
       backgroundColor: theme.surface,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1,
-      borderColor: theme.border,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     cancelButtonText: {
       ...TYPOGRAPHY.button,

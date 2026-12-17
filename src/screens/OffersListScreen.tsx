@@ -14,11 +14,12 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
+import { LoadingSkeleton, OffersSkeleton } from "../components/shared/ScreenSkeletons";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
   ChargeOffer,
+  fetchAllChargeOffers,
   deleteChargeOffer,
   realtimeOfferAdded,
   realtimeOfferUpdated,
@@ -29,6 +30,9 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import Toast from "react-native-toast-message"; // 🔹 3. إضافة التوست
 import ConfirmationModal from "../components/shared/ConfirmationModal"; // 🔹 4. استيراد المودل بتاعك
+import CustomHeader from "../components/shared/CustomHeader";
+import { LinearGradient } from "expo-linear-gradient";
+import { PAGE_TYPE, SECTION_TYPE } from "../theme/typography";
 import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supabase
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 🔹 4. استيراد النوع
 import AppLoader from "../components/shared/AppLoader"; // 🔹 (عدل المسار لو مختلف)
@@ -82,95 +86,78 @@ const OfferCard = ({
     }
   };
 
-  return (
-    <View
-      style={[
-        styles.cardContainer,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-          borderWidth: 1.5,
-        },
-      ]}
-    >
-      <TouchableOpacity onPress={goToDetails}>
-        {/* 1. صورة الكارت (الخلفية) */}
-        <ImageWithFallback
-          uri={offer.card_image_url}
-          style={styles.cardImage}
-        />
+  const prices = Array.isArray(offer.pricing) ? offer.pricing.filter((row) => row && (row.label || row.price)) : [];
 
-        {/* 2. لوجو الشركة واسمها (فوق الصورة) */}
-        <View style={styles.companyHeader}>
-          <OwnerIdentityRow
-            ownerId={offer.owner_id}
-            username={offer.owner_username || offer.company_name}
-            avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
-            accountType={offer.owner_account_type}
-            size={30}
-            onImage
+  return (
+    <View style={styles.card}>
+      <TouchableOpacity activeOpacity={0.92} onPress={goToDetails}>
+        <View style={styles.banner}>
+          {offer.card_image_url ? (
+            <ImageWithFallback uri={offer.card_image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
+          ) : (
+            <LinearGradient
+              colors={[theme.primary + "4D", theme.card, theme.background]}
+              start={{ x: 1, y: 0 }}
+              end={{ x: 0.2, y: 1 }}
+              style={StyleSheet.absoluteFill as any}
+            />
+          )}
+          <LinearGradient
+            colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0.08)"]}
+            style={styles.bannerTopScrim}
           />
+          <View style={styles.ownerChip}>
+            <OwnerIdentityRow
+              ownerId={offer.owner_id}
+              username={offer.owner_username || offer.company_name}
+              avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+              accountType={offer.owner_account_type}
+              size={22}
+              onImage
+            />
+          </View>
+          {offer.badge_visible && offer.badge_text ? (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{offer.badge_text}</Text>
+            </View>
+          ) : null}
         </View>
 
-        {/* 3. عنوان العرض (تحت الصورة) */}
-        <Text style={[styles.offerTitle, { color: theme.textPrimary }]}>
-          {offer.offer_title}
-        </Text>
-
-        {/* 4. البادج (فوق على الشمال) */}
-        {offer.badge_visible && (
-          <View
-            style={[
-              styles.badgeContainer,
-              {
-                backgroundColor: theme.badgeBackground,
-                borderColor: theme.badgeBorder,
-                borderWidth: 1,
-              },
-            ]}
-          >
-            <Text style={[styles.badgeText, { color: theme.textHighlight }]}>
-              {offer.badge_text}
-            </Text>
-          </View>
-        )}
+        <View style={styles.body}>
+          <Text style={styles.offerTitle} numberOfLines={2}>{offer.offer_title}</Text>
+          {prices.length > 0 && (
+            <View style={styles.prices}>
+              {prices.slice(0, 3).map((row, index) => (
+                <View key={`${row.label}-${index}`} style={styles.prow}>
+                  <Text style={styles.plabel} numberOfLines={1}>{row.label}</Text>
+                  <Text style={styles.pprice} numberOfLines={1}>{row.price}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
       </TouchableOpacity>
 
-      {/* --- 🔹 8. تعديل الـ UI بتاع الأزرار (زي ما اقترحت المرة اللي فاتت) 🔹 --- */}
       {isMyOffer && (
-        <View style={styles.buttonContainer}>
-          {/* زرار التعديل */}
-          <TouchableOpacity
-            style={[styles.editButton, { backgroundColor: theme.surface }]}
-            onPress={goToEdit}
-          >
-            <Text style={[styles.editButtonText, { color: theme.accent }]}>
-              تعديل عرضي
-            </Text>
+        <View style={styles.actions}>
+          <TouchableOpacity style={[styles.act, styles.actEdit]} onPress={goToEdit}>
+            <Text style={styles.actEditText}>تعديل عرضي</Text>
           </TouchableOpacity>
-
-          {/* زرار المسح */}
-          <TouchableOpacity
-            style={[styles.deleteButton, { backgroundColor: theme.surface }]}
-            onPress={() => setDeleteModalVisible(true)} // 🔹 (بيفتح المودل)
-          >
-            <Text style={[styles.deleteButtonText, { color: theme.error }]}>
-              حذف العرض
-            </Text>
+          <TouchableOpacity style={styles.act} onPress={() => setDeleteModalVisible(true)}>
+            <Text style={styles.actDeleteText}>حذف العرض</Text>
           </TouchableOpacity>
         </View>
       )}
-      {/* --- 🔹 نهاية تعديل الأزرار 🔹 --- */}
 
-      {/* --- 🔹 9. إضافة المودل بتاعك هنا 🔹 --- */}
       <ConfirmationModal
         visible={isDeleteModalVisible}
         title="تأكيد الحذف"
         message="هل أنت متأكد؟ سيتم مسح العرض وكل صوره نهائيًا ولا يمكن التراجع عن هذا الإجراء."
         confirmText="حذف نهائي"
         cancelText="إلغاء"
-        onConfirm={handleConfirmDelete} // 🔹 (بينادي الدالة اللي فوق)
-        onCancel={() => setDeleteModalVisible(false)} // 🔹 (بيقفل المودل)
+        destructive
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteModalVisible(false)}
       />
     </View>
   );
@@ -230,13 +217,21 @@ export default function OffersListScreen() {
   }, [dispatch]); // (عشان الـ useEffect ميرنش كل شوية)
   // --- ----------------------- ---
 
+  // (جلب العروض أول مرة: الـ thunk كان موجود بس مكانش بيتنادى، فالشاشة كانت بتفضل على السكيلتون)
+  useEffect(() => {
+    if (status === "idle") dispatch(fetchAllChargeOffers());
+  }, [status, dispatch]);
+
   // 2. التحميل (Loading)
   if (status === "loading" || status === "idle") {
     return (
-      // 🔹 1. استخدمنا View عشان نخليه في النص
       <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text>
-        <SkeletonPlaceholder variant="list" rows={5} />
+        <CustomHeader
+          title="عروض الشحن"
+          subtitle="متاجر الشحن المعتمدة وأسعارها"
+          canGoBack={navigation.canGoBack()}
+        />
+        <LoadingSkeleton label="جاري تحميل العروض..."><OffersSkeleton /></LoadingSkeleton>
       </View>
     );
   }
@@ -248,6 +243,11 @@ export default function OffersListScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <CustomHeader
+        title="عروض الشحن"
+        subtitle="متاجر الشحن المعتمدة وأسعارها"
+        canGoBack={navigation.canGoBack()}
+      />
       <FlatList
         data={offers}
         keyExtractor={(item) => item.id}
@@ -264,10 +264,10 @@ export default function OffersListScreen() {
       {/* 4. زرار "إضافة عرض" */}
       {showAddButton && (
         <TouchableOpacity
-          style={[styles.addButton, { backgroundColor: theme.primary }]}
+          style={[styles.addButton, { backgroundColor: theme.primaryFill }]}
           onPress={() => navigation.navigate("ShopManagement")}
         >
-          <Text style={[styles.addButtonText, { color: theme.onPrimary }]}>
+          <Text style={[styles.addButtonText, { color: theme.onPrimaryFill }]}>
             +
           </Text>
         </TouchableOpacity>
@@ -279,123 +279,25 @@ export default function OffersListScreen() {
 // 5. الـ Styles (هنا كل التعديلات)
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    center: { flex: 1, justifyContent: "center", alignItems: "center" },
     container: { flex: 1 },
-    emptyText: {
-      ...TYPOGRAPHY.bodySmall,
-      textAlign: "center",
-      marginTop: 50,
-    },
-    cardContainer: {
-      overflow: "hidden",
-      marginHorizontal: 12,
-      marginTop: 8,
-      marginBottom: 12,
-      borderRadius: 16,
-      elevation: 3,
-      shadowOpacity: 0.1,
-      shadowOffset: { width: 0, height: 2 },
-      shadowRadius: 4,
-    },
-    cardImage: {
-      width: "100%",
-      height: 180,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-    },
-    companyHeader: {
-      position: "absolute",
-      top: 10,
-      right: 10,
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: "rgba(0,0,0,0.5)",
-      padding: 5,
-      borderRadius: 8,
-    },
-    companyLogo: {
-      overflow: "hidden",
-      width: 30,
-      height: 30,
-      borderRadius: "50%", // (نص العرض عشان تبقى دايرة)
-      marginRight: 8,
-      borderWidth: 1, // (الإطار)
-      borderColor: theme.primary, // (لون الإطار)
-    },
-    companyName: {
-      ...TYPOGRAPHY.h4,
-    },
-    offerTitle: {
-      ...TYPOGRAPHY.h3,
-      fontSize: 16,
-      lineHeight: 23,
-      paddingHorizontal: 8,
-      paddingVertical: 6,
-      // textAlign: "right",
-    },
-    badgeContainer: {
-      position: "absolute",
-      top: 10,
-      left: 10,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 6,
-    },
-    badgeText: {
-      ...TYPOGRAPHY.bigCaption,
-      fontSize: 13,
-      lineHeight: 18,
-      fontFamily: APP_FONT.bold,
-    },
-
-    // --- 🔹 10. الستايلز الجديدة للأزرار 🔹 ---
-    buttonContainer: {
-      flexDirection: "row", // عشان يبقوا جنب بعض (يمين وشمال)
-      borderTopWidth: 1,
-      borderColor: theme.border,
-    },
-    editButton: {
-      flex: 1, // ياخد نص المساحة
-      padding: 9,
-      alignItems: "center",
-      borderBottomLeftRadius: 12,
-      borderRightWidth: 0.5, // خط فاصل في النص
-      borderColor: theme.border,
-    },
-    deleteButton: {
-      flex: 1, // ياخد نص المساحة
-      padding: 9,
-      alignItems: "center",
-      borderBottomRightRadius: 12,
-      borderLeftWidth: 0.5, // خط فاصل في النص
-      borderColor: theme.border,
-    },
-    editButtonText: {
-      ...TYPOGRAPHY.h5,
-      textAlign: "center",
-      fontFamily: APP_FONT.bold,
-    },
-    deleteButtonText: {
-      ...TYPOGRAPHY.h5,
-      textAlign: "center",
-      fontFamily: APP_FONT.bold,
-    },
-    // --- ----------------------- ---
-
-    addButton: {
-      position: "absolute",
-      bottom: 60,
-      right: 30,
-      width: 56,
-      height: 56,
-      borderRadius: 28,
-      justifyContent: "center",
-      alignItems: "center",
-      elevation: 8,
-    },
-    addButtonText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 27,
-      lineHeight: 27,
-    },
+    emptyText: { ...TYPOGRAPHY.bodySmall, textAlign: "center", marginTop: 50, color: theme.textSecondary },
+    offerTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 22, color: theme.textPrimary, textAlign: "right" },
+    badgeText: { fontFamily: APP_FONT.bold, fontSize: 10, lineHeight: 17, color: theme.onPrimaryFill },
+    card: { overflow: "hidden", marginHorizontal: 12, marginBottom: 11, borderRadius: 16, backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "33" },
+    banner: { height: 148, overflow: "hidden" },
+    bannerTopScrim: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },
+    ownerChip: { position: "absolute", top: 9, right: 9, maxWidth: "80%", paddingLeft: 9, paddingRight: 3, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" },
+    badge: { position: "absolute", top: 9, left: 9, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 7, backgroundColor: theme.primaryFill },
+    body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+    prices: { marginTop: 7, gap: 5 },
+    prow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 8, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
+    plabel: { fontFamily: APP_FONT.semibold, fontSize: 11.5, color: theme.textSecondary },
+    pprice: { fontFamily: APP_FONT.bold, fontSize: 12, color: theme.primary },
+    actions: { flexDirection: "row-reverse", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+    act: { flex: 1, height: 42, alignItems: "center", justifyContent: "center" },
+    actEdit: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.border },
+    actEditText: { fontSize: 12.5, fontFamily: APP_FONT.bold, color: theme.primary },
+    actDeleteText: { fontSize: 12.5, fontFamily: APP_FONT.bold, color: theme.error },
+    addButton: { position: "absolute", bottom: 60, right: 30, width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", backgroundColor: theme.primaryFill, elevation: 8 },
+    addButtonText: { fontFamily: APP_FONT.bold, fontSize: 27, lineHeight: 27, color: theme.onPrimaryFill },
   });

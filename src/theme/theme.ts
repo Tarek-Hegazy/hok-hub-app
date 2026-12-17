@@ -4,6 +4,14 @@ export interface ThemeColors {
   primaryLight: string;
   primaryDark: string;
   onPrimary: string;
+  /**
+   * Filled-button ground: the brand gold itself in both modes, with a dark
+   * label. Kept apart from `primary` because in light mode that one has to
+   * stay deep for gold text on cream, while a filled button should still read
+   * as the app gold.
+   */
+  primaryFill: string;
+  onPrimaryFill: string;
 
   // Tier colors use the existing HeroDetail palette as canonical: it was the
   // only source with distinct S/A/B/C values; list colors were generic status colors.
@@ -30,7 +38,72 @@ export interface ThemeColors {
   textSecondary: string;
   textMuted: string;
   textHighlight: string;
+  /** Muted warm body copy under section heads. */
+  sectionSubtitle: string;
+  /** Bottom bar: idle icon/label, and the active icon/label + rule + halo. */
+  barIdle: string;
+  barActive: string;
+  /** Card ground, one step above the page. */
+  card: string;
+  /** The brightest gold, for text and rims on dark surfaces. */
+  goldBright: string;
+  /** Warm cream for values on cards. */
+  cream: string;
+  /** Gold wash / hairline / border, the three alphas the mockups use. */
+  goldWash: string;
+  goldHairline: string;
+  goldBorder: string;
+  /** Stronger gold rims: rings and cover outlines. */
+  goldRim: string;
+  goldRimStrong: string;
+  /** Round buttons and pills that sit over artwork. Same in both modes. */
+  glass: string;
+  glassDeep: string;
   onImage: string;
+  /**
+   * Artwork overlays. Cover images carry a bottom-up scrim so text stays
+   * legible, and the copy on top of it is warm cream rather than pure white.
+   * These are mode-independent by design: they sit on a photograph, not on the
+   * page surface.
+   */
+  scrim: [string, string, string];
+  scrimSoft: [string, string];
+  /** Deeper scrims for the section tiles and the taller tool cards. */
+  scrimStrong: [string, string, string];
+  scrimDeep: [string, string, string];
+  /** Four-stop scrim for the wide hero slide. */
+  scrimHero: [string, string, string, string];
+  /** Brightest and mid warm creams for copy sitting on artwork. */
+  onImageBright: string;
+  onImageBody: string;
+  /** Dark ink pill and the shadow under artwork copy. */
+  inkPill: string;
+  textShadowInk: string;
+  /** Gold gradient for a call to action that sits on artwork. */
+  ctaGradientOnImage: [string, string, string];
+  titleGradientOnImage: [string, string, string];
+  /** Paper veil behind copy on a bright slide. */
+  paperVeil: string;
+  /** The neon ring around an accent card. */
+  neonRing: [string, string, string, string, string];
+  /** The tab bar's gold disc and the glyph printed on it. */
+  goldDiscGradient: [string, string, string];
+  discGlyph: string;
+  /** Tab bar ground, top to bottom. */
+  barGradient: [string, string];
+  /** Wordmark tagline ink on the header bar. */
+  headerTagline: string;
+  /** Neutral shadow ink, the one value every elevation shares. */
+  shadowInk: string;
+  onImageSoft: string;
+  onImageDim: string;
+  hairlineOnImage: string;
+  hairlineOnImageStrong: string;
+  /** Brand wordmark, call-to-action and title gradient stops. */
+  wordmarkGradient: [string, string];
+  wordmarkGradientStrong: [string, string, string];
+  ctaGradient: [string, string, string];
+  titleGradient: [string, string, string];
   placeholder: string;
   link: string;
   onDisabled: string;
@@ -52,6 +125,12 @@ export interface ThemeColors {
   success: string;
   warning: string;
   error: string;
+  /** Destructive surfaces: the wash and the edge of a "sign out"-style button. */
+  errorWash: string;
+  errorBorder: string;
+  /** Tinted wash behind status chips that use success/info hues. */
+  successWash: string;
+  infoWash: string;
   onSuccess: string;
   onError: string;
   info: string;
@@ -59,6 +138,15 @@ export interface ThemeColors {
   skeleton: string;
   skeletonHighlight: string;
   primarySoft: string;
+
+  // ألوان أسماء المستخدمين حسب نوع الحساب (مصدر واحد لكل الشاشات)
+  nameAdmin: string;
+  nameAdminOnImage: string;
+  nameModerator: string;
+  nameStreamer: string;
+  nameCreator: string;
+  nameShopStart: string;
+  nameShopEnd: string;
 
   // Overlay
   overlay: string;
@@ -71,15 +159,33 @@ export interface ThemeColors {
   contentOverlay: string;
 }
 
+/**
+ * الوضع الحالي من الألوان نفسها، للكومبوننتس اللي بتاخد theme كـ prop مش من
+ * useTheme. النص الأساسي في الدارك أبيض وفي اللايت حبر غامق.
+ */
+export const isDarkTheme = (theme: ThemeColors): boolean => theme.textPrimary === "#FFFFFF";
+
 export const darkColors: ThemeColors = {
   tierS: "#D4A84F",
   tierA: "#6DBB4F",
   tierB: "#E38B3D",
   tierC: "#8B8B8B",
-  primary: "#CC9C53",
-  primaryLight: "#E7C27A",
-  primaryDark: "#A97835",
+  // The app's gold, the one the wordmarks and the tab bar ring use. The old
+  // muted brown-gold that used to sit here is gone; every screen reads this.
+  primary: "#E7C27A",
+  primaryLight: "#F6D79B",
+  primaryDark: "#CC9C53",
   onPrimary: "#1A1408",
+  primaryFill: "#E7C27A",
+  onPrimaryFill: "#1A1408",
+
+  nameAdmin: "#FF6675",
+  nameAdminOnImage: "#E0564C",
+  nameModerator: "#FF6675",
+  nameStreamer: "#E2B84A",
+  nameCreator: "#E2B84A",
+  nameShopStart: "#8FDCFF",
+  nameShopEnd: "#2E9BFF",
 
   accent: "#D9B87C",
   onAccent: "#1A1408",
@@ -93,7 +199,9 @@ export const darkColors: ThemeColors = {
 
   surfaceElevated: "#2A2A2A",
 
-  navbar: "#141414",
+  // Deliberately the same value as `background`: the header must never read
+  // as a separate strip above the page. Change both together or not at all.
+  navbar: "#111111",
   inputBackground: "#1D1D1D",
 
   textPrimary: "#FFFFFF",
@@ -102,7 +210,46 @@ export const darkColors: ThemeColors = {
 
   textMuted: "#949494",
   textHighlight: "#E7C27A",
+  sectionSubtitle: "#CBBFA6",
+  barIdle: "#9C8F79",
+  barActive: "#E7C27A",
+  card: "#1B1B1B",
+  goldBright: "#F6D79B",
+  cream: "#F5D9A8",
+  goldWash: "rgba(204,156,83,0.13)",
+  goldHairline: "rgba(204,156,83,0.22)",
+  goldBorder: "rgba(204,156,83,0.34)",
+  goldRim: "rgba(204,156,83,0.45)",
+  goldRimStrong: "rgba(204,156,83,0.60)",
+  glass: "rgba(0,0,0,0.45)",
+  glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
+  scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
+  scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
+  scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  onImageBright: "#FDF0D2",
+  onImageBody: "#E8DCC2",
+  inkPill: "rgba(20,17,12,0.65)",
+  textShadowInk: "rgba(0,0,0,0.9)",
+  ctaGradientOnImage: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
+  paperVeil: "rgba(246,240,228,0.45)",
+  neonRing: ["#CC9C53", "#2E9BFF", "#CC9C53", "#8FDCFF", "#CC9C53"],
+  goldDiscGradient: ["#F6D79B", "#E7C27A", "#A97835"],
+  discGlyph: "#241804",
+  barGradient: ["#191309", "#0B0906"],
+  headerTagline: "#FFFFFF",
+  shadowInk: "#000000",
+  onImageSoft: "#F5D9A8",
+  onImageDim: "#CFC6B4",
+  hairlineOnImage: "rgba(255,255,255,0.10)",
+  hairlineOnImageStrong: "rgba(255,255,255,0.40)",
+  wordmarkGradient: ["#F6F0E4", "#EAD9B8"],
+  wordmarkGradientStrong: ["#E8C47A", "#CC9C53", "#9A6B2F"],
+  ctaGradient: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradient: ["#FFF3D6", "#E8C47A", "#CC9C53"],
   placeholder: "#8A8A8A",
   link: "#E7C27A",
   onDisabled: "#8A8A8A",
@@ -112,7 +259,7 @@ export const darkColors: ThemeColors = {
   separator: "#2B2B2B",
   inputBorder: "#3D3D3D",
 
-  primaryGradient: ["#E7C27A", "#CC9C53", "#A97835"],
+  primaryGradient: ["#F6D79B", "#E7C27A", "#CC9C53"],
 
   cardGradient: ["#2A2A2A", "#212121"],
   badgeBackground: "#2C2417",
@@ -122,6 +269,10 @@ export const darkColors: ThemeColors = {
   onSuccess: "#0B2417",
   warning: "#F4B942",
   error: "#FF5D5D",
+  errorWash: "rgba(255,93,93,0.07)",
+  errorBorder: "rgba(255,93,93,0.30)",
+  successWash: "rgba(65,201,122,0.12)",
+  infoWash: "rgba(93,169,233,0.12)",
   onError: "#2B0D0D",
   info: "#5DA9E9",
   disabled: "#2E2E2E",
@@ -142,12 +293,22 @@ export const lightColors: ThemeColors = {
   tierA: "#3A7424",
   tierB: "#A25115",
   tierC: "#5F5F5F",
-  primary: "#8F642C",
+  primary: "#815820",
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",
   onPrimary: "#FFFFFF",
+  nameAdmin: "#B42332",
+  nameAdminOnImage: "#E0564C",
+  nameModerator: "#B42332",
+  nameStreamer: "#805600",
+  nameCreator: "#805600",
+  nameShopStart: "#2E9BFF",
+  nameShopEnd: "#1F6FD0",
 
-  accent: "#8F642C",
+  primaryFill: "#E7C27A",
+  onPrimaryFill: "#1A1408",
+
+  accent: "#815820",
   onAccent: "#FFFFFF",
   whatsapp: "#25D366",
   onWhatsapp: "#06281A",
@@ -158,14 +319,53 @@ export const lightColors: ThemeColors = {
   surface: "#FFFDF8",
   surfaceElevated: "#FAF5EA",
 
-  navbar: "#FFFDF8",
+  navbar: "#F6F0E4",
   inputBackground: "#FFFDF8",
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
   textMuted: "#5D6878",
   textHighlight: "#815820",
+  sectionSubtitle: "#6B5B44",
+  barIdle: "#6E6047",
+  barActive: "#815820",
+  card: "#FFFDF8",
+  goldBright: "#8F642C",
+  cream: "#815820",
+  goldWash: "rgba(143,100,44,0.10)",
+  goldHairline: "rgba(143,100,44,0.20)",
+  goldBorder: "rgba(143,100,44,0.28)",
+  goldRim: "rgba(143,100,44,0.40)",
+  goldRimStrong: "rgba(143,100,44,0.55)",
+  glass: "rgba(0,0,0,0.45)",
+  glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
+  scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
+  scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
+  scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
+  scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  onImageBright: "#FDF0D2",
+  onImageBody: "#E8DCC2",
+  inkPill: "rgba(20,17,12,0.65)",
+  textShadowInk: "rgba(0,0,0,0.9)",
+  ctaGradientOnImage: ["#FFE3A3", "#E7C27A", "#CC9C53"],
+  titleGradientOnImage: ["#FFF3D6", "#E8C47A", "#CC9C53"],
+  paperVeil: "rgba(246,240,228,0.45)",
+  neonRing: ["#8F642C", "#E8B34B", "#8F642C", "#2E9BFF", "#8F642C"],
+  goldDiscGradient: ["#F6D79B", "#E7C27A", "#A97835"],
+  discGlyph: "#241804",
+  barGradient: ["#F6F0E4", "#EFE6D4"],
+  headerTagline: "#4A3A22",
+  shadowInk: "#000000",
+  onImageSoft: "#F5D9A8",
+  onImageDim: "#CFC6B4",
+  hairlineOnImage: "rgba(255,255,255,0.10)",
+  hairlineOnImageStrong: "rgba(255,255,255,0.40)",
+  wordmarkGradient: ["#A97835", "#8F642C"],
+  wordmarkGradientStrong: ["#8F642C", "#704A1D", "#5C3A16"],
+  ctaGradient: ["#D6B477", "#C39A5A", "#A97835"],
+  titleGradient: ["#8F642C", "#704A1D", "#5C3A16"],
   placeholder: "#8A8272",
   link: "#815820",
   onDisabled: "#8A8272",
@@ -174,7 +374,7 @@ export const lightColors: ThemeColors = {
   separator: "#E1D8C9",
   inputBorder: "#C9BEAA",
 
-  primaryGradient: ["#D6B477", "#8F642C", "#704A1D"],
+  primaryGradient: ["#D6B477", "#815820", "#704A1D"],
 
   cardGradient: ["#FFFDF8", "#F6F0E4"],
 
@@ -185,6 +385,10 @@ export const lightColors: ThemeColors = {
   onSuccess: "#FFFFFF",
   warning: "#936314",
   error: "#C23F45",
+  errorWash: "rgba(194,63,69,0.08)",
+  errorBorder: "rgba(194,63,69,0.30)",
+  successWash: "rgba(35,122,75,0.10)",
+  infoWash: "rgba(29,111,184,0.10)",
   onError: "#FFFFFF",
   info: "#1D6FB8",
   disabled: "#E7DFCE",

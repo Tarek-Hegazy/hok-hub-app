@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import * as FileSystem from "expo-file-system/legacy";
 import { Hero } from "../../store/slices/heroesSlice";
@@ -9,6 +9,8 @@ import { ThemeColors } from "../../theme/theme";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { Ionicons } from "@expo/vector-icons";
 import { decodeUnicodeEscapes } from "./heroData";
+import { RADIUS, BORDER } from "../../theme/layout";
+import { showAppAlert } from "../../lib/appAlert";
 
 interface Props { hero: Hero; hideStoryVideo?: boolean; onPlayVideo?: (target: string, title: string, subtitle: string) => void }
 type RecordValue = Record<string, unknown>;
@@ -178,9 +180,9 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       const extension = previewUri.match(/\.(jpg|jpeg|png|webp)(?:[?#]|$)/i)?.[1] || "jpg";
       const destination = `${directory}hokhub-${Date.now()}.${extension}`;
       await FileSystem.downloadAsync(previewUri, destination);
-      Alert.alert("تم التحميل", "تم حفظ الصورة في مساحة تخزين التطبيق.");
+      showAppAlert("تم التحميل", "تم حفظ الصورة في مساحة تخزين التطبيق.");
     } catch {
-      Alert.alert("تعذر التحميل", "لم نتمكن من حفظ الصورة. حاول مرة أخرى.");
+      showAppAlert("تعذر التحميل", "لم نتمكن من حفظ الصورة. حاول مرة أخرى.");
     } finally {
       setDownloading(false);
     }
@@ -241,27 +243,27 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  container: { marginBottom: 10, backgroundColor: theme.surface, borderWidth: 0.7, borderColor: theme.border, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, gap: 7 },
+  container: { marginBottom: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.border, borderRadius: RADIUS.lg, paddingHorizontal: 12, paddingVertical: 10, gap: 7 },
   sectionTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, writingDirection: "rtl", marginTop: 4 },
   descriptionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, lineHeight: 19, writingDirection: "rtl" },
   storyDetails: { gap: 4 },
   detailLabel: { color: theme.textHighlight },
-  videoAction: { alignSelf: "flex-start", borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.badgeBackground, paddingHorizontal: 12, paddingVertical: 8 },
+  videoAction: { alignSelf: "flex-start", borderRadius: RADIUS.chip, borderWidth: BORDER.hairline, borderColor: theme.border, backgroundColor: theme.badgeBackground, paddingHorizontal: 12, paddingVertical: 8 },
   videoActionText: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
   videoNotice: { ...TYPOGRAPHY.chip, color: theme.warning },
-  storyVideoCard: { alignSelf: "flex-start", gap: 6, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surfaceElevated },
-  storyVideoCover: { width: 220, height: 124, borderRadius: 8, overflow: "hidden" },
+  storyVideoCard: { alignSelf: "flex-start", gap: 6, padding: 8, borderRadius: RADIUS.md, borderWidth: BORDER.hairline, borderColor: theme.border, backgroundColor: theme.surfaceElevated },
+  storyVideoCover: { width: 220, height: 124, borderRadius: RADIUS.sm, overflow: "hidden" },
   storyVideoPlaceholder: { justifyContent: "center", alignItems: "center", backgroundColor: "#111827" },
   playOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.2)" },
   gallerySection: { gap: 8 },
   gallery: { gap: 10, paddingVertical: 2 },
   galleryItem: { width: 150 },
-  galleryImage: { width: 150, height: 100, borderRadius: 10, backgroundColor: theme.surfaceElevated },
+  galleryImage: { width: 150, height: 100, borderRadius: RADIUS.chip, backgroundColor: theme.surfaceElevated },
   previewOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.94)", justifyContent: "center", padding: 16 },
   previewContent: { width: "100%", height: "82%", alignItems: "center", justifyContent: "center", gap: 16 },
-  previewClose: { position: "absolute", zIndex: 1, right: 0, top: 0, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(30,30,30,0.9)", alignItems: "center", justifyContent: "center" },
+  previewClose: { position: "absolute", zIndex: 1, right: 0, top: 0, width: 44, height: 44, borderRadius: RADIUS.pill, backgroundColor: theme.inkPill, alignItems: "center", justifyContent: "center" },
   previewImage: { width: "100%", flex: 1 },
-  downloadButton: { flexDirection: "row-reverse", alignItems: "center", gap: 8, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
+  downloadButton: { flexDirection: "row-reverse", alignItems: "center", gap: 8, backgroundColor: theme.primary, borderRadius: RADIUS.md, paddingHorizontal: 24, paddingVertical: 12 },
   downloadText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontFamily: APP_FONT.bold },
   galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
   tagsContainer: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

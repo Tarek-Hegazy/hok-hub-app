@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { View, Text, StyleSheet, Animated, Easing, Image } from "react-native";
+import { View, Text, StyleSheet, Animated, Easing } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
+import AppLogo from "./AppLogo";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -39,10 +40,7 @@ const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
 
   return (
     <View style={styles.spinnerContainer}>
-      <Image
-        source={require("../../assets/images/MobaLogo.png")}
-        style={styles.logo}
-      />
+      <AppLogo size={LOGO_SIZE} />
       <Animated.View
         style={{
           ...StyleSheet.absoluteFillObject,

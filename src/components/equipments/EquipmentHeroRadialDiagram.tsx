@@ -6,10 +6,12 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import HeroAvatar from "../heroes/HeroAvatar";
+import { BORDER } from "../../theme/layout";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   heroIds: string[];
-  label: string;
+  label?: string;
   color: string;
   icon: React.ComponentProps<typeof Ionicons>["name"];
 }
@@ -201,9 +203,11 @@ export default function EquipmentHeroRadialDiagram({
         ]}
       >
         <Ionicons name={icon} size={21} color={color} />
-        <Text style={styles.centerLabel} numberOfLines={2}>
-          {label}
-        </Text>
+        {label ? (
+          <Text style={styles.centerLabel} numberOfLines={2}>
+            {label}
+          </Text>
+        ) : null}
       </View>
         </View>
       )}
@@ -233,7 +237,7 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       zIndex: 2,
       borderRadius: CENTER_SIZE / 2,
-      borderWidth: 2,
+      borderWidth: BORDER.focus,
       backgroundColor: theme.surface,
       alignItems: "center",
       justifyContent: "center",
@@ -245,7 +249,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       fontSize: 11,
       textAlign: "center",
-      fontWeight: "700",
+      fontFamily: APP_FONT.bold,
       lineHeight: 14,
     },
   });

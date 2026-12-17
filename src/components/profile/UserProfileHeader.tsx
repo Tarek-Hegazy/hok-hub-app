@@ -1,4 +1,8 @@
 // src/components/profile/UserProfileHeader.tsx
+//
+// The profile band: the user's own background image, the identity scrim and
+// bottom fade over it, the avatar, the name with its account badge, and the
+// rank and ID pills. Sizes follow the approved profile mockup.
 
 import React from "react";
 import {
@@ -7,24 +11,24 @@ import {
   StyleSheet,
   TouchableOpacity,
   ImageBackground,
+  useWindowDimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { Profile } from "../../store/slices/profileSlice";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
-import { ThemeColors } from "../../theme/theme";
+import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
-// ١. ✨ استيراد المكونات الجديدة التي سنستخدمها
-import GradientText from "../shared/GradientText";
+import UserName from "../shared/UserName";
+import { getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
-
-// ٢. ✨ تحديث الـ Props لتستقبل كل دوال الضغط
 interface Props {
   profile: Profile;
   theme: ThemeColors;
@@ -33,7 +37,10 @@ interface Props {
   onTagsPress: () => void;
   onSettingsPress: () => void;
   onBackgroundPress: () => void;
-  onCopyId: () => void; // ✨ أضف هذا السطر
+  onCopyId: () => void;
+  // A guest sees the same band, with the same shape, minus the controls that
+  // only make sense for an account.
+  editable?: boolean;
 }
 
 export default function UserProfileHeader({
@@ -41,29 +48,41 @@ export default function UserProfileHeader({
   theme,
   onAvatarPress,
   onUsernamePress,
-  onTagsPress,
   onSettingsPress,
   onBackgroundPress,
   onCopyId,
+  editable = true,
 }: Props) {
-  const styles = createStyles(theme);
-  // --- ٣. ✨ سحب كل بيانات المتجر من Redux ---
-  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const { height: windowHeight } = useWindowDimensions();
+  useAccountTypeStyles();
+  const darkMode = isDarkTheme(theme);
+  // The mockup sizes the band from the viewport (100vh - 576, clamped), so the
+  // page keeps the same shape on a tall phone instead of stretching the art.
+  const bandHeight = Math.max(200, Math.min(290, windowHeight - 610));
+  const styles = createStyles(theme, bandHeight);
   const highestRank = useSelector((state: RootState) =>
     state.ranks.items.find((rank) => rank.id === profile.highest_rank_id),
   );
 
-  // --- ٤. ✨ تطبيق منطق العرض الذي وصفته أنت ---
-  const favoriteHero = allHeroes.find(
-    (hero) => hero.id === profile.tags?.main_hero_id,
-  );
-  // --- ٥. ✨ تجهيز البيانات للواجهة مع الحالات الاحتياطية ---
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
+  const adminIdentity = isAdminAccount(profile.account_type);
   const usernameColors = communityAccountType
-    ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
-    : [theme.textPrimary];
+    ? getAccountTypeNameColors(communityAccountType, darkMode)
+    : ["#FFFFFF"];
+  // الاسم بياخد لون نوع الحساب من الجدول زي أي اسم تاني في التطبيق؛
+  // الأدمن بس بيزيد وزن الخط والظل عشان الاسم واقف على الصورة.
+  const adminNameStyle = adminIdentity
+    ? {
+        color: usernameColors[0],
+        fontFamily: APP_FONT.bold,
+        textShadowColor: "rgba(0,0,0,0.85)",
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 6,
+      }
+    : null;
   const usernameFont = APP_FONT.bold;
+
   return (
     <View style={styles.profileHeaderRoot}>
       <ImageBackground
@@ -73,124 +92,107 @@ export default function UserProfileHeader({
         resizeMode="cover"
       >
         <View style={styles.headerOverlay}>
+          {/* These sit on artwork, so they darken in both modes: the band reads
+              the same on a bright default art and on a dark one, and the
+              identity row always lands on the dark part of the gradient. */}
           <LinearGradient
             pointerEvents="none"
-            colors={["transparent", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.62)"]}
-            locations={[0, 0.55, 1]}
+            colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.76)"]}
+            locations={[0, 0.5, 1]}
             style={styles.identityScrim}
           />
           <LinearGradient
             pointerEvents="none"
-            colors={["transparent", theme.backgroundSecondary, theme.background]}
-            locations={[0, 0.58, 1]}
+            colors={["transparent", "rgba(0,0,0,0.26)", theme.background]}
+            locations={[0, 0.55, 1]}
             style={styles.bottomFade}
           />
-          <TouchableOpacity style={styles.settingsIcon} onPress={onSettingsPress}>
-            <Ionicons name="settings-outline" size={26} color={theme.onImage} />
+
+          {editable && (
+          <TouchableOpacity
+            style={styles.settingsIcon}
+            onPress={onSettingsPress}
+            accessibilityRole="button"
+            accessibilityLabel="تعديل معلومات اللعب"
+          >
+            <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
           </TouchableOpacity>
+          )}
+          {editable && (
           <TouchableOpacity
             style={styles.editBackgroundIcon}
             onPress={onBackgroundPress}
+            accessibilityRole="button"
+            accessibilityLabel="تغيير الخلفية"
           >
-            <Ionicons name="pencil-outline" size={20} color={theme.onImage} />
+            <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
           </TouchableOpacity>
+          )}
+
+          <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-          {/* ٦. ✨ استخدام مكون UserAvatar الجديد لعرض الصورة والإطار */}
-          <TouchableOpacity onPress={onAvatarPress}>
-            <UserAvatar
-              avatarUri={profile.avatar_url}
-              border={null}
-              size={70}
-            />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={onAvatarPress}
+              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme, "a") : null]}
+            >
+              <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
+            </TouchableOpacity>
 
             <View style={styles.userInfoText}>
-            <TouchableOpacity onPress={onUsernamePress}>
-              <View style={styles.nameAndBadgeContainer}>
-                {/* ٧. ✨ استخدام مكون GradientText لعرض الاسم باللون والخط المخصص */}
-                {communityAccountType ? (
-                  <GradientText
-                    colors={usernameColors}
-                    style={[styles.username, { fontFamily: usernameFont }]}
+              <TouchableOpacity onPress={onUsernamePress}>
+                <View style={styles.nameAndBadgeContainer}>
+                  {/* الاسم من المكوّن المشترك الوحيد؛ الظل والوزن للأدمن بس
+                      لأنه واقف على صورة. */}
+                  <UserName
+                    name={profile.username}
+                    accountType={profile.account_type}
+                    bold={adminIdentity}
+                    style={[styles.username, { fontFamily: usernameFont }, adminIdentity ? adminNameStyle : null]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.65}
-                  >
-                    {profile.username}
-                  </GradientText>
-                ) : (
-                  <View style={styles.usernamePill}>
-                    <Text
-                      style={[styles.username, styles.usernameOnPill, { fontFamily: usernameFont }]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.65}
-                    >
-                      {profile.username}
+                  />
+                  {communityAccountType && (
+                    <Text style={styles.communityRoleBadge}>
+                      {ACCOUNT_TYPE_LABELS[communityAccountType]}
                     </Text>
+                  )}
+                </View>
+              </TouchableOpacity>
+
+              <View style={styles.rankAndIdRow}>
+                {highestRank && (
+                  <View
+                    style={styles.rankBadge}
+                    accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
+                  >
+                    <RankBadge rank={highestRank} size={16} />
+                    <Text style={styles.rankBadgeText}>{highestRank.name_ar}</Text>
                   </View>
                 )}
-                {communityAccountType && <Text style={styles.communityRoleBadge}>{ACCOUNT_TYPE_LABELS[communityAccountType]}</Text>}
-
+                <TouchableOpacity style={styles.idContainer} onPress={onCopyId}>
+                  <Ionicons name="copy-outline" size={12} color="#CFC6B4" />
+                  <Text style={styles.shortId}>ID: {profile.short_id ?? "—"}</Text>
+                </TouchableOpacity>
               </View>
-            </TouchableOpacity>
-
-            {/* ✨✨✨ أضف هذا الجزء بالكامل هنا ✨✨✨ */}
-            <View style={styles.rankAndIdRow}>
-              {highestRank && (
-                <View
-                  style={styles.rankBadge}
-                  accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
-                >
-                  <RankBadge rank={highestRank} size={22} />
-                  <Text style={styles.rankBadgeText}>{highestRank.name_ar}</Text>
-                </View>
-              )}
-            <TouchableOpacity style={styles.idContainer} onPress={onCopyId}>
-              <Ionicons
-                name="copy-outline"
-                size={14}
-                color={theme.onImage}
-              />
-              <Text style={styles.shortId}>ID: {profile.short_id}</Text>
-            </TouchableOpacity>
-            </View>
-            {/* --- نهاية الجزء المضاف --- */}
-
             </View>
           </View>
         </View>
       </ImageBackground>
-      <TouchableOpacity onPress={onTagsPress} style={styles.tagsSection}>
-        <View style={styles.tagsContainer}>
-          {favoriteHero && (
-            <View style={styles.tagChip}>
-              <Text style={styles.tagChipText}>{favoriteHero.name?.ar}</Text>
-            </View>
-          )}
-          {profile.tags?.roles?.map((role) => (
-            <View key={role} style={styles.tagChip}>
-              <Text style={styles.tagChipText}>{role}</Text>
-            </View>
-          ))}
-        </View>
-      </TouchableOpacity>
     </View>
   );
 }
 
-// الستايلات كما هي بدون أي تغيير
-const createStyles = (theme: ThemeColors) =>
+const createStyles = (theme: ThemeColors, bandHeight: number) =>
   StyleSheet.create({
     profileHeaderRoot: {
       backgroundColor: theme.background,
-      paddingBottom: 8,
       overflow: "hidden",
     },
     profileHeaderContainer: {
       width: "100%",
-      height: 270,
+      height: bandHeight,
       backgroundColor: theme.surface,
       overflow: "hidden",
     },
@@ -198,7 +200,7 @@ const createStyles = (theme: ThemeColors) =>
     headerOverlay: {
       ...StyleSheet.absoluteFillObject,
       justifyContent: "flex-end",
-      paddingBottom: 18,
+      paddingBottom: 20,
     },
     identityScrim: {
       position: "absolute",
@@ -212,77 +214,106 @@ const createStyles = (theme: ThemeColors) =>
       left: 0,
       right: 0,
       bottom: 0,
-      height: 42,
+      height: 84,
+    },
+    avatarGlow: {
+      position: "absolute",
+      bottom: -30,
+      right: -10,
+      width: 190,
+      height: 190,
+      borderRadius: 95,
+      backgroundColor: "rgba(204,156,83,0.14)",
     },
     userInfoContainer: {
       flexDirection: "row-reverse",
       alignItems: "flex-end",
       paddingHorizontal: 20,
-      paddingBottom: 0,
+      gap: 15,
     },
-    avatar: {
-      width: 70,
-      height: 70,
-      borderRadius: 35,
+    avatarRing: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
       borderWidth: 2,
-      borderColor: theme.primary,
-      marginLeft: 15,
-      overflow: "hidden",
+      borderColor: "#E7C27A",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(204,156,83,0.14)",
     },
-    userInfoText: { flex: 1, alignItems: "flex-end" },
+    userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 7 },
     nameAndBadgeContainer: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      // marginBottom: 5,
+      gap: 8,
+    },
+    username: {
+      fontSize: 25,
+      lineHeight: 29,
+      color: "#FFFFFF",
+      flexShrink: 1,
+      textShadowColor: "rgba(0,0,0,0.6)",
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 10,
+    },
+    communityRoleBadge: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 10,
+      lineHeight: 16,
+      color: "#F6D79B",
+      backgroundColor: "rgba(20,16,10,0.72)",
+      borderWidth: 1,
+      borderColor: "rgba(231,194,122,0.45)",
+      paddingHorizontal: 7,
+      paddingVertical: 1,
+      borderRadius: 6,
+      overflow: "hidden",
+    },
+    rankAndIdRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+    },
+    rankBadge: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      maxWidth: 150,
+      // A dark glass, not a theme surface: these pills sit on artwork, so they
+      // must read the same in both modes.
+      backgroundColor: "rgba(20,16,10,0.55)",
+      borderWidth: 1,
+      borderColor: "rgba(204,156,83,0.45)",
+      paddingHorizontal: 8,
+      paddingVertical: 1,
+      borderRadius: 8,
+    },
+    rankBadgeText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12,
+      lineHeight: 20,
+      color: "#F3E6CB",
+      flexShrink: 1,
     },
     idContainer: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: "rgba(0,0,0,0.72)",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
+      gap: 6,
+      backgroundColor: "rgba(0,0,0,0.62)",
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.10)",
+      paddingHorizontal: 9,
+      paddingVertical: 2,
       borderRadius: 8,
+      direction: "ltr",
     },
     shortId: {
       ...TYPOGRAPHY.caption,
-      color: theme.onImage,
-      marginLeft: 6,
+      fontSize: 11,
+      lineHeight: 18,
+      color: "#EDE7DA",
+      fontFamily: APP_FONT.regular,
     },
-    usernamePill: {
-      backgroundColor: "rgba(0,0,0,0.55)",
-      borderRadius: 999,
-      paddingHorizontal: 14,
-      paddingVertical: 4,
-      flexShrink: 1,
-    },
-    usernameOnPill: { color: "#FFFFFF" },
-    username: {
-      ...TYPOGRAPHY.h2,
-      color: theme.onImage,
-      flexShrink: 1,
-    },
-    communityRoleBadge: { ...TYPOGRAPHY.caption, fontSize: 10, lineHeight: 14, color: theme.onImage, backgroundColor: "rgba(20,24,33,0.78)", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: "hidden", fontWeight: "700", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)" },
-    rankBadge: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 4,
-      marginRight: 8,
-      maxWidth: 140,
-    },
-    rankBadgeText: { ...TYPOGRAPHY.caption, color: theme.onImage, flexShrink: 1 },
-    tagsSection: { paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
-    tagsContainer: {
-      flexDirection: "row-reverse",
-      flexWrap: "wrap",
-      gap: 4,
-    },
-    tagChip: {
-      backgroundColor: theme.surfaceElevated,
-      borderRadius: 15,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-    },
-    tagChipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     settingsIcon: {
       position: "absolute",
       top: 14,

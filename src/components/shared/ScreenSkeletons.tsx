@@ -1,6 +1,7 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Text } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
+import { APP_FONT } from "../../theme/typography";
 
 function B({ style }: { style: object }) {
   const { theme } = useTheme();
@@ -16,7 +17,7 @@ export function TeamsSkeleton() {
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
       </View>
-      {Array.from({ length: 4 }).map((_, i) => (
+      {Array.from({ length: 2 }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <View style={styles.row}>
             <B style={{ width: 52, height: 52, borderRadius: 14 }} />
@@ -42,7 +43,7 @@ export function EventsSkeleton() {
   const { theme } = useTheme();
   return (
     <View style={styles.wrap}>
-      {Array.from({ length: 3 }).map((_, i) => (
+      {Array.from({ length: 1 }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 150, borderRadius: 14 }} />
           <View style={styles.row}>
@@ -64,7 +65,7 @@ export function AccountsSkeleton() {
   const { theme } = useTheme();
   return (
     <View style={[styles.wrap, styles.grid]}>
-      {Array.from({ length: 4 }).map((_, i) => (
+      {Array.from({ length: 2 }).map((_, i) => (
         <View key={i} style={[styles.accountCard, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 110, borderRadius: 12 }} />
           <B style={{ width: "80%", height: 14 }} />
@@ -79,6 +80,36 @@ export function AccountsSkeleton() {
   );
 }
 
+export function OffersSkeleton() {
+  const { theme } = useTheme();
+  return (
+    <View style={{ paddingTop: 8 }}>
+      {Array.from({ length: 2 }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            marginHorizontal: 12,
+            marginBottom: 11,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: theme.primary + "33",
+            backgroundColor: theme.card,
+            overflow: "hidden",
+          }}
+        >
+          <B style={{ height: 148, borderRadius: 0 }} />
+          <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 7 }}>
+            <B style={{ width: "76%", height: 15 }} />
+            <B style={{ width: "48%", height: 13 }} />
+            <B style={{ height: 31, borderRadius: 9, marginTop: 2 }} />
+            <B style={{ height: 31, borderRadius: 9 }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
   row: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
@@ -86,3 +117,34 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 0 },
   accountCard: { width: "48%", borderWidth: 1, borderRadius: 16, padding: 10, gap: 10, marginBottom: 12 },
 });
+
+/**
+ * Shows the loading label above the skeleton block, so the skeleton keeps the
+ * exact position and size of the real cards, the content does not jump when it
+ * replaces them, and the label never overlaps a card.
+ */
+export function LoadingSkeleton({ label, children }: { label: string; children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ alignItems: "center", paddingTop: 14, paddingBottom: 2 }}>
+        <Text
+          style={{
+            fontFamily: APP_FONT.medium,
+            fontSize: 13,
+            color: theme.textSecondary,
+            backgroundColor: theme.card,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: theme.goldHairline,
+          }}
+        >
+          {label}
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+}

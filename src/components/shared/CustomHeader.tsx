@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
+import AppLogo from "./AppLogo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -10,10 +11,22 @@ import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import GradientText from "./GradientText";
 import { APP_CONFIG } from "../../constants/app";
-import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET } from "../../theme/layout";
+import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET, BORDER } from "../../theme/layout";
+
+// The branded home header (logo + wordmark + tagline) keeps its own dark
+// background in both themes, so the gradient wordmark and the tagline stay
+// readable on the cream light background. Other screens keep the themed bar.
 
 interface CustomHeaderProps {
   title?: string;
+
+  /**
+   * Stack-screen header variant from the approved mockups: back chevron on the
+   * right, then the page title with its subtitle under it, packed right.
+   * Supplying it opts the screen into that shape; screens without it keep the
+   * centred title they have today.
+   */
+  subtitle?: string;
 
   canGoBack?: boolean;
 
@@ -27,6 +40,7 @@ interface CustomHeaderProps {
 
 export default function CustomHeader({
   title,
+  subtitle,
 
   canGoBack = false,
 
@@ -42,13 +56,62 @@ export default function CustomHeader({
 
   const { theme } = useTheme();
 
+  // The wordmark and the tagline are theme-aware: cream and white on the dark
+  // bar, deep gold and dark ink on the light one. The bar itself stays the
+  // theme's navbar colour.
+  const wordmarkLeft = theme.wordmarkGradient;
+  const wordmarkRight = theme.wordmarkGradientStrong;
+  const taglineColor = theme.headerTagline;
+
   const styles = useMemo(() => createStyles(theme), [theme]);
+
+  if (title && subtitle) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.navbar,
+            paddingTop: insets.top,
+            height: HEADER.large + insets.top,
+            justifyContent: "flex-end",
+            borderBottomWidth: BORDER.hairline,
+            borderBottomColor: theme.goldHairline,
+          },
+        ]}
+      >
+        <View
+          style={{
+            flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+            alignItems: "center",
+            gap: 6,
+            paddingHorizontal: 15,
+            paddingBottom: 8,
+          }}
+        >
+          <TouchableOpacity
+            style={{ width: 26, height: 34, alignItems: "center", justifyContent: "center" }}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+          </TouchableOpacity>
+          <View style={{ flexShrink: 1 }}>
+            <Text style={styles.pageTitle} numberOfLines={1}>{title}</Text>
+            <Text style={styles.pageSub} numberOfLines={1}>{subtitle}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
       style={[
         styles.container,
         {
+          backgroundColor: theme.navbar,
           paddingTop: insets.top,
           height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
@@ -74,19 +137,19 @@ export default function CustomHeader({
         {/* Center */}
         <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 10 }]}>
           {!title ? (
-            <Image source={require("../../assets/images/MobaLogo.png")} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
+            <AppLogo size={52} style={{ borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
           ) : null}
-          <View style={{ alignItems: "flex-start", marginTop: -8 }}>
+          <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
-                <GradientText colors={["#E8C47A", "#CC9C53", "#9A6B2F"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
-                <GradientText colors={["#F6F0E4", "#EAD9B8"]} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
+                <GradientText colors={wordmarkLeft} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
+                <GradientText colors={wordmarkRight} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
                 
               </View>
             ) : (
               <Text style={styles.title} numberOfLines={1}>{title}</Text>
             )}
-            {!title ? <Text style={{ color: "#FFFFFF", fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+            {!title ? <Text style={{ color: taglineColor, fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
           </View>
         </View>
 
@@ -126,13 +189,30 @@ export default function CustomHeader({
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    pageTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 26,
+      lineHeight: 34,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    pageSub: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 1,
+    },
     container: {
       backgroundColor: theme.navbar,
 
       borderBottomWidth: 0,
       borderBottomColor: theme.separator,
 
-      shadowColor: "#000",
+      shadowColor: theme.shadowInk,
       shadowOpacity: 0.08,
       shadowRadius: 6,
       shadowOffset: {

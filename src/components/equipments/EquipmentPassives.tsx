@@ -1,11 +1,12 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import SectionHead from "../shared/SectionHead";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   passives: Equipment["passives"];
@@ -21,73 +22,57 @@ export default function EquipmentPassives({ passives }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.mainTitle}>القدرة الكامنة</Text>
-      {passives.map((passive, index) => (
-        <View
-          key={index}
-          // لا نضيف خط فاصل لآخر عنصر
-          style={styles.passiveItem}
-        >
-          <Text style={styles.passiveDescription}>
-            <Text style={styles.passiveName}>{decodeUnicodeEscapes(passive.name?.ar)}: </Text>
-            {decodeUnicodeEscapes(passive.description?.ar)}
-          </Text>
-        </View>
-      ))}
+      <SectionHead title="القدرة الكامنة" />
+
+      <View style={styles.stack}>
+        {passives.map((passive, index) => (
+          <View key={index} style={styles.card}>
+            <Text style={styles.passiveName}>
+              {decodeUnicodeEscapes(passive.name?.ar)}
+            </Text>
+            <Text style={styles.passiveDescription}>
+              {decodeUnicodeEscapes(passive.description?.ar)}
+            </Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      marginHorizontal: 16,
-      marginVertical: 6,
+    container: { marginBottom: 2 },
 
-      backgroundColor: theme.surface,
-
-      borderRadius: 14,
-
-      borderWidth: 1,
-      borderColor: theme.border,
-
-      padding: 12,
+    stack: {
+      paddingHorizontal: 14,
+      gap: 8,
     },
 
-    mainTitle: {
-      ...TYPOGRAPHY.bigCaption,
-
-      color: theme.textHighlight,
-
-      marginBottom: 10,
-    },
-
-    passiveItem: {
-      marginBottom: SPACING.sm,
-
-      padding: SPACING.sm,
-
-      borderRadius: RADIUS.md,
-
-      backgroundColor: theme.badgeBackground,
-      borderWidth: 1,
-      borderColor: theme.border,
+    card: {
+      backgroundColor: theme.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.tile,
+      paddingHorizontal: 11,
+      paddingVertical: 10,
     },
 
     passiveName: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.accent,
+      fontFamily: APP_FONT.bold,
+      fontSize: 12.5,
+      lineHeight: 19,
+      color: theme.goldBright,
+      textAlign: "right",
     },
 
     passiveDescription: {
-      ...TYPOGRAPHY.caption,
-
-      color: theme.textPrimary,
-
-      // textAlign: "right",
+      marginTop: 2,
+      fontFamily: APP_FONT.medium,
+      fontSize: 11.5,
+      lineHeight: 17,
+      color: theme.sectionSubtitle,
       textAlign: "right",
       writingDirection: "rtl",
-      lineHeight: 22,
     },
   });
