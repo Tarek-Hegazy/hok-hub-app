@@ -56,6 +56,14 @@ export default function SignUpScreen() {
         }
       } else if (data.session) {
         dispatch(setSession(data.session));
+      } else {
+        // تأكيد البريد متفعّل على سوبابيز: الحساب بيتفعّل من اللينك اللي في البريد
+        Toast.show({
+          type: "success",
+          text1: "بعتنا لينك تأكيد على بريدك",
+          text2: "فعّل حسابك من اللينك وبعدها سجّل الدخول.",
+        });
+        navigation.navigate("Auth");
       }
     },
   });
