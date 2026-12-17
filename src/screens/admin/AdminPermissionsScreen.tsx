@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import {
@@ -199,7 +199,7 @@ const createStyles = (theme: ThemeColors) =>
     content: { padding: SPACING.lg, gap: SPACING.md },
     sectionLabel: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -219,7 +219,7 @@ const createStyles = (theme: ThemeColors) =>
     chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
     chipText: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
@@ -238,7 +238,7 @@ const createStyles = (theme: ThemeColors) =>
     noteText: {
       flex: 1,
       fontFamily: APP_FONT.regular,
-      fontSize: 12,
+      fontSize: TYPE.label,
       lineHeight: 19,
       color: theme.textSecondary,
       textAlign: "right",
@@ -256,7 +256,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     emptyText: {
       fontFamily: APP_FONT.regular,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       lineHeight: 20,
       color: theme.textSecondary,
       textAlign: "center",
@@ -270,12 +270,12 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
     },
-    retryText: { fontFamily: APP_FONT.bold, fontSize: 12.5, color: theme.primary },
+    retryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.body, color: theme.primary },
     group: { gap: SPACING.sm },
     groupTitle: {
       ...TYPOGRAPHY.h3,
       fontFamily: APP_FONT.bold,
-      fontSize: 14.5,
+      fontSize: TYPE.sub,
       color: theme.textHighlight,
       textAlign: "right",
       writingDirection: "rtl",
@@ -300,14 +300,14 @@ const createStyles = (theme: ThemeColors) =>
     rowText: { flex: 1, gap: 2 },
     rowTitle: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 13.5,
+      fontSize: TYPE.sub,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
     },
     rowDesc: {
       fontFamily: APP_FONT.regular,
-      fontSize: 11.5,
+      fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
@@ -315,7 +315,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     rowKey: {
       fontFamily: APP_FONT.regular,
-      fontSize: 10,
+      fontSize: TYPE.caption,
       color: theme.textMuted,
       textAlign: "right",
       writingDirection: "ltr",

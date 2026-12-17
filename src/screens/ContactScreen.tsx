@@ -30,7 +30,7 @@ import { useTheme } from "../context/ThemeContext";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { ThemeColors } from "../theme/theme";
-import { APP_FONT } from "../theme/typography";
+import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../theme/layout";
 
 const DEVELOPER_NAME = "طارق حجازي";
@@ -281,21 +281,21 @@ const createStyles = (theme: ThemeColors) =>
     devText: { flex: 1, gap: 1 },
     devName: {
       fontFamily: APP_FONT.bold,
-      fontSize: 13.5,
+      fontSize: TYPE.sub,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
     },
     devRole: {
       fontFamily: APP_FONT.regular,
-      fontSize: 10.5,
+      fontSize: TYPE.label,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
     },
     hint: {
       fontFamily: APP_FONT.regular,
-      fontSize: 11,
+      fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
@@ -316,7 +316,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     quickText: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 11,
+      fontSize: TYPE.label,
       color: theme.textPrimary,
       writingDirection: "rtl",
     },
@@ -331,7 +331,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     talkText: {
       fontFamily: APP_FONT.bold,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
@@ -342,7 +342,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     label: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 10.5,
+      fontSize: TYPE.label,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -360,13 +360,13 @@ const createStyles = (theme: ThemeColors) =>
     categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
     categoryText: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 10.5,
+      fontSize: TYPE.label,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
     categoryTextActive: { color: theme.onPrimaryFill },
     messageHead: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-    counter: { fontFamily: APP_FONT.regular, fontSize: 10, color: theme.textMuted, writingDirection: "ltr" },
+    counter: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted, writingDirection: "ltr" },
     messageInput: {
       minHeight: 190,
       paddingHorizontal: SPACING.md,
@@ -377,7 +377,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.inputBackground,
       color: theme.textPrimary,
       fontFamily: APP_FONT.regular,
-      fontSize: 13,
+      fontSize: TYPE.body,
       lineHeight: 22,
       textAlign: "right",
       writingDirection: "rtl",
@@ -394,7 +394,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
     },
-    lockText: { fontFamily: APP_FONT.regular, fontSize: 9, color: theme.textMuted, writingDirection: "rtl" },
+    lockText: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted, writingDirection: "rtl" },
     input: {
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: SPACING.md,
@@ -404,7 +404,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.inputBackground,
       color: theme.textPrimary,
       fontFamily: APP_FONT.regular,
-      fontSize: 12,
+      fontSize: TYPE.label,
       textAlign: "right",
       writingDirection: "ltr",
     },
@@ -424,7 +424,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     submitText: {
       fontFamily: APP_FONT.bold,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
@@ -443,7 +443,7 @@ const createStyles = (theme: ThemeColors) =>
     sentText: {
       flex: 1,
       fontFamily: APP_FONT.regular,
-      fontSize: 11,
+      fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.textPrimary,
       textAlign: "right",

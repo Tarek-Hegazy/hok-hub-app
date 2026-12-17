@@ -20,7 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { APP_FONT } from "../../theme/typography";
+import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import { supabase } from "../../lib/supabaseClient";
@@ -246,7 +246,7 @@ const createStyles = (theme: ThemeColors) =>
     noteText: {
       flex: 1,
       fontFamily: APP_FONT.regular,
-      fontSize: 11.5,
+      fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
@@ -255,7 +255,7 @@ const createStyles = (theme: ThemeColors) =>
     summaryRow: { flexDirection: "row-reverse", justifyContent: "space-between", paddingHorizontal: 2 },
     summaryText: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 11.5,
+      fontSize: TYPE.label,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
@@ -273,7 +273,7 @@ const createStyles = (theme: ThemeColors) =>
     searchInput: {
       flex: 1,
       fontFamily: APP_FONT.regular,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -281,7 +281,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     warnText: {
       fontFamily: APP_FONT.regular,
-      fontSize: 11.5,
+      fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.warning,
       textAlign: "right",
@@ -305,7 +305,7 @@ const createStyles = (theme: ThemeColors) =>
     nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     name: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 12.5,
+      fontSize: TYPE.body,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -321,7 +321,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 4,
       paddingVertical: 1,
     },
-    lockText: { fontFamily: APP_FONT.semibold, fontSize: 9, color: theme.primary, writingDirection: "rtl" },
+    lockText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.caption, color: theme.primary, writingDirection: "rtl" },
     tierRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
     tierChip: {
       minWidth: 34,
@@ -333,7 +333,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    tierChipText: { fontFamily: APP_FONT.bold, fontSize: 11, color: theme.textSecondary },
+    tierChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textSecondary },
     tierChipTextActive: { color: "#141414" },
     releaseButton: {
       flexDirection: "row-reverse",
@@ -346,5 +346,5 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    releaseText: { fontFamily: APP_FONT.semibold, fontSize: 10, color: theme.primary, writingDirection: "rtl" },
+    releaseText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.caption, color: theme.primary, writingDirection: "rtl" },
   });
