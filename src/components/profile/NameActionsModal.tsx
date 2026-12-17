@@ -115,14 +115,29 @@ export default function NameActionsModal({ visible, currentUsername, usernameCha
               : "تغيير الاسم مجاني، وبعد التغيير ده تقدر تغيره تاني بعد 14 يوم."}
           </Text>
           <View style={styles.actions}>
-            <Pressable onPress={onClose}>
-              <Text style={[styles.actionText, { color: theme.textSecondary }]}>إلغاء</Text>
+            <Pressable
+              onPress={onClose}
+              style={[
+                styles.secondaryButton,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.buttonText, { color: theme.textPrimary }]}>
+                إلغاء
+              </Text>
             </Pressable>
-            {canSave && (
-              <Pressable onPress={() => onSaveUsername(username.trim())}>
-                <Text style={[styles.actionText, { color: theme.primary }]}>حفظ</Text>
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => onSaveUsername(username.trim())}
+              disabled={!canSave}
+              style={[
+                styles.primaryButton,
+                { backgroundColor: theme.primary, opacity: canSave ? 1 : 0.45 },
+              ]}
+            >
+              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+                حفظ
+              </Text>
+            </Pressable>
           </View>
     </BottomSheet>
   );
@@ -135,6 +150,21 @@ const styles = StyleSheet.create({
   statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
   counter: { ...TYPOGRAPHY.caption },
   note: { ...TYPOGRAPHY.bodySmall, textAlign: "right", marginTop: 10 },
-  actions: { flexDirection: "row-reverse", justifyContent: "space-between", marginTop: 16, paddingBottom: 10 },
-  actionText: { ...TYPOGRAPHY.button, fontFamily: APP_FONT.semibold },
+  actions: { flexDirection: "row-reverse", gap: 10, marginTop: 16, paddingBottom: 10 },
+  primaryButton: {
+    flex: 1,
+    height: 44,
+    borderRadius: RADIUS.chip,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  secondaryButton: {
+    flex: 1,
+    height: 44,
+    borderRadius: RADIUS.chip,
+    borderWidth: BORDER.hairline,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { ...TYPOGRAPHY.button, fontFamily: APP_FONT.semibold },
 });
