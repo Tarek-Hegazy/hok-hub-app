@@ -129,7 +129,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   scrollContent: { paddingBottom: 0 },
-  profileHeaderContainer: { width: "100%", height: 270, backgroundColor: theme.surface, overflow: "hidden" },
+  profileHeaderContainer: { width: "100%", height: 240, backgroundColor: theme.surface, overflow: "hidden" },
   profileBackgroundImage: { resizeMode: "cover" },
   headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 34 },
   // The identity row stands on this scrim, so it stays dark enough for white
@@ -184,16 +184,16 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     borderRadius: 8,
   },
   shortId: { fontFamily: APP_FONT.regular, fontSize: 11, lineHeight: 18, color: "#FFFFFF", writingDirection: "ltr" },
-  tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 4, paddingHorizontal: 16, paddingTop: 2, marginTop: -4 },
+  tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, paddingHorizontal: 16, paddingTop: 4, marginTop: -10 },
   tagChip: {
-    backgroundColor: theme.surfaceElevated,
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: theme.goldHairline,
+    borderColor: theme.goldRim,
     borderRadius: 15,
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
   },
-  tagChipText: { fontFamily: APP_FONT.regular, fontSize: 11, lineHeight: 18, color: theme.textSecondary },
+  tagChipText: { fontFamily: APP_FONT.semibold, fontSize: 11, lineHeight: 18, color: theme.textPrimary },
   closeButton: {
     marginHorizontal: 18,
     marginTop: 12,
