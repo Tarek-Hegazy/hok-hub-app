@@ -85,11 +85,9 @@ function SectionRow({ section }: { section: SectionDef }) {
         <Text style={styles.rowKeys}>{section.permissionKey} · {section.editKey}</Text>
       </View>
       <View style={styles.rowActions}>
-        <View style={[styles.stateChip, canEdit ? styles.stateOn : styles.stateOff]}>
-          <Text style={[styles.stateText, canEdit ? styles.stateTextOn : styles.stateTextOff]}>
-            {canEdit ? "التعديل مفتوح" : "مقفول"}
-          </Text>
-        </View>
+        {canEdit ? null : (
+          <Text style={styles.lockedHint}>مقفول — بيتفتح من «تعديل الصلاحيات»</Text>
+        )}
         {canEdit ? (
           <EditSectionButton
             onPress={() => {
@@ -217,6 +215,14 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "ltr",
     },
     rowActions: { alignItems: "flex-end", gap: 6 },
+    lockedHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
+      maxWidth: 118,
+    },
     stateChip: {
       paddingHorizontal: SPACING.sm,
       paddingVertical: 2,

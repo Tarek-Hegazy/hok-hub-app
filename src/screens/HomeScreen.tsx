@@ -36,7 +36,6 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
-import SectionEditGate from "../components/admin/SectionEditGate";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -163,9 +162,6 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.edit_carousel" title="كاروسيل الرئيسية" />
-          </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
           {liveTournament ? (
             <View style={styles.liveCardRow}>
@@ -184,9 +180,6 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.sectionHeadTail}>
-              <View style={styles.editRowInline}>
-                <SectionEditGate permissionKey="ui.edit_sections" title="الأقسام" />
-              </View>
               <TouchableOpacity
                 style={styles.moreButton}
                 onPress={() => navigation.navigate("ExploreMore")}
@@ -216,9 +209,6 @@ export default function HomeScreen() {
                 />
               </View>
             ))}
-          </View>
-          <View style={styles.editRow}>
-            <SectionEditGate permissionKey="ui.edit_tierlist" title="تير ليست" />
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
