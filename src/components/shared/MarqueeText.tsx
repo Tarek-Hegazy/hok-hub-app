@@ -78,6 +78,7 @@ export default function MarqueeText({ text, style }: Props) {
         <Text
           ref={textNode}
           numberOfLines={1}
+          ellipsizeMode="clip"
           onLayout={(event) => {
             if (Platform.OS !== "web") setTextWidth(event.nativeEvent.layout.width);
           }}
