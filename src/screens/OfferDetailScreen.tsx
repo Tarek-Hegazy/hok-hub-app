@@ -138,7 +138,7 @@ export default function OfferDetailScreen() {
                 <Text style={[styles.pricingLabel, { color: theme.textPrimary }]}>
                   {labelMatch ? (
                     <>
-                      <Text style={{ color: "#2E9BFF", fontFamily: APP_FONT.bold }}>
+                      <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>
                         {labelMatch[1]}
                       </Text>
                       {labelMatch[2] ? ` ${labelMatch[2]}` : ""}
