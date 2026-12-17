@@ -19,6 +19,7 @@ import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
   ChargeOffer,
+  fetchAllChargeOffers,
   deleteChargeOffer,
   realtimeOfferAdded,
   realtimeOfferUpdated,
@@ -215,6 +216,11 @@ export default function OffersListScreen() {
     };
   }, [dispatch]); // (عشان الـ useEffect ميرنش كل شوية)
   // --- ----------------------- ---
+
+  // (جلب العروض أول مرة: الـ thunk كان موجود بس مكانش بيتنادى، فالشاشة كانت بتفضل على السكيلتون)
+  useEffect(() => {
+    if (status === "idle") dispatch(fetchAllChargeOffers());
+  }, [status, dispatch]);
 
   // 2. التحميل (Loading)
   if (status === "loading" || status === "idle") {
