@@ -70,11 +70,6 @@ import { CommunityNotificationTap, initializePushNotifications } from "../servic
 import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-// TEMP-PREVIEW (هيتشال): يفتح شاشات المعاينة من غير ما نلمس جلسة حد
-const __PV =
-  typeof window !== "undefined" && (window as any).location
-    ? new URLSearchParams((window as any).location.search).get("preview")
-    : null;
 
 const RECOVERY_FLAG = "hokhub-password-recovery";
 const readRecoveryFlag = () => {
@@ -193,15 +188,8 @@ export default function RootNavigator() {
         key={session ? "app-stack" : "auth-stack"}
         screenOptions={{ headerShown: false }}
       >
-        {__PV === "reset" ? (
-          <Stack.Screen name="ResetPassword">
-            {() => <ResetPasswordScreen onDone={() => {}} />}
-          </Stack.Screen>
-        ) : __PV === "onboarding" ? (
-          <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
-        ) : null}
         {/* --- استعادة كلمة المرور: شاشة واحدة بس --- */}
-        {__PV ? null : recoveryMode ? (
+        {recoveryMode ? (
           <Stack.Screen name="ResetPassword">
             {() => (
               <ResetPasswordScreen
@@ -214,7 +202,7 @@ export default function RootNavigator() {
           </Stack.Screen>
         ) : null}
         {/* --- الحالة الأولى: التحميل --- */}
-        {__PV || recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
+        {recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (
