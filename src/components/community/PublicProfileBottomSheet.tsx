@@ -105,8 +105,12 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           chips, then the ID. The ID is the first thing that gives
                           way when the line runs out of room. */}
                       <View style={styles.metaRow}>
-                        {rank && <RankBadge rank={rank} size={20} />}
-                        {rank && <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>}
+                        {rank && (
+                          <View style={styles.rankChip}>
+                            <RankBadge rank={rank} size={20} />
+                            <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>
+                          </View>
+                        )}
                         <TeamTagBadge tag={teamTag} />
                         {!!heroName && (
                           <View style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{heroName}</Text></View>
@@ -173,11 +177,15 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   // A single line that never wraps: chips keep their size, the ID shrinks and
   // drops its text before anything else does.
   metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, maxWidth: "100%", overflow: "hidden" },
+  // Every chip can give up a little width with an ellipsis, and the ID gives up
+  // the most, so nothing is ever sliced down the middle.
+  rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 2, minWidth: 0 },
   subtitleText: {
     fontFamily: APP_FONT.semibold,
     fontSize: 11,
     lineHeight: 18,
     color: "#FFFFFF",
+    flexShrink: 1,
     textShadowColor: "rgba(0,0,0,0.8)",
     textShadowRadius: 4,
   },
@@ -185,7 +193,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    flexShrink: 1,
+    flexShrink: 3,
     minWidth: 0,
     backgroundColor: "rgba(0,0,0,0.72)",
     paddingHorizontal: 7,
@@ -194,7 +202,8 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   },
   shortId: { fontFamily: APP_FONT.regular, fontSize: 10.5, lineHeight: 16, color: "#FFFFFF", writingDirection: "ltr", flexShrink: 1 },
   tagChip: {
-    flexShrink: 0,
+    flexShrink: 1,
+    minWidth: 0,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.goldRim,
