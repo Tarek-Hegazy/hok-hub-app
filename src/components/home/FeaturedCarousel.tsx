@@ -43,14 +43,9 @@ const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 // the carousel is exactly the three designed slides. Flip this to bring them back.
 const SHOW_REMOTE_CAROUSEL = false;
 
+// سلايد المجتمع بقت سلايد مصممة (نص حقيقي) بدل ما النص يبقى محروق جوه الصورة
+// وحجمه صغير ومقطوع — شوف renderCommunity تحت.
 const BAKED_SLIDES = [
-  {
-    id: "community",
-    image: require("../../assets/images/carousel/slide3_community.jpg"),
-    badge: "المجتمع",
-    cta: "انضم للمجتمع",
-    target: "Community",
-  },
   {
     id: "season-updates",
     image: require("../../assets/images/carousel/slide1_updates.jpg"),
@@ -78,10 +73,10 @@ type BakedSlide = {
 
 type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 
-// سلايد الترحيب: نص مصمم بدل صورة، لأن نص الصورة القديمة كان صغير ومقطوع.
-type WelcomeSlide = { kind: "welcome"; id: string; target: string };
+// سلايد المجتمع: الصورة نفسها، بس النص نص حقيقي مقروء فوقها.
+type CommunitySlide = { kind: "community"; id: string; target: string };
 
-type Slide = BakedSlide | RemoteSlide | WelcomeSlide;
+type Slide = BakedSlide | RemoteSlide | CommunitySlide;
 
 export default function FeaturedCarousel() {
   const navigation = useNavigation<any>();
@@ -110,7 +105,7 @@ export default function FeaturedCarousel() {
     });
 
     return [
-      { kind: "welcome", id: "welcome", target: "ExploreMore" } as Slide,
+      { kind: "community", id: "community", target: "Community" } as Slide,
       ...BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide })),
       ...(SHOW_REMOTE_CAROUSEL
         ? remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item }))
@@ -149,7 +144,7 @@ export default function FeaturedCarousel() {
 
   const handlePress = async (slide: Slide) => {
     try {
-      if (slide.kind === "baked" || slide.kind === "welcome") {
+      if (slide.kind === "baked" || slide.kind === "community") {
         navigation.navigate(slide.target);
         return;
       }
@@ -209,27 +204,31 @@ export default function FeaturedCarousel() {
     </TouchableOpacity>
   );
 
-  const renderWelcome = (slide: WelcomeSlide) => (
+  const renderCommunity = (slide: CommunitySlide) => (
     <TouchableOpacity
       activeOpacity={0.9}
-      style={[styles.card, styles.welcomeCard]}
+      style={styles.card}
       onPress={() => void handlePress(slide)}
       accessibilityRole="button"
-      accessibilityLabel="مرحباً بك في HOK Hub"
+      accessibilityLabel="أول مجتمع عربي لـ Honor of Kings"
     >
+      <ExpoImage
+        source={require("../../assets/images/carousel/slide3_community.jpg")}
+        style={styles.image}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+      />
       <LinearGradient
-        colors={theme.cardGradient}
-        start={{ x: 1, y: 0 }}
-        end={{ x: 0, y: 1 }}
+        colors={theme.scrimHero}
+        locations={[0, 0.42, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.welcomeBody}>
-        <Text style={styles.welcomeKicker}>أول مجتمع عربي</Text>
-        <Text style={styles.welcomeTitle}>مرحباً بك في HOK Hub</Text>
-        <Text style={styles.welcomeSub}>أبطال، معدات، تحديثات وتصويت — كله في مكان واحد.</Text>
+        <Text style={styles.welcomeTitle} numberOfLines={2}>أول مجتمع عربي لـ Honor of Kings</Text>
+        <Text style={styles.welcomeSub} numberOfLines={1}>أبطال، معدات، تحديثات وتصويت في مكان واحد.</Text>
       </View>
       <View style={styles.welcomeCta}>
-        <Text style={styles.welcomeCtaText}>استكشف الآن</Text>
+        <Text style={styles.welcomeCtaText}>انضم للمجتمع</Text>
         <Ionicons name="chevron-back" size={12} color={theme.onPrimaryFill} />
       </View>
     </TouchableOpacity>
@@ -305,8 +304,8 @@ export default function FeaturedCarousel() {
         renderItem={({ item }) =>
           item.kind === "baked"
             ? renderBaked(item)
-            : item.kind === "welcome"
-              ? renderWelcome(item)
+            : item.kind === "community"
+              ? renderCommunity(item)
               : renderRemote(item.item)
         }
       />
@@ -362,8 +361,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
     welcomeTitle: {
       fontFamily: TYPOGRAPHY.button.fontFamily,
-      fontSize: 19,
-      lineHeight: 25,
+      fontSize: 18,
+      lineHeight: 24,
       color: theme.textPrimary,
       writingDirection: "rtl",
       textAlign: "right",
