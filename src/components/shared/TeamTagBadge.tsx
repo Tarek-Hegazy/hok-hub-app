@@ -31,7 +31,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       borderRadius: compact ? 5 : 5,
       paddingHorizontal: compact ? 4 : 5,
       paddingVertical: compact ? 0 : 1,
-      alignSelf: "flex-start",
+      alignSelf: "center",
     },
     text: {
       fontFamily: APP_FONT.semibold,

@@ -419,8 +419,8 @@ export default function TeamsScreen() {
                   <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
                   <View style={styles.cardInfo}>
                     <View style={styles.nameRow}>
-                      <TeamTagBadge tag={item.tag} />
                       <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
+                      <TeamTagBadge tag={item.tag} />
                       {mine && teamUnread > 0 ? (
                         <View style={styles.unreadBadge}>
                           <Text style={styles.unreadBadgeText}>
@@ -673,7 +673,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
   teamImage: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.primary + "73", overflow: "hidden" },
   cardInfo: { flex: 1, alignItems: "flex-end", gap: 2, minWidth: 0 },
-  teamName: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.cream, textAlign: "right" },
+  teamName: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 21, color: theme.cream, textAlign: "right", flexShrink: 1 },
   meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   countBadge: { fontSize: 10.5, lineHeight: 24, height: 24, paddingHorizontal: 8, borderRadius: 999, overflow: "hidden", fontFamily: APP_FONT.bold, color: theme.primary, backgroundColor: theme.primary + "21", borderWidth: 1, borderColor: theme.primary + "66" },
   fullBadge: { color: theme.textMuted, backgroundColor: "transparent", borderColor: theme.border },
