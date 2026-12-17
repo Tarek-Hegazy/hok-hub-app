@@ -53,7 +53,7 @@ const createStyles = (theme: ThemeColors) =>
     card: {
       flexGrow: 1,
       flexBasis: "47%",
-      minHeight: 132,
+      minHeight: 112,
       backgroundColor: theme.card,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
@@ -63,7 +63,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "space-between",
       overflow: "hidden",
     },
-    cardWide: { flexBasis: "100%" },
+    cardWide: { flexBasis: "100%", minHeight: 96 },
     top: {
       flexDirection: "row-reverse",
       alignItems: "center",

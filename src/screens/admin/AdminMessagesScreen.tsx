@@ -139,7 +139,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: SPACING.sm,
       gap: 6,
     },
-    cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.primarySoft },
+    cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.goldWash },
     topRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     typeChip: {
       paddingHorizontal: SPACING.sm,

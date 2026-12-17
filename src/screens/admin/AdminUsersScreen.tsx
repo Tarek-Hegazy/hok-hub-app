@@ -44,6 +44,14 @@ const ACCOUNT_TYPES = [
 
 const MUTE_DAYS = [1, 3, 7, 30, 0] as const;
 
+const MUTE_LABELS: Record<number, string> = {
+  1: "ميوت يوم واحد",
+  3: "ميوت 3 أيام",
+  7: "ميوت 7 أيام",
+  30: "ميوت 30 يومًا",
+  0: "فك الميوت",
+};
+
 export default function AdminUsersScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -122,7 +130,7 @@ export default function AdminUsersScreen() {
     }
     Toast.show({
       type: "success",
-      text1: days === 0 ? "تم فك الميوت" : `ميوت ${days} يوم`,
+      text1: days === 0 ? "تم فك الميوت" : MUTE_LABELS[days],
       text2: user.username,
     });
   };
@@ -264,9 +272,7 @@ export default function AdminUsersScreen() {
                     onPress={() => void setMute(item, days)}
                     style={[styles.chip, styles.muteChip]}
                   >
-                    <Text style={styles.chipText}>
-                      {days === 0 ? "فك الميوت" : `ميوت ${days} يوم`}
-                    </Text>
+                    <Text style={styles.chipText}>{MUTE_LABELS[days]}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

@@ -199,7 +199,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: SPACING.sm,
       gap: 6,
     },
-    cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.primarySoft },
+    cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.goldWash },
     topRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     title: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", flexShrink: 1 },
     dot: { width: 8, height: 8, borderRadius: RADIUS.pill, backgroundColor: theme.error },
