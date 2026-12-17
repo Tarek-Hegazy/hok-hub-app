@@ -136,7 +136,9 @@ export default function HeroHeader({ hero }: Props) {
                               : theme.error,
                       }
                     : {
-                        backgroundColor: theme.surfaceElevated,
+                        backgroundColor: "transparent",
+                        borderWidth: 1,
+                        borderColor: theme.primary,
                       },
                 ]}
               />
@@ -191,7 +193,7 @@ function createStyles(theme: ThemeColors) {
 
     tierBadge: {
       minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: RADIUS.md,
-      borderWidth: BORDER.control, borderColor: theme.primary, backgroundColor: theme.inkPill,
+      borderWidth: BORDER.control, borderColor: theme.primary, backgroundColor: theme.surfaceElevated,
       justifyContent: "center", alignItems: "center",
       shadowColor: theme.shadowInk, shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
