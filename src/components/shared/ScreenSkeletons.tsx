@@ -119,34 +119,32 @@ const styles = StyleSheet.create({
 });
 
 /**
- * Shows a loading label centred over the skeleton. The label is an overlay, so
- * the skeleton keeps the exact position and size of the real cards and the
- * content does not jump when it replaces them.
+ * Shows the loading label above the skeleton block, so the skeleton keeps the
+ * exact position and size of the real cards, the content does not jump when it
+ * replaces them, and the label never overlaps a card.
  */
 export function LoadingSkeleton({ label, children }: { label: string; children: React.ReactNode }) {
   const { theme } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      {children}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text
-            style={{
-              fontFamily: APP_FONT.medium,
-              fontSize: 13,
-              color: theme.textSecondary,
-              backgroundColor: theme.card,
-              paddingHorizontal: 12,
-              paddingVertical: 6,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: theme.goldHairline,
-            }}
-          >
-            {label}
-          </Text>
-        </View>
+      <View style={{ alignItems: "center", paddingTop: 14, paddingBottom: 2 }}>
+        <Text
+          style={{
+            fontFamily: APP_FONT.medium,
+            fontSize: 13,
+            color: theme.textSecondary,
+            backgroundColor: theme.card,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: theme.goldHairline,
+          }}
+        >
+          {label}
+        </Text>
       </View>
+      {children}
     </View>
   );
 }
