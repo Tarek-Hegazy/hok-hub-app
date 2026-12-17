@@ -40,9 +40,14 @@ export function getAdminRingStyle(
 export function getAdminNameStyle(
   theme: ThemeColors,
   variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
+  /** الاسم واقف على صورة/سكريم، فلازم يفضل أبيض زي باقي الأسماء هناك. */
+  onImage = false,
 ): TextStyle {
   if (variant === "b") {
-    return { color: theme.textPrimary, fontFamily: APP_FONT.bold };
+    return {
+      color: onImage ? theme.onImage : theme.textPrimary,
+      fontFamily: APP_FONT.bold,
+    };
   }
   return { color: theme.primary, fontFamily: APP_FONT.bold };
 }

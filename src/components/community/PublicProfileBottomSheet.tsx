@@ -94,7 +94,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                     <View style={styles.userInfoText}>
                       <View style={styles.nameAndBadgeContainer}>
                         {isAdminAccount(author.account_type)
-                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b")]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
+                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b", true)]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
                           : usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
