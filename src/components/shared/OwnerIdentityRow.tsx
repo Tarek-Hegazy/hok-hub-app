@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -29,6 +32,8 @@ interface Props {
   showAdminFrame?: boolean;
   /** نسخة شكل إطار الأدمن: a = ذهبي رفيع، b = لون التطبيق. */
   adminVariant?: "a" | "b";
+  /** false = صف للعرض بس، من غير ضغط ولا شيت (زي رسايل شات الفرقة). */
+  interactive?: boolean;
 }
 
 /**
@@ -45,10 +50,15 @@ export default function OwnerIdentityRow({
   maxNameWidth,
   showAdminFrame = true,
   adminVariant = "a",
+  interactive = true,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
+  const navigation = useNavigation<any>();
+  const myId = useSelector(
+    (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
+  );
 
   const role = getCommunityAccountType(accountType);
   const nameColors = role
@@ -59,6 +69,11 @@ export default function OwnerIdentityRow({
   const adminNameStyle = admin ? getAdminNameStyle(theme, adminVariant) : null;
 
   const openProfile = async () => {
+    // اسمك انت: روح على تبويب حسابي بدل ما تفتح شيت البروفايل العام.
+    if (myId && ownerId === myId) {
+      navigation.navigate("الحساب");
+      return;
+    }
     const { data, error } = await supabase
       .from("community_author_profiles")
       .select(
@@ -92,10 +107,11 @@ export default function OwnerIdentityRow({
   return (
     <>
       <Pressable
-        onPress={openProfile}
+        onPress={interactive ? openProfile : undefined}
+        disabled={!interactive}
         style={styles.row}
-        accessibilityRole="button"
-        accessibilityLabel={`بروفايل ${username}`}
+        accessibilityRole={interactive ? "button" : undefined}
+        accessibilityLabel={interactive ? `بروفايل ${username}` : undefined}
       >
         <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2} variant={adminVariant}>
           <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
@@ -124,11 +140,13 @@ export default function OwnerIdentityRow({
         </View>
         )}
       </Pressable>
-      <PublicProfileBottomSheet
-        visible={!!author}
-        author={author}
-        onClose={() => setAuthor(null)}
-      />
+      {interactive && (
+        <PublicProfileBottomSheet
+          visible={!!author}
+          author={author}
+          onClose={() => setAuthor(null)}
+        />
+      )}
     </>
   );
 }

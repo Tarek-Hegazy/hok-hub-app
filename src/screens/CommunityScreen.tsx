@@ -7,7 +7,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
@@ -72,6 +72,16 @@ export default function CommunityScreen({ route }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CommunityEvent | null>(null);
   const [activeAuthor, setActiveAuthor] = useState<CommunityAuthor | null>(null);
+  const navigation = useNavigation<any>();
+  const myId = useSelector((state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null);
+  const openAuthor = (author: CommunityAuthor | null) => {
+    if (!author) return;
+    if (myId && author.id === myId) {
+      navigation.navigate("الحساب");
+      return;
+    }
+    setActiveAuthor(author);
+  };
   const [entryEvent, setEntryEvent] = useState<CommunityEvent | null>(null);
   const [ownEntry, setOwnEntry] = useState<CommunityEventEntry | null>(null);
   const [entryText, setEntryText] = useState("");
@@ -286,7 +296,7 @@ export default function CommunityScreen({ route }: Props) {
 
   const renderEntry = (entry: CommunityEventEntry) => (
     <View key={entry.id} style={styles.entryCard}>
-      {authorName(entry.author, () => entry.author && setActiveAuthor(entry.author))}
+      {authorName(entry.author, () => openAuthor(entry.author))}
       <Text selectable style={styles.codeText}>{entry.code_or_text}</Text>
       <View style={styles.entryActions}>
         <Pressable style={styles.copyButton} onPress={() => void copyEntry(entry.code_or_text)}>
@@ -366,7 +376,7 @@ export default function CommunityScreen({ route }: Props) {
         <View style={styles.featBody}>
           <Text style={styles.featDesc} numberOfLines={expanded ? undefined : 2}>{item.description}</Text>
           <View style={styles.featMeta}>
-            {authorName(item.creator, () => item.creator && setActiveAuthor(item.creator))}
+            {authorName(item.creator, () => openAuthor(item.creator))}
             <View style={styles.entriesCount}>
               <Ionicons name="chatbubble-ellipses-outline" size={12} color={theme.sectionSubtitle} />
               <Text style={styles.entriesCountText}>{entriesLabel(item.entries.length)}</Text>
