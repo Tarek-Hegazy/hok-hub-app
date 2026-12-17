@@ -91,6 +91,7 @@ export default function PersonalQuestionsScreen() {
           هذه المعلومات تساعدنا في تخصيص تجربتك.
         </Text>
 
+        <Text style={styles.fieldLabel}>العمر</Text>
         <TextInput
           style={styles.input}
           value={age} // ٧. القيمة مقروءة من Redux
@@ -170,6 +171,16 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       marginBottom: 40,
       textAlign: "center",
+    },
+    fieldLabel: {
+      width: "100%",
+      marginBottom: 6,
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      lineHeight: 20,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     input: {
       ...TYPOGRAPHY.h3,
