@@ -5,7 +5,7 @@
 // follow the approved login and signup mockups.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Animated, Keyboard, LayoutChangeEvent } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Animated, LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
@@ -13,6 +13,7 @@ import AppLogo from "../shared/AppLogo";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
+import { useKeyboardVisible } from "../../hooks/useKeyboardVisible";
 
 interface Props {
   title: string;
@@ -27,33 +28,19 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   // اللوجو والعنوان بيتطووا لما الكيبورد يفتح عشان الحقول تفضل ظاهرة،
-  // وبيرجعوا بنفس النعومة لما يقفل. على الويب مفيش أحداث كيبورد فالشكل
-  // بيفضل زي ما هو بالظبط.
+  // وبيرجعوا بنفس النعومة لما يقفل. useKeyboardVisible بيغطي الموبايل
+  // (أحداث Keyboard) والويب (visualViewport) فطارق هيشوف الفرق على اللينك.
+  const keyboardVisible = useKeyboardVisible();
   const collapse = useRef(new Animated.Value(0)).current;
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useEffect(() => {
-    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const showSub = Keyboard.addListener(showEvent, () => {
-      Animated.timing(collapse, {
-        toValue: 1,
-        duration: 180,
-        useNativeDriver: false,
-      }).start();
-    });
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      Animated.timing(collapse, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: false,
-      }).start();
-    });
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [collapse]);
+    Animated.timing(collapse, {
+      toValue: keyboardVisible ? 1 : 0,
+      duration: 180,
+      useNativeDriver: false,
+    }).start();
+  }, [collapse, keyboardVisible]);
 
   const onHeaderLayout = (event: LayoutChangeEvent) => {
     const height = Math.round(event.nativeEvent.layout.height);

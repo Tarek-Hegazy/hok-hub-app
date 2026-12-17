@@ -3,7 +3,6 @@ import { Pressable,
   ActivityIndicator,
   FlatList,
   I18nManager,
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -26,6 +25,7 @@ import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
@@ -96,14 +96,13 @@ export default function TeamDetailScreen() {
   const listRef = useRef<FlatList<Message>>(null);
 
   // الكيبورد لما يفتح بيقصّ الليستة، فبننزّل لآخر رسالة عشان تفضل ظاهرة
-  // زي واتساب. بيعتمد على حدث الكيبورد مش على تغيّر حجم المحتوى.
+  // زي واتساب. نفس الهوك بيغطي الموبايل والويب.
+  const keyboardVisible = useKeyboardVisible();
   useEffect(() => {
-    const event = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const subscription = Keyboard.addListener(event, () => {
-      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
-    });
-    return () => subscription.remove();
-  }, []);
+    if (!keyboardVisible) return;
+    const timer = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
+    return () => clearTimeout(timer);
+  }, [keyboardVisible]);
 
   const me = members.find((m) => m.user_id === session?.user.id);
   const isMember = !!me;
