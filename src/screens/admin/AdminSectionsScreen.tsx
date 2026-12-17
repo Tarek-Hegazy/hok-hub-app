@@ -53,6 +53,7 @@ const SECTIONS: SectionDef[] = [
   {
     permissionKey: "ui.edit_heroes",
     editKey: "heroes.edit",
+    editorRoute: "AdminHeroContent",
     title: "محتوى الأبطال",
     description: "بيانات الأبطال والمهارات والبيلدات",
     icon: "people-outline",

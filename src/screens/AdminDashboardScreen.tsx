@@ -9,6 +9,7 @@ import { supabase } from "../lib/supabaseClient";
 import { AppNavigationProp } from "../navigation/types";
 import CustomHeader from "../components/shared/CustomHeader";
 import AdminCard from "../components/admin/AdminCard";
+import PermissionGate from "../components/admin/PermissionGate";
 
 export default function AdminDashboardScreen() {
   const { theme } = useTheme();
@@ -84,6 +85,14 @@ export default function AdminDashboardScreen() {
             icon="color-palette-outline"
             onPress={() => navigation.navigate("AdminCustomization")}
           />
+          <PermissionGate permissionKey="ui.edit_heroes">
+            <AdminCard
+              title="تعديل محتوى الأبطال"
+              subtitle="نصوص البطل وفيديو الشرح"
+              icon="create-outline"
+              onPress={() => navigation.navigate("AdminHeroContent")}
+            />
+          </PermissionGate>
           <AdminCard
             title="تعديل الكاروسيل"
             subtitle="شرائح الرئيسية: صورة ونص وزرار ووجهة"
