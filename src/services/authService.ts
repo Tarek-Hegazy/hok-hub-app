@@ -6,13 +6,35 @@ import { NATIVE_RECOVERY_REDIRECT } from "./authDeepLink";
 
 const redirectTo = Linking.createURL("auth/callback");
 
-export const signUpWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+// الـ captcha token اختياري: لو الويدجت مش مفعّل (مفيش مفتاح في البيئة) بيفضل
+// null وسوبابيز بتستقبل الطلب زي ما هو. في نسخة auth-js اللي عندنا التوكن
+// بيتحط جوه credentials.options.
+const captchaOptions = (captchaToken?: string | null) =>
+  captchaToken ? { options: { captchaToken } } : null;
+
+export const signUpWithEmail = async (
+  email: string,
+  password: string,
+  captchaToken?: string | null,
+) => {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    ...(captchaOptions(captchaToken) ?? null),
+  });
   return { data, error };
 };
 
-export const signInWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+export const signInWithEmail = async (
+  email: string,
+  password: string,
+  captchaToken?: string | null,
+) => {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    ...(captchaOptions(captchaToken) ?? null),
+  });
   return { data, error };
 };
 
@@ -74,20 +96,26 @@ export const signInWithGoogle = async () => {
 
 // --- استعادة كلمة المرور بلينك سوبابيز الافتراضي ---
 // اللينك بيرجع للتطبيق بجلسة استعادة، وبنعرض شاشة كلمة المرور الجديدة.
-export const sendRecoveryLink = async (email: string) => {
+export const sendRecoveryLink = async (email: string, captchaToken?: string | null) => {
   // على الموبايل لازم redirectTo صريح بالـ scheme، مش معتمدين على الإعداد الافتراضي.
   // على الويب بنرجع لنفس الأصل والتوكنز بتيجي في الهاش.
   const isWeb = typeof window !== "undefined" && !!(window as any).location?.origin;
   const redirectTo = isWeb
     ? (window as any).location.origin
     : NATIVE_RECOVERY_REDIRECT;
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+    ...(captchaToken ? { captchaToken } : null),
+  });
   return { error };
 };
 
 // كود الاستعادة (6 أرقام) بدل اللينك: التمبليت في سوبابيز بيبعت {{ .Token }}.
-export const sendRecoveryCode = async (email: string) => {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+export const sendRecoveryCode = async (email: string, captchaToken?: string | null) => {
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email,
+    captchaToken ? { captchaToken } : undefined,
+  );
   return { error };
 };
 

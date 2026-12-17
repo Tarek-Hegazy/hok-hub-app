@@ -4,7 +4,7 @@
 // hex mark and field treatment as the login screen, a confirm field whose
 // mismatch shows inline, the note about the username, and the terms line.
 
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useFormik } from "formik";
@@ -17,6 +17,8 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { signUpWithEmail } from "../../services/authService";
+import TurnstileWidget from "../../components/shared/TurnstileWidget";
+import { isDarkTheme } from "../../theme/theme";
 import { AppDispatch } from "../../store/store";
 import { setSession } from "../../store/slices/authSlice";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
@@ -43,11 +45,13 @@ export default function SignUpScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
 
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
   const formik = useFormik({
     initialValues: { email: "", password: "", confirmPassword: "" },
     validationSchema: SignUpSchema,
     onSubmit: async (values, { setFieldError }) => {
-      const { data, error } = await signUpWithEmail(values.email, values.password);
+      const { data, error } = await signUpWithEmail(values.email, values.password, captchaToken);
       if (error) {
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
@@ -106,6 +110,11 @@ export default function SignUpScreen() {
           اسم المستخدم بيتكوّن من أول جزء من بريدك، وتقدر تغيّره بعدين من البروفايل.
         </Text>
       </View>
+
+      <TurnstileWidget
+        themeMode={isDarkTheme(theme) ? "dark" : "light"}
+        onToken={setCaptchaToken}
+      />
 
       <AuthPrimaryButton
         label="إنشاء حساب"

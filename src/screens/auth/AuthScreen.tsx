@@ -4,7 +4,7 @@
 // mark, the title over its line, the two labelled fields with their inline
 // errors, the gold gradient button, and the note at the foot.
 
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useFormik } from "formik";
@@ -15,6 +15,8 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { signInWithGoogle, signInWithEmail } from "../../services/authService";
+import TurnstileWidget from "../../components/shared/TurnstileWidget";
+import { isDarkTheme } from "../../theme/theme";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
 
@@ -30,11 +32,13 @@ export default function AuthScreen() {
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
 
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
   const formik = useFormik({
     initialValues: { email: "", password: "" },
     validationSchema: LoginSchema,
     onSubmit: async (values, { setFieldError }) => {
-      const { error } = await signInWithEmail(values.email, values.password);
+      const { error } = await signInWithEmail(values.email, values.password, captchaToken);
       if (error) {
         if (error.message.includes("Invalid login credentials")) {
           setFieldError("password", "كلمة المرور أو البريد الإلكتروني غير صحيح.");
@@ -83,6 +87,11 @@ export default function AuthScreen() {
       >
         <Text style={styles.forgotText}>نسيت كلمة المرور؟</Text>
       </TouchableOpacity>
+
+      <TurnstileWidget
+        themeMode={isDarkTheme(theme) ? "dark" : "light"}
+        onToken={setCaptchaToken}
+      />
 
       <AuthPrimaryButton
         label="تسجيل الدخول"
