@@ -24,6 +24,7 @@ import { HokRank } from "../../constants/ranks";
 import { useTheme } from "../../context/ThemeContext";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { APP_FONT } from "../../theme/typography";
+import { CHIP } from "../../theme/chips";
 import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 import GradientText from "../shared/GradientText";
@@ -189,11 +190,11 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.goldRim,
-    borderRadius: 15,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    borderRadius: CHIP.borderRadius,
+    paddingHorizontal: CHIP.paddingHorizontal,
+    paddingVertical: CHIP.paddingVertical,
   },
-  tagChipText: { fontFamily: APP_FONT.semibold, fontSize: 11, lineHeight: 18, color: theme.textPrimary },
+  tagChipText: { fontFamily: CHIP.fontFamily, fontSize: CHIP.fontSize + 1, lineHeight: CHIP.lineHeight + 2, color: theme.textPrimary },
   closeButton: {
     marginHorizontal: 18,
     marginTop: 12,

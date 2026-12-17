@@ -7,6 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { CHIP } from "../../theme/chips";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
 import ImageWithFallback from "../shared/ImageWithFallback";
@@ -341,7 +342,7 @@ function createStyles(theme: ThemeColors) {
 
     tag: {
       backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldHairline,
-      borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 4,
+      borderRadius: CHIP.borderRadius, paddingHorizontal: CHIP.paddingHorizontal, paddingVertical: CHIP.paddingVertical,
     },
 
     tagText: {

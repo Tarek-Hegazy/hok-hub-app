@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
+import { CHIP_COMPACT } from "../../theme/chips";
 import { ThemeColors } from "../../theme/theme";
 
 interface Props {
@@ -28,15 +29,15 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
   StyleSheet.create({
     badge: {
       backgroundColor: theme.primaryFill,
-      borderRadius: compact ? 5 : 5,
-      paddingHorizontal: compact ? 4 : 5,
-      paddingVertical: compact ? 0 : 1,
+      borderRadius: CHIP_COMPACT.borderRadius,
+      paddingHorizontal: CHIP_COMPACT.paddingHorizontal,
+      paddingVertical: CHIP_COMPACT.paddingVertical,
       alignSelf: "center",
     },
     text: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: compact ? 9 : 10,
-      lineHeight: compact ? 12 : 14,
+      fontFamily: CHIP_COMPACT.fontFamily,
+      fontSize: compact ? CHIP_COMPACT.fontSize : CHIP_COMPACT.fontSize + 1,
+      lineHeight: compact ? CHIP_COMPACT.lineHeight : CHIP_COMPACT.lineHeight + 2,
       letterSpacing: 0.6,
       color: theme.onPrimaryFill,
       writingDirection: "ltr",
