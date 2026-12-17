@@ -49,6 +49,7 @@ export default function TeamsScreen() {
   const profile = useSelector((s: RootState) => s.profile.profile);
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
+  const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
@@ -96,6 +97,20 @@ export default function TeamsScreen() {
       ]);
       setTeams(list);
       setMyTeamId(mine);
+      if (mine && session?.user.id) {
+        const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
+        const lastRead = await AsyncStorage.getItem(`team-last-read-${mine}`);
+        let unreadQuery = supabase
+          .from("team_messages")
+          .select("id", { count: "exact", head: true })
+          .eq("team_id", mine)
+          .neq("sender_id", session.user.id);
+        if (lastRead) unreadQuery = unreadQuery.gt("created_at", lastRead);
+        const { count: unreadCount } = await unreadQuery;
+        setTeamUnread(unreadCount ?? 0);
+      } else {
+        setTeamUnread(0);
+      }
       if (session?.user.id) {
         const { data: reqs } = await supabase
           .from("team_join_requests")
@@ -406,6 +421,13 @@ export default function TeamsScreen() {
                     <View style={styles.nameRow}>
                       <TeamTagBadge tag={item.tag} />
                       <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
+                      {mine && teamUnread > 0 ? (
+                        <View style={styles.unreadBadge}>
+                          <Text style={styles.unreadBadgeText}>
+                            {teamUnread > 99 ? "99+" : teamUnread}
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
                     <View style={styles.metaRow}>
                       {item.country ? (
@@ -655,6 +677,16 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   countBadge: { fontSize: 10.5, lineHeight: 24, height: 24, paddingHorizontal: 8, borderRadius: 999, overflow: "hidden", fontFamily: APP_FONT.bold, color: theme.primary, backgroundColor: theme.primary + "21", borderWidth: 1, borderColor: theme.primary + "66" },
   fullBadge: { color: theme.textMuted, backgroundColor: "transparent", borderColor: theme.border },
+  unreadBadge: {
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: theme.error,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  unreadBadgeText: { fontSize: 10.5, lineHeight: 14, fontFamily: APP_FONT.bold, color: theme.onImage },
   description: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
   rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
   roleChip: { fontSize: 9.5, lineHeight: 18, paddingHorizontal: 7, borderRadius: 5, overflow: "hidden", fontFamily: APP_FONT.semibold, color: theme.textSecondary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
