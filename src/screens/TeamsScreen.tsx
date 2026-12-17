@@ -458,7 +458,9 @@ export default function TeamsScreen() {
                       username={item.leader_username}
                       avatarUrl={item.leader_avatar_url}
                       accountType={item.leader_account_type}
-                      size={20}
+                      size={22}
+                      avatarSide="end"
+                      showAdminFrame={false}
                     />
                   </View>
                   {mine ? (

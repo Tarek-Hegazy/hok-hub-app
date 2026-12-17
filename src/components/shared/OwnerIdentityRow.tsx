@@ -34,6 +34,8 @@ interface Props {
   adminVariant?: "a" | "b";
   /** false = صف للعرض بس، من غير ضغط ولا شيت (زي رسايل شات الفرقة). */
   interactive?: boolean;
+  /** مكان الصورة: start = يمين الاسم (افتراضي)، end = شمال الاسم زي واتساب. */
+  avatarSide?: "start" | "end";
 }
 
 /**
@@ -51,6 +53,7 @@ export default function OwnerIdentityRow({
   showAdminFrame = true,
   adminVariant = "a",
   interactive = true,
+  avatarSide = "start",
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -109,7 +112,7 @@ export default function OwnerIdentityRow({
       <Pressable
         onPress={interactive ? openProfile : undefined}
         disabled={!interactive}
-        style={styles.row}
+        style={[styles.row, avatarSide === "end" ? { flexDirection: "row" } : null]}
         accessibilityRole={interactive ? "button" : undefined}
         accessibilityLabel={interactive ? `بروفايل ${username}` : undefined}
       >
@@ -117,9 +120,14 @@ export default function OwnerIdentityRow({
           <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
         </AdminRing>
         {admin ? (
-          <View style={styles.namePill}>
+          <View style={onImage ? styles.namePill : null}>
             <Text
-              style={[styles.name, styles.nameOnPill, adminNameStyle, maxNameWidth ? { maxWidth: maxNameWidth } : null]}
+              style={[
+                styles.name,
+                onImage ? styles.nameOnPill : { color: theme.textPrimary },
+                adminNameStyle,
+                maxNameWidth ? { maxWidth: maxNameWidth } : null,
+              ]}
               numberOfLines={1}
             >
               {username}
@@ -130,9 +138,13 @@ export default function OwnerIdentityRow({
             {username}
           </GradientText>
         ) : (
-        <View style={styles.namePill}>
+        <View style={onImage ? styles.namePill : null}>
           <Text
-            style={[styles.name, styles.nameOnPill, maxNameWidth ? { maxWidth: maxNameWidth } : null]}
+            style={[
+              styles.name,
+              onImage ? styles.nameOnPill : { color: theme.textPrimary },
+              maxNameWidth ? { maxWidth: maxNameWidth } : null,
+            ]}
             numberOfLines={1}
           >
             {username}
