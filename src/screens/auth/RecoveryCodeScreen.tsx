@@ -213,7 +213,11 @@ export default function RecoveryCodeScreen() {
             inputMode="numeric"
             maxLength={CODE_LENGTH}
             textAlign="center"
-            style={[styles.codeBox, digit ? styles.codeBoxFilled : null]}
+            style={[
+              styles.codeBox,
+              Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null,
+              digit ? styles.codeBoxFilled : null,
+            ]}
             accessibilityLabel={`رقم ${index + 1} من الكود`}
             autoFocus={index === 0 && Platform.OS !== "web"}
           />
@@ -245,10 +249,20 @@ export default function RecoveryCodeScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     primary: { marginTop: 20 },
-    codeRow: { flexDirection: "row-reverse", gap: 8, justifyContent: "center", marginTop: 8 },
+    // الكود بيتقرأ من الشمال لليمين زي أي كود تحقق، حتى في واجهة عربي.
+    codeRow: {
+      flexDirection: "row",
+      direction: "ltr",
+      gap: 8,
+      justifyContent: "center",
+      alignItems: "center",
+      alignSelf: "stretch",
+      marginTop: 8,
+    },
     codeBox: {
       width: 46,
       height: 54,
+      lineHeight: 54,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.goldBorder,
@@ -256,7 +270,13 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
       fontSize: 22,
-      paddingVertical: 0,
+      textAlign: "center",
+      textAlignVertical: "center",
+      paddingTop: 0,
+      paddingBottom: 0,
+      paddingHorizontal: 0,
+      includeFontPadding: false,
+      writingDirection: "ltr",
     },
     codeBoxFilled: { borderColor: theme.primary },
     error: {
