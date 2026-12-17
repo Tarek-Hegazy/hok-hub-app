@@ -11,6 +11,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   hero: Hero;
@@ -258,6 +259,6 @@ const createStyles = (theme: ThemeColors) =>
 
     tierText: {
       fontSize: 18,
-      fontWeight: "800",
+      fontFamily: APP_FONT.bold,
     },
   });

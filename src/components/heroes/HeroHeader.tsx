@@ -11,6 +11,7 @@ import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./
 import { getTierColor } from "../../theme/tierColors";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import HeroHexagon from "./HeroHexagon";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   hero: Hero;
@@ -195,7 +196,7 @@ function createStyles(theme: ThemeColors) {
       shadowColor: theme.shadowInk, shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
     },
 
-    tierText: { color: theme.primary, fontSize: 20, fontWeight: "900" },
+    tierText: { color: theme.primary, fontSize: 20, fontFamily: APP_FONT.bold },
 
     heroInfo: {
       flex: 1,

@@ -614,7 +614,7 @@ export default function TeamsScreen() {
                     await load();
                   }}
                 >
-                  <Text style={{ color: theme.error, fontWeight: "700" }}>
+                  <Text style={{ color: theme.error, fontFamily: APP_FONT.bold }}>
                     {request.status === "rejected" ? "مسح" : "إلغاء الطلب"}
                   </Text>
                 </TouchableOpacity>
@@ -703,14 +703,14 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   cancelButton: { minHeight: 46, alignItems: "center", justifyContent: "center" },
   cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   requestsButton: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 12, minHeight: 38, alignItems: "center", justifyContent: "center", backgroundColor: theme.surface },
-  requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
   searchWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 15, marginTop: 11, height: 40, borderWidth: 1, borderColor: theme.primary + "38", borderRadius: 12, backgroundColor: theme.surface, paddingHorizontal: 12 },
   searchInput: { flex: 1, fontSize: 12.5, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", paddingVertical: 6 },
   sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 28, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.primary + "61", borderRadius: 999, backgroundColor: theme.primary + "1A" },
   sentText: { fontSize: 11, fontFamily: APP_FONT.semibold, color: theme.primary },
   imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
   imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden" },
-  imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
   tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
   tabButton: { flex: 1, height: 32, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "33", backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
   tabButtonActive: { backgroundColor: theme.primary + "24", borderColor: theme.primary + "80" },

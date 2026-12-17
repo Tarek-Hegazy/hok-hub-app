@@ -7,6 +7,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import HeroAvatar from "../heroes/HeroAvatar";
 import { BORDER } from "../../theme/layout";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   heroIds: string[];
@@ -248,7 +249,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       fontSize: 11,
       textAlign: "center",
-      fontWeight: "700",
+      fontFamily: APP_FONT.bold,
       lineHeight: 14,
     },
   });

@@ -50,7 +50,7 @@ const createBannedStyles = (theme: ThemeColors) =>
       gap: 12,
       backgroundColor: theme.background,
     },
-    title: { fontSize: 24, fontWeight: "bold", color: theme.error },
+    title: { fontSize: 24, fontFamily: APP_FONT.bold, color: theme.error },
     text: { fontSize: 16, color: theme.textSecondary, textAlign: "center" },
     button: {
       backgroundColor: theme.primaryFill,
@@ -64,6 +64,7 @@ const createBannedStyles = (theme: ThemeColors) =>
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

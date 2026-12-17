@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { HokRank } from "../../constants/ranks";
 import ImageWithFallback from "./ImageWithFallback";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   rank: HokRank;
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
   order: {
     position: "absolute",
     bottom: 1,
-    fontWeight: "700",
+    fontFamily: APP_FONT.bold,
     lineHeight: 10,
   },
 });

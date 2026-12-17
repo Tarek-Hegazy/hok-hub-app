@@ -20,6 +20,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS } from "../../theme/layout";
 import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   category?: string;
@@ -164,7 +165,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     justifyContent: "center",
   },
   categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontWeight: "700" },
+  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
   categoryChipTextActive: { color: theme.onPrimary },
   flex: { flex: 1 },
   content: { padding: 20, gap: 10 },

@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { getHeroTextList } from "./heroData";
 import { RADIUS, BORDER } from "../../theme/layout";
+import { APP_FONT } from "../../theme/typography";
 
 type Props = {
   playstyleTips?: unknown;
@@ -68,7 +69,7 @@ function TipsCard({
           style={{
             color,
             fontSize: 18,
-            fontWeight: "700",
+            fontFamily: APP_FONT.bold,
           }}
         >
           {expanded ? "−" : "+"}
