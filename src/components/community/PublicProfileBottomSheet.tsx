@@ -116,7 +116,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                         ))}
                         <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
                           <Ionicons name="copy-outline" size={12} color={theme.onImage} />
-                          <Text style={styles.shortId} numberOfLines={1}>ID: {author.short_id ?? "—"}</Text>
+                          <Text style={styles.shortId} numberOfLines={1}>{author.short_id ?? "—"}</Text>
                         </Pressable>
                       </View>
                     </View>
