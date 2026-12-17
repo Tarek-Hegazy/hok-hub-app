@@ -47,6 +47,7 @@ import { RealtimeChannel } from "@supabase/supabase-js"; // ١
 import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
+import AppAlertHost from "./src/components/shared/AppAlertHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 import { fetchCarousel } from "./src/store/slices/carouselSlice";
@@ -261,6 +262,7 @@ function AppContent() {
       <RealtimeManager />
       <StatusBar style={mode === "light" ? "dark" : "light"} />
       <ToastHost />
+      <AppAlertHost />
     </GestureHandlerRootView>
   );
 }
