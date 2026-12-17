@@ -5,7 +5,7 @@
 // follow the approved login and signup mockups.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
@@ -35,19 +35,32 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
         style={styles.wash}
       />
       <AuthBackButton />
-      <View style={styles.body}>
-        <View style={styles.brand}>
-          <AppLogo size={76} />
-        </View>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
-        <View style={styles.form}>{children}</View>
-      </View>
-      {!!footer && (
-        <View style={styles.foot}>
-          <Text style={styles.note}>{footer}</Text>
-        </View>
-      )}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.body}>
+            <View style={styles.brand}>
+              <AppLogo size={76} />
+            </View>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.subtitle}>{subtitle}</Text>
+            <View style={styles.form}>{children}</View>
+          </View>
+          {!!footer && (
+            <View style={styles.foot}>
+              <Text style={styles.note}>{footer}</Text>
+            </View>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenContainer>
   );
 }
@@ -80,6 +93,8 @@ export function AuthPrimaryButton({ label, onPress, loading, style }: PrimaryPro
 }
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
+    flex: { flex: 1 },
+    scrollContent: { flexGrow: 1 },
   wash: { position: "absolute", top: 0, left: 0, right: 0, height: 340 },
   body: { flex: 1, justifyContent: "center", paddingHorizontal: 22 },
   brand: { alignItems: "center", justifyContent: "center" },

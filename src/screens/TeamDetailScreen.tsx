@@ -3,6 +3,7 @@ import { Pressable,
   ActivityIndicator,
   FlatList,
   I18nManager,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -93,6 +94,16 @@ export default function TeamDetailScreen() {
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
+
+  // الكيبورد لما يفتح بيقصّ الليستة، فبننزّل لآخر رسالة عشان تفضل ظاهرة
+  // زي واتساب. بيعتمد على حدث الكيبورد مش على تغيّر حجم المحتوى.
+  useEffect(() => {
+    const event = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const subscription = Keyboard.addListener(event, () => {
+      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
+    });
+    return () => subscription.remove();
+  }, []);
 
   const me = members.find((m) => m.user_id === session?.user.id);
   const isMember = !!me;
@@ -527,7 +538,11 @@ export default function TeamDetailScreen() {
 
   return (
     <ScreenContainer>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={0}
+      >
             <View style={{ gap: 8, marginBottom: 12 }}>
               <View style={styles.chatHeader}>
                 <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>

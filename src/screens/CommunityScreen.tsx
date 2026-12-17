@@ -497,7 +497,7 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.modalTitle}>{editingEvent ? "تعديل الحدث" : "إنشاء حدث"}</Text>
               <Pressable onPress={() => setModalVisible(false)}><Ionicons name="close" size={24} color={theme.textPrimary} /></Pressable>
             </View>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
               <Text style={styles.fieldLabel}>نوع الحدث</Text>
               <TextInput style={styles.input} value={eventLabel} onChangeText={setEventLabel} placeholder="مثال: بطولة" placeholderTextColor={theme.textMuted} />
               <View style={styles.suggestionRow}>

@@ -64,6 +64,7 @@ export default function AdminCustomizationScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {anyDirty ? (
           <View style={styles.warnBanner}>

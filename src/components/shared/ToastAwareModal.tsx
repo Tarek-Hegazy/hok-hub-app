@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, ModalProps } from "react-native";
+import { Modal, ModalProps, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import ToastHost from "./ToastHost";
 
@@ -9,7 +9,12 @@ export default function ToastAwareModal({ children, visible = false, ...props }:
   return (
     <Modal {...props} visible={visible}>
       <SafeAreaProvider style={{ flex: 1 }}>
-        {children}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          {children}
+        </KeyboardAvoidingView>
         {visible && <ToastHost />}
       </SafeAreaProvider>
     </Modal>

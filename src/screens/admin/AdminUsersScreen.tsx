@@ -200,10 +200,11 @@ export default function AdminUsersScreen() {
         </View>
       ) : (
         <FlatList
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
           data={users}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           ListEmptyComponent={
             <Text style={styles.hint}>

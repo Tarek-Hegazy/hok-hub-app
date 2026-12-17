@@ -436,6 +436,8 @@ export default function AccountMarketScreen() {
         <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
       ) : (
         <FlatList
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
           data={offers}
           keyExtractor={(item) => item.id}
           numColumns={2}

@@ -491,7 +491,7 @@ export default function TeamsScreen() {
 
       <Modal visible={formOpen} transparent animationType="slide" onRequestClose={() => setFormOpen(false)}>
         <View style={styles.modalBackdrop}>
-          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
+          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>{editing ? "تعديل الفريق" : "إنشاء فريق"}</Text>
             <Text style={styles.label}>اسم الفريق</Text>
             <TextInput value={name} onChangeText={setName} style={styles.input} maxLength={40} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
@@ -598,7 +598,7 @@ export default function TeamsScreen() {
       </Modal>
 
       <Modal visible={requestsOpen} transparent animationType="slide" onRequestClose={() => setRequestsOpen(false)}>        <View style={styles.modalBackdrop}>
-          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }}>
+          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>طلباتي</Text>
             {myRequests.length === 0 ? (
               <Text style={styles.empty}>لا توجد طلبات بعد.</Text>
