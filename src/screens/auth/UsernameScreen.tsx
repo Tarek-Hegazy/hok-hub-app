@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
@@ -28,6 +27,7 @@ import AppLoader from "../../components/shared/AppLoader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
 import { uploadImageAnywhere } from "../../lib/storage";
+import { showAppAlert } from "../../lib/appAlert";
 
 
 export default function UsernameScreen() {
@@ -51,7 +51,7 @@ export default function UsernameScreen() {
     // 1. طلب صلاحية
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert(
+      showAppAlert(
         "صلاحية مرفوضة",
         "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.",
       );

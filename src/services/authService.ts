@@ -1,7 +1,7 @@
 import { supabase } from "../lib/supabaseClient";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
-import { Alert } from "react-native";
+import { showAppAlert } from "../lib/appAlert";
 import { NATIVE_RECOVERY_REDIRECT } from "./authDeepLink";
 
 const redirectTo = Linking.createURL("auth/callback");
@@ -67,7 +67,7 @@ export const signInWithGoogle = async () => {
     return data;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Google sign-in failed.";
-    Alert.alert("خطأ في تسجيل الدخول", message);
+    showAppAlert("خطأ في تسجيل الدخول", message);
     return null;
   }
 };
@@ -99,6 +99,6 @@ export const getCurrentAuthProvider = async () => {
 export const signOut = async () => {
   const { error } = await supabase.auth.signOut();
   if (error) {
-    Alert.alert("خطأ في تسجيل الخروج", error.message);
+    showAppAlert("خطأ في تسجيل الخروج", error.message);
   }
 };
