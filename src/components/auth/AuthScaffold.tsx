@@ -5,10 +5,11 @@
 // follow the approved login and signup mockups.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
+import AppLogo from "../shared/AppLogo";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
@@ -36,12 +37,7 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
       <AuthBackButton />
       <View style={styles.body}>
         <View style={styles.brand}>
-          <Image
-            source={require("../../../assets/logo.png")}
-            style={styles.brandLogo}
-            resizeMode="contain"
-            accessibilityLabel="شعار HOK Hub"
-          />
+          <AppLogo size={76} />
         </View>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
