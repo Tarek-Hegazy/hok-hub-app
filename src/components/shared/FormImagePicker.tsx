@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  Alert,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
@@ -17,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemeColors } from "../../theme/theme";
 import { RADIUS } from "../../theme/layout";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
+import { showAppAlert } from "../../lib/appAlert";
 
 interface FormImagePickerProps {
   label: string;
@@ -50,7 +50,7 @@ export default function FormImagePicker({
   const requestPermissions = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
+      showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
       return false;
     }
     return true;
