@@ -14,7 +14,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import { RADIUS } from "../theme/layout";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import AppLoader from "../components/shared/AppLoader";
@@ -441,7 +441,7 @@ export default function CommunityScreen({ route }: Props) {
       {isConnected === false
         ? <NoInternetState onRetry={() => void load()} />
         : loading
-        ? <View style={{ flex: 1 }}><Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحديث الأحداث...</Text><EventsSkeleton /></View>
+        ? <LoadingSkeleton label="جاري تحديث الأحداث..."><EventsSkeleton /></LoadingSkeleton>
         : (
           <FlatList
             data={events.slice(1)}

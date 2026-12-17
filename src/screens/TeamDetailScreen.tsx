@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
+import { Pressable,
   ActivityIndicator,
   Alert,
   FlatList,
@@ -596,11 +596,14 @@ export default function TeamDetailScreen() {
           }}
         />
         {isMember && emojiOpen && cooldown === 0 ? (
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEmojiOpen(false)} />
+        ) : null}
+        {isMember && emojiOpen && cooldown === 0 ? (
           <View style={styles.emojiPanel}>
             <View style={{ flexDirection: "row", gap: 14, justifyContent: "center", paddingVertical: 6 }}>
               {["😀 وجوه","🎮 لعب","❤️ قلوب"].map((t, i) => (
                 <TouchableOpacity key={t} onPress={() => setEmojiTab(i)}>
-                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontWeight: "700" }}>{t}</Text>
+                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{t}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -632,6 +635,7 @@ export default function TeamDetailScreen() {
               placeholder={cooldown > 0 ? `تقدر تبعت تاني بعد ${cooldown}` : "اكتب رسالة للفريق..."}
               placeholderTextColor={theme.textMuted}
               multiline
+              onFocus={() => setEmojiOpen(false)}
               editable={cooldown === 0}
               maxLength={2000}
             />

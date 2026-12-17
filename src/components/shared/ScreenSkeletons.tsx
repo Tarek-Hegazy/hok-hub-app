@@ -1,6 +1,7 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Text } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
+import { APP_FONT } from "../../theme/typography";
 
 function B({ style }: { style: object }) {
   const { theme } = useTheme();
@@ -16,7 +17,7 @@ export function TeamsSkeleton() {
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
       </View>
-      {Array.from({ length: 4 }).map((_, i) => (
+      {Array.from({ length: 2 }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <View style={styles.row}>
             <B style={{ width: 52, height: 52, borderRadius: 14 }} />
@@ -42,7 +43,7 @@ export function EventsSkeleton() {
   const { theme } = useTheme();
   return (
     <View style={styles.wrap}>
-      {Array.from({ length: 3 }).map((_, i) => (
+      {Array.from({ length: 1 }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 150, borderRadius: 14 }} />
           <View style={styles.row}>
@@ -64,7 +65,7 @@ export function AccountsSkeleton() {
   const { theme } = useTheme();
   return (
     <View style={[styles.wrap, styles.grid]}>
-      {Array.from({ length: 4 }).map((_, i) => (
+      {Array.from({ length: 2 }).map((_, i) => (
         <View key={i} style={[styles.accountCard, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 110, borderRadius: 12 }} />
           <B style={{ width: "80%", height: 14 }} />
@@ -86,3 +87,36 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 0 },
   accountCard: { width: "48%", borderWidth: 1, borderRadius: 16, padding: 10, gap: 10, marginBottom: 12 },
 });
+
+/**
+ * Shows a loading label centred over the skeleton. The label is an overlay, so
+ * the skeleton keeps the exact position and size of the real cards and the
+ * content does not jump when it replaces them.
+ */
+export function LoadingSkeleton({ label, children }: { label: string; children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View style={{ flex: 1 }}>
+      {children}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <Text
+            style={{
+              fontFamily: APP_FONT.medium,
+              fontSize: 13,
+              color: theme.textSecondary,
+              backgroundColor: theme.card,
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: theme.goldHairline,
+            }}
+          >
+            {label}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}

@@ -21,7 +21,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton } from "../components/shared/ScreenSkeletons";
+import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";
@@ -307,7 +307,7 @@ export default function TeamsScreen() {
       <ScreenContainer>
         <View style={{ flex: 1 }}>
           <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
-          <TeamsSkeleton />
+          <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton /></LoadingSkeleton>
         </View>
       </ScreenContainer>
     );
