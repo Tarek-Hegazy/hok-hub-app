@@ -10,6 +10,7 @@ import { getTierColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { localizedText } from "../../components/heroes/heroData";
 import { RADIUS } from "../../theme/layout";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
 
 const TIERS = ["S", "A", "B", "C", "D"];
@@ -20,6 +21,7 @@ export default function TierListScreen() {
   const navigation = useNavigation<any>();
   const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
   const [lane, setLane] = useState("الكل");
+  const [compact, setCompact] = useState(false);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
   useEffect(() => {
     void supabase
@@ -29,7 +31,17 @@ export default function TierListScreen() {
   const laneOf = (h: any) => { try { const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role; return (r?.all || [r?.ar]).join(" "); } catch { return ""; } };
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
+      <View style={styles.headRow}>
+        <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
+          onPress={() => setCompact((v) => !v)}
+          style={styles.viewToggle}
+        >
+          <Ionicons name={compact ? "grid-outline" : "reorder-four-outline"} size={18} color={theme.primary} />
+        </TouchableOpacity>
+      </View>
       <View style={styles.filters}>
         {LANES.map((l) => (
           <TouchableOpacity key={l} onPress={() => setLane(l)} style={[styles.chip, lane === l && styles.chipActive]}>
@@ -41,18 +53,29 @@ export default function TierListScreen() {
         const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)));
         if (!list.length) return null;
         return (
-          <View key={tier} style={styles.row}>
-            <View style={[styles.badge, { backgroundColor: getTierColor(tier, theme) }]}>
-              <Text style={styles.badgeText}>{tier}</Text>
+          <View key={tier} style={[styles.row, compact && styles.rowCompact]}>
+            <View style={[styles.badge, compact && styles.badgeCompact, { backgroundColor: getTierColor(tier, theme) }]}>
+              <Text style={[styles.badgeText, compact && styles.badgeTextCompact]}>{tier}</Text>
             </View>
-            <View style={styles.grid}>
-              {list.map((h) => (
-                <TouchableOpacity key={h.id} style={styles.hero} onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}>
-                  <ImageWithFallback uri={h.image_url} style={styles.img} contentFit="cover" />
-                  <Text style={styles.name} numberOfLines={1}>{localizedText(h.name, "")}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            {compact ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.stripScroll} contentContainerStyle={styles.strip}>
+                {list.map((h) => (
+                  <TouchableOpacity key={h.id} style={styles.heroStrip} onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}>
+                    <ImageWithFallback uri={h.image_url} style={styles.imgStrip} contentFit="cover" />
+                    <Text style={styles.nameStrip} numberOfLines={1}>{localizedText(h.name, "")}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={styles.grid}>
+                {list.map((h) => (
+                  <TouchableOpacity key={h.id} style={styles.hero} onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}>
+                    <ImageWithFallback uri={h.image_url} style={styles.img} contentFit="cover" />
+                    <Text style={styles.name} numberOfLines={1}>{localizedText(h.name, "")}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
         );
       })}
@@ -67,10 +90,20 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
   chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
-  subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginBottom: 15 },
+  headRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, marginBottom: 15 },
+  subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", flex: 1 },
+  viewToggle: { width: 36, height: 36, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: theme.border, padding: 10 },
   badge: { width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center", marginRight: 10 },
   badgeText: { fontFamily: APP_FONT.bold, fontSize: 18, color: theme.onPrimaryFill },
+  rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
+  badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
+  badgeTextCompact: { fontSize: 13 },
+  stripScroll: { flex: 1 },
+  strip: { flexDirection: "row-reverse", gap: 8, alignItems: "center", paddingHorizontal: 4 },
+  heroStrip: { width: 46, alignItems: "center" },
+  imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
+  nameStrip: { width: "100%", textAlign: "center", fontSize: 10, fontFamily: APP_FONT.medium, color: theme.textSecondary, marginTop: 2, writingDirection: "rtl" },
   grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
   hero: { width: 56, alignItems: "center" },
   img: { width: 52, height: 52, borderRadius: RADIUS.md },
