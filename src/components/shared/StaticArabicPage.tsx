@@ -4,6 +4,7 @@ import ScreenContainer from "./ScreenContainer";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
+import { RADIUS } from "../../theme/layout";
 import { TYPOGRAPHY } from "../../theme/typography";
 
 export interface ArabicPageSection {
@@ -54,7 +55,7 @@ const createStyles = (theme: ThemeColors) =>
     section: {
       padding: 16,
       gap: 8,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.border,
