@@ -8,15 +8,11 @@ import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
 import { ThemeColors } from "../../theme/theme";
-import {
-  CommunityAuthor,
-  getAccountTypeNameColors,
-  getCommunityAccountType,
-} from "../../constants/communityRoles";
+import { CommunityAuthor } from "../../constants/communityRoles";
 import { supabase } from "../../lib/supabaseClient";
 import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
-import GradientText from "./GradientText";
+import UserName from "./UserName";
 import PublicProfileBottomSheet from "../community/PublicProfileBottomSheet";
 import AdminRing, { isAdminAccount } from "./AdminIdentity";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
@@ -65,11 +61,6 @@ export default function OwnerIdentityRow({
     (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
   );
 
-  const role = getCommunityAccountType(accountType);
-  const nameColors = role
-    ? getAccountTypeNameColors(role, mode === "dark")
-    : [theme.textPrimary];
-  const nameColor = nameColors[0];
   const admin = showAdminFrame && isAdminAccount(accountType);
 
   const openProfile = async () => {
@@ -123,19 +114,19 @@ export default function OwnerIdentityRow({
         {/* لون الاسم من جدول account_type_styles لكل الأنواع، بما فيها الأدمن.
             الشادو بيفضل للاسم اللي واقف على صورة. */}
         <View style={onImage ? styles.namePill : null}>
-          <Text
+          <UserName
+            name={username}
+            accountType={accountType}
+            surface={onImage ? "image" : "page"}
             style={[
               styles.name,
               onImage ? styles.nameOnPill : null,
-              { color: nameColor },
               admin ? { fontFamily: APP_FONT.bold } : null,
               admin && onImage ? styles.nameShadow : null,
               maxNameWidth ? { maxWidth: maxNameWidth } : null,
             ]}
             numberOfLines={1}
-          >
-            {username}
-          </Text>
+          />
         </View>
       </Pressable>
       {interactive && (

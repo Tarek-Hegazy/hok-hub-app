@@ -16,7 +16,6 @@ import Toast from "react-native-toast-message";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   CommunityAuthor,
-  getAccountTypeNameColors,
   getCommunityAccountType,
   ACCOUNT_TYPE_LABELS,
 } from "../../constants/communityRoles";
@@ -27,11 +26,11 @@ import { APP_FONT } from "../../theme/typography";
 import { CHIP } from "../../theme/chips";
 import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
-import GradientText from "../shared/GradientText";
 import RankBadge from "../shared/RankBadge";
 import BottomSheet from "../shared/BottomSheet";
 import UserAvatar from "../profile/UserAvatar";
-import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
+import AdminRing, { isAdminAccount } from "../shared/AdminIdentity";
+import UserName from "../shared/UserName";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
@@ -64,9 +63,6 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
     : "";
   const accountBadgeColors = communityAccountType ? getAccountTypeBadgeColors(communityAccountType) : null;
   const rank: HokRank | null = author?.rank ? { ...author.rank, rank_key: "community" } : null;
-  const usernameColors = communityAccountType
-    ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
-    : [theme.textPrimary];
   const heroName = allHeroes.find((hero) => String(hero.id) === String(author?.tags?.main_hero_id ?? ""))?.name?.ar ?? null;
   const roles = author?.tags?.roles ?? [];
 
@@ -102,11 +98,18 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                     </AdminRing>
                     <View style={styles.userInfoText}>
                       <View style={styles.nameAndBadgeContainer}>
-                        {isAdminAccount(author.account_type)
-                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b", true, mode === "dark")]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
-                          : usernameColors.length > 1
-                          ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
-                          : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
+                        {/* الشيت ده بيقعد على صورة وسكريم غامق، فالاسم بياخد نسخة الدارك
+                            من جدول ألوان الأنواع في الثيمين — نفس المصدر اللي كل شاشة بتقرأ منه. */}
+                        <UserName
+                          name={author.username}
+                          accountType={author.account_type}
+                          surface="image"
+                          bold={isAdminAccount(author.account_type)}
+                          style={styles.username}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.65}
+                        />
                         <TeamTagBadge tag={teamTag} compact />
                         {!!accountTypeLabel && (
                           <Text

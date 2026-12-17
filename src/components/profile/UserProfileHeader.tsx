@@ -21,7 +21,7 @@ import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
-import GradientText from "../shared/GradientText";
+import UserName from "../shared/UserName";
 import { getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
@@ -142,35 +142,17 @@ export default function UserProfileHeader({
             <View style={styles.userInfoText}>
               <TouchableOpacity onPress={onUsernamePress}>
                 <View style={styles.nameAndBadgeContainer}>
-                  {adminIdentity ? (
-                    <Text
-                      style={[styles.username, { fontFamily: usernameFont }, adminNameStyle]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.65}
-                    >
-                      {profile.username}
-                    </Text>
-                  ) : communityAccountType ? (
-                    <GradientText
-                      colors={usernameColors}
-                      style={[styles.username, { fontFamily: usernameFont }]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.65}
-                    >
-                      {profile.username}
-                    </GradientText>
-                  ) : (
-                    <Text
-                      style={[styles.username, { fontFamily: usernameFont }]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.65}
-                    >
-                      {profile.username}
-                    </Text>
-                  )}
+                  {/* الاسم من المكوّن المشترك الوحيد؛ الظل والوزن للأدمن بس
+                      لأنه واقف على صورة. */}
+                  <UserName
+                    name={profile.username}
+                    accountType={profile.account_type}
+                    bold={adminIdentity}
+                    style={[styles.username, { fontFamily: usernameFont }, adminIdentity ? adminNameStyle : null]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.65}
+                  />
                   {communityAccountType && (
                     <Text style={styles.communityRoleBadge}>
                       {ACCOUNT_TYPE_LABELS[communityAccountType]}

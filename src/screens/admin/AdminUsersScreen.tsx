@@ -18,6 +18,7 @@ import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";
+import UserName from "../../components/shared/UserName";
 
 interface AdminUser {
   id: string;
@@ -216,9 +217,11 @@ export default function AdminUsersScreen() {
               <View style={styles.top}>
                 <View style={styles.info}>
                   <View style={styles.nameRow}>
-                    <Text style={styles.username} numberOfLines={1}>
-                      {item.username}
-                    </Text>
+                    <UserName
+                      name={item.username}
+                      accountType={item.account_type}
+                      style={styles.username}
+                    />
                     {item.is_admin ? (
                       <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
                     ) : null}

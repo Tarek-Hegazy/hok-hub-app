@@ -1,0 +1,83 @@
+// src/components/shared/UserName.tsx
+//
+// الاسم المعروض لأي مستخدم في التطبيق. ده المكان الوحيد اللي بيحدد لون الاسم،
+// واللون بييجي من جدول account_type_styles (عبر getAccountTypeNameColors) زي
+// أي سطح تاني، فمفيش شاشة بتكتب لون اسم بإيديها.
+//
+// surface:
+//   "page"  = الاسم واقف على خلفية الصفحة، فاللون يتبع ثيم الشاشة الحالي.
+//   "image" = الاسم واقف على صورة أو سكريم غامق، فبناخد نسخة الدارك من الجدول
+//             في الثيمين لأن اللي ورا الاسم غامق في الحالتين.
+
+import React from "react";
+import { StyleProp, Text, TextStyle } from "react-native";
+import { useTheme } from "../../context/ThemeContext";
+import { APP_FONT } from "../../theme/typography";
+import { getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
+import GradientText from "./GradientText";
+
+export type UserNameSurface = "page" | "image";
+
+interface Props {
+  name?: string | null;
+  accountType?: string | null;
+  surface?: UserNameSurface;
+  style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
+  bold?: boolean;
+}
+
+export default function UserName({
+  name,
+  accountType,
+  surface = "page",
+  style,
+  numberOfLines = 1,
+  adjustsFontSizeToFit,
+  minimumFontScale,
+  bold,
+}: Props) {
+  const { theme, mode } = useTheme();
+  useAccountTypeStyles();
+
+  if (!name) return null;
+
+  const communityType = getCommunityAccountType(accountType);
+  const colors = communityType
+    ? getAccountTypeNameColors(communityType, surface === "image" ? true : mode === "dark")
+    : [surface === "image" ? "#FFFFFF" : theme.textPrimary];
+
+  const textStyle: StyleProp<TextStyle> = [
+    style,
+    { color: colors[0] },
+    bold ? { fontFamily: APP_FONT.bold } : null,
+  ];
+
+  if (colors.length > 1) {
+    return (
+      <GradientText
+        colors={colors}
+        style={textStyle}
+        numberOfLines={numberOfLines}
+        adjustsFontSizeToFit={adjustsFontSizeToFit}
+        minimumFontScale={minimumFontScale}
+      >
+        {name}
+      </GradientText>
+    );
+  }
+
+  return (
+    <Text
+      style={textStyle}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+      minimumFontScale={minimumFontScale}
+    >
+      {name}
+    </Text>
+  );
+}

@@ -38,6 +38,7 @@ import PublicProfileBottomSheet from "../components/community/PublicProfileBotto
 import GradientText from "../components/shared/GradientText";
 import { LinearGradient } from "expo-linear-gradient";
 import UserAvatar from "../components/profile/UserAvatar";
+import UserName from "../components/shared/UserName";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 
 const EVENT_LABEL_SUGGESTIONS = ["بطولة", "تقديم", "بث مباشر", "تبادل أكواد", "تنويه"];
@@ -267,9 +268,6 @@ export default function CommunityScreen({ route }: Props) {
   const authorName = (author: CommunityAuthor | null, onPress: () => void) => {
     if (!author) return null;
     const communityType = getCommunityAccountType(author.account_type);
-    const colors = communityType
-      ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF")
-      : [theme.textPrimary];
     const admin = isAdminAccount(author.account_type);
     return (
       <Pressable onPress={onPress} style={styles.authorRow}>
@@ -277,16 +275,12 @@ export default function CommunityScreen({ route }: Props) {
           <UserAvatar avatarUri={author.avatar_url} border={null} size={32} showBorder={!admin} />
         </AdminRing>
         <View style={styles.authorNamePill}>
-          <Text
-            style={[
-              styles.authorName,
-              styles.authorNameOnPill,
-              { color: colors[0] },
-              admin ? { fontFamily: APP_FONT.bold } : null,
-            ]}
-          >
-            {author.username}
-          </Text>
+          <UserName
+            name={author.username}
+            accountType={author.account_type}
+            bold={admin}
+            style={[styles.authorName, styles.authorNameOnPill]}
+          />
         </View>
         <TeamTagBadge tag={teamTags[author.id]} compact />
         {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
