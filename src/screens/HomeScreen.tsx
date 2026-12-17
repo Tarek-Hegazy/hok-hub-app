@@ -213,7 +213,6 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
               { title: "تير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
-              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
               { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
               <ToolCard

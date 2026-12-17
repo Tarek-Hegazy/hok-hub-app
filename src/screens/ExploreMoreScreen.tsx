@@ -76,7 +76,6 @@ export default function ExploreMoreScreen() {
           ))}
         </View>
 
-        <Text style={styles.sectionLabel}>اللعبة</Text>
         <GameInfoPlaceholder />
       </ScrollView>
     </View>

@@ -5,7 +5,7 @@
 // (والزرار في اللوحة محكوم بـ ui.edit_heroes)، فلو المفتاح مقفول الشاشة
 // بتقول كده بدل ما تسمح بالحفظ.
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import { useRoute } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
@@ -87,6 +88,8 @@ export default function AdminHeroContentScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const canEdit = useHasPermission("heroes.edit");
+  const route = useRoute<any>();
+  const requestedHeroId: string | undefined = route?.params?.heroId ? String(route.params.heroId) : undefined;
 
   const [heroes, setHeroes] = useState<HeroRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,6 +127,17 @@ export default function AdminHeroContentScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // لو الشاشة اتفتحت من صفحة بطل، بنفتح محرره على طول بدل ما نرجع للقايمة.
+  const preselected = useRef(false);
+  useEffect(() => {
+    if (preselected.current || !requestedHeroId || !heroes.length) return;
+    const match = heroes.find((hero) => String(hero.id) === requestedHeroId);
+    if (match) {
+      preselected.current = true;
+      pick(match);
+    }
+  }, [heroes, requestedHeroId]);
 
   const pick = (hero: HeroRow) => {
     setSelected(hero);
