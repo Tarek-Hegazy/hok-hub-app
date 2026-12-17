@@ -433,7 +433,7 @@ export default function AccountMarketScreen() {
       </View>
 
       {loading ? (
-        <LoadingSkeleton label="جاري تحميل العروض..."><AccountsSkeleton /></LoadingSkeleton>
+        <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
       ) : (
         <FlatList
           data={offers}
