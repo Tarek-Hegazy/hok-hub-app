@@ -65,6 +65,10 @@ export default function LiveTournamentScreen() {
               src: `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`,
               allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
               allowFullScreen: true,
+              // المستند كله بيتبعت من غير Referer عشان صور الويكي، ويوتيوب بيرفض
+              // التشغيل من غير Referer (Error 153). السمة دي على الإطار نفسه
+              // بترجّع الـ Referer ليوتيوب وبس، من غير ما تأثر على الصور.
+              referrerPolicy: "strict-origin-when-cross-origin",
               style: { width: "100%", height: "100%", border: 0, display: "block" },
             })
           ) : videoId && NativeYoutube ? (
