@@ -37,7 +37,7 @@ export default function ProfileStats({ profile, theme }: Props) {
       {cards.map((card) => (
         <View key={card.label} style={styles.stat}>
           <Text style={styles.lbl} numberOfLines={1}>{card.label}</Text>
-          <Text style={styles.val} numberOfLines={1}>{card.value}</Text>
+          <Text style={styles.val} numberOfLines={2} ellipsizeMode="tail">{card.value}</Text>
         </View>
       ))}
     </View>
@@ -46,30 +46,30 @@ export default function ProfileStats({ profile, theme }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    stats: { flexDirection: "row", gap: 8 },
+    stats: { flexDirection: "row", gap: 6 },
     stat: {
       flex: 1,
       minWidth: 0,
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.goldBorder,
-      borderRadius: 14,
-      paddingHorizontal: 12,
-      paddingTop: 11,
-      paddingBottom: 12,
+      borderRadius: 12,
+      paddingHorizontal: 9,
+      paddingTop: 8,
+      paddingBottom: 9,
       alignItems: "flex-end",
-      gap: 3,
+      gap: 2,
     },
     lbl: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 10.5,
-      lineHeight: 15,
+      fontSize: 9.5,
+      lineHeight: 13,
       color: theme.textMuted,
     },
     val: {
       fontFamily: APP_FONT.bold,
-      fontSize: 16,
-      lineHeight: 23,
+      fontSize: 13,
+      lineHeight: 18,
       color: theme.textHighlight,
     },
   });

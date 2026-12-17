@@ -25,7 +25,7 @@ export default function ToolCard({ title, imageSource, onPress }: Props) {
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimDeep}
-        locations={[0.2, 0.58, 1]}
+        locations={[0.42, 0.8, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.textWrap}>
@@ -41,7 +41,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
       flex: 1,
-      height: 108,
+      height: 96,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.goldRimStrong,
@@ -58,7 +58,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     textWrap: {
       paddingHorizontal: 7,
-      paddingBottom: 10,
+      paddingBottom: 7,
       alignItems: "flex-end",
     },
     title: {

@@ -1,13 +1,13 @@
 export const SHADOWS_DARK = {
   card: {
     shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 1,
     },
-    elevation: 3,
+    elevation: 2,
   },
 
   modal: {
@@ -25,13 +25,13 @@ export const SHADOWS_DARK = {
 export const SHADOWS_LIGHT = {
   card: {
     shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 1,
     },
-    elevation: 3,
+    elevation: 2,
   },
 
   modal: {
