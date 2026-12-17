@@ -54,13 +54,16 @@ export default function RecoveryCodeScreen() {
       setDigits((prev) => prev.map((item, i) => (i === index ? "" : item)));
       return;
     }
-    // كود كامل اتلصق مرة واحدة: بيتوزع على الخانات
+    // كود كامل اتلصق مرة واحدة: بيتوزع على الخانات، والخانة اللي استلمت اللصق
+    // بتتفضى من القيمة القديمة عشان ما تسبش الكود كله في خانة واحدة.
     if (clean.length > 1) {
       const next = Array(CODE_LENGTH).fill("");
       clean.slice(0, CODE_LENGTH).split("").forEach((char, i) => (next[i] = char));
       setDigits(next);
       if (error) setError(null);
-      inputs.current[Math.min(clean.length, CODE_LENGTH) - 1]?.focus();
+      const last = Math.min(clean.length, CODE_LENGTH) - 1;
+      inputs.current[index]?.blur?.();
+      setTimeout(() => inputs.current[last]?.focus(), 0);
       return;
     }
     setDigits((prev) => prev.map((item, i) => (i === index ? clean : item)));
