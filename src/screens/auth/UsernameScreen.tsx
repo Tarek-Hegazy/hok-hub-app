@@ -173,31 +173,42 @@ export default function UsernameScreen() {
     }
 
     setLoading(true);
-    H: setValidationError(null);
+    setValidationError(null);
 
     try {
-      // --- 🔹 (هنا التعديل الوحيد) 🔹 ---
-      const { data: existingUsers, error: selectError } = await supabase
-        .from("profiles")
-        .select("id")
-        .filter("username", "ilike", cleanedUsername) // (استبدلنا .ilike بـ .filter)
-        .neq("id", user.id);
-      // --- ----------------------- ---
+      // الاسم الأولي بيتحفظ من السيرفر: التحقق من التكرار وبداية عدّاد الـ14 يوم
+      // كلهم جوه set_initial_username، عشان محدش يتخطى القيد بتحديث مباشر.
+      const { error: rpcError } = await supabase.rpc("set_initial_username", {
+        p_username: cleanedUsername,
+      });
 
-      if (selectError) throw selectError;
-
-      if (existingUsers && existingUsers.length > 0) {
-        setLoading(false);
-        setValidationError("اسم المستخدم موجود بالفعل، اختر اسمًا آخر.");
-        return;
+      if (rpcError) {
+        const message = String(rpcError.message ?? "");
+        if (message.includes("USERNAME_TAKEN")) {
+          setLoading(false);
+          setValidationError("اسم المستخدم موجود بالفعل، اختر اسمًا آخر.");
+          return;
+        }
+        if (message.includes("USERNAME_INVALID")) {
+          setLoading(false);
+          setValidationError("الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.");
+          return;
+        }
+        if (message.includes("USERNAME_LOCKED")) {
+          setLoading(false);
+          setValidationError("تقدر تحدد اسمك مرة واحدة من هنا. لو محتاج تغيّره، غيّره من شاشة الحساب.");
+          return;
+        }
+        throw rpcError;
       }
 
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ username: cleanedUsername, avatar_url: avatarUrl || null })
-        .eq("id", user.id);
-
-      if (updateError) throw updateError;
+      if (avatarUrl) {
+        const { error: avatarError } = await supabase
+          .from("profiles")
+          .update({ avatar_url: avatarUrl })
+          .eq("id", user.id);
+        if (avatarError) throw avatarError;
+      }
 
       dispatch(setUsername(cleanedUsername));
 
