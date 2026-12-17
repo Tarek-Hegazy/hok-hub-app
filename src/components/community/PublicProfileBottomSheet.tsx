@@ -75,7 +75,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} padding={0} maxHeightRatio={0.9}>
+    <BottomSheet visible={visible} onClose={onClose} padding={0} handleSpacing={8} maxHeightRatio={0.9}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}>
             {author && <>
               <ImageBackground
@@ -101,24 +101,29 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
                         {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
                       </View>
-                      <View style={styles.subtitleRow}>
-                        {rank && <RankBadge rank={rank} size={22} />}
-                        {rank && <Text style={styles.subtitleText}>{rank.name_ar}</Text>}
+                      {/* One line under the name: rank, team tag, the hero and role
+                          chips, then the ID. The ID is the first thing that gives
+                          way when the line runs out of room. */}
+                      <View style={styles.metaRow}>
+                        {rank && <RankBadge rank={rank} size={20} />}
+                        {rank && <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>}
                         <TeamTagBadge tag={teamTag} />
+                        {!!heroName && (
+                          <View style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{heroName}</Text></View>
+                        )}
+                        {roles.map((role) => (
+                          <View key={role} style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{role}</Text></View>
+                        ))}
+                        <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
+                          <Ionicons name="copy-outline" size={12} color={theme.onImage} />
+                          <Text style={styles.shortId} numberOfLines={1}>ID: {author.short_id ?? "—"}</Text>
+                        </Pressable>
                       </View>
-                      <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
-                        <Ionicons name="copy-outline" size={14} color={theme.onImage} />
-                        <Text style={styles.shortId}>ID: {author.short_id ?? "—"}</Text>
-                      </Pressable>
                     </View>
                   </View>
                 </View>
               </ImageBackground>
 
-              <View style={styles.tagsContainer}>
-                {!!heroName && <View style={styles.tagChip}><Text style={styles.tagChipText}>{heroName}</Text></View>}
-                {roles.map((role) => <View key={role} style={styles.tagChip}><Text style={styles.tagChipText}>{role}</Text></View>)}
-              </View>
             </>}
           </ScrollView>
           <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
@@ -132,7 +137,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   scrollContent: { paddingBottom: 0 },
   profileHeaderContainer: { width: "100%", height: 240, backgroundColor: theme.surface, overflow: "hidden" },
   profileBackgroundImage: { resizeMode: "cover" },
-  headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 34 },
+  headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 14 },
   // The identity row stands on this scrim, so it stays dark enough for white
   // type even in light mode, where the fade below washes the band to cream.
   identityScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "78%" },
@@ -165,7 +170,9 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     borderRadius: 5,
     overflow: "hidden",
   },
-  subtitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+  // A single line that never wraps: chips keep their size, the ID shrinks and
+  // drops its text before anything else does.
+  metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, maxWidth: "100%", overflow: "hidden" },
   subtitleText: {
     fontFamily: APP_FONT.semibold,
     fontSize: 11,
@@ -177,16 +184,17 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   idContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 2,
+    gap: 5,
+    flexShrink: 1,
+    minWidth: 0,
     backgroundColor: "rgba(0,0,0,0.72)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 7,
   },
-  shortId: { fontFamily: APP_FONT.regular, fontSize: 11, lineHeight: 18, color: "#FFFFFF", writingDirection: "ltr" },
-  tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, paddingHorizontal: 16, paddingTop: 4, marginTop: -10 },
+  shortId: { fontFamily: APP_FONT.regular, fontSize: 10.5, lineHeight: 16, color: "#FFFFFF", writingDirection: "ltr", flexShrink: 1 },
   tagChip: {
+    flexShrink: 0,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.goldRim,
@@ -194,7 +202,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     paddingHorizontal: CHIP.paddingHorizontal,
     paddingVertical: CHIP.paddingVertical,
   },
-  tagChipText: { fontFamily: CHIP.fontFamily, fontSize: CHIP.fontSize + 1, lineHeight: CHIP.lineHeight + 2, color: theme.textPrimary },
+  tagChipText: { fontFamily: CHIP.fontFamily, fontSize: CHIP.fontSize, lineHeight: CHIP.lineHeight, color: theme.textPrimary },
   closeButton: {
     marginHorizontal: 18,
     marginTop: 12,

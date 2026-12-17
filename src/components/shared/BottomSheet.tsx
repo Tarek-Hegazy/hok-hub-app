@@ -18,6 +18,8 @@ interface Props {
   children: ReactNode;
   /** Sheet padding. The profile sheets use 20, the compact ones 16. */
   padding?: number;
+  /** Space under the grab handle. Sheets whose first block is full-bleed art use a tighter one. */
+  handleSpacing?: number;
   /** Cap the sheet height, e.g. 0.9 for the tall profile sheet. */
   maxHeightRatio?: number;
   animationType?: "fade" | "slide" | "none";
@@ -28,6 +30,7 @@ export default function BottomSheet({
   onClose,
   children,
   padding = 20,
+  handleSpacing = 14,
   maxHeightRatio,
   animationType = "slide",
 }: Props) {
@@ -60,7 +63,7 @@ export default function BottomSheet({
           ]}
           onPress={() => {}}
         >
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          <View style={[styles.handle, { backgroundColor: theme.border, marginBottom: handleSpacing }]} />
           {children}
         </Pressable>
       </Pressable>
@@ -80,6 +83,5 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
-    marginBottom: 14,
   },
 });
