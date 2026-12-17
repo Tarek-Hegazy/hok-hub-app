@@ -15,7 +15,7 @@ import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
