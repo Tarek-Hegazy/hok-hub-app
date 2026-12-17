@@ -31,6 +31,11 @@ import AccountMarketScreen from "../screens/AccountMarketScreen";
 import AccountOfferDetailScreen from "../screens/AccountOfferDetailScreen";
 import AccountOfferFormScreen from "../screens/AccountOfferFormScreen";
 import AdminDashboardScreen from "../screens/AdminDashboardScreen";
+import AdminStatsScreen from "../screens/admin/AdminStatsScreen";
+import AdminSectionViewsScreen from "../screens/admin/AdminSectionViewsScreen";
+import AdminMessagesScreen from "../screens/admin/AdminMessagesScreen";
+import AdminReportsScreen from "../screens/admin/AdminReportsScreen";
+import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -176,7 +181,32 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AdminDashboard"
         component={AdminDashboardScreen}
-        options={{ title: "لوحة الأدمن" }}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminStats"
+        component={AdminStatsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminSectionViews"
+        component={AdminSectionViewsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminMessages"
+        component={AdminMessagesScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminReports"
+        component={AdminReportsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminUsers"
+        component={AdminUsersScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="ShopManagement"
