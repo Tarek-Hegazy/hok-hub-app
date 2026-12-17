@@ -80,6 +80,36 @@ export function AccountsSkeleton() {
   );
 }
 
+export function OffersSkeleton() {
+  const { theme } = useTheme();
+  return (
+    <View style={{ paddingTop: 8 }}>
+      {Array.from({ length: 2 }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            marginHorizontal: 12,
+            marginBottom: 11,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: theme.primary + "33",
+            backgroundColor: theme.card,
+            overflow: "hidden",
+          }}
+        >
+          <B style={{ height: 148, borderRadius: 0 }} />
+          <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 7 }}>
+            <B style={{ width: "76%", height: 15 }} />
+            <B style={{ width: "48%", height: 13 }} />
+            <B style={{ height: 31, borderRadius: 9, marginTop: 2 }} />
+            <B style={{ height: 31, borderRadius: 9 }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
   row: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },

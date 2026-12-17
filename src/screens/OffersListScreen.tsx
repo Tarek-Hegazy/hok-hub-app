@@ -14,7 +14,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
+import { LoadingSkeleton, OffersSkeleton } from "../components/shared/ScreenSkeletons";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import {
@@ -219,10 +219,13 @@ export default function OffersListScreen() {
   // 2. التحميل (Loading)
   if (status === "loading" || status === "idle") {
     return (
-      // 🔹 1. استخدمنا View عشان نخليه في النص
       <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <Text style={{ textAlign: "center", marginTop: 16, color: theme.textSecondary }}>جاري تحميل العروض...</Text>
-        <SkeletonPlaceholder variant="list" rows={5} />
+        <CustomHeader
+          title="عروض الشحن"
+          subtitle="متاجر الشحن المعتمدة وأسعارها"
+          canGoBack={navigation.canGoBack()}
+        />
+        <LoadingSkeleton label="جاري تحميل العروض..."><OffersSkeleton /></LoadingSkeleton>
       </View>
     );
   }
