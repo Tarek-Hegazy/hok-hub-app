@@ -8,7 +8,7 @@
 // EXPO_PUBLIC_TURNSTILE_SITE_KEY وقت البناء لو حبيت.
 
 import React, { useEffect, useRef } from "react";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { TURNSTILE_SITE_KEY } from "../../config/captcha";
 
 const SITE_KEY = TURNSTILE_SITE_KEY;
@@ -95,5 +95,24 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
   }, [resetKey, themeMode]);
 
   if (!isCaptchaEnabled) return null;
-  return <View ref={containerRef} style={{ minHeight: 66, marginBottom: 10 }} />;
+  // الويدجت بيتمركز أفقيًا جوه عمود الفورم، ومسافة فوقه عشان مايلزقش في
+  // الصندوق اللي قبله. نفس المعالجة في التلات شاشات.
+  return (
+    <View style={styles.wrap}>
+      <View ref={containerRef} style={styles.widget} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 16,
+    marginBottom: 4,
+  },
+  widget: {
+    minHeight: 66,
+    alignItems: "center",
+  },
+});
