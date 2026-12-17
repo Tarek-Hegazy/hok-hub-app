@@ -6,9 +6,8 @@
 // and never animates. The movement is a transform on the wrapper, so the layout
 // is measured once and nothing re-renders while it runs.
 
-import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, StyleSheet, Text, View } from "react-native";
-import { TextStyle, StyleProp } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, Easing, Platform, StyleSheet, Text, TextStyle, StyleProp, View } from "react-native";
 
 interface Props {
   text: string;
@@ -21,9 +20,23 @@ const RETURN_MS = 500;
 
 export default function MarqueeText({ text, style }: Props) {
   const shift = useRef(new Animated.Value(0)).current;
+  const textNode = useRef<any>(null);
   const [boxWidth, setBoxWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
   const overflow = Math.max(0, Math.ceil(textWidth - boxWidth));
+
+  // The line is clipped by its own box, so on web its layout width is the box
+  // width and says nothing about how long the text really is. scrollWidth does.
+  const measureText = useCallback(() => {
+    const node = textNode.current;
+    if (Platform.OS === "web" && node && typeof node.scrollWidth === "number" && node.scrollWidth > 0) {
+      setTextWidth(node.scrollWidth);
+    }
+  }, []);
+
+  useEffect(() => {
+    measureText();
+  }, [text, boxWidth, measureText]);
 
   useEffect(() => {
     shift.setValue(0);
@@ -63,8 +76,11 @@ export default function MarqueeText({ text, style }: Props) {
         style={[styles.track, { transform: [{ translateX: shift }] }]}
       >
         <Text
+          ref={textNode}
           numberOfLines={1}
-          onLayout={(event) => setTextWidth(event.nativeEvent.layout.width)}
+          onLayout={(event) => {
+            if (Platform.OS !== "web") setTextWidth(event.nativeEvent.layout.width);
+          }}
           style={[styles.text, style]}
         >
           {text}
