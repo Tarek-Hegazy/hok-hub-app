@@ -22,7 +22,7 @@ const SECTION_KEY_LABELS: Record<string, string> = {
   items: "المعدات",
   spells: "التعويذات",
   emblems: "الأركانا",
-  tier_list: "تيير ليست",
+  tier_list: "تير ليست",
   redeem_codes: "أكواد الاسترداد",
   build_compare: "قارن البيلد",
 };

@@ -24,7 +24,7 @@ export default function TierListSection() {
   if (!groups.length) return null;
   return (
     <View>
-      <Text style={styles.title}>تيير ليست موسم 16</Text>
+      <Text style={styles.title}>تير ليست موسم 16</Text>
       {groups.map((g) => (
         <View key={g.tier} style={styles.row}>
           <View style={[styles.badge, { backgroundColor: getTierColor(g.tier, theme) }]}>

@@ -113,7 +113,7 @@ export default function StackNavigator() {
         component={HeroesListScreen}
         options={{ title: "الأبطال" }}
       />
-      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تيير ليست موسم 16" }} />
+      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تير ليست موسم 16" }} />
       <Stack.Screen name="RedeemCodes" component={RedeemCodesScreen} options={{ title: "أكواد الاسترداد" }} />
       <Stack.Screen name="BuildCompare" component={BuildCompareScreen} options={{ title: "مقارنة البيلدات" }} />
         <Stack.Screen

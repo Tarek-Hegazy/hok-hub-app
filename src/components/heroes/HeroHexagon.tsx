@@ -35,7 +35,7 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
     { label: "الاختيار", value: Math.min(1, pct(stats.showRate ?? (hero as any).pick_rate) / 0.05) },
     { label: "الحظر", value: Math.min(1, pct(stats.banRate ?? (hero as any).ban_rate) / 0.1) },
     { label: "الصعوبة", value: Math.min(1, num(hero.difficulty) / 5) },
-    { label: "التيير", value: TIER_SCORE[(hero.tier || "C").toUpperCase()] ?? 0.4 },
+    { label: "التير", value: TIER_SCORE[(hero.tier || "C").toUpperCase()] ?? 0.4 },
     { label: "الشعبية", value: Math.min(1, num(hero.heartsCount) / 100) },
   ];
   const grid = [0.33, 0.66, 1].map((r) => axes.map((_, i) => point(i, r).join(",")).join(" "));
