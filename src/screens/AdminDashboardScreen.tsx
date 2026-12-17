@@ -85,6 +85,12 @@ export default function AdminDashboardScreen() {
             onPress={() => navigation.navigate("AdminCustomization")}
           />
           <AdminCard
+            title="تعديل الكاروسيل"
+            subtitle="شرائح الرئيسية: صورة ونص وزرار ووجهة"
+            icon="images-outline"
+            onPress={() => navigation.navigate("AdminCarousel")}
+          />
+          <AdminCard
             title="تعديل التير ليست"
             subtitle="تغيير تير بطل وتثبيته ضد السكربت"
             icon="podium-outline"

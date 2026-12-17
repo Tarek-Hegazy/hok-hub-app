@@ -23,16 +23,33 @@ export default function TierListScreen() {
   const [lane, setLane] = useState("الكل");
   const [compact, setCompact] = useState(false);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   useEffect(() => {
     void supabase
       .rpc("increment_section_view", { p_section_key: "tier_list" })
       .then(() => undefined, () => undefined);
+    // آخر مرة اتغيّر فيها أي بطل — السكربت بيكتب updated_at مع كل تحديث.
+    void supabase
+      .from("heroes")
+      .select("updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (!data?.updated_at) return;
+        const date = new Date(data.updated_at);
+        if (Number.isNaN(date.getTime())) return;
+        setLastUpdated(
+          date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }),
+        );
+      }, () => undefined);
   }, []);
   const laneOf = (h: any) => { try { const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role; return (r?.all || [r?.ar]).join(" "); } catch { return ""; } };
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headRow}>
         <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
+        {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
@@ -92,6 +109,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
   headRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, marginBottom: 15 },
   subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", flex: 1 },
+  lastUpdated: { ...TYPOGRAPHY.bodySmall, color: theme.textMuted, writingDirection: "rtl", textAlign: "right", marginBottom: 6 },
   viewToggle: { width: 36, height: 36, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: theme.border, padding: 10 },
   badge: { width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center", marginRight: 10 },

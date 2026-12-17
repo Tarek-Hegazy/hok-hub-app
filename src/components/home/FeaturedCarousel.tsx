@@ -25,6 +25,7 @@ import { getSchemeShadows } from "../../theme/shadows";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import GradientText from "../shared/GradientText";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
+import { resolveDestination } from "../../services/destinations";
 
 const { width } = Dimensions.get("window");
 
@@ -152,7 +153,12 @@ export default function FeaturedCarousel() {
       const item = slide.item;
 
       if (item.action_type === "navigate" && item.action_value) {
-        navigation.navigate(item.action_value);
+        // الوجهة بتيجي من DestinationPicker بالشكل `Route` أو `Route?key=value`.
+        const destination = resolveDestination(item.action_value);
+        if (destination) {
+          if (destination.params) navigation.navigate(destination.route, destination.params as never);
+          else navigation.navigate(destination.route);
+        }
         return;
       }
 

@@ -10,6 +10,7 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
@@ -27,6 +28,8 @@ interface SectionDef {
   title: string;
   description: string;
   icon: keyof typeof Ionicons.glyphMap;
+  /** شاشة المحرر لو موجودة؛ غير كده الزرار بيفتح تنبيه «جاي». */
+  editorRoute?: string;
 }
 
 /** كل قسم هنا بيقابل مفتاح ui.* في permissions_catalog. */
@@ -34,6 +37,7 @@ const SECTIONS: SectionDef[] = [
   {
     permissionKey: "ui.edit_carousel",
     editKey: "carousel.edit",
+    editorRoute: "AdminCarousel",
     title: "كاروسيل الرئيسية",
     description: "الصور والباندجات اللي بتتحرك فوق في الرئيسية",
     icon: "images-outline",
@@ -41,6 +45,7 @@ const SECTIONS: SectionDef[] = [
   {
     permissionKey: "ui.edit_tierlist",
     editKey: "tierlist.edit",
+    editorRoute: "AdminTierList",
     title: "تير ليست",
     description: "ترتيب الأبطال في تير ليست الموسم",
     icon: "podium-outline",
@@ -66,6 +71,7 @@ function SectionRow({ section }: { section: SectionDef }) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const canEdit = useHasPermission(section.permissionKey);
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const navigation = useNavigation<any>();
 
   return (
     <View style={styles.row}>
@@ -83,7 +89,14 @@ function SectionRow({ section }: { section: SectionDef }) {
             {canEdit ? "التعديل مفتوح" : "مقفول"}
           </Text>
         </View>
-        {canEdit ? <EditSectionButton onPress={() => setNoticeOpen(true)} /> : null}
+        {canEdit ? (
+          <EditSectionButton
+            onPress={() => {
+              if (section.editorRoute) navigation.navigate(section.editorRoute);
+              else setNoticeOpen(true);
+            }}
+          />
+        ) : null}
       </View>
 
       <AlertModal

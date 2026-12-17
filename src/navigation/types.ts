@@ -66,6 +66,7 @@ export type RootStackParamList = {
   LiveTournament: undefined;
   AdminSections: undefined;
   AdminTierList: undefined;
+  AdminCarousel: undefined;
   ChangePassword: undefined;
   AccountSettings: undefined;
   TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
