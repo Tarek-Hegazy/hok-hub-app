@@ -22,7 +22,7 @@ import { ThemeColors } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import GradientText from "../shared/GradientText";
-import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
+import { getAdminNameStyle, getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
@@ -119,11 +119,12 @@ export default function UserProfileHeader({
           <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-            <AdminRing accountType={profile.account_type} radius={40}>
-              <TouchableOpacity onPress={onAvatarPress} style={styles.avatarRing}>
-                <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} />
-              </TouchableOpacity>
-            </AdminRing>
+            <TouchableOpacity
+              onPress={onAvatarPress}
+              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme) : null]}
+            >
+              <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
+            </TouchableOpacity>
 
             <View style={styles.userInfoText}>
               <TouchableOpacity onPress={onUsernamePress}>

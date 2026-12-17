@@ -20,7 +20,6 @@ import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
-import AdminRing, { getAdminNameStyle, isAdminAccount } from "../components/shared/AdminIdentity";
 import CountryPicker from "../components/shared/CountryPicker";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
@@ -587,7 +586,7 @@ export default function TeamDetailScreen() {
                 onLongPress={() => setReportTarget(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
-                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><AdminRing accountType={(item as any).account_type} radius={10}><ImageWithFallback uri={(item as any).avatar_url} style={{ width: 20, height: 20, borderRadius: 10 }} contentFit="cover" /></AdminRing><Text style={[styles.senderName, isAdminAccount((item as any).account_type) ? getAdminNameStyle(theme) : null]}>{item.username}</Text><TeamTagBadge tag={team.tag} compact /></View>) : null}
+                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={(item as any).avatar_url} accountType={(item as any).account_type} size={20} /><TeamTagBadge tag={team.tag} compact /></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}

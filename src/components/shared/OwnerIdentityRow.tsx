@@ -41,7 +41,7 @@ export default function OwnerIdentityRow({
   size = 28,
   onImage = false,
   maxNameWidth,
-  showAdminFrame = false,
+  showAdminFrame = true,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -95,7 +95,7 @@ export default function OwnerIdentityRow({
         accessibilityLabel={`بروفايل ${username}`}
       >
         <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2}>
-          <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} />
+          <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
         </AdminRing>
         {admin ? (
           <View style={styles.namePill}>

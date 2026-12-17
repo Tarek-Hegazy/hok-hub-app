@@ -17,9 +17,11 @@ interface Props {
     mask_url: string | null | undefined;
   } | null;
   size: number;
+  /** إطار الصورة الداخلي. بيتقفل لما يكون فيه إطار برّه الصورة عشان ميبقاش فيه بوردرين. */
+  showBorder?: boolean;
 }
 
-export default function UserAvatar({ avatarUri, border, size }: Props) {
+export default function UserAvatar({ avatarUri, border, size, showBorder = true }: Props) {
   const { theme } = useTheme();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
 
@@ -38,7 +40,7 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
           height: size,
           borderRadius: size / 2,
           overflow: "hidden",
-          borderWidth: 2,
+          borderWidth: showBorder ? 2 : 0,
           borderColor: theme.primary,
         }}
       />

@@ -30,6 +30,7 @@ import GradientText from "../shared/GradientText";
 import RankBadge from "../shared/RankBadge";
 import BottomSheet from "../shared/BottomSheet";
 import UserAvatar from "../profile/UserAvatar";
+import AdminRing, { getAdminNameStyle, isAdminAccount } from "../shared/AdminIdentity";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
 import TeamTagBadge from "../shared/TeamTagBadge";
@@ -87,10 +88,14 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                   <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.72)"]} locations={[0, 0.5, 1]} style={styles.identityScrim} />
                   <LinearGradient pointerEvents="none" colors={["transparent", theme.background]} locations={[0, 1]} style={styles.bottomFade} />
                   <View style={styles.userInfoContainer}>
-                    <UserAvatar avatarUri={author.avatar_url} border={null} size={70} />
+                    <AdminRing accountType={author.account_type} radius={35}>
+                      <UserAvatar avatarUri={author.avatar_url} border={null} size={70} showBorder={!isAdminAccount(author.account_type)} />
+                    </AdminRing>
                     <View style={styles.userInfoText}>
                       <View style={styles.nameAndBadgeContainer}>
-                        {usernameColors.length > 1
+                        {isAdminAccount(author.account_type)
+                          ? <Text style={[styles.username, getAdminNameStyle(theme)]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
+                          : usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
                         {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}

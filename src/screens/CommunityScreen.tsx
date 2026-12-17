@@ -11,6 +11,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
+import AdminRing, { getAdminNameStyle, isAdminAccount } from "../components/shared/AdminIdentity";
 import { RADIUS } from "../theme/layout";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
@@ -257,10 +258,20 @@ export default function CommunityScreen({ route }: Props) {
     const colors = communityType
       ? getAccountTypeNameColors(communityType, theme.textPrimary === "#FFFFFF")
       : [theme.textPrimary];
+    const admin = isAdminAccount(author.account_type);
+    const adminName = admin ? getAdminNameStyle(theme) : null;
     return (
       <Pressable onPress={onPress} style={styles.authorRow}>
-        <UserAvatar avatarUri={author.avatar_url} border={null} size={32} />
-        {colors.length > 1
+        <AdminRing accountType={author.account_type} radius={16}>
+          <UserAvatar avatarUri={author.avatar_url} border={null} size={32} showBorder={!admin} />
+        </AdminRing>
+        {admin
+          ? (
+            <View style={styles.authorNamePill}>
+              <Text style={[styles.authorName, styles.authorNameOnPill, adminName]}>{author.username}</Text>
+            </View>
+          )
+          : colors.length > 1
           ? <GradientText colors={colors} style={styles.authorName}>{author.username}</GradientText>
           : (
             <View style={styles.authorNamePill}>
