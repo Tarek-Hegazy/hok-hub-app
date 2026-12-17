@@ -118,7 +118,14 @@ export default function PersonalQuestionsScreen() {
             ]}
             onPress={() => dispatch(setGender("male"))} // ١٠. التحديث يذهب إلى Redux
           >
-            <Text style={styles.genderButtonText}>ذكر</Text>
+            <Text
+              style={[
+                styles.genderButtonText,
+                gender === "male" && styles.genderButtonTextSelected,
+              ]}
+            >
+              ذكر
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
@@ -127,7 +134,14 @@ export default function PersonalQuestionsScreen() {
             ]}
             onPress={() => dispatch(setGender("female"))} // ١٠. التحديث يذهب إلى Redux
           >
-            <Text style={styles.genderButtonText}>أنثى</Text>
+            <Text
+              style={[
+                styles.genderButtonText,
+                gender === "female" && styles.genderButtonTextSelected,
+              ]}
+            >
+              أنثى
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -264,6 +278,9 @@ const createStyles = (theme: ThemeColors) =>
     genderButtonText: {
       ...TYPOGRAPHY.h3,
       color: theme.textPrimary,
+    },
+    genderButtonTextSelected: {
+      color: theme.onPrimary,
     },
     // ✨✨✨ الستايلات الجديدة هنا ✨✨✨
     buttonsContainer: {
