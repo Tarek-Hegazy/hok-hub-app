@@ -64,7 +64,7 @@ export default function UserProfileHeader({
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
   const adminIdentity = isAdminAccount(profile.account_type);
-  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme) : null;
+  const adminNameStyle = adminIdentity ? getAdminNameStyle(theme, "a") : null;
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, theme.textPrimary === "#FFFFFF")
     : ["#FFFFFF"];
@@ -121,7 +121,7 @@ export default function UserProfileHeader({
           <View style={styles.userInfoContainer}>
             <TouchableOpacity
               onPress={onAvatarPress}
-              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme) : null]}
+              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme, "a") : null]}
             >
               <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
             </TouchableOpacity>

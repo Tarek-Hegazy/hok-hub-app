@@ -88,13 +88,13 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                   <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.72)"]} locations={[0, 0.5, 1]} style={styles.identityScrim} />
                   <LinearGradient pointerEvents="none" colors={["transparent", theme.background]} locations={[0, 1]} style={styles.bottomFade} />
                   <View style={styles.userInfoContainer}>
-                    <AdminRing accountType={author.account_type} radius={35}>
+                    <AdminRing accountType={author.account_type} radius={35} variant="b">
                       <UserAvatar avatarUri={author.avatar_url} border={null} size={70} showBorder={!isAdminAccount(author.account_type)} />
                     </AdminRing>
                     <View style={styles.userInfoText}>
                       <View style={styles.nameAndBadgeContainer}>
                         {isAdminAccount(author.account_type)
-                          ? <Text style={[styles.username, getAdminNameStyle(theme)]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
+                          ? <Text style={[styles.username, getAdminNameStyle(theme, "b")]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>
                           : usernameColors.length > 1
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}

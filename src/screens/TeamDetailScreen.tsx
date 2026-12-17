@@ -448,6 +448,7 @@ export default function TeamDetailScreen() {
                     accountType={member.account_type}
                     size={32}
                     showAdminFrame
+                    adminVariant="b"
                   />
                   <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
                   {isLeader && member.role === "member" && kickTarget !== member.user_id ? (

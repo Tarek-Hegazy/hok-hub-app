@@ -25,8 +25,10 @@ interface Props {
   size?: number;
   onImage?: boolean;
   maxNameWidth?: number;
-  /** يشغّل إطار الأدمن وستايل اسمه (بيستخدم في شاشات الفريق بس). */
+  /** يشغّل إطار الأدمن وستايل اسمه. */
   showAdminFrame?: boolean;
+  /** نسخة شكل إطار الأدمن: a = ذهبي رفيع، b = لون التطبيق. */
+  adminVariant?: "a" | "b";
 }
 
 /**
@@ -42,6 +44,7 @@ export default function OwnerIdentityRow({
   onImage = false,
   maxNameWidth,
   showAdminFrame = true,
+  adminVariant = "a",
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -53,7 +56,7 @@ export default function OwnerIdentityRow({
     : [theme.textPrimary];
   const nameColor = nameColors[0];
   const admin = showAdminFrame && isAdminAccount(accountType);
-  const adminNameStyle = admin ? getAdminNameStyle(theme) : null;
+  const adminNameStyle = admin ? getAdminNameStyle(theme, adminVariant) : null;
 
   const openProfile = async () => {
     const { data, error } = await supabase
@@ -94,7 +97,7 @@ export default function OwnerIdentityRow({
         accessibilityRole="button"
         accessibilityLabel={`بروفايل ${username}`}
       >
-        <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2}>
+        <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2} variant={adminVariant}>
           <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
         </AdminRing>
         {admin ? (
