@@ -64,6 +64,14 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const heroName = allHeroes.find((hero) => String(hero.id) === String(author?.tags?.main_hero_id ?? ""))?.name?.ar ?? null;
   const roles = author?.tags?.roles ?? [];
 
+  // One line only: the chips keep their full size, and the ID is the block that
+  // steps aside when the line has no room left for it.
+  const [rowWidth, setRowWidth] = useState(0);
+  const [chipsWidth, setChipsWidth] = useState(0);
+  const [idWidth, setIdWidth] = useState(0);
+  const idDropped =
+    rowWidth > 0 && chipsWidth > 0 && idWidth > 0 && chipsWidth + idWidth + 5 > rowWidth;
+
   const copyId = async () => {
     if (!author?.short_id) return;
     try {
@@ -104,7 +112,8 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                       {/* One line under the name: rank, team tag, the hero and role
                           chips, then the ID. The ID is the first thing that gives
                           way when the line runs out of room. */}
-                      <View style={styles.metaRow}>
+                      <View style={styles.metaRow} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+                        <View style={styles.metaChips} onLayout={(e) => setChipsWidth(e.nativeEvent.layout.width)}>
                         {rank && (
                           <View style={styles.rankChip}>
                             <RankBadge rank={rank} size={20} />
@@ -118,10 +127,13 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                         {roles.map((role) => (
                           <View key={role} style={styles.tagChip}><Text style={styles.tagChipText} numberOfLines={1}>{role}</Text></View>
                         ))}
-                        <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
+                        </View>
+                        {!idDropped && (
+                        <Pressable style={styles.idContainer} onLayout={(e) => setIdWidth(e.nativeEvent.layout.width)} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
                           <Ionicons name="copy-outline" size={12} color={theme.onImage} />
                           <Text style={styles.shortId} numberOfLines={1}>{author.short_id ?? "—"}</Text>
                         </Pressable>
+                        )}
                       </View>
                     </View>
                   </View>
@@ -179,7 +191,8 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, maxWidth: "100%", overflow: "hidden" },
   // Every chip can give up a little width with an ellipsis, and the ID gives up
   // the most, so nothing is ever sliced down the middle.
-  rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 2, minWidth: 0 },
+  rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 0 },
+  metaChips: { flexDirection: "row-reverse", alignItems: "center", gap: 5, flexShrink: 0 },
   subtitleText: {
     fontFamily: APP_FONT.semibold,
     fontSize: 11,
@@ -193,8 +206,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    flexShrink: 3,
-    minWidth: 0,
+    flexShrink: 0,
     backgroundColor: "rgba(0,0,0,0.72)",
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -202,8 +214,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   },
   shortId: { fontFamily: APP_FONT.regular, fontSize: 10.5, lineHeight: 16, color: "#FFFFFF", writingDirection: "ltr", flexShrink: 1 },
   tagChip: {
-    flexShrink: 1,
-    minWidth: 0,
+    flexShrink: 0,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.goldRim,
