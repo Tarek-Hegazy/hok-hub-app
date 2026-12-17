@@ -63,6 +63,7 @@ export type RootStackParamList = {
   AdminUsers: undefined;
   AdminCustomization: undefined;
   ChangePassword: undefined;
+  AccountSettings: undefined;
   TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
 
   EditProfile: undefined; // ✅ أضف هذا السطر

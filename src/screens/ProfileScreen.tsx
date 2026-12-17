@@ -115,7 +115,7 @@ export default function ProfileScreen() {
       });
       return;
     }
-    setGameplayModalVisible(true);
+    navigation.navigate("AccountSettings");
   };
 
   // --- Handlers for Avatar Actions Modal ---
