@@ -11,10 +11,14 @@ import {
 } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
+import { Ionicons } from "@expo/vector-icons";
+import { useSelector } from "react-redux";
 import { useTheme } from "../context/ThemeContext";
 import { TYPOGRAPHY } from "../theme/typography";
 import { ThemeColors } from "../theme/theme";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../theme/layout";
 import { supabase } from "../lib/supabaseClient";
+import { RootState } from "../store/store";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 
 interface AdminStats {
@@ -58,33 +62,85 @@ const FEEDBACK_LABELS: Record<string, string> = {
   other: "أخرى",
 };
 
+const ACCOUNT_TYPES = [
+  "USER",
+  "MODERATOR",
+  "SHOP_OWNER",
+  "STREAMER",
+  "CONTENT_CREATOR",
+  "ADMIN",
+] as const;
+
+const MUTE_DAYS = [1, 3, 7, 30, 0] as const;
+
+/** Fallback labels for a section key the sections table no longer carries. */
+const SECTION_KEY_LABELS: Record<string, string> = {
+  heroes: "الأبطال",
+  items: "المعدات",
+  spells: "التعويذات",
+  emblems: "الأركانا",
+  tier_list: "تيير ليست",
+  redeem_codes: "أكواد الاسترداد",
+  build_compare: "قارن البيلد",
+};
+
 export default function AdminDashboardScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const sections = useSelector((state: RootState) => state.sections.data);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [search, setSearch] = useState("");
   const [sectionViews, setSectionViews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [usersError, setUsersError] = useState<string | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [reportsError, setReportsError] = useState<string | null>(null);
   const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
   const [feedback, setFeedback] = useState<AdminFeedback[]>([]);
   const [reports, setReports] = useState<any[]>([]);
 
+  const sectionLabel = useCallback(
+    (key: string) => {
+      const match = sections.find((section) => section.key === key || section.id === key);
+      const title = match?.title?.ar;
+      return title ?? SECTION_KEY_LABELS[key] ?? key;
+    },
+    [sections]
+  );
+
   const loadReports = useCallback(async () => {
     const { data, error } = await supabase.rpc("admin_list_reports", { p_limit: 50 });
-    if (!error && Array.isArray(data)) setReports(data);
+    if (error) {
+      setReportsError(error.message);
+      return;
+    }
+    setReportsError(null);
+    if (Array.isArray(data)) setReports(data);
   }, []);
-
-  useEffect(() => { void loadReports(); supabase.from("section_views").select("*").then(({data}) => { if (data) setSectionViews(data); }); }, [loadReports]);
 
   const loadFeedback = useCallback(async () => {
     const { data, error } = await supabase.rpc("admin_list_feedback", { p_limit: 50 });
-    if (!error && Array.isArray(data)) setFeedback(data as AdminFeedback[]);
+    if (error) {
+      setFeedbackError(error.message);
+      return;
+    }
+    setFeedbackError(null);
+    if (Array.isArray(data)) setFeedback(data as AdminFeedback[]);
   }, []);
 
-  useEffect(() => { void loadFeedback(); }, [loadFeedback]);
+  useEffect(() => {
+    void loadReports();
+    void loadFeedback();
+    supabase
+      .from("section_views")
+      .select("*")
+      .then(({ data }) => {
+        if (data) setSectionViews(data);
+      });
+  }, [loadReports, loadFeedback]);
 
   const markFeedbackRead = async (item: AdminFeedback) => {
     if (item.is_read) return;
@@ -92,27 +148,35 @@ export default function AdminDashboardScreen() {
     await supabase.rpc("admin_mark_feedback_read", { p_id: item.id });
   };
 
-  const load = useCallback(
-    async (query: string) => {
-      const [statsRes, usersRes] = await Promise.all([
-        supabase.rpc("admin_stats"),
-        supabase.rpc("admin_list_users", {
-          p_search: query.trim(),
-          p_limit: PAGE,
-          p_offset: 0,
-        }),
-      ]);
-      if (statsRes.error) throw statsRes.error;
-      if (usersRes.error) throw usersRes.error;
+  const load = useCallback(async (query: string) => {
+    const [statsRes, usersRes] = await Promise.all([
+      supabase.rpc("admin_stats"),
+      supabase.rpc("admin_list_users", {
+        p_search: query.trim(),
+        p_limit: PAGE,
+        p_offset: 0,
+      }),
+    ]);
+
+    if (statsRes.error) {
+      setStatsError(statsRes.error.message);
+    } else {
+      setStatsError(null);
       setStats(statsRes.data as AdminStats);
+    }
+
+    if (usersRes.error) {
+      setUsersError(usersRes.error.message);
+      setUsers([]);
+    } else {
+      setUsersError(null);
       setUsers((usersRes.data ?? []) as AdminUser[]);
-    },
-    []
-  );
+    }
+  }, []);
 
   useEffect(() => {
     load("")
-      .catch((e: any) => setError(e?.message ?? "تعذر تحميل لوحة الأدمن"))
+      .catch((e: any) => setUsersError(e?.message ?? "تعذر تحميل لوحة الأدمن"))
       .finally(() => setLoading(false));
   }, [load]);
 
@@ -128,7 +192,7 @@ export default function AdminDashboardScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await load(search);
+      await Promise.all([load(search), loadFeedback(), loadReports()]);
     } catch (e: any) {
       Toast.show({ type: "error", text1: "خطأ", text2: e?.message });
     } finally {
@@ -177,16 +241,6 @@ export default function AdminDashboardScreen() {
       </View>
     );
   }
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{error}</Text>
-        <Text style={styles.hint}>
-          تأكد إن SQL لوحة الأدمن اتشغل وإن نوع حسابك ADMIN.
-        </Text>
-      </View>
-    );
-  }
 
   const cards: { label: string; value: number }[] = stats
     ? [
@@ -199,6 +253,13 @@ export default function AdminDashboardScreen() {
         { label: "أصحاب متاجر شحن", value: stats.shop_owners },
       ]
     : [];
+
+  const renderError = (message: string) => (
+    <View style={styles.errorRow}>
+      <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
+      <Text style={styles.errorText}>{message}</Text>
+    </View>
+  );
 
   return (
     <View style={styles.container}>
@@ -218,10 +279,28 @@ export default function AdminDashboardScreen() {
                 </View>
               ))}
             </View>
+            {statsError ? renderError(statsError) : null}
+
             <Text style={styles.sectionTitle}>مشاهدات الأقسام</Text>
-            {sectionViews.map((v: any) => (
-              <Text key={v.section_key} style={styles.userMeta}>{v.section_key}: {v.view_count}</Text>
-            ))}
+            {sectionViews.length === 0 ? (
+              <Text style={styles.hint}>لا توجد مشاهدات مسجلة بعد.</Text>
+            ) : (
+              <View style={styles.listCard}>
+                {sectionViews.map((v: any, index: number) => (
+                  <View
+                    key={v.section_key}
+                    style={[
+                      styles.listRow,
+                      index < sectionViews.length - 1 && styles.listRowDivider,
+                    ]}
+                  >
+                    <Text style={styles.listRowLabel}>{sectionLabel(v.section_key)}</Text>
+                    <Text style={styles.listRowValue}>{v.view_count}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
             <TextInput
               style={styles.search}
               placeholder="ابحث بالـ ID أو الاسم أو الإيميل"
@@ -230,69 +309,111 @@ export default function AdminDashboardScreen() {
               onChangeText={setSearch}
               autoCapitalize="none"
             />
+
             <Text style={styles.sectionTitle}>
               رسائل المستخدمين ({feedback.filter((f) => !f.is_read).length} غير مقروءة)
             </Text>
+            {feedbackError ? renderError(feedbackError) : null}
             {feedback.length === 0 ? (
               <Text style={styles.hint}>لا توجد رسائل بعد.</Text>
-            ) : feedback.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.feedbackCard, !item.is_read && styles.feedbackUnread]}
-                onPress={() => void markFeedbackRead(item)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.feedbackMeta}>
-                  {FEEDBACK_LABELS[item.category] ?? item.category}
-                  {item.username ? ` · ${item.username}` : " · زائر"}
-                  {item.contact_email ? ` · ${item.contact_email}` : ""}
-                  {` · ${new Date(item.created_at).toLocaleString("ar-EG")}`}
-                  {item.is_read ? "" : " · جديد"}
-                </Text>
-                <Text selectable style={styles.feedbackMessage}>{item.message}</Text>
-              </TouchableOpacity>
-            ))}
+            ) : (
+              feedback.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.feedbackCard, !item.is_read && styles.feedbackUnread]}
+                  onPress={() => void markFeedbackRead(item)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.feedbackMeta}>
+                    {FEEDBACK_LABELS[item.category] ?? item.category}
+                    {item.username ? ` · ${item.username}` : " · زائر"}
+                    {item.contact_email ? ` · ${item.contact_email}` : ""}
+                    {` · ${new Date(item.created_at).toLocaleString("ar-EG")}`}
+                    {item.is_read ? "" : " · جديد"}
+                  </Text>
+                  <Text selectable style={styles.feedbackMessage}>
+                    {item.message}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            )}
+
             <Text style={styles.sectionTitle}>
               بلاغات الشات ({reports.filter((r) => !r.is_read).length} غير مقروءة)
             </Text>
+            {reportsError ? renderError(reportsError) : null}
             {reports.length === 0 ? (
               <Text style={styles.hint}>لا توجد بلاغات بعد.</Text>
-            ) : reports.map((report) => (
-              <View key={report.id} style={[styles.feedbackCard, !report.is_read && styles.feedbackUnread]}>
-                <Text style={styles.feedbackMeta}>
-                  المُبلَّغ عنه: {report.reported_username ?? "-"} · آيدي {report.reported_short_id ?? "-"}
-                  {` · بلاغ من ${report.reporter_username ?? "-"}`}
-                  {` · ${new Date(report.created_at).toLocaleString("ar-EG")}`}
-                </Text>
-                <Text selectable style={styles.feedbackMessage}>{report.message_text}</Text>
-                <View style={{ flexDirection: "row-reverse", gap: 14 }}>
-                  <TouchableOpacity onPress={async () => {
-                    await supabase.rpc("admin_mute_user", { p_user_id: report.reported_user_id, p_hours: 24 });
-                    await supabase.rpc("admin_mark_report_read", { p_id: report.id });
-                    void loadReports();
-                  }}>
-                    <Text style={styles.feedbackMeta}>ميوت 24 ساعة</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={async () => {
-                    await supabase.rpc("admin_set_banned", { p_user_id: report.reported_user_id, p_banned: true });
-                    await supabase.rpc("admin_mark_report_read", { p_id: report.id });
-                    void loadReports();
-                  }}>
-                    <Text style={[styles.feedbackMeta, { color: theme.error }]}>حظر الحساب</Text>
-                  </TouchableOpacity>
-                  {!report.is_read ? (
-                    <TouchableOpacity onPress={async () => {
-                      await supabase.rpc("admin_mark_report_read", { p_id: report.id });
-                      void loadReports();
-                    }}>
-                      <Text style={styles.feedbackMeta}>تعليم كمقروء</Text>
+            ) : (
+              reports.map((report) => (
+                <View
+                  key={report.id}
+                  style={[styles.feedbackCard, !report.is_read && styles.feedbackUnread]}
+                >
+                  <Text style={styles.feedbackMeta}>
+                    المُبلَّغ عنه: {report.reported_username ?? "-"} · آيدي{" "}
+                    {report.reported_short_id ?? "-"}
+                    {` · بلاغ من ${report.reporter_username ?? "-"}`}
+                    {` · ${new Date(report.created_at).toLocaleString("ar-EG")}`}
+                  </Text>
+                  <Text selectable style={styles.feedbackMessage}>
+                    {report.message_text}
+                  </Text>
+                  <View style={styles.reportActions}>
+                    <TouchableOpacity
+                      style={styles.smallPill}
+                      accessibilityRole="button"
+                      onPress={async () => {
+                        await supabase.rpc("admin_mute_user", {
+                          p_user_id: report.reported_user_id,
+                          p_hours: 24,
+                        });
+                        await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                        void loadReports();
+                      }}
+                    >
+                      <Text style={styles.smallPillText}>ميوت 24 ساعة</Text>
                     </TouchableOpacity>
-                  ) : null}
+                    <TouchableOpacity
+                      style={[styles.smallPill, styles.dangerPill]}
+                      accessibilityRole="button"
+                      onPress={async () => {
+                        await supabase.rpc("admin_set_banned", {
+                          p_user_id: report.reported_user_id,
+                          p_banned: true,
+                        });
+                        await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                        void loadReports();
+                      }}
+                    >
+                      <Text style={[styles.smallPillText, styles.dangerPillText]}>
+                        حظر الحساب
+                      </Text>
+                    </TouchableOpacity>
+                    {!report.is_read ? (
+                      <TouchableOpacity
+                        style={styles.smallPill}
+                        accessibilityRole="button"
+                        onPress={async () => {
+                          await supabase.rpc("admin_mark_report_read", { p_id: report.id });
+                          void loadReports();
+                        }}
+                      >
+                        <Text style={styles.smallPillText}>تعليم كمقروء</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-            ))}
+              ))
+            )}
+
             <Text style={styles.sectionTitle}>المستخدمون</Text>
-            <TouchableOpacity style={styles.copyButton} onPress={copyUsers}>
+            {usersError ? renderError(usersError) : null}
+            <TouchableOpacity
+              style={styles.copyButton}
+              onPress={copyUsers}
+              accessibilityRole="button"
+            >
               <Text style={styles.copyButtonText}>
                 نسخ قائمة المستخدمين ({users.length})
               </Text>
@@ -300,53 +421,98 @@ export default function AdminDashboardScreen() {
           </View>
         }
         ListEmptyComponent={
-          <Text style={styles.hint}>لا يوجد مستخدمون مطابقون.</Text>
+          <Text style={styles.hint}>
+            {usersError ? "تعذر تحميل المستخدمين." : "لا يوجد مستخدمون مطابقون."}
+          </Text>
         }
         renderItem={({ item }) => (
           <View style={styles.userRow}>
-            <View style={styles.userInfo}>
-              <Text style={styles.username}>
-                {item.username}
-                {item.is_admin ? " 👑" : ""}
-                {item.is_banned ? " 🚫" : ""}
-              </Text>
-              <Text style={styles.userMeta}>{item.email ?? "-"}</Text>
-              <Text style={styles.userMeta}>
-                {item.account_type ?? "USER"}
-                {item.last_seen_at
-                  ? ` · آخر ظهور ${new Date(item.last_seen_at).toLocaleString("ar-EG")}`
-                  : ""}
-              </Text>
-            </View>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
-              {["USER","MODERATOR","SHOP_OWNER","STREAMER","CONTENT_CREATOR","ADMIN"].map((t) => (
-                <TouchableOpacity key={t} onPress={async () => { await supabase.rpc("admin_set_account_type", { p_user_id: item.id, p_type: t }); load(search); }}
-                  style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: (item.account_type ?? "USER") === t ? "#CC9C53" : "#333" }}>
-                  <Text style={{ color: "#fff", fontSize: 10 }}>{t}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
-              {[1,3,7,30,0].map((d) => (
-                <TouchableOpacity key={d} onPress={async () => { await supabase.rpc("admin_mute_user_days", { p_user_id: item.id, p_days: d }); load(search); }}
-                  style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: "#444" }}>
-                  <Text style={{ color: "#fff", fontSize: 10 }}>{d === 0 ? "فك الميوت" : `ميوت ${d} يوم`}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            {!item.is_admin && (
-              <TouchableOpacity
-                style={[
-                  styles.banButton,
-                  item.is_banned ? styles.unbanButton : styles.banButtonActive,
-                ]}
-                onPress={() => setBanTarget(item)}
-              >
-                <Text style={styles.banButtonText}>
-                  {item.is_banned ? "فك الحظر" : "حظر"}
+            <View style={styles.userTop}>
+              <View style={styles.userInfo}>
+                <View style={styles.userNameRow}>
+                  <Text style={styles.username} numberOfLines={1}>
+                    {item.username}
+                  </Text>
+                  {item.is_admin ? (
+                    <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
+                  ) : null}
+                  {item.is_banned ? (
+                    <Ionicons name="ban" size={14} color={theme.error} />
+                  ) : null}
+                </View>
+                <Text style={styles.userMeta} numberOfLines={1}>
+                  {item.email ?? "-"}
                 </Text>
-              </TouchableOpacity>
-            )}
+                <Text style={styles.userMeta}>
+                  {item.account_type ?? "USER"}
+                  {item.last_seen_at
+                    ? ` · آخر ظهور ${new Date(item.last_seen_at).toLocaleString("ar-EG")}`
+                    : ""}
+                </Text>
+              </View>
+              {!item.is_admin ? (
+                <TouchableOpacity
+                  style={[
+                    styles.banButton,
+                    item.is_banned ? styles.unbanButton : styles.banButtonActive,
+                  ]}
+                  accessibilityRole="button"
+                  onPress={() => setBanTarget(item)}
+                >
+                  <Text
+                    style={[
+                      styles.banButtonText,
+                      item.is_banned && styles.unbanButtonText,
+                    ]}
+                  >
+                    {item.is_banned ? "فك الحظر" : "حظر"}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            <View style={styles.chipRow}>
+              {ACCOUNT_TYPES.map((t) => {
+                const active = (item.account_type ?? "USER") === t;
+                return (
+                  <TouchableOpacity
+                    key={t}
+                    accessibilityRole="button"
+                    onPress={async () => {
+                      await supabase.rpc("admin_set_account_type", {
+                        p_user_id: item.id,
+                        p_type: t,
+                      });
+                      load(search);
+                    }}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {t}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <View style={styles.chipRow}>
+              {MUTE_DAYS.map((d) => (
+                <TouchableOpacity
+                  key={d}
+                  accessibilityRole="button"
+                  onPress={async () => {
+                    await supabase.rpc("admin_mute_user_days", {
+                      p_user_id: item.id,
+                      p_days: d,
+                    });
+                    load(search);
+                  }}
+                  style={[styles.chip, styles.muteChip]}
+                >
+                  <Text style={styles.chipText}>
+                    {d === 0 ? "فك الميوت" : `ميوت ${d} يوم`}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         )}
       />
@@ -369,92 +535,188 @@ export default function AdminDashboardScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.background, padding: 16 },
+    container: { flex: 1, backgroundColor: theme.background, padding: SPACING.lg },
     center: {
       flex: 1,
       backgroundColor: theme.background,
       alignItems: "center",
       justifyContent: "center",
-      padding: 24,
-      gap: 8,
+      padding: SPACING.xxl,
+      gap: SPACING.sm,
     },
-    errorText: { ...TYPOGRAPHY.body, color: theme.error, textAlign: "center" },
-    sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 16, marginBottom: 8 },
-  feedbackCard: {
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
-    gap: 6,
-  },
-  feedbackUnread: { borderColor: theme.primary },
-  feedbackMeta: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
-  feedbackMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  hint: {
+    sectionTitle: {
+      ...TYPOGRAPHY.h4,
+      color: theme.textPrimary,
+      textAlign: "right",
+      marginTop: SPACING.lg,
+      marginBottom: SPACING.sm,
+    },
+    errorRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      backgroundColor: theme.errorWash,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
+      borderRadius: RADIUS.md,
+      paddingVertical: SPACING.sm,
+      paddingHorizontal: SPACING.md,
+      marginTop: SPACING.sm,
+    },
+    errorText: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.error,
+      textAlign: "right",
+      flex: 1,
+    },
+    hint: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textSecondary,
       textAlign: "center",
-      marginTop: 16,
+      marginTop: SPACING.md,
     },
-    cards: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+    cards: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm },
     card: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 12,
+      backgroundColor: theme.card,
+      borderColor: theme.goldHairline,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.card,
+      padding: SPACING.md,
       minWidth: "30%",
       flexGrow: 1,
       alignItems: "center",
+      gap: 2,
     },
     cardValue: { ...TYPOGRAPHY.h2, color: theme.primary },
-    cardLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+    cardLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "center" },
+    listCard: {
+      backgroundColor: theme.card,
+      borderColor: theme.goldHairline,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.card,
+      paddingHorizontal: SPACING.md,
+    },
+    listRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: MIN_TOUCH_TARGET,
+      gap: SPACING.md,
+    },
+    listRowDivider: { borderBottomWidth: BORDER.hairline, borderBottomColor: theme.separator },
+    listRowLabel: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    listRowValue: { ...TYPOGRAPHY.body, color: theme.primary },
     search: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderWidth: 1,
-      borderRadius: 12,
-      paddingHorizontal: 14,
+      backgroundColor: theme.inputBackground,
+      borderColor: theme.goldHairline,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.md,
+      paddingHorizontal: SPACING.lg,
       minHeight: 48,
-      marginTop: 14,
+      marginTop: SPACING.lg,
       color: theme.textPrimary,
       textAlign: "right",
       ...TYPOGRAPHY.body,
     },
     copyButton: {
-      backgroundColor: theme.primary,
-      borderRadius: 12,
+      backgroundColor: theme.primaryFill,
+      borderRadius: RADIUS.md,
       minHeight: 48,
       alignItems: "center",
       justifyContent: "center",
-      marginTop: 10,
-      marginBottom: 14,
+      marginTop: SPACING.sm,
+      marginBottom: SPACING.md,
     },
-    copyButtonText: { ...TYPOGRAPHY.body, color: theme.onPrimary },
+    copyButtonText: { ...TYPOGRAPHY.body, color: theme.onPrimaryFill },
+    feedbackCard: {
+      backgroundColor: theme.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      padding: SPACING.md,
+      marginBottom: SPACING.sm,
+      gap: 6,
+    },
+    feedbackUnread: { borderColor: theme.goldBorder, backgroundColor: theme.primarySoft },
+    feedbackMeta: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+    },
+    feedbackMessage: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    reportActions: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: SPACING.sm,
+      marginTop: 2,
+    },
+    smallPill: {
+      minHeight: 36,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    smallPillText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
+    dangerPill: { backgroundColor: theme.errorWash, borderColor: theme.errorBorder },
+    dangerPillText: { color: theme.error },
     userRow: {
+      backgroundColor: theme.card,
+      borderColor: theme.goldHairline,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.card,
+      padding: SPACING.md,
+      marginBottom: SPACING.sm,
+      gap: SPACING.sm,
+    },
+    userTop: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 12,
-      marginBottom: 8,
-      gap: 10,
+      gap: SPACING.md,
     },
-    userInfo: { flex: 1, alignItems: "flex-end" },
-    username: { ...TYPOGRAPHY.body, color: theme.textPrimary },
-    userMeta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+    userInfo: { flex: 1, alignItems: "flex-end", gap: 2 },
+    userNameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+    username: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    userMeta: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
+    chipRow: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 6,
+    },
+    chip: {
+      minHeight: 36,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chipActive: {
+      backgroundColor: theme.primaryFill,
+      borderColor: theme.primaryFill,
+    },
+    muteChip: { backgroundColor: theme.surface },
+    chipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+    chipTextActive: { color: theme.onPrimaryFill },
     banButton: {
-      borderRadius: 10,
-      minHeight: 44,
-      paddingHorizontal: 14,
+      borderRadius: RADIUS.md,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: SPACING.md,
       alignItems: "center",
       justifyContent: "center",
     },
     banButtonActive: { backgroundColor: theme.error },
     unbanButton: { backgroundColor: theme.success },
-    banButtonText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary },
+    banButtonText: { ...TYPOGRAPHY.bodySmall, color: theme.onError },
+    unbanButtonText: { color: theme.onSuccess },
   });
