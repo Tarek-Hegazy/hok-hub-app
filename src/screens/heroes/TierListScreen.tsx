@@ -24,13 +24,13 @@ export default function TierListScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+      <View style={styles.filters}>
         {LANES.map((l) => (
           <TouchableOpacity key={l} onPress={() => setLane(l)} style={[styles.chip, lane === l && styles.chipActive]}>
             <Text style={[styles.chipText, lane === l && styles.chipTextActive]}>{l}</Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
+      </View>
       {TIERS.map((tier) => {
         const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)));
         if (!list.length) return null;
@@ -55,8 +55,9 @@ export default function TierListScreen() {
 }
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   container: { padding: 15, paddingBottom: 40, backgroundColor: theme.background, flexGrow: 1 },
-  filters: { flexDirection: "row-reverse", gap: 8, paddingBottom: 14, flexGrow: 1, justifyContent: "flex-start" },
-  chip: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: theme.surface },
+  filters: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
+  chipActiveLane: {},
+  chip: { borderWidth: 1, borderColor: theme.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 36, justifyContent: "center", paddingVertical: 7, backgroundColor: theme.surface },
   chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
   chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
