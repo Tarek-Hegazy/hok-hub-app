@@ -74,11 +74,10 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   ];
   const [rowWidth, setRowWidth] = useState(0);
   const [rankWidth, setRankWidth] = useState(0);
-  const [teamWidth, setTeamWidth] = useState(0);
   const [idWidth, setIdWidth] = useState(0);
   const [chipWidths, setChipWidths] = useState<number[]>([]);
   const fixedWidth =
-    rankWidth + teamWidth + idWidth + (rank ? GAP : 0) + (teamTag ? GAP : 0) + GAP;
+    rankWidth + idWidth + (rank ? GAP : 0) + GAP;
   const room = rowWidth > 0 && fixedWidth > 0 ? rowWidth - fixedWidth : Number.POSITIVE_INFINITY;
   const budget = Number.isFinite(room) ? room - 30 : room;
   const shown: number[] = [];
@@ -132,6 +131,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                           ? <GradientText colors={usernameColors} style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</GradientText>
                           : <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{author.username}</Text>}
                         {!!accountTypeLabel && <Text style={styles.communityRoleBadge}>{accountTypeLabel}</Text>}
+                        <TeamTagBadge tag={teamTag} compact />
                       </View>
                       {/* One line under the name: rank, team tag, the hero and role
                           chips, then the ID. The ID is the first thing that gives
@@ -143,9 +143,6 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
                             <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>
                           </View>
                         )}
-                        <View onLayout={(e) => setTeamWidth(e.nativeEvent.layout.width)}>
-                          <TeamTagBadge tag={teamTag} />
-                        </View>
                         {shown.map((index) => (
                           <View key={chips[index].key} style={styles.tagChip}>
                             <Text style={styles.tagChipText} numberOfLines={1}>{chips[index].label}</Text>
@@ -215,15 +212,15 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   },
   communityRoleBadge: {
     fontFamily: APP_FONT.bold,
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 9,
+    lineHeight: 12,
     color: "#FFFFFF",
     backgroundColor: "rgba(20,24,33,0.82)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.4)",
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 5,
+    paddingHorizontal: 4,
+    paddingVertical: 0,
+    borderRadius: 4,
     overflow: "hidden",
   },
   // A single line that never wraps: chips keep their size, the ID shrinks and
