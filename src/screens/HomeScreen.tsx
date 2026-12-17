@@ -35,6 +35,7 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
+import SectionEditGate from "../components/admin/SectionEditGate";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
@@ -134,6 +135,9 @@ export default function HomeScreen() {
             },
           ]}
         >
+          <View style={styles.editRow}>
+            <SectionEditGate permissionKey="ui.carousel" title="كاروسيل الرئيسية" />
+          </View>
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
           <View style={styles.sectionHead}>
             <View style={styles.sectionHeadRight}>
@@ -142,6 +146,9 @@ export default function HomeScreen() {
                 <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
                 <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
               </View>
+            </View>
+            <View style={styles.editRowInline}>
+              <SectionEditGate permissionKey="ui.sections" title="الأقسام" />
             </View>
           </View>
           <View style={styles.gridContainer}>
@@ -163,6 +170,9 @@ export default function HomeScreen() {
                 </View>
               );
             })}
+          </View>
+          <View style={styles.editRow}>
+            <SectionEditGate permissionKey="ui.tier_list" title="تير ليست" />
           </View>
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
@@ -194,6 +204,8 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       marginBottom: 10,
     },
+    editRow: { alignItems: "flex-start", marginTop: 8 },
+    editRowInline: { marginStart: 10 },
     sectionHead: {
       // Right-packed in both directions: native flips row order under RTL,
       // the web build does not, so each case is stated rather than inherited.

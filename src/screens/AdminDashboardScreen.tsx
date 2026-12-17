@@ -85,6 +85,18 @@ export default function AdminDashboardScreen() {
             onPress={() => navigation.navigate("AdminCustomization")}
           />
           <AdminCard
+            title="تعديل الصلاحيات"
+            subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
+            icon="key-outline"
+            onPress={() => navigation.navigate("AdminPermissions")}
+          />
+          <AdminCard
+            title="تعديل الأقسام"
+            subtitle="سويتشات التعديل لأقسام التطبيق"
+            icon="options-outline"
+            onPress={() => navigation.navigate("AdminSections")}
+          />
+          <AdminCard
             title="إدارة المستخدمين"
             subtitle="بحث، أدوار، ميوت وحظر"
             icon="people-outline"

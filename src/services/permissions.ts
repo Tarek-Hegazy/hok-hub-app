@@ -1,0 +1,134 @@
+// src/services/permissions.ts
+//
+// مصدر الصلاحيات في التطبيق: جدول permissions_catalog (كل مفتاح ووصفه)،
+// جدول account_type_permissions (مين عنده إيه)، ودالة has_permission على السيرفر.
+// أي شاشة عايزة تسأل «ده مسموح؟» بتستخدم resolvePermission أو الهوك
+// useHasPermission، مش بتقرأ الجداول بنفسها.
+
+import { supabase } from "../lib/supabaseClient";
+
+export interface PermissionRow {
+  key: string;
+  label_ar: string;
+  description_ar: string | null;
+  category: string;
+  sort_order: number;
+}
+
+/** أنواع الحسابات اللي بتظهر في شاشة الصلاحيات، بنفس ترتيب الشيبس. */
+export const PERMISSION_ACCOUNT_TYPES: { value: string; label: string }[] = [
+  { value: "USER", label: "لاعب / عضو" },
+  { value: "MODERATOR", label: "مشرف" },
+  { value: "STREAMER", label: "ستريمر" },
+  { value: "CONTENT_CREATOR", label: "صانع محتوى" },
+  { value: "SHOP_OWNER", label: "صاحب متجر" },
+  { value: "ADMIN", label: "إدارة" },
+];
+
+const CATEGORY_LABELS: Record<string, string> = {
+  ui: "التحكم في الواجهة",
+  content: "المحتوى",
+  community: "الكوميونيتي",
+  admin: "الإدارة",
+  team: "الفرق",
+  shop: "المتجر",
+};
+
+export const permissionCategoryLabel = (category: string): string =>
+  CATEGORY_LABELS[category] ?? category;
+
+export async function fetchPermissionsCatalog(): Promise<PermissionRow[]> {
+  const { data, error } = await supabase
+    .from("permissions_catalog")
+    .select("key,label_ar,description_ar,category,sort_order")
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as PermissionRow[];
+}
+
+export async function fetchAccountTypePermissions(
+  accountType: string,
+): Promise<Record<string, boolean>> {
+  const { data, error } = await supabase
+    .from("account_type_permissions")
+    .select("permission_key,enabled")
+    .eq("account_type", accountType);
+  if (error) throw error;
+  const map: Record<string, boolean> = {};
+  for (const row of (data ?? []) as { permission_key: string; enabled: boolean }[]) {
+    map[row.permission_key] = row.enabled === true;
+  }
+  return map;
+}
+
+export async function setAccountTypePermission(
+  accountType: string,
+  permissionKey: string,
+  enabled: boolean,
+): Promise<void> {
+  const { error } = await supabase.from("account_type_permissions").upsert(
+    {
+      account_type: accountType,
+      permission_key: permissionKey,
+      enabled,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "account_type,permission_key" },
+  );
+  if (error) throw error;
+  clearPermissionCache();
+}
+
+const cache = new Map<string, boolean>();
+const inflight = new Map<string, Promise<boolean>>();
+
+/**
+ * هل نوع الحساب ده عنده الصلاحية دي؟
+ * الأدمن دايمًا true. غير كده بنسأل دالة has_permission على السيرفر، ولو الدالة
+ * لسه مش موجودة (قبل ما الداتا تتظبط) بنقرأ الجدول مباشرة، ولو ده كمان مش متاح
+ * بنرجع false — الافتراضي دايمًا مقفول.
+ */
+export async function resolvePermission(
+  accountType: string | null | undefined,
+  key: string,
+): Promise<boolean> {
+  const type = String(accountType ?? "USER").trim().toUpperCase();
+  if (type === "ADMIN") return true;
+  const cacheKey = `${type}|${key}`;
+  const cached = cache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const pending = inflight.get(cacheKey);
+  if (pending) return pending;
+
+  const run = (async () => {
+    for (const args of [{ key }, { p_key: key }, { permission_key: key }]) {
+      const { data, error } = await supabase.rpc("has_permission", args as never);
+      if (!error) return data === true;
+    }
+    const { data, error } = await supabase
+      .from("account_type_permissions")
+      .select("enabled")
+      .eq("account_type", type)
+      .eq("permission_key", key)
+      .maybeSingle();
+    if (error) return false;
+    return (data as { enabled?: boolean } | null)?.enabled === true;
+  })()
+    .then((value) => {
+      cache.set(cacheKey, value);
+      inflight.delete(cacheKey);
+      return value;
+    })
+    .catch(() => {
+      inflight.delete(cacheKey);
+      return false;
+    });
+
+  inflight.set(cacheKey, run);
+  return run;
+}
+
+export function clearPermissionCache(): void {
+  cache.clear();
+  inflight.clear();
+}
