@@ -75,7 +75,9 @@ export default function MarqueeText({ text, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  box: { width: "100%", overflow: "hidden" },
+  // The card aligns its children to the far edge, so the box has to stretch
+  // itself to the card width or it would size to the text and never clip.
+  box: { alignSelf: "stretch", overflow: "hidden" },
   track: { flexDirection: "row", alignItems: "center" },
   text: { flexShrink: 0, textAlign: "right" },
 });
