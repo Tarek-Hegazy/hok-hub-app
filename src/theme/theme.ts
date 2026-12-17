@@ -139,6 +139,15 @@ export interface ThemeColors {
   skeletonHighlight: string;
   primarySoft: string;
 
+  // ألوان أسماء المستخدمين حسب نوع الحساب (مصدر واحد لكل الشاشات)
+  nameAdmin: string;
+  nameAdminOnImage: string;
+  nameModerator: string;
+  nameStreamer: string;
+  nameCreator: string;
+  nameShopStart: string;
+  nameShopEnd: string;
+
   // Overlay
   overlay: string;
   backdrop: string;
@@ -163,6 +172,14 @@ export const darkColors: ThemeColors = {
   onPrimary: "#1A1408",
   primaryFill: "#E7C27A",
   onPrimaryFill: "#1A1408",
+
+  nameAdmin: "#FF6675",
+  nameAdminOnImage: "#E0564C",
+  nameModerator: "#FF6675",
+  nameStreamer: "#E2B84A",
+  nameCreator: "#E2B84A",
+  nameShopStart: "#8FDCFF",
+  nameShopEnd: "#2E9BFF",
 
   accent: "#D9B87C",
   onAccent: "#1A1408",
@@ -274,6 +291,14 @@ export const lightColors: ThemeColors = {
   primaryLight: "#D6B477",
   primaryDark: "#704A1D",
   onPrimary: "#FFFFFF",
+  nameAdmin: "#B42332",
+  nameAdminOnImage: "#E0564C",
+  nameModerator: "#B42332",
+  nameStreamer: "#805600",
+  nameCreator: "#805600",
+  nameShopStart: "#2E9BFF",
+  nameShopEnd: "#1F6FD0",
+
   primaryFill: "#E7C27A",
   onPrimaryFill: "#1A1408",
 

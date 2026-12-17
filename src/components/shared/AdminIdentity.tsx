@@ -40,6 +40,7 @@ export function getAdminRingStyle(
 /** أحمر دموي مقروء على البانر الغامق (4.6:1 على أغمق سكريم). */
 export const ADMIN_NAME_ON_IMAGE = "#E0564C";
 
+
 export function getAdminNameStyle(
   theme: ThemeColors,
   variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
@@ -50,7 +51,7 @@ export function getAdminNameStyle(
     // اسم الإدارة على البانر بلونه الأحمر الدموي. الدرجة أفتح شوية من الأحمر
     // الغامق عشان تفضل فوق 4.5:1 على السكريم الغامق، ومعاها ظل خفيف.
     return {
-      color: onImage ? ADMIN_NAME_ON_IMAGE : theme.textPrimary,
+      color: onImage ? theme.nameAdminOnImage : theme.nameAdmin,
       fontFamily: APP_FONT.bold,
       ...(onImage
         ? { textShadowColor: "rgba(0,0,0,0.85)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }
