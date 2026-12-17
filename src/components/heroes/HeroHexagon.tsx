@@ -9,8 +9,18 @@ const SIZE = 168, C = SIZE / 2, R = 48;
 const TIER_SCORE: Record<string, number> = { S: 1, A: 0.8, B: 0.6, C: 0.4, D: 0.2 };
 
 function num(v: unknown): number {
+  if (typeof v === "string") {
+    const cleaned = v.replace(/[%,\s]/g, "");
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  }
   const n = typeof v === "number" ? v : Number(v);
   return Number.isFinite(n) ? n : 0;
+}
+/** Rates arrive either as 0.5053 or as "50.53%"; normalise both to 0..1. */
+function pct(v: unknown): number {
+  const n = num(v);
+  return n > 1 ? n / 100 : n;
 }
 function point(i: number, ratio: number): [number, number] {
   const a = (Math.PI / 3) * i - Math.PI / 2;
@@ -21,9 +31,9 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
   const { theme } = useTheme();
   const stats: any = typeof hero.stats === "string" ? JSON.parse(hero.stats || "{}") : hero.stats || {};
   const axes = [
-    { label: "الفوز", value: Math.min(1, Math.max(0, (num(stats.winRate) - 0.4) / 0.2)) },
-    { label: "الاختيار", value: Math.min(1, num(stats.showRate) / 0.05) },
-    { label: "الحظر", value: Math.min(1, num(stats.banRate) / 0.1) },
+    { label: "الفوز", value: Math.min(1, Math.max(0, (pct(stats.winRate ?? (hero as any).win_rate) - 0.4) / 0.2)) },
+    { label: "الاختيار", value: Math.min(1, pct(stats.showRate ?? (hero as any).pick_rate) / 0.05) },
+    { label: "الحظر", value: Math.min(1, pct(stats.banRate ?? (hero as any).ban_rate) / 0.1) },
     { label: "الصعوبة", value: Math.min(1, num(hero.difficulty) / 5) },
     { label: "التيير", value: TIER_SCORE[(hero.tier || "C").toUpperCase()] ?? 0.4 },
     { label: "الشعبية", value: Math.min(1, num(hero.heartsCount) / 100) },
