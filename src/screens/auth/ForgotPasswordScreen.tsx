@@ -108,6 +108,7 @@ export default function ForgotPasswordScreen() {
         onPress={() => void send()}
         style={styles.primary}
       />
+      <Text style={styles.helper}>مش لاقي الإيميل؟ بص في السبام</Text>
     </AuthScaffold>
   );
 }
@@ -121,6 +122,14 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 13,
       lineHeight: 21,
       color: theme.textSecondary,
+      textAlign: "center",
+    },
+    helper: {
+      marginTop: 10,
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.textMuted,
       textAlign: "center",
     },
     secondary: {
