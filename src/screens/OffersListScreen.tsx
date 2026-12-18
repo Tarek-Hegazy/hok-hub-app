@@ -28,6 +28,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supabase
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 🔹 4. استيراد النوع
 import { ThemeColors } from "../theme/theme";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import NoInternetState from "../components/shared/NoInternetState";
 
 // --- مكون الكارت (هنا كل التعديلات) ---
 const OfferCard = ({
@@ -41,6 +43,7 @@ const OfferCard = ({
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>(); // 🔹 5. تعريف الـ dispatch
+  const isConnected = useNetworkStatus();
 
   // 🔹 6. state عشان نتحكم في ظهور المودل
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -56,6 +59,11 @@ const OfferCard = ({
   // 🔹 7. دالة المسح الجديدة (اللي المودل هيناديها)
   const handleConfirmDelete = async () => {
     setDeleteModalVisible(false); // 1. اقفل المودل
+    // الحذف محتاج نت: بنوقف قبل أي محاولة إرسال.
+    if (isConnected === false) {
+      Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "الحذف مش هينفع من غير نت." });
+      return;
+    }
     try {
       // 2. نادي الـ Thunk
       await dispatch(deleteChargeOffer()).unwrap();
@@ -144,6 +152,7 @@ export default function OffersListScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>(); // 🔹 5. تعريف الـ dispatch هنا
+  const isConnected = useNetworkStatus();
   const styles = createStyles(theme);
   // 1. جلب الداتا من Redux
   const { offers, status } = useSelector(
@@ -199,6 +208,18 @@ export default function OffersListScreen() {
   }, [status, dispatch]);
 
   // 2. التحميل (Loading)
+  if (isConnected === false && offers.length === 0) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <CustomHeader
+          title="عروض شركاء"
+          subtitle="عروض من شركاء — الاتفاق والدفع برّه التطبيق"
+          canGoBack={navigation.canGoBack()}
+        />
+        <NoInternetState onRetry={() => void dispatch(fetchAllChargeOffers())} />
+      </View>
+    );
+  }
   if (status === "loading" || status === "idle") {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
