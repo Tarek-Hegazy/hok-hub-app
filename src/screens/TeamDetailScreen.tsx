@@ -368,7 +368,9 @@ export default function TeamDetailScreen() {
       .subscribe();
     // الشبكة الاحتياطية: إعادة مزامنة كل دقيقة بدل كل ١٥ ثانية (تغطي أي رسالة
     // ضاعت لو الـrealtime قطع، من غير ما نضرب السيرفر ٤ مرات في الدقيقة).
-    const timer = setInterval(() => void loadMessages(), 60000);
+    // قناة الشات بتحط الرسائل الجديدة فورًا؛ البول ده شبكة أمان بس لو
+    // الـsocket قطع (كان ٦٠ ثانية = طلب كل دقيقة بلا داعي).
+    const timer = setInterval(() => void loadMessages(), 300000);
     return () => { void supabase.removeChannel(channel); clearInterval(timer); };
   }, [isMember, teamId, loadMessages]);
   useEffect(() => { if (isLeader) void loadRequests(); }, [isLeader, loadRequests]);

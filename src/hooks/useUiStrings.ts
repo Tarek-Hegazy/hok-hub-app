@@ -5,10 +5,15 @@
 
 import { useEffect, useState } from "react";
 import { fetchUiStrings } from "../services/uiStrings";
+import { subscribeContent } from "../lib/contentRefresh";
 
 export default function useUiStrings(defaults: Record<string, string>): Record<string, string> {
   const [overrides, setOverrides] = useState<Record<string, string>>({});
+  // بيتغيّر لما الأدمن يعدّل نص في ui_strings (عبر قناة الريل تايم).
+  const [refreshKey, setRefreshKey] = useState(0);
   const signature = Object.keys(defaults).sort().join("|");
+
+  useEffect(() => subscribeContent("strings", () => setRefreshKey((key) => key + 1)), []);
 
   useEffect(() => {
     let alive = true;
@@ -23,7 +28,7 @@ export default function useUiStrings(defaults: Record<string, string>): Record<s
     return () => {
       alive = false;
     };
-  }, [signature]);
+  }, [signature, refreshKey]);
 
   return { ...defaults, ...overrides };
 }

@@ -45,6 +45,7 @@ import { fetchFreeBlocks } from "../services/freeScreen";
 import { FREE_SCREEN_BANNER_SUBTITLE, FREE_SCREEN_BANNER_TITLE, fetchAppSettings } from "../services/appSettings";
 import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
 import { LoadingBadge } from "../components/shared/ScreenSkeletons";
+import { subscribeContent } from "../lib/contentRefresh";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -268,6 +269,16 @@ export default function HomeScreen() {
       route: section.route,
     }));
   }, [homeSections]);
+
+  // تحديثات الأدمن بتوصل فورًا: أقسام/كاروسيل اتغيروا → نعيد القراءة.
+  useEffect(() => {
+    const unsubscribeSections = subscribeContent("sections", () => void loadHomeSections());
+    const unsubscribeCarousel = subscribeContent("carousel", () => void dispatch(fetchCarousel(null)));
+    return () => {
+      unsubscribeSections();
+      unsubscribeCarousel();
+    };
+  }, [loadHomeSections, dispatch]);
 
   // نقرأ آخر عدد محفوظ مرة واحدة، ونحفظ الجديد بعد أي تحميل ناجح.
   useEffect(() => {

@@ -180,7 +180,8 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       }
     };
     void check();
-    const timer = setInterval(() => void check(), 30000);
+    // شارات الطلبات/الرسائل مش محتاجة دقة ٣٠ ثانية — ١٢٠ ثانية كفاية وبتوفر طلبات.
+    const timer = setInterval(() => void check(), 120000);
     // Reading the chat or the requests screen must clear the dot immediately,
     // not on the next 30s tick.
     const unsubscribe = onTeamBadgesChanged(() => void check());

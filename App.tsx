@@ -82,6 +82,7 @@ import { supabase } from "./src/lib/supabaseClient";
 import { logAppError } from "./src/lib/errorLog";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
+import ContentRealtime from "./src/components/shared/ContentRealtime";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
@@ -342,6 +343,7 @@ export default function App() {
             <SafeAreaProvider>
               {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
               <HeroPrefetch />
+              <ContentRealtime />
               <AppContent />
             </SafeAreaProvider>
           </ThemeProvider>
