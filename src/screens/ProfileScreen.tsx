@@ -18,7 +18,6 @@ import { supabase } from "../lib/supabaseClient";
 import UserProfileHeader from "../components/profile/UserProfileHeader";
 import ProfileStats from "../components/profile/ProfileStats";
 import ProfileMenuList from "../components/profile/ProfileMenuList";
-import ProfileAuthActions from "../components/profile/ProfileAuthActions";
 import NameActionsModal from "../components/profile/NameActionsModal";
 import EditGameplayModal from "../components/profile/EditGameplayModal";
 import AvatarActionsModal from "../components/profile/AvatarActionsModal";
@@ -38,6 +37,10 @@ import { fetchRanks } from "../store/slices/ranksSlice";
 
 // A guest renders the same screen as a signed-in user, with placeholder values
 // in place of the account's own. One layout, two data states.
+// للزائر: الاسم نفسه بيبقى «تسجيل الدخول» ويفتح شاشة الدخول — بدل زرار تحت
+// كان بيقعد جنب أيقونة الأحداث الذهبية بشكل مش لطيف.
+const GUEST_HEADER_PROFILE: Profile = { ...({} as Profile), username: "تسجيل الدخول" } as Profile;
+
 const GUEST_PROFILE: Profile = {
   id: "guest",
   updated_at: null,
@@ -352,11 +355,11 @@ export default function ProfileScreen() {
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
         <UserProfileHeader
-          profile={profile ?? GUEST_PROFILE}
+          profile={profile ?? GUEST_HEADER_PROFILE}
           theme={theme}
           editable={!!(session && profile)}
           onAvatarPress={profile ? handleAvatarPress : () => {}}
-          onUsernamePress={profile ? handleUsernamePress : () => {}}
+          onUsernamePress={profile ? handleUsernamePress : () => navigation.navigate("Auth")}
           onTagsPress={() => {}}
           onSettingsPress={handleSettingsPress}
           onBackgroundPress={handleBackgroundPress}
@@ -380,13 +383,7 @@ export default function ProfileScreen() {
                 </View>
               </View>
             </View>
-          <ProfileMenuList theme={theme} />
-          <ProfileAuthActions
-            isLoggedIn={!!session}
-            onSignOut={handleSignOut}
-            loading={loading}
-            theme={theme}
-          />
+          <ProfileMenuList theme={theme} onSignOut={handleSignOut} signingOut={loading} />
         </ScrollView>
       </View>
 
@@ -453,7 +450,7 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    profileTopBlock: { paddingHorizontal: 15, paddingTop: 10 },
+    profileTopBlock: { paddingHorizontal: 15, paddingTop: 0 },
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",

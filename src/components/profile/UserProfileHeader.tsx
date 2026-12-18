@@ -22,7 +22,7 @@ import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import UserName from "../shared/UserName";
-import { getAdminHaloStyle, getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
+import { isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
@@ -132,12 +132,9 @@ export default function UserProfileHeader({
           <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-            {adminIdentity ? (
-              <View style={[styles.adminHalo, getAdminHaloStyle(theme)]} pointerEvents="none" />
-            ) : null}
             <TouchableOpacity
               onPress={onAvatarPress}
-              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme, "a") : null]}
+              style={styles.avatarRing}
             >
               <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
             </TouchableOpacity>

@@ -112,26 +112,14 @@ export default function AdminRing({
   style,
   children,
 }: AdminRingProps) {
-  const { theme } = useTheme();
-  if (!isAdminAccount(accountType)) return <>{children}</>;
-  const ring = getAdminRingStyle(theme, variant);
-  const halo = getAdminHaloStyle(theme);
-  const pad = Number(ring.padding ?? 0);
-  const haloPad = Number(halo.padding ?? 0);
-  return (
-    <View
-      style={[
-        styles.ring,
-        halo,
-        radius ? { borderRadius: radius + pad * 2 + haloPad * 2 } : null,
-        style,
-      ]}
-    >
-      <View style={[styles.ring, ring, radius ? { borderRadius: radius + pad } : null]}>
-        {children}
-      </View>
-    </View>
-  );
+  // الإطار المتوهج (دهبي + هالة حمرا) اتشال بقرار من طارق 18 ديسمبر: شكله في
+  // شاشة البروفايل مش مظبوط. المكوّن والستايلات لسه موجودين للرجوع ليهم بعدين،
+  // بس AdminRing نفسه مابيرسمش أي إطار دلوقتي وبيعدّي الصورة زي ما هي.
+  void accountType;
+  void radius;
+  void variant;
+  void style;
+  return <>{children}</>;
 }
 
 const styles = StyleSheet.create({
