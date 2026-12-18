@@ -41,6 +41,7 @@ import GradientText from "../components/shared/GradientText";
 import { LinearGradient } from "expo-linear-gradient";
 import UserAvatar from "../components/profile/UserAvatar";
 import UserName from "../components/shared/UserName";
+import { bylineNamePill } from "../components/shared/OwnerIdentityRow";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 
 const EVENT_LABEL_SUGGESTIONS = ["بطولة", "تقديم", "بث مباشر", "تبادل أكواد", "تنويه"];
@@ -276,13 +277,13 @@ export default function CommunityScreen({ route }: Props) {
         <AdminRing accountType={author.account_type} radius={16}>
           <UserAvatar avatarUri={author.avatar_url} border={null} size={32} showBorder={!admin} />
         </AdminRing>
-        <View style={styles.authorNamePill}>
+        <View style={[styles.authorNamePill, bylineNamePill(theme, mode === "light" ? "light" : "dark")]}>
           <UserName
             name={author.username}
             accountType={author.account_type}
             bold={admin}
             numberOfLines={1}
-            style={[styles.authorName, styles.authorNameOnPill]}
+            style={[styles.authorName]}
           />
         </View>
         {teamTags[author.id] || communityType ? (
@@ -629,10 +630,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   },
   authorName: { fontFamily: APP_FONT.bold, fontSize: TYPE.body },
   authorNamePill: {
-    backgroundColor: theme.inkPill,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
     flexShrink: 1,
   },
   badgeCluster: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
