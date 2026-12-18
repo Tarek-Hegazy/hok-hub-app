@@ -126,11 +126,13 @@ function SectionRow({ section }: { section: SectionDef }) {
 function HomeSectionsPanel() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  // بس الأقسام العلوية في الرئيسية: لا explore.* ولا صف الكروت الصغير.
   const [sections, setSections] = useState<HomeSection[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = React.useCallback(async () => {
-    setSections(await fetchHomeSections());
+    const rows = await fetchHomeSections();
+    setSections(rows.filter((row) => row.scope === "home" && row.row === "tiles"));
   }, []);
 
   React.useEffect(() => {
