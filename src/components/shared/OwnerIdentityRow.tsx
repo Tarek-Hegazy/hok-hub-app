@@ -168,7 +168,7 @@ const createStyles = (theme: ThemeColors) =>
   row: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    gap: 8,
+    gap: 3,
     alignSelf: "flex-start",
     paddingVertical: 2,
     minHeight: 36,
