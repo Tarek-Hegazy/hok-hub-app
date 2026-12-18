@@ -66,14 +66,14 @@ export default function VideoCard({ video, onPress }: Props) {
           {video.channelName || "غير معروف"}
         </Text>
         <Text style={styles.metaText} numberOfLines={1}>
-          {viewCount > 0 && ` ${viewCount.toLocaleString()} مشاهدة`}
+          {viewCount > 0 && ` ${viewCount.toLocaleString("ar-EG")} مشاهدة`}
         </Text> */}
         <View style={styles.metaRow}>
           {!!localizedText(video.channelName) && <Text style={styles.creatorName}>{localizedText(video.channelName)}</Text>}
 
           {!!viewCount && (
             <Text style={styles.metaText}>
-              {viewCount.toLocaleString()} مشاهدة
+              {viewCount.toLocaleString("ar-EG")} مشاهدة
             </Text>
           )}
         </View>

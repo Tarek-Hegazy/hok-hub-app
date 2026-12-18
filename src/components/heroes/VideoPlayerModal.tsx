@@ -170,7 +170,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
 
               <Text style={styles.statsText}>
                 {viewCount !== null
-                  ? displayText(` ${viewCount.toLocaleString()} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`)
+                  ? displayText(` ${viewCount.toLocaleString("ar-EG")} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`)
                   : "..."}
               </Text>
             </View>}
@@ -181,7 +181,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
           <Ionicons name="eye-outline" size={20} color={theme.textHighlight} />
           <Text style={styles.statsText}>
             {viewCount !== null
-              ? displayText(` ${viewCount.toLocaleString()} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`)
+              ? displayText(` ${viewCount.toLocaleString("ar-EG")} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`)
               : "..."}
           </Text>
         </View> */}
