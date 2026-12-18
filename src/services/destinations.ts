@@ -61,7 +61,7 @@ export const STATIC_SCREENS: Destination[] = [
   { value: "EmblemsList", label: "الأركانا", group: "شاشات" },
   { value: "RedeemCodes", label: "أكواد الاسترداد", group: "شاشات" },
   { value: "BuildCompare", label: "قارن البيلد", group: "شاشات" },
-  { value: "AccountMarket", label: "سوق الحسابات", group: "شاشات" },
+  { value: "AccountMarket", label: "عروض شركاء", group: "شاشات" },
   { value: "OffersList", label: "العروض", group: "شاشات" },
   { value: "Teams", label: "الفرق", group: "شاشات" },
 ];

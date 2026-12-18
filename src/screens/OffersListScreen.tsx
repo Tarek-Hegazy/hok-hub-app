@@ -31,6 +31,7 @@ import { AppNavigationProp } from "../navigation/types";
 import Toast from "react-native-toast-message"; // 🔹 3. إضافة التوست
 import ConfirmationModal from "../components/shared/ConfirmationModal"; // 🔹 4. استيراد المودل بتاعك
 import CustomHeader from "../components/shared/CustomHeader";
+import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { LinearGradient } from "expo-linear-gradient";
 import { PAGE_TYPE, SECTION_TYPE } from "../theme/typography";
 import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supabase
@@ -218,8 +219,8 @@ export default function OffersListScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
         <CustomHeader
-          title="عروض الشحن"
-          subtitle="متاجر الشحن المعتمدة وأسعارها"
+          title="عروض شركاء"
+          subtitle="عروض من شركاء — الاتفاق والدفع برّه التطبيق"
           canGoBack={navigation.canGoBack()}
         />
         <LoadingSkeleton label="جاري تحميل العروض..."><OffersSkeleton /></LoadingSkeleton>
@@ -235,10 +236,11 @@ export default function OffersListScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <CustomHeader
-        title="عروض الشحن"
-        subtitle="متاجر الشحن المعتمدة وأسعارها"
+        title="عروض شركاء"
+        subtitle="عروض من شركاء — الاتفاق والدفع برّه التطبيق"
         canGoBack={navigation.canGoBack()}
       />
+      <PartnerDisclaimer />
       <FlatList
         data={offers}
         keyExtractor={(item) => item.id}
@@ -247,7 +249,7 @@ export default function OffersListScreen() {
         )}
         ListEmptyComponent={
           <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-            لا توجد عروض شحن متاحة حالياً.
+            لا توجد عروض شركاء متاحة حالياً.
           </Text>
         }
         // عرض واحد بس بيبان كأن الشاشة ناقصة/لسه بتحمّل. التلميح ده بيوضح إن

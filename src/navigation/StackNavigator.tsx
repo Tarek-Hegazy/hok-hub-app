@@ -180,7 +180,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AccountMarket"
         component={AccountMarketScreen}
-        options={{ title: "سوق الحسابات" }}
+        options={{ title: "عروض شركاء" }}
       />
       <Stack.Screen
         name="AccountOfferDetail"

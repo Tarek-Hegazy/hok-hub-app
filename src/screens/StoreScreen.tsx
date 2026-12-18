@@ -35,15 +35,15 @@ export default function StoreScreen() {
     {
       key: "offers",
       icon: "diamond-outline",
-      title: "عروض الشحن",
-      description: "عروض شحن من شركائنا — التواصل والدفع برّه التطبيق.",
+      title: "عروض شركاء",
+      description: "عروض من شركاء — التواصل والدفع برّه التطبيق.",
       onPress: () => navigation.navigate("OffersList"),
     },
     {
       key: "accounts",
       icon: "people-outline",
-      title: "سوق الحسابات",
-      description: "تصفح عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
+      title: "عروض شركاء — حسابات",
+      description: "عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
       onPress: () => navigation.navigate("AccountMarket"),
     },
   ];

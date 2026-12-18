@@ -23,6 +23,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import LoadErrorState from "../components/shared/LoadErrorState";
+import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { I18nManager } from "react-native";
@@ -86,6 +87,7 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
             <Text style={[styles.negotiableChip, { color: "#7F5827" }]}>تفاوض</Text>
           )}
         </View>
+        <PartnerDisclaimer compact />
         <View style={styles.cardMetaRow}>
           <Text style={styles.cardMeta}>{rankNameAr(offer.rank_key)}</Text>
           <Text style={styles.cardMeta}>{offer.skins_count} سكين</Text>
@@ -442,7 +444,9 @@ export default function AccountMarketScreen() {
       {loading ? (
         <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
       ) : (
-        <FlatList
+        <>
+          <PartnerDisclaimer />
+          <FlatList
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           data={offers}
@@ -484,7 +488,8 @@ export default function AccountMarketScreen() {
               <ActivityIndicator color={theme.primary} style={{ marginVertical: 16 }} />
             ) : null
           }
-        />
+          />
+        </>
       )}
 
       <TouchableOpacity style={styles.fab} onPress={onFabPress} activeOpacity={0.9}>
