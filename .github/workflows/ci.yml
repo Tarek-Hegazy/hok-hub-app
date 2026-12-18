@@ -1,0 +1,52 @@
+# .github/workflows/ci.yml
+# فحص أساسي على كل دفعة وكل pull request: تايب-تشيك، بناء الويب، والاختبارات.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck · Web export · Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # نفس خطوة البناء اللي في vercel.json بالظبط، عشان أي كسر يبان هنا قبل النشر.
+      - name: Web export
+        env:
+          EXPO_NO_TELEMETRY: "1"
+        run: |
+          node scripts/decode-logo.js
+          npx expo export --platform web
+
+      # jest وjest-expo مش موجودين في devDependencies (عشان منلمسش package-lock)،
+      # فبنجيبهم هنا من غير ما نسجّلهم.
+      - name: Install test toolchain
+        run: npm install --no-save --no-package-lock --no-audit --no-fund jest@29.7.0 jest-expo@54.0.18
+
+      - name: Unit tests
+        run: npm test
