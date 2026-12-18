@@ -23,6 +23,9 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error("Supabase URL and Anon Key must be provided in .env file");
 }
 
+// الفحص الحقيقي للإنترنت بيستخدم نفس الـURL والمفتاح على endpoint صغير.
+export { SUPABASE_URL, SUPABASE_ANON_KEY };
+
 // إنشاء وتصدير الـ client الخاص بـ Supabase
 // هذا هو المتغير الذي سنستخدمه في جميع أنحاء التطبيق للتواصل مع Supabase
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
