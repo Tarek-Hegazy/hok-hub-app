@@ -24,6 +24,7 @@ import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, PAGE_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import { RootState } from "../store/store";
@@ -52,6 +53,17 @@ export default function TeamsScreen() {
   const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
+
+  // أول حاجة: نعرض آخر قايمة محفوظة (لو موجودة) قبل أي طلب شبكة.
+  useEffect(() => {
+    let alive = true;
+    void readCache<Team[]>(CACHE_KEYS.teams).then((cached) => {
+      if (alive && cached && cached.length) setTeams((current) => (current.length ? current : cached));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [refreshing, setRefreshing] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [forMe, setForMe] = useState(false);
@@ -96,6 +108,8 @@ export default function TeamsScreen() {
         session?.user.id ? fetchMyTeamId(session.user.id) : Promise.resolve(null),
       ]);
       setTeams(list);
+      // آخر قايمة ناجحة بتتحفظ عشان تتعرض من غير نت.
+      void saveCache(CACHE_KEYS.teams, list);
       setMyTeamId(mine);
       if (mine && session?.user.id) {
         const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
@@ -295,7 +309,9 @@ export default function TeamsScreen() {
     if (!result.canceled) setImageUri(result.assets[0].uri);
   };
 
-  if (isConnected === false) {
+  // شاشة «مفيش اتصال» بقت للحالة اللي مفيش فيها كاش خالص؛ لو فيه قايمة محفوظة
+  // بتتعرض عادي مع شريط الأوفلاين فوق.
+  if (isConnected === false && teams.length === 0) {
     return (
       <ScreenContainer>
         <NoInternetState onRetry={() => void load()} />
