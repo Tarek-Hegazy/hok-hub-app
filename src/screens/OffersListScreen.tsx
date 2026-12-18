@@ -250,6 +250,15 @@ export default function OffersListScreen() {
             لا توجد عروض شحن متاحة حالياً.
           </Text>
         }
+        // عرض واحد بس بيبان كأن الشاشة ناقصة/لسه بتحمّل. التلميح ده بيوضح إن
+        // ده كل المتاح دلوقتي وإن القايمة هتكبر لو ظهرت عروض تانية.
+        ListFooterComponent={
+          offers.length === 1 ? (
+            <Text style={[styles.singleOfferHint, { color: theme.textSecondary }]}>
+              ده العرض الوحيد المتاح دلوقتي — عروض جديدة بتظهر هنا أول ما تتنشر.
+            </Text>
+          ) : null
+        }
       />
 
       {/* 4. زرار "إضافة عرض" */}
@@ -271,6 +280,16 @@ export default function OffersListScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1 },
+    singleOfferHint: {
+      paddingHorizontal: 16,
+      paddingTop: 8,
+      paddingBottom: 4,
+      fontFamily: APP_FONT.regular,
+      fontSize: 12,
+      lineHeight: 20,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
     emptyText: { ...TYPOGRAPHY.bodySmall, textAlign: "center", marginTop: 50, color: theme.textSecondary },
     offerTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 22, color: theme.textPrimary, textAlign: "right" },
     badgeText: { fontFamily: APP_FONT.bold, fontSize: 10, lineHeight: 17, color: theme.onPrimaryFill },
