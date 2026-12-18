@@ -30,9 +30,12 @@ import { resolveDestination } from "../../services/destinations";
 const { width } = Dimensions.get("window");
 
 const CAROUSEL_WIDTH = width - 30;
-// 148: الارتفاع اللي طارق رضيه. 180 كان بيقصّ الأرت ويطلّع الكاركتر بره الإطار،
-// فمشكلة النص المحروق بتتحل بأرت نضيف من غير نص، مش بتكبير الكارت.
-const CAROUSEL_HEIGHT = 148;
+// الأرت مقاسه 1074×444 (نسبة 2.4189:1). أي ارتفاع مش بنسبة الأرت بيقصّ منه:
+// 148 كان بيقص 10% من الطول (وبيقطع آخر سطر)، و180 كان بيقص من العرض ويطلّع
+// الكاركتر بره الإطار. فالارتفاع بيتحسب من نسبة الأرت نفسه — الصورة تبان كاملة
+// زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
+const CAROUSEL_ART_RATIO = 1074 / 444;
+const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
 const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
@@ -315,8 +318,10 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       position: "absolute",
       top: 0,
       left: 0,
-      width: CAROUSEL_WIDTH - 2,
-      height: CAROUSEL_HEIGHT - 2,
+      // بالظبط قد الكارت (مش ناقص 2 للبوردر): لو نقصنا، نسبة الصورة تتغير
+      // وcover يبدأ يقص منها حاجة. البوردر بيترسم فوق الحافة.
+      width: CAROUSEL_WIDTH,
+      height: CAROUSEL_HEIGHT,
     },
 
     // --- designed slides: badge, CTA and pagination only ---
