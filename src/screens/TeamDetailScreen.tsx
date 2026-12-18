@@ -27,6 +27,7 @@ import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 import { showAppAlert } from "../lib/appAlert";
+import { CACHE_KEYS, readCache, saveCache, TEAM_MESSAGES_CACHE_LIMIT } from "../lib/offlineCache";
 import { formatTime } from "../lib/format";
 
 interface Message {
@@ -70,6 +71,16 @@ export default function TeamDetailScreen() {
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  // أول ما الشات يفتح: نعرض آخر رسايل محفوظة قبل أي طلب شبكة.
+  useEffect(() => {
+    let alive = true;
+    void readCache<Message[]>(CACHE_KEYS.teamMessages(teamId)).then((cached) => {
+      if (alive && cached && cached.length) setMessages((current) => (current.length ? current : cached));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [teamId]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
@@ -198,7 +209,10 @@ export default function TeamDetailScreen() {
       ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
       : { data: [] as AuthorRow[] };
     const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
-    setMessages(rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null })));
+    const hydrated = rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null }));
+    setMessages(hydrated);
+    // آخر ٥٠ رسالة بتتحفظ عشان الشات يفتح من غير نت.
+    void saveCache(CACHE_KEYS.teamMessages(teamId), hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT));
     setMessagesLoading(false);
     // Mark as read up to the newest message the server returned. Using the
     // device clock here leaves the badge stuck whenever the phone clock runs
@@ -391,7 +405,8 @@ export default function TeamDetailScreen() {
     await load();
   };
 
-  if (isConnected === false) {
+  // شاشة «مفيش اتصال» بقت للحالة اللي مفيش فيها رسايل محفوظة.
+  if (isConnected === false && messages.length === 0) {
     return (
       <ScreenContainer>
         <NoInternetState onRetry={() => void load()} />

@@ -18,6 +18,7 @@ import { relativeArabic } from "../utils/relativeTime";
 import { CHIP } from "../theme/chips";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
+import { CACHE_KEYS, COMMUNITY_EVENTS_CACHE_LIMIT, readCache, saveCache } from "../lib/offlineCache";
 import { formatNumber } from "../lib/format";
 import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
@@ -67,6 +68,16 @@ export default function CommunityScreen({ route }: Props) {
   const isManager = accountType === "ADMIN" || accountType === "MODERATOR";
 
   const [events, setEvents] = useState<CommunityEvent[]>([]);
+  // أول ما الشاشة تفتح: آخر أحداث محفوظة بتتعرض قبل أي طلب شبكة.
+  useEffect(() => {
+    let alive = true;
+    void readCache<CommunityEvent[]>(CACHE_KEYS.communityEvents).then((cached) => {
+      if (alive && cached && cached.length) setEvents((current) => (current.length ? current : cached));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
@@ -112,6 +123,8 @@ export default function CommunityScreen({ route }: Props) {
       }
       const firstPage = await fetchCommunityEvents(showArchived, 0);
       setEvents(firstPage);
+      // آخر ٢٠ حدث بيتحفظوا عشان الشاشة تفتح من غير نت.
+      if (!showArchived) void saveCache(CACHE_KEYS.communityEvents, firstPage.slice(0, COMMUNITY_EVENTS_CACHE_LIMIT));
       setPage(0);
       setHasMore(firstPage.length >= 20);
     } catch (error) {
@@ -516,7 +529,7 @@ export default function CommunityScreen({ route }: Props) {
           </Pressable>
         </View>
       )}
-      {isConnected === false
+      {isConnected === false && events.length === 0
         ? <NoInternetState onRetry={() => void load()} />
         : loading
         ? <LoadingSkeleton label="جاري تحديث الأحداث..."><EventsSkeleton /></LoadingSkeleton>
