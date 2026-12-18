@@ -55,7 +55,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
   const widgetIdRef = useRef<string | null>(null);
   // الحاوية بتاخد مقاسها من الويدجت نفسه بعد الرندر (مش رقم ثابت) عشان
   // مايحصلش قص لو كلاود فلير رجّعت مقاس مختلف.
-  const [box, setBox] = useState<{ w: number; h: number }>({ w: 300, h: 65 });
+  const [boxW, setBoxW] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isCaptchaEnabled) {
@@ -89,8 +89,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         const host = containerRef.current as HTMLElement | null;
         const frame = host?.querySelector?.("iframe") as HTMLElement | null;
         const w = Math.round(frame?.offsetWidth || host?.offsetWidth || 0);
-        const h = Math.round(frame?.offsetHeight || host?.offsetHeight || 0);
-        if (w > 0 && h > 0) setBox({ w, h });
+        if (w > 0) setBoxW(w);
         else if (tries < 12) window.setTimeout(() => measure(tries + 1), 250);
       };
       window.requestAnimationFrame(() => measure());
@@ -116,7 +115,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
     <View style={styles.wrap}>
       <View
         ref={containerRef}
-        style={[styles.widget, { width: box.w, height: box.h }]}
+        style={[styles.widget, boxW ? { width: boxW } : null]}
       />
     </View>
   );
@@ -130,7 +129,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   widget: {
-    minHeight: 65,
+    // العرض بس هو اللي بنحدده: الويدجت بياخد عرض الحاوية، ولو كانت صفر
+    // بيترسم مصغّر. الارتفاع بنسيبه للويدجت نفسه عشان مايتقصّش.
+    width: 300,
     alignItems: "center",
     justifyContent: "center",
     overflow: "visible",
