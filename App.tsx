@@ -80,6 +80,7 @@ import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { darkColors, lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError } from "./src/lib/errorLog";
+import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
@@ -301,6 +302,9 @@ function AppContent() {
       <StatusBar style={mode === "light" ? "dark" : "light"} />
       <ToastHost />
       <AppAlertHost />
+      {/* تحميل أول مرة: فوق كل حاجة عشان المستخدم يشوف تقدّم واضح بدل شاشات
+          فاضية. بدون نت مش بيظهر أصلًا. */}
+      <FirstRunPreload />
     </GestureHandlerRootView>
   );
 }
