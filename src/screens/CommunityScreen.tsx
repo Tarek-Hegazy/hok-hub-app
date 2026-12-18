@@ -14,6 +14,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import AdminRing, { isAdminAccount } from "../components/shared/AdminIdentity";
 import useAccountTypeStyles from "../hooks/useAccountTypeStyles";
 import { RADIUS } from "../theme/layout";
+import { relativeArabic } from "../utils/relativeTime";
 import { CHIP } from "../theme/chips";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
@@ -400,6 +401,9 @@ export default function CommunityScreen({ route }: Props) {
               <Ionicons name="chatbubble-ellipses-outline" size={12} color={theme.sectionSubtitle} />
               <Text style={styles.entriesCountText}>{entriesLabel(item.entries.length)}</Text>
             </View>
+            {!!relativeArabic(item.created_at) && (
+              <Text style={styles.featTime}>{relativeArabic(item.created_at)}</Text>
+            )}
           </View>
           <View style={styles.featActions}>
             <Pressable style={styles.ghostButton} onPress={() => void openEvent(item.id)}>
@@ -446,6 +450,8 @@ export default function CommunityScreen({ route }: Props) {
               <Text style={styles.evMetaText}>{creatorName}</Text>
               <Text style={styles.evSep}>·</Text>
               <Text style={styles.evMetaText}>{entriesLabel(item.entries.length)}</Text>
+              <Text style={styles.evSep}>·</Text>
+              <Text style={styles.evMetaText}>{relativeArabic(item.created_at)}</Text>
             </View>
           </View>
           <Ionicons name={expanded ? "chevron-up" : "chevron-back"} size={16} color={theme.primary} style={styles.chev} />
@@ -655,6 +661,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   featDesc: { fontSize: TYPE.label, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
   featMeta: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
   entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+  featTime: { fontSize: TYPE.caption, fontFamily: APP_FONT.regular, color: theme.textMuted },
   entriesCountText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
   featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
   ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
