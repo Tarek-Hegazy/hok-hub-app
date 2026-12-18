@@ -1,13 +1,11 @@
 // src/screens/ProfileScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import { View, Text, ScrollView, StyleSheet, Platform, I18nManager, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text, ScrollView, StyleSheet, Platform, I18nManager } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
-import { signOut } from "../services/authService";
 import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
@@ -99,10 +97,6 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(false);
   const [newUsername, setNewUsername] = useState("");
 
-  const [usernameConfirm, setUsernameConfirm] = useState({
-    visible: false,
-    newName: "",
-  });
   // const { pickAndUploadAvatar } = useAvatarUploader();
 
   // --- Handlers for Header Actions ---
@@ -301,9 +295,6 @@ export default function ProfileScreen() {
   const handleBackgroundPress = () => setBackgroundModalVisible(true);
 
   // --- Sign Out ---
-  // --- 🔹 3. الكود الكامل للدالة 🔹 ---
-  const handleSignOut = () => setSignOutConfirmVisible(true);
-
   const confirmSignOut = async () => {
     setSignOutConfirmVisible(false);
     setSigningOut(true);

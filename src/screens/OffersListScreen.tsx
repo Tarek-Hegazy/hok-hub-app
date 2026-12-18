@@ -1,15 +1,7 @@
 // src/screens/OffersListScreen.tsx
 
 import React, { useState, useEffect } from "react"; // 🔹 1. إضافة useState
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  ActivityIndicator,
-  TouchableOpacity,
-  Dimensions,
-} from "react-native";
+import { View, Text, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 // 🔹 2. إضافة (useDispatch, AppDispatch, Thunk المسح)
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
@@ -33,15 +25,9 @@ import ConfirmationModal from "../components/shared/ConfirmationModal"; // 🔹 
 import CustomHeader from "../components/shared/CustomHeader";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { LinearGradient } from "expo-linear-gradient";
-import { PAGE_TYPE, SECTION_TYPE } from "../theme/typography";
 import { supabase } from "../lib/supabaseClient"; // 🔹 3. استيراد Supabase
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js"; // 🔹 4. استيراد النوع
-import AppLoader from "../components/shared/AppLoader"; // 🔹 (عدل المسار لو مختلف)
 import { ThemeColors } from "../theme/theme";
-import {
-  getAccountTypeNameColors,
-  getCommunityAccountType,
-} from "../constants/communityRoles";
 
 // --- مكون الكارت (هنا كل التعديلات) ---
 const OfferCard = ({
@@ -86,8 +72,6 @@ const OfferCard = ({
       });
     }
   };
-
-  const prices = Array.isArray(offer.pricing) ? offer.pricing.filter((row) => row && (row.label || row.price)) : [];
 
   return (
     <View style={styles.card}>
