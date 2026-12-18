@@ -58,7 +58,7 @@ import React, {
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
-import OfflineBanner from "./src/components/shared/OfflineBanner";
+import OfflineAppBar from "./src/components/shared/OfflineAppBar";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, I18nManager, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
@@ -288,7 +288,7 @@ function AppContent() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <OfflineBanner />
+      <OfflineAppBar />
       <RootNavigator />
       <AuthManager />
       <PresenceManager />
