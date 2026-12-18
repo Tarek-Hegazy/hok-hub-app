@@ -692,7 +692,7 @@ const createStyles = (theme: ThemeColors) =>
     right: 8,
     backgroundColor: "rgba(0,0,0,0.55)",
     borderRadius: 999,
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     paddingVertical: 2,
     maxWidth: "85%",
   },

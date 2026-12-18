@@ -177,7 +177,7 @@ const createStyles = (theme: ThemeColors) =>
   namePill: {
     backgroundColor: theme.glass,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 10,
+    paddingHorizontal: 6,
     paddingVertical: 3,
   },
   nameShadow: {
