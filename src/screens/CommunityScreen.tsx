@@ -285,8 +285,12 @@ export default function CommunityScreen({ route }: Props) {
             style={[styles.authorName, styles.authorNameOnPill]}
           />
         </View>
-        <TeamTagBadge tag={teamTags[author.id]} compact />
-        {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
+        {teamTags[author.id] || communityType ? (
+          <View style={styles.badgeCluster}>
+            <TeamTagBadge tag={teamTags[author.id]} compact />
+            {communityType && <Text style={styles.roleBadge}>{ACCOUNT_TYPE_LABELS[communityType]}</Text>}
+          </View>
+        ) : null}
       </Pressable>
     );
   };
@@ -617,7 +621,7 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   authorRow: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    gap: 6,
+    gap: 4,
     alignSelf: "flex-start",
     paddingVertical: 2,
     flexWrap: "nowrap",
@@ -627,10 +631,11 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   authorNamePill: {
     backgroundColor: theme.inkPill,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
     flexShrink: 1,
   },
+  badgeCluster: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
   authorNameOnPill: { color: theme.onImage },
   roleBadge: {
     fontSize: TYPE.label,
