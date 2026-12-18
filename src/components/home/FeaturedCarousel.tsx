@@ -503,13 +503,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     // الطبقة اللي بتثبت الدوتس على الحد السفلي جوه الكارت، في نص العرض.
     dotsOverlay: {
       position: "absolute",
-      left: 0,
-      right: 0,
-      // على الحد السفلي جوه الكارت. نازلة لتحت عشان ما تلمسش النص المحروق في
-      // السلايد التالتة (آخر سطر بوليتس).
-      bottom: 4,
-      alignItems: "center",
-      justifyContent: "center",
+      // يمين تحت جوه الكارت: اليمين في التلات سلايدات فيه فن مش نص.
+      right: 12,
+      bottom: 8,
+      alignItems: "flex-end",
+      justifyContent: "flex-end",
     },
 
     // الخلفية الغامقة الشفافة: pill حوالين الدوتس بس.
