@@ -111,10 +111,13 @@ export default function CustomHeader({
       style={[
         styles.container,
         {
-          backgroundColor: theme.navbar,
+          // هيدر الرئيسية (من غير عنوان) بيلبس لون خلفية الشاشة بالظبط:
+          // مفيش شريط ولا ظل ولا فاصل بينه وبين المحتوى في الوضعين.
+          backgroundColor: title ? theme.navbar : theme.background,
           paddingTop: insets.top,
           height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
+        title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}
     >
       <View style={styles.contentContainer}>
