@@ -13,6 +13,14 @@ function decode(srcRel, outRel) {
     console.warn(`[decode] skipped (missing source): ${srcRel}`);
     return;
   }
+  // الملف الحقيقي في الريبو هو المصدر المعتمد. السكربت ده طبقة احتياطية
+  // لإعادة توليد صورة ناقصة بس، وعمره ما يكتب فوق صورة موجودة — قبل كده كان
+  // بيغطي الأرت المعتمد بنسخة .b64 قديمة، فالبرفيو كان بيطلع صور قديمة
+  // والبناء المحلي بيطلع الصح.
+  if (fs.existsSync(path.join(root, outRel))) {
+    console.log(`[decode] kept existing ${outRel}`);
+    return;
+  }
   try {
     const buf = Buffer.from(fs.readFileSync(src, 'utf8').trim(), 'base64');
     const out = path.join(root, outRel);
