@@ -20,6 +20,8 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import NoInternetState from "../../components/shared/NoInternetState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -77,6 +79,7 @@ export default function HeroDetailScreen() {
   const hero = allHeroes.find((h) => String(h.id) === String(heroId));
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
   const fetchedHeroIds = useRef(new Set<string>());
+  const isConnected = useNetworkStatus();
 
   useEffect(() => {
     if (!hero && heroesStatus !== "loading" && !fetchedHeroIds.current.has(String(heroId))) {
@@ -136,6 +139,10 @@ export default function HeroDetailScreen() {
       <ScreenContainer>
         {heroesStatus === "idle" || heroesStatus === "loading" ? (
           <SkeletonPlaceholder variant="detail" />
+        ) : isConnected === false ? (
+          // أوفلاين ومفيش نسخة محفوظة من الأبطال: حالة «مفيش اتصال» المشتركة
+          // بدل رسالة الخطأ الخام.
+          <NoInternetState onRetry={() => void dispatch(fetchHeroes(null))} />
         ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyMessage}>

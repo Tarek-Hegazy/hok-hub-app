@@ -21,6 +21,8 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import CustomHeader from "../components/shared/CustomHeader";
 import { FreeBlock, fetchFreeBlocks } from "../services/freeScreen";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 
 export default function FreeScreen() {
   const { theme } = useTheme();
@@ -29,6 +31,7 @@ export default function FreeScreen() {
   const [blocks, setBlocks] = useState<FreeBlock[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const isConnected = useNetworkStatus();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,6 +62,10 @@ export default function FreeScreen() {
         <View style={styles.centered}>
           <ActivityIndicator color={theme.primary} />
         </View>
+      ) : isConnected === false && blocks.length === 0 ? (
+        // أوفلاين ومفيش محتوى محفوظ: الحالة المشتركة بدل «لسه مفيش محتوى هنا»
+        // اللي كانت بتوهم المستخدم إن الشاشة فاضية فعلًا.
+        <NoInternetState onRetry={() => void load()} />
       ) : (
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}

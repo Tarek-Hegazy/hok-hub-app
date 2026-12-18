@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { View, Text, ScrollView, StyleSheet, Linking, Dimensions, TouchableOpacity } from "react-native";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { AppDispatch } from "../store/store";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
@@ -12,6 +13,9 @@ import { RootStackParamList } from "../navigation/types";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { fetchAllChargeOffers } from "../store/slices/chargeOffersSlice";
 import { ThemeColors } from "../theme/theme";
 
 type OfferDetailRouteProp = RouteProp<RootStackParamList, "OfferDetail">;
@@ -23,18 +27,29 @@ export default function OfferDetailScreen() {
 
   const styles = createStyles(theme);
 
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
   const { status } = useSelector((state: RootState) => state.chargeOffers);
+  // العرض بنقراه قبل فرع التحميل عشان نعرف: فيه كاش ولا لأ.
+  const offer = useSelector((state: RootState) =>
+    state.chargeOffers.offers.find((o) => o.id === offerId),
+  );
   if (status === "loading" || status === "idle") {
+    // أوفلاين ومفيش نسخة محفوظة من العرض: مفيش أي حاجة هتوصل، فبدل اللودر
+    // الأبدي بنعرض حالة «مفيش اتصال» المشتركة. لو فيه كاش، اللودر بيكمّل عادي.
+    if (isConnected === false && !offer) {
+      return (
+        <View style={[styles.center, { backgroundColor: theme.background }]}>
+          <NoInternetState onRetry={() => void dispatch(fetchAllChargeOffers())} />
+        </View>
+      );
+    }
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <AppLoader visible={true} mode="inline" text="جاري تحميل التفاصيل..." />
       </View>
     );
   }
-
-  const offer = useSelector((state: RootState) =>
-    state.chargeOffers.offers.find((o) => o.id === offerId),
-  );
   const allPaymentOptions = useSelector(
     (state: RootState) => state.paymentOptions.options,
   );

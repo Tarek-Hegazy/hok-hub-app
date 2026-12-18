@@ -17,6 +17,7 @@ import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import useUiStrings from "../hooks/useUiStrings";
 import LoadErrorState from "../components/shared/LoadErrorState";
 
@@ -54,6 +55,7 @@ export default function ExploreMoreScreen() {
   const strings = useUiStrings(EXPLORE_STRINGS);
   const [rows, setRows] = useState<HomeSection[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const isConnected = useNetworkStatus();
 
   const load = useCallback(async () => {
     const result = await fetchHomeSections();
@@ -92,6 +94,7 @@ export default function ExploreMoreScreen() {
         {loadError ? (
           <LoadErrorState
             message="تعذر تحميل الأقسام."
+            offline={isConnected === false}
             onRetry={() => void load()}
           />
         ) : (

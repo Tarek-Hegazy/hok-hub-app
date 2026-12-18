@@ -16,6 +16,8 @@ import { useSelector } from "react-redux";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -48,6 +50,8 @@ export default function AccountOfferDetailScreen() {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const isConnected = useNetworkStatus();
   const countedRef = useRef(false);
 
   useEffect(() => {
@@ -74,7 +78,7 @@ export default function AccountOfferDetailScreen() {
     return () => {
       cancelled = true;
     };
-  }, [route.params.offerId, userId]);
+  }, [route.params.offerId, userId, reloadKey]);
 
   const images = useMemo(() => {
     if (!offer) return [];
@@ -92,6 +96,14 @@ export default function AccountOfferDetailScreen() {
     );
   }
   if (!offer) {
+    // أوفلاين ومفيش نسخة محفوظة: «لم يعد متاحًا» كانت بتطلع غلط في الحالة دي.
+    if (isConnected === false) {
+      return (
+        <View style={[styles.container, styles.center]}>
+          <NoInternetState onRetry={() => { setLoading(true); setReloadKey((k) => k + 1); }} />
+        </View>
+      );
+    }
     return (
       <View style={[styles.container, styles.center]}>
         <Text style={styles.emptyText}>هذا العرض لم يعد متاحًا.</Text>

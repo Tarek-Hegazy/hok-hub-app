@@ -18,6 +18,8 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -45,6 +47,8 @@ export default function AccountOfferFormScreen() {
   const userId = useSelector((s: RootState) => s.auth.session?.user?.id ?? null);
 
   const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+  const isConnected = useNetworkStatus();
   const [saving, setSaving] = useState(false);
   const [existing, setExisting] = useState<AccountOffer | null>(null);
 
@@ -89,7 +93,7 @@ export default function AccountOfferFormScreen() {
       })
       .catch(() => Toast.show({ type: "error", text1: "فشل تحميل عرضك الحالي" }))
       .finally(() => setLoading(false));
-  }, [userId]);
+  }, [userId, reloadKey]);
 
   const pickImages = async () => {
     const remaining = MAX_GALLERY_IMAGES - images.length;
@@ -217,6 +221,15 @@ export default function AccountOfferFormScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <ActivityIndicator color={theme.primary} size="large" />
+      </View>
+    );
+  }
+  // أوفلاين ومفيش عرض محفوظ: الفورم كان بيطلع فاضي ويسمح بالكتابة ثم يفشل
+  // في الحفظ. بنعرض الحالة المشتركة بدل كده.
+  if (!existing && isConnected === false) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <NoInternetState onRetry={() => { setLoading(true); setReloadKey((k) => k + 1); }} />
       </View>
     );
   }
