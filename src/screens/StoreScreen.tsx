@@ -8,10 +8,11 @@ import {
   StatusBar,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AppNavigationProp } from "../navigation/types";
 import { PAGE_TYPE, APP_FONT } from "../theme/typography";
+import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
@@ -27,6 +28,7 @@ interface ServiceCard {
 export default function StoreScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const services: ServiceCard[] = [
@@ -80,7 +82,8 @@ export default function StoreScreen() {
       </View>
 
       {/* توضيح لجوجل بلاي وللمستخدم: التطبيق عرض بس، مفيش دفع جواه. */}
-      <Text style={styles.note}>
+      {/* الملاحظة كانت بتقع تحت التاب بار العائم وزرّ الأحداث الداير فوقه. */}
+      <Text style={[styles.note, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 44 }]}>
         التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين
         بيحصل على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
       </Text>
