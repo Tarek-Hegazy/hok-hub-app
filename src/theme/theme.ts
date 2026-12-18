@@ -73,6 +73,8 @@ export interface ThemeColors {
   scrimDeep: [string, string, string];
   /** Four-stop scrim for the wide hero slide. */
   scrimHero: [string, string, string, string];
+  /** Warm scrim with a long feather, seating code-drawn copy on artwork. */
+  scrimArtText: [string, string, string, string, string, string];
   /** Brightest and mid warm creams for copy sitting on artwork. */
   onImageBright: string;
   onImageBody: string;
@@ -229,6 +231,16 @@ export const darkColors: ThemeColors = {
   scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
   scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
   scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  // النص المحروق في أرت السلايد اتشال من الصورة نفسها، فالسكريم بقى خفيف
+  // وبيدّي عمق بسيط للنص من غير ما يغطي الأرت — البطل ووشه بيبانوا كاملين.
+  scrimArtText: [
+    "rgba(26,17,8,0.34)",
+    "rgba(26,17,8,0.30)",
+    "rgba(26,17,8,0.20)",
+    "rgba(26,17,8,0.08)",
+    "rgba(26,17,8,0.00)",
+    "transparent",
+  ],
   onImageBright: "#FDF0D2",
   onImageBody: "#E8DCC2",
   inkPill: "rgba(20,17,12,0.65)",
@@ -345,6 +357,16 @@ export const lightColors: ThemeColors = {
   scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
   scrimDeep: ["transparent", "rgba(0,0,0,0.72)", "rgba(0,0,0,0.96)"],
   scrimHero: ["transparent", "rgba(0,0,0,0.10)", "rgba(0,0,0,0.46)", "rgba(0,0,0,0.74)"],
+  // النص المحروق في أرت السلايد اتشال من الصورة نفسها، فالسكريم بقى خفيف
+  // وبيدّي عمق بسيط للنص من غير ما يغطي الأرت — البطل ووشه بيبانوا كاملين.
+  scrimArtText: [
+    "rgba(26,17,8,0.34)",
+    "rgba(26,17,8,0.30)",
+    "rgba(26,17,8,0.20)",
+    "rgba(26,17,8,0.08)",
+    "rgba(26,17,8,0.00)",
+    "transparent",
+  ],
   onImageBright: "#FDF0D2",
   onImageBody: "#E8DCC2",
   inkPill: "rgba(20,17,12,0.65)",

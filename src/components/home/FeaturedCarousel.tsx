@@ -18,7 +18,7 @@ import { RootState } from "../../store/store";
 import { CarouselItem } from "../../store/slices/carouselSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { TYPOGRAPHY, SECTION_TYPE, TYPE } from "../../theme/typography";
 import { SPACING, RADIUS } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 
@@ -55,6 +55,15 @@ const BAKED_SLIDES = [
     badge: "المجتمع",
     cta: "انضم للمجتمع",
     target: "Community",
+    // نص السلايد محروق في الأرت بخط صغير، فبيتغطى بسكريم قوي والنص بيتكتب
+    // من الكود بخط أكبر — الصورة نفسها زي ما هي ومفيش قص.
+    title: "أول مجتمع عربي لـ Honor of Kings",
+    bullets: [
+      "أدلة الأبطال والمهارات",
+      "بيلدات وتعاويذ محدثة مع كل موسم",
+      "تصويت وتصنيف الأبطال",
+      "بطولات ومجتمع للاعبين",
+    ],
   },
   {
     id: "season-updates",
@@ -79,6 +88,9 @@ type BakedSlide = {
   badge: string;
   cta: string;
   target: string;
+  /** When set, the slide draws its own copy instead of relying on baked text. */
+  title?: string;
+  bullets?: string[];
 };
 
 type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
@@ -194,6 +206,33 @@ export default function FeaturedCarousel() {
         contentFit="contain"
         cachePolicy="memory-disk"
       />
+
+      {slide.title ? (
+        <>
+          {/* سكريم خفيف من اليمين (جهة النص في RTL): عمق للنص بس، مش غطا للأرت. */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={theme.scrimArtText}
+            locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
+            start={{ x: 1, y: 0 }}
+            end={{ x: 0, y: 0 }}
+            style={styles.bakedScrim}
+          />
+          <View style={styles.bakedText}>
+            <Text numberOfLines={2} style={styles.bakedTitle}>
+              {slide.title}
+            </Text>
+            {slide.bullets?.map((line) => (
+              <View key={line} style={styles.bakedBulletRow}>
+                <Text numberOfLines={1} style={styles.bakedBullet}>
+                  {line}
+                </Text>
+                <View style={styles.bakedBulletDot} />
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
 
       <LinearGradient
         colors={theme.ctaGradientOnImage}
@@ -327,6 +366,55 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     // --- designed slides: badge, CTA and pagination only ---
+
+    bakedScrim: {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      width: "100%",
+    },
+
+    bakedText: {
+      position: "absolute",
+      top: SPACING.sm,
+      bottom: SPACING.sm,
+      right: SPACING.md,
+      width: "60%",
+      justifyContent: "center",
+      alignItems: "flex-end",
+    },
+
+    bakedTitle: {
+      ...SECTION_TYPE.head,
+      color: theme.onImage,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 4,
+    },
+
+    bakedBulletRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+    },
+
+    bakedBullet: {
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: TYPE.label,
+      lineHeight: 17,
+      color: theme.onImage,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+
+    bakedBulletDot: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      marginLeft: 6,
+      backgroundColor: theme.primaryFill,
+    },
 
 
 
