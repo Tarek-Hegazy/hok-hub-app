@@ -89,7 +89,8 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
     style={styles.centralButtonContainer}
     onPress={onPress}
   >
-    <View style={[styles.centralHalo, { borderColor: `${theme.barActive}29` }]} />
+    {/* الحلقة التانية (centralHalo) اتشالت: طارق شافها بوردر زيادة حوالين
+        أيقونة الأحداث. الحلقة الذهبية على القرص + الجلو هما اللي فاضلين. */}
     <View
       style={[
         styles.centralDiscWrap,
