@@ -94,10 +94,15 @@ export default function HomeScreen() {
   // أقسام الرئيسية: الظهور والترتيب من الداتا، والافتراضي هو اللي في الكود.
   const [homeSections, setHomeSections] = useState<HomeSection[]>([]);
   const [sectionsError, setSectionsError] = useState<string | null>(null);
+  // «بيتحمّل» ≠ «مفيش أقسام»: لازم نعرف القراءة لسه شغالة عشان نعرض سكلتون
+  // بدل ما نقول للمستخدم إن الأدمن شايل الأقسام وهو لسه بيستنى الرد.
+  const [sectionsLoading, setSectionsLoading] = useState(true);
   const loadHomeSections = useCallback(async () => {
+    setSectionsLoading(true);
     const result = await fetchHomeSections();
     setHomeSections(result.data);
     setSectionsError(result.error);
+    setSectionsLoading(false);
   }, []);
   const loadLiveTournament = useCallback(async () => {
     const row = await fetchLiveTournament();
@@ -357,10 +362,15 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={styles.gridContainer}>
-            {sectionsError ? (
+            {sectionsLoading ? (
+              // سكلتون للشبكة وهي بتتحمّل.
+              <View style={styles.sectionsSkeleton}>
+                <SkeletonPlaceholder variant="grid" columns={2} rows={2} />
+              </View>
+            ) : sectionsError ? (
               <View style={styles.sectionsErrorWrap}>
                 <LoadErrorState
-                  message="تعذر تحميل الأقسام."
+                  message="مشكلة في الإنترنت. تعذر تحميل الأقسام."
                   offline={!isConnected}
                   onRetry={retryAll}
                 />
@@ -386,8 +396,9 @@ export default function HomeScreen() {
               </View>
             ))}
           </View>
-          {toolSections.length > 0 ? <View style={styles.divider} /> : null}
+          {toolSections.length > 0 || sectionsLoading ? <View style={styles.divider} /> : null}
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
+            {sectionsLoading ? <SkeletonPlaceholder variant="grid" columns={3} rows={1} /> : null}
             {toolSections.map((c) => (
               <ToolCard
                 key={c.route}
@@ -485,6 +496,7 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -6,
     },
     cardWrapper: { width: "50%", padding: 6 },
+    sectionsSkeleton: { width: "100%", paddingTop: 6 },
     sectionsErrorWrap: { width: "100%", paddingVertical: 10 },
     sectionsEmpty: {
       width: "100%",
