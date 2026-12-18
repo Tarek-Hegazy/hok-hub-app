@@ -20,7 +20,6 @@ import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { Ionicons } from "@expo/vector-icons";
-import useHasPermission from "../../hooks/useHasPermission";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import HeroStoryAndGuide from "../../components/heroes/HeroStoryAndGuide";
@@ -63,7 +62,6 @@ export default function HeroDetailScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const route = useRoute<HeroDetailRouteProp>();
   const navigation = useNavigation<any>();
-  const canEditHero = useHasPermission("heroes.edit");
   const dispatch = useDispatch<AppDispatch>();
   const insets = useSafeAreaInsets();
   const { heroId } = route.params;
@@ -236,35 +234,8 @@ export default function HeroDetailScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* البطل هو المكان الوحيد اللي فيه تعديل inline: الزرار بيظهر لصاحب
-            heroes.edit ويفتح محرر محتوى نفس البطل على طول. */}
-        {canEditHero ? (
-          <TouchableOpacity
-            onPress={() => navigation.navigate("AdminHeroContent", { heroId: String(heroId) })}
-            accessibilityRole="button"
-            accessibilityLabel="تعديل محتوى البطل"
-            style={{
-              flexDirection: "row-reverse",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              alignSelf: "flex-end",
-              minHeight: 36,
-              paddingHorizontal: 14,
-              marginTop: 58,
-              marginBottom: 10,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: theme.goldBorder,
-              backgroundColor: theme.surface,
-            }}
-          >
-            <Ionicons name="create-outline" size={15} color={theme.primary} />
-            <Text style={{ fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.primary, writingDirection: "rtl" }}>
-              تعديل محتوى البطل
-            </Text>
-          </TouchableOpacity>
-        ) : null}
+        {/* صفحة البطل للعرض بس: التعديل بقى من لوحة الإدارة («تعديل محتوى
+            الأبطال») ومفيش زرار هنا. */}
         <HeroHeader hero={hero} />
 
         <View style={styles.sectionsContainer}>
