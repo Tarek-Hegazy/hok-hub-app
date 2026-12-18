@@ -67,6 +67,19 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
       if (!alive || !containerRef.current) return;
       const turnstile = (window as any).turnstile;
       if (!turnstile) return;
+      // مانرندرش قبل ما الحاوية يبقى لها عرض حقيقي: كلاود فلير بيقيس عرض
+      // الحاوية وقت الرندر، ولو كانت صفر بيرسم نسخة compact مصغّرة ومقطوعة.
+      const waitForWidth = (tries = 0) => {
+        const host = containerRef.current as HTMLElement | null;
+        const w = host?.offsetWidth ?? 0;
+        if (w >= 250 || tries >= 20) {
+          if (!alive) return;
+          renderNow();
+        } else {
+          window.setTimeout(() => waitForWidth(tries + 1), 100);
+        }
+      };
+      const renderNow = () => {
       if (widgetIdRef.current) {
         try {
           turnstile.remove(widgetIdRef.current);
@@ -96,6 +109,8 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         else if (tries < 12) window.setTimeout(() => measure(tries + 1), 250);
       };
       window.requestAnimationFrame(() => measure());
+      };
+      waitForWidth();
     });
     return () => {
       alive = false;
