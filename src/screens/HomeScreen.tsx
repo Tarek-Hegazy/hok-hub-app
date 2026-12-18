@@ -220,7 +220,6 @@ export default function HomeScreen() {
   }, [dispatch, sectionViewsStatus]);
 
   useEffect(() => {
-    console.log("Central Sync Point: Firing all fetch actions...");
     dispatch(fetchHeroes(heroesLastSync));
     dispatch(fetchEmblems(emblemsLastSync));
     dispatch(fetchEquipment(equipmentLastSync));

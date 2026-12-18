@@ -28,7 +28,6 @@ const initialState: PaymentOptionsState = {
 export const fetchAllPaymentOptions = createAsyncThunk(
   "paymentOptions/fetchAll",
   async (_, { rejectWithValue }) => {
-    console.log("🔄 Fetching all payment options...");
     const { data, error } = await supabase
       .from("payment_options")
       .select("id, name, icon_url")
@@ -39,7 +38,6 @@ export const fetchAllPaymentOptions = createAsyncThunk(
       return rejectWithValue(error.message);
     }
 
-    console.log(`✅ Fetched ${data.length} payment options.`);
     return data as PaymentOption[];
   }
 );

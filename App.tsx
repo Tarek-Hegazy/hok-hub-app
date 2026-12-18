@@ -140,11 +140,9 @@ function AuthManager() {
       if (session) {
         // عند تسجيل الدخول، اطلب دائمًا نسخة جديدة ومحدثة من البروفايل
         // نمرر lastSync: null لإجباره على جلب البيانات من السيرفر
-        console.log("Auth state changed: Logged in. Fetching fresh profile...");
         dispatch(fetchProfile({ user: session.user, lastSync: null }));
       } else {
         // عند تسجيل الخروج، قم بمسح البروفايل
-        console.log("Auth state changed: Logged out. Clearing profile.");
         dispatch(clearProfile());
       }
     });
@@ -163,14 +161,12 @@ function RealtimeManager() {
   const user = useSelector((state: RootState) => state.auth.session?.user);
 
   useEffect(() => {
-    console.log("📡 [Realtime] Initializing listeners setup...");
 
     // مصفوفة لتخزين كل القنوات لسهولة التنظيف
     const allChannels: RealtimeChannel[] = [];
 
     const setupRealtime = () => {
       // --- المستمعات العامة (تعمل دائمًا) ---
-      console.log("📡 [Realtime] Setting up public listeners...");
 
       // عداد مشاهدات الفيديو
       allChannels.push(
@@ -218,7 +214,6 @@ function RealtimeManager() {
             "postgres_changes",
             { event: "*", schema: "public", table: "app_promotions" },
             (payload) => {
-              console.log("🔔 [Realtime] App Promotions updated!");
               dispatch(fetchActiveEvents());
             },
           )
@@ -232,7 +227,6 @@ function RealtimeManager() {
             "postgres_changes",
             { event: "*", schema: "public", table: "payment_options" },
             (payload) => {
-              console.log("🔔 [Realtime] Payment Options updated!");
               dispatch(fetchAllPaymentOptions());
             },
           )
@@ -247,7 +241,6 @@ function RealtimeManager() {
             "postgres_changes",
             { event: "*", schema: "public", table: "charge_offers" },
             (payload) => {
-              console.log("🔔 [Realtime] Charge Offers updated!");
               dispatch(fetchAllChargeOffers());
             },
           )
@@ -288,7 +281,6 @@ function AppContent() {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    console.log("App content mounted. Fetching all video views...");
     // ألوان أنواع الحسابات (الاسم والبادج) بتتحمل من الكاش فورًا وبعدين من
     // الجدول. من غير النداء ده الشاشات كانت بتفضل على ألوان الثيم.
     void initAccountTypeStyles();

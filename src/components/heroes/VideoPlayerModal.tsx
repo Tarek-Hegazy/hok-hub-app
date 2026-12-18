@@ -92,7 +92,6 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
     (state: string) => {
       // نتحقق إذا كانت الحالة "playing" وأننا لم نقم بزيادة العداد من قبل
       if (state === "playing" && !viewIncremented.current && videoId) {
-        console.log("▶️ Video started playing. Incrementing view count...");
         const incrementAndRefresh = async () => {
           try {
             const { error } = await supabase.rpc("increment_view_count", {

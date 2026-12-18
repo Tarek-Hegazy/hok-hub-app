@@ -184,7 +184,6 @@ export default function FeaturedCarousel() {
         return;
       }
     } catch (error) {
-      console.log("Carousel Action Error:", error);
     }
   };
 
