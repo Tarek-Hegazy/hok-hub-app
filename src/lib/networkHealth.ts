@@ -35,6 +35,28 @@ export const reportRequestResult = (ok: boolean) => {
 
 export const isServerDegraded = () => degraded;
 
+// الشاشة اللي على الشاشة دلوقتي بتسجّل دالة إعادة المحاولة بتاعتها هنا، والشريط
+// بيستخدمها في زرار «جرّب تاني». آخر شاشة تسجّل هي اللي بتكسب، وأي شاشة بتتشال
+// بتفضّي التسجيل لو هي صاحبة التسجيل الحالي.
+type RetryHandler = () => void;
+let retryHandler: RetryHandler | null = null;
+
+export const setRetryHandler = (handler: RetryHandler) => {
+  retryHandler = handler;
+  return () => {
+    if (retryHandler === handler) retryHandler = null;
+  };
+};
+
+export const runRetry = () => {
+  consecutiveFailures = 0;
+  if (degraded) {
+    degraded = false;
+    emit();
+  }
+  retryHandler?.();
+};
+
 export const subscribeNetworkHealth = (listener: Listener) => {
   listeners.add(listener);
   return () => {

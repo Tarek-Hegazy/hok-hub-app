@@ -20,6 +20,7 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { setRetryHandler } from "../lib/networkHealth";
 import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
@@ -260,6 +261,10 @@ export default function HomeScreen() {
     dispatch(fetchCarousel(null));
     dispatch(fetchHokFeed(null));
   }, [dispatch]);
+
+  // الشريط العلوي («السيرفر مش بيرد») بيستخدم الزرار ده لإعادة المحاولة على
+  // الشاشة اللي المستخدم واقف عليها.
+  useEffect(() => setRetryHandler(retryAll), [retryAll]);
 
   // صف الكروت الصغيرة تحت الشبكة: من home_sections (scope=home, row=tools).
   const toolSections = useMemo(() => {

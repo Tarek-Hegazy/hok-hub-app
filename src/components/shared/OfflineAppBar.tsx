@@ -11,14 +11,14 @@
 // معلّق. الشريط ده بيلزم كل الشاشات مرة واحدة من غير ما نلمس ستين ملف.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import { isServerDegraded, subscribeNetworkHealth } from "../../lib/networkHealth";
+import { isServerDegraded, runRetry, subscribeNetworkHealth } from "../../lib/networkHealth";
 
 export default function OfflineAppBar() {
   const { theme } = useTheme();
@@ -44,6 +44,14 @@ export default function OfflineAppBar() {
           ? "لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث"
           : "السيرفر مش بيرد دلوقتي — جرّب تحديث الصفحة بعد شوية"}
       </Text>
+      <TouchableOpacity
+        onPress={runRetry}
+        style={styles.retry}
+        accessibilityRole="button"
+        accessibilityLabel="جرّب تاني"
+      >
+        <Text style={styles.retryText}>جرّب تاني</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -60,6 +68,19 @@ const createStyles = (theme: ThemeColors) =>
       paddingBottom: 5,
       paddingHorizontal: 10,
       backgroundColor: theme.error,
+    },
+    retry: {
+      marginHorizontal: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+      borderWidth: 1,
+      borderColor: theme.onPrimary,
+    },
+    retryText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10.5,
+      color: theme.onPrimary,
     },
     text: {
       fontFamily: APP_FONT.semibold,
