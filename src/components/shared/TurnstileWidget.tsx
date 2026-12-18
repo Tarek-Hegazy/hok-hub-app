@@ -10,6 +10,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { TURNSTILE_SITE_KEY } from "../../config/captcha";
+import TurnstileWebView from "./TurnstileWebView";
 
 const SITE_KEY = TURNSTILE_SITE_KEY;
 
@@ -125,6 +126,12 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
       }
     };
   }, [resetKey, themeMode]);
+
+  // على الأندرويد/iOS: Turnstile ملهاش SDK أصلي، فبنشغّل التحدي جوه WebView
+  // وناخد التوكن منه. من غير كده أي دخول من التطبيق الأصلي بيرجع خطأ كابتشا.
+  if (Platform.OS !== "web") {
+    return <TurnstileWebView onToken={onToken} themeMode={themeMode} resetKey={resetKey} />;
+  }
 
   if (!isCaptchaEnabled) return null;
   // الويدجت بيتمركز أفقيًا جوه عمود الفورم، ومسافة فوقه عشان مايلزقش في
