@@ -11,7 +11,7 @@
 // معلّق. الشريط ده بيلزم كل الشاشات مرة واحدة من غير ما نلمس ستين ملف.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, PanResponder } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
@@ -33,11 +33,46 @@ export default function OfflineAppBar() {
   // والطلبات بترجع فشل (سيرفر واقع) — والتانية كان المستخدم بيفضل من غير أي
   // إشارة خالص.
   const offline = isConnected === false;
+  // المستخدم يقدر يقفل الشريط (بالضغط عليه أو بالسحب لفوق) عشان مايفضلش واخد
+  // جزء من الشاشة للأبد. الإغلاق بيترجع يتصفّر أول ما حالة الاتصال تتغيّر،
+  // فأي انقطاع جديد بيظهر الشريط من تاني.
+  const [dismissed, setDismissed] = React.useState(false);
+  const stateKey = offline ? "offline" : serverDown ? "server" : "ok";
+  React.useEffect(() => {
+    setDismissed(false);
+  }, [stateKey]);
+
+  // سحب لفوق = إغلاق.
+  const swipeUp = React.useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => g.dy < -6 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderRelease: (_e, g) => {
+          if (g.dy < -18) setDismissed(true);
+        },
+      }),
+    [],
+  );
+
   // null = لسه بيتحقق؛ بنسكت في الحالة دي عشان مايظهرش شريط كاذب عند الفتح.
-  if (isConnected === null || (!offline && !serverDown)) return null;
+  if (isConnected === null || (!offline && !serverDown) || dismissed) return null;
 
   return (
-    <View style={[styles.bar, { paddingTop: insets.top + 4 }]} pointerEvents="none">
+    <View
+      style={[styles.bar, { paddingTop: insets.top + 4 }]}
+      {...swipeUp.panHandlers}
+      accessibilityRole="button"
+      accessibilityLabel="إغلاق شريط عدم الاتصال"
+    >
+      <TouchableOpacity
+        onPress={() => setDismissed(true)}
+        accessibilityRole="button"
+        accessibilityLabel="إغلاق"
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={styles.close}
+      >
+        <Ionicons name="close" size={14} color={theme.onPrimary} />
+      </TouchableOpacity>
       <Ionicons name={offline ? "cloud-offline-outline" : "warning-outline"} size={13} color={theme.onPrimary} />
       <Text style={styles.text}>
         {offline
@@ -81,6 +116,11 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: 10.5,
       color: theme.onPrimary,
+    },
+    close: {
+      marginHorizontal: 4,
+      paddingHorizontal: 4,
+      paddingVertical: 2,
     },
     text: {
       fontFamily: APP_FONT.semibold,
