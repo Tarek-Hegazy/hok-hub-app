@@ -47,6 +47,16 @@ interface Message {
   message: string;
   created_at: string;
   username?: string | null;
+  avatar_url?: string | null;
+  account_type?: string | null;
+}
+
+// صفوف author من الـVIEW، عشان فرع «مفيش ids» يبقى بنفس الشكل بدل any.
+interface AuthorRow {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  account_type: string | null;
 }
 
 interface JoinRequest {
@@ -198,8 +208,8 @@ export default function TeamDetailScreen() {
     const ids = [...new Set(rows.map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
       ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
-      : { data: [] as any[] };
-    const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
+      : { data: [] as AuthorRow[] };
+    const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
     setMessages(rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null })));
     setMessagesLoading(false);
     // Mark as read up to the newest message the server returned. Using the
@@ -227,11 +237,11 @@ export default function TeamDetailScreen() {
           .from("community_author_profiles")
           .select("id, username, avatar_url, account_type")
           .in("id", ids)
-      : { data: [] as any[] };
-    const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
+      : { data: [] as AuthorRow[] };
+    const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
     const { data: memberRows } = ids.length
       ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
-      : { data: [] as any[] };
+      : { data: [] as { user_id: string; team_id: string }[] };
     const inOther = new Set(
       (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
     );
@@ -643,7 +653,7 @@ export default function TeamDetailScreen() {
                 onLongPress={() => setReportTarget(item)}
                 style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
               >
-                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={(item as any).avatar_url} accountType={(item as any).account_type} size={28} interactive={false} avatarSide="end"  /></View>) : null}
+                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={item.avatar_url} accountType={item.account_type} size={28} interactive={false} avatarSide="end"  /></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                   {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
