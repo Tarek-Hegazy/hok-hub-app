@@ -1,7 +1,7 @@
 // src/components/shared/CustomPicker.tsx
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

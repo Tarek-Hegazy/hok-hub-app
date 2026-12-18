@@ -3,8 +3,7 @@
 // وهالة نار حمرا من برّه. أي شاشة فيها صورة أدمن لازم تعدي من AdminRing هنا،
 // مش ترسم إطار بنفسها، عشان الشكل يفضل واحد في كل التطبيق.
 import React from "react";
-import { StyleSheet, TextStyle, View, ViewStyle } from "react-native";
-import { useTheme } from "../../context/ThemeContext";
+import { StyleSheet, TextStyle, ViewStyle } from "react-native";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { getAccountTypeTextColor } from "../../services/accountTypeStyles";
@@ -122,10 +121,3 @@ export default function AdminRing({
   return <>{children}</>;
 }
 
-const styles = StyleSheet.create({
-  ring: {
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-});

@@ -2,7 +2,6 @@
 import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
-import { APP_FONT } from "../../theme/typography";
 import { CHIP_COMPACT } from "../../theme/chips";
 import { ThemeColors } from "../../theme/theme";
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -52,7 +52,7 @@ export default function OwnerIdentityRow({
   interactive = true,
   avatarSide = "end",
 }: Props) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   useAccountTypeStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);

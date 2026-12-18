@@ -10,7 +10,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import GradientText from "./GradientText";
-import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET, BORDER } from "../../theme/layout";
 
 // The branded home header (logo + wordmark + tagline) keeps its own dark

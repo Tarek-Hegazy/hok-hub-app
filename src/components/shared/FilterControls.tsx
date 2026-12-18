@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { MIN_TOUCH_TARGET, RADIUS, BORDER } from "../../theme/layout";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 // --- 👇 التعديل هنا: إضافة كلمة 'export' 👇 ---
 export interface FilterConfig {
