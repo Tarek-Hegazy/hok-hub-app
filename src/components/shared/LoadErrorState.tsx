@@ -39,7 +39,10 @@ export default function LoadErrorState({ message, onRetry, offline }: Props) {
         accessibilityRole="button"
         accessibilityLabel="إعادة المحاولة"
       >
-        <Ionicons name="refresh-outline" size={16} color={theme.onPrimaryFill} />
+        {/* onPrimaryFill (#1A1408) على خلفية primary (#815820) = 2.92:1 في
+            الوضع الفاتح — نص بني على بيج غامق مش مقروء. onPrimary بيقرا
+            6.27:1 فاتح و10.8:1 غامق. */}
+        <Ionicons name="refresh-outline" size={16} color={theme.onPrimary} />
         <Text style={styles.retryText}>إعادة المحاولة</Text>
       </TouchableOpacity>
     </View>
@@ -75,5 +78,5 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary,
       backgroundColor: theme.primary,
     },
-    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
+    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
   });
