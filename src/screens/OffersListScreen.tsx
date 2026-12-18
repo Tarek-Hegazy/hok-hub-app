@@ -296,7 +296,8 @@ const createStyles = (theme: ThemeColors) =>
     offerTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 22, color: theme.textPrimary, textAlign: "right" },
     badgeText: { fontFamily: APP_FONT.bold, fontSize: 10, lineHeight: 17, color: theme.onPrimaryFill },
     card: { overflow: "hidden", marginHorizontal: 12, marginBottom: 11, borderRadius: 16, backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "33" },
-    banner: { height: 148, overflow: "hidden" },
+    // نسبة ثابتة 16:9 لكارت العرض، بدل ارتفاع ثابت بيسيب الصورة تاخد الشاشة.
+    banner: { aspectRatio: 16 / 9, overflow: "hidden" },
     bannerTopScrim: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },
     ownerChip: { position: "absolute", top: 9, right: 9, maxWidth: "80%", paddingLeft: 6, paddingRight: 6, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" },
     badge: { position: "absolute", top: 9, left: 9, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 7, backgroundColor: theme.primaryFill },
