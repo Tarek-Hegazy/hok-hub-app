@@ -291,6 +291,15 @@ export default function AccountSettingsScreen() {
             الدولة والعمر والجنس للعرض فقط. لو محتاج تعديل الدولة، الإدارة بتعدلها من لوحة الأدمن.
           </Text>
         </View>
+        {/* السياسة بتوعد بخدمة نسخة من البيانات، فالزرار لازم يبقى موجود (بند ١٧). */}
+        <SectionCard title="بياناتك">
+          <ActionRow
+            icon="download-outline"
+            label="اطلب نسخة من بياناتك"
+            hint="بيوصل للإدارة وبنرد على إيميلك"
+            onPress={() => navigation.navigate("DataRequest")}
+          />
+        </SectionCard>
       </View>
     );
   };

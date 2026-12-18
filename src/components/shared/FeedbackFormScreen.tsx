@@ -36,9 +36,16 @@ const CATEGORIES = [
   { key: "other", label: "أخرى" },
 ] as const;
 
+// فئات مش من اختيار المستخدم: الشاشة بتيجي مقفولة عليها (زي طلب نسخة من
+// بياناته) فمش بنعرض له شرائح يغيّرها.
+const FIXED_CATEGORY_LABELS: Record<string, string> = {
+  data_request: "طلب نسخة من بياناتي",
+};
+
 export default function FeedbackFormScreen({ category: initialCategory, title, description, submitLabel }: Props) {
+  const fixedLabel = initialCategory ? FIXED_CATEGORY_LABELS[initialCategory] : undefined;
   const [category, setCategory] = useState<string>(
-    initialCategory === "suggestion" ? "suggestion" : "inquiry",
+    initialCategory && (fixedLabel || initialCategory === "suggestion") ? initialCategory : "inquiry",
   );
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -97,21 +104,34 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
           contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
         >
           <Text style={styles.description}>{description}</Text>
-          <Text style={styles.label}>حدد الموضوع</Text>
-          <View style={styles.categoryRow}>
-            {CATEGORIES.map((item) => (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.categoryChip, category === item.key && styles.categoryChipActive]}
-                onPress={() => setCategory(item.key)}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.categoryChipText, category === item.key && styles.categoryChipTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {fixedLabel ? (
+            <>
+              <Text style={styles.label}>الموضوع</Text>
+              <View style={styles.categoryRow}>
+                <View style={[styles.categoryChip, styles.categoryChipActive]}>
+                  <Text style={[styles.categoryChipText, styles.categoryChipTextActive]}>{fixedLabel}</Text>
+                </View>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.label}>حدد الموضوع</Text>
+              <View style={styles.categoryRow}>
+                {CATEGORIES.map((item) => (
+                  <TouchableOpacity
+                    key={item.key}
+                    style={[styles.categoryChip, category === item.key && styles.categoryChipActive]}
+                    onPress={() => setCategory(item.key)}
+                    accessibilityRole="button"
+                  >
+                    <Text style={[styles.categoryChipText, category === item.key && styles.categoryChipTextActive]}>
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
           <Text style={styles.label}>الوصف</Text>
           <TextInput
             value={message}

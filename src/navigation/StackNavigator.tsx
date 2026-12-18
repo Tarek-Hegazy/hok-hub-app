@@ -54,6 +54,7 @@ import { View } from "react-native";
 import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
 import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
+import DataRequestScreen from "../screens/DataRequestScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -329,6 +330,11 @@ export default function StackNavigator() {
         name="DeleteAccount"
         component={DeleteAccountScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="DataRequest"
+        component={DataRequestScreen}
+        options={{ title: "طلب نسخة من بياناتك" }}
       />
       <Stack.Screen
         name="ShopManagement"

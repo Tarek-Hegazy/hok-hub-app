@@ -32,6 +32,7 @@ const FEEDBACK_LABELS: Record<string, string> = {
   inquiry: "استفسار",
   contact: "استفسار",
   other: "أخرى",
+  data_request: "طلب نسخة بيانات",
 };
 
 export default function AdminMessagesScreen() {
