@@ -27,7 +27,12 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
         margin: 0 auto;
         height: 100vh;
         height: 100dvh;
+        /* overflow: clip مش hidden: الاتنين بيقصّوا، لكن hidden **بيسمح**
+           بالتمرير البرمجي (scrollTop) والتمرير ده هو اللي كان بيزحزح التطبيق
+           كله لفوق ٣٤px ويقصّ عناوين الشاشات اللي فوقها هامش صغير زي المتجر.
+           clip بيمنع التمرير خالص. hidden مسيبة كـfallback للمتصفحات القديمة. */
         overflow: hidden;
+        overflow: clip;
         background: #000;
         box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
       }
