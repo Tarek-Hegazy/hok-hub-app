@@ -8,7 +8,7 @@ function B({ style }: { style: object }) {
   return <View style={[{ backgroundColor: theme.skeletonHighlight, borderRadius: 8 }, style]} />;
 }
 
-export function TeamsSkeleton() {
+export function TeamsSkeleton({ count = 3 }: { count?: number }) {
   const { theme } = useTheme();
   return (
     <View style={styles.wrap}>
@@ -17,7 +17,7 @@ export function TeamsSkeleton() {
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
         <B style={{ flex: 1, height: 38, borderRadius: 12 }} />
       </View>
-      {Array.from({ length: 2 }).map((_, i) => (
+      {Array.from({ length: Math.max(1, count) }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <View style={styles.row}>
             <B style={{ width: 52, height: 52, borderRadius: 14 }} />
@@ -39,11 +39,11 @@ export function TeamsSkeleton() {
   );
 }
 
-export function EventsSkeleton() {
+export function EventsSkeleton({ count = 3 }: { count?: number }) {
   const { theme } = useTheme();
   return (
     <View style={styles.wrap}>
-      {Array.from({ length: 1 }).map((_, i) => (
+      {Array.from({ length: Math.max(1, count) }).map((_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
           <B style={{ height: 150, borderRadius: 14 }} />
           <View style={styles.row}>

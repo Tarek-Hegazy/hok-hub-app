@@ -38,6 +38,7 @@ import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
+import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
@@ -52,6 +53,17 @@ export default function TeamsScreen() {
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
   const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
+  // عدد سكلتون الفرق = آخر عدد فرق حقيقي.
+  const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
+
+  useEffect(() => {
+    void readSkeletonCounts().then(setSkeletonCounts);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (teams.length > 0) saveSkeletonCounts({ teams: teams.length });
+  }, [loading, teams.length]);
   const isConnected = useNetworkStatus();
 
   // أول حاجة: نعرض آخر قايمة محفوظة (لو موجودة) قبل أي طلب شبكة.
@@ -323,7 +335,7 @@ export default function TeamsScreen() {
       <ScreenContainer>
         <View style={{ flex: 1 }}>
           <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
-          <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton /></LoadingSkeleton>
+          <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton count={skeletonCounts.teams} /></LoadingSkeleton>
         </View>
       </ScreenContainer>
     );

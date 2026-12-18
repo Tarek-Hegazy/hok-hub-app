@@ -20,6 +20,7 @@ import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
 import { CACHE_KEYS, COMMUNITY_EVENTS_CACHE_LIMIT, readCache, saveCache } from "../lib/offlineCache";
 import { formatNumber } from "../lib/format";
+import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
@@ -80,6 +81,17 @@ export default function CommunityScreen({ route }: Props) {
   }, []);
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
+  // عدد سكلتون الأحداث = آخر عدد بوستات حقيقي.
+  const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
+
+  useEffect(() => {
+    void readSkeletonCounts().then(setSkeletonCounts);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (events.length > 0) saveSkeletonCounts({ events: events.length });
+  }, [loading, events.length]);
   const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   // تحميل تدريجي للأحداث: ٢٠ في الصفحة، وصفحة كمان لما نوصل لآخر القايمة.
@@ -532,7 +544,7 @@ export default function CommunityScreen({ route }: Props) {
       {isConnected === false && events.length === 0
         ? <NoInternetState onRetry={() => void load()} />
         : loading
-        ? <LoadingSkeleton label="جاري تحديث الأحداث..."><EventsSkeleton /></LoadingSkeleton>
+        ? <LoadingSkeleton label="جاري تحديث الأحداث..."><EventsSkeleton count={skeletonCounts.events} /></LoadingSkeleton>
         : (
           <FlatList
             data={events.slice(1)}

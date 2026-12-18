@@ -32,6 +32,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import { supabase } from "../lib/supabaseClient";
+import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 
 // استيراد كل الـ actions بتاعة التحميل
 import { fetchHeroes } from "../store/slices/heroesSlice";
@@ -96,6 +97,8 @@ export default function HomeScreen() {
   const [sectionsError, setSectionsError] = useState<string | null>(null);
   // «بيتحمّل» ≠ «مفيش أقسام»: لازم نعرف القراءة لسه شغالة عشان نعرض سكلتون
   // بدل ما نقول للمستخدم إن الأدمن شايل الأقسام وهو لسه بيستنى الرد.
+  // عدد بلوكات السكلتون = آخر عدد كروت حقيقي شافه المستخدم (مش رقم ثابت).
+  const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
   const [sectionsLoading, setSectionsLoading] = useState(true);
   const loadHomeSections = useCallback(async () => {
     setSectionsLoading(true);
@@ -279,6 +282,22 @@ export default function HomeScreen() {
     }));
   }, [homeSections]);
 
+  // نقرأ آخر عدد محفوظ مرة واحدة، ونحفظ الجديد بعد أي تحميل ناجح.
+  useEffect(() => {
+    void readSkeletonCounts().then(setSkeletonCounts);
+  }, []);
+
+  useEffect(() => {
+    if (sectionsLoading || sectionsError) return;
+    const cards = visibleSections.length;
+    const tools = toolSections.length;
+    if (cards === 0 && tools === 0) return;
+    saveSkeletonCounts({
+      homeCards: cards > 0 ? cards : skeletonCounts.homeCards,
+      toolCards: tools > 0 ? tools : skeletonCounts.toolCards,
+    });
+  }, [sectionsLoading, sectionsError, visibleSections.length, toolSections.length, skeletonCounts.homeCards, skeletonCounts.toolCards]);
+
   return (
     <ScreenContainer withImage>
       {isInitialLoading && anyFailed ? (
@@ -367,7 +386,7 @@ export default function HomeScreen() {
               <View style={styles.sectionsSkeleton}>
                 {/* في variant="grid" الرقم في rows هو عدد البلوكات نفسها، مش عدد الصفوف:
                     الرئيسية فيها ٣ كروت ظاهرة (أبطال/معدات/تعويذات) فالسكلتون ٣. */}
-                <SkeletonPlaceholder variant="grid" columns={2} rows={3} />
+                <SkeletonPlaceholder variant="grid" columns={2} rows={skeletonCounts.homeCards} />
               </View>
             ) : sectionsError ? (
               <View style={styles.sectionsErrorWrap}>
@@ -402,7 +421,7 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {sectionsLoading
               ? // سكلتون لصف الكروت الصغيرة: ٣ بلوكات بنفس مقاس كارت الأداة.
-                [0, 1, 2].map((index) => (
+                Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
                   <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
                 ))
               : null}
