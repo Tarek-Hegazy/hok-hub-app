@@ -195,6 +195,18 @@ export default function AccountSettingsScreen() {
     if (tab === "account") {
       return (
         <View style={styles.tabBody}>
+          {/* تسجيل الخروج أول حاجة قدام المستخدم في تاب «الحساب». */}
+          {session ? (
+            <SectionCard title="الخروج">
+              <ActionRow
+                icon="log-out-outline"
+                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
+                danger
+                onPress={() => setConfirmSignOut(true)}
+              />
+            </SectionCard>
+          ) : null}
+
           <SectionCard title="الاسم">
             <Row label="اسم المستخدم" value={profile?.username ?? "—"} />
             <ActionRow
@@ -249,16 +261,6 @@ export default function AccountSettingsScreen() {
             <Row label="ID" value={profile?.short_id ?? "—"} ltr />
           </SectionCard>
 
-          {session ? (
-            <SectionCard title="الخروج">
-              <ActionRow
-                icon="log-out-outline"
-                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
-                danger
-                onPress={() => setConfirmSignOut(true)}
-              />
-            </SectionCard>
-          ) : null}
         </View>
       );
     }
@@ -305,15 +307,17 @@ export default function AccountSettingsScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
             >
-              <Ionicons name={item.icon} size={16} color={active ? theme.onPrimary : theme.textSecondary} />
-              <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{item.label}</Text>
+              <Ionicons name={item.icon} size={12} color={active ? theme.onPrimary : theme.textSecondary} />
+              <Text numberOfLines={1} style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                {item.label}
+              </Text>
             </TouchableOpacity>
           );
         })}
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
         keyboardShouldPersistTaps="handled"
       >
         {renderTab()}
@@ -431,8 +435,8 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     tabsRow: {
       flexDirection: "row-reverse",
-      gap: SPACING.sm,
-      paddingHorizontal: SPACING.lg,
+      gap: 6,
+      paddingHorizontal: 12,
       paddingTop: SPACING.sm,
     },
     tab: {
@@ -445,11 +449,11 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
-      gap: 6,
-      paddingHorizontal: SPACING.sm,
+      gap: 3,
+      paddingHorizontal: 4,
     },
     tabActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-    tabLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+    tabLabel: { ...TYPOGRAPHY.caption, fontSize: 10.5, color: theme.textSecondary, flexShrink: 0 },
     tabLabelActive: { color: theme.onPrimary },
     content: { padding: SPACING.lg, gap: SPACING.md },
     tabBody: { gap: SPACING.md },
