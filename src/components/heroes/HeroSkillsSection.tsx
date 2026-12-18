@@ -12,6 +12,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
 import { RADIUS, BORDER } from "../../theme/layout";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
 declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
 const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
@@ -25,6 +26,8 @@ export default function HeroSkillsSection({ skills }: Props) {
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
+  // فيديو المهارة بيتفتح في مشغل جوه التطبيق؛ من غير نت المشغل كان بيفضل فاضي.
+  const isConnected = useNetworkStatus();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoError, setVideoError] = useState(false);
@@ -172,13 +175,18 @@ export default function HeroSkillsSection({ skills }: Props) {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setVideoUri(null)} />
           <View style={styles.videoModal}>
             <TouchableOpacity accessibilityLabel="إغلاق" style={styles.videoClose} onPress={() => setVideoUri(null)}><Ionicons name="close" size={28} color={theme.textPrimary} /></TouchableOpacity>
-            {videoUri && Platform.OS === "web" && React.createElement(
+            {isConnected === false ? (
+              <View style={styles.videoFallback}>
+                <Text style={styles.videoFallbackText}>لا يوجد اتصال بالإنترنت لتشغيل الفيديو.</Text>
+              </View>
+            ) : null}
+            {isConnected !== false && videoUri && Platform.OS === "web" && React.createElement(
               (videoUri.toLowerCase().includes(".mp4") ? "video" : "iframe") as React.ElementType,
               videoUri.toLowerCase().includes(".mp4")
                 ? { src: videoUri, controls: true, autoPlay: true, playsInline: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", backgroundColor: "#000" } }
                 : { src: videoUri, allow: "autoplay; fullscreen; picture-in-picture", allowFullScreen: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", border: 0, backgroundColor: "#000" } },
             )}
-            {videoUri && NativeWebView && <NativeWebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} onError={() => setVideoError(true)} onMessage={(event: { nativeEvent: { data: string } }) => { if (event.nativeEvent.data === "video-error") setVideoError(true); }} />}
+            {isConnected !== false && videoUri && NativeWebView && <NativeWebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} onError={() => setVideoError(true)} onMessage={(event: { nativeEvent: { data: string } }) => { if (event.nativeEvent.data === "video-error") setVideoError(true); }} />}
             {videoError && videoUri && <View style={styles.videoFallback}><Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text><TouchableOpacity onPress={() => void Linking.openURL(videoUri)}><Text style={styles.videoFallbackLink}>فتح الفيديو</Text></TouchableOpacity></View>}
           </View>
         </View>
