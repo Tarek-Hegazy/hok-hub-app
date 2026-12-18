@@ -21,7 +21,7 @@ import Toast from "react-native-toast-message";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import { AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { ThemeColors } from "../theme/theme";

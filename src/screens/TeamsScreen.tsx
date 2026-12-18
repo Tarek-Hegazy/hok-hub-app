@@ -21,7 +21,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import { TeamsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ThemeColors } from "../theme/theme";

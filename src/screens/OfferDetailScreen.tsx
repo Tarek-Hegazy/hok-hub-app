@@ -1,16 +1,7 @@
 // src/screens/OfferDetailScreen.tsx
 
 import React, { useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Button,
-  Linking,
-  Dimensions,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, ScrollView, StyleSheet, Linking, Dimensions, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
@@ -22,10 +13,6 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
-import {
-  getAccountTypeNameColors,
-  getCommunityAccountType,
-} from "../constants/communityRoles";
 
 type OfferDetailRouteProp = RouteProp<RootStackParamList, "OfferDetail">;
 

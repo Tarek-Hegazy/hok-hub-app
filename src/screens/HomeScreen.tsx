@@ -21,11 +21,9 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { setRetryHandler } from "../lib/networkHealth";
-import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
-import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
@@ -50,7 +48,6 @@ import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
-import { decodeUnicodeEscapes } from "../components/heroes/heroData";
 
 // صور كروت الأقسام مربوطة بمفتاح القسم (الترتيب والظهور من home_sections).
 const SECTION_ART: Record<string, any> = {
@@ -74,13 +71,6 @@ const TOOL_ART: Record<string, any> = {
   tier: require("../assets/images/cards/tier.jpg"),
   codes: require("../assets/images/cards/codes.jpg"),
   compare: require("../assets/images/cards/compare.jpg"),
-};
-
-const CARD_IMAGES: Record<string, any> = {
-  heroes: require("../assets/images/cards/heroes.jpg"),
-  items: require("../assets/images/cards/items.jpg"),
-  emblems: require("../assets/images/cards/emblems.jpg"),
-  spells: require("../assets/images/cards/spells.jpg"),
 };
 
 // شبكة «استكشف الأقسام»: ستة عناصر، اتنين في السطر (2×3). الأركانا ومقارنة
@@ -196,7 +186,7 @@ export default function HomeScreen() {
   const { lastSync: feedLastSync } = useSelector(
     (state: RootState) => state.hokFeed,
   );
-  const { views: sectionViews, status: sectionViewsStatus } = useSelector(
+  const { status: sectionViewsStatus } = useSelector(
     (state: RootState) => state.sectionViews,
   );
 

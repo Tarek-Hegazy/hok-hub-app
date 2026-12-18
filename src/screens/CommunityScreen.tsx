@@ -18,16 +18,13 @@ import { relativeArabic } from "../utils/relativeTime";
 import { CHIP } from "../theme/chips";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import AppLoader from "../components/shared/AppLoader";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
-import {
-  CommunityAuthor, ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getAccessibleNameColors, getCommunityAccountType,
-} from "../constants/communityRoles";
+import { CommunityAuthor, ACCOUNT_TYPE_LABELS, getCommunityAccountType } from "../constants/communityRoles";
 import {
   CommunityEvent, CommunityEventEntry, CommunityEventInput, createCommunityEvent,
   deleteCommunityEvent, deleteCommunityEventEntry, fetchCommunityEvents,
@@ -37,7 +34,6 @@ import {
 import ToastAwareModal from "../components/shared/ToastAwareModal";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import PublicProfileBottomSheet from "../components/community/PublicProfileBottomSheet";
-import GradientText from "../components/shared/GradientText";
 import { LinearGradient } from "expo-linear-gradient";
 import UserAvatar from "../components/profile/UserAvatar";
 import UserName from "../components/shared/UserName";
@@ -111,7 +107,7 @@ export default function CommunityScreen({ route }: Props) {
     if (isRefresh) setRefreshing(true);
     try {
       if (isManager) {
-        const cleanup = await cleanupExpiredCommunityEvents();
+        await cleanupExpiredCommunityEvents();
       }
       const firstPage = await fetchCommunityEvents(showArchived, 0);
       setEvents(firstPage);

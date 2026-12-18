@@ -14,7 +14,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
@@ -33,7 +33,6 @@ export default function LiveTournamentScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
   const { width } = useWindowDimensions();
   const playerWidth = Math.min(width, 430);
   const playerHeight = Math.round((playerWidth * 9) / 16);
