@@ -398,7 +398,12 @@ export default function HomeScreen() {
           </View>
           {toolSections.length > 0 || sectionsLoading ? <View style={styles.divider} /> : null}
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
-            {sectionsLoading ? <SkeletonPlaceholder variant="grid" columns={3} rows={1} /> : null}
+            {sectionsLoading
+              ? // سكلتون لصف الكروت الصغيرة: ٣ بلوكات بنفس مقاس كارت الأداة.
+                [0, 1, 2].map((index) => (
+                  <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
+                ))
+              : null}
             {toolSections.map((c) => (
               <ToolCard
                 key={c.route}
@@ -497,6 +502,12 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardWrapper: { width: "50%", padding: 6 },
     sectionsSkeleton: { width: "100%", paddingTop: 6 },
+    toolSkeleton: {
+      flex: 1,
+      height: 92,
+      borderRadius: 14,
+      backgroundColor: theme.skeleton,
+    },
     sectionsErrorWrap: { width: "100%", paddingVertical: 10 },
     sectionsEmpty: {
       width: "100%",
