@@ -45,9 +45,10 @@ const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 // tokens, which are the same in both modes because they sit on the picture
 // rather than on the app surface.
 
-// The database carousel rows still load and are kept, but they no longer show:
-// the carousel is exactly the three designed slides. Flip this to bring them back.
-const SHOW_REMOTE_CAROUSEL = false;
+// الكاروسيل بقى بيقرا من carousel_items: الأدمن بيرفع الصورة ويحط الزرار ومكانه.
+// الشرائح المصمّمة اللي جوه الكود فضلت كـ fallback بس — لو مفيش ولا شريحة
+// مفعّلة في الجدول، الرئيسية بتعرضهم زي ما هي عشان مفيش حاجة تبوظ.
+const SHOW_REMOTE_CAROUSEL = true;
 
 const BAKED_SLIDES = [
   {
@@ -124,12 +125,17 @@ export default function FeaturedCarousel() {
       return true;
     });
 
-    return [
-      ...BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide })),
-      ...(SHOW_REMOTE_CAROUSEL
-        ? remoteItems.map<Slide>((item) => ({ kind: "remote", id: item.id, item }))
-        : []),
-    ];
+    // بنعرض شرائح الجدول بس لما تكون متألّفة بالمحرر الجديد (فيها سطور نص أو
+    // زرار). صفوف قديمة من غير الحقول دي بتسيب الشرائح المصمّمة زي ما هي،
+    // عشان الرئيسية متبوظش وهي لسه بتتظبط.
+    const authoredRows = remoteItems.filter((item) => (item.design_version ?? 0) >= 1);
+    const remoteSlides = SHOW_REMOTE_CAROUSEL
+      ? authoredRows.map<Slide>((item) => ({ kind: "remote" as const, id: item.id, item }))
+      : [];
+
+    if (remoteSlides.length > 0) return remoteSlides;
+
+    return BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide }));
   }, [carouselItems]);
 
   const slideCount = slides.length;
@@ -257,55 +263,77 @@ export default function FeaturedCarousel() {
     </View>
   );
 
-  const renderRemote = (item: CarouselItem) => (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      style={styles.card}
-      onPress={() => handlePress({ kind: "remote", id: item.id, item })}
-    >
-      <ImageWithFallback uri={item.image_url} style={styles.image} />
+  // نفس تصميم الشرائح المعتمدة بالظبط، بس بمحتوى من الجدول: العنوان، سطور
+  // النص، السكريم الخفيف، والزرار بيتحط على الصورة بالنسبة اللي الأدمن اختارها.
+  // الكارت نفسه مش زرار — التنقل على الزرار لوحده.
+  const renderRemote = (item: CarouselItem) => {
+    const bullets = (item.bullets ?? []).filter((line) => !!line && line.trim().length > 0);
+    const buttonX = typeof item.button_x === "number" ? item.button_x : 4;
+    const buttonY = typeof item.button_y === "number" ? item.button_y : 77;
+    return (
+      <View style={styles.card}>
+        <ImageWithFallback uri={item.image_url} style={styles.image} />
 
-      {/* A bottom-anchored scrim, not a flat wash: the art stays visible in the
-          upper half and only the strip under the headline darkens. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={theme.scrimHero}
-        locations={[0, 0.46, 0.74, 1]}
-        style={styles.overlay}
-      />
+        <LinearGradient
+          pointerEvents="none"
+          colors={theme.scrimArtText}
+          locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
+          start={{ x: 1, y: 0 }}
+          end={{ x: 0, y: 0 }}
+          style={styles.bakedScrim}
+        />
 
-      {item.badge_text ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
+        {item.badge_text ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
+          </View>
+        ) : null}
+
+        <View style={styles.bakedText}>
+          {item.title ? (
+            <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
+              {decodeUnicodeEscapes(item.title)}
+            </GradientText>
+          ) : null}
+          {bullets.map((line) => (
+            <View key={line} style={styles.bakedBulletRow}>
+              <Text numberOfLines={1} style={styles.bakedBullet}>
+                {decodeUnicodeEscapes(line)}
+              </Text>
+              <View style={styles.bakedBulletDot} />
+            </View>
+          ))}
         </View>
-      ) : null}
-
-      <View style={styles.content}>
-        {item.title ? (
-          <GradientText colors={theme.titleGradientOnImage} style={styles.title}>
-            {decodeUnicodeEscapes(item.title)}
-          </GradientText>
-        ) : null}
-
-        {item.subtitle ? (
-          <Text numberOfLines={2} style={styles.subtitle}>
-            {decodeUnicodeEscapes(item.subtitle)}
-          </Text>
-        ) : null}
 
         {item.button_text && item.action_type !== "none" ? (
-          <LinearGradient
-            colors={theme.ctaGradientOnImage}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.button}
+          <Pressable
+            onPress={() => handlePress({ kind: "remote", id: item.id, item })}
+            accessibilityRole="button"
+            accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
+            style={[
+              styles.remoteCtaHit,
+              { left: `${buttonX}%`, top: `${buttonY}%` },
+            ]}
           >
-            <Text style={styles.buttonText}>{decodeUnicodeEscapes(item.button_text)}</Text>
-          </LinearGradient>
+            <LinearGradient
+              colors={theme.ctaGradientOnImage}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.bakedCta}
+            >
+              <Text style={styles.bakedCtaText}>{decodeUnicodeEscapes(item.button_text)}</Text>
+              <Ionicons
+                name="chevron-back"
+                size={12}
+                color={theme.onPrimaryFill}
+                style={styles.bakedCtaArrow}
+              />
+            </LinearGradient>
+          </Pressable>
         ) : null}
       </View>
-    </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -423,6 +451,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
 
+
+    // الزرار في الشرائح اللي من الجدول: مكانه من الأدمن، وركنه الأعلى الشمال.
+    remoteCtaHit: {
+      position: "absolute",
+    },
 
     bakedCtaHit: {
       position: "absolute",

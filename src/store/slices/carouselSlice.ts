@@ -17,6 +17,16 @@ export interface CarouselItem {
   badge_text: string | null;
   button_text: string | null;
 
+  /** سطور قصيرة تحت العنوان، بتيجي من محرر الأدمن. */
+  bullets: string[] | null;
+
+  /** مكان الزرار على الصورة: ركنه الأعلى الشمال، نسبة من الكارت. */
+  button_x: number | null;
+  button_y: number | null;
+
+  /** 1 لما الشريحة تتألف من المحرر الجديد. أقل من كده = صف قديم. */
+  design_version: number | null;
+
   priority: number;
 
   start_date: string | null;
