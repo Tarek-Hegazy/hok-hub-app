@@ -1,5 +1,7 @@
-// هوية الأدمن: إطار حوالين الصورة + ستايل الاسم، للأدمن بس (account_type = ADMIN).
-// فيه نسختين شكل. النسخة الشغالة بتتحدد من ADMIN_IDENTITY_VARIANT في الملف ده بس.
+// هوية الأدمن: إطار متوهج حوالين الصورة + ستايل الاسم، للأدمن بس (account_type = ADMIN).
+// الإطار ده هو المكان الوحيد اللي بيرسم إطار الأدمن: إطار دهبي متوهج من جوه
+// وهالة نار حمرا من برّه. أي شاشة فيها صورة أدمن لازم تعدي من AdminRing هنا،
+// مش ترسم إطار بنفسها، عشان الشكل يفضل واحد في كل التطبيق.
 import React from "react";
 import { StyleSheet, TextStyle, View, ViewStyle } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
@@ -18,23 +20,53 @@ export function isAdminAccount(accountType?: string | null): boolean {
   return String(accountType ?? "").trim().toUpperCase() === "ADMIN";
 }
 
+/** #RGB / #RRGGBB → نفس اللون بشفافية، عشان الهالة تطلع خفيفة من غير لون جديد. */
+export function withAlpha(color: string, alpha: number): string {
+  const value = String(color ?? "").trim();
+  const clamp = Math.max(0, Math.min(1, alpha));
+  const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
+  if (!hex) return value;
+  const raw = hex[1];
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${clamp})`;
+}
+
+/**
+ * الإطار الدهبي المتوهج (الطبقة الداخلية): إطار دهبي + توهج دهبي حواليه.
+ * variant "b" لسه موجود للشاشات اللي بتستخدمه، بس الشكل بقى واحد.
+ */
 export function getAdminRingStyle(
   theme: ThemeColors,
   variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
 ): ViewStyle {
-  if (variant === "b") {
-    return {
-      borderWidth: 2,
-      borderColor: theme.primary,
-      backgroundColor: theme.surfaceElevated,
-      padding: 3,
-    };
-  }
   return {
-    borderWidth: 1,
-    borderColor: theme.goldRim,
+    borderWidth: variant === "b" ? 2 : 1.5,
+    borderColor: theme.primary,
     backgroundColor: "transparent",
-    padding: 3,
+    padding: variant === "b" ? 3 : 2.5,
+    shadowColor: theme.primary,
+    shadowOpacity: 0.9,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
+  };
+}
+
+/** هالة النار الحمرا (الطبقة البرّانية): إطار أحمر خفيف + توهج أحمر واسع. */
+export function getAdminHaloStyle(theme: ThemeColors): ViewStyle {
+  return {
+    borderWidth: 1.5,
+    borderColor: withAlpha(theme.error, 0.55),
+    backgroundColor: "transparent",
+    padding: 2.5,
+    shadowColor: theme.error,
+    shadowOpacity: 0.72,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
   };
 }
 
@@ -83,17 +115,21 @@ export default function AdminRing({
   const { theme } = useTheme();
   if (!isAdminAccount(accountType)) return <>{children}</>;
   const ring = getAdminRingStyle(theme, variant);
+  const halo = getAdminHaloStyle(theme);
   const pad = Number(ring.padding ?? 0);
+  const haloPad = Number(halo.padding ?? 0);
   return (
     <View
       style={[
         styles.ring,
-        ring,
-        radius ? { borderRadius: radius + pad } : null,
+        halo,
+        radius ? { borderRadius: radius + pad * 2 + haloPad * 2 } : null,
         style,
       ]}
     >
-      {children}
+      <View style={[styles.ring, ring, radius ? { borderRadius: radius + pad } : null]}>
+        {children}
+      </View>
     </View>
   );
 }
