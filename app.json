@@ -26,7 +26,8 @@
         "backgroundColor": "#111111"
       },
       "package": "com.hokhub.app",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/logo.png",
@@ -36,6 +37,7 @@
     "plugins": [
       "expo-font",
       "expo-web-browser"
-    ]
+    ],
+    "runtimeVersion": "1.0.0"
   }
 }
