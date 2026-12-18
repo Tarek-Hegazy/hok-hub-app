@@ -41,7 +41,9 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
       flex: 1,
-      height: 68,
+      // 68 كان بيخلّي حرف العنوان يلزق في الحد السفلي ويبان مقصوص (الخط
+      // العربي نازل تحت السطر). 76 بيسيب مساحة للنازل تحت النص.
+      height: 76,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.goldRimStrong,
@@ -58,12 +60,14 @@ const createStyles = (theme: ThemeColors) =>
     },
     textWrap: {
       paddingHorizontal: 7,
-      paddingBottom: 7,
+      paddingBottom: 9,
       alignItems: "flex-end",
     },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 10.5,
+      // lineHeight صريح عشان صندوق السطر مايتقصّش مع overflow: hidden.
+      lineHeight: 16,
       color: theme.onImageBright,
       textAlign: "right",
       writingDirection: "rtl",
