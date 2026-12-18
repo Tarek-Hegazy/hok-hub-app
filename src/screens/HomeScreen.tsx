@@ -30,7 +30,6 @@ import useUiStrings from "../hooks/useUiStrings";
 import ToolCard from "../components/home/ToolCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
-import SkeletonPlaceholder from "../components/shared/SkeletonPlaceholder";
 import { supabase } from "../lib/supabaseClient";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 
@@ -44,7 +43,8 @@ import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import { fetchFreeBlocks } from "../services/freeScreen";
 import { FREE_SCREEN_BANNER_SUBTITLE, FREE_SCREEN_BANNER_TITLE, fetchAppSettings } from "../services/appSettings";
-import FeaturedCarousel from "../components/home/FeaturedCarousel";
+import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
+import { LoadingBadge } from "../components/shared/ScreenSkeletons";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -298,6 +298,33 @@ export default function HomeScreen() {
     });
   }, [sectionsLoading, sectionsError, visibleSections.length, toolSections.length, skeletonCounts.homeCards, skeletonCounts.toolCards]);
 
+  // رأس «الأقسام» نصوصه من ui_strings (مش من الداتا)، فبيترسم زي ما هو في
+  // حالة التحميل وحالة المحتوى — عشان الشبكة تقعد في نفس مكانها بالظبط.
+  const sectionsHead = (
+    <View style={styles.sectionHead}>
+      <View style={styles.sectionHeadTail}>
+        <TouchableOpacity
+          style={styles.moreButton}
+          onPress={() => navigation.navigate("ExploreMore")}
+          accessibilityRole="button"
+          accessibilityLabel="عرض المزيد"
+          // الهدف للمس 36px+ من غير ما الشكل ياخد بوردر أو خلفية.
+          hitSlop={{ top: 8, bottom: 8, left: 10, right: 10 }}
+        >
+          <Text style={styles.moreText}>{strings["home.more_button"]}</Text>
+          <Ionicons name="chevron-back" size={13} color={theme.primary} />
+        </TouchableOpacity>
+      </View>
+      <View style={styles.sectionHeadRight}>
+        <View style={styles.sectionRule} />
+        <View>
+          <Text style={styles.sectionTitle}>{strings["home.sections_title"]}</Text>
+          <Text style={styles.sectionSub}>{strings["home.sections_sub"]}</Text>
+        </View>
+      </View>
+    </View>
+  );
+
   return (
     <ScreenContainer withImage>
       {isInitialLoading && anyFailed ? (
@@ -308,10 +335,28 @@ export default function HomeScreen() {
         />
       ) : isInitialLoading ? (
         <ScrollView contentContainerStyle={styles.container}>
-          <View style={styles.skeletonCarousel} />
-          <Text style={styles.loadingText}>جاري التحميل...</Text>
-          <View style={styles.skeletonTitle} />
-          <SkeletonPlaceholder variant="grid" columns={2} rows={4} />
+          {/* سكلتون بنفس ترتيب الصفحة الحقيقية: الكاروسيل بنفس العرض والارتفاع
+              (نسبة الأرت نفسها)، وبعده رأس «الأقسام»، والشبكة، وصف الأدوات —
+              كل واحد في نفس مكان عنصره الحقيقي، فمفيش حاجة بتتزحزح لما الداتا
+              توصل. بدج التحميل عايم فوقهم مش واخد مساحة. */}
+          <View style={{ marginTop: 10 }}>
+            <View style={styles.skeletonCarousel} />
+          </View>
+          {sectionsHead}
+          <View style={styles.gridContainer}>
+            {Array.from({ length: skeletonCounts.homeCards }).map((_, index) => (
+              <View key={`home-skeleton-${index}`} style={styles.cardWrapper}>
+                <View style={[styles.cardSkeleton, { backgroundColor: theme.skeleton, borderColor: theme.border }]} />
+              </View>
+            ))}
+          </View>
+          <View style={styles.divider} />
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
+            {Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
+              <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
+            ))}
+          </View>
+          <LoadingBadge label="جاري التحميل..." />
         </ScrollView>
       ) : (
         <ScrollView
@@ -358,36 +403,18 @@ export default function HomeScreen() {
           ) : null}
           {/* العنوان على يمين السطر (بداية العربي) و«عرض المزيد» في الطرف المقابل.
               ترتيب العناصر في الصف هو اللي بيحدد الناحية، فالعنوان آخر عنصر. */}
-          <View style={styles.sectionHead}>
-            <View style={styles.sectionHeadTail}>
-              <TouchableOpacity
-                style={styles.moreButton}
-                onPress={() => navigation.navigate("ExploreMore")}
-                accessibilityRole="button"
-                accessibilityLabel="عرض المزيد"
-                // الهدف للمس 36px+ من غير ما الشكل ياخد بوردر أو خلفية.
-                hitSlop={{ top: 8, bottom: 8, left: 10, right: 10 }}
-              >
-                <Text style={styles.moreText}>{strings["home.more_button"]}</Text>
-                <Ionicons name="chevron-back" size={13} color={theme.primary} />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.sectionHeadRight}>
-              <View style={styles.sectionRule} />
-              <View>
-                <Text style={styles.sectionTitle}>{strings["home.sections_title"]}</Text>
-                <Text style={styles.sectionSub}>{strings["home.sections_sub"]}</Text>
-              </View>
-            </View>
-          </View>
+          {sectionsHead}
           <View style={styles.gridContainer}>
+            {/* بدج واحد للشاشة، عايم فوق الشبكة ومالوش أي مساحة في الـlayout. */}
+            {sectionsLoading ? <LoadingBadge label="جاري تحميل الأقسام..." /> : null}
             {sectionsLoading ? (
-              // سكلتون للشبكة وهي بتتحمّل.
-              <View style={styles.sectionsSkeleton}>
-                {/* في variant="grid" الرقم في rows هو عدد البلوكات نفسها، مش عدد الصفوف:
-                    الرئيسية فيها ٣ كروت ظاهرة (أبطال/معدات/تعويذات) فالسكلتون ٣. */}
-                <SkeletonPlaceholder variant="grid" columns={2} rows={skeletonCounts.homeCards} />
-              </View>
+              // سكلتون للشبكة وهي بتتحمّل: نفس cardWrapper بتاع الكروت الحقيقية
+              // (٥٠٪ بودنج ٦) فالكروت بتطلع في نفس مكان البلوكات بالظبط.
+              Array.from({ length: skeletonCounts.homeCards }).map((_, index) => (
+                <View key={`sec-skeleton-${index}`} style={styles.cardWrapper}>
+                  <View style={[styles.cardSkeleton, { backgroundColor: theme.skeleton, borderColor: theme.border }]} />
+                </View>
+              ))
             ) : sectionsError ? (
               <View style={styles.sectionsErrorWrap}>
                 <LoadErrorState
@@ -522,10 +549,13 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -6,
     },
     cardWrapper: { width: "50%", padding: 6 },
-    sectionsSkeleton: { width: "100%", paddingTop: 6 },
+    // بلوك بنفس ارتفاع كارت القسم الحقيقي (SectionTile = 108) وبنفس الهوامش،
+    // فالشبكة ما بتتحركش لما الكروت الحقيقية تظهر.
+    cardSkeleton: { height: 108, borderRadius: RADIUS.md, borderWidth: 1 },
     toolSkeleton: {
       flex: 1,
-      height: 92,
+      // نفس ارتفاع كارت الأداة الحقيقي (ToolCard = 76) عشان الصف ما يتزحزحش.
+      height: 76,
       borderRadius: 14,
       backgroundColor: theme.skeleton,
     },
@@ -570,26 +600,15 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     skeletonCarousel: {
-      height: 190,
-      borderRadius: 20,
+      width: "100%",
+      // نفس ارتفاع الكاروسيل الحقيقي بالظبط (نفس الثابت) عشان مفيش أي إزاحة.
+      height: CAROUSEL_HEIGHT,
+      borderRadius: RADIUS.xl,
       backgroundColor: theme.skeleton,
-      marginTop: 12,
-    },
-    skeletonTitle: {
-      width: 130,
-      height: 20,
-      borderRadius: 8,
-      backgroundColor: theme.skeleton,
-      alignSelf: "flex-end",
-      marginVertical: 15,
+      // الـwrapper الحقيقي عليه marginBottom SPACING.md.
+      marginBottom: SPACING.md,
     },
     tierCard: { backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.primary, padding: 16, marginTop: 5 },
     tierCardTitle: { ...TYPOGRAPHY.h4, color: theme.primary, writingDirection: "rtl" },
     tierCardSub: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginTop: 4 },
-    loadingText: {
-      ...TYPOGRAPHY.bodySmall,
-      color: theme.textSecondary,
-      textAlign: "center",
-      marginTop: 10,
-    },
   });

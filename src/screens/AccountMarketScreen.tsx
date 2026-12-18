@@ -455,7 +455,12 @@ export default function AccountMarketScreen() {
       </View>
 
       {loading ? (
-        <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
+        <>
+          {/* نفس ترتيب الحالة الحقيقية: السطر التوضيحي فوق القايمة، فأول كارت
+              بيفضل في مكانه لما الداتا توصل. */}
+          <PartnerDisclaimer />
+          <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
+        </>
       ) : (
         <>
           <PartnerDisclaimer />

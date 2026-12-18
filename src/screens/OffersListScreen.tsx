@@ -228,6 +228,9 @@ export default function OffersListScreen() {
           subtitle="عروض من شركاء — الاتفاق والدفع برّه التطبيق"
           canGoBack={navigation.canGoBack()}
         />
+        {/* السطر التوضيحي بيترسم في الحالتين: هو أول عنصر فوق القايمة الحقيقية،
+            فوجوده هنا هو اللي بيخلي أول كارت يقع في نفس مكان السكلتون. */}
+        <PartnerDisclaimer />
         <LoadingSkeleton label="جاري تحميل العروض..."><OffersSkeleton /></LoadingSkeleton>
       </View>
     );

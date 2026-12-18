@@ -27,8 +27,8 @@ const CAROUSEL_WIDTH = width - 30;
 // 148 كان بيقص 10% من الطول (وبيقطع آخر سطر)، و180 كان بيقص من العرض ويطلّع
 // الكاركتر بره الإطار. فالارتفاع بيتحسب من نسبة الأرت نفسه — الصورة تبان كاملة
 // زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
-const CAROUSEL_ART_RATIO = 1074 / 444;
-const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
+export const CAROUSEL_ART_RATIO = 1074 / 444;
+export const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
 
 // The three designed slides ship as finished artwork: the hero art and the
 // Arabic headline are baked into the image, so the card only draws the badge,
