@@ -5,6 +5,7 @@ import "react-native-url-polyfill/auto";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
+import { trackedFetch } from "./networkHealth";
 
 // استيراد المفاتيح بأمان من ملف .env باستخدام react-native-dotenv
 import {
@@ -25,6 +26,8 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
 // إنشاء وتصدير الـ client الخاص بـ Supabase
 // هذا هو المتغير الذي سنستخدمه في جميع أنحاء التطبيق للتواصل مع Supabase
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  // بنلفّ fetch عشان نعرف نفرّق بين «النت مقطوع» و«السيرفر مش بيرد».
+  global: { fetch: trackedFetch },
   auth: {
     // تحديد AsyncStorage كوسيلة لتخزين بيانات جلسة المستخدم (session)
     storage: AsyncStorage,

@@ -18,20 +18,32 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
+import { isServerDegraded, subscribeNetworkHealth } from "../../lib/networkHealth";
 
 export default function OfflineAppBar() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const isConnected = useNetworkStatus();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const [serverDown, setServerDown] = React.useState(isServerDegraded());
 
+  React.useEffect(() => subscribeNetworkHealth(setServerDown), []);
+
+  // الشريط بيظهر في حالتين مختلفتين: النت مقطوع عند الجهاز، أو النت واصل
+  // والطلبات بترجع فشل (سيرفر واقع) — والتانية كان المستخدم بيفضل من غير أي
+  // إشارة خالص.
+  const offline = isConnected === false;
   // null = لسه بيتحقق؛ بنسكت في الحالة دي عشان مايظهرش شريط كاذب عند الفتح.
-  if (isConnected !== false) return null;
+  if (isConnected === null || (!offline && !serverDown)) return null;
 
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 4 }]} pointerEvents="none">
-      <Ionicons name="cloud-offline-outline" size={13} color={theme.onPrimary} />
-      <Text style={styles.text}>لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث</Text>
+      <Ionicons name={offline ? "cloud-offline-outline" : "warning-outline"} size={13} color={theme.onPrimary} />
+      <Text style={styles.text}>
+        {offline
+          ? "لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث"
+          : "السيرفر مش بيرد دلوقتي — جرّب تحديث الصفحة بعد شوية"}
+      </Text>
     </View>
   );
 }
