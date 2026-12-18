@@ -3,6 +3,7 @@ import hokFeedReducer from "./slices/hokFeedSlice";
 import {
   persistStore,
   persistReducer,
+  createTransform,
   FLUSH,
   REHYDRATE,
   PAUSE,
@@ -31,11 +32,32 @@ import paymentOptionsReducer from "./slices/paymentOptionsSlice";
 import chargeOffersReducer from "./slices/chargeOffersSlice";
 import carouselReducer from "./slices/carouselSlice"; // ✨ استيراد
 import ranksReducer from "./slices/ranksSlice";
+import { hydrateHeroDetails } from "./slices/heroesSlice";
+import {
+  HERO_DETAIL_PREFIX,
+  getItem,
+  getKeys,
+  heroDetailKey,
+  removeItem,
+  setItem,
+} from "../lib/offlineStore";
 
 // --- 2. إعدادات الحفظ الدائم (Redux Persist) ---
+// تفاصيل الأبطال لوحدها بتعدّي ٤ ميجا، وسقف localStorage في المتصفح ٥ ميجا.
+// لو حفظناها في redux-persist، التخزين بيتملي والكتابة بتفشل في صمت (ده كان
+// سبب وقوف الـprefetch عند ١١٠ بطل). فبنتجاهلها هنا، وبتتحفظ في
+// IndexedDB (الويب) / ملفات (الموبايل) عن طريق offlineStore.
+const heroesTransform = createTransform<Record<string, unknown>, Record<string, unknown>>(
+  (inbound, key) =>
+    key === "heroes" ? { ...inbound, details: {}, detailStatus: {} } : inbound,
+  (outbound) => outbound,
+  { whitelist: ["heroes"] },
+);
+
 const persistConfig = {
   key: "root", // المفتاح الرئيسي في ذاكرة التخزين
   storage: AsyncStorage, // تحديد نوع التخزين (ذاكرة الموبايل)
+  transforms: [heroesTransform],
   version: 1, // رقم الإصدار، مفيد لو غيرت شكل الداتا في المستقبل
 
   // whitelist: نحدد هنا كل الـ slices اللي عايزين نحفظها
@@ -85,7 +107,7 @@ const rootReducer = combineReducers({
 });
 
 // --- 4. إنشاء الـ Reducer المحفوظ (Persisted Reducer) ---
-const persistedReducer = persistReducer(persistConfig, rootReducer);
+const persistedReducer = persistReducer<ReturnType<typeof rootReducer>>(persistConfig, rootReducer);
 
 // --- 5. إنشاء وتصدير الـ Store ---
 export const store = configureStore({
@@ -97,6 +119,38 @@ export const store = configureStore({
       },
     }),
 });
+
+// --- 5.b كاش تفاصيل الأبطال خارج redux-persist ---
+// كل بطل بيتكتب في مفتاح لوحده، فأي دفعة جديدة بتضيف من غير ما نعيد كتابة الكل.
+let lastDetails = (store.getState() as unknown as RootState).heroes.details;
+store.subscribe(() => {
+  const next = (store.getState() as unknown as RootState).heroes.details;
+  if (next === lastDetails) return;
+  const previous = lastDetails;
+  lastDetails = next;
+  for (const [id, hero] of Object.entries(next)) {
+    if (previous[id] !== hero) void setItem(heroDetailKey(id), hero);
+  }
+  for (const id of Object.keys(previous)) {
+    if (!next[id]) void removeItem(heroDetailKey(id));
+  }
+});
+
+/** بترجّع تفاصيل الأبطال المتخزنة محليًا للستور. بتتنفذ مرة عند فتح التطبيق. */
+export async function hydrateOfflineHeroDetails(): Promise<void> {
+  try {
+    const keys = await getKeys(HERO_DETAIL_PREFIX);
+    if (keys.length === 0) return;
+    const stored = await Promise.all(keys.map((key) => getItem<{ id?: string }>(key)));
+    const heroes = stored.filter((hero): hero is { id?: string } => !!hero && hero.id != null);
+    if (heroes.length === 0) return;
+    store.dispatch(hydrateHeroDetails(heroes as never));
+    // اللي لسه مقروء من التخزين مش محتاج يتكتب تاني.
+    lastDetails = (store.getState() as unknown as RootState).heroes.details;
+  } catch {
+    // الكاش المحلي مساعد بس؛ لو فشل التطبيق بيكمّل عادي.
+  }
+}
 
 // --- 6. إنشاء وتصدير الـ Persistor ---
 export const persistor = persistStore(store);

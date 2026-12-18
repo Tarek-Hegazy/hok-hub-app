@@ -20,6 +20,10 @@ import { useNetworkStatus } from "./useNetworkStatus";
 const BATCH_SIZE = 10;
 /** مهلة بين الدفعات عشان ما نزاحمش أي طلب ظاهر. */
 const BATCH_GAP_MS = 250;
+/** عدد مرات إعادة المحاولة لأي بطل فشلت دفعته. */
+const RETRY_ROUNDS = 3;
+/** مهلة قبل إعادة المحاولة. */
+const RETRY_DELAY_MS = 2000;
 
 export function useHeroPrefetch() {
   const dispatch = useDispatch<AppDispatch>();
@@ -54,15 +58,39 @@ export function useHeroPrefetch() {
     let cancelled = false;
     running.current = true;
 
+    // دفعة واحدة: لو الطلب وقع (شبكة اتقطعت لحظة) بنكمّل الدفعات اللي بعدها
+    // بدل ما الطابور كله يموت، والمرحلة اللي بعدها بتعيد المحاولة.
+    const runBatch = async (ids: string[]) => {
+      const batch = ids.filter((id) => !detailsRef.current[id]);
+      if (batch.length === 0) return;
+      try {
+        await dispatch(prefetchHeroDetails(batch));
+      } catch {
+        // الشبكة أو السيرفر رفضوا الطلب؛ هيتعاد في المحاولة الجاية.
+      }
+    };
+    const online = () => connectedRef.current !== false;
+    const missing = () =>
+      heroesRef.current.map((hero) => String(hero.id)).filter((id) => !detailsRef.current[id]);
+
     (async () => {
       try {
         for (let index = 0; index < pending.length; index += BATCH_SIZE) {
-          if (cancelled || connectedRef.current === false) break;
-          const batch = pending
-            .slice(index, index + BATCH_SIZE)
-            .filter((id) => !detailsRef.current[id]);
-          await dispatch(prefetchHeroDetails(batch));
+          if (cancelled || !online()) break;
+          await runBatch(pending.slice(index, index + BATCH_SIZE));
           if (index + BATCH_SIZE < pending.length) {
+            await new Promise((resolve) => setTimeout(resolve, BATCH_GAP_MS));
+          }
+        }
+        // مراجعة أخيرة: أي بطل لسه مش متخزن (دفعة وقعت أو النت كان متقطع) بيتعاد.
+        for (let round = 0; round < RETRY_ROUNDS; round += 1) {
+          if (cancelled || !online()) break;
+          const left = missing();
+          if (left.length === 0) break;
+          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+          for (let index = 0; index < left.length; index += BATCH_SIZE) {
+            if (cancelled || !online()) break;
+            await runBatch(left.slice(index, index + BATCH_SIZE));
             await new Promise((resolve) => setTimeout(resolve, BATCH_GAP_MS));
           }
         }

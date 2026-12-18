@@ -132,7 +132,17 @@ function mergeHero(existing: Hero, incoming: Hero): Hero {
 }
 
 const heroesSlice = createSlice({
-  name: "heroes", initialState, reducers: {},
+  name: "heroes", initialState,
+  reducers: {
+    /** بترجّع التفاصيل المتخزنة محليًا (IndexedDB/ملفات) للستور عند الفتح. */
+    hydrateHeroDetails(state, action: { payload: Hero[] }) {
+      for (const hero of action.payload) {
+        const id = String(hero.id);
+        // اللي جاي من السيرفر أحدث، فالمتخزن مايمسحوش.
+        if (!state.details[id]) state.details[id] = hero;
+      }
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(fetchHeroes.pending, (state) => { if (state.data.length === 0) state.status = "loading"; })
       .addCase(fetchHeroes.fulfilled, (state, action) => {
@@ -163,13 +173,13 @@ const heroesSlice = createSlice({
       .addCase(prefetchHeroDetails.fulfilled, (state, action) => {
         // كل تفاصيل بتتخزن في مكانها؛ الـslice محفوظ في redux-persist فبتفضل
         // موجودة بعد إغلاق التطبيق.
+        // التفاصيل بتتخزن في `details` بس. نسخها جوه `data` كان بيرجّع
+        // القايمة تقيلة تاني (٤+ ميجا) ويملّي التخزين المحلي.
         action.payload.forEach((hero) => {
-          const id = String(hero.id);
-          state.details[id] = hero;
-          const index = state.data.findIndex((item) => String(item.id) === id);
-          if (index >= 0) state.data[index] = hero;
+          state.details[String(hero.id)] = hero;
         });
       });
   },
 });
+export const { hydrateHeroDetails } = heroesSlice.actions;
 export default heroesSlice.reducer;
