@@ -8,6 +8,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
 import { signOut } from "../services/authService";
+import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { Hero } from "../store/slices/heroesSlice";
@@ -25,6 +26,7 @@ import AvatarActionsModal from "../components/profile/AvatarActionsModal";
 import ImageViewerModal from "../components/shared/ImageViewerModal";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import BackgroundActionsModal from "../components/profile/BackgroundActionsModal";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { useNetworkStatus } from "../hooks/useNetworkStatus"; // ٢
@@ -59,6 +61,7 @@ const GUEST_PROFILE: Profile = {
 };
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>(); // ✨ أضف هذا السطر هنا
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -366,7 +369,11 @@ export default function ProfileScreen() {
 
         <ScrollView
           style={styles.lowerContent}
-          contentContainerStyle={styles.lowerContentInner}
+          contentContainerStyle={[
+            styles.lowerContentInner,
+            // آخر صف لازم يطلع كامل فوق التاب بار + هامش بصري.
+            { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 },
+          ]}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.profileTopBlock}>
