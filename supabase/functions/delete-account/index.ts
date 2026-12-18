@@ -54,8 +54,10 @@ Deno.serve(async (req) => {
     .select("id, account_type")
     .eq("id", uid)
     .maybeSingle();
-  if (profile?.account_type === "ADMIN") {
-    // حماية: حساب الأدمن مش بيتحذف من التطبيق. لازم من الـdashboard.
+  // حماية أدوار الإدارة: ADMIN و MODERATOR مش بيتحذفوا من التطبيق (لازم من
+  // الـdashboard). أي دور تاني — USER و SHOP_OWNER و CONTENT_CREATOR و
+  // STREAMER — بيتحذف عادي بكل اللي يخصه.
+  if (["ADMIN", "MODERATOR"].includes(String(profile?.account_type ?? ""))) {
     return json({ error: "admin_account_protected" }, 403);
   }
 
