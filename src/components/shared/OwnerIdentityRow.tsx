@@ -31,7 +31,7 @@ interface Props {
   adminVariant?: "a" | "b";
   /** false = صف للعرض بس، من غير ضغط ولا شيت (زي رسايل شات الفرقة). */
   interactive?: boolean;
-  /** مكان الصورة: start = يمين الاسم (افتراضي)، end = شمال الاسم زي واتساب. */
+  /** مكان الصورة: end = شمال الاسم (الافتراضي، زي صف قائد الفريق)، start = يمين الاسم. */
   avatarSide?: "start" | "end";
 }
 
@@ -50,7 +50,7 @@ export default function OwnerIdentityRow({
   showAdminFrame = true,
   adminVariant = "a",
   interactive = true,
-  avatarSide = "start",
+  avatarSide = "end",
 }: Props) {
   const { theme, mode } = useTheme();
   useAccountTypeStyles();
@@ -140,12 +140,35 @@ export default function OwnerIdentityRow({
   );
 }
 
+/**
+ * خلفية اسم الـbyline لما الاسم بيقف على كارت/سطح الشاشة (مش على صورة):
+ * لايت = بدون خلفية خالص، دارك = سطح شفاف خفيف متباين مع الكارت.
+ */
+export const bylineNamePill = (theme: ThemeColors, mode: "light" | "dark") =>
+  mode === "light"
+    ? {
+        backgroundColor: "rgba(0,0,0,0.04)",
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: "rgba(0,0,0,0.10)",
+        borderRadius: RADIUS.pill,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+      }
+    : {
+        backgroundColor: "rgba(255,255,255,0.06)",
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: "rgba(255,255,255,0.10)",
+        borderRadius: RADIUS.pill,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+      };
+
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
   row: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    gap: 7,
+    gap: 8,
     alignSelf: "flex-start",
     paddingVertical: 2,
     minHeight: 36,

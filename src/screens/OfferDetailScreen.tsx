@@ -110,13 +110,15 @@ export default function OfferDetailScreen() {
         style={styles.companyCard}
       >
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
-        <OwnerIdentityRow
-          ownerId={offer.owner_id}
-          username={offer.owner_username || offer.company_name}
-          avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
-          accountType={offer.owner_account_type}
-          size={44}
-        />
+        <View style={styles.ownerRow}>
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username || offer.company_name}
+            avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+            accountType={offer.owner_account_type}
+            size={44}
+          />
+        </View>
       </View>
 
       {/* 2. عنوان العرض */}
@@ -270,6 +272,7 @@ const createStyles = (theme: ThemeColors) =>
     companyName: {
       ...TYPOGRAPHY.h4,
     },
+    ownerRow: { flexDirection: "row-reverse" },
     title: {
       ...TYPOGRAPHY.h3,
       fontSize: 19,

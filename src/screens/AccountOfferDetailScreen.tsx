@@ -168,13 +168,15 @@ export default function AccountOfferDetailScreen() {
         )}
 
         <View style={styles.body}>
-        <OwnerIdentityRow
-          ownerId={offer.owner_id}
-          username={offer.owner_username}
-          avatarUrl={offer.owner_avatar_url}
-          accountType={offer.owner_account_type}
-          size={32}
-        />
+        <View style={styles.bylineRow}>
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username}
+            avatarUrl={offer.owner_avatar_url}
+            accountType={offer.owner_account_type}
+            size={32}
+          />
+        </View>
           <Text style={styles.title}>{offer.title}</Text>
           <Text style={styles.price}>
             {formatPrice(offer.price, offer.currency)}
@@ -284,6 +286,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     imageCounterText: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.onImage },
     body: { padding: 14, gap: 8 },
+    bylineRow: { flexDirection: "row-reverse" },
     title: { ...TYPOGRAPHY.h3, fontSize: 18, lineHeight: 26, color: theme.textPrimary },
     price: { ...TYPOGRAPHY.h4, fontSize: 15, lineHeight: 22, color: theme.primary, fontFamily: APP_FONT.bold },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
