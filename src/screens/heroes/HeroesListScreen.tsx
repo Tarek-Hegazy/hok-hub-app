@@ -471,11 +471,14 @@ const createStyles = (theme: ThemeColors) =>
       flexGrow: 1,
     },
 
+    // صف الفلاتر: التييرات على اليمين ملزوقة في نفس مارجن حقل البحث (15)،
+    // وأيقونة العرض على الشمال على نفس المارجن، والفراغ بينهم في النص.
     tierRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 8,
-      paddingRight: 8,
+      justifyContent: "space-between",
+      paddingHorizontal: 15,
+      marginTop: 4,
     },
 
     viewToggle: {

@@ -82,9 +82,15 @@ function TierChip({ label, active, onPress, theme, wide }: { label: string; acti
 const styles = StyleSheet.create({
   container: {
     marginTop: 0,
-    paddingHorizontal: 14,
+    // الصف اللي برّه هو اللي بيمسك المارجن، فالشرائح بتبدأ من حافته بالظبط.
+    paddingHorizontal: 0,
     gap: 6,
     paddingBottom: 0,
+    // الويب بيرصّ محتوى السكرول من الشمال مهما كان RTL، فبنكتب الاتجاه صريح
+    // عشان «الكل» تبقى أول شيب على اليمين.
+    flexGrow: 1,
+    flexDirection: "row",
+    direction: "rtl",
   },
 
   chip: {
