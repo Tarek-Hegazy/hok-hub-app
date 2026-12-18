@@ -505,8 +505,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       position: "absolute",
       left: 0,
       right: 0,
-      // نازلة ٢ بكسل زيادة: في السلايد التانية الدوتس كانت بتيجي على الكلام.
-      bottom: 6,
+      // على الحد السفلي جوه الكارت. نازلة لتحت عشان ما تلمسش النص المحروق في
+      // السلايد التالتة (آخر سطر بوليتس).
+      bottom: 4,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -517,7 +518,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 8,
-      paddingVertical: 5,
+      // بادينج رأسي ٣ بدل ٥: الـ pill يفضل رفيع فما يوصلش لآخر سطر في الفن.
+      paddingVertical: 3,
       borderRadius: RADIUS.pill,
       backgroundColor: theme.glass,
     },
