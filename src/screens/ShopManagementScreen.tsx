@@ -85,11 +85,9 @@ export default function ShopManagementScreen() {
       const foundOffer = offers.find((o) => o.owner_id === profile.id) || null;
       setMyOffer(foundOffer);
       setIsNewOffer(!foundOffer);
-      // اسم الشركة واللوجو بقوا خانتين في الفورم. الافتراضي اسم المستخدم
-      // وصورته (نفس السلوك القديم) لو مفيش قيمة محفوظة.
-      setCompanyName(foundOffer?.company_name || profile.username || "");
-      setCompanyLogo(foundOffer?.company_logo_url || profile.avatar_url || null);
       if (foundOffer) {
+        setCompanyName(foundOffer.company_name);
+        setCompanyLogo(foundOffer.company_logo_url || null);
         setCardImage(foundOffer.card_image_url || null);
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
@@ -207,10 +205,7 @@ export default function ShopManagementScreen() {
         }
         return finalUrls;
       };
-      const finalCompanyLogoUrl =
-        (await processImageField(companyLogo, myOffer?.company_logo_url || null)) ||
-        profile.avatar_url ||
-        undefined;
+      const finalCompanyLogoUrl = profile.avatar_url || undefined;
       const finalCardImageUrl = await processImageField(
         cardImage,
         myOffer?.card_image_url || null,
@@ -223,7 +218,7 @@ export default function ShopManagementScreen() {
       // 4. تجهيز الداتا للحفظ
       const offerData: UpsertChargeOffer = {
         owner_id: profile.id,
-        company_name: companyName.trim() || profile.username,
+        company_name: profile.username,
         company_logo_url: finalCompanyLogoUrl,
         card_image_url: finalCardImageUrl,
         offer_title: offerTitle.trim(), // (ضفت trim)
@@ -294,22 +289,6 @@ export default function ShopManagementScreen() {
 
         {/* (بنمرر الأخطاء للمكونات) */}
 
-
-        <CustomTextInput
-          label="اسم الشركة (هيظهر للزبون على العرض)"
-          placeholder={profile?.username ?? ""}
-          value={companyName}
-          onChangeText={setCompanyName}
-          maxLength={60}
-        />
-
-        <FormImagePicker
-          label="لوجو الشركة (يظهر مع العرض)"
-          initialUrl={companyLogo}
-          onImageSelected={setCompanyLogo}
-          onPickerOpen={() => setIsPickerOpening(true)}
-          onPickerClose={() => setIsPickerOpening(false)}
-        />
 
         <FormImagePicker
           label="صورة العرض (للكارت) (مطلوب)"
