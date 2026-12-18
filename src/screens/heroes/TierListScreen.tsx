@@ -8,6 +8,7 @@ import { fetchHeroes } from "../../store/slices/heroesSlice";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
+import FilterChipBar from "../../components/shared/FilterChipBar";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { getTierColor, getTierTextColor } from "../../theme/tierColors";
@@ -58,22 +59,24 @@ export default function TierListScreen() {
       <View style={styles.headRow}>
         <Text style={styles.subtitle}>ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.</Text>
         {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
-          onPress={() => setCompact((v) => !v)}
-          style={styles.viewToggle}
-        >
-          <Ionicons name={compact ? "grid-outline" : "reorder-four-outline"} size={18} color={theme.primary} />
-        </TouchableOpacity>
+
       </View>
-      <View style={styles.filters}>
-        {LANES.map((l) => (
-          <TouchableOpacity key={l} onPress={() => setLane(l)} style={[styles.chip, lane === l && styles.chipActive]}>
-            <Text style={[styles.chipText, lane === l && styles.chipTextActive]}>{l}</Text>
+      <FilterChipBar
+        options={LANES}
+        value={lane}
+        onChange={setLane}
+        accessibilityLabel="فلترة حسب الدور"
+        trailing={
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
+            onPress={() => setCompact((v) => !v)}
+            style={styles.viewToggle}
+          >
+            <Ionicons name={compact ? "grid-outline" : "reorder-four-outline"} size={18} color={theme.primary} />
           </TouchableOpacity>
-        ))}
-      </View>
+        }
+      />
       {heroes.length === 0 && heroesStatus === "failed" ? (
         <LoadErrorState
           message="تعذر تحميل الأبطال. جرّب تاني."

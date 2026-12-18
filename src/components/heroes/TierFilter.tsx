@@ -1,16 +1,6 @@
-import React from "react";
-import {
-  ScrollView,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-} from "react-native";
-import { useTheme } from "../../context/ThemeContext";
-import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
+import React, { useMemo } from "react";
+import FilterChipBar from "../shared/FilterChipBar";
 import { decodeUnicodeEscapes } from "./heroData";
-import { BORDER, RADIUS } from "../../theme/layout";
 
 interface Props {
   tiers: string[];
@@ -19,91 +9,15 @@ interface Props {
 }
 
 export default function TierFilter({ tiers, selectedTier, onSelect }: Props) {
-  const { theme } = useTheme();
-
+  // نفس الشكل المشترك: صف واحد مقفول بدل شرايط منفصلة (طلب طارق 18 ديسمبر).
+  const options = useMemo(() => ["الكل", ...tiers.map((tier) => decodeUnicodeEscapes(tier))], [tiers]);
+  const value = selectedTier === null ? "الكل" : decodeUnicodeEscapes(selectedTier);
   return (
-    <View style={{ height: 32 }}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.container}
-      >
-        <TierChip
-          label="الكل"
-          active={selectedTier === null}
-          onPress={() => onSelect(null)}
-          theme={theme}
-          wide
-        />
-
-        {tiers.map((tier) => (
-          <TierChip
-            key={tier}
-            label={decodeUnicodeEscapes(tier)}
-            active={selectedTier === tier}
-            onPress={() => onSelect(tier)}
-            theme={theme}
-          />
-        ))}
-      </ScrollView>
-    </View>
+    <FilterChipBar
+      options={options}
+      value={value}
+      onChange={(next) => onSelect(next === "الكل" ? null : tiers[options.indexOf(next) - 1] ?? null)}
+      accessibilityLabel="فلترة حسب التيير"
+    />
   );
 }
-
-function TierChip({ label, active, onPress, theme, wide }: { label: string; active: boolean; onPress: () => void; theme: ThemeColors; wide?: boolean }) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      hitSlop={4}
-      style={[
-        styles.chip,
-        wide ? styles.chipWide : null,
-        {
-          backgroundColor: active ? theme.primaryFill : theme.surfaceElevated,
-          borderColor: active ? theme.primaryFill : theme.border,
-        },
-      ]}
-    >
-      <Text
-        style={{
-          ...TYPOGRAPHY.caption,
-          color: active ? theme.onPrimaryFill : theme.textSecondary,
-          fontFamily: APP_FONT.bold,
-          fontSize: 11.5,
-          writingDirection: "rtl",
-        }}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    marginTop: 0,
-    // الصف اللي برّه هو اللي بيمسك المارجن، فالشرائح بتبدأ من حافته بالظبط.
-    paddingHorizontal: 0,
-    gap: 6,
-    paddingBottom: 0,
-    // الويب بيرصّ محتوى السكرول من الشمال مهما كان RTL، فبنكتب الاتجاه صريح
-    // عشان «الكل» تبقى أول شيب على اليمين.
-    flexGrow: 1,
-    flexDirection: "row",
-    direction: "rtl",
-  },
-
-  chip: {
-    width: 32,
-    height: 32,
-    borderRadius: RADIUS.chip,
-    borderWidth: BORDER.hairline,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  chipWide: {
-    width: undefined,
-    paddingHorizontal: 10,
-  },
-});
