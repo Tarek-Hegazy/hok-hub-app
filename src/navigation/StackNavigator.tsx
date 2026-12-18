@@ -203,44 +203,44 @@ export default function StackNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="AdminStats" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="stats.view">
-            <AdminStatsScreen {...(props as any)} />
+            <AdminStatsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="sections.view">
-            <AdminSectionViewsScreen {...(props as any)} />
+            <AdminSectionViewsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminMessages" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="messages.manage">
-            <AdminMessagesScreen {...(props as any)} />
+            <AdminMessagesScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminReports" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="reports.manage">
-            <AdminReportsScreen {...(props as any)} />
+            <AdminReportsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminUsers" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="users.manage">
-            <AdminUsersScreen {...(props as any)} />
+            <AdminUsersScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminCustomization" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="customization.edit">
-            <AdminCustomizationScreen {...(props as any)} />
+            <AdminCustomizationScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
@@ -255,30 +255,30 @@ export default function StackNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="AdminPosts" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="posts.moderate">
-            <AdminPostsScreen {...(props as any)} />
+            <AdminPostsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminHeroContent" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_heroes">
-            <AdminHeroContentScreen {...(props as any)} />
+            <AdminHeroContentScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminCarousel" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_carousel">
-            <AdminCarouselScreen {...(props as any)} />
+            <AdminCarouselScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminFreeScreen" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_free_screen">
-            <AdminFreeScreen {...(props as any)} />
+            <AdminFreeScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
@@ -288,30 +288,30 @@ export default function StackNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="AdminTierList" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_tierlist">
-            <AdminTierListScreen {...(props as any)} />
+            <AdminTierListScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminPermissions" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="permissions.manage">
-            <AdminPermissionsScreen {...(props as any)} />
+            <AdminPermissionsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminSections" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_sections">
-            <AdminSectionsScreen {...(props as any)} />
+            <AdminSectionsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
       <Stack.Screen name="AdminUiStrings" options={{ headerShown: false }}>
-        {(props) => (
+        {() => (
           <AdminRouteGuard permissionKey="ui.edit_strings">
-            <AdminUiStringsScreen {...(props as any)} />
+            <AdminUiStringsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
