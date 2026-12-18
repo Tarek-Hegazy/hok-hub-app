@@ -333,10 +333,9 @@ export default function TeamsScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
-          <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton count={skeletonCounts.teams} /></LoadingSkeleton>
-        </View>
+        {/* نص واحد بس: LoadingSkeleton بيرسم العنوان بنفس ستايل باقي الشاشات،
+            وكان قبله <Text> زيادة بنفس الكلام فالعنوان كان بيطلع مرتين. */}
+        <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton count={skeletonCounts.teams} /></LoadingSkeleton>
       </ScreenContainer>
     );
   }
