@@ -103,20 +103,19 @@ export const fetchProfile = createAsyncThunk(
     ];
     let lastError: unknown = null;
     for (const username of candidates) {
-      // نوع الحساب الافتراضي بيتكتب صريح: لو العمود NOT NULL من غير default،
-      // الإدخال اللي فيه id وusername بس بيفشل والمستخدم الجديد بيتوه.
-      for (const payload of [{ id: params.user.id, username, account_type: "USER" }, { id: params.user.id, username }]) {
-        const { data: newProfile, error: insertError } = await supabase
-          .from("profiles")
-          .insert(payload)
-          .select()
-          .single();
-        if (!insertError && newProfile) return wrap(newProfile);
-        lastError = insertError;
-        // Row may have appeared meanwhile (trigger/race): use it.
-        const raced = await selectProfile().catch(() => null);
-        if (raced) return wrap(raced);
-      }
+      // الحقول المسموح بها للـauthenticated هنا: id وusername بس. account_type
+      // باخد default 'USER' من الداتا، وأي محاولة لكتابته بتترفض قبل RLS
+      // (permission denied for table profiles).
+      const { data: newProfile, error: insertError } = await supabase
+        .from("profiles")
+        .insert({ id: params.user.id, username })
+        .select()
+        .single();
+      if (!insertError && newProfile) return wrap(newProfile);
+      lastError = insertError;
+      // Row may have appeared meanwhile (trigger/race): use it.
+      const raced = await selectProfile().catch(() => null);
+      if (raced) return wrap(raced);
     }
     throw lastError instanceof Error
       ? lastError
