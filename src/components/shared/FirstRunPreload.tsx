@@ -36,6 +36,11 @@ import { fetchHokFeed } from "../../store/slices/hokFeedSlice";
 export const FIRST_RUN_DONE_KEY = "hok-cache:first-run-done:v1";
 /** الخطوات اللي نجحت، عشان اللي فشل بس هو اللي يتحاول تاني. */
 const FIRST_RUN_STEPS_KEY = "hok-cache:first-run-steps:v1";
+/**
+ * سقف زمن المودال: لو الخطوات ما خلصتش في المدة دي، المودال بيقفل والتطبيق
+ * بيفتح باللي وصل، والباقي بيكمّل في الخلفية. ممنوع أي خطوة تحبس المستخدم.
+ */
+const PRELOAD_DEADLINE_MS = 10000;
 
 interface PreloadStep {
   id: string;
@@ -102,24 +107,69 @@ export default function FirstRunPreload() {
     let finished = Object.keys(done).filter((key) => done[key]).length;
     setCompleted(finished);
 
+    const deadline = Date.now() + PRELOAD_DEADLINE_MS;
+    let ranOutOfTime = false;
+
     for (const step of PRELOAD_STEPS) {
       if (done[step.id]) continue;
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        ranOutOfTime = true;
+        break;
+      }
       setCurrentLabel(step.label);
       try {
-        await step.run(dispatch);
+        // كل خطوة مسموح لها بالمتبقي من الـ١٠ ثواني بس.
+        await Promise.race([
+          step.run(dispatch),
+          new Promise((_resolve, reject) => setTimeout(() => reject(new Error("preload-timeout")), remaining)),
+        ]);
         done[step.id] = true;
         finished += 1;
         setCompleted(finished);
-        // بعد كل خطوة ناجحة بنحفظ التقدّم، عشان لو التطبيق اتقفل في النص
-        // مايبدأش من الأول.
         try {
           await AsyncStorage.setItem(FIRST_RUN_STEPS_KEY, JSON.stringify(done));
         } catch {
           // الحفظ فشل: الخطوة هتتعاد المرة الجاية، مش مشكلة.
         }
-      } catch {
+      } catch (stepError) {
+        // مهلة خلصت: منسجّلش الخطوة فاشلة (هي لسه بتحمّل) — بنقفل المودال
+        // وبنكمّل في الخلفية.
+        if (stepError instanceof Error && stepError.message === "preload-timeout") {
+          ranOutOfTime = true;
+          break;
+        }
         done[step.id] = false;
       }
+    }
+
+    if (ranOutOfTime) {
+      // المودال بيقفل فورًا، والباقي بيكمّل بهدوء من غير ما يمنع أي شاشة.
+      setPhase("done");
+      void (async () => {
+        for (const step of PRELOAD_STEPS) {
+          if (done[step.id]) continue;
+          try {
+            await step.run(dispatch);
+            done[step.id] = true;
+            try {
+              await AsyncStorage.setItem(FIRST_RUN_STEPS_KEY, JSON.stringify(done));
+            } catch {
+              // تجاهل
+            }
+          } catch {
+            done[step.id] = false;
+          }
+        }
+        if (PRELOAD_STEPS.every((step) => done[step.id])) {
+          try {
+            await AsyncStorage.setItem(FIRST_RUN_DONE_KEY, "1");
+          } catch {
+            // تجاهل
+          }
+        }
+      })();
+      return;
     }
 
     const allDone = PRELOAD_STEPS.every((step) => done[step.id]);
