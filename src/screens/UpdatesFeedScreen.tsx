@@ -13,6 +13,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
+import LoadErrorState from "../components/shared/LoadErrorState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { RootState, AppDispatch } from "../store/store";
 import {
   decodeHokFeedText,
@@ -523,12 +525,15 @@ export default function UpdatesFeedScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
   const feedState = useSelector((state: RootState) => state?.hokFeed);
   const heroes = useSelector((state: RootState) => state.heroes?.data ?? []);
   const data = useMemo(() => normalizeHokFeedItems(feedState?.data)
     .filter((item) => item.feed_type !== "homepage_posts").slice(0, 200), [feedState?.data]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
-  const status = feedState?.status === "loading" ? "loading" : "idle";
+  // كان "loading" أو "idle" بس — يعني الفشل كان بيظهر كأنه «لا توجد تحديثات».
+  const status =
+    feedState?.status === "loading" ? "loading" : feedState?.status === "failed" ? "failed" : "idle";
   const [refreshing, setRefreshing] = useState(false);
   const lastSyncRef = useRef(lastSync);
   lastSyncRef.current = lastSync;
@@ -560,12 +565,23 @@ export default function UpdatesFeedScreen() {
   const listHeader = useMemo(() => (
     <Text style={styles.intro}>{"\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}</Text>
   ), [styles]);
-  const listEmpty = useMemo(() => (
-    <View style={styles.emptyCard}>
-      <Text style={styles.emptyTitle}>{status === "loading" ? "\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a..." : "\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b"}</Text>
-      <Text style={styles.body}>{"\u0627\u0633\u062d\u0628 \u0644\u0644\u062a\u062d\u062f\u064a\u062b \u0623\u0648 \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0639\u0646\u062f \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a."}</Text>
-    </View>
-  ), [status, styles]);
+  const listEmpty = useMemo(() => {
+    if (status === "failed") {
+      return (
+        <LoadErrorState
+          message="تعذر تحميل التحديثات. جرّب تاني."
+          offline={isConnected === false}
+          onRetry={() => void dispatch(fetchHokFeed(null))}
+        />
+      );
+    }
+    return (
+      <View style={styles.emptyCard}>
+        <Text style={styles.emptyTitle}>{status === "loading" ? "\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a..." : "\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b"}</Text>
+        <Text style={styles.body}>{"\u0627\u0633\u062d\u0628 \u0644\u0644\u062a\u062d\u062f\u064a\u062b \u0623\u0648 \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0639\u0646\u062f \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a."}</Text>
+      </View>
+    );
+  }, [status, styles, dispatch, isConnected]);
 
   return (
     <ScreenContainer>

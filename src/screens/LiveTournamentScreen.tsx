@@ -22,7 +22,9 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
-import { LiveTournament, fetchLiveTournament, formatStartedAt } from "../services/liveTournament";
+import LoadErrorState from "../components/shared/LoadErrorState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { LiveTournament, fetchLiveTournamentStrict, formatStartedAt } from "../services/liveTournament";
 
 declare const require: (moduleName: string) => { default: React.ComponentType<any> };
 const NativeYoutube = Platform.OS === "web" ? null : require("react-native-youtube-iframe").default;
@@ -38,11 +40,21 @@ export default function LiveTournamentScreen() {
 
   const [tournament, setTournament] = useState<LiveTournament | null>(null);
   const [loading, setLoading] = useState(true);
+  // الفشل كان بيبان كأنه «مفيش بطولة» — المستخدم مش بيفرق بين «مفيش بث» و
+  // «الطلب فشل». بقى فيه حالة فشل صريحة مع إعادة محاولة.
+  const [failed, setFailed] = useState(false);
+  const isConnected = useNetworkStatus();
 
   const load = useCallback(async () => {
-    const row = await fetchLiveTournament();
-    setTournament(row);
-    setLoading(false);
+    setFailed(false);
+    try {
+      const row = await fetchLiveTournamentStrict();
+      setTournament(row);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -85,6 +97,12 @@ export default function LiveTournamentScreen() {
           <View style={styles.center}>
             <ActivityIndicator color={theme.primary} />
           </View>
+        ) : failed ? (
+          <LoadErrorState
+            message="تعذر تحميل تفاصيل البطولة. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => { setLoading(true); void load(); }}
+          />
         ) : tournament ? (
           <View style={styles.infoCard}>
             <View style={styles.liveRow}>

@@ -20,7 +20,9 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import LoadErrorState from "../components/shared/LoadErrorState";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { I18nManager } from "react-native";
@@ -277,6 +279,8 @@ export default function AccountMarketScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   const [myOfferId, setMyOfferId] = useState<string | null>(null);
   const [loginModal, setLoginModal] = useState(false);
@@ -307,7 +311,10 @@ export default function AccountMarketScreen() {
       setOffers((prev) => (replace ? rows : [...prev, ...rows]));
       setPage(nextPage);
       setHasMore(more);
+      if (replace) setFailed(false);
     } catch {
+      // فشل الصفحة الأولى = الشاشة فاضية ومحتاجة حالة خطأ وزرار إعادة محاولة.
+      if (replace) setFailed(true);
       Toast.show({ type: "error", text1: "فشل تحميل العروض", text2: "حاول مرة أخرى" });
     }
   }, []);
@@ -460,9 +467,17 @@ export default function AccountMarketScreen() {
             />
           }
           ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              لا توجد عروض مطابقة حاليًا. كن أول من يعرض حسابه للبيع.
-            </Text>
+            failed ? (
+              <LoadErrorState
+                message="تعذر تحميل العروض. جرّب تاني."
+                offline={isConnected === false}
+                onRetry={() => void reload()}
+              />
+            ) : (
+              <Text style={styles.emptyText}>
+                لا توجد عروض مطابقة حاليًا. كن أول من يعرض حسابه للبيع.
+              </Text>
+            )
           }
           ListFooterComponent={
             loadingMore ? (
