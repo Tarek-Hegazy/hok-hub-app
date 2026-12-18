@@ -30,6 +30,7 @@ import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import useHasPermission from "../../hooks/useHasPermission";
+import { fetchProfilePermissionGrants } from "../../services/permissions";
 import { getHeroTextList, getLaneLabels, getRoleLabels, localizedText, parseSkillDescription, stripColorTags } from "../../components/heroes/heroData";
 import {
   applyHeroOverrides,
@@ -205,6 +206,22 @@ export default function AdminHeroContentScreen() {
   const [videos, setVideos] = useState<VideoDraft[]>([]);
   const [rawText, setRawText] = useState({ descriptionAr: "", descriptionEn: "", playstyleAr: "" });
   const [rawSkillDesc, setRawSkillDesc] = useState<string[]>([]);
+  // لو المفتاح جاي من منح شخصي (مش من نوع الحساب) بنقوله كده صريح.
+  const [personalGrant, setPersonalGrant] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      const userId = data?.session?.user?.id;
+      if (!userId) return;
+      const grants = await fetchProfilePermissionGrants(userId);
+      if (alive) setPersonalGrant(grants["heroes.edit"] === true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -446,6 +463,12 @@ export default function AdminHeroContentScreen() {
             <ImageWithFallback uri={selected.image_url} style={styles.avatar} contentFit="cover" />
             <Text style={styles.heroName}>{textOf(selected.name)}</Text>
           </View>
+          {personalGrant ? (
+            <View style={styles.grantBanner}>
+              <Ionicons name="key-outline" size={14} color={theme.primary} />
+              <Text style={styles.grantBannerText}>المفتاح ده مفتوح لك انت — منح شخصي من الإدارة.</Text>
+            </View>
+          ) : null}
           <Text style={styles.hint}>
             التعديلات بتتحفظ في جدول التعديلات وبتتقرأ فوق النص الأصلي — الأصل ما بيتلمسش.
             {overrideCount > 0 ? ` فيه ${overrideCount} حقل معدّل على البطل ده.` : ""}
@@ -788,6 +811,25 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,
       color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    grantBanner: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: 8,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    grantBannerText: {
+      flex: 1,
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      textAlign: "right",
       writingDirection: "rtl",
     },
     hint: {
