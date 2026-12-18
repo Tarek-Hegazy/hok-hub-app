@@ -1,8 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, StatusBar } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useSelector } from "react-redux";
 import { useRoute, RouteProp } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { RootState } from "../../store/store";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { TYPOGRAPHY } from "../../theme/typography";

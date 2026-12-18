@@ -22,7 +22,6 @@ import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import TierFilter from "../../components/heroes/TierFilter";
 import { decodeUnicodeEscapes, localizedText } from "../../components/heroes/heroData";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import { supabase } from "../../lib/supabaseClient";
 import { castHeroVote, fetchMyHeroVotes, getPrimaryHeroVoteRole, HERO_VOTE_ROLES, HeroVote, normalizeHeroVoteRoleKey, parseCastHeroVoteResult } from "../../services/heroVoting";
 import { Ionicons } from "@expo/vector-icons";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";

@@ -16,7 +16,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import useUiStrings from "../../hooks/useUiStrings";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY, APP_FONT, TYPE } from "../../theme/typography";
+import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -31,7 +31,6 @@ import HeroPatchHistorySection from "../../components/heroes/HeroPatchHistorySec
 import HeroCountersSection from "../../components/heroes/HeroCountersSection";
 import HeroVideosSection from "../../components/heroes/HeroVideosSection";
 import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
-import { GuideVideo } from "../../store/slices/heroesSlice";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
 import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";

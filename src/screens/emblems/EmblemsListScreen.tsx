@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -21,7 +21,6 @@ import { AppDispatch, RootState } from "../../store/store";
 import { useNavigation } from "@react-navigation/native";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TYPOGRAPHY, SECTION_TYPE, APP_FONT } from "../../theme/typography";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
@@ -39,7 +38,6 @@ export default function EmblemsListScreen() {
   const navigation = useNavigation();
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
-  const insets = useSafeAreaInsets();
 
   const {
     data: emblems,
@@ -80,26 +78,6 @@ export default function EmblemsListScreen() {
     </View>
   );
 
-  const renderArcanaSection = (title: string, data: Talent[]) => (
-    <View style={styles.categoryContainer}>
-      <Text style={styles.categoryTitle}>{title}</Text>
-
-      <View style={styles.itemsGrid}>
-        {data.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={styles.itemCard}
-            onPress={() => setSelectedArcana(item)}
-          >
-            <ImageWithFallback uri={item.icon_url} style={styles.itemImage} />
-            <Text style={styles.itemName} numberOfLines={2}>
-              {localizedText(item.name, "أركانا")}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </View>
-  );
 
   const currentArcana = useMemo(() => {
     switch (selectedArcanaTab) {

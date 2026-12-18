@@ -5,32 +5,20 @@ import React, {
   useRef,
   useEffect,
 } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  Animated,
-  ScrollView,
-  I18nManager,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView, I18nManager } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
 import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
-import { Equipment, fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
+import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
-import FilterControls, {
-  FilterConfig,
-} from "../../components/shared/FilterControls";
+import FilterControls from "../../components/shared/FilterControls";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { LinearGradient } from "expo-linear-gradient";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
@@ -81,7 +69,6 @@ const fadeOut = (color: string) =>
 export default function EquipmentsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
   const isConnected = useNetworkStatus();
   const navigation = useNavigation<AppNavigationProp>();

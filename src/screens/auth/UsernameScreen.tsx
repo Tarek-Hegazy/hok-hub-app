@@ -109,9 +109,6 @@ export default function UsernameScreen() {
         webp: "image/webp",
         heic: "image/heic",
       };
-      const requestedExtension = image.fileName?.split(".").pop()?.toLowerCase()
-        || image.uri.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
-      const fileExt = requestedExtension && allowedImageTypes[requestedExtension] ? requestedExtension : "jpg";
       if (image.mimeType && !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())) {
         throw new Error("نوع ملف الصورة غير مدعوم.");
       }

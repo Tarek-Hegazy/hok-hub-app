@@ -65,7 +65,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import RootNavigator from "./src/navigation/RootNavigator";
 import OfflineAppBar from "./src/components/shared/OfflineAppBar";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, I18nManager, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import {
   APP_FONT,
@@ -91,7 +91,6 @@ import ToastHost from "./src/components/shared/ToastHost";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
-import { fetchCarousel } from "./src/store/slices/carouselSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
