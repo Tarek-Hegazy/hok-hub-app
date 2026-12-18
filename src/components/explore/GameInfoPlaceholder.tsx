@@ -22,15 +22,10 @@ export default function GameInfoPlaceholder() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.head}>
-        <View style={styles.iconDisc}>
-          <Ionicons name="information-circle-outline" size={16} color={theme.primary} />
-        </View>
-        <Text style={styles.title}>اللعبة</Text>
-      </View>
+    <View style={styles.empty}>
+      <Ionicons name="document-text-outline" size={15} color={theme.textMuted} />
       <Text style={styles.body}>
-        المحتوى ده لسه فاضي. هيتحط هنا شرح اللعبة وأي حاجة عنها، وجاي من فريق المحتوى في ملف مستقل.
+        القسم ده لسه فاضي. المحتوى بتاعه هيتكتب هنا في ملف مستقل، من غير ما حد يلمس الصفحة.
       </Text>
     </View>
   );
@@ -38,13 +33,16 @@ export default function GameInfoPlaceholder() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    card: {
+    empty: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
       gap: SPACING.sm,
-      padding: SPACING.md,
-      borderRadius: RADIUS.md,
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.sm,
+      borderRadius: RADIUS.sm,
       borderWidth: BORDER.hairline,
+      borderStyle: "dashed",
       borderColor: theme.goldHairline,
-      backgroundColor: theme.card,
     },
     head: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     iconDisc: {
@@ -65,6 +63,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     body: {
+      flex: 1,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,
       lineHeight: 21,

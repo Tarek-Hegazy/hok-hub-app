@@ -55,10 +55,6 @@ const CARD_IMAGES: Record<string, any> = {
 const EXPLORE_ITEMS = [
   { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
-  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList", img: require("../assets/images/cards/spells.jpg") },
-  { key: "updates", title: "التحديثات", subtitle: "جديد الموسم", route: "Updates", img: require("../assets/images/cards/season.jpg") },
-  { key: "vote", title: "تصويت الأبطال", subtitle: "صوّت لأبطالك", route: "HeroRanking", img: require("../assets/images/cards/tier.jpg") },
-  { key: "codes", title: "أكواد الاسترداد", subtitle: "أكواد شغالة", route: "RedeemCodes", img: require("../assets/images/cards/codes.jpg") },
 ];
 
 export default function HomeScreen() {
@@ -210,9 +206,11 @@ export default function HomeScreen() {
               </View>
             ))}
           </View>
+          <View style={styles.divider} />
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {[
               { title: "تير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
+              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
               { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
             ].map((c) => (
               <ToolCard
@@ -243,11 +241,10 @@ const createStyles = (theme: ThemeColors) =>
     liveCardRow: { marginTop: 10 },
     editRowInline: { marginStart: 10 },
     sectionHead: {
-      // Right-packed in both directions: native flips row order under RTL,
-      // the web build does not, so each case is stated rather than inherited.
+      // العنوان على ناحية و«عرض المزيد» على الناحية التانية.
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      justifyContent: "space-between",
       marginTop: 6,
       marginBottom: 8,
     },
@@ -284,6 +281,12 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -6,
     },
     cardWrapper: { width: "50%", padding: 6 },
+    divider: {
+      height: 1,
+      marginTop: 16,
+      marginBottom: 2,
+      backgroundColor: theme.goldHairline,
+    },
     sectionHeadTail: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     moreButton: {
       flexDirection: "row-reverse",

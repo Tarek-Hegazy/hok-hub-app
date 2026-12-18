@@ -20,34 +20,12 @@ import GameInfoPlaceholder from "../components/explore/GameInfoPlaceholder";
 
 // الأربعة الأساسيين. الترتيب هو ترتيب العرض (يمين لليسار، اتنين في السطر).
 const EXPLORE_ITEMS = [
-  {
-    key: "heroes",
-    title: "الأبطال",
-    subtitle: "تعرف على جميع الأبطال",
-    route: "HeroesList",
-    img: require("../assets/images/cards/heroes.jpg"),
-  },
-  {
-    key: "items",
-    title: "المعدات",
-    subtitle: "ابنِ أقوى العتاد",
-    route: "ItemsList",
-    img: require("../assets/images/cards/items.jpg"),
-  },
-  {
-    key: "updates",
-    title: "التحديثات",
-    subtitle: "جديد الموسم",
-    route: "Updates",
-    img: require("../assets/images/cards/season.jpg"),
-  },
-  {
-    key: "vote",
-    title: "تصويت الأبطال",
-    subtitle: "صوّت لأبطالك",
-    route: "HeroRanking",
-    img: require("../assets/images/cards/tier.jpg"),
-  },
+  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
+  { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
+  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList", img: require("../assets/images/cards/spells.jpg") },
+  { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList", img: require("../assets/images/cards/emblems.jpg") },
+  { key: "updates", title: "التحديثات", subtitle: "جديد الموسم", route: "Updates", img: require("../assets/images/cards/season.jpg") },
+  { key: "vote", title: "تصويت الأبطال", subtitle: "صوّت لأبطالك", route: "HeroRanking", img: require("../assets/images/cards/tier.jpg") },
 ];
 
 export default function ExploreMoreScreen() {
@@ -76,6 +54,11 @@ export default function ExploreMoreScreen() {
           ))}
         </View>
 
+        <View style={styles.divider} />
+        <View style={styles.sectionHead}>
+          <View style={styles.sectionRule} />
+          <Text style={styles.sectionTitle}>اللعبة</Text>
+        </View>
         <GameInfoPlaceholder />
       </ScrollView>
     </View>
@@ -88,6 +71,16 @@ const createStyles = (theme: ThemeColors) =>
     content: { paddingHorizontal: SPACING.md, gap: SPACING.md },
     grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -5 },
     cell: { width: "50%", padding: 5 },
+    divider: { height: 1, marginTop: 6, marginBottom: 2, backgroundColor: theme.goldHairline },
+    sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, marginTop: SPACING.sm },
+    sectionRule: { width: 3, height: 26, borderRadius: 2, backgroundColor: theme.primary },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
     sectionLabel: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.sub,
