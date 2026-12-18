@@ -2,7 +2,8 @@
 //
 // نسخة بالجملة من useHasPermission: بتحل مجموعة مفاتيح مرة واحدة، عشان شاشة
 // فيها عشر كروت ما تعملش عشر رحلات للسيرفر. القيمة undefined = لسه بتتحل،
-// وtrue لمفتاح مش موجود في الكتالوج (شوف permissionKeyExists).
+// وأي مفتاح مش موجود في الكتالوج بيرجع false (fail-closed) — قبل كده كان
+// بيرجع true، فأي مفتاح غلط أو كتالوج ما اتحمّلش كان بيفتح الشاشات لناس غلط.
 
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -27,7 +28,7 @@ export default function usePermissionMap(keys: string[]): Record<string, boolean
       if (!alive) return;
       const next: Record<string, boolean> = {};
       unique.forEach((key, index) => {
-        next[key] = exists[index] ? values[index] : true;
+        next[key] = exists[index] ? values[index] : false;
       });
       setMap(next);
     })();
