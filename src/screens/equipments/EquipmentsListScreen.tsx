@@ -171,13 +171,17 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
-      <FilterChipBar
-        options={categories}
-        value={selectedCategory ?? categories[0] ?? ""}
-        onChange={(next) => setSelectedCategory(next)}
-        scrollable
-        accessibilityLabel="فلترة المعدات حسب النوع"
-      />
+      {/* الشريط جوّه نفس حدود المحتوى (١٥px يمين وشمال) زي الكروت تحته،
+          والسكرول بيحصل جوّه الإطار ده بس. */}
+      <View style={styles.chipBarWrap}>
+        <FilterChipBar
+          options={categories}
+          value={selectedCategory ?? categories[0] ?? ""}
+          onChange={(next) => setSelectedCategory(next)}
+          scrollable
+          accessibilityLabel="فلترة المعدات حسب النوع"
+        />
+      </View>
 
       <View style={styles.sectionHead}>
         <View style={styles.sectionHeadRight}>
@@ -376,6 +380,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       color: theme.goldBright,
     },
+    chipBarWrap: { paddingHorizontal: 15 },
     stickySection: {
       backgroundColor: theme.navbar,
 
