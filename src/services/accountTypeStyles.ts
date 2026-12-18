@@ -32,8 +32,8 @@ export const ACCOUNT_TYPE_STYLE_FALLBACK: Record<AccountTypeStyleKey, StylePair>
   ADMIN: { light: ["#B42332"], dark: ["#E0564C"] },
   MODERATOR: { light: ["#1B6CA8"], dark: ["#4EA8DE"] },
   STREAMER: { light: ["#6D28D9"], dark: ["#B57BFF"] },
-  CONTENT_CREATOR: { light: ["#15803D"], dark: ["#4ADE80"] },
-  STORE_OWNER: { light: ["#A66A00"], dark: ["#F5B33C"] },
+  CONTENT_CREATOR: { light: ["#116B33"], dark: ["#4ADE80"] },
+  STORE_OWNER: { light: ["#8A5700"], dark: ["#F5B33C"] },
 };
 
 const HEX = /^#([\da-f]{3}|[\da-f]{6})$/i;

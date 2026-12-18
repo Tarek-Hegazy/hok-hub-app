@@ -311,5 +311,5 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
-    actionTextOn: { color: theme.onPrimaryFill },
+    actionTextOn: { color: theme.onPrimary },
   });

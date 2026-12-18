@@ -415,7 +415,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    modeChipTextActive: { color: theme.onPrimaryFill },
+    modeChipTextActive: { color: theme.onPrimary },
     sectionLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
@@ -442,7 +442,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onPrimary },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

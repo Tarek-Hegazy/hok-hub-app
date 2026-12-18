@@ -13,7 +13,7 @@ import React from "react";
 import { StyleProp, Text, TextStyle } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
-import { getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import { getAccessibleNameColors, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 import GradientText from "./GradientText";
 
@@ -46,9 +46,16 @@ export default function UserName({
   if (!name) return null;
 
   const communityType = getCommunityAccountType(accountType);
+  const onImage = surface === "image";
+  const fallbackNameColor = onImage ? "#FFFFFF" : theme.textPrimary;
+  // أي لون اسم جاي من الجدول بيرجع للنص العادي لو فشل 4.5 على الخلفية اللي واقف عليها.
   const colors = communityType
-    ? getAccountTypeNameColors(communityType, surface === "image" ? true : mode === "dark")
-    : [surface === "image" ? "#FFFFFF" : theme.textPrimary];
+    ? getAccessibleNameColors(
+        getAccountTypeNameColors(communityType, onImage ? true : mode === "dark"),
+        onImage ? "#1A1A1A" : theme.background,
+        fallbackNameColor,
+      )
+    : [fallbackNameColor];
 
   const textStyle: StyleProp<TextStyle> = [
     style,

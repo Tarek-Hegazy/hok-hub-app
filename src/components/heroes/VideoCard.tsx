@@ -156,7 +156,7 @@ const createStyles = (theme: ThemeColors) =>
     creatorName: {
       ...TYPOGRAPHY.caption,
 
-      color: theme.primaryLight,
+      color: "#596273",
 
       marginTop: 4,
     },

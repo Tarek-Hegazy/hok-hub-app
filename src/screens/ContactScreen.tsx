@@ -364,7 +364,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    categoryTextActive: { color: theme.onPrimaryFill },
+    categoryTextActive: { color: theme.onPrimary },
     messageHead: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
     counter: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted, writingDirection: "ltr" },
     messageInput: {

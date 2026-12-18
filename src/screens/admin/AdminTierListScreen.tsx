@@ -21,6 +21,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
+import { getTierTextColor } from "../../theme/tierColors";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import { supabase } from "../../lib/supabaseClient";
@@ -202,7 +203,7 @@ export default function AdminTierListScreen() {
                         accessibilityState={{ selected: active }}
                         accessibilityLabel={`تير ${tier}`}
                       >
-                        <Text style={[styles.tierChipText, active && styles.tierChipTextActive]}>{tier}</Text>
+                        <Text style={[styles.tierChipText, active && { color: getTierTextColor(tier, theme) }]}>{tier}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -334,7 +335,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     tierChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textSecondary },
-    tierChipTextActive: { color: "#141414" },
+    tierChipTextActive: { color: theme.onPrimary },
     releaseButton: {
       flexDirection: "row-reverse",
       alignItems: "center",

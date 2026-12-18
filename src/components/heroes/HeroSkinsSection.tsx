@@ -30,7 +30,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
                 borderColor: tab === key ? theme.primary : theme.border,
                 backgroundColor: tab === key ? theme.primary : theme.surfaceElevated,
               }}>
-                <Text style={{ color: tab === key ? "#111111" : theme.textSecondary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{label}</Text>
+                <Text style={{ color: tab === key ? theme.onPrimary : theme.textSecondary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -51,8 +51,8 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           {selected && <ImageWithFallback uri={selected.url} style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}
           <Text style={{ color: "#FFFFFF", fontSize: 16, fontFamily: APP_FONT.bold, textAlign: "center", marginTop: 14 }}>{selected?.name}</Text>
           <TouchableOpacity onPress={() => selected && Linking.openURL(selected.url)} style={{ marginTop: 14, alignSelf: "center", flexDirection: "row-reverse", gap: 8, alignItems: "center", backgroundColor: theme.primary, paddingHorizontal: 22, paddingVertical: 11, borderRadius: RADIUS.pill }}>
-            <Ionicons name="download-outline" size={19} color="#111111" />
-            <Text style={{ color: "#111111", fontFamily: APP_FONT.bold, fontSize: 14 }}>تحميل</Text>
+            <Ionicons name="download-outline" size={19} color={theme.onPrimary} />
+            <Text style={{ color: theme.onPrimary, fontFamily: APP_FONT.bold, fontSize: 14 }}>تحميل</Text>
           </TouchableOpacity>
         </View>
       </Modal>

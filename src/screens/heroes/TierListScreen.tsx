@@ -6,7 +6,7 @@ import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
-import { getTierColor } from "../../theme/tierColors";
+import { getTierColor, getTierTextColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { localizedText } from "../../components/heroes/heroData";
 import { RADIUS } from "../../theme/layout";
@@ -72,7 +72,7 @@ export default function TierListScreen() {
         return (
           <View key={tier} style={[styles.row, compact && styles.rowCompact]}>
             <View style={[styles.badge, compact && styles.badgeCompact, { backgroundColor: getTierColor(tier, theme) }]}>
-              <Text style={[styles.badgeText, compact && styles.badgeTextCompact]}>{tier}</Text>
+              <Text style={[styles.badgeText, compact && styles.badgeTextCompact, { color: getTierTextColor(tier, theme) }]}>{tier}</Text>
             </View>
             {compact ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.stripScroll} contentContainerStyle={styles.strip}>
@@ -113,7 +113,7 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   viewToggle: { width: 36, height: 36, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "flex-start", marginBottom: 12, backgroundColor: theme.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: theme.border, padding: 10 },
   badge: { width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center", marginRight: 10 },
-  badgeText: { fontFamily: APP_FONT.bold, fontSize: 18, color: theme.onPrimaryFill },
+  badgeText: { fontFamily: APP_FONT.bold, fontSize: 18 },
   rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
   badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
   badgeTextCompact: { fontSize: 13 },

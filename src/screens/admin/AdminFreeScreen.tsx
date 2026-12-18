@@ -437,7 +437,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     kindChipSelected: { borderColor: theme.primary, backgroundColor: theme.primary },
     kindChipText: { fontFamily: APP_FONT.medium, fontSize: TYPE.caption, color: theme.textSecondary },
-    kindChipTextSelected: { color: theme.onPrimaryFill },
+    kindChipTextSelected: { color: theme.onPrimary },
     preview: { width: "100%", aspectRatio: 1275 / 718, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
     switchRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
     primaryButton: {
