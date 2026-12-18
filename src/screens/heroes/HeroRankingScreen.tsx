@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
+import { formatNumber } from "../../utils/formatNumber";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { AppNavigationProp } from "../../navigation/types";
 import { RootState } from "../../store/store";
@@ -160,7 +161,7 @@ export default function HeroRankingScreen() {
             <Text style={styles.overallLabel}>أفضل بطل على الإطلاق</Text>
             <ImageWithFallback uri={getHeroImage(overallWinner)} style={styles.overallAvatar} contentFit="cover" />
             <Text style={styles.overallName}>{getName(overallWinner)}</Text>
-            <Text style={styles.voteCount}>{overallVoteCount} صوت</Text>
+            <Text style={styles.voteCount}>{formatNumber(overallVoteCount)} صوت</Text>
           </View>
         ) : null}
         {!loading && !error && hasNoVotes ? (
@@ -181,7 +182,7 @@ export default function HeroRankingScreen() {
                   <Text style={styles.sectionTitle}>{role.title}</Text>
                   {top ? (
                     <Text numberOfLines={1} style={styles.topHeroText}>
-                      {getName(top)} · {Number(top.votes_count ?? top.total_votes ?? top.vote_count ?? top.votes ?? 0)} صوت
+                      {getName(top)} · {formatNumber(Number(top.votes_count ?? top.total_votes ?? top.vote_count ?? top.votes ?? 0))} صوت
                     </Text>
                   ) : (
                     <Text style={styles.topHeroText}>لا يوجد حتى الآن</Text>
@@ -196,7 +197,7 @@ export default function HeroRankingScreen() {
                     <Text style={styles.rankNumber}>{index + 1}</Text>
                     <ImageWithFallback uri={getHeroImage(row)} style={styles.rankAvatar} contentFit="cover" />
                     <Text numberOfLines={1} style={styles.heroName}>{getName(row)}</Text>
-                    <Text style={styles.voteCount}>{Number(row.votes_count ?? row.total_votes ?? row.vote_count ?? row.votes ?? 0)} صوت</Text>
+                    <Text style={styles.voteCount}>{formatNumber(Number(row.votes_count ?? row.total_votes ?? row.vote_count ?? row.votes ?? 0))} صوت</Text>
                   </View>
                 )) : <Text style={styles.empty}>لا يوجد حتى الآن — كن أول من يصوّت في هذا الدور.</Text>
               ) : null}

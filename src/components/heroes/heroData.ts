@@ -1,3 +1,4 @@
+import { formatPercent } from "../../utils/formatNumber";
 import { ComboStep, GuideVideo, Hero, HeroBuild, HeroCombo, HeroSkill, HeroSkillTag, LocalizedText } from "../../store/slices/heroesSlice";
 
 export function decodeUnicodeEscapes(value: unknown, fallback = ""): string {
@@ -264,7 +265,7 @@ export function getTopHeroStats(hero: Hero): Array<{ label: string; value: strin
     const nested = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
     const statValue = nested?.value ?? nested?.rate ?? nested?.percent ?? raw;
     const numeric = typeof statValue === "number" ? statValue : typeof statValue === "string" && /^\d*\.?\d+$/.test(statValue.trim()) ? Number(statValue) : null;
-    const valueText = numeric !== null ? `${(numeric >= 0 && numeric <= 1 ? numeric * 100 : numeric).toFixed(2)}%` : localizedText(statValue);
+    const valueText = numeric !== null ? formatPercent(numeric) : localizedText(statValue);
     return valueText ? [{ label, value: valueText }] : [];
   });
 }
