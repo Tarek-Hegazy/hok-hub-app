@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
   Dimensions,
   Linking,
 } from "react-native";
@@ -192,12 +193,10 @@ export default function FeaturedCarousel() {
     return null;
   }
 
+  // الكارت نفسه مش زرار: التنقل بقى على الزرار اللي جوه السلايد بس،
+  // عشان الضغط على أي حتة في الصورة ميعملش تنقل.
   const renderBaked = (slide: BakedSlide) => (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      style={styles.card}
-      onPress={() => handlePress(slide)}
-    >
+    <View style={styles.card}>
       <ExpoImage
         source={slide.image}
         style={styles.image}
@@ -234,21 +233,28 @@ export default function FeaturedCarousel() {
         </>
       ) : null}
 
-      <LinearGradient
-        colors={theme.ctaGradientOnImage}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.bakedCta}
+      <Pressable
+        onPress={() => handlePress(slide)}
+        accessibilityRole="button"
+        accessibilityLabel={slide.cta}
+        style={styles.bakedCtaHit}
       >
-        <Text style={styles.bakedCtaText}>{slide.cta}</Text>
-        <Ionicons
-          name="chevron-back"
-          size={12}
-          color={theme.onPrimaryFill}
-          style={styles.bakedCtaArrow}
-        />
-      </LinearGradient>
-    </TouchableOpacity>
+        <LinearGradient
+          colors={theme.ctaGradientOnImage}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.bakedCta}
+        >
+          <Text style={styles.bakedCtaText}>{slide.cta}</Text>
+          <Ionicons
+            name="chevron-back"
+            size={12}
+            color={theme.onPrimaryFill}
+            style={styles.bakedCtaArrow}
+          />
+        </LinearGradient>
+      </Pressable>
+    </View>
   );
 
   const renderRemote = (item: CarouselItem) => (
@@ -418,13 +424,19 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
 
 
-    bakedCta: {
+    bakedCtaHit: {
       position: "absolute",
       left: SPACING.lg,
-      bottom: 26,
+      bottom: 20,
+      borderRadius: RADIUS.pill,
+    },
+
+    bakedCta: {
+      minHeight: 36,
+      justifyContent: "center",
       paddingVertical: 6,
       paddingLeft: 32,
-      paddingRight: 14,
+      paddingRight: 16,
       borderRadius: RADIUS.pill,
     },
 
@@ -436,7 +448,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     bakedCtaArrow: {
       position: "absolute",
       left: 13,
-      top: 11,
+      top: 12,
     },
 
     dotsRow: {
