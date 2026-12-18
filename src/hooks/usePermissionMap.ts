@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
-import { permissionKeyExists, resolvePermission } from "../services/permissions";
+import { permissionKeyLookup, resolvePermission } from "../services/permissions";
 
 export default function usePermissionMap(keys: string[]): Record<string, boolean> {
   const accountType = useSelector(
@@ -22,13 +22,17 @@ export default function usePermissionMap(keys: string[]): Record<string, boolean
     const unique = Array.from(new Set(signature.split("|").filter(Boolean)));
     void (async () => {
       const [exists, values] = await Promise.all([
-        Promise.all(unique.map((key) => permissionKeyExists(key))),
+        Promise.all(unique.map((key) => permissionKeyLookup(key))),
         Promise.all(unique.map((key) => resolvePermission(accountType, key))),
       ]);
       if (!alive) return;
       const next: Record<string, boolean> = {};
       unique.forEach((key, index) => {
-        next[key] = exists[index] ? values[index] : false;
+        // null = الكتالوج مااتحمّلش → مقفول (fail-closed زي الأول).
+        // false = الكتالوج اتحمّل والمفتاح مش موجود → بنمشي على نتيجة
+        // resolvePermission بدل ما نخفي القسم عن الكل (الأدمن دايمًا true،
+        // وغير الأدمن محكوم بالسيرفر).
+        next[key] = exists[index] === null ? false : values[index];
       });
       setMap(next);
     })();

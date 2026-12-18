@@ -223,3 +223,17 @@ export async function permissionKeyExists(key: string): Promise<boolean> {
 export function clearPermissionCatalogCache(): void {
   catalogCache = null;
 }
+
+/**
+ * زي permissionKeyExists بس بتفرّق بين «المفتاح مش موجود» و«الكتالوج نفسه
+ * مااتحمّلش»: null = مش عارفين (تحميل الكتالوج فشل)، true/false = اتحمّل
+ * وعرفنا الإجابة.
+ */
+export async function permissionKeyLookup(key: string): Promise<boolean | null> {
+  try {
+    const rows = await fetchPermissionsCatalogCached();
+    return rows.some((row) => row.key === key);
+  } catch {
+    return null;
+  }
+}
