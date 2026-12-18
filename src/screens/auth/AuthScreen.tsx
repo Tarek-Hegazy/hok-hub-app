@@ -27,24 +27,55 @@ const LoginSchema = Yup.object().shape({
   password: Yup.string().required("كلمة المرور مطلوبة"),
 });
 
+/**
+ * رسالة كل حالة دخول. القاعدة: مبنقولش «البريد غير مسجل» غير لما السيرفر يقولها
+ * بنفسه. انقطاع النت أو فشل التحقق الأمني مالهمش علاقة بالحساب، ولازم رسالتهم
+ * تكون واضحة عشان الواحد ميدورش في المكان الغلط.
+ */
+function describeAuthError(message: string): { field: "email" | "password" | null; text: string } {
+  const m = (message || "").toLowerCase();
+  if (m.includes("invalid login credentials") || m.includes("invalid_grant")) {
+    return { field: "password", text: "كلمة المرور أو البريد الإلكتروني غير صحيح." };
+  }
+  if (m.includes("email not confirmed")) {
+    return { field: "email", text: "لازم تأكد بريدك الإلكتروني الأول من الرسالة اللي بعتناها." };
+  }
+  if (m.includes("captcha") || m.includes("turnstile")) {
+    return { field: null, text: "التحقق الأمني مكتملش. جرّب تاني بعد لحظة." };
+  }
+  if (
+    m.includes("network") ||
+    m.includes("failed to fetch") ||
+    m.includes("timeout") ||
+    m.includes("connection") ||
+    m.includes("offline")
+  ) {
+    return { field: null, text: "مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني." };
+  }
+  if (m.includes("user not found") || m.includes("no user found")) {
+    return { field: "email", text: "هذا البريد الإلكتروني غير مسجل." };
+  }
+  return { field: null, text: "تعذر تسجيل الدخول، حاول تاني." };
+}
+
 export default function AuthScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const formik = useFormik({
     initialValues: { email: "", password: "" },
     validationSchema: LoginSchema,
     onSubmit: async (values, { setFieldError }) => {
+      setSubmitError(null);
       const { error } = await signInWithEmail(values.email, values.password, captchaToken);
       if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          setFieldError("password", "كلمة المرور أو البريد الإلكتروني غير صحيح.");
-        } else {
-          setFieldError("email", "هذا البريد الإلكتروني غير مسجل.");
-        }
+        const mapped = describeAuthError(error.message);
+        if (mapped.field) setFieldError(mapped.field, mapped.text);
+        else setSubmitError(mapped.text);
       }
       // Success needs nothing here: onAuthStateChange picks the session up.
     },
@@ -93,6 +124,8 @@ export default function AuthScreen() {
         onToken={setCaptchaToken}
       />
 
+      {submitError ? <Text style={styles.formError}>{submitError}</Text> : null}
+
       <AuthPrimaryButton
         label="تسجيل الدخول"
         loading={formik.isSubmitting}
@@ -117,6 +150,13 @@ export default function AuthScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    formError: {
+      marginBottom: 10,
+      fontSize: 13,
+      color: theme.error,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
     forgot: { marginTop: 10, alignSelf: "flex-end" },
     forgotText: {
       fontFamily: APP_FONT.semibold,
