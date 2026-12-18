@@ -36,7 +36,7 @@ import HeroHeader from "../../components/heroes/HeroHeader";
 import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
-import { getHeroVideos, getHeroTextList, getLaneLabels, getRoleLabels, localizedText } from "../../components/heroes/heroData";
+import { getHeroVideos, getHeroTextList, localizedText } from "../../components/heroes/heroData";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -75,8 +75,6 @@ export default function HeroDetailScreen() {
   const scrollY = useSharedValue(0);
   const { data: allHeroes, status: heroesStatus, error: heroesError } = useSelector((state: RootState) => state.heroes);
   const hero = allHeroes.find((h) => String(h.id) === String(heroId));
-  const roleLabels = hero ? getRoleLabels(hero.role) : [];
-  const laneLabels = hero ? getLaneLabels(hero.lane) : [];
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
   const fetchedHeroIds = useRef(new Set<string>());
 
