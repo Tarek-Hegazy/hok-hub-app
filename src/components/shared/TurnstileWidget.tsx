@@ -7,7 +7,7 @@
 // المفتاح في src/config/captcha.ts (مفتاح عام)، وبيتغيّر من
 // EXPO_PUBLIC_TURNSTILE_SITE_KEY وقت البناء لو حبيت.
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { TURNSTILE_SITE_KEY } from "../../config/captcha";
 
@@ -53,6 +53,9 @@ interface Props {
 export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey = 0 }: Props) {
   const containerRef = useRef<any>(null);
   const widgetIdRef = useRef<string | null>(null);
+  // الحاوية بتاخد مقاسها من الويدجت نفسه بعد الرندر (مش رقم ثابت) عشان
+  // مايحصلش قص لو كلاود فلير رجّعت مقاس مختلف.
+  const [box, setBox] = useState<{ w: number; h: number }>({ w: 300, h: 65 });
 
   useEffect(() => {
     if (!isCaptchaEnabled) {
@@ -72,6 +75,8 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         }
       }
       widgetIdRef.current = turnstile.render(containerRef.current, {
+        // الحاوية بتتوسّع للويدجت كامل، والمقاس النهائي بيتقاس بعده.
+
         sitekey: SITE_KEY,
         theme: themeMode,
         language: "ar",
@@ -79,6 +84,16 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         "expired-callback": () => onToken(null),
         "error-callback": () => onToken(null),
       });
+      // قياس الويدجت الفعلي بعد ما يترندر (الـiframe جوه الحاوية).
+      const measure = (tries = 0) => {
+        const host = containerRef.current as HTMLElement | null;
+        const frame = host?.querySelector?.("iframe") as HTMLElement | null;
+        const w = Math.round(frame?.offsetWidth || host?.offsetWidth || 0);
+        const h = Math.round(frame?.offsetHeight || host?.offsetHeight || 0);
+        if (w > 0 && h > 0) setBox({ w, h });
+        else if (tries < 12) window.setTimeout(() => measure(tries + 1), 250);
+      };
+      window.requestAnimationFrame(() => measure());
     });
     return () => {
       alive = false;
@@ -99,7 +114,10 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
   // الصندوق اللي قبله. نفس المعالجة في التلات شاشات.
   return (
     <View style={styles.wrap}>
-      <View ref={containerRef} style={styles.widget} />
+      <View
+        ref={containerRef}
+        style={[styles.widget, { width: box.w, height: box.h }]}
+      />
     </View>
   );
 }
@@ -112,7 +130,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   widget: {
-    minHeight: 66,
+    minHeight: 65,
     alignItems: "center",
+    justifyContent: "center",
+    overflow: "visible",
   },
 });
