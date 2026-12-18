@@ -31,17 +31,24 @@ export function useHeroPrefetch() {
   const running = useRef(false);
   const connectedRef = useRef(isConnected);
   connectedRef.current = isConnected;
+  // بنقرا آخر تفاصيل من ref مش من الـdeps: لو حطيناها في الـdeps، كل دفعة
+  // بتنزّل التفاصيل بتلغي الـeffect اللي شغال (cleanup) فالطابور بيقف في النص.
+  const detailsRef = useRef(details);
+  detailsRef.current = details;
+  // نفس السبب: قايمة الأبطال بيتغيّر مرجعها مع كل دفعة (بنحدّث عنصر فيها).
+  const heroesRef = useRef(heroes);
+  heroesRef.current = heroes;
 
   // لو فيه بطل بيتحمّل لشاشة مفتوحة دلوقتي، الـprefetch يستنى دوره.
   const busyWithVisibleScreen = Object.values(detailStatus).some((value) => value === "loading");
 
   useEffect(() => {
     if (isConnected === false || running.current || busyWithVisibleScreen) return;
-    if (heroes.length === 0) return;
+    if (heroesRef.current.length === 0) return;
 
-    const pending = heroes
+    const pending = heroesRef.current
       .map((hero) => String(hero.id))
-      .filter((id) => !details[id]);
+      .filter((id) => !detailsRef.current[id]);
     if (pending.length === 0) return;
 
     let cancelled = false;
@@ -51,7 +58,9 @@ export function useHeroPrefetch() {
       try {
         for (let index = 0; index < pending.length; index += BATCH_SIZE) {
           if (cancelled || connectedRef.current === false) break;
-          const batch = pending.slice(index, index + BATCH_SIZE);
+          const batch = pending
+            .slice(index, index + BATCH_SIZE)
+            .filter((id) => !detailsRef.current[id]);
           await dispatch(prefetchHeroDetails(batch));
           if (index + BATCH_SIZE < pending.length) {
             await new Promise((resolve) => setTimeout(resolve, BATCH_GAP_MS));
@@ -66,5 +75,5 @@ export function useHeroPrefetch() {
       cancelled = true;
       running.current = false;
     };
-  }, [dispatch, heroes, details, busyWithVisibleScreen, isConnected]);
+  }, [dispatch, heroes.length, busyWithVisibleScreen, isConnected]);
 }
