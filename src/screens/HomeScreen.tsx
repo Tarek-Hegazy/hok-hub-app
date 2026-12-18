@@ -365,7 +365,9 @@ export default function HomeScreen() {
             {sectionsLoading ? (
               // سكلتون للشبكة وهي بتتحمّل.
               <View style={styles.sectionsSkeleton}>
-                <SkeletonPlaceholder variant="grid" columns={2} rows={2} />
+                {/* في variant="grid" الرقم في rows هو عدد البلوكات نفسها، مش عدد الصفوف:
+                    الرئيسية فيها ٣ كروت ظاهرة (أبطال/معدات/تعويذات) فالسكلتون ٣. */}
+                <SkeletonPlaceholder variant="grid" columns={2} rows={3} />
               </View>
             ) : sectionsError ? (
               <View style={styles.sectionsErrorWrap}>
