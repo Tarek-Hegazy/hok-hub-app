@@ -19,6 +19,7 @@ import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
 import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
+import { setCurrentScreen } from "../lib/errorLog";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
@@ -195,6 +196,12 @@ export default function RootNavigator() {
     <NavigationContainer
       ref={navigationRef}
       onReady={() => setNavigationReady(true)}
+      // سجل الأخطاء بياخد اسم الشاشة من هنا عشان البصمة تفرّق بين نفس
+      // الخطأ في شاشة وشاشة تانية.
+      onStateChange={() => {
+        const route = navigationRef.getCurrentRoute?.();
+        setCurrentScreen(route?.name ?? null);
+      }}
     >
       <Stack.Navigator
         key={session ? "app-stack" : "auth-stack"}

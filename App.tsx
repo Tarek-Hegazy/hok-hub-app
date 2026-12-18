@@ -79,6 +79,7 @@ import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { darkColors, lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
+import { logAppError } from "./src/lib/errorLog";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
@@ -359,6 +360,13 @@ class AppErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("HOK Hub failed to render:", error, info.componentStack);
+    // نفس الخطأ بيروح لسجل الأخطاء في سوبابيز عشان يظهر في لوحة الأدمن.
+    void logAppError({
+      errorType: "react",
+      message: error?.message ?? String(error),
+      stack: error?.stack ?? null,
+      componentStack: info?.componentStack ?? null,
+    });
   }
 
   render() {
