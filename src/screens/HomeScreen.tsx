@@ -24,7 +24,6 @@ import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
-import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
@@ -171,9 +170,6 @@ export default function HomeScreen() {
   const { lastSync: talentsLastSync } = useSelector(
     (state: RootState) => state.talents,
   );
-  const { data: sections, lastSync: sectionsLastSync } = useSelector(
-    (state: RootState) => state.sections,
-  );
   // بانر «الشاشة الحرّة» بيظهر بس لما يبقى فيه بلوكات ظاهرة في الجدول،
   // وعنوانه وسطره من app_settings (الأدمن هو اللي بيكتبهم).
   const [freeBanner, setFreeBanner] = useState<{ title: string; subtitle: string } | null>(null);
@@ -226,7 +222,6 @@ export default function HomeScreen() {
     dispatch(fetchRecipeComponents(recipeComponentsLastSync));
     dispatch(fetchSpells(spellsLastSync));
     dispatch(fetchTalents(talentsLastSync));
-    dispatch(fetchSections(sectionsLastSync));
     dispatch(fetchCarousel(carouselLastSync));
     dispatch(fetchHokFeed(feedLastSync));
   }, [dispatch]);
@@ -242,7 +237,6 @@ export default function HomeScreen() {
     state.recipeComponents.status,
     state.spells.status,
     state.talents.status,
-    state.sections.status,
     state.carousel.status,
   ]);
   const anyFailed = sliceStatuses.some((value) => value === "failed");
@@ -254,7 +248,6 @@ export default function HomeScreen() {
     !recipeComponentsLastSync ||
     !spellsLastSync ||
     !talentsLastSync ||
-    !sectionsLastSync ||
     !carouselLastSync;
 
   const retryAll = useCallback(() => {
@@ -264,7 +257,6 @@ export default function HomeScreen() {
     dispatch(fetchRecipeComponents(null));
     dispatch(fetchSpells(null));
     dispatch(fetchTalents(null));
-    dispatch(fetchSections(null));
     dispatch(fetchCarousel(null));
     dispatch(fetchHokFeed(null));
   }, [dispatch]);

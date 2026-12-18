@@ -8,13 +8,14 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
-import { RootState } from "../../store/store";
+import { AppDispatch, RootState } from "../../store/store";
+import { fetchSections } from "../../store/slices/sectionsSlice";
 import CustomHeader from "../../components/shared/CustomHeader";
 
 const SECTION_KEY_LABELS: Record<string, string> = {
@@ -36,6 +37,11 @@ export default function AdminSectionViewsScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const sections = useSelector((state: RootState) => state.sections.data);
+  // الشاشة دي بتعتمد على كتالوج الأقسام في التسميات. زمان كانت بتستفيد من
+  // fetch اللي الرئيسية بتعمله؛ الرئيسية بقت بتقرا من home_sections بس، فبقى
+  // الجلب هنا عشان الشاشة ما تفضلش من غير أسماء.
+  const dispatch = useDispatch<AppDispatch>();
+  React.useEffect(() => { void dispatch(fetchSections(null)); }, [dispatch]);
   const [views, setViews] = useState<SectionView[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
