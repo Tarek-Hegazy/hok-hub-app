@@ -2,10 +2,9 @@ import React, {
   useState,
   useMemo,
   useLayoutEffect,
-  useRef,
   useEffect,
 } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView, I18nManager } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, I18nManager } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
 import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
@@ -13,6 +12,7 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. است
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls from "../../components/shared/FilterControls";
+import FilterChipBar from "../../components/shared/FilterChipBar";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -20,7 +20,6 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
-import { LinearGradient } from "expo-linear-gradient";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
@@ -61,11 +60,6 @@ const getArabicCategories = (field: any): string[] => {
 //   );
 // };
 
-// A colour at zero alpha, so a fade ends in its own backdrop rather than in
-// transparent black, which reads as a smudge on a light ground.
-const fadeOut = (color: string) =>
-  /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}00` : "transparent";
-
 export default function EquipmentsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -73,7 +67,6 @@ export default function EquipmentsListScreen() {
   const isConnected = useNetworkStatus();
   const navigation = useNavigation<AppNavigationProp>();
 
-  const chipsRef = useRef<ScrollView | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -178,51 +171,13 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
-      <View style={styles.chipsWrap}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabsWrap}
-        style={styles.tabsScroll}
-        // The web build lays a horizontal row out from the left, so the row is
-        // parked at its end: the first category then sits on the right edge and
-        // the rest run off to the left, which is how the mockup reads.
-        onContentSizeChange={(w) => {
-          if (!I18nManager.isRTL) chipsRef.current?.scrollToEnd({ animated: false });
-        }}
-        ref={chipsRef}
-      >
-        {categories.map((cat) => {
-          const active = selectedCategory === cat;
-
-          return (
-            <TouchableOpacity
-              key={cat}
-              activeOpacity={0.85}
-              style={[styles.tabChip, active && styles.tabChipActive]}
-              onPress={() => setSelectedCategory(cat)}
-            >
-              <Text
-                style={[styles.tabChipText, active && styles.tabChipTextActive]}
-              >
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-
-        {/* The row is parked at its end, so only the left edge runs on past the
-            margin. This fades that edge out instead of leaving half a chip
-            pressed against the screen. */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[theme.navbar, fadeOut(theme.navbar)]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.chipFade}
-        />
-      </View>
+      <FilterChipBar
+        options={categories}
+        value={selectedCategory ?? categories[0] ?? ""}
+        onChange={(next) => setSelectedCategory(next)}
+        scrollable
+        accessibilityLabel="فلترة المعدات حسب النوع"
+      />
 
       <View style={styles.sectionHead}>
         <View style={styles.sectionHeadRight}>
