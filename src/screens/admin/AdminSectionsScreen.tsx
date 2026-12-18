@@ -18,7 +18,7 @@ import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import AlertModal from "../../components/shared/AlertModal";
 import EditSectionButton from "../../components/admin/EditSectionButton";
-import useHasPermission from "../../hooks/useHasPermission";
+import usePermissionMap from "../../hooks/usePermissionMap";
 
 interface SectionDef {
   /** مفتاح ظهور الزرار (ui.*). */
@@ -70,7 +70,7 @@ const SECTIONS: SectionDef[] = [
 function SectionRow({ section }: { section: SectionDef }) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const canEdit = useHasPermission(section.permissionKey);
+  const canEdit = true;
   const [noticeOpen, setNoticeOpen] = useState(false);
   const navigation = useNavigation<any>();
 
@@ -114,6 +114,9 @@ export default function AdminSectionsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
+  // القسم بيظهر بس لو مفتاح ظهوره مفعّل للحساب.
+  const allowed = usePermissionMap(SECTIONS.map((section) => section.permissionKey));
+  const visibleSections = SECTIONS.filter((section) => allowed[section.permissionKey] === true);
 
   return (
     <View style={styles.container}>
@@ -129,8 +132,16 @@ export default function AdminSectionsScreen() {
           </Text>
         </View>
 
+        {visibleSections.length === 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.rowDesc}>
+              مفيش أقسام مفعّلة لحسابك. الإدارة بتفتحها من «تعديل الصلاحيات».
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.card}>
-          {SECTIONS.map((section, index) => (
+          {visibleSections.map((section, index) => (
             <View key={section.permissionKey} style={index > 0 ? styles.divider : null}>
               <SectionRow section={section} />
             </View>

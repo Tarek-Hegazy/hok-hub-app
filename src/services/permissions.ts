@@ -190,3 +190,36 @@ export function clearPermissionCache(): void {
   cache.clear();
   inflight.clear();
 }
+
+// ---------------------------------------------------------------------------
+// كاش كتالوج الصلاحيات + فحص وجود المفتاح
+//
+// شاشة الأدمن بتحجب كل قسم بمفتاحه. لو المفتاح مش موجود في الكتالوج أصلاً
+// (اسمه اتغير أو لسه ما اتضافش)، الحجب بيقع والقسم بيفضل ظاهر — أحسن من إن
+// قسم يختفي من كل الحسابات بسبب مفتاح غلط.
+// ---------------------------------------------------------------------------
+
+let catalogCache: Promise<PermissionRow[]> | null = null;
+
+export function fetchPermissionsCatalogCached(): Promise<PermissionRow[]> {
+  if (!catalogCache) {
+    catalogCache = fetchPermissionsCatalog().catch((error) => {
+      catalogCache = null;
+      throw error;
+    });
+  }
+  return catalogCache;
+}
+
+export async function permissionKeyExists(key: string): Promise<boolean> {
+  try {
+    const rows = await fetchPermissionsCatalogCached();
+    return rows.some((row) => row.key === key);
+  } catch {
+    return false;
+  }
+}
+
+export function clearPermissionCatalogCache(): void {
+  catalogCache = null;
+}

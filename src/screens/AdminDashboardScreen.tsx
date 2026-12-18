@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
@@ -9,7 +9,26 @@ import { supabase } from "../lib/supabaseClient";
 import { AppNavigationProp } from "../navigation/types";
 import CustomHeader from "../components/shared/CustomHeader";
 import AdminCard from "../components/admin/AdminCard";
-import PermissionGate from "../components/admin/PermissionGate";
+import usePermissionMap from "../hooks/usePermissionMap";
+
+// كل كارت في اللوحة محكوم بمفتاحه: القسم بيظهر بس لو المفتاح مفعّل للحساب
+// (شخصي أو من نوع الحساب عبر effective_permission). المفتاح اللي مش موجود في
+// الكتالوج بيسيب كوكبه ظاهر بدل ما يخفيه غلط.
+const CARD_KEYS = [
+  "stats.view",
+  "sections.view",
+  "messages.manage",
+  "reports.manage",
+  "customization.edit",
+  "posts.moderate",
+  "ui.edit_heroes",
+  "ui.edit_carousel",
+  "ui.edit_free_screen",
+  "ui.edit_tierlist",
+  "permissions.manage",
+  "ui.edit_sections",
+  "users.manage",
+];
 
 export default function AdminDashboardScreen() {
   const { theme } = useTheme();
@@ -19,6 +38,9 @@ export default function AdminDashboardScreen() {
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadReports, setUnreadReports] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const allowed = usePermissionMap(CARD_KEYS);
+  const show = (key: string) => allowed[key] === true;
+  const visibleCount = CARD_KEYS.filter((key) => allowed[key] === true).length;
 
   const loadCounts = useCallback(async () => {
     const [feedback, reports] = await Promise.all([
@@ -52,90 +74,122 @@ export default function AdminDashboardScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        {visibleCount === 0 ? (
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyText}>
+              حسابك مش مفعّل له أي قسم في اللوحة. الإدارة بتفتح الأقسام من «تعديل الصلاحيات».
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.grid}>
-          <AdminCard
-            title="الإحصائيات"
-            subtitle="المسجلين والزوار والنشاط"
-            icon="stats-chart-outline"
-            onPress={() => navigation.navigate("AdminStats")}
-          />
-          <AdminCard
-            title="مشاهدات الأقسام"
-            subtitle="عدد المشاهدات لكل قسم"
-            icon="eye-outline"
-            onPress={() => navigation.navigate("AdminSectionViews")}
-          />
-          <AdminCard
-            title="رسائل التطبيق"
-            subtitle="اقتراحات ومشاكل واستفسارات"
-            icon="chatbubble-ellipses-outline"
-            badge={unreadMessages}
-            onPress={() => navigation.navigate("AdminMessages")}
-          />
-          <AdminCard
-            title="البلاغات"
-            subtitle="بلاغات الشات"
-            icon="flag-outline"
-            badge={unreadReports}
-            onPress={() => navigation.navigate("AdminReports")}
-          />
-          <AdminCard
-            title="التعديلات"
-            subtitle="ألوان الحسابات وتخصيص الشكل"
-            icon="color-palette-outline"
-            onPress={() => navigation.navigate("AdminCustomization")}
-          />
-          <AdminCard
-            title="إدارة البوستات"
-            subtitle="تثبيت، إعلان رسمي، إخفاء وحذف ناعم"
-            icon="newspaper-outline"
-            onPress={() => navigation.navigate("AdminPosts")}
-          />
-          <PermissionGate permissionKey="ui.edit_heroes">
+          {show("stats.view") ? (
+            <AdminCard
+              title="الإحصائيات"
+              subtitle="المسجلين والزوار والنشاط"
+              icon="stats-chart-outline"
+              onPress={() => navigation.navigate("AdminStats")}
+            />
+          ) : null}
+          {show("sections.view") ? (
+            <AdminCard
+              title="مشاهدات الأقسام"
+              subtitle="عدد المشاهدات لكل قسم"
+              icon="eye-outline"
+              onPress={() => navigation.navigate("AdminSectionViews")}
+            />
+          ) : null}
+          {show("messages.manage") ? (
+            <AdminCard
+              title="رسائل التطبيق"
+              subtitle="اقتراحات ومشاكل واستفسارات"
+              icon="chatbubble-ellipses-outline"
+              badge={unreadMessages}
+              onPress={() => navigation.navigate("AdminMessages")}
+            />
+          ) : null}
+          {show("reports.manage") ? (
+            <AdminCard
+              title="البلاغات"
+              subtitle="بلاغات الشات"
+              icon="flag-outline"
+              badge={unreadReports}
+              onPress={() => navigation.navigate("AdminReports")}
+            />
+          ) : null}
+          {show("customization.edit") ? (
+            <AdminCard
+              title="التعديلات"
+              subtitle="ألوان الحسابات وتخصيص الشكل"
+              icon="color-palette-outline"
+              onPress={() => navigation.navigate("AdminCustomization")}
+            />
+          ) : null}
+          {show("posts.moderate") ? (
+            <AdminCard
+              title="إدارة البوستات"
+              subtitle="تثبيت، إعلان رسمي، إخفاء وحذف ناعم"
+              icon="newspaper-outline"
+              onPress={() => navigation.navigate("AdminPosts")}
+            />
+          ) : null}
+          {show("ui.edit_heroes") ? (
             <AdminCard
               title="تعديل محتوى الأبطال"
               subtitle="نصوص البطل وفيديو الشرح"
               icon="create-outline"
               onPress={() => navigation.navigate("AdminHeroContent")}
             />
-          </PermissionGate>
-          <AdminCard
-            title="تعديل الكاروسيل"
-            subtitle="شرائح الرئيسية: صورة ونص وزرار ووجهة"
-            icon="images-outline"
-            onPress={() => navigation.navigate("AdminCarousel")}
-          />
-          <AdminCard
-            title="الشاشة الحرّة"
-            subtitle="بلوكات: صورة ونص وشارة وزرار بلينك — إضافة وترتيب وإخفاء"
-            icon="albums-outline"
-            onPress={() => navigation.navigate("AdminFreeScreen")}
-          />
-          <AdminCard
-            title="تعديل التير ليست"
-            subtitle="تغيير تير بطل وتثبيته ضد السكربت"
-            icon="podium-outline"
-            onPress={() => navigation.navigate("AdminTierList")}
-          />
-          <AdminCard
-            title="تعديل الصلاحيات"
-            subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
-            icon="key-outline"
-            onPress={() => navigation.navigate("AdminPermissions")}
-          />
-          <AdminCard
-            title="تعديل الأقسام"
-            subtitle="سويتشات التعديل لأقسام التطبيق"
-            icon="options-outline"
-            onPress={() => navigation.navigate("AdminSections")}
-          />
-          <AdminCard
-            title="إدارة المستخدمين"
-            subtitle="بحث، أدوار، ميوت وحظر"
-            icon="people-outline"
-            wide
-            onPress={() => navigation.navigate("AdminUsers")}
-          />
+          ) : null}
+          {show("ui.edit_carousel") ? (
+            <AdminCard
+              title="تعديل الكاروسيل"
+              subtitle="شرائح الرئيسية: صورة ونص وزرار ووجهة"
+              icon="images-outline"
+              onPress={() => navigation.navigate("AdminCarousel")}
+            />
+          ) : null}
+          {show("ui.edit_free_screen") ? (
+            <AdminCard
+              title="الشاشة الحرّة"
+              subtitle="بلوكات: صورة ونص وشارة وزرار بلينك — إضافة وترتيب وإخفاء"
+              icon="albums-outline"
+              onPress={() => navigation.navigate("AdminFreeScreen")}
+            />
+          ) : null}
+          {show("ui.edit_tierlist") ? (
+            <AdminCard
+              title="تعديل التير ليست"
+              subtitle="تغيير تير بطل وتثبيته ضد السكربت"
+              icon="podium-outline"
+              onPress={() => navigation.navigate("AdminTierList")}
+            />
+          ) : null}
+          {show("permissions.manage") ? (
+            <AdminCard
+              title="تعديل الصلاحيات"
+              subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
+              icon="key-outline"
+              onPress={() => navigation.navigate("AdminPermissions")}
+            />
+          ) : null}
+          {show("ui.edit_sections") ? (
+            <AdminCard
+              title="تعديل الأقسام"
+              subtitle="سويتشات التعديل لأقسام التطبيق"
+              icon="options-outline"
+              onPress={() => navigation.navigate("AdminSections")}
+            />
+          ) : null}
+          {show("users.manage") ? (
+            <AdminCard
+              title="إدارة المستخدمين"
+              subtitle="بحث، أدوار، ميوت وحظر"
+              icon="people-outline"
+              wide
+              onPress={() => navigation.navigate("AdminUsers")}
+            />
+          ) : null}
         </View>
       </ScrollView>
     </View>
@@ -146,6 +200,21 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg },
+    emptyBox: {
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      borderRadius: 14,
+      padding: SPACING.md,
+      marginBottom: SPACING.md,
+      backgroundColor: theme.surface,
+    },
+    emptyText: {
+      color: theme.textSecondary,
+      fontSize: 12.5,
+      textAlign: "right",
+      writingDirection: "rtl",
+      lineHeight: 20,
+    },
     grid: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
