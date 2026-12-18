@@ -98,6 +98,8 @@ export default function FormImagePicker({
           !!error && styles.errorBorder, // 🔹 4. تطبيق البوردر
         ]}
         onPress={pickImage}
+        accessibilityRole="button"
+        accessibilityLabel="اختيار صورة"
       >
         {selectedImageUri ? (
           <Image

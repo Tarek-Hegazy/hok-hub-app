@@ -196,6 +196,8 @@ export default function HeroDetailScreen() {
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="رجوع"
         >
           <Ionicons
             name="chevron-forward-outline"
@@ -210,6 +212,8 @@ export default function HeroDetailScreen() {
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
           >
             <Ionicons
               name="chevron-forward-outline"

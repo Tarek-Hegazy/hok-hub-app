@@ -212,7 +212,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
     <>
     <View style={styles.container}>
       {!!description && <SkillDescriptionText description={description} style={styles.descriptionText} />}
-      {!!storyVideo && !hideStoryVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={0.85}>
+      {!!storyVideo && !hideStoryVideo && <TouchableOpacity style={styles.storyVideoCard} onPress={() => onPlayVideo?.(storyVideo, storyVideoTitle, storyVideoSubtitle)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="تشغيل فيديو القصة">
         {storyVideoCover ? <ImageWithFallback uri={storyVideoCover} style={styles.storyVideoCover} contentFit="cover"><View style={styles.playOverlay}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View></ImageWithFallback> : <View style={[styles.storyVideoCover, styles.storyVideoPlaceholder]}><Ionicons name="play-circle" size={44} color={theme.onImage} /></View>}
         <Text style={styles.videoActionText}>{storyVideoTitle}</Text>
         {!!storyVideoSubtitle && <Text style={styles.descriptionText}>{storyVideoSubtitle}</Text>}

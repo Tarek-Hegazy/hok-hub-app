@@ -118,6 +118,8 @@ export default function MultiImagePicker({
                   !!error && imageUris.length === 0 && styles.errorBorder,
                 ]}
                 onPress={pickImage}
+                accessibilityRole="button"
+                accessibilityLabel="إضافة صورة"
               >
                 <Ionicons
                   name="camera-outline"

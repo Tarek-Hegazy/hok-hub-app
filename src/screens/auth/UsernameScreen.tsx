@@ -223,6 +223,8 @@ export default function UsernameScreen() {
           style={styles.avatarContainer}
           onPress={handlePickImage}
           disabled={loading || isPickerOpening}
+          accessibilityRole="button"
+          accessibilityLabel="اختيار صورة شخصية"
         >
           <ImageWithFallback uri={avatarUrl} style={styles.avatar} contentFit="cover" />
           <View style={styles.cameraIconContainer}>

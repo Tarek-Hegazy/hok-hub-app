@@ -247,6 +247,7 @@ export default function AdminCarouselScreen() {
             onPress={() => void pickAndUpload()}
             disabled={uploading}
             accessibilityRole="button"
+            accessibilityLabel="رفع صورة"
           >
             {uploading ? (
               <ActivityIndicator color={theme.primary} />
