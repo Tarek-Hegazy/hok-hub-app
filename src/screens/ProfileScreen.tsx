@@ -152,20 +152,6 @@ export default function ProfileScreen() {
       });
     }
   };
-  // const handleChangeBorder = () => {
-  //   setAvatarModalVisible(false);
-  //   // ✨ أضف حارس الإنترنت هنا ✨
-  //   if (!isConnected) {
-  //     setAlertInfo({
-  //       visible: true,
-  //       title: "غير متصل",
-  //       message: "هذه الميزة تتطلب اتصالاً بالإنترنت.",
-  //     });
-  //     return;
-  //   }
-  //   // TODO: Navigate to Border Store
-  //   console.log("Navigate to Border Store");
-  // };
 
   // --- Handlers for Username Change ---
 

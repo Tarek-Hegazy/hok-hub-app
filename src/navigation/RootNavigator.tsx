@@ -191,15 +191,6 @@ export default function RootNavigator() {
       });
     return () => { active = false; };
   }, [session?.user.id, profileStatus, profileComplete, navigationReady, navigationRef]);
-  // ✨✨✨ ضيف سطر الطباعة ده هنا ✨✨✨
-  // console.log({
-  //   isInitialized,
-  //   session: !!session, // عشان نعرض true/false بس
-  //   profileStatus,
-  //   profile, // هنشوف شكل البروفايل بالظبط
-  //   hasTags: profile?.tags?.length > 0, // هيطبع true أو false أو undefined
-  // });
-  // 👆
   return (
     <NavigationContainer
       ref={navigationRef}
