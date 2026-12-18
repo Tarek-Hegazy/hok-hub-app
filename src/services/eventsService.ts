@@ -105,7 +105,7 @@ async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAutho
   }));
 }
 
-export async function fetchCommunityEvents(archived = false): Promise<CommunityEvent[]> {
+export async function fetchCommunityEvents(archived = false, page = 0, pageSize = 20): Promise<CommunityEvent[]> {
   const now = new Date().toISOString();
   // المخفي مش بيظهر لحد (والفلتر ده احتياطي فوق RLS)، والمثبّت فوق الجديد.
   const { data, error } = await supabase.from("community_events")
@@ -115,10 +115,10 @@ export async function fetchCommunityEvents(archived = false): Promise<CommunityE
     .filter("is_hidden", "not.is", true)
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
-    // سقف للأول تحميل: قبل كده كانت بترجع كل الأحداث + كل المشاركات + كل
-    // الكتّاب في طلب واحد، وده بيكبر للأبد مع الوقت. ٣٠ حدث = شاشتين تلاتة
-    // في المتوسط. التحميل التدريجي (زر/سكرول) لسه بند مفتوح.
-    .limit(30);
+    // صفحة واحدة كل مرة: قبل كده كانت بترجع كل الأحداث + كل المشاركات + كل
+    // الكتّاب في طلب واحد، وده بيكبر للأبد. الصفحة ٢٠ حدث، والشاشة بتطلب
+    // اللي بعدها لما توصل لآخر القايمة.
+    .range(page * pageSize, page * pageSize + pageSize - 1);
   if (error) throw error;
   const events = (data ?? []) as Array<Record<string, any>>;
   const eventIds = events.map((event) => String(event.id));

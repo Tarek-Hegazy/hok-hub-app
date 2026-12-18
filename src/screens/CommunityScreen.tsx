@@ -74,6 +74,10 @@ export default function CommunityScreen({ route }: Props) {
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
+  // تحميل تدريجي للأحداث: ٢٠ في الصفحة، وصفحة كمان لما نوصل لآخر القايمة.
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [expandedEventIds, setExpandedEventIds] = useState<string[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CommunityEvent | null>(null);
@@ -109,7 +113,10 @@ export default function CommunityScreen({ route }: Props) {
       if (isManager) {
         const cleanup = await cleanupExpiredCommunityEvents();
       }
-      setEvents(await fetchCommunityEvents(showArchived));
+      const firstPage = await fetchCommunityEvents(showArchived, 0);
+      setEvents(firstPage);
+      setPage(0);
+      setHasMore(firstPage.length >= 20);
     } catch (error) {
       Toast.show({ type: "error", text1: "تعذر تحميل الأحداث", text2: formatCommunityError(error) });
     } finally {
@@ -121,6 +128,24 @@ export default function CommunityScreen({ route }: Props) {
   useFocusEffect(useCallback(() => {
     void load();
   }, [load]));
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await fetchCommunityEvents(showArchived, page + 1);
+      setEvents((current) => {
+        const seen = new Set(current.map((event) => event.id));
+        return [...current, ...next.filter((event) => !seen.has(event.id))];
+      });
+      setPage((current) => current + 1);
+      setHasMore(next.length >= 20);
+    } catch {
+      // فشل تحميل صفحة زيادة مش خطأ بيكسر الشاشة — اللي اتحمّل بيفضل معروض.
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, page, showArchived]);
 
   useEffect(() => {
     if (!entryEvent || !sessionUser?.id) {
@@ -504,6 +529,9 @@ export default function CommunityScreen({ route }: Props) {
             keyExtractor={(event) => event.id}
             renderItem={renderEvent}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={theme.primary} />}
+            onEndReached={() => void loadMore()}
+            onEndReachedThreshold={0.4}
+            ListFooterComponent={loadingMore ? <ActivityIndicator color={theme.primary} style={{ marginVertical: 16 }} /> : null}
             contentContainerStyle={styles.list}
             ListHeaderComponent={(
               <View>
