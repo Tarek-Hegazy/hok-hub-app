@@ -34,14 +34,14 @@ export default function StoreScreen() {
       key: "offers",
       icon: "diamond-outline",
       title: "عروض الشحن",
-      description: "اشحن رصيدك بأفضل الأسعار عبر شركائنا.",
+      description: "عروض شحن من شركائنا — التواصل والدفع برّه التطبيق.",
       onPress: () => navigation.navigate("OffersList"),
     },
     {
       key: "accounts",
       icon: "people-outline",
       title: "سوق الحسابات",
-      description: "تصفح وشراء حسابات مميزة من مستخدمين آخرين.",
+      description: "تصفح عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
       onPress: () => navigation.navigate("AccountMarket"),
     },
   ];
@@ -78,6 +78,12 @@ export default function StoreScreen() {
           </TouchableOpacity>
         ))}
       </View>
+
+      {/* توضيح لجوجل بلاي وللمستخدم: التطبيق عرض بس، مفيش دفع جواه. */}
+      <Text style={styles.note}>
+        التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين
+        بيحصل على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
+      </Text>
     </SafeAreaView>
   );
 }
@@ -125,6 +131,17 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.primary + "24",
       backgroundColor: theme.primary + "14",
+    },
+    note: {
+      paddingHorizontal: 22,
+      // تحت الكروت وفوق التاب بار.
+      paddingBottom: 78,
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.textMuted,
+      textAlign: "center",
+      writingDirection: "rtl",
     },
     tileDesc: {
       marginTop: 10,

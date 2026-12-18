@@ -24,9 +24,13 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.background },
     logo: { width: 160, height: 160, resizeMode: "contain", borderRadius: 80 },
     spinner: { marginTop: 24 },
-    text: { ...TYPOGRAPHY.body, color: theme.textSecondary, marginTop: 12 },
+    // سطر التحميل يفضل أوضح من جملة الذكر، فبيبقى أكبر واحد بالخط العريض.
+    text: { ...TYPOGRAPHY.body, fontSize: 16, color: theme.textSecondary, marginTop: 12 },
     dhikr: {
       ...TYPOGRAPHY.bodySmall,
+      // كانت ~11.5 وطلعت صغيرة على الشاشة؛ 15 مع الحفاظ على الترتيب.
+      fontSize: 15,
+      lineHeight: 22,
       color: theme.primary,
       marginTop: 10,
       opacity: 0.92,
