@@ -360,13 +360,22 @@ export default function FeaturedCarousel() {
         }
       />
 
-      <View style={styles.dotsRow} pointerEvents="none">
-        {slides.map((slide, index) => (
-          <View
-            key={slide.id}
-            style={[styles.dot, index === activeIndex && styles.dotActive]}
-          />
-        ))}
+      {/* الدوتس رجعت جوه حدود الكارت على الحد السفلي، مرفوعة ٨، وعلى خلفية
+          غامقة شفافة بتغطي الدوتس بس (مش الصورة كلها) عشان تبان على الفن.
+          absolute عشان الكارت ياخد المساحة اللي كانت الدوتس واخداها تحته. */}
+      <View style={styles.dotsOverlay} pointerEvents="none">
+        <View style={styles.dotsPill}>
+          {slides.map((slide, index) => (
+            <View
+              key={slide.id}
+              style={[
+                styles.dot,
+                index === activeIndex && styles.dotActive,
+                index === slides.length - 1 && styles.dotLast,
+              ]}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -491,6 +500,28 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     // الدوتس بقت تحت الكاروسيل بره الصورة: مكانها جوه الكارت كان بيتصادم
     // مع زرار الشريحة ومع النص المحروق في الفن المعتمد.
+    // الطبقة اللي بتثبت الدوتس على الحد السفلي جوه الكارت، في نص العرض.
+    dotsOverlay: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 8,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    // الخلفية الغامقة الشفافة: pill حوالين الدوتس بس.
+    dotsPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.glass,
+    },
+
+    // (النسخة القديمة: الدوتس تحت الكارت) — مسيبة عشان الرجوع بسطر واحد.
     dotsRow: {
       marginTop: 8,
       flexDirection: "row",
@@ -505,6 +536,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       borderRadius: 3,
       marginRight: 4,
       backgroundColor: theme.paperVeil,
+    },
+
+    // آخر دوت من غير الهامش بتاعه عشان الدوتس تفضل متوسطة بالظبط في الـ pill.
+    dotLast: {
+      marginRight: 0,
     },
 
     dotActive: {
