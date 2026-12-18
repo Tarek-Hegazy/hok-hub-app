@@ -9,9 +9,11 @@
 // اللي بتتحفظ هنا بتتخزن صح لكن مش بتظهر على الرئيسية غير لما المفتاح ده
 // يتفتح — القرار ده لطارق.
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  PanResponder,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -20,6 +22,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { useSelector } from "react-redux";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
@@ -33,6 +37,8 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import DestinationPicker from "../../components/admin/DestinationPicker";
 import { CarouselItem } from "../../store/slices/carouselSlice";
 import { resolveDestination } from "../../services/destinations";
+import { uploadImageAnywhere } from "../../lib/storage";
+import { RootState } from "../../store/store";
 
 const EMPTY: Partial<CarouselItem> = {
   title: "",
@@ -42,9 +48,15 @@ const EMPTY: Partial<CarouselItem> = {
   action_value: null,
   badge_text: "",
   button_text: "",
+  bullets: [],
+  // مكان الزرار الافتراضي: تحت الشمال زي التصميم المعتمد.
+  button_x: 4,
+  button_y: 77,
   priority: 0,
   is_active: true,
 };
+
+const BUCKET = "community-posts";
 
 export default function AdminCarouselScreen() {
   const { theme } = useTheme();
@@ -57,6 +69,50 @@ export default function AdminCarouselScreen() {
   const [draft, setDraft] = useState<Partial<CarouselItem> | null>(null);
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const userId = useSelector((state: RootState) => state.auth.session?.user?.id) ?? null;
+
+  // مقاس معاينة الصورة، عشان سحب الزرار يتحول لنسبة من الكارت.
+  const previewSize = useRef({ w: 1, h: 1 });
+  const setButtonPos = (lx: number, ly: number) => {
+    const { w, h } = previewSize.current;
+    const x = Math.max(0, Math.min(94, (lx / Math.max(1, w)) * 100));
+    const y = Math.max(0, Math.min(92, (ly / Math.max(1, h)) * 100));
+    setDraft((d) => (d ? { ...d, button_x: Math.round(x * 10) / 10, button_y: Math.round(y * 10) / 10 } : d));
+  };
+  const dragPan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (event) => setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
+      onPanResponderMove: (event) => setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
+    })
+  ).current;
+
+  const pickAndUpload = async () => {
+    try {
+      setUploading(true);
+      if (Platform.OS !== "web") {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          Toast.show({ type: "error", text1: "محتاج إذن المعرض" });
+          return;
+        }
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.9 });
+      if (result.canceled) return;
+      const asset = result.assets?.[0];
+      if (!asset?.uri) return;
+      const url = await uploadImageAnywhere(BUCKET, asset.uri, userId ?? "admin");
+      setDraft((d) => (d ? { ...d, image_url: url } : d));
+      Toast.show({ type: "success", text1: "الصورة اترفعت" });
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : String(uploadError);
+      Toast.show({ type: "error", text1: "الرفع فشل", text2: message.slice(0, 90) });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -93,6 +149,10 @@ export default function AdminCarouselScreen() {
       action_value: draft.action_value || null,
       badge_text: draft.badge_text?.trim() || null,
       button_text: draft.button_text?.trim() || null,
+      bullets: (draft.bullets ?? []).map((line) => line.trim()).filter((line) => line.length > 0),
+      button_x: typeof draft.button_x === "number" ? draft.button_x : 4,
+      button_y: typeof draft.button_y === "number" ? draft.button_y : 77,
+      design_version: 1,
       priority: Number(draft.priority ?? 0),
       is_active: draft.is_active !== false,
       updated_at: new Date().toISOString(),
@@ -173,8 +233,53 @@ export default function AdminCarouselScreen() {
             placeholderTextColor={theme.textMuted}
             autoCapitalize="none"
           />
+          <TouchableOpacity
+            style={styles.uploadButton}
+            onPress={() => void pickAndUpload()}
+            disabled={uploading}
+            accessibilityRole="button"
+          >
+            {uploading ? (
+              <ActivityIndicator color={theme.primary} />
+            ) : (
+              <>
+                <Ionicons name="cloud-upload-outline" size={16} color={theme.primary} />
+                <Text style={styles.uploadText}>ارفع صورة من الجهاز</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
           {!!draft.image_url ? (
-            <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
+            <>
+              <View
+                style={styles.previewWrap}
+                onLayout={(event) => {
+                  previewSize.current = {
+                    w: event.nativeEvent.layout.width,
+                    h: event.nativeEvent.layout.height,
+                  };
+                }}
+                {...dragPan.panHandlers}
+              >
+                <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
+                {!!draft.button_text ? (
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      styles.buttonGhost,
+                      { left: `${draft.button_x ?? 4}%`, top: `${draft.button_y ?? 77}%` },
+                    ]}
+                  >
+                    <Text style={styles.buttonGhostText} numberOfLines={1}>
+                      {draft.button_text}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.hint}>
+                اسحب الزرار على الصورة عشان تحدّد مكانه. المكان بيتحفظ بنسبة من الكارت، فبيتظبط على أي مقاس شاشة.
+              </Text>
+            </>
           ) : null}
 
           <Text style={styles.label}>الشارة (اختياري)</Text>
@@ -196,6 +301,43 @@ export default function AdminCarouselScreen() {
             placeholderTextColor={theme.textMuted}
             maxLength={24}
           />
+
+          <Text style={styles.label}>سطور النص تحت العنوان (اختياري)</Text>
+          {(draft.bullets ?? []).map((line, index) => (
+            <View key={`bullet-${index}`} style={styles.bulletRow}>
+              <TextInput
+                value={line}
+                onChangeText={(value) => {
+                  const next = [...(draft.bullets ?? [])];
+                  next[index] = value;
+                  setDraft({ ...draft, bullets: next });
+                }}
+                style={[styles.input, styles.bulletInput]}
+                placeholder={`سطر ${index + 1}`}
+                placeholderTextColor={theme.textMuted}
+                maxLength={48}
+              />
+              <TouchableOpacity
+                style={styles.bulletRemove}
+                onPress={() => {
+                  const next = (draft.bullets ?? []).filter((_, i) => i !== index);
+                  setDraft({ ...draft, bullets: next });
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="احذف السطر"
+              >
+                <Ionicons name="close" size={16} color={theme.error} />
+              </TouchableOpacity>
+            </View>
+          ))}
+          <TouchableOpacity
+            style={styles.addLine}
+            onPress={() => setDraft({ ...draft, bullets: [...(draft.bullets ?? []), ""] })}
+            accessibilityRole="button"
+          >
+            <Ionicons name="add" size={14} color={theme.primary} />
+            <Text style={styles.addLineText}>زود سطر</Text>
+          </TouchableOpacity>
 
           <Text style={styles.label}>وجهة الزرار</Text>
           <TouchableOpacity style={styles.destinationRow} onPress={() => setPickerOpen(true)} accessibilityRole="button">
@@ -352,6 +494,54 @@ const createStyles = (theme: ThemeColors) =>
     },
     urlInput: { writingDirection: "ltr", textAlign: "left" },
     preview: { width: "100%", height: 120, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
+    previewWrap: { position: "relative" },
+    buttonGhost: {
+      position: "absolute",
+      maxWidth: 150,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+    },
+    buttonGhostText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.onPrimaryFill },
+    hint: {
+      marginTop: 6,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    uploadButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: MIN_TOUCH_TARGET,
+      marginTop: SPACING.sm,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+    },
+    uploadText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.primary },
+    bulletRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    bulletInput: { flex: 1 },
+    bulletRemove: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    addLine: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 4,
+      minHeight: MIN_TOUCH_TARGET,
+      marginTop: 4,
+      marginBottom: SPACING.sm,
+    },
+    addLineText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.primary },
     destinationRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
