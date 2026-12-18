@@ -28,7 +28,6 @@ import {
 } from "../../store/slices/onboardingSlice";
 import AlertModal from "../../components/shared/AlertModal";
 import GameplayEditor from "../../components/shared/GameplayEditor"; // ١. استيراد المكون الجديد
-import { Hero } from "../../store/slices/heroesSlice";
 import { ThemeColors } from "../../theme/theme";
 
 export default function GameplayQuestionsScreen() {

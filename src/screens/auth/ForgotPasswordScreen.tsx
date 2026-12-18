@@ -4,9 +4,8 @@
 // وبعدها RecoveryCodeScreen بتحقق من الكود وتاخد كلمة المرور الجديدة.
 
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Text, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";

@@ -1,14 +1,7 @@
 // src/screens/Onboarding/UsernameScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -122,7 +115,6 @@ export default function UsernameScreen() {
       if (image.mimeType && !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())) {
         throw new Error("نوع ملف الصورة غير مدعوم.");
       }
-      const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
 
       const publicUrl = await uploadImageAnywhere("avatars", image.uri, user.id);
 

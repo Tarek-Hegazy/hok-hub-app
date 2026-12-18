@@ -3,7 +3,7 @@
 // وهالة نار حمرا من برّه. أي شاشة فيها صورة أدمن لازم تعدي من AdminRing هنا،
 // مش ترسم إطار بنفسها، عشان الشكل يفضل واحد في كل التطبيق.
 import React from "react";
-import { StyleSheet, TextStyle, ViewStyle } from "react-native";
+import { TextStyle, ViewStyle } from "react-native";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { getAccountTypeTextColor } from "../../services/accountTypeStyles";

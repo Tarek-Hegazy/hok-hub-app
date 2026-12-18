@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import AlertModal from "../../components/shared/AlertModal";

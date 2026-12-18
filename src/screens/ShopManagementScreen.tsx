@@ -25,10 +25,6 @@ import {
   createChargeOffer,
   updateChargeOffer,
 } from "../store/slices/chargeOffersSlice";
-import {
-  fetchAllPaymentOptions,
-  PaymentOption,
-} from "../store/slices/paymentOptionsSlice";
 import { uploadImageAnywhere as uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
 
 // استيراد المكونات

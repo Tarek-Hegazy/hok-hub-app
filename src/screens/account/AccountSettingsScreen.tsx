@@ -59,10 +59,10 @@ export default function AccountSettingsScreen() {
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
   const ranks = useSelector((state: RootState) => state.ranks.items);
 
-  const { isUploading, pickAndUploadAvatar } = useAvatarUploader();
+  const { pickAndUploadAvatar } = useAvatarUploader();
 
   const [tab, setTab] = useState<TabKey>("account");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
   const [newUsername, setNewUsername] = useState("");
 
