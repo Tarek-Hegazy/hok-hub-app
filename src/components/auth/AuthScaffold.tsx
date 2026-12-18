@@ -67,7 +67,7 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
       <AuthBackButton />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
           style={styles.flex}

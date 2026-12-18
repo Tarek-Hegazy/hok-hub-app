@@ -525,7 +525,7 @@ export default function CommunityScreen({ route }: Props) {
         )}
 
       <ToastAwareModal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
-        <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setModalVisible(false)} />
           <View style={styles.sheet}>
             <View style={styles.modalHeader}>
@@ -574,7 +574,7 @@ export default function CommunityScreen({ route }: Props) {
       </ToastAwareModal>
 
       <ToastAwareModal visible={!!entryEvent} transparent animationType="slide" onRequestClose={() => setEntryEvent(null)}>
-        <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setEntryEvent(null)} />
           <View style={styles.sheet}>
             <View style={styles.modalHeader}>
