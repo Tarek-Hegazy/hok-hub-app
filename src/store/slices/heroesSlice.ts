@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide { earlyGame: LocalizedText; midGame: LocalizedText; lateGame: LocalizedText }
@@ -58,7 +59,9 @@ export const fetchHeroes = createAsyncThunk(
     const { data, error } = await query;
     if (error) throw new Error(error.message);
     const heroes = (data ?? []).map(normalizeHero).filter((hero): hero is Hero => hero !== null);
-    return { heroes, syncTime: new Date().toISOString() };
+    // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.
+    const overrides = await fetchHeroOverrides();
+    return { heroes, overrides, syncTime: new Date().toISOString() };
   },
 );
 
@@ -83,7 +86,10 @@ const heroesSlice = createSlice({
           const id = String(hero.id); const existing = existingHeroesMap.get(id);
           existingHeroesMap.set(id, existing ? mergeHero(existing, hero) : hero);
         });
-        state.data = Array.from(existingHeroesMap.values()); state.lastSync = action.payload.syncTime; state.error = null;
+        state.data = Array.from(existingHeroesMap.values()).map((hero) =>
+          applyHeroOverrides(hero, action.payload.overrides?.[String(hero.id)]),
+        );
+        state.lastSync = action.payload.syncTime; state.error = null;
       })
       .addCase(fetchHeroes.rejected, (state, action) => { state.status = "failed"; state.error = action.error.message || "An unknown error occurred"; });
   },
