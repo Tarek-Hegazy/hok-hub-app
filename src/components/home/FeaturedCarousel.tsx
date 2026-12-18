@@ -505,7 +505,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       position: "absolute",
       left: 0,
       right: 0,
-      bottom: 8,
+      // نازلة ٢ بكسل زيادة: في السلايد التانية الدوتس كانت بتيجي على الكلام.
+      bottom: 6,
       alignItems: "center",
       justifyContent: "center",
     },
