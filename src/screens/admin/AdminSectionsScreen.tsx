@@ -7,7 +7,7 @@
 // السويتش نفسه بيتظبط من «تعديل الصلاحيات»، مش من هنا — هنا بنقرأ الحالة بس.
 
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -19,6 +19,14 @@ import CustomHeader from "../../components/shared/CustomHeader";
 import AlertModal from "../../components/shared/AlertModal";
 import EditSectionButton from "../../components/admin/EditSectionButton";
 import usePermissionMap from "../../hooks/usePermissionMap";
+import PermissionGate from "../../components/admin/PermissionGate";
+import Toast from "react-native-toast-message";
+import {
+  fetchHomeSections,
+  HomeSection,
+  moveSection,
+  setSectionVisibility,
+} from "../../services/homeSections";
 
 interface SectionDef {
   /** مفتاح ظهور الزرار (ui.*). */
@@ -110,6 +118,109 @@ function SectionRow({ section }: { section: SectionDef }) {
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// ظهور وترتيب كروت «استكشف الأقسام» في الرئيسية — بيتحفظ في home_sections
+// فالشبكة في الرئيسية بتتغير من غير أي نشر جديد.
+// ---------------------------------------------------------------------------
+function HomeSectionsPanel() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [sections, setSections] = useState<HomeSection[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = React.useCallback(async () => {
+    setSections(await fetchHomeSections());
+  }, []);
+
+  React.useEffect(() => {
+    void load();
+  }, [load]);
+
+  const toggle = async (section: HomeSection, visible: boolean) => {
+    setBusy(section.key);
+    const error = await setSectionVisibility(section.key, visible);
+    setBusy(null);
+    if (error) {
+      Toast.show({ type: "error", text1: "مش اتحفظ", text2: error.slice(0, 90) });
+      return;
+    }
+    await load();
+  };
+
+  const move = async (section: HomeSection, direction: "up" | "down") => {
+    setBusy(section.key);
+    const error = await moveSection(sections, section.key, direction);
+    setBusy(null);
+    if (error) {
+      Toast.show({ type: "error", text1: "مش اتحفظ الترتيب", text2: error.slice(0, 90) });
+      return;
+    }
+    await load();
+  };
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.rowTitle}>ظهور وترتيب «استكشف الأقسام»</Text>
+      <View style={{ alignSelf: "stretch" }}>
+        <Text style={styles.rowDesc}>
+          شغّل اللي تحبه وحرّكه — الشبكة في الرئيسية بتمشي على الترتيب ده.
+        </Text>
+      </View>
+
+      {sections.length === 0 ? (
+        <Text style={styles.rowDesc}>الجدول لسه مش متظبط على السيرفر.</Text>
+      ) : null}
+
+      {sections.map((section, index) => (
+        <View key={section.key} style={styles.homeSectionRow}>
+          <View style={styles.homeSectionText}>
+            <Text style={styles.rowTitle}>{section.title_ar}</Text>
+            <Text style={styles.rowDesc}>{section.route}</Text>
+          </View>
+          <View style={styles.homeSectionActions}>
+            <TouchableOpacity
+              onPress={() => void move(section, "up")}
+              disabled={index === 0 || busy === section.key}
+              accessibilityRole="button"
+              accessibilityLabel={`تحريك ${section.title_ar} لفوق`}
+              style={[styles.orderButton, index === 0 ? styles.orderButtonOff : null]}
+            >
+              <Ionicons name="chevron-up" size={15} color={index === 0 ? theme.textMuted : theme.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => void move(section, "down")}
+              disabled={index === sections.length - 1 || busy === section.key}
+              accessibilityRole="button"
+              accessibilityLabel={`تحريك ${section.title_ar} لتحت`}
+              style={[
+                styles.orderButton,
+                index === sections.length - 1 ? styles.orderButtonOff : null,
+              ]}
+            >
+              <Ionicons
+                name="chevron-down"
+                size={15}
+                color={index === sections.length - 1 ? theme.textMuted : theme.primary}
+              />
+            </TouchableOpacity>
+            <Switch
+              value={section.is_visible}
+              onValueChange={(value) => void toggle(section, value)}
+              disabled={busy === section.key}
+              trackColor={{ false: theme.surfaceElevated, true: theme.primary }}
+              thumbColor={theme.textPrimary}
+              ios_backgroundColor={theme.surfaceElevated}
+              // الويب بيقرا الأسماء دي، والموبايل بيقرا اللي فوق.
+              {...({ activeTrackColor: theme.primary, activeThumbColor: theme.textPrimary } as any)}
+            />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export default function AdminSectionsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -139,6 +250,10 @@ export default function AdminSectionsScreen() {
             </Text>
           </View>
         ) : null}
+
+        <PermissionGate permissionKey="ui.edit_sections">
+          <HomeSectionsPanel />
+        </PermissionGate>
 
         <View style={styles.card}>
           {visibleSections.map((section, index) => (
@@ -176,6 +291,25 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
+    homeSectionRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingVertical: 6,
+    },
+    homeSectionText: { flex: 1, minWidth: 0, gap: 2 },
+    homeSectionActions: { flexDirection: "row-reverse", alignItems: "center", gap: 6, flexShrink: 0 },
+    orderButton: {
+      width: 32,
+      height: 32,
+      borderRadius: RADIUS.chip,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    orderButtonOff: { opacity: 0.4 },
     card: {
       borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,

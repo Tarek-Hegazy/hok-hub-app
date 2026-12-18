@@ -25,6 +25,7 @@ import { RootState, AppDispatch } from "../store/store";
 import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
+import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import ToolCard from "../components/home/ToolCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
@@ -47,6 +48,16 @@ import { LiveTournament, fetchLiveTournament } from "../services/liveTournament"
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 import { decodeUnicodeEscapes } from "../components/heroes/heroData";
+
+// صور كروت الأقسام مربوطة بمفتاح القسم (الترتيب والظهور من home_sections).
+const SECTION_ART: Record<string, any> = {
+  heroes: require("../assets/images/cards/heroes.jpg"),
+  items: require("../assets/images/cards/items.jpg"),
+  spells: require("../assets/images/cards/spells.jpg"),
+  emblems: require("../assets/images/cards/emblems.jpg"),
+  updates: require("../assets/images/cards/season.jpg"),
+  vote: require("../assets/images/cards/tier.jpg"),
+};
 
 const CARD_IMAGES: Record<string, any> = {
   heroes: require("../assets/images/cards/heroes.jpg"),
@@ -76,6 +87,12 @@ export default function HomeScreen() {
   // البطولة المباشرة: بتتقرأ كل مرة الشاشة تظهر، فالكارت بيختفي لوحده أول ما
   // is_live ترجع false من غير ما نعمل أي حاجة.
   const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
+  // أقسام الرئيسية: الظهور والترتيب من الداتا، والافتراضي هو اللي في الكود.
+  const [homeSections, setHomeSections] = useState<HomeSection[]>([]);
+  const loadHomeSections = useCallback(async () => {
+    const rows = await fetchHomeSections();
+    setHomeSections(rows);
+  }, []);
   const loadLiveTournament = useCallback(async () => {
     const row = await fetchLiveTournament();
     setLiveTournament(row);
@@ -83,6 +100,12 @@ export default function HomeScreen() {
   // بنعيد القراءة كل دقيقة طول ما الرئيسية مفتوحة، وكمان أول ما التطبيق يرجع
   // من الخلفية. من غير كده الكارت كان بيفضل زي ما هو لو الصف بقى null والبث خلص
   // والتطبيق قاعد مفتوح — يعني «مباشر الآن» تفضل ظاهرة بعد نهاية البث.
+  useFocusEffect(
+    useCallback(() => {
+      void loadHomeSections();
+    }, [loadHomeSections]),
+  );
+
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -195,6 +218,25 @@ export default function HomeScreen() {
     !sectionsLastSync ||
     !carouselLastSync;
 
+  // الظهور والترتيب من الداتا؛ لو الجدول لسه فاضي بنرجع للافتراضي.
+  const visibleSections = useMemo(() => {
+    const rows = homeSections.filter((section) => section.is_visible);
+    if (rows.length > 0) {
+      return rows.map((section) => ({
+        key: section.key,
+        title: section.title_ar,
+        subtitle: section.subtitle_ar ?? "",
+        route: section.route,
+      }));
+    }
+    return EXPLORE_ITEMS.map((item) => ({
+      key: item.key,
+      title: item.title,
+      subtitle: item.subtitle,
+      route: item.route,
+    }));
+  }, [homeSections]);
+
   return (
     <ScreenContainer withImage>
       {isInitialLoading ? (
@@ -270,12 +312,12 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={styles.gridContainer}>
-            {EXPLORE_ITEMS.map((item) => (
+            {visibleSections.map((item) => (
               <View key={item.key} style={styles.cardWrapper}>
                 <SectionTile
                   title={item.title}
                   subtitle={item.subtitle}
-                  imageSource={item.img}
+                  imageSource={SECTION_ART[item.key] ?? SECTION_ART.heroes}
                   onPress={() => {
                     if (["heroes", "items", "spells", "emblems"].includes(item.key)) {
                       void supabase

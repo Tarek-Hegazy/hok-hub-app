@@ -41,7 +41,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
       flex: 1,
-      height: 96,
+      height: 78,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.goldRimStrong,
