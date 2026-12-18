@@ -130,11 +130,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 16,
     marginBottom: 4,
+    // مفيش ارتفاع ثابت ولا scale على الحاوية: أي قص جاي من الويدجت نفسه.
+    overflow: "visible",
   },
   widget: {
-    // العرض بس هو اللي بنحدده: الويدجت بياخد عرض الحاوية، ولو كانت صفر
-    // بيترسم مصغّر. الارتفاع بنسيبه للويدجت نفسه عشان مايتقصّش.
-    width: 300,
+    // العرض والارتفاع الأدنى: الويدجت بياخد عرض الحاوية (ولو كانت صفر
+    // بيترسم مصغّر)، والارتفاع سايبه auto عشان مايتقصّش، مع حد أدنى ٧٢
+    // يكفي الويدجت العادي وحتى لو ظهرت رسالة خطأ تحته.
+    width: "100%",
+    maxWidth: 320,
+    minHeight: 72,
     alignItems: "center",
     justifyContent: "center",
     overflow: "visible",
