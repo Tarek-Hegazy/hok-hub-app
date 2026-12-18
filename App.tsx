@@ -251,9 +251,6 @@ function RealtimeManager() {
     setupRealtime();
 
     return () => {
-      console.log(
-        `📡 [Realtime] Unsubscribing from ${allChannels.length} channels.`,
-      );
       allChannels.forEach((channel) => supabase.removeChannel(channel));
     };
   }, [dispatch]); // الاعتمادية الصحيحة ليعمل مرة واحدة فقط
