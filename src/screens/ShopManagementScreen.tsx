@@ -26,6 +26,7 @@ import {
   updateChargeOffer,
 } from "../store/slices/chargeOffersSlice";
 import { uploadImageAnywhere as uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 
 // استيراد المكونات
 import CustomTextInput from "../components/shared/CustomTextInput";
@@ -70,6 +71,7 @@ export default function ShopManagementScreen() {
   const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
   const [isPaymentModalVisible, setPaymentModalVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const isConnected = useNetworkStatus();
 
   // --- 🔹 1. (هنا الإضافة) 🔹 ---
   // (State جديد عشان نخزن فيه الأخطاء)
@@ -143,6 +145,11 @@ export default function ShopManagementScreen() {
   const handleSave = async () => {
     if (!profile) {
       Toast.show({ type: "error", text1: "خطأ", text2: "يجب تسجيل الدخول" });
+      return;
+    }
+    // النشر/الحفظ محتاج نت: بنوقف قبل أي محاولة رفع أو إرسال.
+    if (isConnected === false) {
+      Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "الحفظ مش هينفع من غير نت." });
       return;
     }
 

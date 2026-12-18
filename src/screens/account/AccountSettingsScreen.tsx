@@ -102,6 +102,12 @@ export default function AccountSettingsScreen() {
 
   const handleConfirmUsername = useCallback(async () => {
     if (!user) return;
+    // تغيير الاسم بيتكتب على السيرفر: بنوقف قبل المحاولة لو مفيش نت.
+    if (isConnected === false) {
+      setConfirmUsername(false);
+      Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "تغيير الاسم مش هينفع من غير نت." });
+      return;
+    }
     const username = sanitizeUsernameInput(newUsername).trim().slice(0, USERNAME_MAX_LENGTH);
     if (username.length < 3 || !USERNAME_ALLOWED_PATTERN.test(username)) {
       Toast.show({
@@ -259,7 +265,18 @@ export default function AccountSettingsScreen() {
         <View style={styles.tabBody}>
           <SectionCard title="الصورة والخلفية">
             <ActionRow icon="person-circle-outline" label="الصورة الشخصية" onPress={() => setAvatarModal(true)} />
-            <ActionRow icon="image-outline" label="خلفية الملف" onPress={() => setBackgroundModal(true)} />
+            <ActionRow
+              icon="image-outline"
+              label="خلفية الملف"
+              onPress={() => {
+                // اختيار الخلفية بيحفظ على السيرفر، فبنمنعه من غير نت.
+                if (isConnected === false) {
+                  Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "تغيير الخلفية مش هينفع من غير نت." });
+                  return;
+                }
+                setBackgroundModal(true);
+              }}
+            />
           </SectionCard>
 
           <SectionCard title="معلومات اللعب">
