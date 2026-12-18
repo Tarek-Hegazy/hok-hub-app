@@ -24,9 +24,9 @@ export default function PartnerDisclaimer({ compact }: Props) {
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <Ionicons name="information-circle-outline" size={compact ? 11 : 14} color={theme.textSecondary} />
-      <Text style={[styles.text, compact && styles.textCompact]}>
+      <Text numberOfLines={compact ? 1 : undefined} style={[styles.text, compact && styles.textCompact]}>
         {compact
-          ? "الاتفاق على واتساب برّه التطبيق"
+          ? "الاتفاق على واتساب"
           : "التطبيق مش وسيط ومفيش أي دفع جواه — الاتفاق بيتم مع صاحب العرض على واتساب برّه التطبيق"}
       </Text>
     </View>
@@ -66,5 +66,5 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    textCompact: { fontSize: 9.5, lineHeight: 13, flex: 0 },
+    textCompact: { fontSize: 9.5, lineHeight: 13, flex: 1, textAlign: "right" },
   });
