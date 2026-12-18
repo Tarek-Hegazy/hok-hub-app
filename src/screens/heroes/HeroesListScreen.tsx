@@ -479,6 +479,8 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "space-between",
       paddingHorizontal: 15,
       marginTop: 4,
+      // مسافة صغيرة تحت الصف عشان مايبقاش لازق في الكارت اللي تحته.
+      marginBottom: 3,
     },
 
     viewToggle: {
