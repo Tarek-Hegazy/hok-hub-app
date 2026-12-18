@@ -4,6 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { supabase } from "../lib/supabaseClient";
+import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useTheme } from "../context/ThemeContext";
 import { APP_FONT } from "../theme/typography";
 
@@ -16,10 +19,31 @@ export default function BuildCompareScreen() {
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
+  const isConnected = useNetworkStatus();
 
   useEffect(() => {
-    supabase.from("equipment").select("id,name,image_url,cost,attributes").then(({ data }) => setItems((data as Item[]) || []));
+    // آخر قايمة معدات ناجحة بتتحفظ، عشان المقارنة تفتح من غير نت.
+    void readCache<Item[]>(CACHE_KEYS.buildCompareItems).then((cached) => {
+      if (cached && cached.length) setItems((current) => (current.length ? current : cached));
+    });
+    supabase
+      .from("equipment")
+      .select("id,name,image_url,cost,attributes")
+      .then(({ data }) => {
+        const rows = (data as Item[]) || [];
+        setItems(rows);
+        if (rows.length) void saveCache(CACHE_KEYS.buildCompareItems, rows);
+      });
   }, []);
+
+  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي.
+  if (isConnected === false && items.length === 0) {
+    return (
+      <ScreenContainer>
+        <NoInternetState onRetry={() => undefined} />
+      </ScreenContainer>
+    );
+  }
 
   const totals = (build: (Item | null)[]) => {
     const map = new Map<string, { value: number; pct: boolean }>();

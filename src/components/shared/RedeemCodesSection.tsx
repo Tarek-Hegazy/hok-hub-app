@@ -3,6 +3,7 @@ import { ActivityIndicator, View, Text, TouchableOpacity } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
+import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -14,10 +15,19 @@ export default function RedeemCodesSection() {
   const { theme } = useTheme();
   const [codes, setCodes] = useState<Code[]>([]);
   const [loading, setLoading] = useState(true);
+  // آخر قايمة أكواد ناجحة بتتحفظ، عشان الشاشة تفتح من غير نت.
+  useEffect(() => {
+    void readCache<Code[]>(CACHE_KEYS.redeemCodes).then((cached) => {
+      if (cached && cached.length) setCodes((current) => (current.length ? current : cached));
+    });
+  }, []);
+
   useEffect(() => {
     supabase.from("redeem_codes").select("code,reward,expires_at").order("expires_at", { ascending: true, nullsFirst: false })
       .then(({ data }) => {
-        setCodes((data as Code[]) || []);
+        const rows = (data as Code[]) || [];
+        setCodes(rows);
+        if (rows.length) void saveCache(CACHE_KEYS.redeemCodes, rows);
         setLoading(false);
       });
   }, []);

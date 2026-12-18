@@ -44,6 +44,8 @@ export const CACHE_KEYS = {
   teams: "teams",
   teamMessages: (teamId: string) => `team-messages:${teamId}`,
   communityEvents: "community-events",
+  buildCompareItems: "build-compare-items",
+  redeemCodes: "redeem-codes",
 } as const;
 
 /** آخر ٥٠ رسالة لكل فريق (الأحدث)، والكاش بيتمسح الأقدم لوحده. */
