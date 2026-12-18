@@ -361,19 +361,8 @@ export default function ProfileScreen() {
           onSettingsPress={handleSettingsPress}
           onBackgroundPress={handleBackgroundPress}
           onCopyId={profile ? handleCopyId : () => {}}
+          onSignIn={session ? undefined : () => navigation.navigate("Auth")}
         />
-
-        {!session ? (
-          <TouchableOpacity
-            style={styles.guestLoginButton}
-            onPress={() => navigation.navigate("Auth")}
-            accessibilityRole="button"
-            accessibilityLabel="تسجيل الدخول"
-          >
-            <Ionicons name="log-in-outline" size={18} color={theme.onPrimaryFill} />
-            <Text style={styles.guestLoginText}>تسجيل الدخول</Text>
-          </TouchableOpacity>
-        ) : null}
 
         <ScrollView
           style={styles.lowerContent}
@@ -459,24 +448,8 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    guestLoginButton: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 8,
-      minHeight: 46,
-      marginHorizontal: 15,
-      marginTop: 10,
-      borderRadius: 12,
-      backgroundColor: theme.primaryFill,
-    },
-    guestLoginText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 14,
-      color: theme.onPrimaryFill,
-      writingDirection: "rtl",
-    },
-    profileTopBlock: { paddingHorizontal: 15, paddingTop: 0 },
+    // مسافة واضحة بين صف الاسم وصف البادجات التلاتة.
+    profileTopBlock: { paddingHorizontal: 15, paddingTop: 14 },
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",

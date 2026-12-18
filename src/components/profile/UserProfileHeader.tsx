@@ -41,6 +41,8 @@ interface Props {
   // A guest sees the same band, with the same shape, minus the controls that
   // only make sense for an account.
   editable?: boolean;
+  /** للزائر: زرار دخول صغير جنب الاسم على نفس الصف. */
+  onSignIn?: () => void;
 }
 
 export default function UserProfileHeader({
@@ -52,6 +54,7 @@ export default function UserProfileHeader({
   onBackgroundPress,
   onCopyId,
   editable = true,
+  onSignIn,
 }: Props) {
   const { height: windowHeight } = useWindowDimensions();
   useAccountTypeStyles();
@@ -158,6 +161,17 @@ export default function UserProfileHeader({
                       {ACCOUNT_TYPE_LABELS[communityAccountType]}
                     </Text>
                   )}
+                  {onSignIn ? (
+                    <TouchableOpacity
+                      onPress={onSignIn}
+                      style={styles.signInPill}
+                      accessibilityRole="button"
+                      accessibilityLabel="تسجيل الدخول"
+                    >
+                      <Ionicons name="log-in-outline" size={13} color={theme.onPrimaryFill} />
+                      <Text style={styles.signInPillText}>تسجيل الدخول</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </TouchableOpacity>
 
@@ -276,6 +290,21 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       paddingVertical: 1,
       borderRadius: 6,
       overflow: "hidden",
+    },
+    signInPill: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: 10,
+      height: 26,
+      borderRadius: 999,
+      backgroundColor: theme.primaryFill,
+    },
+    signInPillText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11.5,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
     },
     rankAndIdRow: {
       flexDirection: "row-reverse",
