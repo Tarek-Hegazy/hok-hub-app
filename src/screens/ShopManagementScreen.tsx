@@ -56,8 +56,6 @@ export default function ShopManagementScreen() {
   const [isNewOffer, setIsNewOffer] = useState(true);
 
   // حالة الفورم (زي ما هي)
-  const [companyName, setCompanyName] = useState("");
-  const [companyLogo, setCompanyLogo] = useState<string | null>(null);
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [offerTitle, setOfferTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -86,8 +84,6 @@ export default function ShopManagementScreen() {
       setMyOffer(foundOffer);
       setIsNewOffer(!foundOffer);
       if (foundOffer) {
-        setCompanyName(foundOffer.company_name);
-        setCompanyLogo(foundOffer.company_logo_url || null);
         setCardImage(foundOffer.card_image_url || null);
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
