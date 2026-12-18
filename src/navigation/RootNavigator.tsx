@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { fetchProfile } from "../store/slices/profileSlice";
+import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
 // ... (استيراد كل شاشاتك)
@@ -98,6 +99,7 @@ export default function RootNavigator() {
   );
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
+  const profileError = useSelector((state: RootState) => state.profile.error);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
   const profileComplete = Boolean(
@@ -216,6 +218,23 @@ export default function RootNavigator() {
         {/* --- الحالة الأولى: التحميل --- */}
         {recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
+        ) : session && !profile ? (
+          /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */
+          <Stack.Screen name="ProfileSetup">
+            {() => (
+              <ProfileSetupScreen
+                message={profileError}
+                retrying={profileStatus === "loading"}
+                onRetry={() => {
+                  profileRetries.current = 0;
+                  dispatch(fetchProfile({ user: session.user, lastSync: null }));
+                }}
+                onSignOut={() => {
+                  void supabase.auth.signOut();
+                }}
+              />
+            )}
+          </Stack.Screen>
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (
           profile.is_banned ? (

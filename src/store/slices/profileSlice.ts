@@ -40,12 +40,15 @@ interface ProfileState {
   profile: Profile | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   lastSync: string | null;
+  /** سبب فشل إنشاء/قراءة صف البروفايل — بيظهر للمستخدم بدل ما يتوه كزائر. */
+  error: string | null;
 }
 
 const initialState: ProfileState = {
   profile: null,
   status: "idle",
   lastSync: null, // إضافة القيمة الابتدائية
+  error: null,
 };
 
 // ٣. تحديث الـ Thunk ليصبح أذكى ويقبل بارامترات جديدة
@@ -100,18 +103,26 @@ export const fetchProfile = createAsyncThunk(
     ];
     let lastError: unknown = null;
     for (const username of candidates) {
-      const { data: newProfile, error: insertError } = await supabase
-        .from("profiles")
-        .insert({ id: params.user.id, username })
-        .select()
-        .single();
-      if (!insertError && newProfile) return wrap(newProfile);
-      lastError = insertError;
-      // Row may have appeared meanwhile (trigger/race): use it.
-      const raced = await selectProfile().catch(() => null);
-      if (raced) return wrap(raced);
+      // نوع الحساب الافتراضي بيتكتب صريح: لو العمود NOT NULL من غير default،
+      // الإدخال اللي فيه id وusername بس بيفشل والمستخدم الجديد بيتوه.
+      for (const payload of [{ id: params.user.id, username, account_type: "USER" }, { id: params.user.id, username }]) {
+        const { data: newProfile, error: insertError } = await supabase
+          .from("profiles")
+          .insert(payload)
+          .select()
+          .single();
+        if (!insertError && newProfile) return wrap(newProfile);
+        lastError = insertError;
+        // Row may have appeared meanwhile (trigger/race): use it.
+        const raced = await selectProfile().catch(() => null);
+        if (raced) return wrap(raced);
+      }
     }
-    throw lastError ?? new Error("Could not create profile");
+    throw lastError instanceof Error
+      ? lastError
+      : new Error(
+          (lastError as { message?: string } | null)?.message ?? "Could not create profile",
+        );
   }
 );
 
@@ -128,7 +139,8 @@ const profileSlice = createSlice({
     clearProfile: (state) => {
       state.profile = null;
       state.status = "idle";
-      state.lastSync = null; // إعادة تعيين وقت المزامنة عند الخروج
+      state.lastSync = null;
+      state.error = null; // إعادة تعيين وقت المزامنة عند الخروج
     },
   },
   extraReducers: (builder) => {
@@ -141,6 +153,7 @@ const profileSlice = createSlice({
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.error = null;
         // ٤. نحدّث البروفايل فقط إذا جاءت بيانات جديدة في الرد
         if (action.payload.profile) {
           state.profile = action.payload.profile;
@@ -148,8 +161,9 @@ const profileSlice = createSlice({
         // نحدّث دائمًا وقت آخر مزامنة
         state.lastSync = action.payload.syncTime;
       })
-      .addCase(fetchProfile.rejected, (state) => {
+      .addCase(fetchProfile.rejected, (state, action) => {
         state.status = "failed";
+        state.error = action.error.message ?? "تعذر تجهيز البروفايل";
       });
   },
 });
