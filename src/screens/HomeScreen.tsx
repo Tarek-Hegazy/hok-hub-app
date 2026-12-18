@@ -93,9 +93,11 @@ export default function HomeScreen() {
   const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
   // أقسام الرئيسية: الظهور والترتيب من الداتا، والافتراضي هو اللي في الكود.
   const [homeSections, setHomeSections] = useState<HomeSection[]>([]);
+  const [sectionsError, setSectionsError] = useState<string | null>(null);
   const loadHomeSections = useCallback(async () => {
-    const rows = await fetchHomeSections();
-    setHomeSections(rows);
+    const result = await fetchHomeSections();
+    setHomeSections(result.data);
+    setSectionsError(result.error);
   }, []);
   const loadLiveTournament = useCallback(async () => {
     const row = await fetchLiveTournament();
@@ -355,7 +357,15 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={styles.gridContainer}>
-            {visibleSections.length === 0 ? (
+            {sectionsError ? (
+              <View style={styles.sectionsErrorWrap}>
+                <LoadErrorState
+                  message="تعذر تحميل الأقسام."
+                  offline={!isConnected}
+                  onRetry={retryAll}
+                />
+              </View>
+            ) : visibleSections.length === 0 ? (
               <Text style={styles.sectionsEmpty}>{strings["home.sections_empty"]}</Text>
             ) : null}
             {visibleSections.map((item) => (
@@ -475,6 +485,7 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -6,
     },
     cardWrapper: { width: "50%", padding: 6 },
+    sectionsErrorWrap: { width: "100%", paddingVertical: 10 },
     sectionsEmpty: {
       width: "100%",
       fontFamily: APP_FONT.regular,

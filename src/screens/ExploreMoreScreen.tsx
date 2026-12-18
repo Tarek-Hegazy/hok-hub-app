@@ -18,6 +18,7 @@ import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
+import LoadErrorState from "../components/shared/LoadErrorState";
 
 // الأربعة الأساسيين. الترتيب هو ترتيب العرض (يمين لليسار، اتنين في السطر).
 const EXPLORE_ITEMS = [
@@ -52,9 +53,12 @@ export default function ExploreMoreScreen() {
   const navigation = useNavigation<any>();
   const strings = useUiStrings(EXPLORE_STRINGS);
   const [rows, setRows] = useState<HomeSection[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setRows(await fetchHomeSections());
+    const result = await fetchHomeSections();
+    setRows(result.data);
+    setLoadError(result.error);
   }, []);
 
   useEffect(() => {
@@ -85,6 +89,12 @@ export default function ExploreMoreScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
       >
+        {loadError ? (
+          <LoadErrorState
+            message="تعذر تحميل الأقسام."
+            onRetry={() => void load()}
+          />
+        ) : (
         <View style={styles.grid}>
           {items.map((item) => (
             <View key={item.key} style={styles.cell}>
@@ -97,6 +107,7 @@ export default function ExploreMoreScreen() {
             </View>
           ))}
         </View>
+        )}
 
         <View style={styles.divider} />
         <Text style={styles.moreSoon}>{strings["explore.more_soon"]}</Text>

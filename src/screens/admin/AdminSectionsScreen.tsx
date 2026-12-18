@@ -131,8 +131,12 @@ function HomeSectionsPanel() {
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = React.useCallback(async () => {
-    const rows = await fetchHomeSections();
-    setSections(rows.filter((row) => row.scope === "home" && row.row === "tiles"));
+    const { data, error } = await fetchHomeSections();
+    if (error) {
+      Toast.show({ type: "error", text1: "تعذر تحميل الأقسام", text2: error.slice(0, 90) });
+      return;
+    }
+    setSections(data.filter((row) => row.scope === "home" && row.row === "tiles"));
   }, []);
 
   React.useEffect(() => {

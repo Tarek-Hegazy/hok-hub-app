@@ -1,6 +1,6 @@
 // أقسام «استكشف الأقسام»: جدول home_sections هو مصدر الظهور والترتيب.
-// أي فشل قراية (الجدول لسه مش موجود) بيرجّع قايمة فاضية والشاشة بتكمل
-// بالافتراضي اللي في الكود، فمفيش رئيسية بتقع.
+// القراءة بترجّع { data, error } عشان الشاشة تفرّق بين «القراءة فشلت» و«مفيش
+// أقسام معروضة» — قبل كده الاتنين كانوا بيوصلوا كقايمة فاضية.
 
 import { supabase } from "../lib/supabaseClient";
 
@@ -15,13 +15,20 @@ export interface HomeSection {
   row: string;
 }
 
-export async function fetchHomeSections(): Promise<HomeSection[]> {
+export interface HomeSectionsResult {
+  data: HomeSection[];
+  /** رسالة الخطأ لو القراءة فشلت — null يعني القراءة نجحت و`data` هي الحقيقة. */
+  error: string | null;
+}
+
+export async function fetchHomeSections(): Promise<HomeSectionsResult> {
   const { data, error } = await supabase
     .from("home_sections")
     .select("key,title_ar,subtitle_ar,route,sort_order,is_visible,scope,row")
     .order("sort_order", { ascending: true });
-  if (error) return [];
-  return (data ?? []) as HomeSection[];
+  // الخطأ مبقاش بيتبلع: «فشل قراءة» ≠ «الأدمن خبّى كل الأقسام».
+  if (error) return { data: [], error: error.message };
+  return { data: (data ?? []) as HomeSection[], error: null };
 }
 
 export async function setSectionVisibility(key: string, visible: boolean): Promise<string | null> {
