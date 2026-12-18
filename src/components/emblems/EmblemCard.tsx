@@ -1,12 +1,11 @@
 import React, { useMemo } from "react";
-import { Text, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text, StyleSheet, TouchableOpacity } from "react-native";
 import RoleIcon from "./RoleIcon";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { Emblem } from "../../store/slices/emblemsSlice";
-import ImageWithFallback from "../shared/ImageWithFallback";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { localizedText } from "../heroes/heroData";
 

@@ -39,9 +39,8 @@ import TeamTagBadge from "../shared/TeamTagBadge";
 
 interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () => void }
 
-
 export default function PublicProfileBottomSheet({ visible, author, onClose }: Props) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   useAccountTypeStyles();
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);

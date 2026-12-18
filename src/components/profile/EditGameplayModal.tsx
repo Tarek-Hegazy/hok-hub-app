@@ -1,7 +1,7 @@
 // src/components/profile/EditGameplayModal.tsx
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, TouchableWithoutFeedback, ScrollView, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, ScrollView, useWindowDimensions } from "react-native";
 import BottomSheet from "../shared/BottomSheet";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
@@ -13,7 +13,6 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import GameplayEditor from "../shared/GameplayEditor"; // استيراد المكون الأساسي
-import { Ionicons } from "@expo/vector-icons";
 
 interface Props {
   visible: boolean;

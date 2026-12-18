@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { Text, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { TYPOGRAPHY } from "../../theme/typography";

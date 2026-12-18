@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppNavigationProp } from "../../navigation/types";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import ThemeSwitch from "../settings/ThemeSwitch";
 import { useSelector } from "react-redux";

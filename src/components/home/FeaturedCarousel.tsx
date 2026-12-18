@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-  Dimensions,
-  Linking,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, Dimensions, Linking } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -37,7 +29,6 @@ const CAROUSEL_WIDTH = width - 30;
 // زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
 const CAROUSEL_ART_RATIO = 1074 / 444;
 const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
-const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
 
 // The three designed slides ship as finished artwork: the hero art and the
 // Arabic headline are baked into the image, so the card only draws the badge,
@@ -461,8 +452,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       backgroundColor: theme.primaryFill,
     },
 
-
-
     // الزرار في الشرائح اللي من الجدول: مكانه من الأدمن، وركنه الأعلى الشمال.
     remoteCtaHit: {
       position: "absolute",
@@ -547,8 +536,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: 14,
       backgroundColor: theme.primaryFill,
     },
-
-
 
     // --- remote carousel rows from the database keep the original treatment ---
     overlay: {

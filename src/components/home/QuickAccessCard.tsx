@@ -7,10 +7,8 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
 import { RADIUS, SPACING } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
-import { formatViewCount } from "../../utils/formatViewCount"; // دالة جديدة لتنسيق عدد المشاهدات
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
 interface Props {
