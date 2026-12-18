@@ -41,6 +41,8 @@ import AdminPermissionsScreen from "../screens/admin/AdminPermissionsScreen";
 import AdminSectionsScreen from "../screens/admin/AdminSectionsScreen";
 import AdminTierListScreen from "../screens/admin/AdminTierListScreen";
 import AdminCarouselScreen from "../screens/admin/AdminCarouselScreen";
+import AdminFreeScreen from "../screens/admin/AdminFreeScreen";
+import FreeScreen from "../screens/FreeScreen";
 import AdminHeroContentScreen from "../screens/admin/AdminHeroContentScreen";
 import AdminPostsScreen from "../screens/admin/AdminPostsScreen";
 import ExploreMoreScreen from "../screens/ExploreMoreScreen";
@@ -250,6 +252,16 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AdminCarousel"
         component={AdminCarouselScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminFreeScreen"
+        component={AdminFreeScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="FreeScreen"
+        component={FreeScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

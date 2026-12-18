@@ -106,6 +106,12 @@ export default function AdminDashboardScreen() {
             onPress={() => navigation.navigate("AdminCarousel")}
           />
           <AdminCard
+            title="الشاشة الحرّة"
+            subtitle="بلوكات: صورة ونص وشارة وزرار بلينك — إضافة وترتيب وإخفاء"
+            icon="albums-outline"
+            onPress={() => navigation.navigate("AdminFreeScreen")}
+          />
+          <AdminCard
             title="تعديل التير ليست"
             subtitle="تغيير تير بطل وتثبيته ضد السكربت"
             icon="podium-outline"
