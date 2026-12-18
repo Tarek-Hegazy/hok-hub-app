@@ -298,6 +298,8 @@ function AppContent() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <OfflineAppBar />
+      {/* شريط «تم الاتصال بالشبكة مرة أخرى» في نفس مكان شريط الانقطاع. */}
+      <ReconnectToast />
       <RootNavigator />
       <AuthManager />
       <PresenceManager />
@@ -344,8 +346,6 @@ export default function App() {
             <SafeAreaProvider>
               {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
               <HeroPrefetch />
-              {/* توست «النت رجع» + إعادة اللي فشل أوفلاين. */}
-              <ReconnectToast />
               <ContentRealtime />
               <AppContent />
             </SafeAreaProvider>
