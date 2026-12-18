@@ -118,6 +118,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminReports")}
             />
           ) : null}
+          {show("reports.manage") ? (
+            <AdminCard
+              title="الأخطاء"
+              subtitle="كراشات وأخطاء التطبيق"
+              icon="bug-outline"
+              onPress={() => navigation.navigate("AdminAppErrors")}
+            />
+          ) : null}
           {show("customization.edit") ? (
             <AdminCard
               title="التعديلات"

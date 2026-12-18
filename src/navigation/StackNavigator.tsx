@@ -36,6 +36,7 @@ import AdminStatsScreen from "../screens/admin/AdminStatsScreen";
 import AdminSectionViewsScreen from "../screens/admin/AdminSectionViewsScreen";
 import AdminMessagesScreen from "../screens/admin/AdminMessagesScreen";
 import AdminReportsScreen from "../screens/admin/AdminReportsScreen";
+import AdminAppErrorsScreen from "../screens/admin/AdminAppErrorsScreen";
 import AdminUsersScreen from "../screens/admin/AdminUsersScreen";
 import AdminCustomizationScreen from "../screens/admin/AdminCustomizationScreen";
 import AdminPermissionsScreen from "../screens/admin/AdminPermissionsScreen";
@@ -228,6 +229,15 @@ export default function StackNavigator() {
         {() => (
           <AdminRouteGuard permissionKey="reports.manage">
             <AdminReportsScreen />
+          </AdminRouteGuard>
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="AdminAppErrors" options={{ headerShown: false }}>
+        {() => (
+          // نفس صلاحية البلاغات: سجل الأخطاء جزء من متابعة مشاكل المستخدمين،
+          // ومفيش مفتاح صلاحية مستقل ليه في الكتالوج دلوقتي.
+          <AdminRouteGuard permissionKey="reports.manage">
+            <AdminAppErrorsScreen />
           </AdminRouteGuard>
         )}
       </Stack.Screen>
