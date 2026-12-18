@@ -185,23 +185,27 @@ export default function TeamDetailScreen() {
   }, [teamId]);
 
   const loadMessages = useCallback(async () => {
+    // آخر ٢٠٠ رسالة، مش أول ٢٠٠: الترتيب تنازلي مع limit بيجيب الأحدث، وبعدها
+    // بنعكسها محليًا عشان تتعرض من الأقدم للأحدث. قبل كده كان تصاعدي + limit،
+    // فالشات بيقف عند أقدم ٢٠٠ رسالة والجديد مايظهرش في فرقة نشطة.
     const { data } = await supabase
       .from("team_messages")
       .select("id, sender_id, message, created_at")
       .eq("team_id", teamId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(200);
-    const ids = [...new Set((data ?? []).map((m: any) => m.sender_id))];
+    const rows = (data ?? []).slice().reverse();
+    const ids = [...new Set(rows.map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
       ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
-    setMessages((data ?? []).map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null })));
+    setMessages(rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null })));
     setMessagesLoading(false);
     // Mark as read up to the newest message the server returned. Using the
     // device clock here leaves the badge stuck whenever the phone clock runs
     // behind the server clock.
-    const newestAt = (data ?? []).reduce(
+    const newestAt = rows.reduce(
       (max: string, m: any) => (!max || String(m.created_at) > max ? String(m.created_at) : max),
       "",
     );
