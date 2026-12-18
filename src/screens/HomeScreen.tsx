@@ -8,6 +8,7 @@ import {
   StyleSheet,
   ScrollView,
   I18nManager,
+  AppState,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
@@ -52,6 +53,9 @@ const CARD_IMAGES: Record<string, any> = {
 // شبكة «استكشف الأقسام»: ستة عناصر، اتنين في السطر (2×3). الأركانا ومقارنة
 // البيلد اتشالوا من هنا بقرار طارق (الأهم الأبطال والمعدات)، والاتنين ليهم
 // مكان في «استكشف المزيد». أي عنصر جديد بيتضاف في القايمة دي وبس.
+// كل قد إيه بنسأل عن صف البطولة المباشرة طول ما الشاشة مفتوحة.
+const LIVE_TOURNAMENT_POLL_MS = 60_000;
+
 const EXPLORE_ITEMS = [
   { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
@@ -71,11 +75,28 @@ export default function HomeScreen() {
     const row = await fetchLiveTournament();
     setLiveTournament(row);
   }, []);
+  // بنعيد القراءة كل دقيقة طول ما الرئيسية مفتوحة، وكمان أول ما التطبيق يرجع
+  // من الخلفية. من غير كده الكارت كان بيفضل زي ما هو لو الصف بقى null والبث خلص
+  // والتطبيق قاعد مفتوح — يعني «مباشر الآن» تفضل ظاهرة بعد نهاية البث.
   useFocusEffect(
     useCallback(() => {
+      let alive = true;
       void loadLiveTournament();
+      const timer = setInterval(() => {
+        if (alive) void loadLiveTournament();
+      }, LIVE_TOURNAMENT_POLL_MS);
+      return () => {
+        alive = false;
+        clearInterval(timer);
+      };
     }, [loadLiveTournament]),
   );
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void loadLiveTournament();
+    });
+    return () => sub.remove();
+  }, [loadLiveTournament]);
 
   // سحب كل تواريخ المزامنة
   const { lastSync: heroesLastSync } = useSelector(
