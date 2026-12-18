@@ -286,7 +286,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     imageCounterText: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.onImage },
     body: { padding: 14, gap: 8 },
-    bylineRow: { flexDirection: "row-reverse" },
+    bylineRow: { flexDirection: "row-reverse", width: "100%" },
     title: { ...TYPOGRAPHY.h3, fontSize: 18, lineHeight: 26, color: theme.textPrimary },
     price: { ...TYPOGRAPHY.h4, fontSize: 15, lineHeight: 22, color: theme.primary, fontFamily: APP_FONT.bold },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

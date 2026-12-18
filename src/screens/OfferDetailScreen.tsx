@@ -272,7 +272,7 @@ const createStyles = (theme: ThemeColors) =>
     companyName: {
       ...TYPOGRAPHY.h4,
     },
-    ownerRow: { flexDirection: "row-reverse" },
+    ownerRow: { flexDirection: "row-reverse", width: "100%" },
     title: {
       ...TYPOGRAPHY.h3,
       fontSize: 19,
