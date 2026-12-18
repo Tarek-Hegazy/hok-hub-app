@@ -15,16 +15,18 @@ import {
   ScrollView,
   I18nManager,
 } from "react-native";
-import { useSelector } from "react-redux"; // 1. استيراد useDispatch
+import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
-import { RootState } from "../../store/store"; // 1. استيراد AppDispatch
-import { Equipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
+import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
+import { Equipment, fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls, {
   FilterConfig,
 } from "../../components/shared/FilterControls";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
@@ -80,7 +82,8 @@ export default function EquipmentsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
-  // const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
+  const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
+  const isConnected = useNetworkStatus();
   const navigation = useNavigation<AppNavigationProp>();
 
   const chipsRef = useRef<ScrollView | null>(null);
@@ -160,11 +163,21 @@ export default function EquipmentsListScreen() {
   //   },
   // ];
 
-  if (status !== "succeeded" && allItems.length === 0) {
+  if (allItems.length === 0) {
     return (
       <ScreenContainer withImage>
         <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
-        <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
+        {status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل المعدات. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchEquipment(null))}
+          />
+        ) : status === "succeeded" ? (
+          <LoadErrorState message="لا توجد معدات متاحة حاليًا." onRetry={() => void dispatch(fetchEquipment(null))} />
+        ) : (
+          <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
+        )}
       </ScreenContainer>
     );
   }

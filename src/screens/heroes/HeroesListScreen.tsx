@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect, useCallback } from "react";
 import { View, StyleSheet, FlatList, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { RootState } from "../../store/store";
-import { Hero } from "../../store/slices/heroesSlice";
+import { AppDispatch, RootState } from "../../store/store";
+import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls, {
   FilterConfig,
 } from "../../components/shared/FilterControls";
@@ -133,6 +134,7 @@ export default function HeroesListScreen() {
   const [compact, setCompact] = useState(false);
   const [expandedHeroId, setExpandedHeroId] = useState<string | null>(null);
   const isConnected = useNetworkStatus();
+  const dispatch = useDispatch<AppDispatch>();
 
   const { data: allHeroes, status } = useSelector(
     (state: RootState) => state.heroes,
@@ -325,11 +327,21 @@ export default function HeroesListScreen() {
     },
   ];
 
-  if (status !== "succeeded" && allHeroes.length === 0) {
+  if (allHeroes.length === 0) {
     return (
       <ScreenContainer withImage>
         <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
-        <SkeletonPlaceholder variant="list" rows={6} />
+        {status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل الأبطال. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
+        ) : status === "succeeded" ? (
+          <LoadErrorState message="لا توجد أبطال متاحة حاليًا." onRetry={() => void dispatch(fetchHeroes(null))} />
+        ) : (
+          <SkeletonPlaceholder variant="list" rows={6} />
+        )}
       </ScreenContainer>
     );
   }

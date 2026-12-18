@@ -18,6 +18,8 @@ import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import LoadErrorState from "../components/shared/LoadErrorState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
@@ -104,6 +106,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
 
   // البطولة المباشرة: بتتقرأ كل مرة الشاشة تظهر، فالكارت بيختفي لوحده أول ما
   // is_live ترجع false من غير ما نعمل أي حاجة.
@@ -229,6 +232,22 @@ export default function HomeScreen() {
     dispatch(fetchHokFeed(feedLastSync));
   }, [dispatch]);
 
+  // حالة الفشل: الرئيسية كانت بتفضل على الـskeleton للأبد لو أي مصدر فشل في
+  // أول تحميل (من غير نت مثلًا)، لأن الشرط كان على آخر مزامنة بس. بقى فيه
+  // status من كل شرائح الداتا، ولو أي واحدة failed ولسه مفيش داتا بنعرض خطأ
+  // وزرار إعادة محاولة بدل skeleton أبدي.
+  const sliceStatuses = useSelector((state: RootState) => [
+    state.heroes.status,
+    state.emblems.status,
+    state.equipment.status,
+    state.recipeComponents.status,
+    state.spells.status,
+    state.talents.status,
+    state.sections.status,
+    state.carousel.status,
+  ]);
+  const anyFailed = sliceStatuses.some((value) => value === "failed");
+
   const isInitialLoading =
     !heroesLastSync ||
     !emblemsLastSync ||
@@ -238,6 +257,18 @@ export default function HomeScreen() {
     !talentsLastSync ||
     !sectionsLastSync ||
     !carouselLastSync;
+
+  const retryAll = useCallback(() => {
+    dispatch(fetchHeroes(null));
+    dispatch(fetchEmblems(null));
+    dispatch(fetchEquipment(null));
+    dispatch(fetchRecipeComponents(null));
+    dispatch(fetchSpells(null));
+    dispatch(fetchTalents(null));
+    dispatch(fetchSections(null));
+    dispatch(fetchCarousel(null));
+    dispatch(fetchHokFeed(null));
+  }, [dispatch]);
 
   // صف الكروت الصغيرة تحت الشبكة: من home_sections (scope=home, row=tools).
   const toolSections = useMemo(() => {
@@ -276,7 +307,13 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer withImage>
-      {isInitialLoading ? (
+      {isInitialLoading && anyFailed ? (
+        <LoadErrorState
+          message="تعذر تحميل الرئيسية. جرّب تاني."
+          offline={!isConnected}
+          onRetry={retryAll}
+        />
+      ) : isInitialLoading ? (
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.skeletonCarousel} />
           <Text style={styles.loadingText}>جاري التحميل...</Text>

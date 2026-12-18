@@ -7,15 +7,17 @@ import {
   TouchableOpacity,
   I18nManager,
 } from "react-native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import LoadErrorState from "../../components/shared/LoadErrorState";
 import EmblemCard from "../../components/emblems/EmblemCard";
 import EmblemDetailModal from "../../components/emblems/EmblemDetailModal";
 import { useTheme } from "../../context/ThemeContext";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
-import { Emblem } from "../../store/slices/emblemsSlice";
+import { Emblem, fetchEmblems } from "../../store/slices/emblemsSlice";
 import { Talent } from "../../store/slices/talentsSlice";
-import { RootState } from "../../store/store";
+import { AppDispatch, RootState } from "../../store/store";
 import { useNavigation } from "@react-navigation/native";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
@@ -35,7 +37,8 @@ export default function EmblemsListScreen() {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
   const navigation = useNavigation();
-  // const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
   const insets = useSafeAreaInsets();
 
   const {
@@ -113,10 +116,21 @@ export default function EmblemsListScreen() {
   const arcanaColor = selectedArcanaTab === "red" ? theme.error
     : selectedArcanaTab === "blue" ? "#3B82F6" : theme.success;
 
-  if (status !== "succeeded" && emblems.length === 0) {
+  if (emblems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <SkeletonPlaceholder variant="grid" columns={3} rows={6} />
+        <CustomHeader title="الأركانا" subtitle="الشعارات وأحجار الأركانا" canGoBack={navigation.canGoBack()} />
+        {status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل الأركانا. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchEmblems(null))}
+          />
+        ) : status === "succeeded" ? (
+          <LoadErrorState message="لا توجد أركانا متاحة حاليًا." onRetry={() => void dispatch(fetchEmblems(null))} />
+        ) : (
+          <SkeletonPlaceholder variant="grid" columns={3} rows={6} />
+        )}
       </ScreenContainer>
     );
   }
