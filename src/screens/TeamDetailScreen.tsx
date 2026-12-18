@@ -263,15 +263,53 @@ export default function TeamDetailScreen() {
   useEffect(() => {
     if (!isMember) return;
     void loadMessages();
+
+    // رسالة جديدة: بنضيفها بس، مش بنعيد تحميل ٢٠٠ رسالة + بيانات الكتّاب كلهم.
+    // قبل كده كل رسالة في الفرقة كانت بتعمل reload كامل للشات، وده اللي كان
+    // بيخلي الكتابة تتلخبط والقايمة تنط لفوق.
+    const appendMessage = async (row: any) => {
+      if (!row?.id) return;
+      let author: { username?: string | null; avatar_url?: string | null; account_type?: string | null } | null = null;
+      try {
+        const { data } = await supabase
+          .from("community_author_profiles")
+          .select("id, username, avatar_url, account_type")
+          .eq("id", row.sender_id)
+          .maybeSingle();
+        author = data ?? null;
+      } catch {
+        author = null;
+      }
+      setMessages((current) => {
+        if (current.some((m) => m.id === row.id)) return current;
+        return [
+          ...current,
+          {
+            id: row.id,
+            sender_id: row.sender_id,
+            message: row.message,
+            created_at: row.created_at,
+            username: author?.username ?? null,
+            avatar_url: author?.avatar_url ?? null,
+            account_type: author?.account_type ?? null,
+          },
+        ];
+      });
+      void AsyncStorage.setItem(`team-last-read-${teamId}`, String(row.created_at ?? new Date().toISOString()));
+      notifyTeamBadgesChanged();
+    };
+
     const channel = supabase
       .channel(`team-chat-${teamId}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "team_messages", filter: `team_id=eq.${teamId}` },
-        () => void loadMessages(),
+        (payload: any) => void appendMessage(payload?.new),
       )
       .subscribe();
-    const timer = setInterval(() => void loadMessages(), 15000);
+    // الشبكة الاحتياطية: إعادة مزامنة كل دقيقة بدل كل ١٥ ثانية (تغطي أي رسالة
+    // ضاعت لو الـrealtime قطع، من غير ما نضرب السيرفر ٤ مرات في الدقيقة).
+    const timer = setInterval(() => void loadMessages(), 60000);
     return () => { void supabase.removeChannel(channel); clearInterval(timer); };
   }, [isMember, teamId, loadMessages]);
   useEffect(() => { if (isLeader) void loadRequests(); }, [isLeader, loadRequests]);
