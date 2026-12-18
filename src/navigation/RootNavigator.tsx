@@ -102,6 +102,13 @@ export default function RootNavigator() {
   const profileError = useSelector((state: RootState) => state.profile.error);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
+  // شاشة الافتتاح تفضل حوالي ثانيتين قبل ما تدخل الهوم، عشان سطر «جاري
+  // التحميل» وجملة الذكر يبانوا (كانت بتعدي في لمحة لما التطبيق يجهز بسرعة).
+  const [splashHold, setSplashHold] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashHold(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
   const profileComplete = Boolean(
     profile &&
       profile.age != null &&
@@ -216,7 +223,7 @@ export default function RootNavigator() {
           </Stack.Screen>
         ) : null}
         {/* --- الحالة الأولى: التحميل --- */}
-        {recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
+        {recoveryMode ? null : !isInitialized || splashHold || (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : session && !profile ? (
           /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */

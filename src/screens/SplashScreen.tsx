@@ -13,6 +13,8 @@ export default function SplashScreen() {
       <AppLogo size={160} />
       <ActivityIndicator color={theme.primary} size="small" style={styles.spinner} />
       <Text style={styles.text}>جاري التحميل...</Text>
+      {/* جملة الذكر تحت سطر التحميل، بألوان الثيم في الوضعين. */}
+      <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
     </View>
   );
 }
@@ -23,4 +25,12 @@ const createStyles = (theme: ThemeColors) =>
     logo: { width: 160, height: 160, resizeMode: "contain", borderRadius: 80 },
     spinner: { marginTop: 24 },
     text: { ...TYPOGRAPHY.body, color: theme.textSecondary, marginTop: 12 },
+    dhikr: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.primary,
+      marginTop: 10,
+      opacity: 0.92,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
   });
