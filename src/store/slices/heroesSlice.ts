@@ -105,6 +105,22 @@ export const fetchHeroDetail = createAsyncThunk(
   },
 );
 
+/**
+ * دفعة تفاصيل أبطال في طلب واحد (بنتستخدمها في الـprefetch في الخلفية بعد ما
+ * القايمة الخفيفة تظهر، عشان التصفح أوفلاين يشتغل كامل من الفتحة التانية).
+ */
+export const prefetchHeroDetails = createAsyncThunk(
+  "heroes/prefetchHeroDetails",
+  async (ids: string[]) => {
+    if (ids.length === 0) return [] as Hero[];
+    const { data, error } = await supabase.from("heroes").select("*").in("id", ids);
+    if (error) throw new Error(error.message);
+    const heroes = (data ?? []).map(normalizeHero).filter((hero): hero is Hero => hero !== null);
+    const overrides = await fetchHeroOverrides();
+    return heroes.map((hero) => applyHeroOverrides(hero, overrides?.[String(hero.id)]));
+  },
+);
+
 function mergeHero(existing: Hero, incoming: Hero): Hero {
   const merged: Record<string, unknown> = { ...existing };
   for (const [key, value] of Object.entries(incoming)) {
@@ -143,7 +159,17 @@ const heroesSlice = createSlice({
           if (index >= 0) state.data[index] = hero;
         }
       })
-      .addCase(fetchHeroDetail.rejected, (state, action) => { state.detailStatus[String(action.meta.arg)] = "failed"; });
+      .addCase(fetchHeroDetail.rejected, (state, action) => { state.detailStatus[String(action.meta.arg)] = "failed"; })
+      .addCase(prefetchHeroDetails.fulfilled, (state, action) => {
+        // كل تفاصيل بتتخزن في مكانها؛ الـslice محفوظ في redux-persist فبتفضل
+        // موجودة بعد إغلاق التطبيق.
+        action.payload.forEach((hero) => {
+          const id = String(hero.id);
+          state.details[id] = hero;
+          const index = state.data.findIndex((item) => String(item.id) === id);
+          if (index >= 0) state.data[index] = hero;
+        });
+      });
   },
 });
 export default heroesSlice.reducer;

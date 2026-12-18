@@ -81,6 +81,7 @@ import { darkColors, lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError } from "./src/lib/errorLog";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
+import HeroPrefetch from "./src/components/shared/HeroPrefetch";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
@@ -339,6 +340,8 @@ export default function App() {
         >
           <ThemeProvider>
             <SafeAreaProvider>
+              {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
+              <HeroPrefetch />
               <AppContent />
             </SafeAreaProvider>
           </ThemeProvider>
