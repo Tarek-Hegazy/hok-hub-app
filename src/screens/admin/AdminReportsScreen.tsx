@@ -131,8 +131,8 @@ export default function AdminReportsScreen() {
                   onPress={() =>
                     void runAction(
                       item,
-                      () =>
-                        supabase.rpc("admin_mute_user", {
+                      async () =>
+                        await supabase.rpc("admin_mute_user", {
                           p_user_id: item.reported_user_id,
                           p_hours: 24,
                         }),
@@ -149,8 +149,8 @@ export default function AdminReportsScreen() {
                   onPress={() =>
                     void runAction(
                       item,
-                      () =>
-                        supabase.rpc("admin_set_banned", {
+                      async () =>
+                        await supabase.rpc("admin_set_banned", {
                           p_user_id: item.reported_user_id,
                           p_banned: true,
                         }),

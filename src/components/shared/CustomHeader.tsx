@@ -29,6 +29,10 @@ interface CustomHeaderProps {
   subtitle?: string;
 
   canGoBack?: boolean;
+  /** جرس الإشعارات: بيظهر في الهيدر الرئيسي بس (شاشة التابات). */
+  showNotifications?: boolean;
+  notificationUnread?: boolean;
+  onNotificationPress?: () => void;
 
   showSearch?: boolean;
   isSearchActive?: boolean;
@@ -152,7 +156,7 @@ export default function CustomHeader({
             ) : (
               <Text style={styles.title} numberOfLines={1}>{title}</Text>
             )}
-            {!title ? <Text style={{ color: taglineColor, fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+            {!title ? <Text style={{ color: taglineColor, fontSize: 11, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
           </View>
         </View>
 

@@ -92,7 +92,7 @@ export default function OwnerIdentityRow({
       tags: data.tags,
       highest_rank_id: data.highest_rank_id,
       active_background_id: data.active_background_id,
-      rank: rankRow ? { ...rankRow, rank_key: "community" } : FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null,
+      rank: (rankRow ? { ...rankRow, rank_key: "community" } : FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null) as any,
       favorite_hero: null,
     });
   };

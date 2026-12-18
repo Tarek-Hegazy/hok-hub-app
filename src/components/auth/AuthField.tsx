@@ -16,7 +16,7 @@ interface Props {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
-  onBlur?: () => void;
+  onBlur?: (event?: unknown) => void;
   placeholder?: string;
   secure?: boolean;
   error?: string | null;

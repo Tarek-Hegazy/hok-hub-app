@@ -343,7 +343,7 @@ function PatchFeedContent({ payload, item, heroes, styles }: { payload: FeedObje
     const heroId = typeof rawHeroId === "string" || typeof rawHeroId === "number" ? String(rawHeroId).trim() : "";
     const itemId = typeof rawItemId === "string" || typeof rawItemId === "number" ? String(rawItemId).trim() : "";
     const groupLabel = typeText ?? "تعديلات أخرى";
-    const group = groups.get(groupLabel) ?? { label: groupLabel, heroes: new Map<string, { name: string; portraitUri?: string | null; notes: Set<string> }>() };
+    const group = groups.get(groupLabel) ?? { label: groupLabel, heroes: new Map<string, { name: string; portraitUri?: string | null; notes: Set<string>; winRate?: number }>() };
     const key = normalizedTitle || (heroId ? `hero:${heroId}` : itemId ? `item:${itemId}` : `patch-${index}`);
     const heroKey = key;
     const hero = group.heroes.get(heroKey) ?? { name: heroName, portraitUri, notes: new Set<string>() };

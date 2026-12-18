@@ -500,14 +500,14 @@ const createStyles = (theme: ThemeColors) =>
     skeletonCarousel: {
       height: 190,
       borderRadius: 20,
-      backgroundColor: theme.skeletonBase ?? theme.surfaceElevated,
+      backgroundColor: theme.skeleton,
       marginTop: 12,
     },
     skeletonTitle: {
       width: 130,
       height: 20,
       borderRadius: 8,
-      backgroundColor: theme.skeletonBase ?? theme.surfaceElevated,
+      backgroundColor: theme.skeleton,
       alignSelf: "flex-end",
       marginVertical: 15,
     },
