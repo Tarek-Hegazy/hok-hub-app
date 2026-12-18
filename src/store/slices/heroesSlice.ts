@@ -31,8 +31,36 @@ export interface Hero {
   stats?: unknown; patch_history?: unknown; wallpapers?: unknown; arabic_comments?: unknown; recommendedEmblems?: RecommendedEmblem[] | null;
   [key: string]: unknown;
 }
-interface HeroesState { data: Hero[]; status: "idle" | "loading" | "succeeded" | "failed"; error: string | null; lastSync: string | null }
-const initialState: HeroesState = { data: [], status: "idle", error: null, lastSync: null };
+interface HeroesState {
+  data: Hero[];
+  /** التفاصيل الكاملة لكل بطل، بتتجاب لما شاشة البطل تفتح بس. */
+  details: Record<string, Hero>;
+  detailStatus: Record<string, "idle" | "loading" | "succeeded" | "failed">;
+  status: "idle" | "loading" | "succeeded" | "failed";
+  error: string | null;
+  lastSync: string | null;
+}
+const initialState: HeroesState = { data: [], details: {}, detailStatus: {}, status: "idle", error: null, lastSync: null };
+
+/**
+ * أعمدة القايمة بس. `select("*")` كان بينزّل كل حاجة لكل الأبطال (~٣ ميجا:
+ * skills, builds, hero_story, wallpapers, skins, patch_history…) والتفاصيل دي
+ * مش مستخدمة غير في شاشة البطل. الباقي بيتجاب في `fetchHeroDetail`.
+ */
+export const HERO_LIST_COLUMNS = [
+  "id",
+  "created_at",
+  "updated_at",
+  "name",
+  "role",
+  "lane",
+  "image_url",
+  "full_image_url",
+  "tier",
+  "difficulty",
+  "hero_title",
+  "hero_tags",
+].join(",");
 
 // Supabase JSON columns and older cached/API payloads can arrive as JSON text.
 function parseJson(value: unknown): unknown {
@@ -54,7 +82,7 @@ function normalizeHero(value: unknown): Hero | null {
 export const fetchHeroes = createAsyncThunk(
   "heroes/fetchHeroes",
   async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("heroes").select("*");
+    let query = supabase.from("heroes").select(HERO_LIST_COLUMNS);
     if (lastSyncTimestamp) query = query.gt("updated_at", lastSyncTimestamp);
     const { data, error } = await query;
     if (error) throw new Error(error.message);
@@ -62,6 +90,18 @@ export const fetchHeroes = createAsyncThunk(
     // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.
     const overrides = await fetchHeroOverrides();
     return { heroes, overrides, syncTime: new Date().toISOString() };
+  },
+);
+
+export const fetchHeroDetail = createAsyncThunk(
+  "heroes/fetchHeroDetail",
+  async (heroId: string) => {
+    const { data, error } = await supabase.from("heroes").select("*").eq("id", heroId).maybeSingle();
+    if (error) throw new Error(error.message);
+    const hero = normalizeHero(data);
+    if (!hero) return { heroId, hero: null as Hero | null };
+    const overrides = await fetchHeroOverrides();
+    return { heroId, hero: applyHeroOverrides(hero, overrides?.[String(heroId)]) };
   },
 );
 
@@ -91,7 +131,19 @@ const heroesSlice = createSlice({
         );
         state.lastSync = action.payload.syncTime; state.error = null;
       })
-      .addCase(fetchHeroes.rejected, (state, action) => { state.status = "failed"; state.error = action.error.message || "An unknown error occurred"; });
+      .addCase(fetchHeroes.rejected, (state, action) => { state.status = "failed"; state.error = action.error.message || "An unknown error occurred"; })
+      .addCase(fetchHeroDetail.pending, (state, action) => { state.detailStatus[String(action.meta.arg)] = "loading"; })
+      .addCase(fetchHeroDetail.fulfilled, (state, action) => {
+        const { heroId, hero } = action.payload;
+        state.detailStatus[String(heroId)] = "succeeded";
+        if (hero) {
+          state.details[String(heroId)] = hero;
+          // القايمة بتفضل خفيفة؛ لو البطل موجود فيها بنحدّث الحقول الخفيفة بس.
+          const index = state.data.findIndex((item) => String(item.id) === String(heroId));
+          if (index >= 0) state.data[index] = hero;
+        }
+      })
+      .addCase(fetchHeroDetail.rejected, (state, action) => { state.detailStatus[String(action.meta.arg)] = "failed"; });
   },
 });
 export default heroesSlice.reducer;

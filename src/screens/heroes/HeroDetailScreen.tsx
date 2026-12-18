@@ -11,7 +11,7 @@ import {
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
-import { fetchHeroes } from "../../store/slices/heroesSlice";
+import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import useUiStrings from "../../hooks/useUiStrings";
@@ -76,7 +76,11 @@ export default function HeroDetailScreen() {
   const { heroId } = route.params;
   const scrollY = useSharedValue(0);
   const { data: allHeroes, status: heroesStatus, error: heroesError } = useSelector((state: RootState) => state.heroes);
-  const hero = allHeroes.find((h) => String(h.id) === String(heroId));
+  // القايمة بقت خفيفة (بدون skills/builds/hero_story…) فالتفاصيل الكاملة
+  // بتتجاب من `details` لما الشاشة تفتح.
+  const detail = useSelector((state: RootState) => state.heroes.details[String(heroId)]);
+  const detailStatus = useSelector((state: RootState) => state.heroes.detailStatus[String(heroId)]);
+  const hero = detail ?? allHeroes.find((h) => String(h.id) === String(heroId));
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
   const fetchedHeroIds = useRef(new Set<string>());
   const isConnected = useNetworkStatus();
@@ -87,6 +91,13 @@ export default function HeroDetailScreen() {
       void dispatch(fetchHeroes(null));
     }
   }, [dispatch, hero, heroesStatus, heroId]);
+
+  // البطل موجود في القايمة الخفيفة لكن تفاصيله لسه — بنجيبها هنا.
+  useEffect(() => {
+    if (!hero || detail || detailStatus === "loading") return;
+    if (detailStatus === "failed") return;
+    void dispatch(fetchHeroDetail(String(heroId)));
+  }, [dispatch, hero, detail, detailStatus, heroId]);
 
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
