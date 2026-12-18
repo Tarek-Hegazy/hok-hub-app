@@ -27,6 +27,7 @@ import { useSelector } from "react-redux";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import { parseIntegerInRange, sanitizeIntegerText } from "../../lib/numericInput";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
@@ -68,6 +69,8 @@ export default function AdminCarouselScreen() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<CarouselItem> | null>(null);
   const [saving, setSaving] = useState(false);
+  // نص الأولوية زي ما المستخدم كتبه — بيتحقق قبل الحفظ.
+  const [priorityText, setPriorityText] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const userId = useSelector((state: RootState) => state.auth.session?.user?.id) ?? null;
@@ -136,6 +139,11 @@ export default function AdminCarouselScreen() {
 
   const save = async () => {
     if (!draft) return;
+    const priority = parseIntegerInRange(priorityText ?? String(draft.priority ?? 0), 0, 999);
+    if (priority === null) {
+      Toast.show({ type: "error", text1: "أولوية غير صحيحة", text2: "اكتب رقم صحيح من ٠ لـ٩٩٩." });
+      return;
+    }
     if (!draft.title?.trim() || !draft.image_url?.trim()) {
       Toast.show({ type: "error", text1: "ناقص بيانات", text2: "العنوان والصورة مطلوبين." });
       return;
@@ -153,7 +161,7 @@ export default function AdminCarouselScreen() {
       button_x: typeof draft.button_x === "number" ? draft.button_x : 4,
       button_y: typeof draft.button_y === "number" ? draft.button_y : 77,
       design_version: 1,
-      priority: Number(draft.priority ?? 0),
+      priority,
       is_active: draft.is_active !== false,
       updated_at: new Date().toISOString(),
     };
@@ -161,6 +169,7 @@ export default function AdminCarouselScreen() {
       ? await supabase.from("carousel_items").update(payload).eq("id", draft.id)
       : await supabase.from("carousel_items").insert(payload);
     setSaving(false);
+    if (!saveError) setPriorityText(null);
     if (saveError) {
       Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.message.slice(0, 90) });
       return;
@@ -359,8 +368,8 @@ export default function AdminCarouselScreen() {
 
           <Text style={styles.label}>الترتيب (الأكبر يظهر الأول)</Text>
           <TextInput
-            value={String(draft.priority ?? 0)}
-            onChangeText={(value) => setDraft({ ...draft, priority: Number(value.replace(/[^\d-]/g, "")) || 0 })}
+            value={priorityText ?? String(draft.priority ?? 0)}
+            onChangeText={(value) => setPriorityText(sanitizeIntegerText(value, 3))}
             style={styles.input}
             keyboardType="number-pad"
           />

@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import { parseIntegerInRange, sanitizeIntegerText } from "../../lib/numericInput";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
@@ -60,6 +61,8 @@ export default function AdminFreeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<FreeBlock> | null>(null);
   const [saving, setSaving] = useState(false);
+  // نص ترتيب العرض زي ما المستخدم كتبه — بيتحقق قبل الحفظ.
+  const [sortOrderText, setSortOrderText] = useState<string | null>(null);
   // عنوان وسطر بانر الرئيسية: من app_settings، والأدمن هو اللي بيكتبهم.
   const [bannerTitle, setBannerTitle] = useState("");
   const [bannerSubtitle, setBannerSubtitle] = useState("");
@@ -105,6 +108,11 @@ export default function AdminFreeScreen() {
 
   const save = async () => {
     if (!draft) return;
+    const sortOrder = parseIntegerInRange(sortOrderText ?? String(draft.sort_order ?? 0), 0, 999);
+    if (sortOrder === null) {
+      Toast.show({ type: "error", text1: "ترتيب غير صحيح", text2: "اكتب رقم صحيح من ٠ لـ٩٩٩." });
+      return;
+    }
     const needsImage = draft.kind === "image";
     if (needsImage && !draft.image_url?.trim()) {
       Toast.show({ type: "error", text1: "ناقص صورة", text2: "بلوك الصورة محتاج رابط صورة." });
@@ -116,7 +124,8 @@ export default function AdminFreeScreen() {
     }
     setSaving(true);
     try {
-      await saveFreeBlock(draft);
+      await saveFreeBlock({ ...draft, sort_order: sortOrder });
+      setSortOrderText(null);
       setDraft(null);
       await load();
     } catch (saveError) {
@@ -239,8 +248,8 @@ export default function AdminFreeScreen() {
 
           <Text style={styles.label}>الترتيب (الأصغر يظهر الأول)</Text>
           <TextInput
-            value={String(draft.sort_order ?? 0)}
-            onChangeText={(value) => setDraft({ ...draft, sort_order: Number(value.replace(/[^\d-]/g, "")) || 0 })}
+            value={sortOrderText ?? String(draft.sort_order ?? 0)}
+            onChangeText={(value) => setSortOrderText(sanitizeIntegerText(value, 3))}
             style={styles.input}
             keyboardType="number-pad"
           />
