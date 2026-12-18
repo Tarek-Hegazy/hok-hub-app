@@ -15,6 +15,7 @@ import { PAGE_TYPE, APP_FONT } from "../theme/typography";
 import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
+import useUiStrings from "../hooks/useUiStrings";
 import { Ionicons } from "@expo/vector-icons";
 
 interface ServiceCard {
@@ -25,25 +26,37 @@ interface ServiceCard {
   onPress: () => void;
 }
 
+// نصوص الشاشة بقت من ui_strings: الأدمن يعدّلها من اللوحة من غير كود.
+// اللي هنا هو الافتراضي اللي بيظهر لو الجدول لسه مفيهوش الصف.
+const STORE_STRINGS: Record<string, string> = {
+  "store.title": "المتجر",
+  "store.subtitle": "اختر الخدمة التي تريدها",
+  "store.offers.title": "عروض شركاء",
+  "store.offers.desc": "عروض من شركاء — التواصل والدفع برّه التطبيق.",
+  "store.accounts.title": "عروض شركاء — حسابات",
+  "store.accounts.desc": "عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
+};
+
 export default function StoreScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const strings = useUiStrings(STORE_STRINGS);
 
   const services: ServiceCard[] = [
     {
       key: "offers",
       icon: "diamond-outline",
-      title: "عروض شركاء",
-      description: "عروض من شركاء — التواصل والدفع برّه التطبيق.",
+      title: strings["store.offers.title"],
+      description: strings["store.offers.desc"],
       onPress: () => navigation.navigate("OffersList"),
     },
     {
       key: "accounts",
       icon: "people-outline",
-      title: "عروض شركاء — حسابات",
-      description: "عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
+      title: strings["store.accounts.title"],
+      description: strings["store.accounts.desc"],
       onPress: () => navigation.navigate("AccountMarket"),
     },
   ];
@@ -51,8 +64,8 @@ export default function StoreScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.topbar}>
-        <Text style={styles.title}>المتجر</Text>
-        <Text style={styles.subtitle}>اختر الخدمة التي تريدها</Text>
+        <Text style={styles.title}>{strings["store.title"]}</Text>
+        <Text style={styles.subtitle}>{strings["store.subtitle"]}</Text>
       </View>
 
       <View style={styles.tiles}>
