@@ -261,12 +261,17 @@ export default function FeaturedCarousel() {
   // الكارت نفسه مش زرار — التنقل على الزرار لوحده.
   const renderRemote = (item: CarouselItem) => {
     const bullets = (item.bullets ?? []).filter((line) => !!line && line.trim().length > 0);
+    // الشرائح المعتمدة فنّها فيه النص محروق جوه الصورة. لو الصف مفيهوش سطور
+    // نص من الداتا، معناها إن الصورة هي الشريحة الكاملة — فمنعرضش سكريم ولا
+    // عنوان ولا زرار فوقها، عشان مايبقاش فيه نص مكرر.
+    const artOnly = bullets.length === 0;
     const buttonX = typeof item.button_x === "number" ? item.button_x : 4;
     const buttonY = typeof item.button_y === "number" ? item.button_y : 77;
     return (
       <View style={styles.card}>
         <ImageWithFallback uri={item.image_url} style={styles.image} />
 
+        {!artOnly ? (
         <LinearGradient
           pointerEvents="none"
           colors={theme.scrimArtText}
@@ -275,13 +280,15 @@ export default function FeaturedCarousel() {
           end={{ x: 0, y: 0 }}
           style={styles.bakedScrim}
         />
+        ) : null}
 
-        {item.badge_text ? (
+        {!artOnly && item.badge_text ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
           </View>
         ) : null}
 
+        {!artOnly ? (
         <View style={styles.bakedText}>
           {item.title ? (
             <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
@@ -297,6 +304,7 @@ export default function FeaturedCarousel() {
             </View>
           ))}
         </View>
+        ) : null}
 
         {item.button_text && item.action_type !== "none" ? (
           <Pressable
