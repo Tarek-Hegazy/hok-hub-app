@@ -67,6 +67,7 @@ const HOME_STRINGS: Record<string, string> = {
   "home.sections_title": "استكشف الأقسام",
   "home.sections_sub": "كل ما تحتاجه للاحتراف",
   "home.more_button": "عرض المزيد",
+  "home.sections_empty": "مفيش أقسام معروضة دلوقتي. جرّب تحدّث الصفحة بعد شوية.",
 };
 
 const TOOL_ART: Record<string, any> = {
@@ -74,12 +75,6 @@ const TOOL_ART: Record<string, any> = {
   codes: require("../assets/images/cards/codes.jpg"),
   compare: require("../assets/images/cards/compare.jpg"),
 };
-
-const TOOL_FALLBACK = [
-  { key: "tier", title: "تير ليست", route: "TierList", img: require("../assets/images/cards/tier.jpg") },
-  { key: "codes", title: "أكواد الاسترداد", route: "RedeemCodes", img: require("../assets/images/cards/codes.jpg") },
-  { key: "compare", title: "قارن البيلد", route: "BuildCompare", img: require("../assets/images/cards/compare.jpg") },
-];
 
 const CARD_IMAGES: Record<string, any> = {
   heroes: require("../assets/images/cards/heroes.jpg"),
@@ -93,11 +88,6 @@ const CARD_IMAGES: Record<string, any> = {
 // مكان في «استكشف المزيد». أي عنصر جديد بيتضاف في القايمة دي وبس.
 // كل قد إيه بنسأل عن صف البطولة المباشرة طول ما الشاشة مفتوحة.
 const LIVE_TOURNAMENT_POLL_MS = 60_000;
-
-const EXPLORE_ITEMS = [
-  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
-  { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
-];
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -269,15 +259,14 @@ export default function HomeScreen() {
   // صف الكروت الصغيرة تحت الشبكة: من home_sections (scope=home, row=tools).
   const toolSections = useMemo(() => {
     const rows = homeSections.filter((section) => section.scope === "home" && section.row === "tools" && section.is_visible);
-    if (rows.length > 0) {
-      return rows.map((section) => ({
-        key: section.key,
-        title: section.title_ar,
-        route: section.route,
-        img: TOOL_ART[section.key] ?? TOOL_ART.tier,
-      }));
-    }
-    return TOOL_FALLBACK;
+    // مفيش خطة ب: لو الأدمن خبّى الصف كله، الصف مايظهرش. النسخة القديمة
+    // اللي كانت في الكود كانت بترجّع أقسام مش موجودة في الأدمن خلاص.
+    return rows.map((section) => ({
+      key: section.key,
+      title: section.title_ar,
+      route: section.route,
+      img: TOOL_ART[section.key] ?? TOOL_ART.tier,
+    }));
   }, [homeSections]);
 
   // الظهور والترتيب من الداتا؛ لو الجدول لسه فاضي بنرجع للافتراضي.
@@ -285,19 +274,11 @@ export default function HomeScreen() {
     const rows = homeSections.filter(
       (section) => section.is_visible && section.scope === "home" && section.row === "tiles",
     );
-    if (rows.length > 0) {
-      return rows.map((section) => ({
-        key: section.key,
-        title: section.title_ar,
-        subtitle: section.subtitle_ar ?? "",
-        route: section.route,
-      }));
-    }
-    return EXPLORE_ITEMS.map((item) => ({
-      key: item.key,
-      title: item.title,
-      subtitle: item.subtitle,
-      route: item.route,
+    return rows.map((section) => ({
+      key: section.key,
+      title: section.title_ar,
+      subtitle: section.subtitle_ar ?? "",
+      route: section.route,
     }));
   }, [homeSections]);
 
@@ -384,6 +365,9 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={styles.gridContainer}>
+            {visibleSections.length === 0 ? (
+              <Text style={styles.sectionsEmpty}>{strings["home.sections_empty"]}</Text>
+            ) : null}
             {visibleSections.map((item) => (
               <View key={item.key} style={styles.cardWrapper}>
                 <SectionTile
@@ -402,7 +386,7 @@ export default function HomeScreen() {
               </View>
             ))}
           </View>
-          <View style={styles.divider} />
+          {toolSections.length > 0 ? <View style={styles.divider} /> : null}
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
             {toolSections.map((c) => (
               <ToolCard
@@ -501,6 +485,16 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: -6,
     },
     cardWrapper: { width: "50%", padding: 6 },
+    sectionsEmpty: {
+      width: "100%",
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      lineHeight: 22,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "center",
+      paddingVertical: 26,
+    },
     divider: {
       height: 1,
       marginTop: 16,
