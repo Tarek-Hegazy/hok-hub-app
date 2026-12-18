@@ -114,9 +114,9 @@ const createStyles = (theme: ThemeColors) =>
     topbar: { paddingHorizontal: 20, paddingTop: 16 },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
     subtitle: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
-    // The store reference centres the two tiles around mid-screen, between the
-    // title block and the tab bar.
-    tiles: { flex: 1, justifyContent: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 94 },
+    // الكروت بتبدأ من تحت العنوان على طول. التوسيط الرأسي كان بيسيب ~٢٥٠px
+    // فراغ فوق الكروت (مع paddingBottom 94) فالشاشة بتبان فاضية من فوق.
+    tiles: { flex: 1, justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 94 },
     tile: {
       borderRadius: 18,
       padding: 16,
