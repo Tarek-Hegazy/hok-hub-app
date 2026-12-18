@@ -207,6 +207,19 @@ export default function AccountSettingsScreen() {
             </SectionCard>
           ) : null}
 
+          {/* حذف الحساب: مطلوب لمتجر Google Play، ولازم يبقى في الإعدادات
+              مش مخبّي في صفحة البروفايل (طارق 18 ديسمبر). */}
+          {session ? (
+            <SectionCard title="حذف الحساب">
+              <ActionRow
+                icon="trash-outline"
+                label="حذف الحساب نهائيًا"
+                danger
+                onPress={() => navigation.navigate("DeleteAccount" as never)}
+              />
+            </SectionCard>
+          ) : null}
+
           <SectionCard title="الاسم">
             <Row label="اسم المستخدم" value={profile?.username ?? "—"} />
             <ActionRow

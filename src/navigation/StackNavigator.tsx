@@ -53,6 +53,7 @@ import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
 import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
 import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
+import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
@@ -322,6 +323,11 @@ export default function StackNavigator() {
       <Stack.Screen
         name="AccountSettings"
         component={AccountSettingsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="DeleteAccount"
+        component={DeleteAccountScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
