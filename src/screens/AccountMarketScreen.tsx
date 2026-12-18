@@ -24,7 +24,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
-import { ThemeColors } from "../theme/theme";
+import { isDarkTheme, ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { I18nManager } from "react-native";
 import { AppNavigationProp } from "../navigation/types";
@@ -753,7 +753,10 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 7,
       borderRadius: 999,
       overflow: "hidden",
-      color: theme.primaryLight,
+      // primaryLight (#D6B477) كنص على الكارت الفاتح كان 1.94:1 — أقل من 4.5.
+      // في الفاتح بنستخدم goldBright (#7F5827 = 6.2:1)، وفي الغامق primaryLight
+      // (#F6D79B = 12.4:1) — لأن goldBright في الغامق بني غامق على كارت غامق.
+      color: isDarkTheme(theme) ? theme.primaryLight : theme.goldBright,
       backgroundColor: theme.goldWash,
     },
     cardMetaRow: {

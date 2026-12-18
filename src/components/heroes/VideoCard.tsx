@@ -157,7 +157,9 @@ const createStyles = (theme: ThemeColors) =>
     creatorName: {
       ...TYPOGRAPHY.caption,
 
-      color: "#596273",
+      // كان لون ثابت من الثيم الفاتح: في الغامق كان بيقع على كارت غامق
+      // ويبقى 2.8:1. توكن الثيم بيتغيّر مع الوضع (9.5:1 غامق).
+      color: theme.textSecondary,
 
       marginTop: 4,
     },
