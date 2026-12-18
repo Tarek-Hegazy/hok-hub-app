@@ -78,6 +78,9 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         // الحاوية بتتوسّع للويدجت كامل، والمقاس النهائي بيتقاس بعده.
 
         sitekey: SITE_KEY,
+        // الويدجت العادي ٣٠٠×٦٥؛ بنحدده صريح عشان مايجيش compact مصغّر.
+        size: "normal",
+        appearance: "always",
         theme: themeMode,
         language: "ar",
         callback: (token: string) => onToken(token),
