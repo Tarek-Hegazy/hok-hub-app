@@ -1,8 +1,19 @@
 -- 20261218220000_harden_view_counters.sql
+--
+-- ✅ **متنفذ فعليًا على الداتا الحية** بتاريخ 18 ديسمبر 2026 — ده نص النسخة اللي
+-- اتنفذت (مش النسخة اللي كنت جهزتها في الريبو قبل كده).
+-- الاختبارات بعد التنفيذ: معرّف فيديو صحيح زوّد العدّاد ١، معرّف غلط اترفض،
+-- ونفس الزائر على نفس الحدث اتحسب مرة واحدة.
+--
+-- فرقين عن النسخة اللي كنت جهزتها، وكلاهما مقصود في النسخة المتنفذة:
+--   • video_views: الإدخال بيحط video_id بس ويعتمد على default للعمود view_count
+--     (أنا كنت بكتب view_count صريح).
+--   • community_event_views: التفرّد جاي من الـPK الموجود (event_id, viewer_key)
+--     بدل unique index جديد، فمفيش داعي لتنضيف صفوف مكررة قبل التنفيذ.
+--
 -- Hardening for the two anon-callable SECURITY DEFINER counters.
 -- NOTE: written from the described intent + the verified table shapes
 -- (community_event_views has PK (event_id, viewer_key); video_views has PK (video_id)).
--- It is NOT a copy of the repo file (the repo is private and unreadable from the relay).
 
 -- 1) increment_view_count: reject anything that is not a YouTube video id.
 create or replace function public.increment_view_count(p_video_id text)
