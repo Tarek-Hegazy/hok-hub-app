@@ -272,7 +272,10 @@ export default function EquipmentsListScreen() {
           >
             <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
 
-            <Text style={styles.itemName} numberOfLines={1}>
+            {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
+                بـ«...» على طول. السطر التاني بيكمّل الاسم، والارتفاع ثابت
+                عشان الصفوف تفضل مستوية. */}
+            <Text style={styles.itemName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
               {getArabicName(item.name)}
             </Text>
             {item.cost != null ? (
@@ -375,7 +378,8 @@ const createStyles = (theme: ThemeColors) =>
     itemName: {
       fontFamily: APP_FONT.semibold,
       fontSize: 11,
-      lineHeight: 16,
+      lineHeight: 15,
+      minHeight: 30,
       color: theme.textPrimary,
       textAlign: "center",
       writingDirection: "rtl",
