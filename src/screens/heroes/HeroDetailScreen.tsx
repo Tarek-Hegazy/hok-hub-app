@@ -27,6 +27,7 @@ import HeroStoryAndGuide from "../../components/heroes/HeroStoryAndGuide";
 import HeroSkillsSection from "../../components/heroes/HeroSkillsSection";
 import HeroComboSection from "../../components/heroes/HeroComboSection";
 import HeroBuildsSection from "../../components/heroes/HeroBuildsSection";
+import HeroPatchHistorySection from "../../components/heroes/HeroPatchHistorySection";
 import HeroCountersSection from "../../components/heroes/HeroCountersSection";
 import HeroVideosSection from "../../components/heroes/HeroVideosSection";
 import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
@@ -286,6 +287,7 @@ export default function HeroDetailScreen() {
             <HeroSkillsSection skills={hero.skills} />
             <HeroComboSection hero={hero} />
             <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
+            <HeroPatchHistorySection history={hero.patch_history} />
           </>}
 
           {activeTab === "playstyle" && <>
