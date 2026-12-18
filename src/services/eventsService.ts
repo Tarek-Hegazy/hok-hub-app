@@ -114,7 +114,11 @@ export async function fetchCommunityEvents(archived = false): Promise<CommunityE
     .or(`expires_at.is.null,expires_at.gt.${now}`)
     .filter("is_hidden", "not.is", true)
     .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    // سقف للأول تحميل: قبل كده كانت بترجع كل الأحداث + كل المشاركات + كل
+    // الكتّاب في طلب واحد، وده بيكبر للأبد مع الوقت. ٣٠ حدث = شاشتين تلاتة
+    // في المتوسط. التحميل التدريجي (زر/سكرول) لسه بند مفتوح.
+    .limit(30);
   if (error) throw error;
   const events = (data ?? []) as Array<Record<string, any>>;
   const eventIds = events.map((event) => String(event.id));
