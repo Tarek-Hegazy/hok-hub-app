@@ -42,7 +42,8 @@ export default function DeleteAccountScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const user = useSelector((state: RootState) => state.auth.session?.user);
+  const session = useSelector((state: RootState) => state.auth.session);
+  const user = session?.user;
   const [provider, setProvider] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -55,26 +56,62 @@ export default function DeleteAccountScreen() {
 
   const isOAuth = provider === "google";
 
+  // رسايل الفنكشن بأكواد، وكل كود ليه معنى بالعربي. أي كود مش معروف بيظهر
+  // نصه الأصلي بدل ما نقول «حصل خطأ» ونخلّي المستخدم تايه.
+  const explain = (code: string, fallback: string): string => {
+    switch (code) {
+      case "invalid_token":
+      case "missing_token":
+        return "جلسة الدخول انتهت. سجّل خروج وادخل تاني وبعدها احذف الحساب.";
+      case "admin_account_protected":
+        return "حساب الأدمن مش بيتحذف من التطبيق. تواصل مع الدعم.";
+      case "partial_delete":
+        return "اتحذف جزء من البيانات والباقي لأ. متسجّلش دخول تاني وكلّم الدعم فورًا.";
+      case "method_not_allowed":
+        return "حصلت مشكلة في الاتصال. جرّب تاني.";
+      default:
+        return fallback;
+    }
+  };
+
   const runDelete = async () => {
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke("delete-account", { method: "POST" });
-      if (error) throw new Error(error.message ?? "فشل الحذف");
+      // التوكن بنبعته صريح من الجلسة الحالية، مش بنعتمد على الافتراضي:
+      // الفنكشن بيعرّف المستخدم من التوكن ده وبس، فلو راح توكن الـanon
+      // هيترجع invalid_token والمستخدم مش هيفهم ليه.
+      const accessToken = session?.access_token;
+      if (!accessToken) throw new Error("invalid_token");
+      const { data, error } = await supabase.functions.invoke("delete-account", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (error) {
+        // جسم الرد فيه {error: "code"} — بنقراه عشان نطلع رسالة مفهومة.
+        let code = "";
+        const context = (error as { context?: { json?: () => Promise<unknown> } }).context;
+        if (context?.json) {
+          try {
+            const body = (await context.json()) as { error?: string };
+            code = body?.error ?? "";
+          } catch {
+            // الرد مش JSON (شبكة/بوابة) — بنكمل بالرسالة العامة
+          }
+        }
+        throw new Error(explain(code, /not found|404|Failed to send/i.test(error.message ?? "")
+          ? "خدمة الحذف غير متاحة حاليًا. راسل الدعم."
+          : "مش قادر أكمل الحذف دلوقتي. جرّب تاني أو راسل الدعم."));
+      }
       const failed = (data as { failed?: string[] } | null)?.failed;
       if (failed && failed.length > 0) {
-        throw new Error("تم حذف الحساب لكن بعض البيانات لم تُحذف. راسل الدعم.");
+        throw new Error(explain("partial_delete", ""));
       }
       Toast.show({ type: "success", text1: "تم حذف الحساب", text2: "نورت، ربنا يكرمك." });
       await signOut().catch(() => undefined);
       navigation.reset({ index: 0, routes: [{ name: "Auth" }] });
     } catch (error) {
       const message = error instanceof Error ? error.message : "حصلت مشكلة، جرّب تاني.";
-      // الفنكشن ممكن تكون لسه ما اتنشرتش — نقولها بصراحة بدل ما نسيب المستخدم تايه.
-      Toast.show({
-        type: "error",
-        text1: "الحذف لم يكتمل",
-        text2: /not found|404|Failed to send/i.test(message) ? "خدمة الحذف غير متاحة حاليًا. راسل الدعم." : message,
-      });
+      Toast.show({ type: "error", text1: "الحذف لم يكتمل", text2: message });
     } finally {
       setBusy(false);
     }
