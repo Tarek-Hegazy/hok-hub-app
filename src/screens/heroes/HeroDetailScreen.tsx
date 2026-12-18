@@ -14,6 +14,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
+import useUiStrings from "../../hooks/useUiStrings";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
@@ -57,9 +58,16 @@ function getYoutubeId(target: string): string | null {
   }
 }
 
+const HERO_STRINGS: Record<string, string> = {
+  "hero.tab.overview": "نظرة عامة",
+  "hero.tab.gameplay": "أسلوب اللعب",
+  "hero.tab.matchups": "المواجهات",
+};
+
 export default function HeroDetailScreen() {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const heroStrings = useUiStrings(HERO_STRINGS);
   const route = useRoute<HeroDetailRouteProp>();
   const navigation = useNavigation<any>();
   const dispatch = useDispatch<AppDispatch>();
@@ -241,9 +249,9 @@ export default function HeroDetailScreen() {
         <View style={styles.sectionsContainer}>
           <View style={styles.tabs} accessibilityRole="tablist">
             {([
-              ["overview", "نظرة عامة", "grid-outline"],
-              ["playstyle", "أسلوب اللعب", "flash-outline"],
-              ["matchups", "المواجهات", "git-branch-outline"],
+              ["overview", heroStrings["hero.tab.overview"], "grid-outline"],
+              ["playstyle", heroStrings["hero.tab.gameplay"], "flash-outline"],
+              ["matchups", heroStrings["hero.tab.matchups"], "git-branch-outline"],
             ] as const).map(([key, label, icon]) => {
               const selected = activeTab === key;
               return <TouchableOpacity key={key} activeOpacity={0.7} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => setActiveTab(key)} style={[styles.tab, selected && styles.tabSelected]}>

@@ -27,6 +27,7 @@ const CARD_KEYS = [
   "ui.edit_tierlist",
   "permissions.manage",
   "ui.edit_sections",
+  "ui.edit_strings",
   "users.manage",
 ];
 
@@ -171,6 +172,14 @@ export default function AdminDashboardScreen() {
               subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
               icon="key-outline"
               onPress={() => navigation.navigate("AdminPermissions")}
+            />
+          ) : null}
+          {show("ui.edit_strings") ? (
+            <AdminCard
+              title="نصوص الواجهة"
+              subtitle="أسماء التابات وعناوين الرئيسية واللافتات"
+              icon="text-outline"
+              onPress={() => navigation.navigate("AdminUiStrings")}
             />
           ) : null}
           {show("ui.edit_sections") ? (

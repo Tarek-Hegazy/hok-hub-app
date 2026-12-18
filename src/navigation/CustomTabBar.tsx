@@ -3,6 +3,7 @@ import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-nat
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
+import useUiStrings from "../hooks/useUiStrings";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { APP_FONT } from "../theme/typography";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -109,8 +110,18 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
   </TouchableOpacity>
 );
 
+const TAB_STRINGS: Record<string, string> = {
+  "tab.home": "الرئيسية",
+  "tab.events": "الأحداث",
+  "tab.teams": "الفرق",
+  "tab.charge": "الشحن",
+  "tab.profile": "الحساب",
+};
+
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const { theme, mode } = useTheme();
+  // أسماء التابات من ui_strings، والافتراضي هو اللي تحت.
+  const tabStrings = useUiStrings(TAB_STRINGS);
   const insets = useSafeAreaInsets();
   const session = useSelector((s: RootState) => s.auth.session);
   const [hasTeamRequests, setHasTeamRequests] = useState(false);
@@ -191,14 +202,14 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
-          label="الرئيسية"
+          label={tabStrings["tab.home"]}
           iconName="home"
           onPress={() => navigation.navigate("الرئيسية")}
           isFocused={state.index === 0}
           theme={theme}
         />
         <TabBarButton
-          label="الشحن"
+          label={tabStrings["tab.charge"]}
           iconName="diamond-outline"
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
@@ -211,7 +222,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           isFocused={state.index === 2}
         />
         <TabBarButton
-          label="الفرق"
+          label={tabStrings["tab.teams"]}
           iconName="people"
           onPress={() => navigation.navigate("الفرق")}
           isFocused={state.index === 3}
@@ -220,7 +231,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           badgeCount={unreadMessages}
         />
         <TabBarButton
-          label="الحساب"
+          label={tabStrings["tab.profile"]}
           iconName="person-circle"
           onPress={() => navigation.navigate("الحساب")}
           isFocused={state.index === 4}

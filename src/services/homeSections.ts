@@ -11,12 +11,14 @@ export interface HomeSection {
   route: string;
   sort_order: number;
   is_visible: boolean;
+  scope: string;
+  row: string;
 }
 
 export async function fetchHomeSections(): Promise<HomeSection[]> {
   const { data, error } = await supabase
     .from("home_sections")
-    .select("key,title_ar,subtitle_ar,route,sort_order,is_visible")
+    .select("key,title_ar,subtitle_ar,route,sort_order,is_visible,scope,row")
     .order("sort_order", { ascending: true });
   if (error) return [];
   return (data ?? []) as HomeSection[];

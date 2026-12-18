@@ -8,17 +8,25 @@ import { ThemeColors } from "../../theme/theme";
 import ThemeSwitch from "../settings/ThemeSwitch";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import useUiStrings from "../../hooks/useUiStrings";
 
 interface Props {
   theme: ThemeColors;
 }
 
 const LINKS = [
-  { route: "About", label: "عن التطبيق", icon: "information-circle-outline" },
-  { route: "Contact", label: "تواصل معنا", icon: "mail-outline" },
-  { route: "PrivacyPolicy", label: "سياسة الخصوصية", icon: "shield-checkmark-outline" },
-  { route: "TermsOfService", label: "الشروط والأحكام", icon: "document-text-outline" },
+  { route: "About", labelKey: "profile.about", label: "عن التطبيق", icon: "information-circle-outline" },
+  { route: "Contact", labelKey: "profile.contact", label: "تواصل معنا", icon: "mail-outline" },
+  { route: "PrivacyPolicy", labelKey: "profile.privacy", label: "سياسة الخصوصية", icon: "shield-checkmark-outline" },
+  { route: "TermsOfService", labelKey: "profile.terms", label: "الشروط والأحكام", icon: "document-text-outline" },
 ] as const;
+
+const PROFILE_STRINGS: Record<string, string> = {
+  "profile.about": "عن التطبيق",
+  "profile.contact": "تواصل معنا",
+  "profile.privacy": "سياسة الخصوصية",
+  "profile.terms": "الشروط والأحكام",
+};
 
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
@@ -26,6 +34,7 @@ export default function ProfileMenuList({ theme }: Props) {
     (state: RootState) => state.profile.profile?.account_type === "ADMIN"
   );
   const isLoggedIn = useSelector((state: RootState) => !!state.auth.session);
+  const strings = useUiStrings(PROFILE_STRINGS);
   const styles = createStyles(theme);
 
   return (
@@ -51,14 +60,14 @@ export default function ProfileMenuList({ theme }: Props) {
           <Ionicons name="lock-closed-outline" size={19} color={theme.primary} />
         </TouchableOpacity>
       )}
-      {LINKS.map(({ route, label, icon }) => (
+      {LINKS.map(({ route, label, labelKey, icon }) => (
         <TouchableOpacity
           key={route}
           style={styles.menuItem}
           onPress={() => navigation.navigate(route)}
           accessibilityRole="button"
         >
-          <Text style={styles.menuItemText}>{label}</Text>
+          <Text style={styles.menuItemText}>{strings[labelKey] ?? label}</Text>
           <Ionicons name={icon} size={19} color={theme.primary} />
         </TouchableOpacity>
       ))}

@@ -6,7 +6,7 @@
 //
 // أي ميزة جديدة في التطبيق المفروض تظهر هنا: ضيفها في EXPLORE_ITEMS تحت وخلاص.
 
-import React, { useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,6 +17,8 @@ import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import GameInfoPlaceholder from "../components/explore/GameInfoPlaceholder";
+import { fetchHomeSections, HomeSection } from "../services/homeSections";
+import useUiStrings from "../hooks/useUiStrings";
 
 // الأربعة الأساسيين. الترتيب هو ترتيب العرض (يمين لليسار، اتنين في السطر).
 const EXPLORE_ITEMS = [
@@ -28,21 +30,63 @@ const EXPLORE_ITEMS = [
   { key: "vote", title: "تصويت الأبطال", subtitle: "صوّت لأبطالك", route: "HeroRanking", img: require("../assets/images/cards/tier.jpg") },
 ];
 
+// صور كروت «استكشف المزيد» مربوطة بمفتاح القسم (الظهور والترتيب من home_sections).
+const EXPLORE_ART: Record<string, any> = {
+  heroes: require("../assets/images/cards/heroes.jpg"),
+  items: require("../assets/images/cards/items.jpg"),
+  spells: require("../assets/images/cards/spells.jpg"),
+  emblems: require("../assets/images/cards/emblems.jpg"),
+  updates: require("../assets/images/cards/season.jpg"),
+  vote: require("../assets/images/cards/tier.jpg"),
+};
+
+const EXPLORE_STRINGS: Record<string, string> = {
+  "explore.title": "استكشف المزيد",
+  "explore.sub": "كل حاجة في التطبيق",
+};
+
 export default function ExploreMoreScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const strings = useUiStrings(EXPLORE_STRINGS);
+  const [rows, setRows] = useState<HomeSection[]>([]);
+
+  const load = useCallback(async () => {
+    setRows(await fetchHomeSections());
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // اللي جاي من الجدول الأول؛ لو الجدول لسه فاضي بنعرض القايمة الافتراضية.
+  const items = useMemo(() => {
+    const fromDb = rows.filter(
+      (section) => section.scope === "explore" && section.is_visible,
+    );
+    if (fromDb.length > 0) {
+      return fromDb.map((section) => ({
+        key: section.key,
+        title: section.title_ar,
+        subtitle: section.subtitle_ar ?? "",
+        route: section.route,
+        img: EXPLORE_ART[section.key.replace("explore.", "")] ?? EXPLORE_ART.heroes,
+      }));
+    }
+    return EXPLORE_ITEMS;
+  }, [rows]);
 
   return (
     <View style={styles.root}>
-      <CustomHeader title="استكشف المزيد" subtitle="كل حاجة في التطبيق" canGoBack />
+      <CustomHeader title={strings["explore.title"]} subtitle={strings["explore.sub"]} canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.grid}>
-          {EXPLORE_ITEMS.map((item) => (
+          {items.map((item) => (
             <View key={item.key} style={styles.cell}>
               <SectionTile
                 title={item.title}

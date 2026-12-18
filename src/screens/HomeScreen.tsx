@@ -26,6 +26,7 @@ import { fetchSections } from "../store/slices/sectionsSlice";
 import QuickAccessCard from "../components/home/QuickAccessCard";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
+import useUiStrings from "../hooks/useUiStrings";
 import ToolCard from "../components/home/ToolCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
@@ -59,6 +60,25 @@ const SECTION_ART: Record<string, any> = {
   vote: require("../assets/images/cards/tier.jpg"),
 };
 
+// نصوص الرئيسية اللي بيحررها الأدمن، والقيمة دي هي الافتراضي لو مفيش صف.
+const HOME_STRINGS: Record<string, string> = {
+  "home.sections_title": "استكشف الأقسام",
+  "home.sections_sub": "كل ما تحتاجه للاحتراف",
+  "home.more_button": "عرض المزيد",
+};
+
+const TOOL_ART: Record<string, any> = {
+  tier: require("../assets/images/cards/tier.jpg"),
+  codes: require("../assets/images/cards/codes.jpg"),
+  compare: require("../assets/images/cards/compare.jpg"),
+};
+
+const TOOL_FALLBACK = [
+  { key: "tier", title: "تير ليست", route: "TierList", img: require("../assets/images/cards/tier.jpg") },
+  { key: "codes", title: "أكواد الاسترداد", route: "RedeemCodes", img: require("../assets/images/cards/codes.jpg") },
+  { key: "compare", title: "قارن البيلد", route: "BuildCompare", img: require("../assets/images/cards/compare.jpg") },
+];
+
 const CARD_IMAGES: Record<string, any> = {
   heroes: require("../assets/images/cards/heroes.jpg"),
   items: require("../assets/images/cards/items.jpg"),
@@ -80,6 +100,7 @@ const EXPLORE_ITEMS = [
 export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const strings = useUiStrings(HOME_STRINGS);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
@@ -218,9 +239,25 @@ export default function HomeScreen() {
     !sectionsLastSync ||
     !carouselLastSync;
 
+  // صف الكروت الصغيرة تحت الشبكة: من home_sections (scope=home, row=tools).
+  const toolSections = useMemo(() => {
+    const rows = homeSections.filter((section) => section.scope === "home" && section.row === "tools" && section.is_visible);
+    if (rows.length > 0) {
+      return rows.map((section) => ({
+        key: section.key,
+        title: section.title_ar,
+        route: section.route,
+        img: TOOL_ART[section.key] ?? TOOL_ART.tier,
+      }));
+    }
+    return TOOL_FALLBACK;
+  }, [homeSections]);
+
   // الظهور والترتيب من الداتا؛ لو الجدول لسه فاضي بنرجع للافتراضي.
   const visibleSections = useMemo(() => {
-    const rows = homeSections.filter((section) => section.is_visible);
+    const rows = homeSections.filter(
+      (section) => section.is_visible && section.scope === "home" && section.row === "tiles",
+    );
     if (rows.length > 0) {
       return rows.map((section) => ({
         key: section.key,
@@ -299,15 +336,15 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="عرض المزيد"
               >
-                <Text style={styles.moreText}>عرض المزيد</Text>
+                <Text style={styles.moreText}>{strings["home.more_button"]}</Text>
                 <Ionicons name="chevron-back" size={13} color={theme.primary} />
               </TouchableOpacity>
             </View>
             <View style={styles.sectionHeadRight}>
               <View style={styles.sectionRule} />
               <View>
-                <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
-                <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
+                <Text style={styles.sectionTitle}>{strings["home.sections_title"]}</Text>
+                <Text style={styles.sectionSub}>{strings["home.sections_sub"]}</Text>
               </View>
             </View>
           </View>
@@ -332,11 +369,7 @@ export default function HomeScreen() {
           </View>
           <View style={styles.divider} />
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
-            {[
-              { title: "تير ليست", img: require("../assets/images/cards/tier.jpg"), route: "TierList" },
-              { title: "أكواد الاسترداد", img: require("../assets/images/cards/codes.jpg"), route: "RedeemCodes" },
-              { title: "قارن البيلد", img: require("../assets/images/cards/compare.jpg"), route: "BuildCompare" },
-            ].map((c) => (
+            {toolSections.map((c) => (
               <ToolCard
                 key={c.route}
                 title={c.title}
