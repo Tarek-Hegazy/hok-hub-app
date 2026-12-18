@@ -9,11 +9,14 @@ import {
   ScrollView,
   I18nManager,
   AppState,
+  Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
+import { TYPOGRAPHY, APP_FONT, TYPE } from "../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import NeonCard from "../components/shared/NeonCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -180,6 +183,29 @@ export default function HomeScreen() {
           ]}
         >
           <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
+
+          {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
+              بيرتب محتواها من لوحة الإدارة. */}
+          <Pressable
+            onPress={() => navigation.navigate("FreeScreen")}
+            accessibilityRole="button"
+            accessibilityLabel="الشاشة الحرّة"
+            style={({ pressed }) => [styles.freeBanner, pressed && styles.freeBannerPressed]}
+          >
+            <LinearGradient
+              pointerEvents="none"
+              colors={[theme.primary + "26", theme.card, theme.card]}
+              start={{ x: 1, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill as any}
+            />
+            <View style={styles.freeBannerText}>
+              <Text style={styles.freeBannerTitle}>الشاشة الحرّة</Text>
+              <Text style={styles.freeBannerSub}>محتوى مختار من فريق HOK Hub</Text>
+            </View>
+            <Ionicons name="chevron-back" size={18} color={theme.primary} />
+          </Pressable>
+
           {liveTournament ? (
             <View style={styles.liveCardRow}>
               <LiveTournamentCard
@@ -262,6 +288,34 @@ const createStyles = (theme: ThemeColors) =>
     },
     editRow: { alignItems: "flex-start", marginTop: 8 },
     liveCardRow: { marginTop: 10 },
+    freeBanner: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      minHeight: 64,
+      marginTop: 10,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      overflow: "hidden",
+    },
+    freeBannerPressed: { opacity: 0.85 },
+    freeBannerText: { flex: 1, gap: 2 },
+    freeBannerTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    freeBannerSub: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     editRowInline: { marginStart: 10 },
     sectionHead: {
       // العنوان على ناحية و«عرض المزيد» على الناحية التانية.
