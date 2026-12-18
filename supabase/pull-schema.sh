@@ -103,8 +103,14 @@ pg_dump "$DATABASE_URL" --schema=public --schema-only --no-owner --no-privileges
 
 echo "==> 0009_seed_config.sql"
 {
+  # 26 جدول = نفس اللي في الملف المرفوع، وبنفس ترتيبه (جداول الإعداد الأول
+  # وبعدها المحتوى) عشان الـforeign keys تتقبل وقت الاسترجاع.
   for t in permissions_catalog account_type_permissions app_settings home_sections \
-           level_rewards payment_options account_type_styles hok_ranks ui_strings; do
+           ui_strings level_rewards payment_options account_type_styles hok_ranks \
+           profile_avatar_borders profile_backgrounds profile_name_colors profile_name_fonts \
+           sections heroes equipment equipment_recipes recipe_components spells emblems \
+           talents carousel_items app_promotions free_screen_blocks hero_content_overrides \
+           redeem_codes; do
     pg_dump "$DATABASE_URL" --data-only --inserts --no-owner --no-privileges \
             --table="public.$t" 2>/dev/null | grep -E '^INSERT INTO ' || true
   done
