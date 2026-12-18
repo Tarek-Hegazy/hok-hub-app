@@ -55,7 +55,7 @@ export interface AppErrorInput {
   screen?: string | null;
 }
 
-let clientKeyPromise: Promise<string> | null = null;
+let clientKeyPromise: Promise<string | null> | null = null;
 /** بصمات اتبعت في الجلسة دي، عشان ما نكررش نفس الطلب كل ثانية. */
 const sentThisSession = new Set<string>();
 /** آخر شاشة معروفة، بيحدّثها الـnavigator. */
@@ -71,23 +71,33 @@ function createClientKey(): string {
   return `${stamp}-${random}`;
 }
 
-async function readClientKey(): Promise<string> {
+/**
+ * بيرجّع معرّف الجهاز المحفوظ، أو null لو ماقدرناش نقراه/نحفظه.
+ * مهم: لو التخزين فشل منسجّلش الخطأ خالص بدل ما نولّد هوية جديدة — هوية
+ * تانية معناها صفوف مكررة في نفس اليوم وكسر الـdedupe.
+ * الحالة الوحيدة اللي بنولّد فيها مفتاح هي أول مرة (مفيش مفتاح محفوظ)
+ * وبنجح نحفظه.
+ */
+async function readClientKey(): Promise<string | null> {
+  let stored: string | null = null;
   try {
-    const stored = await AsyncStorage.getItem(CLIENT_KEY_STORAGE);
-    if (stored && stored.length >= 8 && stored.length <= 100) return stored;
+    stored = await AsyncStorage.getItem(CLIENT_KEY_STORAGE);
   } catch {
-    // فشل قراءة التخزين مش سبب لوقف التسجيل: بنولّد مفتاح للجلسة دي.
+    return null;
   }
+  if (stored && stored.length >= 8 && stored.length <= 100) return stored;
+
   const fresh = createClientKey();
   try {
     await AsyncStorage.setItem(CLIENT_KEY_STORAGE, fresh);
   } catch {
-    // لو الحفظ فشل، المفتاح هيفضل في الذاكرة للجلسة الحالية.
+    // ماقدرناش نحفظه: مش بنستخدمه عشان مايبقاش مفتاح مؤقت بيتغيّر كل مرة.
+    return null;
   }
   return fresh;
 }
 
-function getClientKey(): Promise<string> {
+function getClientKey(): Promise<string | null> {
   if (!clientKeyPromise) clientKeyPromise = readClientKey();
   return clientKeyPromise;
 }
@@ -161,6 +171,8 @@ export async function logAppError(input: AppErrorInput): Promise<void> {
     sentThisSession.add(dedupeKey);
 
     const [clientKey, userId, connection] = await Promise.all([getClientKey(), currentUserId(), connectionState()]);
+    // مفيش معرّف جهاز ثابت → منسجّلش. صف بهوية مؤقتة بيكسر الـdedupe.
+    if (!clientKey) return;
 
     const { error } = await supabase.from("app_errors").insert({
       user_id: userId,
