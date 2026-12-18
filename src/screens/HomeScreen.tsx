@@ -39,6 +39,8 @@ import { fetchRecipeComponents } from "../store/slices/recipeComponentsSlice";
 import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
+import { fetchFreeBlocks } from "../services/freeScreen";
+import { FREE_SCREEN_BANNER_SUBTITLE, FREE_SCREEN_BANNER_TITLE, fetchAppSettings } from "../services/appSettings";
 import FeaturedCarousel from "../components/home/FeaturedCarousel";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
@@ -125,6 +127,35 @@ export default function HomeScreen() {
   const { data: sections, lastSync: sectionsLastSync } = useSelector(
     (state: RootState) => state.sections,
   );
+  // بانر «الشاشة الحرّة» بيظهر بس لما يبقى فيه بلوكات ظاهرة في الجدول،
+  // وعنوانه وسطره من app_settings (الأدمن هو اللي بيكتبهم).
+  const [freeBanner, setFreeBanner] = useState<{ title: string; subtitle: string } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const blocks = await fetchFreeBlocks();
+        if (!alive) return;
+        if (!blocks.length) {
+          setFreeBanner(null);
+          return;
+        }
+        const settings = await fetchAppSettings([FREE_SCREEN_BANNER_TITLE, FREE_SCREEN_BANNER_SUBTITLE]);
+        if (!alive) return;
+        setFreeBanner({
+          title: settings[FREE_SCREEN_BANNER_TITLE] || "الشاشة الحرّة",
+          subtitle: settings[FREE_SCREEN_BANNER_SUBTITLE] || "محتوى مختار من فريق HOK Hub",
+        });
+      } catch {
+        if (alive) setFreeBanner(null);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const { lastSync: carouselLastSync } = useSelector(
     (state: RootState) => state.carousel,
   );
@@ -186,10 +217,11 @@ export default function HomeScreen() {
 
           {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
               بيرتب محتواها من لوحة الإدارة. */}
+          {freeBanner ? (
           <Pressable
             onPress={() => navigation.navigate("FreeScreen")}
             accessibilityRole="button"
-            accessibilityLabel="الشاشة الحرّة"
+            accessibilityLabel={freeBanner.title}
             style={({ pressed }) => [styles.freeBanner, pressed && styles.freeBannerPressed]}
           >
             <LinearGradient
@@ -200,11 +232,12 @@ export default function HomeScreen() {
               style={StyleSheet.absoluteFill as any}
             />
             <View style={styles.freeBannerText}>
-              <Text style={styles.freeBannerTitle}>الشاشة الحرّة</Text>
-              <Text style={styles.freeBannerSub}>محتوى مختار من فريق HOK Hub</Text>
+              <Text style={styles.freeBannerTitle}>{freeBanner.title}</Text>
+              <Text style={styles.freeBannerSub}>{freeBanner.subtitle}</Text>
             </View>
             <Ionicons name="chevron-back" size={18} color={theme.primary} />
           </Pressable>
+          ) : null}
 
           {liveTournament ? (
             <View style={styles.liveCardRow}>

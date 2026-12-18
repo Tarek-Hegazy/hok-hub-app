@@ -23,6 +23,12 @@ import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import {
+  FREE_SCREEN_BANNER_SUBTITLE,
+  FREE_SCREEN_BANNER_TITLE,
+  fetchAppSettings,
+  saveAppSetting,
+} from "../../services/appSettings";
+import {
   BLOCK_KIND_LABELS,
   FreeBlock,
   FreeBlockKind,
@@ -54,6 +60,29 @@ export default function AdminFreeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<FreeBlock> | null>(null);
   const [saving, setSaving] = useState(false);
+  // عنوان وسطر بانر الرئيسية: من app_settings، والأدمن هو اللي بيكتبهم.
+  const [bannerTitle, setBannerTitle] = useState("");
+  const [bannerSubtitle, setBannerSubtitle] = useState("");
+  const [savingBanner, setSavingBanner] = useState(false);
+
+  const loadBannerText = useCallback(async () => {
+    const settings = await fetchAppSettings([FREE_SCREEN_BANNER_TITLE, FREE_SCREEN_BANNER_SUBTITLE]);
+    setBannerTitle(settings[FREE_SCREEN_BANNER_TITLE] ?? "");
+    setBannerSubtitle(settings[FREE_SCREEN_BANNER_SUBTITLE] ?? "");
+  }, []);
+
+  const saveBannerText = async () => {
+    setSavingBanner(true);
+    const firstError =
+      (await saveAppSetting(FREE_SCREEN_BANNER_TITLE, bannerTitle)) ??
+      (await saveAppSetting(FREE_SCREEN_BANNER_SUBTITLE, bannerSubtitle));
+    setSavingBanner(false);
+    if (firstError) {
+      Toast.show({ type: "error", text1: "مش اتحفظ", text2: firstError.slice(0, 90) });
+      return;
+    }
+    Toast.show({ type: "success", text1: "اتحفظ", text2: "عنوان البانر اتحدث." });
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,7 +100,8 @@ export default function AdminFreeScreen() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadBannerText();
+  }, [load, loadBannerText]);
 
   const save = async () => {
     if (!draft) return;
@@ -255,6 +285,43 @@ export default function AdminFreeScreen() {
           showsVerticalScrollIndicator={false}
         >
           {!!error && <Text style={styles.errorText}>{error}</Text>}
+
+          {/* البانر في الرئيسية بيظهر بس لما يبقى فيه بلوك ظاهر، ونصه من هنا. */}
+          <View style={styles.bannerCard}>
+            <Text style={styles.bannerHeading}>عنوان بانر الرئيسية</Text>
+            <Text style={styles.bannerHint}>
+              البانر بيختفي من الرئيسية لو مفيش ولا بلوك ظاهر. لو سبت العنوان فاضي، بيظهر «الشاشة الحرّة».
+            </Text>
+            <TextInput
+              value={bannerTitle}
+              onChangeText={setBannerTitle}
+              placeholder="الشاشة الحرّة"
+              placeholderTextColor={theme.textMuted}
+              style={styles.input}
+              maxLength={40}
+            />
+            <TextInput
+              value={bannerSubtitle}
+              onChangeText={setBannerSubtitle}
+              placeholder="محتوى مختار من فريق HOK Hub"
+              placeholderTextColor={theme.textMuted}
+              style={styles.input}
+              maxLength={60}
+            />
+            <TouchableOpacity
+              style={[styles.ghostButton, savingBanner && styles.disabledButton]}
+              onPress={() => void saveBannerText()}
+              disabled={savingBanner}
+              accessibilityRole="button"
+            >
+              {savingBanner ? (
+                <ActivityIndicator color={theme.primary} />
+              ) : (
+                <Text style={styles.ghostText}>حفظ عنوان البانر</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
           <TouchableOpacity style={styles.primaryButton} onPress={() => setDraft({ ...EMPTY })} accessibilityRole="button">
             <Ionicons name="add" size={16} color={theme.onPrimaryFill} />
             <Text style={styles.primaryText}>بلوك جديد</Text>
@@ -383,6 +450,29 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primaryFill,
     },
     disabledButton: { opacity: 0.6 },
+    bannerCard: {
+      gap: 8,
+      padding: SPACING.md,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.card,
+    },
+    bannerHeading: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    bannerHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 18,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     primaryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.onPrimaryFill },
     ghostButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
     ghostText: { fontFamily: APP_FONT.medium, fontSize: TYPE.label, color: theme.textMuted },
