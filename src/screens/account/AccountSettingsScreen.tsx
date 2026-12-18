@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { RootState, AppDispatch } from "../../store/store";
 import { fetchProfile } from "../../store/slices/profileSlice";
 import { fetchRanks } from "../../store/slices/ranksSlice";
@@ -317,7 +317,11 @@ export default function AccountSettingsScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
+        contentContainerStyle={[
+          styles.content,
+          // آخر كارت لازم يطلع كامل فوق التاب بار + هامش بصري.
+          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 40 },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {renderTab()}
