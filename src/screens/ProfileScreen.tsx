@@ -1,7 +1,8 @@
 // src/screens/ProfileScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import { View, Text, ScrollView, StyleSheet, Platform, I18nManager } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Platform, I18nManager, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
@@ -37,10 +38,6 @@ import { fetchRanks } from "../store/slices/ranksSlice";
 
 // A guest renders the same screen as a signed-in user, with placeholder values
 // in place of the account's own. One layout, two data states.
-// للزائر: الاسم نفسه بيبقى «تسجيل الدخول» ويفتح شاشة الدخول — بدل زرار تحت
-// كان بيقعد جنب أيقونة الأحداث الذهبية بشكل مش لطيف.
-const GUEST_HEADER_PROFILE: Profile = { ...({} as Profile), username: "تسجيل الدخول" } as Profile;
-
 const GUEST_PROFILE: Profile = {
   id: "guest",
   updated_at: null,
@@ -355,16 +352,28 @@ export default function ProfileScreen() {
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       <View style={styles.container}>
         <UserProfileHeader
-          profile={profile ?? GUEST_HEADER_PROFILE}
+          profile={profile ?? GUEST_PROFILE}
           theme={theme}
           editable={!!(session && profile)}
           onAvatarPress={profile ? handleAvatarPress : () => {}}
-          onUsernamePress={profile ? handleUsernamePress : () => navigation.navigate("Auth")}
+          onUsernamePress={profile ? handleUsernamePress : () => {}}
           onTagsPress={() => {}}
           onSettingsPress={handleSettingsPress}
           onBackgroundPress={handleBackgroundPress}
           onCopyId={profile ? handleCopyId : () => {}}
         />
+
+        {!session ? (
+          <TouchableOpacity
+            style={styles.guestLoginButton}
+            onPress={() => navigation.navigate("Auth")}
+            accessibilityRole="button"
+            accessibilityLabel="تسجيل الدخول"
+          >
+            <Ionicons name="log-in-outline" size={18} color={theme.onPrimaryFill} />
+            <Text style={styles.guestLoginText}>تسجيل الدخول</Text>
+          </TouchableOpacity>
+        ) : null}
 
         <ScrollView
           style={styles.lowerContent}
@@ -383,7 +392,7 @@ export default function ProfileScreen() {
                 </View>
               </View>
             </View>
-          <ProfileMenuList theme={theme} onSignOut={handleSignOut} signingOut={loading} />
+          <ProfileMenuList theme={theme} />
         </ScrollView>
       </View>
 
@@ -450,6 +459,23 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
+    guestLoginButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      minHeight: 46,
+      marginHorizontal: 15,
+      marginTop: 10,
+      borderRadius: 12,
+      backgroundColor: theme.primaryFill,
+    },
+    guestLoginText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 14,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
     profileTopBlock: { paddingHorizontal: 15, paddingTop: 0 },
     sectionHead: {
       flexDirection: "row",

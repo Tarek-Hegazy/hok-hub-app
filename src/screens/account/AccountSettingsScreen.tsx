@@ -2,8 +2,9 @@
 //
 // شاشة «إعدادات الحساب» اللي بتفتح من الترس في البروفايل: تلات تابات
 // (الحساب / الملف الشخصي / الخصوصية). التابات التلاتة بتفضل مركّبة وبنخفي
-// غير النشط، فكل تاب بيحتفظ بحالته لو رجعت له. تسجيل الخروج مش هنا — مكانه
-// في شاشة الحساب زي ما هو.
+// غير النشط، فكل تاب بيحتفظ بحالته لو رجعت له. تسجيل الخروج بقى هنا في تاب
+// «الحساب» (طارق 18 ديسمبر: مكانه جوه الإعدادات اللي بتفتح من الترس، مش زرار
+// في آخر صفحة البروفايل).
 
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
@@ -70,6 +71,9 @@ export default function AccountSettingsScreen() {
   const [usernameModal, setUsernameModal] = useState(false);
   const [gameplayModal, setGameplayModal] = useState(false);
   const [confirmUsername, setConfirmUsername] = useState(false);
+  const session = useSelector((state: RootState) => state.auth.session);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [imageViewer, setImageViewer] = useState({ visible: false, url: null as string | null });
 
   React.useEffect(() => {
@@ -244,6 +248,17 @@ export default function AccountSettingsScreen() {
             <Row label="نوع الحساب" value={getAccountTypeDisplayLabel(profile?.account_type)} />
             <Row label="ID" value={profile?.short_id ?? "—"} ltr />
           </SectionCard>
+
+          {session ? (
+            <SectionCard title="الخروج">
+              <ActionRow
+                icon="log-out-outline"
+                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
+                danger
+                onPress={() => setConfirmSignOut(true)}
+              />
+            </SectionCard>
+          ) : null}
         </View>
       );
     }
@@ -263,6 +278,16 @@ export default function AccountSettingsScreen() {
         </View>
       </View>
     );
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    const { error } = await supabase.auth.signOut();
+    setSigningOut(false);
+    setConfirmSignOut(false);
+    if (error) {
+      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: error.message.slice(0, 90) });
+    }
   };
 
   return (
@@ -326,6 +351,16 @@ export default function AccountSettingsScreen() {
         onClose={() => setImageViewer({ visible: false, url: null })}
       />
       <ConfirmationModal
+        visible={confirmSignOut}
+        title="تسجيل الخروج"
+        message="هل تريد تسجيل الخروج من حسابك؟"
+        confirmText="تسجيل الخروج"
+        cancelText="إلغاء"
+        destructive
+        onConfirm={() => void handleSignOut()}
+        onCancel={() => setConfirmSignOut(false)}
+      />
+      <ConfirmationModal
         visible={confirmUsername}
         title="تأكيد تغيير الاسم"
         message="هل تريد حفظ اسم المستخدم الجديد؟"
@@ -367,19 +402,23 @@ function ActionRow({
   label,
   hint,
   onPress,
+  danger,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   hint?: string;
   onPress: () => void;
+  /** أجراء خطر (زي تسجيل الخروج): أيقونة ونص بلون الخطأ. */
+  danger?: boolean;
 }) {
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  const tone = danger ? theme.error : theme.primary;
   return (
     <TouchableOpacity style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.rowRight}>
-        <Ionicons name={icon} size={18} color={theme.primary} />
-        <Text style={styles.rowLabel}>{label}</Text>
+        <Ionicons name={icon} size={18} color={tone} />
+        <Text style={[styles.rowLabel, danger ? { color: theme.error } : null]}>{label}</Text>
         {hint ? <Text style={styles.rowHint}>{hint}</Text> : null}
       </View>
       <Ionicons name="chevron-back" size={16} color={theme.textMuted} />

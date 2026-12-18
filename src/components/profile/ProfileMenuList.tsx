@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppNavigationProp } from "../../navigation/types";
@@ -11,9 +11,6 @@ import { RootState } from "../../store/store";
 
 interface Props {
   theme: ThemeColors;
-  /** تسجيل الخروج من جوه قايمة الإعدادات (كان زرار عائم تحت). */
-  onSignOut?: () => void;
-  signingOut?: boolean;
 }
 
 const LINKS = [
@@ -23,7 +20,7 @@ const LINKS = [
   { route: "TermsOfService", label: "الشروط والأحكام", icon: "document-text-outline" },
 ] as const;
 
-export default function ProfileMenuList({ theme, onSignOut, signingOut }: Props) {
+export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
   const isAdmin = useSelector(
     (state: RootState) => state.profile.profile?.account_type === "ADMIN"
@@ -65,21 +62,6 @@ export default function ProfileMenuList({ theme, onSignOut, signingOut }: Props)
           <Ionicons name={icon} size={19} color={theme.primary} />
         </TouchableOpacity>
       ))}
-      {isLoggedIn && onSignOut ? (
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={onSignOut}
-          disabled={signingOut}
-          accessibilityRole="button"
-        >
-          {signingOut ? (
-            <ActivityIndicator color={theme.error} />
-          ) : (
-            <Text style={[styles.menuItemText, { color: theme.error }]}>تسجيل الخروج</Text>
-          )}
-          <Ionicons name="log-out-outline" size={19} color={theme.error} />
-        </TouchableOpacity>
-      ) : null}
     </View>
   );
 }
