@@ -167,14 +167,9 @@ export default function HomeScreen() {
               />
             </View>
           ) : null}
+          {/* العنوان على يمين السطر (بداية العربي) و«عرض المزيد» في الطرف المقابل.
+              ترتيب العناصر في الصف هو اللي بيحدد الناحية، فالعنوان آخر عنصر. */}
           <View style={styles.sectionHead}>
-            <View style={styles.sectionHeadRight}>
-              <View style={styles.sectionRule} />
-              <View>
-                <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
-                <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
-              </View>
-            </View>
             <View style={styles.sectionHeadTail}>
               <TouchableOpacity
                 style={styles.moreButton}
@@ -185,6 +180,13 @@ export default function HomeScreen() {
                 <Text style={styles.moreText}>عرض المزيد</Text>
                 <Ionicons name="chevron-back" size={13} color={theme.primary} />
               </TouchableOpacity>
+            </View>
+            <View style={styles.sectionHeadRight}>
+              <View style={styles.sectionRule} />
+              <View>
+                <Text style={styles.sectionTitle}>استكشف الأقسام</Text>
+                <Text style={styles.sectionSub}>كل ما تحتاجه للاحتراف</Text>
+              </View>
             </View>
           </View>
           <View style={styles.gridContainer}>
