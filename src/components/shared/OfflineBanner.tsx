@@ -1,66 +1,53 @@
 // src/components/shared/OfflineBanner.tsx
+//
+// شريط رفيع أعلى الشاشة بيظهر بس لما الجهاز يبقى مش متصل. قبل كده رسالة
+// «لا يوجد اتصال» كانت متغطية في ٧ شاشات من ٦٠، والباقي بيبان كأنه فاضي أو
+// معلّق. الشريط ده بيلزم كل الشاشات مرة واحدة من غير ما نلمس ستين ملف.
 
-import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, Animated } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { APP_FONT } from "../../theme/typography";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
 export default function OfflineBanner() {
   const { theme } = useTheme();
-  const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
   const isConnected = useNetworkStatus();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
-  // يبدأ خارج الشاشة من الأسفل
-  const slideAnim = useRef(new Animated.Value(100)).current;
-
-  useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: isConnected === false ? 0 : 100, // يطلع فوق لما يفصل، وينزل تحت لما يرجع
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, [isConnected]);
-
-  if (isConnected === null) return null;
+  // null = لسه بيتحقق؛ بنسكت في الحالة دي عشان مايظهرش شريط كاذب عند الفتح.
+  if (isConnected !== false) return null;
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        { bottom: insets.bottom + 0, transform: [{ translateY: slideAnim }] },
-      ]}
-    >
-      <Ionicons name="cloud-offline-outline" size={20} color={theme.onError} />
-      <Text style={styles.text}>أنت غير متصل بالإنترنت</Text>
-    </Animated.View>
+    <View style={[styles.bar, { paddingTop: insets.top + 4 }]} pointerEvents="none">
+      <Ionicons name="cloud-offline-outline" size={13} color={theme.onPrimary} />
+      <Text style={styles.text}>لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث</Text>
+    </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      padding: 12,
-      backgroundColor: theme.error,
+    bar: {
+      // شريط في التدفق مش overlay: لو كان absolute كان هيغطي هيدر الشاشة
+      // وزرار الرجوع تحته.
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
-      zIndex: 1000,
-      elevation: 10,
-      borderTopLeftRadius: 12,
-      borderTopRightRadius: 12,
+      gap: 6,
+      paddingBottom: 5,
+      paddingHorizontal: 10,
+      backgroundColor: theme.error,
     },
     text: {
-      ...TYPOGRAPHY.body,
-      color: theme.onError,
-      fontFamily: APP_FONT.bold,
-      marginRight: 10,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11,
+      color: theme.onPrimary,
+      writingDirection: "rtl",
+      textAlign: "center",
     },
   });
