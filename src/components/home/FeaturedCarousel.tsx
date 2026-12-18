@@ -313,7 +313,9 @@ export default function FeaturedCarousel() {
             accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
             style={[
               styles.remoteCtaHit,
-              { left: `${buttonX}%`, top: `${buttonY}%` },
+              artOnly
+                ? { left: 12, bottom: 16 }
+                : { left: `${buttonX}%`, top: `${buttonY}%` },
             ]}
           >
             <LinearGradient
@@ -466,11 +468,13 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     bakedCta: {
-      minHeight: 36,
+      // زرار الشريحة: بادينج للنص بس (كان أوسع من اللازم)، والارتفاع على قد
+      // السطر + مسافة صغيرة.
+      minHeight: 30,
       justifyContent: "center",
-      paddingVertical: 6,
-      paddingLeft: 32,
-      paddingRight: 16,
+      paddingVertical: 4,
+      paddingLeft: 24,
+      paddingRight: 12,
       borderRadius: RADIUS.pill,
     },
 
@@ -481,16 +485,18 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     bakedCtaArrow: {
       position: "absolute",
-      left: 13,
-      top: 12,
+      left: 9,
+      top: 9,
     },
 
+    // الدوتس بقت تحت الكاروسيل بره الصورة: مكانها جوه الكارت كان بيتصادم
+    // مع زرار الشريحة ومع النص المحروق في الفن المعتمد.
     dotsRow: {
-      position: "absolute",
-      bottom: 12,
-      left: CARD_INSET + SPACING.lg,
+      marginTop: 8,
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "center",
+      alignSelf: "center",
     },
 
     dot: {
