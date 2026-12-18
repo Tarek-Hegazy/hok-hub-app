@@ -16,7 +16,6 @@ import { APP_FONT, TYPE } from "../theme/typography";
 import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
-import GameInfoPlaceholder from "../components/explore/GameInfoPlaceholder";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
 
@@ -43,6 +42,7 @@ const EXPLORE_ART: Record<string, any> = {
 const EXPLORE_STRINGS: Record<string, string> = {
   "explore.title": "استكشف المزيد",
   "explore.sub": "كل حاجة في التطبيق",
+  "explore.more_soon": "سيتم إضافة المزيد مع الوقت",
 };
 
 export default function ExploreMoreScreen() {
@@ -99,11 +99,7 @@ export default function ExploreMoreScreen() {
         </View>
 
         <View style={styles.divider} />
-        <View style={styles.sectionHead}>
-          <View style={styles.sectionRule} />
-          <Text style={styles.sectionTitle}>اللعبة</Text>
-        </View>
-        <GameInfoPlaceholder />
+        <Text style={styles.moreSoon}>{strings["explore.more_soon"]}</Text>
       </ScrollView>
     </View>
   );
@@ -118,6 +114,14 @@ const createStyles = (theme: ThemeColors) =>
     divider: { height: 1, marginTop: 6, marginBottom: 2, backgroundColor: theme.goldHairline },
     sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, marginTop: SPACING.sm },
     sectionRule: { width: 3, height: 26, borderRadius: 2, backgroundColor: theme.primary },
+    moreSoon: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "center",
+      writingDirection: "rtl",
+      marginTop: SPACING.sm,
+    },
     sectionTitle: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.sub,

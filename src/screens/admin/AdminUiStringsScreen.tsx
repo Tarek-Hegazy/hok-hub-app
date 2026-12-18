@@ -28,6 +28,7 @@ const DEFAULTS: { key: string; scope: string; label: string; value: string }[] =
   { key: "home.more_button", scope: "home", label: "زرار «عرض المزيد»", value: "عرض المزيد" },
   { key: "explore.title", scope: "screens", label: "عنوان «استكشف المزيد»", value: "استكشف المزيد" },
   { key: "explore.sub", scope: "screens", label: "سطر «استكشف المزيد»", value: "كل حاجة في التطبيق" },
+  { key: "explore.more_soon", scope: "screens", label: "سطر أسفل «استكشف المزيد»", value: "سيتم إضافة المزيد مع الوقت" },
   { key: "hero.tab.overview", scope: "hero", label: "تاب البطل: نظرة عامة", value: "نظرة عامة" },
   { key: "hero.tab.gameplay", scope: "hero", label: "تاب البطل: أسلوب اللعب", value: "أسلوب اللعب" },
   { key: "hero.tab.matchups", scope: "hero", label: "تاب البطل: المواجهات", value: "المواجهات" },
