@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+/** عدد الرسائل في دفعة «تحميل الأقدم». */
+const OLDER_PAGE_SIZE = 50;
 import { Pressable, ActivityIndicator, FlatList, I18nManager, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -71,6 +74,11 @@ export default function TeamDetailScreen() {
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  // «تحميل الأقدم»: بنجيب الرسائل اللي قبل أول رسالة محمّلة على دفعات.
+  const [hasOlder, setHasOlder] = useState(false);
+  const [olderLoading, setOlderLoading] = useState(false);
+  // بنمنع النزول لآخر الشات لما بنزوّد رسائل فوق (وإلا القايمة تنطّ).
+  const skipAutoScroll = useRef(false);
   // أول ما الشات يفتح: نعرض آخر رسايل محفوظة قبل أي طلب شبكة.
   useEffect(() => {
     let alive = true;
@@ -211,6 +219,8 @@ export default function TeamDetailScreen() {
     const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
     const hydrated = rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null }));
     setMessages(hydrated);
+    // لو رجع ٢٠٠ بالظبط يبقى غالبًا فيه أقدم منهم.
+    setHasOlder(rows.length >= 200);
     // آخر ٥٠ رسالة بتتحفظ عشان الشات يفتح من غير نت.
     void saveCache(CACHE_KEYS.teamMessages(teamId), hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT));
     setMessagesLoading(false);
@@ -224,6 +234,43 @@ export default function TeamDetailScreen() {
     void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
     notifyTeamBadgesChanged();
   }, [teamId]);
+
+  const loadOlder = useCallback(async () => {
+    if (olderLoading || !hasOlder || messages.length === 0) return;
+    const oldest = messages[0]?.created_at;
+    if (!oldest) return;
+    setOlderLoading(true);
+    try {
+      const { data } = await supabase
+        .from("team_messages")
+        .select("id, sender_id, message, created_at")
+        .eq("team_id", teamId)
+        .lt("created_at", oldest)
+        .order("created_at", { ascending: false })
+        .limit(OLDER_PAGE_SIZE);
+      const rows = (data ?? []).slice().reverse();
+      setHasOlder(rows.length >= OLDER_PAGE_SIZE);
+      if (rows.length === 0) return;
+      const ids = [...new Set(rows.map((m: any) => m.sender_id))];
+      const { data: authors } = await supabase
+        .from("community_author_profiles")
+        .select("id, username, avatar_url, account_type")
+        .in("id", ids);
+      const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
+      const hydrated = rows.map((m: any) => ({
+        ...m,
+        username: byId.get(m.sender_id)?.username ?? null,
+        avatar_url: byId.get(m.sender_id)?.avatar_url ?? null,
+        account_type: byId.get(m.sender_id)?.account_type ?? null,
+      }));
+      skipAutoScroll.current = true;
+      setMessages((previous) => [...hydrated, ...previous]);
+    } catch {
+      Toast.show({ type: "error", text1: "تعذر تحميل الرسائل الأقدم" });
+    } finally {
+      setOlderLoading(false);
+    }
+  }, [olderLoading, hasOlder, messages, teamId]);
 
   const loadRequests = useCallback(async () => {
     try {
@@ -634,7 +681,31 @@ export default function TeamDetailScreen() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
           onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          onContentSizeChange={() => {
+            // لما بنضيف رسائل أقدم فوق، القايمة ما تنطّش لآخر الشات.
+            if (skipAutoScroll.current) {
+              skipAutoScroll.current = false;
+              return;
+            }
+            listRef.current?.scrollToEnd({ animated: false });
+          }}
+          ListHeaderComponent={
+            isMember && hasOlder ? (
+              <TouchableOpacity
+                style={[styles.loadOlderButton, (olderLoading || isConnected === false) && { opacity: 0.6 }]}
+                onPress={() => void loadOlder()}
+                disabled={olderLoading || isConnected === false}
+                accessibilityRole="button"
+                accessibilityLabel="تحميل الرسائل الأقدم"
+              >
+                {olderLoading ? (
+                  <ActivityIndicator color={theme.primary} size="small" />
+                ) : (
+                  <Text style={styles.loadOlderText}>تحميل الأقدم</Text>
+                )}
+              </TouchableOpacity>
+            ) : null
+          }
           renderItem={({ item, index }) => {
             const mine = item.sender_id === session?.user.id;
             const previous = index > 0 ? messages[index - 1] : undefined;
@@ -762,6 +833,21 @@ const formatChatDayLabel = (createdAt: string): string => {
 
 const createStyles = (theme: ThemeColors) => StyleSheet.create({
   list: { padding: 16, paddingBottom: 24 },
+  // زر «تحميل الأقدم» فوق أقدم رسالة — بيظهر بس لما يبقى فيه أقدم فعلًا.
+  loadOlderButton: {
+    alignSelf: "center",
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+    borderWidth: BORDER.hairline,
+    borderColor: theme.goldHairline,
+    backgroundColor: theme.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  loadOlderText: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.semibold },
   empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
   teamName: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
   description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
