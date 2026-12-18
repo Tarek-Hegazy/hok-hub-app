@@ -288,6 +288,9 @@ export default function AccountMarketScreen() {
   const [loginModal, setLoginModal] = useState(false);
 
   const [currencies, setCurrencies] = useState<string[]>([]);
+  // فشل قائمة العملات كان بيتبلع بـ catch فاضي، فالفلتر بيرجع لاختيار افتراضي
+  // من غير ما حد يعرف إن حاجة فشلت. بنسجّله وندخّله في نفس حالة الخطأ.
+  const [currenciesFailed, setCurrenciesFailed] = useState(false);
   const [currency, setCurrency] = useState<string | null>(null);
   const [rankKey, setRankKey] = useState<string | null>(null);
   const [minPrice, setMinPrice] = useState("");
@@ -315,9 +318,14 @@ export default function AccountMarketScreen() {
       setHasMore(more);
       if (replace) setFailed(false);
     } catch {
-      // فشل الصفحة الأولى = الشاشة فاضية ومحتاجة حالة خطأ وزرار إعادة محاولة.
-      if (replace) setFailed(true);
-      Toast.show({ type: "error", text1: "فشل تحميل العروض", text2: "حاول مرة أخرى" });
+      // فشل الصفحة الأولى = الشاشة فاضية وبتعرض LoadErrorState (رسالة + إعادة
+      // محاولة)، فالتوست هنا كان بيطلع رسالة تانية لنفس المشكلة فوق شاشة الخطأ.
+      if (replace) {
+        setFailed(true);
+      } else {
+        // فشل صفحة إضافية أثناء السكرول مفيش له شاشة، فالتوست هو الإشارة الوحيدة.
+        Toast.show({ type: "error", text1: "فشل تحميل العروض", text2: "حاول مرة أخرى" });
+      }
     }
   }, []);
 
@@ -330,7 +338,12 @@ export default function AccountMarketScreen() {
   useFocusEffect(
     useCallback(() => {
       reload();
-      fetchAvailableCurrencies().then(setCurrencies).catch(() => {});
+      fetchAvailableCurrencies()
+        .then((rows) => {
+          setCurrencies(rows);
+          setCurrenciesFailed(false);
+        })
+        .catch(() => setCurrenciesFailed(true));
       if (userId) {
         fetchMyOffer(userId)
           .then((mine) => setMyOfferId(mine?.id ?? null))
@@ -471,11 +484,19 @@ export default function AccountMarketScreen() {
             />
           }
           ListEmptyComponent={
-            failed ? (
+            failed || currenciesFailed ? (
               <LoadErrorState
                 message="تعذر تحميل العروض. جرّب تاني."
                 offline={isConnected === false}
-                onRetry={() => void reload()}
+                onRetry={() => {
+                  void reload();
+                  fetchAvailableCurrencies()
+                    .then((rows) => {
+                      setCurrencies(rows);
+                      setCurrenciesFailed(false);
+                    })
+                    .catch(() => setCurrenciesFailed(true));
+                }}
               />
             ) : (
               <Text style={styles.emptyText}>
