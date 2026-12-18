@@ -86,6 +86,7 @@ function normalizeLeaderboard(data: unknown): LeaderboardPayload {
 }
 
 export default function HeroRankingScreen() {
+  const session = useSelector((state: RootState) => state.auth.session);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<AppNavigationProp>();
@@ -146,8 +147,9 @@ export default function HeroRankingScreen() {
   return (
     <ScreenContainer withImage>
       <ScrollView contentContainerStyle={styles.content}>
+        {/* العنوان موجود أصلاً في هيدر الراوت (StackNavigator: title «ترتيب الأبطال»)،
+            فكتير كان بيظهر مرتين فوق بعض. بنسيب السطر التوضيحي بس. */}
         <View style={styles.heading}>
-          <Text style={styles.title}>ترتيب الأبطال</Text>
           <Text style={styles.subtitle}>تصويت المجتمع لأفضل الأبطال في كل دور</Text>
         </View>
         {loading ? <ActivityIndicator color={theme.primary} size="large" style={styles.loader} /> : null}
@@ -201,10 +203,19 @@ export default function HeroRankingScreen() {
             </View>
           );
         }) : null}
-        <TouchableOpacity style={styles.voteNow} onPress={() => navigation.navigate("HeroesList")}>
-          <Ionicons name="heart" size={20} color={theme.onPrimary} />
-          <Text style={styles.voteNowText}>صوّت الآن</Text>
-        </TouchableOpacity>
+        {/* الزائر مش قادر يصوّت (التصويت مربوط بالحساب)، فبدل ما الزرار يقول
+            «صوّت الآن» ويوديه شاشة مش هيعرف يصوّت فيها، بنقوله الحقيقة. */}
+        {session ? (
+          <TouchableOpacity style={styles.voteNow} onPress={() => navigation.navigate("HeroesList")}>
+            <Ionicons name="heart" size={20} color={theme.onPrimary} />
+            <Text style={styles.voteNowText}>صوّت الآن</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity style={styles.voteNow} onPress={() => navigation.navigate("Auth" as never)}>
+            <Ionicons name="log-in-outline" size={20} color={theme.onPrimary} />
+            <Text style={styles.voteNowText}>سجّل دخول عشان تصوّت</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </ScreenContainer>
   );
