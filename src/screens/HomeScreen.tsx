@@ -335,6 +335,8 @@ export default function HomeScreen() {
                 onPress={() => navigation.navigate("ExploreMore")}
                 accessibilityRole="button"
                 accessibilityLabel="عرض المزيد"
+                // الهدف للمس 36px+ من غير ما الشكل ياخد بوردر أو خلفية.
+                hitSlop={{ top: 8, bottom: 8, left: 10, right: 10 }}
               >
                 <Text style={styles.moreText}>{strings["home.more_button"]}</Text>
                 <Ionicons name="chevron-back" size={13} color={theme.primary} />
@@ -473,16 +475,21 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.goldHairline,
     },
     sectionHeadTail: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    // نص + سهم بس، من غير بوردر ولا خلفية (الشاشة بقت مليانة بدجات).
+    // الشكل القديم (pill) مسيبه تحت معلّق للرجوع بسطر واحد.
     moreButton: {
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 3,
-      height: 30,
-      paddingHorizontal: 10,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: theme.goldBorder,
-      backgroundColor: theme.surface,
+      minHeight: 30,
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+      // height: 30,
+      // paddingHorizontal: 10,
+      // borderRadius: 999,
+      // borderWidth: 1,
+      // borderColor: theme.goldBorder,
+      // backgroundColor: theme.surface,
     },
     moreText: {
       fontFamily: APP_FONT.semibold,
