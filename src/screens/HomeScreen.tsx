@@ -221,25 +221,12 @@ export default function HomeScreen() {
   // أول تحميل (من غير نت مثلًا)، لأن الشرط كان على آخر مزامنة بس. بقى فيه
   // status من كل شرائح الداتا، ولو أي واحدة failed ولسه مفيش داتا بنعرض خطأ
   // وزرار إعادة محاولة بدل skeleton أبدي.
-  const sliceStatuses = useSelector((state: RootState) => [
-    state.heroes.status,
-    state.emblems.status,
-    state.equipment.status,
-    state.recipeComponents.status,
-    state.spells.status,
-    state.talents.status,
-    state.carousel.status,
-  ]);
-  const anyFailed = sliceStatuses.some((value) => value === "failed");
-
-  const isInitialLoading =
-    !heroesLastSync ||
-    !emblemsLastSync ||
-    !equipmentLastSync ||
-    !recipeComponentsLastSync ||
-    !spellsLastSync ||
-    !talentsLastSync ||
-    !carouselLastSync;
+  // مفيش بوابة تحميل على مستوى الشاشة: كل بلوك بيقرر لنفسه. الشرط القديم
+  // (`isInitialLoading` = آخر مزامنة لكل الشرائح) كان بيحبس الصفحة كلها على
+  // سبع شرائح أغلبها مش مستخدم في الرئيسية أصلًا (الأبطال/المعدات/التعويذات…
+  // دي بيانات شاشات تانية)، فأي واحدة بطيئة كانت بتمنع الكاروسيل والأقسام
+  // من الظهور. `lastSync` بقى معناه «فيه داتا محفوظة» مش «استنى الكل».
+  const carouselReady = Boolean(carouselLastSync);
 
   const retryAll = useCallback(() => {
     dispatch(fetchHeroes(null));
@@ -327,47 +314,14 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer withImage>
-      {isInitialLoading && anyFailed ? (
-        <LoadErrorState
-          message="تعذر تحميل الرئيسية. جرّب تاني."
-          offline={!isConnected}
-          onRetry={retryAll}
-        />
-      ) : isInitialLoading ? (
-        <ScrollView contentContainerStyle={styles.container}>
-          {/* سكلتون بنفس ترتيب الصفحة الحقيقية: الكاروسيل بنفس العرض والارتفاع
-              (نسبة الأرت نفسها)، وبعده رأس «الأقسام»، والشبكة، وصف الأدوات —
-              كل واحد في نفس مكان عنصره الحقيقي، فمفيش حاجة بتتزحزح لما الداتا
-              توصل. بدج التحميل عايم فوقهم مش واخد مساحة. */}
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingBottom: 110 + insets.bottom }]}
+      >
+          {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
+              بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}
           <View style={{ marginTop: 10 }}>
-            <View style={styles.skeletonCarousel} />
+            {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
           </View>
-          {sectionsHead}
-          <View style={styles.gridContainer}>
-            {Array.from({ length: skeletonCounts.homeCards }).map((_, index) => (
-              <View key={`home-skeleton-${index}`} style={styles.cardWrapper}>
-                <View style={[styles.cardSkeleton, { backgroundColor: theme.skeleton, borderColor: theme.border }]} />
-              </View>
-            ))}
-          </View>
-          <View style={styles.divider} />
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
-            {Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
-              <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
-            ))}
-          </View>
-          <LoadingBadge label="جاري التحميل..." />
-        </ScrollView>
-      ) : (
-        <ScrollView
-          contentContainerStyle={[
-            styles.container,
-            {
-              paddingBottom: 110 + insets.bottom,
-            },
-          ]}
-        >
-          <View style={{ marginTop: 10 }}><FeaturedCarousel /></View>
 
           {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
               بيرتب محتواها من لوحة الإدارة. */}
@@ -461,8 +415,7 @@ export default function HomeScreen() {
               />
             ))}
           </View>
-        </ScrollView>
-      )}
+      </ScrollView>
 
     </ScreenContainer>
   );
