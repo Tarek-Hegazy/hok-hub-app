@@ -41,6 +41,11 @@ import { fetchRecipeComponents } from "../store/slices/recipeComponentsSlice";
 import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
+import { getItem, setItem } from "../lib/offlineStore";
+import { subscribeReconnect } from "../lib/reconnectBus";
+
+/** آخر قايمة أقسام ناجحة — الرئيسية بتقرا منها أوفلاين. */
+const HOME_SECTIONS_CACHE_KEY = "home:sections";
 import { fetchFreeBlocks } from "../services/freeScreen";
 import { FREE_SCREEN_BANNER_SUBTITLE, FREE_SCREEN_BANNER_TITLE, fetchAppSettings } from "../services/appSettings";
 import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
@@ -104,8 +109,20 @@ export default function HomeScreen() {
   const loadHomeSections = useCallback(async () => {
     setSectionsLoading(true);
     const result = await fetchHomeSections();
+    if (result.error) {
+      // أوفلاين: آخر قايمة ناجحة بتتعرض بدل شاشة الخطأ، عشان الرئيسية تفضل
+      // كاملة من الكاش زي باقي البيانات.
+      const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
+      if (cached && cached.length > 0) {
+        setHomeSections(cached);
+        setSectionsError(null);
+        setSectionsLoading(false);
+        return;
+      }
+    }
     setHomeSections(result.data);
     setSectionsError(result.error);
+    if (!result.error && result.data.length > 0) void setItem(HOME_SECTIONS_CACHE_KEY, result.data);
     setSectionsLoading(false);
   }, []);
   const loadLiveTournament = useCallback(async () => {
@@ -120,6 +137,9 @@ export default function HomeScreen() {
       void loadHomeSections();
     }, [loadHomeSections]),
   );
+
+  // لما النت يرجع، الأقسام بتتحمّل تاني لوحدها.
+  useEffect(() => subscribeReconnect(() => void loadHomeSections()), [loadHomeSections]);
 
   useFocusEffect(
     useCallback(() => {

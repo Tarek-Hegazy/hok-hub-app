@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -161,6 +162,9 @@ export default function TeamsScreen() {
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
+  // رجوع النت = إعادة تحميل الفرق لوحدها (من غير ما المستخدم يعمل refresh).
+  useEffect(() => subscribeReconnect(() => void load()), [load]);
+
   const sorted = [...teams].sort((a, b) =>
     a.id === myTeamId ? -1 : b.id === myTeamId ? 1 : 0,
   );
@@ -289,6 +293,17 @@ export default function TeamsScreen() {
       p_message: joinMessage.trim(),
     });
     if (error) {
+      const message = String(error.message);
+      // فشل الشبكة ≠ رفض السيرفر: لازم النص يقول إن مفيش نت عشان المستخدم
+      // يعرف إن الطلب ما وصلش أصلًا، ويعيده لما النت يرجع.
+      if (/network|fetch|timeout|abort/i.test(message)) {
+        Toast.show({
+          type: "error",
+          text1: "لا يوجد اتصال بالإنترنت",
+          text2: "حاول الاتصال مرة أخرى",
+        });
+        return;
+      }
       Toast.show({
         type: "error",
         text1: String(error.message).includes("TEAM_FULL")

@@ -8,6 +8,7 @@ import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
@@ -150,6 +151,9 @@ export default function CommunityScreen({ route }: Props) {
   useFocusEffect(useCallback(() => {
     void load();
   }, [load]));
+
+  // شات الفريق/المجتمع بيعيد تحميل أول صفحة لما النت يرجع.
+  useEffect(() => subscribeReconnect(() => void load()), [load]);
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore) return;
