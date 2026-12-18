@@ -189,7 +189,9 @@ export default function FeaturedCarousel() {
       <ExpoImage
         source={slide.image}
         style={styles.image}
-        contentFit="cover"
+        // contain مش cover: البوكس بنسبة الأرت بالظبط، فالصورة بتطلع كاملة
+        // ومفيش أي قص حتى لو الفرق بكسل واحد بسبب التقريب.
+        contentFit="contain"
         cachePolicy="memory-disk"
       />
 
