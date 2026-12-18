@@ -219,7 +219,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       </TouchableOpacity>}
       {!!playstyle && <><Text style={styles.sectionTitle}>أسلوب اللعب</Text><SkillDescriptionText description={playstyle} style={styles.descriptionText} /></>}
       {!!storyText && <><Text style={styles.sectionTitle}>القصة</Text><Text style={styles.descriptionText}>{storyText}</Text></>}
-      {!!storyDetails.length && <View style={styles.storyDetails}>{storyDetails.map(({ key, text }) => <Text key={key} style={styles.descriptionText}><Text style={styles.detailLabel}>{key === "title" ? "Story: " : key === "region" ? "Region: " : key === "identity" ? "Identity: " : "Description: "}</Text>{text}</Text>)}</View>}
+      {!!storyDetails.length && <View style={styles.storyDetails}>{storyDetails.map(({ key, text }) => <Text key={key} style={styles.descriptionText}><Text style={styles.detailLabel}>{key === "title" ? "القصة: " : key === "region" ? "المنطقة: " : key === "identity" ? "الهوية: " : "الوصف: "}</Text>{text}</Text>)}</View>}
       {!!worldText && <><Text style={styles.sectionTitle}>العالم</Text><Text style={styles.descriptionText}>{worldText}</Text></>}
       {!!techVideos.length && <View style={styles.gallerySection}><Text style={styles.sectionTitle}>فيديوهات تقنية</Text>{techVideos.map((video) => <TouchableOpacity key={video.key} style={styles.videoAction} onPress={() => openVideo(video.target)}><Text style={styles.videoActionText}>{video.title}</Text></TouchableOpacity>)}</View>}
       {renderGallery("الأزياء والخلفيات", galleryItems)}
