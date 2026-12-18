@@ -116,7 +116,7 @@ export default function OfferDetailScreen() {
             username={offer.owner_username || offer.company_name}
             avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
             accountType={offer.owner_account_type}
-            size={44}
+            size={28}
           />
         </View>
       </View>
@@ -272,7 +272,7 @@ const createStyles = (theme: ThemeColors) =>
     companyName: {
       ...TYPOGRAPHY.h4,
     },
-    ownerRow: { flexDirection: "row-reverse", width: "100%" },
+    ownerRow: { flexDirection: "row", width: "100%" },
     title: {
       ...TYPOGRAPHY.h3,
       fontSize: 19,

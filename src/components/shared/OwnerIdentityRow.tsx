@@ -173,7 +173,7 @@ const createStyles = (theme: ThemeColors) =>
     paddingVertical: 2,
     minHeight: 36,
   },
-  name: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.bold },
+  name: { ...TYPOGRAPHY.caption, fontSize: 13, fontFamily: APP_FONT.bold },
   namePill: {
     backgroundColor: theme.glass,
     borderRadius: RADIUS.pill,

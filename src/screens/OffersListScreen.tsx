@@ -112,7 +112,7 @@ const OfferCard = ({
               username={offer.owner_username || offer.company_name}
               avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
               accountType={offer.owner_account_type}
-              size={22}
+              size={28}
               onImage
             />
           </View>
@@ -125,16 +125,7 @@ const OfferCard = ({
 
         <View style={styles.body}>
           <Text style={styles.offerTitle} numberOfLines={2}>{offer.offer_title}</Text>
-          {prices.length > 0 && (
-            <View style={styles.prices}>
-              {prices.slice(0, 3).map((row, index) => (
-                <View key={`${row.label}-${index}`} style={styles.prow}>
-                  <Text style={styles.plabel} numberOfLines={1}>{row.label}</Text>
-                  <Text style={styles.pprice} numberOfLines={1}>{row.price}</Text>
-                </View>
-              ))}
-            </View>
-          )}
+          {/* أسعار الشحن بقت جوه صفحة التفاصيل بس، مش على الكارت. */}
         </View>
       </TouchableOpacity>
 

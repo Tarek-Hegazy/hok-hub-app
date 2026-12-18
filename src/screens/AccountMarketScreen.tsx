@@ -61,7 +61,7 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
             username={offer.owner_username}
             avatarUrl={offer.owner_avatar_url}
             accountType={offer.owner_account_type}
-            size={22}
+            size={28}
             onImage
             maxNameWidth={90}
           />

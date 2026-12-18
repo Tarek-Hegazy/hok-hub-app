@@ -174,7 +174,7 @@ export default function AccountOfferDetailScreen() {
             username={offer.owner_username}
             avatarUrl={offer.owner_avatar_url}
             accountType={offer.owner_account_type}
-            size={32}
+            size={28}
           />
         </View>
           <Text style={styles.title}>{offer.title}</Text>
