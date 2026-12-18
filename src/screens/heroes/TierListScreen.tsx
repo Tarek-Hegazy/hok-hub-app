@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { RootState } from "../../store/store";
+import { AppDispatch, RootState } from "../../store/store";
+import { fetchHeroes } from "../../store/slices/heroesSlice";
+import LoadErrorState from "../../components/shared/LoadErrorState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
@@ -20,6 +23,10 @@ export default function TierListScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<any>();
   const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
+  // الشاشة كانت بتعرض فراغ تام لو تحميل الأبطال فشل — مفيش أي رسالة ولا زرار.
+  const heroesStatus = useSelector((s: RootState) => s.heroes.status);
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
   const [lane, setLane] = useState("الكل");
   const [compact, setCompact] = useState(false);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
@@ -66,6 +73,13 @@ export default function TierListScreen() {
           </TouchableOpacity>
         ))}
       </View>
+      {heroes.length === 0 && heroesStatus === "failed" ? (
+        <LoadErrorState
+          message="تعذر تحميل الأبطال. جرّب تاني."
+          offline={isConnected === false}
+          onRetry={() => void dispatch(fetchHeroes(null))}
+        />
+      ) : null}
       {TIERS.map((tier) => {
         const list = (heroes as any[]).filter((h) => (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)));
         if (!list.length) return null;
