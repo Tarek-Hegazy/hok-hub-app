@@ -5,6 +5,8 @@
 // الصيغ العربية: 1 مفرد، 2 مثنى، 3-10 جمع («أيام/أسابيع/أشهر»)، 11+ مفرد
 // منصوب («يومًا/أسبوعًا/شهرًا») — عشان مايتكتبش «منذ ١١ أيام».
 
+import { formatDate, formatNumber } from "../lib/format";
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -13,7 +15,7 @@ const MONTH = 30 * DAY;
 const YEAR = 365 * DAY;
 
 function arabicNumber(value: number): string {
-  return value.toLocaleString("ar-EG", { maximumFractionDigits: 0 });
+  return formatNumber(value);
 }
 
 /** بيختار صيغة الجمع الصح حسب الرقم. */
@@ -51,5 +53,5 @@ export function relativeArabic(iso: string | null | undefined): string {
     const months = Math.floor(diff / MONTH);
     return `منذ ${plural(months, "شهر", "شهرين", "أشهر", "شهرًا")}`;
   }
-  return new Date(then).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+  return formatDate(then);
 }

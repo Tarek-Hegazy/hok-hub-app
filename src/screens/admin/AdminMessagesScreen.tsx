@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { formatDateTime } from "../../lib/format";
 import {
   View,
   Text,
@@ -108,7 +109,7 @@ export default function AdminMessagesScreen() {
                 </View>
                 {!item.is_read ? <View style={styles.dot} /> : null}
                 <Text style={styles.date}>
-                  {new Date(item.created_at).toLocaleString("ar-EG")}
+                  {formatDateTime(item.created_at)}
                 </Text>
               </View>
               <Text style={styles.sender}>

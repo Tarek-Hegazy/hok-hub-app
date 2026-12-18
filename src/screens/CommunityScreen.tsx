@@ -18,6 +18,7 @@ import { relativeArabic } from "../utils/relativeTime";
 import { CHIP } from "../theme/chips";
 import useTeamTags from "../hooks/useTeamTags";
 import { useTheme } from "../context/ThemeContext";
+import { formatNumber } from "../lib/format";
 import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
@@ -415,7 +416,7 @@ export default function CommunityScreen({ route }: Props) {
             </View>
             <View style={styles.viewPill}>
               <Ionicons name="eye-outline" size={12} color={theme.onImage} />
-              <Text style={styles.viewPillText}>{item.views_count.toLocaleString("ar-EG")}</Text>
+              <Text style={styles.viewPillText}>{formatNumber(item.views_count)}</Text>
             </View>
           </View>
           <Text style={styles.featTitle} numberOfLines={2}>{item.title}</Text>
@@ -470,7 +471,7 @@ export default function CommunityScreen({ route }: Props) {
               {postBadges(item)}
               <View style={styles.evViews}>
                 <Ionicons name="eye-outline" size={11} color={theme.textMuted} />
-                <Text style={styles.evViewsText}>{item.views_count.toLocaleString("ar-EG")}</Text>
+                <Text style={styles.evViewsText}>{formatNumber(item.views_count)}</Text>
               </View>
             </View>
             <Text style={styles.evTitle} numberOfLines={1}>{item.title}</Text>

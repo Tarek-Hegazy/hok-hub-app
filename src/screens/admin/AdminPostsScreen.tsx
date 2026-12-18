@@ -7,6 +7,7 @@
 // (is_hidden)، وحذف ناعم (is_active = false) بدل مسح الصف.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { formatDate } from "../../lib/format";
 import {
   ActivityIndicator,
   ScrollView,
@@ -93,7 +94,7 @@ export default function AdminPostsScreen() {
 
   const dateOf = (value: string) => {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+    return Number.isNaN(date.getTime()) ? "" : formatDate(date, { short: true });
   };
 
   return (

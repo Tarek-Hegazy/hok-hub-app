@@ -5,6 +5,7 @@
 // وشاشة التفاصيل، فمفيش شاشة بتقرأ الجدول لوحدها.
 
 import { supabase } from "../lib/supabaseClient";
+import { toLatinDigits } from "../lib/format";
 
 export interface LiveTournament {
   id?: string;
@@ -65,10 +66,10 @@ export function formatStartedAt(value: string | null): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString("ar-EG", {
+  return toLatinDigits(date.toLocaleString("ar-EG", {
     day: "numeric",
     month: "long",
     hour: "numeric",
     minute: "2-digit",
-  });
+  }));
 }

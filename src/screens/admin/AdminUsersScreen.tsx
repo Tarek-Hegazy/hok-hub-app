@@ -1,3 +1,4 @@
+import { formatDateTime } from "../../lib/format";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
@@ -235,7 +236,7 @@ export default function AdminUsersScreen() {
                   <Text style={styles.meta}>
                     {item.account_type ?? "USER"}
                     {item.last_seen_at
-                      ? ` · آخر ظهور ${new Date(item.last_seen_at).toLocaleString("ar-EG")}`
+                      ? ` · آخر ظهور ${formatDateTime(item.last_seen_at)}`
                       : ""}
                   </Text>
                 </View>

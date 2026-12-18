@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { formatDate } from "../../lib/format";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -47,7 +48,7 @@ export default function TierListScreen() {
         const date = new Date(data.updated_at);
         if (Number.isNaN(date.getTime())) return;
         setLastUpdated(
-          date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }),
+          formatDate(date),
         );
       }, () => undefined);
   }, []);

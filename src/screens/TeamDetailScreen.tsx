@@ -27,6 +27,7 @@ import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 import { showAppAlert } from "../lib/appAlert";
+import { formatTime } from "../lib/format";
 
 interface Message {
   id: string;
@@ -643,7 +644,7 @@ export default function TeamDetailScreen() {
                 {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={item.avatar_url} accountType={item.account_type} size={28} interactive={false} avatarSide="end"  /></View>) : null}
                 <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
                 <Text style={[styles.messageTime, mine && styles.myMessageText]}>
-                  {new Date(item.created_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}
+                  {formatTime(item.created_at)}
                 </Text>
               </TouchableOpacity>
               </>

@@ -4,6 +4,7 @@
 
 import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { formatDate } from "../../lib/format";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -25,12 +26,12 @@ function patchDate(entry: PatchEntry): string {
   if (!raw) return "";
   const parsed = new Date(raw);
   if (!Number.isNaN(parsed.getTime())) {
-    return parsed.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    return formatDate(parsed);
   }
   const compact = /^(\d{4})(\d{2})(\d{2})$/.exec(raw);
   if (compact) {
     const d = new Date(Number(compact[1]), Number(compact[2]) - 1, Number(compact[3]));
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    return formatDate(d);
   }
   return raw;
 }

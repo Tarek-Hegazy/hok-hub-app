@@ -1,6 +1,7 @@
 // src/components/heroes/VideoCard.tsx
 
 import React, { useMemo } from "react";
+import { formatNumber } from "../../lib/format";
 import {
   View,
   Text,
@@ -66,14 +67,14 @@ export default function VideoCard({ video, onPress }: Props) {
           {video.channelName || "غير معروف"}
         </Text>
         <Text style={styles.metaText} numberOfLines={1}>
-          {viewCount > 0 && ` ${viewCount.toLocaleString("ar-EG")} مشاهدة`}
+          {viewCount > 0 && ` ${formatNumber(viewCount)} مشاهدة`}
         </Text> */}
         <View style={styles.metaRow}>
           {!!localizedText(video.channelName) && <Text style={styles.creatorName}>{localizedText(video.channelName)}</Text>}
 
           {!!viewCount && (
             <Text style={styles.metaText}>
-              {viewCount.toLocaleString("ar-EG")} مشاهدة
+              {formatNumber(viewCount)} مشاهدة
             </Text>
           )}
         </View>
