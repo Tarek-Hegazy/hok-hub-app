@@ -1,15 +1,30 @@
 // وقت نسبي بالعربي لكروت البوستات: «الآن»، «منذ ٥ دقائق»، «منذ ٣ ساعات»،
-// «منذ يومين»، وبعد شهر بنعرض التاريخ نفسه لأنه أوضح من رقم كبير.
+// «منذ يومين»، وبعد أسبوع بندخل على الأسابيع («منذ أسبوع»، «منذ ٣ أسابيع»)،
+// وبعد شهر على الشهور، وبعد سنة على التاريخ نفسه.
+//
+// الصيغ العربية: 1 مفرد، 2 مثنى، 3-10 جمع («أيام/أسابيع/أشهر»)، 11+ مفرد
+// منصوب («يومًا/أسبوعًا/شهرًا») — عشان مايتكتبش «منذ ١١ أيام».
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+const MONTH = 30 * DAY;
+const YEAR = 365 * DAY;
 
 function arabicNumber(value: number): string {
   return value.toLocaleString("ar-EG", { maximumFractionDigits: 0 });
 }
 
-/** «منذ …» لو الوقت فات، أو «الآن» لو لسه، أو التاريخ لو أقدم من شهر. */
+/** بيختار صيغة الجمع الصح حسب الرقم. */
+function plural(count: number, one: string, two: string, few: string, many: string): string {
+  if (count === 1) return one;
+  if (count === 2) return two;
+  if (count >= 3 && count <= 10) return `${arabicNumber(count)} ${few}`;
+  return `${arabicNumber(count)} ${many}`;
+}
+
+/** «منذ …» لو الوقت فات، أو «الآن» لو لسه، أو التاريخ لو أقدم من سنة. */
 export function relativeArabic(iso: string | null | undefined): string {
   if (!iso) return "";
   const then = new Date(iso).getTime();
@@ -18,15 +33,23 @@ export function relativeArabic(iso: string | null | undefined): string {
   if (diff < MINUTE) return "الآن";
   if (diff < HOUR) {
     const minutes = Math.floor(diff / MINUTE);
-    return minutes === 1 ? "منذ دقيقة" : `منذ ${arabicNumber(minutes)} دقائق`;
+    return `منذ ${plural(minutes, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`;
   }
   if (diff < DAY) {
     const hours = Math.floor(diff / HOUR);
-    return hours === 1 ? "منذ ساعة" : hours === 2 ? "منذ ساعتين" : `منذ ${arabicNumber(hours)} ساعات`;
+    return `منذ ${plural(hours, "ساعة", "ساعتين", "ساعات", "ساعة")}`;
   }
-  if (diff < 30 * DAY) {
+  if (diff < WEEK) {
     const days = Math.floor(diff / DAY);
-    return days === 1 ? "منذ يوم" : days === 2 ? "منذ يومين" : `منذ ${arabicNumber(days)} أيام`;
+    return `منذ ${plural(days, "يوم", "يومين", "أيام", "يومًا")}`;
+  }
+  if (diff < MONTH) {
+    const weeks = Math.floor(diff / WEEK);
+    return `منذ ${plural(weeks, "أسبوع", "أسبوعين", "أسابيع", "أسبوعًا")}`;
+  }
+  if (diff < YEAR) {
+    const months = Math.floor(diff / MONTH);
+    return `منذ ${plural(months, "شهر", "شهرين", "أشهر", "شهرًا")}`;
   }
   return new Date(then).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
 }

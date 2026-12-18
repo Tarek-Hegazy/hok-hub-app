@@ -281,6 +281,7 @@ export default function CommunityScreen({ route }: Props) {
             name={author.username}
             accountType={author.account_type}
             bold={admin}
+            numberOfLines={1}
             style={[styles.authorName, styles.authorNameOnPill]}
           />
         </View>
@@ -395,15 +396,18 @@ export default function CommunityScreen({ route }: Props) {
         </View>
         <View style={styles.featBody}>
           <Text style={styles.featDesc} numberOfLines={expanded ? undefined : 2}>{item.description}</Text>
+          {/* صف الهوية لوحده والوقت والعدّاد في صف تحته: أي زحمة في صف واحد
+              كانت بتقطّع «منذ …» على سطرين. */}
           <View style={styles.featMeta}>
             {authorName(item.creator, () => openAuthor(item.creator))}
+          </View>
+          <View style={styles.featSubMeta}>
             <View style={styles.entriesCount}>
               <Ionicons name="chatbubble-ellipses-outline" size={12} color={theme.sectionSubtitle} />
-              <Text style={styles.entriesCountText}>{entriesLabel(item.entries.length)}</Text>
+              <Text style={styles.entriesCountText} numberOfLines={1}>{entriesLabel(item.entries.length)}</Text>
             </View>
-            {!!relativeArabic(item.created_at) && (
-              <Text style={styles.featTime}>{relativeArabic(item.created_at)}</Text>
-            )}
+            <Text style={styles.featDot}>·</Text>
+            <Text style={styles.featTime} numberOfLines={1}>{relativeArabic(item.created_at)}</Text>
           </View>
           <View style={styles.featActions}>
             <Pressable style={styles.ghostButton} onPress={() => void openEvent(item.id)}>
@@ -610,11 +614,34 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
   emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   managerActions: { flexDirection: "row", gap: 12 },
-  authorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingVertical: 2 },
-  authorName: { ...TYPOGRAPHY.caption, fontFamily: APP_FONT.bold },
-  authorNamePill: { backgroundColor: theme.inkPill, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  authorRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    paddingVertical: 2,
+    flexWrap: "nowrap",
+    maxWidth: "100%",
+  },
+  authorName: { fontFamily: APP_FONT.bold, fontSize: TYPE.body },
+  authorNamePill: {
+    backgroundColor: theme.inkPill,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    flexShrink: 1,
+  },
   authorNameOnPill: { color: theme.onImage },
-  roleBadge: { ...TYPOGRAPHY.caption, fontSize: TYPE.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
+  roleBadge: {
+    fontSize: TYPE.label,
+    fontFamily: APP_FONT.semibold,
+    color: theme.textPrimary,
+    backgroundColor: theme.surfaceElevated,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
   streamButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, backgroundColor: theme.primaryFill },
   streamButtonText: { fontSize: TYPE.caption, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
   expandedContent: { gap: 9, paddingTop: 9, paddingHorizontal: 10, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
@@ -659,10 +686,12 @@ const createStyles = (theme: ThemeColors, bottom: number) => StyleSheet.create({
   featTitle: { position: "absolute", right: 12, left: 12, bottom: 10, fontFamily: APP_FONT.bold, fontSize: TYPE.section, lineHeight: 25, color: theme.onImage, textAlign: "right", textShadowColor: theme.textShadowInk, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 },
   featBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 },
   featDesc: { fontSize: TYPE.label, lineHeight: 18, color: theme.textSecondary, textAlign: "right" },
-  featMeta: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+  featMeta: { flexDirection: "row-reverse", alignItems: "center", marginTop: 9, paddingTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+  featSubMeta: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "nowrap" },
+  featDot: { fontSize: TYPE.label, color: theme.textMuted },
   entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
-  featTime: { fontSize: TYPE.caption, fontFamily: APP_FONT.regular, color: theme.textMuted },
-  entriesCountText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle },
+  featTime: { fontSize: TYPE.label, fontFamily: APP_FONT.regular, color: theme.textMuted, flexShrink: 0 },
+  entriesCountText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.sectionSubtitle, flexShrink: 0 },
   featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
   ghostButton: { flex: 1, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 38, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: theme.primary + "66", backgroundColor: theme.primary + "14" },
   ghostButtonText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.primary },
