@@ -83,6 +83,11 @@ Deno.serve(async (req) => {
   await step("team_members", () => admin.from("team_members").delete().eq("user_id", uid));
   await step("hero_votes", () => admin.from("hero_votes").delete().eq("user_id", uid));
   await step("user_feedback", () => admin.from("user_feedback").delete().eq("user_id", uid));
+  // بلاغاته هو (اللي هو قدّمها) بتتشال. البلاغات اللي اتعملت **عليه** بتفضل
+  // (سجل أمان) بس بنفصلها عن حسابه عشان تبقى مجهولة زي ما طارق طلب.
+  await step("chat_reports", () => admin.from("chat_reports").delete().eq("reporter_id", uid));
+  await step("chat_reports:anonymize", () =>
+    admin.from("chat_reports").update({ reported_user_id: null }).eq("reported_user_id", uid));
   await step("profile_permission_grants", () =>
     admin.from("profile_permission_grants").delete().eq("profile_id", uid));
   await step("account_offers", () => admin.from("account_offers").delete().eq("owner_id", uid));
