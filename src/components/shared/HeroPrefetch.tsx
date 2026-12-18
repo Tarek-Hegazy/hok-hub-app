@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useHeroPrefetch } from "../../hooks/useHeroPrefetch";
+import { useHeroImagePrefetch } from "../../hooks/useHeroImagePrefetch";
 import { hydrateOfflineHeroDetails } from "../../store/store";
 
 /**
@@ -11,5 +12,6 @@ export default function HeroPrefetch() {
     void hydrateOfflineHeroDetails();
   }, []);
   useHeroPrefetch();
+  useHeroImagePrefetch();
   return null;
 }

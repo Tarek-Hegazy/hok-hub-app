@@ -5,6 +5,7 @@ const OLDER_PAGE_SIZE = 50;
 import { Pressable, ActivityIndicator, FlatList, I18nManager, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -234,6 +235,9 @@ export default function TeamDetailScreen() {
     void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
     notifyTeamBadgesChanged();
   }, [teamId]);
+
+  // رجوع النت = الشات والرسائل بيتحمّلوا تاني لوحدهم.
+  useEffect(() => subscribeReconnect(() => { void load(); void loadMessages(); }), [load, loadMessages]);
 
   const loadOlder = useCallback(async () => {
     if (olderLoading || !hasOlder || messages.length === 0) return;

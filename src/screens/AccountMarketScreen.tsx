@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { RootState } from "../store/store";
@@ -334,6 +335,9 @@ export default function AccountMarketScreen() {
     await loadPage(0, true);
     setLoading(false);
   }, [loadPage]);
+
+  // رجوع النت = إعادة تحميل سوق الحسابات.
+  useEffect(() => subscribeReconnect(() => reload()), [reload]);
 
   useFocusEffect(
     useCallback(() => {

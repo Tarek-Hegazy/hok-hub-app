@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
+import { getCachedImageUri } from "../../lib/imageCache";
 
 const placeholderImage = require("../../assets/images/placeholder.png");
 
@@ -41,7 +42,21 @@ export default function ImageWithFallback({
     setHasLoadError(false);
   }, [uri]);
 
-  const source = !isInvalidAvatarUrl(uri) && !hasLoadError ? { uri: uri! } : placeholderImage;
+  // الصورة المتخزنة محليًا بتغلب الرابط: أوفلاين بتظهر من الملف، وأونلاين
+  // بتظهر أسرع من غير ما نستنى الشبكة.
+  const [cachedUri, setCachedUri] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setCachedUri(null);
+    if (!uri) return () => { alive = false; };
+    void getCachedImageUri(uri).then((local) => {
+      if (alive && local) setCachedUri(local);
+    });
+    return () => { alive = false; };
+  }, [uri]);
+
+  const resolvedUri = cachedUri ?? uri;
+  const source = !isInvalidAvatarUrl(resolvedUri) && !hasLoadError ? { uri: resolvedUri! } : placeholderImage;
 
   // --- 2. بنستخدم المترجم هنا ---
   const contentFit = convertResizeModeToContentFit(props.resizeMode);

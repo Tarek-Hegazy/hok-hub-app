@@ -13,6 +13,14 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   if (!existing) document.head.appendChild(meta);
 }
 
+// كاش الصور على الويب: الـSW بيحفظ صور الأبطال والكاروسيل في Cache API عشان
+// تظهر أوفلاين (الصور بتيجي من سيرفرات مابتبعتش CORS، فالـfetch العادي ممنوع).
+if (Platform.OS === "web" && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/offline-images-sw.js").catch(() => {
+    // من غير SW الصور بتشتغل أونلاين عادي، بس مش هتتحفظ.
+  });
+}
+
 // نسخة الويب تفتح بمقاس موبايل في نص الشاشة، والموبايل الأصلي مش متأثر.
 if (Platform.OS === "web" && typeof document !== "undefined") {
   const frameStyleId = "hok-web-mobile-frame";

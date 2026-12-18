@@ -18,6 +18,7 @@ import {
   realtimeOfferDeleted,
 } from "../store/slices/chargeOffersSlice";
 import { useNavigation } from "@react-navigation/native";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import Toast from "react-native-toast-message"; // 🔹 3. إضافة التوست
@@ -200,6 +201,9 @@ export default function OffersListScreen() {
       supabase.removeChannel(channel);
     };
   }, [dispatch]); // (عشان الـ useEffect ميرنش كل شوية)
+
+  // رجوع النت = إعادة تحميل العروض لوحدها.
+  useEffect(() => subscribeReconnect(() => { void dispatch(fetchAllChargeOffers()); }), [dispatch]);
   // --- ----------------------- ---
 
   // (جلب العروض أول مرة: الـ thunk كان موجود بس مكانش بيتنادى، فالشاشة كانت بتفضل على السكيلتون)
