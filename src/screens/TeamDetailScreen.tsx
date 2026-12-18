@@ -599,7 +599,7 @@ export default function TeamDetailScreen() {
       >
             <View style={{ gap: 8, marginBottom: 12 }}>
               <View style={styles.chatHeader}>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="رجوع">
                   <Ionicons name="chevron-forward" size={22} color={theme.primary} />
                 </TouchableOpacity>
                 <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
@@ -610,7 +610,7 @@ export default function TeamDetailScreen() {
                   </View>
                   <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
                 </View>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}>
+                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })} accessibilityRole="button" accessibilityLabel="إعدادات الفريق">
                   <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
                   {hasUnseenRequests ? <View style={styles.redDot} /> : null}
                 </TouchableOpacity>

@@ -147,7 +147,7 @@ const RangeSheet = ({
             <View style={styles.sheetBox}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{title}</Text>
-                <TouchableOpacity style={styles.sheetClose} onPress={onClose}>
+                <TouchableOpacity style={styles.sheetClose} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
                   <Ionicons name="close" size={20} color={theme.textSecondary} />
                 </TouchableOpacity>
               </View>

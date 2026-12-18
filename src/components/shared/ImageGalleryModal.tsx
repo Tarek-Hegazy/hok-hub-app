@@ -37,7 +37,7 @@ export default function ImageGalleryModal({
       {/* 🔹 الـ SafeAreaView هو اللي بيضيف البادينج الأوتوماتيك 🔹 */}
       <SafeAreaView style={styles.safeArea}>
         {/* زرار الـ 'X' (فوق كل حاجة) */}
-        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
           <Ionicons name="close" size={20} color={theme.onImage} />
         </TouchableOpacity>
 

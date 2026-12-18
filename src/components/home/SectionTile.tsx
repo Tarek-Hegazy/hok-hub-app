@@ -27,7 +27,13 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${title} — ${subtitle}` : title}
+    >
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimStrong}

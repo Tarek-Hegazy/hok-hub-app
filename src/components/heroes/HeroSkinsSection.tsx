@@ -45,7 +45,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
         </View>
       <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: 16 }}>
-          <TouchableOpacity onPress={() => setSelected(null)} style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: RADIUS.xl, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
+          <TouchableOpacity onPress={() => setSelected(null)} accessibilityRole="button" accessibilityLabel="إغلاق" style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: RADIUS.xl, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close" size={22} color="#FFFFFF" />
           </TouchableOpacity>
           {selected && <ImageWithFallback uri={selected.url} style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}

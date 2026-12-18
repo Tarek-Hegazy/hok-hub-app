@@ -21,7 +21,13 @@ export default function ToolCard({ title, imageSource, onPress }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+    >
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimDeep}

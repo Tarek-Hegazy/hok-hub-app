@@ -494,7 +494,7 @@ export default function TeamsScreen() {
                     <View style={styles.footMine}>
                       <Text style={styles.mineText}>تم الانضمام</Text>
                       {item.leader_id === session?.user.id ? (
-                        <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)}>
+                        <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)} accessibilityRole="button" accessibilityLabel="تعديل الفريق">
                           <Ionicons name="create-outline" size={15} color={theme.primary} />
                         </TouchableOpacity>
                       ) : null}

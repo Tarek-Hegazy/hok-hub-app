@@ -101,6 +101,8 @@ export default function FilterControls({
             <TouchableOpacity
               onPress={() => setSearchQuery("")}
               style={styles.inputClearButton}
+              accessibilityRole="button"
+              accessibilityLabel="مسح البحث"
             >
               <Ionicons
                 name="close-circle"
@@ -136,6 +138,8 @@ export default function FilterControls({
               <TouchableOpacity
                 onPress={onClear}
                 style={styles.mainClearButton}
+                accessibilityRole="button"
+                accessibilityLabel="مسح الفلاتر"
               >
                 <Ionicons
                   name="close-circle-outline"

@@ -71,7 +71,7 @@ export default function BuildCompareScreen() {
       <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold, fontSize: 15, textAlign: "center", marginBottom: 8 }}>{title}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
         {build.map((item, i) => (
-          <TouchableOpacity key={i} onPress={() => setPick({ side, index: i })}
+          <TouchableOpacity key={i} onPress={() => setPick({ side, index: i })} accessibilityRole="button" accessibilityLabel="اختيار عنصر"
             style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: theme.primary, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             {item ? <ImageWithFallback uri={item.image_url} style={{ width: 48, height: 48 }} /> : <Ionicons name="add" size={20} color={theme.primary} />}
           </TouchableOpacity>

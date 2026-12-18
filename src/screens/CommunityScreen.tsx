@@ -353,7 +353,7 @@ export default function CommunityScreen({ route }: Props) {
           <Text style={styles.copyText}>نسخ</Text>
         </Pressable>
         {(entry.user_id === sessionUser?.id || isManager) && (
-          <Pressable onPress={async () => {
+          <Pressable accessibilityRole="button" accessibilityLabel="حذف المشاركة" onPress={async () => {
             try { await deleteCommunityEventEntry(entry.id); await load(); }
             catch { Toast.show({ type: "error", text1: "تعذر حذف المشاركة" }); }
           }}>

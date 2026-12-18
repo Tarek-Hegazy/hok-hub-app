@@ -80,7 +80,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 <Text style={styles.englishName} numberOfLines={1}>{decodeUnicodeEscapes(emblem.name?.en)}</Text>
               </View>
             </View>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
               <Ionicons
                 name="close-outline"
                 size={32}

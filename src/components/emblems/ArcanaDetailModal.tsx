@@ -44,7 +44,7 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
     >
       <Pressable style={styles.overlay} onPress={onClose}>
         <Pressable style={styles.modal}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
             <Ionicons name="close" size={24} color={theme.textSecondary} />
           </TouchableOpacity>
 

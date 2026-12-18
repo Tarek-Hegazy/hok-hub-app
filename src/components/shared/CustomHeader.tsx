@@ -131,6 +131,8 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
             >
               <Ionicons
                 name="chevron-forward"
@@ -167,6 +169,8 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={onSearchPress}
+              accessibilityRole="button"
+              accessibilityLabel={isSearchActive ? "إغلاق البحث" : "بحث"}
             >
               <Ionicons
                 name={isSearchActive ? "close-outline" : "search-outline"}
@@ -179,6 +183,8 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={onRightIconPress}
+              accessibilityRole="button"
+              accessibilityLabel="إجراء"
             >
               <Ionicons
                 name={rightIcon}

@@ -135,7 +135,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
             </Text>
             {!!displayText(video.subtitle) && <Text style={styles.subtitle} numberOfLines={1}>{displayText(video.subtitle)}</Text>}
           </View>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="إغلاق">
             <Ionicons name="close" size={32} color={theme.textPrimary} />
           </TouchableOpacity>
         </View>
