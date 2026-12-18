@@ -106,18 +106,18 @@ export function useAvatarUploader() {
       const oldPath = getAvatarStoragePath(profile.avatar_url);
       if (oldPath?.startsWith(`${user.id}/`) && oldPath !== filePath) {
         try {
-          const { error: removeError } = await supabase.storage.from("avatars").remove([oldPath]);
+          await supabase.storage.from("avatars").remove([oldPath]);
         } catch (removeError) {
           // Avatar persistence succeeded; cleanup failures are non-blocking.
         }
       }
 
-      const refresh = await dispatch(fetchProfile({ user, lastSync: null }));
+      await dispatch(fetchProfile({ user, lastSync: null }));
       return { success: true };
     } catch (error) {
       if (uploadedPath) {
         try {
-          const { error: cleanupError } = await supabase.storage.from("avatars").remove([uploadedPath]);
+          await supabase.storage.from("avatars").remove([uploadedPath]);
         } catch (cleanupError) {
           // Keep the original upload error as the result.
         }

@@ -36,7 +36,7 @@ export const uploadImage = async (
     const filePath = `${userId}/${fileName}`;
 
     // 3. رفع الصورة لـ Supabase
-    const { data, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from(bucketName)
       .upload(filePath, decode(base64), { contentType });
 
