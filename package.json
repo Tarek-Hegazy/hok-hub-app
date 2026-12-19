@@ -67,7 +67,10 @@
   "devDependencies": {
     "@types/react": "~19.1.0",
     "@types/uuid": "^10.0.0",
+    "jest": "^30.5.2",
+    "jest-expo": "~54.0.0",
     "react-native-dotenv": "^3.4.11",
+    "react-test-renderer": "^19.1.0",
     "supabase": "^2.48.3",
     "typescript": "~5.9.2"
   },

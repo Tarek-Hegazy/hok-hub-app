@@ -1,3 +1,4 @@
+import { orderMessagesAscending } from "../lib/chat";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
@@ -212,7 +213,7 @@ export default function TeamDetailScreen() {
       .eq("team_id", teamId)
       .order("created_at", { ascending: false })
       .limit(200);
-    const rows = (data ?? []).slice().reverse();
+    const rows = orderMessagesAscending(data);
     const ids = [...new Set(rows.map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
       ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
@@ -252,7 +253,7 @@ export default function TeamDetailScreen() {
         .lt("created_at", oldest)
         .order("created_at", { ascending: false })
         .limit(OLDER_PAGE_SIZE);
-      const rows = (data ?? []).slice().reverse();
+      const rows = orderMessagesAscending(data);
       setHasOlder(rows.length >= OLDER_PAGE_SIZE);
       if (rows.length === 0) return;
       const ids = [...new Set(rows.map((m: any) => m.sender_id))];
