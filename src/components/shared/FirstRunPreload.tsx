@@ -26,9 +26,8 @@ import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import type { AppDispatch } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
-import { fetchEquipment } from "../../store/slices/equipmentSlice";
-import { fetchEmblems } from "../../store/slices/emblemsSlice";
-import { fetchSpells } from "../../store/slices/spellsSlice";
+import { fetchSections } from "../../store/slices/sectionsSlice";
+import { fetchCarousel } from "../../store/slices/carouselSlice";
 import { fetchActiveEvents } from "../../store/slices/eventsSlice";
 import { fetchHokFeed } from "../../store/slices/hokFeedSlice";
 
@@ -49,11 +48,24 @@ interface PreloadStep {
 }
 
 const PRELOAD_STEPS: PreloadStep[] = [
-  { id: "heroes", label: "الأبطال", run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()) },
-  { id: "equipment", label: "المعدات", run: async (dispatch) => void (await dispatch(fetchEquipment(null)).unwrap()) },
-  { id: "emblems", label: "الأركانا", run: async (dispatch) => void (await dispatch(fetchEmblems(null)).unwrap()) },
-  { id: "spells", label: "التعويذات", run: async (dispatch) => void (await dispatch(fetchSpells(null)).unwrap()) },
-  { id: "updates", label: "التحديثات", run: async (dispatch) => void (await dispatch(fetchHokFeed(null)).unwrap()) },
+  {
+    // خطوة واحدة للأقسام: الأقسام + الكاروسيل + خلاصة التحديثات + بيانات
+    // مقارنة المعدات — كلها نص خفيف.
+    id: "sections",
+    label: "الأقسام",
+    run: async (dispatch) => {
+      await dispatch(fetchSections(null)).unwrap();
+      await dispatch(fetchCarousel(null)).unwrap();
+      void dispatch(fetchHokFeed(null)).unwrap().catch(() => undefined);
+      const { data, error } = await supabase
+        .from("equipment")
+        .select("id,name,image_url,cost,attributes");
+      if (error) throw error;
+      if (data && data.length) await saveCache(CACHE_KEYS.buildCompareItems, data);
+    },
+  },
+  { id: "heroes", label: "أسماء الأبطال", run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()) },
+  { id: "events", label: "الأحداث", run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()) },
   {
     id: "codes",
     label: "الأكواد",
@@ -66,16 +78,6 @@ const PRELOAD_STEPS: PreloadStep[] = [
       if (data && data.length) await saveCache(CACHE_KEYS.redeemCodes, data);
     },
   },
-  {
-    id: "compare",
-    label: "مقارنة البيلد",
-    run: async () => {
-      const { data, error } = await supabase.from("equipment").select("id,name,image_url,cost,attributes");
-      if (error) throw error;
-      if (data && data.length) await saveCache(CACHE_KEYS.buildCompareItems, data);
-    },
-  },
-  { id: "events", label: "الأحداث", run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()) },
 ];
 
 type Phase = "idle" | "running" | "done" | "partial";
