@@ -50,10 +50,16 @@
       [
         "expo-localization",
         {
-          "supportsRTL": true,
+          "supportsRTL": false,
           "supportedLocales": {
-            "ios": ["en", "ar"],
-            "android": ["en", "ar"]
+            "ios": [
+              "en",
+              "ar"
+            ],
+            "android": [
+              "en",
+              "ar"
+            ]
           }
         }
       ],
@@ -66,6 +72,12 @@
             "enableShrinkResourcesInReleaseBuilds": true,
             "extraProguardRules": "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }\n-keepclassmembers class * { native <methods>; }\n-keep class com.facebook.react.bridge.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.facebook.react.turbomodule.core.** { *; }\n-keep class expo.modules.** { *; }"
           }
+        }
+      ],
+      [
+        "./plugins/withSupportsRtl",
+        {
+          "supportsRtl": false
         }
       ]
     ],
