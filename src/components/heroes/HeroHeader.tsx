@@ -47,6 +47,10 @@ export default function HeroHeader({ hero }: Props) {
           uri={hero.full_image_url || hero.image_url}
           style={StyleSheet.absoluteFillObject}
           contentFit="cover"
+          // صور تفاصيل الأبطال ١٢٧٥×٧١٨ (≈٣.٥ ميجا في الرام وهي مفكوكة).
+          // بنسيبها على الديسك بدل كاش الرام: الصورة بتتعرض مرة واحدة في
+          // الشاشة، ومش محتاجين نحتفظ بيها في الرام بعد ما تسيب الشاشة.
+          cachePolicy="disk"
         />
         <LinearGradient
           colors={[
