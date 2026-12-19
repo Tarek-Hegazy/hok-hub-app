@@ -40,6 +40,7 @@ export function useHeroImagePrefetch() {
   const emblems = useSelector((state: RootState) => state.emblems.data);
   const isConnected = useNetworkStatus();
   const running = useRef(false);
+  const sectionRunning = useRef(false);
   const connectedRef = useRef(isConnected);
   connectedRef.current = isConnected;
   const heroesRef = useRef(heroes);
@@ -105,20 +106,6 @@ export function useHeroImagePrefetch() {
           await new Promise((resolve) => setTimeout(resolve, GAP_MS));
         }
 
-        // المرحلة ٤: صور المعدات والأركان والتعويذات والشعارات.
-        const sectionImages = sectionImagesRef.current;
-        for (let index = 0; index < sectionImages.length; index += BATCH) {
-          if (cancelled || !online() || used >= MAX_TOTAL_BYTES) break;
-          for (const item of sectionImages.slice(index, index + BATCH)) {
-            if (cancelled || !online()) break;
-            if (await isImageCached(item.url, item.updatedAt)) continue;
-            if (await cacheImage(item.url, { updatedAt: item.updatedAt, bytesAlreadyUsed: used })) {
-              used = await getImageCacheBytes();
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, GAP_MS));
-        }
-
         // تنضيف: أي صورة كنا نزّلناها وبقت مش مستخدمة (الرابط اتغيّر أو
         // البطل اتشال) بتتشال من الكاش.
         const referenced = new Set<string>([
@@ -141,5 +128,38 @@ export function useHeroImagePrefetch() {
       cancelled = true;
       running.current = false;
     };
-  }, [isConnected, heroes.length, carousel.length, equipment.length, talents.length, spells.length, emblems.length]);
+  }, [isConnected, heroes.length, carousel.length]);
+
+  // صور المعدات والأركان والتعويذات والشعارات: مسار مستقل، عشان بياناتها
+  // بتوصل بعد الأبطال فمايتوهش دورها لو اللفة بدأت من غيرها.
+  useEffect(() => {
+    if (isConnected === false || sectionRunning.current) return;
+    const items = sectionImagesRef.current;
+    if (items.length === 0) return;
+    sectionRunning.current = true;
+    let cancelled = false;
+    const online = () => connectedRef.current !== false;
+    void (async () => {
+      try {
+        let used = await getImageCacheBytes();
+        for (let index = 0; index < items.length; index += BATCH) {
+          if (cancelled || !online() || used >= MAX_TOTAL_BYTES) break;
+          for (const item of items.slice(index, index + BATCH)) {
+            if (cancelled || !online()) break;
+            if (await isImageCached(item.url, item.updatedAt)) continue;
+            if (await cacheImage(item.url, { updatedAt: item.updatedAt, bytesAlreadyUsed: used })) {
+              used = await getImageCacheBytes();
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+        }
+      } finally {
+        sectionRunning.current = false;
+      }
+    })();
+    return () => {
+      cancelled = true;
+      sectionRunning.current = false;
+    };
+  }, [isConnected, equipment.length, talents.length, spells.length, emblems.length]);
 }
