@@ -38,6 +38,14 @@
     },
     "plugins": [
       "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E7C27A",
+          "defaultChannel": "default"
+        }
+      ],
       "expo-web-browser",
       [
         "expo-localization",
@@ -51,6 +59,9 @@
       ]
     ],
     "runtimeVersion": "1.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5"
+    },
     "extra": {
       "eas": {
         "projectId": "51ed9e87-a3f7-4d2d-8066-b1776a3958f5"

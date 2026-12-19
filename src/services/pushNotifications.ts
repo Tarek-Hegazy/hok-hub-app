@@ -1,4 +1,11 @@
 import { supabase } from "../lib/supabaseClient";
+import {
+  hasAskedNotificationPermission,
+  isNotificationKindEnabled,
+  loadNotificationPrefs,
+  markNotificationPermissionAsked,
+} from "../lib/notificationPrefs";
+import { registerDeviceToken } from "../lib/pushRegistration";
 
 export interface CommunityNotificationTap {
   screen: "Community";
@@ -17,6 +24,14 @@ interface NotificationsModuleLike {
     callback: (response: NotificationResponseLike) => void,
   ) => { remove: () => void };
   getLastNotificationResponseAsync?: () => Promise<NotificationResponseLike | null>;
+  setNotificationHandler?: (handler: {
+    handleNotification: (notification: NotificationResponseLike) => Promise<{
+      shouldShowBanner: boolean;
+      shouldShowList: boolean;
+      shouldPlaySound: boolean;
+      shouldSetBadge: boolean;
+    }>;
+  }) => void;
 }
 
 function getEasProjectId(): string | undefined {
@@ -63,12 +78,35 @@ export async function initializePushNotifications(
     if (tap) onCommunityTap(tap);
   });
 
+  // إشعار بيوصل والتطبيق مفتوح: بنعرضه بس لو نوعه مفعّل في التفضيلات.
+  try {
+    notifications.setNotificationHandler?.({
+      handleNotification: async (notification) => {
+        const prefs = await loadNotificationPrefs();
+        const enabled = isNotificationKindEnabled(
+          prefs,
+          notification?.notification?.request?.content?.data,
+        );
+        return {
+          shouldShowBanner: enabled,
+          shouldShowList: enabled,
+          shouldPlaySound: enabled,
+          shouldSetBadge: false,
+        };
+      },
+    });
+  } catch {
+    // لو الحزمة مش داعمة الـhandler بنكمّل عادي.
+  }
+
   try {
     const currentPermission = await notifications.getPermissionsAsync();
+    const alreadyGranted = currentPermission.status === "granted";
+    // بنسأل مرة واحدة بس بعد أول دخول، وبنفتكر إننا سألنا.
+    const asked = await hasAskedNotificationPermission();
     const permission =
-      currentPermission.status === "granted"
-        ? currentPermission
-        : await notifications.requestPermissionsAsync();
+      alreadyGranted || asked ? currentPermission : await notifications.requestPermissionsAsync();
+    if (!asked) await markNotificationPermissionAsked();
     if (permission.status === "granted") {
       const projectId = getEasProjectId();
       const result = await notifications.getExpoPushTokenAsync(
@@ -76,6 +114,7 @@ export async function initializePushNotifications(
       );
       if (result.data) {
         await supabase.from("profiles").update({ expo_push_token: result.data }).eq("id", userId);
+        await registerDeviceToken(userId, result.data, "android");
       }
     }
   } catch {

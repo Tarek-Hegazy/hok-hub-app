@@ -198,6 +198,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminSections")}
             />
           ) : null}
+          {show("messages.manage") ? (
+            <AdminCard
+              title="الإشعارات"
+              subtitle="إرسال إشعار جماعي لكل الأجهزة"
+              icon="notifications-outline"
+              onPress={() => navigation.navigate("AdminPush")}
+            />
+          ) : null}
           {show("users.manage") ? (
             <AdminCard
               title="إدارة المستخدمين"

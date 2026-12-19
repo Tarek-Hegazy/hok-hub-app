@@ -55,6 +55,15 @@ export default function ProfileMenuList({ theme }: Props) {
   return (
     <View style={styles.menuContainer}>
       <ThemeSwitch />
+      <TouchableOpacity
+        style={styles.menuItem}
+        onPress={() => navigation.navigate("NotificationsSettings")}
+        accessibilityRole="button"
+        accessibilityLabel="الإشعارات"
+      >
+        <Text style={styles.menuItemText}>الإشعارات</Text>
+        <Ionicons name="notifications-outline" size={19} color={theme.primary} />
+      </TouchableOpacity>
       {isAdmin && (
         <TouchableOpacity
           style={styles.menuItem}

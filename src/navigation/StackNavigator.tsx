@@ -8,6 +8,8 @@ import CustomHeader from "../components/shared/CustomHeader";
 
 // 1. استيراد شاشات الدرج هنا أيضًا
 import AboutScreen from "../screens/AboutScreen";
+import NotificationsSettingsScreen from "../screens/NotificationsSettingsScreen";
+import AdminPushScreen from "../screens/admin/AdminPushScreen";
 import ContactScreen from "../screens/ContactScreen";
 import SuggestionsScreen from "../screens/SuggestionsScreen";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
@@ -100,6 +102,11 @@ export default function StackNavigator() {
 
         {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
         <Stack.Screen name="About" component={AboutScreen} options={{ title: "عن التطبيق" }} />
+        <Stack.Screen
+          name="NotificationsSettings"
+          component={NotificationsSettingsScreen}
+          options={{ title: "الإشعارات" }}
+        />
         <Stack.Screen name="Contact" component={ContactScreen} options={{ title: "تواصل معنا" }} />
         <Stack.Screen
           name="Suggestions"
@@ -242,6 +249,13 @@ export default function StackNavigator() {
           {() => (
             <AdminRouteGuard permissionKey="users.manage">
               <AdminUsersScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminPush" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="messages.manage">
+              <AdminPushScreen />
             </AdminRouteGuard>
           )}
         </Stack.Screen>
