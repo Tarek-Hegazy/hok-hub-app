@@ -26,6 +26,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { RADIUS } from "../theme/layout";
 import { signOut } from "../services/authService";
+import useSessionPolicy from "../hooks/useSessionPolicy";
 
 function BannedScreen() {
   const { theme } = useTheme();
@@ -118,6 +119,8 @@ export default function RootNavigator() {
       profile.tags.roles.length > 0,
   );
   const dispatch = useDispatch<AppDispatch>();
+  // ٩٠ يوم خمول = خروج تلقائي (مفيش PIN/بصمة).
+  useSessionPolicy(Boolean(session?.user));
   const profileRetries = React.useRef(0);
   // (لينك استعادة كلمة المرور بيرجع بجلسة استعادة، فبنعرض شاشة كلمة مرور جديدة)
   const [recoveryMode, setRecoveryMode] = useState(readRecoveryFlag);
