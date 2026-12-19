@@ -88,7 +88,7 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
             <ImageWithFallback
               uri={offer.card_image_url}
               style={StyleSheet.absoluteFillObject}
-              contentFit="cover"
+              contentFit="contain"
             />
           ) : (
             <LinearGradient
@@ -338,7 +338,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary + "33",
     },
     // نسبة ثابتة 16:9 لكارت العرض، بدل ارتفاع ثابت بيسيب الصورة تاخد الشاشة.
-    banner: { aspectRatio: 16 / 9, overflow: "hidden" },
+    banner: { aspectRatio: 16 / 9, overflow: "hidden", backgroundColor: theme.background },
     bannerTopScrim: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },
     ownerChip: {
       position: "absolute",
