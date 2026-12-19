@@ -39,7 +39,11 @@ const POLICY_RE = /^feedback\/[0-9a-f-]{36}\/[^/]+$/;
 
 describe("buildFeedbackImagePath", () => {
   test("بيطلع مسار يطابق سياسة الـstorage", () => {
-    const path = buildFeedbackImagePath("2f1c9a3e-1b2c-4d5e-8f90-1234567890ab", 1700000000000, "abcd1234");
+    const path = buildFeedbackImagePath(
+      "2f1c9a3e-1b2c-4d5e-8f90-1234567890ab",
+      1700000000000,
+      "abcd1234",
+    );
     expect(path).toBe("feedback/2f1c9a3e-1b2c-4d5e-8f90-1234567890ab/1700000000000-abcd1234.jpg");
     expect(path).toMatch(POLICY_RE);
     expect(path.split("/")[1]).toMatch(UUID_RE);
@@ -61,9 +65,9 @@ describe("buildFeedbackImagePath", () => {
 
 describe("isFeedbackImagePath", () => {
   test("بيقبل المسار الصحيح", () => {
-    expect(
-      isFeedbackImagePath("feedback/2f1c9a3e-1b2c-4d5e-8f90-1234567890ab/1700-ab.jpg"),
-    ).toBe(true);
+    expect(isFeedbackImagePath("feedback/2f1c9a3e-1b2c-4d5e-8f90-1234567890ab/1700-ab.jpg")).toBe(
+      true,
+    );
   });
 
   test("بيرفض الفاضي وباكت تاني ومستوى زيادة", () => {
@@ -100,7 +104,9 @@ describe("collectFeedbackImagePaths", () => {
 
 describe("compressFeedbackImage", () => {
   const mockBlobSize = (bytes) => {
-    global.fetch = jest.fn(async () => ({ blob: async () => ({ size: bytes, type: "image/jpeg" }) }));
+    global.fetch = jest.fn(async () => ({
+      blob: async () => ({ size: bytes, type: "image/jpeg" }),
+    }));
   };
 
   beforeEach(() => {

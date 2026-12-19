@@ -11,7 +11,7 @@
 
 import * as FileSystem from "expo-file-system/legacy";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient";
 
 export const FEEDBACK_BUCKET = "feedback-images";
 export const FEEDBACK_IMAGE_MAX_WIDTH = 1280;
