@@ -56,6 +56,17 @@
             "android": ["en", "ar"]
           }
         }
+      ],
+      "expo-build-properties",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }\n-keepclassmembers class * { native <methods>; }\n-keep class com.facebook.react.bridge.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.facebook.react.turbomodule.core.** { *; }\n-keep class expo.modules.** { *; }"
+          }
+        }
       ]
     ],
     "runtimeVersion": "1.0.0",
