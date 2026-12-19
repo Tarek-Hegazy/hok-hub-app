@@ -149,39 +149,21 @@ export const uploadFeedbackImage = async (
   folderId: string,
 ): Promise<string> => {
   const path = buildFeedbackImagePath(folderId);
-
-  // مش بنستخدم getSession هنا: نداءها بيعمل deadlock على الويب (الـauth lock)
-  // وبيمنع أي طلب يطلع. سياسة الرفع بتسمح للزائر بالمفتاح العام، فبنستخدمه.
-  const token = SUPABASE_ANON_KEY;
-
-  const { decode } = await import("base64-arraybuffer");
   const base64 =
     compressed.base64 ??
     (await FileSystem.readAsStringAsync(compressed.uri, {
       encoding: FileSystem.EncodingType.Base64,
     }));
-  const bytes = decode(base64);
 
-  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${FEEDBACK_BUCKET}/${path}`;
-  // بنستخدم window.fetch صريح: الـpolyfill بيستبدل الـglobal بس.
-  const nativeFetch: typeof fetch =
-    typeof window !== "undefined" && typeof window.fetch === "function"
-      ? window.fetch.bind(window)
-      : fetch;
-  const response = await nativeFetch(uploadUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: SUPABASE_ANON_KEY,
-      "Content-Type": "image/jpeg",
-      "x-upsert": "false",
-    },
-    body: bytes,
+  // الرفع بيتم في edge function: رفع التخزين من العميل بيعلّق في بناء الويب
+  // (الطلب بيوصل بس الرد ما بيرجعش). نفس المسار بيشتغل على الويب والموبايل.
+  const { data, error } = await supabase.functions.invoke("upload-feedback-image", {
+    body: { image_base64: base64, content_type: "image/jpeg", path },
   });
-  if (!response.ok) {
-    throw new Error(`upload-${response.status}`);
-  }
-  return path;
+  if (error) throw new Error(error.message);
+  const returned = (data as { path?: string } | null)?.path;
+  if (!returned) throw new Error("upload-no-path");
+  return returned;
 };
 
 /** لينك موقّع مؤقت للعرض في لوحة الأدمن. */
