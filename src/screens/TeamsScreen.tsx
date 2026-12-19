@@ -461,9 +461,14 @@ export default function TeamsScreen() {
             const mine = item.id === myTeamId;
             const full = item.member_count >= 10;
             return (
+              // الكارت بيفتح بس لفريقك في تبويب «فريقي». في «فرق أخرى» الكارت
+              // مالوش أي مفعول (لا شات ولا تفاصيل ولا إعدادات) — الشغال بس زرار
+              // «طلب انضمام». قرار طارق 19 ديسمبر (180511320).
               <TouchableOpacity
                 style={[styles.card, mine && styles.myCard]}
-                onPress={() => navigation.navigate("TeamDetail", { teamId: item.id })}
+                onPress={mine ? () => navigation.navigate("TeamDetail", { teamId: item.id }) : undefined}
+                disabled={!mine}
+                activeOpacity={mine ? 0.2 : 1}
               >
                 <View style={styles.cardRow}>
                   <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
