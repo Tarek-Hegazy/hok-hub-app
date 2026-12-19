@@ -234,31 +234,6 @@ export default function AccountSettingsScreen() {
     if (tab === "account") {
       return (
         <View style={styles.tabBody}>
-          {/* حذف الحساب: مطلوب لمتجر Google Play، ولازم يبقى في الإعدادات
-              مش مخبّي في صفحة البروفايل (طارق 18 ديسمبر). */}
-          {session ? (
-            <SectionCard title="حذف الحساب">
-              <ActionRow
-                icon="trash-outline"
-                label="حذف الحساب نهائيًا"
-                danger
-                onPress={() => navigation.navigate("DeleteAccount" as never)}
-              />
-            </SectionCard>
-          ) : null}
-
-          {/* تسجيل الخروج آخر عنصر في التاب (تحت حذف الحساب) — طارق 19 ديسمبر. */}
-          {session ? (
-            <SectionCard title="الخروج">
-              <ActionRow
-                icon="log-out-outline"
-                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
-                danger
-                onPress={() => setConfirmSignOut(true)}
-              />
-            </SectionCard>
-          ) : null}
-
           <SectionCard title="الاسم">
             <Row label="اسم المستخدم" value={profile?.username ?? "—"} />
             <ActionRow
@@ -289,6 +264,30 @@ export default function AccountSettingsScreen() {
             <Row label="الإيميل" value={user?.email ?? "—"} ltr />
             <Text style={styles.hint}>للعلم فقط — مش بيتغير من هنا.</Text>
           </SectionCard>
+
+          {/* آخر التاب: حذف الحساب (مطلوب لمتجر Google Play) وتحته تسجيل
+              الخروج كآخر عنصر — طارق 19 ديسمبر. */}
+          {session ? (
+            <SectionCard title="حذف الحساب">
+              <ActionRow
+                icon="trash-outline"
+                label="حذف الحساب نهائيًا"
+                danger
+                onPress={() => navigation.navigate("DeleteAccount" as never)}
+              />
+            </SectionCard>
+          ) : null}
+
+          {session ? (
+            <SectionCard title="الخروج">
+              <ActionRow
+                icon="log-out-outline"
+                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
+                danger
+                onPress={() => setConfirmSignOut(true)}
+              />
+            </SectionCard>
+          ) : null}
         </View>
       );
     }

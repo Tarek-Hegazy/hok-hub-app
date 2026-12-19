@@ -159,7 +159,11 @@ export default function UsernameScreen() {
   const handleNext = async () => {
     const cleanedUsername = localUsername.trim();
 
-    if (!user) return;
+    if (!user) {
+      // ممنوع السكوت: لو الجلسة مش جاهزة بنقول للمستخدم بدل ما الزرار يبان ميت.
+      setValidationError("الجلسة مش جاهزة. اقفل التطبيق وافتحه تاني وجرب.");
+      return;
+    }
 
     if (!cleanedUsername || cleanedUsername.length < 3) {
       setValidationError("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
@@ -216,8 +220,14 @@ export default function UsernameScreen() {
 
       setLoading(false);
       navigation.navigate("PersonalQuestions");
-    } catch {
+    } catch (err) {
       setLoading(false);
+      const message = (err as { message?: string })?.message ?? "";
+      setValidationError(
+        message
+          ? `تعذر حفظ الاسم: ${message.slice(0, 80)}`
+          : "حدث خطأ أثناء تحديث البيانات.",
+      );
       Toast.show({
         type: "error",
         text1: "خطأ",

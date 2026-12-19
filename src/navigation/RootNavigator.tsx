@@ -5,7 +5,8 @@ import { NavigationContainer, useNavigationContainerRef } from "@react-navigatio
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
-import { fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
+import { clearProfile, fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
+import { setSession } from "../store/slices/authSlice";
 import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
@@ -126,14 +127,26 @@ export default function RootNavigator() {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "PASSWORD_RECOVERY") {
         writeRecoveryFlag(true);
         setRecoveryMode(true);
       }
+      // الجلسة في الريدكس هي اللي بتحدد الستاك (مسجل/زائر)، فلازم تتزامن مع
+      // سوبابيز في كل تغيير. من غير كده الخروج بيمسح التوكن من التخزين بس
+      // الستاك بيفضل زي ما هو والمستخدم يعلق على شاشة الإعدادات.
+      if (
+        event === "SIGNED_OUT" ||
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED"
+      ) {
+        dispatch(setSession(nextSession ?? null));
+        if (event === "SIGNED_OUT") dispatch(clearProfile());
+      }
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [dispatch]);
 
   // لينك hokhub://auth/callback: بنحوّل التوكنز لجلسة وبعدها نفتح شاشة كلمة مرور جديدة
   useEffect(
