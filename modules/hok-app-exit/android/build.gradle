@@ -8,4 +8,10 @@ version = '0.1.0'
 
 android {
   namespace "expo.modules.hokappexit"
+  // expo/android/build.gradle بيقرا versionName من كل موديول expo،
+  // فمن غيرهم البيلد بيفشل: 'android.defaultConfig.versionName' is not defined.
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
 }
