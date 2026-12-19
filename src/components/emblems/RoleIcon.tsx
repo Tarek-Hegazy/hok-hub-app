@@ -1,7 +1,7 @@
 import React from "react";
-import { Image, ImageStyle, StyleProp, View } from "react-native";
+import { Image, ImageSourcePropType, ImageStyle, StyleProp, View } from "react-native";
 
-const ICONS: Record<string, any> = {
+const ICONS: Record<string, ImageSourcePropType> = {
   fighter: require("../../assets/images/roles/fighter.png"),
   jungler: require("../../assets/images/roles/jungler.png"),
   mage: require("../../assets/images/roles/mage.png"),
@@ -14,7 +14,7 @@ const ICONS: Record<string, any> = {
  * أسماء صفوف الأركانا في الداتا: assassin / fighter / mage / marksman / tank.
  * الصفوف دي icon_url بتاعها «null» نص، فبنستخدم الملف المحلي بدلها.
  */
-const ARCANA_ICONS: Record<string, any> = {
+const ARCANA_ICONS: Record<string, ImageSourcePropType> = {
   assassin: require("../../assets/icons/roles/assassin.png"),
   fighter: require("../../assets/icons/roles/fighter.png"),
   mage: require("../../assets/icons/roles/mage.png"),

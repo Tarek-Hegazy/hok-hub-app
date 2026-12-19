@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, Pressable, Dimensions, Linking } from "react-native";
-import Carousel from "react-native-reanimated-carousel";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Dimensions,
+  Linking,
+  ImageSourcePropType,
+} from "react-native";
+import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -70,7 +78,7 @@ const BAKED_SLIDES = [
 type BakedSlide = {
   kind: "baked";
   id: string;
-  image: any;
+  image: ImageSourcePropType;
   badge: string;
   cta: string;
   target: string;
@@ -84,10 +92,11 @@ type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 type Slide = BakedSlide | RemoteSlide;
 
 export default function FeaturedCarousel() {
-  const navigation = useNavigation<any>();
+  // الوجهات جاية من الداتا كنص (action_value)، فبنوصّف اللي بنستخدمه بس.
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const { theme, mode } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
-  const carouselRef = useRef<any>(null);
+  const carouselRef = useRef<ICarouselInstance | null>(null);
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
@@ -164,8 +173,7 @@ export default function FeaturedCarousel() {
         // الوجهة بتيجي من DestinationPicker بالشكل `Route` أو `Route?key=value`.
         const destination = resolveDestination(item.action_value);
         if (destination) {
-          if (destination.params)
-            navigation.navigate(destination.route, destination.params as never);
+          if (destination.params) navigation.navigate(destination.route, destination.params);
           else navigation.navigate(destination.route);
         }
         return;
