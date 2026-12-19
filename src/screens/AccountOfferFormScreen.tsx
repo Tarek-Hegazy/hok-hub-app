@@ -18,6 +18,8 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -25,6 +27,7 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import { HOK_RANKS } from "../constants/ranks";
 import { CURRENCIES } from "../constants/currencies";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 import {
   AccountOffer,
   MAX_GALLERY_IMAGES,
@@ -45,6 +48,8 @@ export default function AccountOfferFormScreen() {
   const userId = useSelector((s: RootState) => s.auth.session?.user?.id ?? null);
 
   const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+  const isConnected = useNetworkStatus();
   const [saving, setSaving] = useState(false);
   const [existing, setExisting] = useState<AccountOffer | null>(null);
 
@@ -56,9 +61,7 @@ export default function AccountOfferFormScreen() {
   const [skinsText, setSkinsText] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [facebook, setFacebook] = useState("");
-  const [sections, setSections] = useState<OfferSection[]>([
-    { title: "وصف الحساب", body: "" },
-  ]);
+  const [sections, setSections] = useState<OfferSection[]>([{ title: "وصف الحساب", body: "" }]);
   // images[0] is the cover. Entries are remote URLs or local URIs.
   const [images, setImages] = useState<string[]>([]);
 
@@ -79,18 +82,15 @@ export default function AccountOfferFormScreen() {
         setSkinsText(String(mine.skins_count));
         setWhatsapp(mine.whatsapp_number ?? "");
         setFacebook(mine.facebook_url ?? "");
-        setSections(
-          mine.sections.length ? mine.sections : [{ title: "وصف الحساب", body: "" }]
-        );
-        const all = [mine.cover_image_url, ...mine.gallery_images].filter(
-          (u): u is string => !!u
-        );
+        setSections(mine.sections.length ? mine.sections : [{ title: "وصف الحساب", body: "" }]);
+        const all = [mine.cover_image_url, ...mine.gallery_images].filter((u): u is string => !!u);
         setImages(Array.from(new Set(all)).slice(0, MAX_GALLERY_IMAGES));
       })
       .catch(() => Toast.show({ type: "error", text1: "فشل تحميل عرضك الحالي" }))
       .finally(() => setLoading(false));
-  }, [userId]);
+  }, [userId, reloadKey]);
 
+  const confirmImage = useImageConfirm();
   const pickImages = async () => {
     const remaining = MAX_GALLERY_IMAGES - images.length;
     if (remaining <= 0) {
@@ -113,13 +113,11 @@ export default function AccountOfferFormScreen() {
       quality: 0.7,
     });
     if (result.canceled) return;
-    setImages((prev) =>
-      [...prev, ...result.assets.map((a) => a.uri)].slice(0, MAX_GALLERY_IMAGES)
-    );
+    if (!(await confirmImage(result.assets[0].uri, "صورة العرض"))) return;
+    setImages((prev) => [...prev, ...result.assets.map((a) => a.uri)].slice(0, MAX_GALLERY_IMAGES));
   };
 
-  const removeImage = (index: number) =>
-    setImages((prev) => prev.filter((_, i) => i !== index));
+  const removeImage = (index: number) => setImages((prev) => prev.filter((_, i) => i !== index));
 
   const makeCover = (index: number) =>
     setImages((prev) => {
@@ -177,23 +175,23 @@ export default function AccountOfferFormScreen() {
           whatsapp_number: whatsapp.replace(/[^0-9]/g, ""),
           facebook_url: facebook.trim() || null,
         },
-        existing?.id ?? null
+        existing?.id ?? null,
       );
       // Delete remote images that were removed/replaced.
       if (existing) {
         const before = [existing.cover_image_url, ...existing.gallery_images].filter(
-          (u): u is string => !!u
+          (u): u is string => !!u,
         );
         const removed = before.filter((u) => !finalUrls.includes(u));
         if (removed.length) await deleteOfferImages(removed);
       }
       Toast.show({ type: "success", text1: existing ? "تم تحديث عرضك" : "تم نشر عرضك" });
       navigation.replace("AccountOfferDetail", { offerId: saved.id });
-    } catch (e: any) {
+    } catch (e) {
       Toast.show({
         type: "error",
         text1: "فشل الحفظ",
-        text2: e?.message ?? "حاول مرة أخرى",
+        text2: (e as { message?: string } | null)?.message ?? "حاول مرة أخرى",
       });
     } finally {
       setSaving(false);
@@ -204,10 +202,7 @@ export default function AccountOfferFormScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <Text style={styles.hint}>عرض حساب للبيع يتطلب تسجيل دخول أولًا.</Text>
-        <TouchableOpacity
-          style={styles.saveButton}
-          onPress={() => navigation.navigate("Login")}
-        >
+        <TouchableOpacity style={styles.saveButton} onPress={() => navigation.navigate("Login")}>
           <Text style={styles.saveButtonText}>تسجيل الدخول</Text>
         </TouchableOpacity>
       </View>
@@ -217,6 +212,20 @@ export default function AccountOfferFormScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <ActivityIndicator color={theme.primary} size="large" />
+      </View>
+    );
+  }
+  // أوفلاين ومفيش عرض محفوظ: الفورم كان بيطلع فاضي ويسمح بالكتابة ثم يفشل
+  // في الحفظ. بنعرض الحالة المشتركة بدل كده.
+  if (!existing && isConnected === false) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <NoInternetState
+          onRetry={() => {
+            setLoading(true);
+            setReloadKey((k) => k + 1);
+          }}
+        />
       </View>
     );
   }
@@ -233,7 +242,11 @@ export default function AccountOfferFormScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text style={styles.label}>عنوان العرض</Text>
         <TextInput
           style={styles.input}
@@ -256,7 +269,11 @@ export default function AccountOfferFormScreen() {
                   <Text style={styles.coverBadgeText}>الغلاف</Text>
                 </View>
               )}
-              <TouchableOpacity style={styles.thumbRemove} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} onPress={() => removeImage(index)}>
+              <TouchableOpacity
+                style={styles.thumbRemove}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                onPress={() => removeImage(index)}
+              >
                 <Ionicons name="close" size={14} color={theme.onError} />
               </TouchableOpacity>
               {index !== 0 && (
@@ -308,7 +325,9 @@ export default function AccountOfferFormScreen() {
         <Text style={styles.label}>الرانك الحالي</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chipsRow}>
-            {TOP_RANKS.map((r) => chip(r.name_ar, rankKey === r.rank_key, () => setRankKey(r.rank_key)))}
+            {TOP_RANKS.map((r) =>
+              chip(r.name_ar, rankKey === r.rank_key, () => setRankKey(r.rank_key)),
+            )}
           </View>
         </ScrollView>
 
@@ -393,9 +412,7 @@ export default function AccountOfferFormScreen() {
           {saving ? (
             <ActivityIndicator color={theme.onPrimary} />
           ) : (
-            <Text style={styles.saveButtonText}>
-              {existing ? "حفظ التعديلات" : "نشر العرض"}
-            </Text>
+            <Text style={styles.saveButtonText}>{existing ? "حفظ التعديلات" : "نشر العرض"}</Text>
           )}
         </TouchableOpacity>
       </ScrollView>

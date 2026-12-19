@@ -5,14 +5,23 @@
 // الجديدة وتأكيدها بنفس قواعد شاشة التسجيل.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Platform } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Platform,
+  TextStyle,
+} from "react-native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { sendRecoveryCode, updatePassword, verifyRecoveryCode } from "../../services/authService";
+import type { RootStackParamList } from "../../navigation/types";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
 
@@ -23,7 +32,7 @@ export default function RecoveryCodeScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<AppNavigationProp>();
-  const route = useRoute<any>();
+  const route = useRoute<RouteProp<RootStackParamList, "RecoveryCode">>();
   const email: string = route.params?.email ?? "";
 
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
@@ -62,14 +71,14 @@ export default function RecoveryCodeScreen() {
   // الكود الكامل يتوزع على الخانات مرة واحدة.
   useEffect(() => {
     if (Platform.OS !== "web") return;
-    const handler = (event: any) => {
+    const handler = (event: ClipboardEvent) => {
       const text = String(event.clipboardData?.getData("text") ?? "").replace(/\D/g, "");
       if (text.length > 1) {
         event.preventDefault();
         applyFullCode(text);
       }
     };
-    const nodes = inputs.current.filter(Boolean) as any[];
+    const nodes = inputs.current.filter(Boolean) as unknown as HTMLInputElement[];
     nodes.forEach((node) => node?.addEventListener?.("paste", handler));
     return () => nodes.forEach((node) => node?.removeEventListener?.("paste", handler));
   }, [phase]);
@@ -84,7 +93,10 @@ export default function RecoveryCodeScreen() {
     // بتتفضى من القيمة القديمة عشان ما تسبش الكود كله في خانة واحدة.
     if (clean.length > 1) {
       const next = Array(CODE_LENGTH).fill("");
-      clean.slice(0, CODE_LENGTH).split("").forEach((char, i) => (next[i] = char));
+      clean
+        .slice(0, CODE_LENGTH)
+        .split("")
+        .forEach((char, i) => (next[i] = char));
       setDigits(next);
       if (error) setError(null);
       const last = Math.min(clean.length, CODE_LENGTH) - 1;
@@ -116,7 +128,8 @@ export default function RecoveryCodeScreen() {
     if (verifyError) {
       const message = String(verifyError.message ?? "");
       if (/expired/i.test(message)) setError("الكود انتهت صلاحيته. اطلب كود جديد.");
-      else if (/rate|too many|security/i.test(message)) setError("محاولات كتير. استنى شوية وجرّب تاني.");
+      else if (/rate|too many|security/i.test(message))
+        setError("محاولات كتير. استنى شوية وجرّب تاني.");
       else setError("الكود غلط. راجع الأرقام وجرّب تاني.");
       return;
     }
@@ -241,7 +254,7 @@ export default function RecoveryCodeScreen() {
             textAlign="center"
             style={[
               styles.codeBox,
-              Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null,
+              Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : null,
               digit ? styles.codeBoxFilled : null,
             ]}
             accessibilityLabel={`رقم ${index + 1} من الكود`}
@@ -256,7 +269,11 @@ export default function RecoveryCodeScreen() {
         onPress={() => void verify()}
         style={styles.primary}
       />
-      <TouchableOpacity style={styles.resend} onPress={() => void resend()} accessibilityRole="button">
+      <TouchableOpacity
+        style={styles.resend}
+        onPress={() => void resend()}
+        accessibilityRole="button"
+      >
         <Text style={[styles.resendText, seconds > 0 ? styles.resendMuted : null]}>
           {seconds > 0 ? `إعادة إرسال الكود بعد ${seconds} ثانية` : "إعادة إرسال الكود"}
         </Text>

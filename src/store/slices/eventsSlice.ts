@@ -24,18 +24,12 @@ const initialState: EventsState = {
 };
 
 // 3. دالة لجلب الأحداث النشطة فقط
-export const fetchActiveEvents = createAsyncThunk(
-  "events/fetchActive",
-  async () => {
-    const { data, error } = await supabase
-      .from("app_promotions")
-      .select("*")
-      .eq("is_active", true); // جلب الأحداث المفعلة فقط
+export const fetchActiveEvents = createAsyncThunk("events/fetchActive", async () => {
+  const { data, error } = await supabase.from("app_promotions").select("*").eq("is_active", true); // جلب الأحداث المفعلة فقط
 
-    if (error) throw error;
-    return data as AppEvent[];
-  }
-);
+  if (error) throw error;
+  return data as AppEvent[];
+});
 
 const eventsSlice = createSlice({
   name: "events",

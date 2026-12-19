@@ -5,7 +5,13 @@ import { NavigationContainer, useNavigationContainerRef } from "@react-navigatio
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
-import { fetchProfile } from "../store/slices/profileSlice";
+import { clearProfile, fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
+import { setSession } from "../store/slices/authSlice";
+import { useSystemBack } from "../hooks/useSystemBack";
+import { useAppResume } from "../hooks/useAppResume";
+import ConfirmationModal from "../components/shared/ConfirmationModal";
+import ResumeBanner from "../components/shared/ResumeBanner";
+import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
 // ... (استيراد كل شاشاتك)
@@ -18,12 +24,14 @@ import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
 import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
+import { setCurrentScreen } from "../lib/errorLog";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { RADIUS } from "../theme/layout";
 import { signOut } from "../services/authService";
+import useSessionPolicy from "../hooks/useSessionPolicy";
 
 function BannedScreen() {
   const { theme } = useTheme();
@@ -34,10 +42,7 @@ function BannedScreen() {
       <Text style={bannedStyles.text}>
         حسابك محظور من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.
       </Text>
-      <TouchableOpacity
-        style={bannedStyles.button}
-        onPress={() => void signOut()}
-      >
+      <TouchableOpacity style={bannedStyles.button} onPress={() => void signOut()}>
         <Text style={bannedStyles.buttonText}>تسجيل الخروج</Text>
       </TouchableOpacity>
     </View>
@@ -68,7 +73,10 @@ const createBannedStyles = (theme: ThemeColors) =>
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
-import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import {
+  CommunityNotificationTap,
+  initializePushNotifications,
+} from "../services/pushNotifications";
 import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -93,21 +101,29 @@ const writeRecoveryFlag = (value: boolean) => {
 
 export default function RootNavigator() {
   const session = useSelector((state: RootState) => state.auth.session);
-  const isInitialized = useSelector(
-    (state: RootState) => state.auth.isInitialized
-  );
+  const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
+  const profileError = useSelector((state: RootState) => state.profile.error);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
+  // شاشة الافتتاح تفضل حوالي ثانيتين قبل ما تدخل الهوم، عشان سطر «جاري
+  // التحميل» وجملة الذكر يبانوا (كانت بتعدي في لمحة لما التطبيق يجهز بسرعة).
+  const [splashHold, setSplashHold] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashHold(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
   const profileComplete = Boolean(
     profile &&
-      profile.age != null &&
-      profile.tags &&
-      Array.isArray(profile.tags.roles) &&
-      profile.tags.roles.length > 0,
+    profile.age != null &&
+    profile.tags &&
+    Array.isArray(profile.tags.roles) &&
+    profile.tags.roles.length > 0,
   );
   const dispatch = useDispatch<AppDispatch>();
+  // ٩٠ يوم خمول = خروج تلقائي (مفيش PIN/بصمة).
+  useSessionPolicy(Boolean(session?.user));
   const profileRetries = React.useRef(0);
   // (لينك استعادة كلمة المرور بيرجع بجلسة استعادة، فبنعرض شاشة كلمة مرور جديدة)
   const [recoveryMode, setRecoveryMode] = useState(readRecoveryFlag);
@@ -115,14 +131,42 @@ export default function RootNavigator() {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "PASSWORD_RECOVERY") {
         writeRecoveryFlag(true);
         setRecoveryMode(true);
       }
+      // الجلسة في الريدكس هي اللي بتحدد الستاك (مسجل/زائر)، فلازم تتزامن مع
+      // سوبابيز في كل تغيير. من غير كده الخروج بيمسح التوكن من التخزين بس
+      // الستاك بيفضل زي ما هو والمستخدم يعلق على شاشة الإعدادات.
+      if (
+        event === "SIGNED_OUT" ||
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED"
+      ) {
+        dispatch(setSession(nextSession ?? null));
+        if (event === "SIGNED_OUT") {
+          dispatch(clearProfile());
+          // الـNavigationContainer بيمسك الـroute الحالية، فتغيير الـkey لوحده
+          // مابيرجّعش للجذر. بنصفّر الجذر على ستاك الزائر بعد ما الستاك الجديد
+          // يترسم، عشان شاشة الإعدادات تتقفل فورًا والرئيسية تظهر.
+          let tries = 0;
+          const dropToGuest = () => {
+            tries += 1;
+            const names = navigationRef.isReady() ? navigationRef.getRootState()?.routeNames : null;
+            if (names?.includes("GuestApp")) {
+              navigationRef.resetRoot({ index: 0, routes: [{ name: "GuestApp" }] });
+            } else if (tries < 6) {
+              setTimeout(dropToGuest, 80);
+            }
+          };
+          setTimeout(dropToGuest, 40);
+        }
+      }
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [dispatch, navigationRef]);
 
   // لينك hokhub://auth/callback: بنحوّل التوكنز لجلسة وبعدها نفتح شاشة كلمة مرور جديدة
   useEffect(
@@ -137,6 +181,13 @@ export default function RootNavigator() {
   // Signed in but profile not loaded yet (first login / transient failure):
   // keep retrying instead of falling back to the guest stack, which showed
   // "زائر" with a sign-out button and skipped onboarding.
+  // أوفلاين: نعرض النسخة المتخزنة من البروفايل فورًا بدل شاشة الخطأ،
+  // والشبكة لما ترجع بتحدّثها لوحدها.
+  useEffect(() => {
+    if (!session?.user?.id || profile) return;
+    void dispatch(loadCachedProfile(session.user.id));
+  }, [session?.user?.id, profile, dispatch]);
+
   useEffect(() => {
     if (!session?.user || profile) {
       profileRetries.current = 0;
@@ -151,25 +202,55 @@ export default function RootNavigator() {
     return () => clearTimeout(timer);
   }, [session, profile, profileStatus, dispatch]);
 
-  const handleCommunityNotificationTap = useCallback((tap: CommunityNotificationTap) => {
-    if (tap.screen !== "Community") return;
-    navigationRef.navigate("MainApp", {
-      screen: "Tabs",
-      params: { screen: "Community", params: { eventId: tap.eventId } },
-    });
-  }, [navigationRef]);
+  const handleCommunityNotificationTap = useCallback(
+    (tap: CommunityNotificationTap) => {
+      if (tap.screen !== "Community") return;
+      navigationRef.navigate("MainApp", {
+        screen: "Tabs",
+        params: { screen: "Community", params: { eventId: tap.eventId } },
+      });
+    },
+    [navigationRef],
+  );
 
   useEffect(() => {
     if (!session?.user.id || !navigationReady) return;
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
-    void initializePushNotifications(session.user.id, handleCommunityNotificationTap)
-      .then((cleanup) => { if (cancelled) cleanup(); else unsubscribe = cleanup; });
-    return () => { cancelled = true; unsubscribe?.(); };
+    void initializePushNotifications(session.user.id, handleCommunityNotificationTap).then(
+      (cleanup) => {
+        if (cancelled) cleanup();
+        else unsubscribe = cleanup;
+      },
+    );
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
 
+  // زرار رجوع النظام (أندرويد الفيزيائي / رجوع المتصفح): خطوة لورا، ولو إحنا
+  // على الهوم بيطلع كونفيرم الخروج.
+  const { confirmVisible, setConfirmVisible, exitApp } = useSystemBack(
+    navigationRef,
+    navigationReady && isInitialized,
+  );
+
+  // الرجوع من الخلفية: أقل من ١٠ دقايق بنفضل في نفس الشاشة، أكتر بنفتح من الأول.
+  const handleLongAway = useCallback(() => {
+    if (!navigationRef.isReady()) return;
+    navigationRef.resetRoot({
+      index: 0,
+      routes: [{ name: session ? "MainApp" : "GuestApp" }],
+    });
+  }, [navigationRef, session]);
+  const { resuming } = useAppResume(handleLongAway);
+
+  // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
+  const sessionUserId = session?.user?.id;
   useEffect(() => {
-    if (!session || profileStatus !== "succeeded" || !profileComplete || !navigationReady) return;
+    if (!sessionUserId || profileStatus !== "succeeded" || !profileComplete || !navigationReady)
+      return;
     let active = true;
     consumeHeroesVotingRedirect()
       .then((shouldReturnToHeroes) => {
@@ -180,21 +261,21 @@ export default function RootNavigator() {
       .catch((error: unknown) => {
         console.warn("تعذر استعادة وجهة الأبطال بعد تسجيل الدخول:", error);
       });
-    return () => { active = false; };
-  }, [session?.user.id, profileStatus, profileComplete, navigationReady, navigationRef]);
-  // ✨✨✨ ضيف سطر الطباعة ده هنا ✨✨✨
-  // console.log({
-  //   isInitialized,
-  //   session: !!session, // عشان نعرض true/false بس
-  //   profileStatus,
-  //   profile, // هنشوف شكل البروفايل بالظبط
-  //   hasTags: profile?.tags?.length > 0, // هيطبع true أو false أو undefined
-  // });
-  // 👆
+    return () => {
+      active = false;
+    };
+  }, [sessionUserId, profileStatus, profileComplete, navigationReady, navigationRef]);
   return (
+    <>
     <NavigationContainer
       ref={navigationRef}
       onReady={() => setNavigationReady(true)}
+      // سجل الأخطاء بياخد اسم الشاشة من هنا عشان البصمة تفرّق بين نفس
+      // الخطأ في شاشة وشاشة تانية.
+      onStateChange={() => {
+        const route = navigationRef.getCurrentRoute?.();
+        setCurrentScreen(route?.name ?? null);
+      }}
     >
       <Stack.Navigator
         key={session ? "app-stack" : "auth-stack"}
@@ -214,8 +295,27 @@ export default function RootNavigator() {
           </Stack.Screen>
         ) : null}
         {/* --- الحالة الأولى: التحميل --- */}
-        {recoveryMode ? null : !isInitialized || (session && !profile && profileRetries.current < 5) ? (
+        {recoveryMode ? null : !isInitialized ||
+          splashHold ||
+          (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
+        ) : session && !profile ? (
+          /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */
+          <Stack.Screen name="ProfileSetup">
+            {() => (
+              <ProfileSetupScreen
+                message={profileError}
+                retrying={profileStatus === "loading"}
+                onRetry={() => {
+                  profileRetries.current = 0;
+                  dispatch(fetchProfile({ user: session.user, lastSync: null }));
+                }}
+                onSignOut={() => {
+                  void supabase.auth.signOut();
+                }}
+              />
+            )}
+          </Stack.Screen>
         ) : /* --- الحالة الثانية: مسجل الدخول --- */
         session && profile ? (
           profile.is_banned ? (
@@ -229,12 +329,8 @@ export default function RootNavigator() {
           /* --- الحالة الثالثة: زائر --- */
           // ✨ **التصحيح هنا: نضع MainApp أولاً ليكون الشاشة الافتراضية للزائر** ✨
           <>
-            <Stack.Screen name="MainApp" component={StackNavigator} />
-            <Stack.Screen
-              name="Auth"
-              component={AuthScreen}
-              options={{ presentation: "modal" }}
-            />
+            <Stack.Screen name="GuestApp" component={StackNavigator} />
+            <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: "modal" }} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
             <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
@@ -243,5 +339,22 @@ export default function RootNavigator() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+    {/* كونفيرم الخروج من التطبيق: بيطلع بس لما زرار رجوع النظام يوصل للهوم. */}
+    <ConfirmationModal
+      visible={confirmVisible}
+      title="الخروج من التطبيق"
+      message="هل أنت متأكد إنك عايز تخرج من التطبيق؟"
+      confirmText="خروج"
+      cancelText="إلغاء"
+      destructive
+      onConfirm={() => {
+        setConfirmVisible(false);
+        exitApp();
+      }}
+      onCancel={() => setConfirmVisible(false)}
+    />
+    {/* بانر الرجوع من الخلفية. */}
+    <ResumeBanner visible={resuming} />
+    </>
   );
 }

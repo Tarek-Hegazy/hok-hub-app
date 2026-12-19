@@ -13,19 +13,16 @@ const initialState: SectionViewsState = {
   status: "idle",
 };
 
-export const fetchSectionViews = createAsyncThunk(
-  "sectionViews/fetchAll",
-  async () => {
-    const { data, error } = await supabase.from("section_views").select("*");
-    if (error) throw error;
+export const fetchSectionViews = createAsyncThunk("sectionViews/fetchAll", async () => {
+  const { data, error } = await supabase.from("section_views").select("*");
+  if (error) throw error;
 
-    const viewsRecord: Record<string, number> = {};
-    for (const item of data) {
-      viewsRecord[item.section_key] = item.view_count;
-    }
-    return viewsRecord;
+  const viewsRecord: Record<string, number> = {};
+  for (const item of data) {
+    viewsRecord[item.section_key] = item.view_count;
   }
-);
+  return viewsRecord;
+});
 
 const sectionViewsSlice = createSlice({
   name: "sectionViews",

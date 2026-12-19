@@ -89,7 +89,13 @@ const formatLaneText = (rawLane: unknown): string => {
   return "";
 };
 
-export default function HeroListRow({ hero, onPress, onVotePress, isVoted = false, voteDisabled = false }: Props) {
+export default function HeroListRow({
+  hero,
+  onPress,
+  onVotePress,
+  isVoted = false,
+  voteDisabled = false,
+}: Props) {
   const { theme } = useTheme();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -103,56 +109,59 @@ export default function HeroListRow({ hero, onPress, onVotePress, isVoted = fals
   return (
     <View style={styles.container}>
       <Pressable
-        style={({ pressed }) => [styles.rowPressable, pressed && { opacity: 0.9, backgroundColor: theme.surfaceElevated }]}
+        style={({ pressed }) => [
+          styles.rowPressable,
+          pressed && { opacity: 0.9, backgroundColor: theme.surfaceElevated },
+        ]}
         onPress={onPress}
       >
-      {/* Tier */}
+        {/* Tier */}
 
-      <View
-        style={[
-          styles.tierContainer,
-          {
-            borderColor: getTierColor(hero.tier, theme),
-          },
-        ]}
-      >
-        <Text
+        <View
           style={[
-            styles.tierText,
+            styles.tierContainer,
             {
-              color: getTierColor(hero.tier, theme),
+              borderColor: getTierColor(hero.tier, theme),
             },
           ]}
         >
-          {hero.tier || "-"}
-        </Text>
-      </View>
+          <Text
+            style={[
+              styles.tierText,
+              {
+                color: getTierColor(hero.tier, theme),
+              },
+            ]}
+          >
+            {hero.tier || "-"}
+          </Text>
+        </View>
 
-      {/* Content */}
+        {/* Content */}
 
-      <View style={styles.content}>
-        <Text numberOfLines={2} style={styles.name}>
-          {heroName}
-        </Text>
+        <View style={styles.content}>
+          <Text numberOfLines={2} style={styles.name}>
+            {heroName}
+          </Text>
 
-        <Text numberOfLines={2} style={styles.subtitle}>
-          {roles}
-          {lane ? (
-            <Text style={styles.lane}>
-              {" - "}
-              {lane}
-            </Text>
-          ) : null}
-        </Text>
-      </View>
+          <Text numberOfLines={2} style={styles.subtitle}>
+            {roles}
+            {lane ? (
+              <Text style={styles.lane}>
+                {" - "}
+                {lane}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
 
-      {/* Hero Image */}
+        {/* Hero Image */}
 
-      <ImageWithFallback
-        uri={hero.image_url || hero.full_image_url}
-        style={styles.image}
-        contentFit="cover"
-      />
+        <ImageWithFallback
+          uri={hero.image_url || hero.full_image_url}
+          style={styles.image}
+          contentFit="cover"
+        />
       </Pressable>
       {onVotePress ? (
         <TouchableOpacity
@@ -164,7 +173,11 @@ export default function HeroListRow({ hero, onPress, onVotePress, isVoted = fals
           hitSlop={8}
           disabled={voteDisabled}
         >
-          <Ionicons name={isVoted ? "heart" : "heart-outline"} size={22} color={isVoted ? theme.error : theme.primary} />
+          <Ionicons
+            name={isVoted ? "heart" : "heart-outline"}
+            size={22}
+            color={isVoted ? theme.error : theme.primary}
+          />
         </TouchableOpacity>
       ) : null}
     </View>

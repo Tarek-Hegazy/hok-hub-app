@@ -6,12 +6,12 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  Button,
   Linking,
   Dimensions,
   TouchableOpacity,
 } from "react-native";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { AppDispatch } from "../store/store";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
@@ -21,11 +21,10 @@ import { RootStackParamList } from "../navigation/types";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import AppLoader from "../components/shared/AppLoader";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { fetchAllChargeOffers } from "../store/slices/chargeOffersSlice";
 import { ThemeColors } from "../theme/theme";
-import {
-  getAccountTypeNameColors,
-  getCommunityAccountType,
-} from "../constants/communityRoles";
 
 type OfferDetailRouteProp = RouteProp<RootStackParamList, "OfferDetail">;
 
@@ -36,21 +35,14 @@ export default function OfferDetailScreen() {
 
   const styles = createStyles(theme);
 
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
   const { status } = useSelector((state: RootState) => state.chargeOffers);
-  if (status === "loading" || status === "idle") {
-    return (
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <AppLoader visible={true} mode="inline" text="جاري تحميل التفاصيل..." />
-      </View>
-    );
-  }
-
+  // العرض بنقراه قبل فرع التحميل عشان نعرف: فيه كاش ولا لأ.
   const offer = useSelector((state: RootState) =>
     state.chargeOffers.offers.find((o) => o.id === offerId),
   );
-  const allPaymentOptions = useSelector(
-    (state: RootState) => state.paymentOptions.options,
-  );
+  const allPaymentOptions = useSelector((state: RootState) => state.paymentOptions.options);
 
   // --- 🔹 1. (هنا التعديل الأهم) 🔹 ---
   // (بقى عندنا state واحد بس للصورة اللي هندوس عليها)
@@ -61,6 +53,23 @@ export default function OfferDetailScreen() {
     if (!selectedImageUrl) return [];
     return [{ url: selectedImageUrl }];
   }, [selectedImageUrl]);
+
+  if (status === "loading" || status === "idle") {
+    // أوفلاين ومفيش نسخة محفوظة من العرض: مفيش أي حاجة هتوصل، فبدل اللودر
+    // الأبدي بنعرض حالة «مفيش اتصال» المشتركة. لو فيه كاش، اللودر بيكمّل عادي.
+    if (isConnected === false && !offer) {
+      return (
+        <View style={[styles.center, { backgroundColor: theme.background }]}>
+          <NoInternetState onRetry={() => void dispatch(fetchAllChargeOffers())} />
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <AppLoader visible={true} mode="inline" text="جاري تحميل التفاصيل..." />
+      </View>
+    );
+  }
   // --- ----------------------- ---
 
   // (باقي الدوال زي ما هي)
@@ -72,7 +81,7 @@ export default function OfferDetailScreen() {
     if (offer?.whatsapp_number) {
       const phone = offer.whatsapp_number.replace(/[^0-9]/g, "");
       const text = encodeURIComponent(
-        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.owner_username || offer.company_name} على HokHub.`
+        `مرحبًا، أنا مهتم بعرض الشحن «${offer.offer_title}» من ${offer.owner_username || offer.company_name} على HokHub.`,
       );
       Linking.openURL(`https://wa.me/${phone}?text=${text}`);
     }
@@ -87,13 +96,10 @@ export default function OfferDetailScreen() {
     }
   };
 
-
   if (!offer) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={[styles.title, { color: theme.textPrimary }]}>
-          العرض غير موجود
-        </Text>
+        <Text style={[styles.title, { color: theme.textPrimary }]}>العرض غير موجود</Text>
         <Text style={[styles.description, { color: theme.textSecondary }]}>
           ربما تم حذف هذا العرض.
         </Text>
@@ -102,34 +108,28 @@ export default function OfferDetailScreen() {
   }
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <ScrollView style={[styles.container, { backgroundColor: theme.background }]}>
       {/* 1. كارت الشركة */}
-      <View
-        style={styles.companyCard}
-      >
+      <View style={styles.companyCard}>
         {/* 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹 */}
-        <OwnerIdentityRow
-          ownerId={offer.owner_id}
-          username={offer.owner_username || offer.company_name}
-          avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
-          accountType={offer.owner_account_type}
-          size={44}
-        />
+        <View style={styles.ownerRow}>
+          <OwnerIdentityRow
+            ownerId={offer.owner_id}
+            username={offer.owner_username || offer.company_name}
+            avatarUrl={offer.owner_avatar_url || offer.company_logo_url}
+            accountType={offer.owner_account_type}
+            size={28}
+          />
+        </View>
       </View>
 
       {/* 2. عنوان العرض */}
-      <Text style={[styles.title, { color: theme.accent }]}>
-        {offer.offer_title}
-      </Text>
+      <Text style={[styles.title, { color: theme.accent }]}>{offer.offer_title}</Text>
 
       {/* 3. أسعار الشحن */}
       {offer.pricing && offer.pricing.length > 0 ? (
         <View style={styles.pricingBox}>
-          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
-            أسعار الشحن
-          </Text>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>أسعار الشحن</Text>
           {offer.pricing.map((row, index) => {
             const match = row.price.match(/^(\d[\d.,]*)\s*(.*)$/);
             const labelMatch = row.label.match(/^(\d[\d.,]*)\s*(.*)$/);
@@ -147,9 +147,7 @@ export default function OfferDetailScreen() {
                     row.label
                   )}
                 </Text>
-                <Text style={[styles.pricingFor, { color: theme.textSecondary }]}>
-                  بسعر
-                </Text>
+                <Text style={[styles.pricingFor, { color: theme.textSecondary }]}>بسعر</Text>
                 <Text style={styles.pricingPrice}>
                   <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>
                     {match ? match[1] : row.price}
@@ -182,10 +180,7 @@ export default function OfferDetailScreen() {
           <View style={styles.imagesContainer}>
             {offer.offer_images.map((imgUri, index) => (
               // 🔹 (الضغطة هنا بتحدد الصورة دي) 🔹
-              <TouchableOpacity
-                key={index}
-                onPress={() => setSelectedImageUrl(imgUri)}
-              >
+              <TouchableOpacity key={index} onPress={() => setSelectedImageUrl(imgUri)}>
                 <ImageWithFallback uri={imgUri} style={styles.extraImage} />
               </TouchableOpacity>
             ))}
@@ -194,9 +189,7 @@ export default function OfferDetailScreen() {
       )}
 
       {/* ... (باقي الكود زي ما هو) ... */}
-      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
-        طرق الدفع المتاحة
-      </Text>
+      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>طرق الدفع المتاحة</Text>
       <View style={styles.paymentsContainer}>
         {availablePayments.map((opt) => (
           <ImageWithFallback
@@ -212,9 +205,7 @@ export default function OfferDetailScreen() {
           </Text>
         )}
       </View>
-      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
-        تواصل مع البائع
-      </Text>
+      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>تواصل مع البائع</Text>
       {/* --- 🔹 (هنا التعديل) 🔹 --- */}
       <View style={styles.buttonsContainer}>
         {offer.whatsapp_number && (
@@ -226,10 +217,7 @@ export default function OfferDetailScreen() {
           </TouchableOpacity>
         )}
         {offer.facebook_url && (
-          <TouchableOpacity
-            style={[styles.contactButton, styles.appButton]}
-            onPress={openFacebook}
-          >
+          <TouchableOpacity style={[styles.contactButton, styles.appButton]} onPress={openFacebook}>
             <Text style={styles.appButtonText}>حساب فيسبوك</Text>
           </TouchableOpacity>
         )}
@@ -270,6 +258,7 @@ const createStyles = (theme: ThemeColors) =>
     companyName: {
       ...TYPOGRAPHY.h4,
     },
+    ownerRow: { flexDirection: "row", width: "100%" },
     title: {
       ...TYPOGRAPHY.h3,
       fontSize: 19,
@@ -295,7 +284,14 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.border,
     },
-    pricingLabel: { ...TYPOGRAPHY.body, fontSize: 15, lineHeight: 22, fontFamily: APP_FONT.bold, flex: 1, textAlign: "right" },
+    pricingLabel: {
+      ...TYPOGRAPHY.body,
+      fontSize: 15,
+      lineHeight: 22,
+      fontFamily: APP_FONT.bold,
+      flex: 1,
+      textAlign: "right",
+    },
     pricingFor: { ...TYPOGRAPHY.caption, fontSize: 13 },
     pricingPrice: { ...TYPOGRAPHY.body, fontSize: 15, lineHeight: 22 },
     sectionTitle: {
@@ -360,12 +356,16 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
     },
     whatsappButtonText: {
-      ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19, // 🔹 (الفونت بتاعك)
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: 13,
+      lineHeight: 19, // 🔹 (الفونت بتاعك)
       color: theme.onWhatsapp,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولـد)
     },
     appButtonText: {
-      ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19,
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: 13,
+      lineHeight: 19,
       color: theme.onPrimary,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },

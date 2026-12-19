@@ -34,14 +34,20 @@ import UserName from "../shared/UserName";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import { fetchTeamTagForUser } from "../../services/teams";
-import { getAccountTypeBadgeColors, getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
+import {
+  getAccountTypeBadgeColors,
+  getAccountTypeLabelFromStyles,
+} from "../../services/accountTypeStyles";
 import TeamTagBadge from "../shared/TeamTagBadge";
 
-interface Props { visible: boolean; author: CommunityAuthor | null; onClose: () => void }
-
+interface Props {
+  visible: boolean;
+  author: CommunityAuthor | null;
+  onClose: () => void;
+}
 
 export default function PublicProfileBottomSheet({ visible, author, onClose }: Props) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   useAccountTypeStyles();
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);
@@ -52,18 +58,30 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   useEffect(() => {
     let alive = true;
     setTeamTag(null);
-    if (!author?.id) return () => { alive = false; };
-    void fetchTeamTagForUser(author.id).then((value) => { if (alive) setTeamTag(value); });
-    return () => { alive = false; };
+    if (!author?.id)
+      return () => {
+        alive = false;
+      };
+    void fetchTeamTagForUser(author.id).then((value) => {
+      if (alive) setTeamTag(value);
+    });
+    return () => {
+      alive = false;
+    };
   }, [author?.id]);
 
   const communityAccountType = getCommunityAccountType(author?.account_type);
   const accountTypeLabel = communityAccountType
-    ? getAccountTypeLabelFromStyles(communityAccountType) ?? ACCOUNT_TYPE_LABELS[communityAccountType]
+    ? (getAccountTypeLabelFromStyles(communityAccountType) ??
+      ACCOUNT_TYPE_LABELS[communityAccountType])
     : "";
-  const accountBadgeColors = communityAccountType ? getAccountTypeBadgeColors(communityAccountType) : null;
+  const accountBadgeColors = communityAccountType
+    ? getAccountTypeBadgeColors(communityAccountType)
+    : null;
   const rank: HokRank | null = author?.rank ? { ...author.rank, rank_key: "community" } : null;
-  const heroName = allHeroes.find((hero) => String(hero.id) === String(author?.tags?.main_hero_id ?? ""))?.name?.ar ?? null;
+  const heroName =
+    allHeroes.find((hero) => String(hero.id) === String(author?.tags?.main_hero_id ?? ""))?.name
+      ?.ar ?? null;
   const roles = author?.tags?.roles ?? [];
 
   // The row under the name holds the rank and the ID; every hero and role chip
@@ -73,179 +91,278 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
     try {
       await Clipboard.setStringAsync(author.short_id);
       Toast.show({ type: "success", text1: "تم نسخ المعرّف", text2: `ID: ${author.short_id}` });
-    } catch (error) {
+    } catch {
       Toast.show({ type: "error", text1: "تعذر نسخ المعرّف", text2: "حاول مرة أخرى." });
     }
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} padding={0} handleSpacing={8} maxHeightRatio={0.9}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}>
-            {author && <>
-              <ImageBackground
-                source={backgroundFailed ? getProfileBackground(null) : getProfileBackground(author.active_background_id)}
-                style={styles.profileHeaderContainer}
-                imageStyle={styles.profileBackgroundImage}
-                resizeMode="cover"
-                onError={() => setBackgroundFailed(true)}
-              >
-                <View style={styles.headerOverlay}>
-                  <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.72)"]} locations={[0, 0.5, 1]} style={styles.identityScrim} />
-                  <LinearGradient pointerEvents="none" colors={["transparent", theme.background]} locations={[0, 1]} style={styles.bottomFade} />
-                  <View style={styles.userInfoContainer}>
-                    <AdminRing accountType={author.account_type} radius={35} variant="b">
-                      <UserAvatar avatarUri={author.avatar_url} border={null} size={70} showBorder={!isAdminAccount(author.account_type)} />
-                    </AdminRing>
-                    <View style={styles.userInfoText}>
-                      <View style={styles.nameAndBadgeContainer}>
-                        {/* الشيت ده بيقعد على صورة وسكريم غامق، فالاسم بياخد نسخة الدارك
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      padding={0}
+      handleSpacing={8}
+      maxHeightRatio={0.9}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
+      >
+        {author && (
+          <>
+            <ImageBackground
+              source={
+                backgroundFailed
+                  ? getProfileBackground(null)
+                  : getProfileBackground(author.active_background_id)
+              }
+              style={styles.profileHeaderContainer}
+              imageStyle={styles.profileBackgroundImage}
+              resizeMode="cover"
+              onError={() => setBackgroundFailed(true)}
+            >
+              <View style={styles.headerOverlay}>
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.72)"]}
+                  locations={[0, 0.5, 1]}
+                  style={styles.identityScrim}
+                />
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={["transparent", theme.background]}
+                  locations={[0, 1]}
+                  style={styles.bottomFade}
+                />
+                <View style={styles.userInfoContainer}>
+                  <AdminRing accountType={author.account_type} radius={35} variant="b">
+                    <UserAvatar
+                      avatarUri={author.avatar_url}
+                      border={null}
+                      size={70}
+                      showBorder={!isAdminAccount(author.account_type)}
+                    />
+                  </AdminRing>
+                  <View style={styles.userInfoText}>
+                    <View style={styles.nameAndBadgeContainer}>
+                      {/* الشيت ده بيقعد على صورة وسكريم غامق، فالاسم بياخد نسخة الدارك
                             من جدول ألوان الأنواع في الثيمين — نفس المصدر اللي كل شاشة بتقرأ منه. */}
-                        <UserName
-                          name={author.username}
-                          accountType={author.account_type}
-                          surface="image"
-                          bold={isAdminAccount(author.account_type)}
-                          style={styles.username}
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          minimumFontScale={0.65}
-                        />
-                        <TeamTagBadge tag={teamTag} compact />
-                        {!!accountTypeLabel && (
-                          <Text
-                            style={[
-                              styles.communityRoleBadge,
-                              accountBadgeColors
-                                ? { backgroundColor: accountBadgeColors.bg, borderColor: accountBadgeColors.bg, color: accountBadgeColors.fg }
-                                : null,
-                            ]}
-                          >
-                            {accountTypeLabel}
-                          </Text>
-                        )}
-                      </View>
-                      {/* One line under the name: rank, team tag, the hero and role
+                      <UserName
+                        name={author.username}
+                        accountType={author.account_type}
+                        surface="image"
+                        bold={isAdminAccount(author.account_type)}
+                        style={styles.username}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.65}
+                      />
+                      <TeamTagBadge tag={teamTag} compact />
+                      {!!accountTypeLabel && (
+                        <Text
+                          style={[
+                            styles.communityRoleBadge,
+                            accountBadgeColors
+                              ? {
+                                  backgroundColor: accountBadgeColors.bg,
+                                  borderColor: accountBadgeColors.bg,
+                                  color: accountBadgeColors.fg,
+                                }
+                              : null,
+                          ]}
+                        >
+                          {accountTypeLabel}
+                        </Text>
+                      )}
+                    </View>
+                    {/* One line under the name: rank, team tag, the hero and role
                           chips, then the ID. The ID is the first thing that gives
                           way when the line runs out of room. */}
-                      <View style={styles.metaRow}>
-                        {rank && (
-                          <View style={styles.rankChip}>
-                            <RankBadge rank={rank} size={20} />
-                            <Text style={styles.subtitleText} numberOfLines={1}>{rank.name_ar}</Text>
-                          </View>
-                        )}
-                        <Pressable style={styles.idContainer} onPress={() => void copyId()} disabled={!author.short_id} accessibilityRole="button" accessibilityLabel="نسخ معرّف المستخدم">
-                          <Ionicons name="copy-outline" size={12} color={theme.onImage} />
-                          <Text style={styles.shortId} numberOfLines={1}>{author.short_id ?? "—"}</Text>
-                        </Pressable>
-                      </View>
+                    <View style={styles.metaRow}>
+                      {rank && (
+                        <View style={styles.rankChip}>
+                          <RankBadge rank={rank} size={20} />
+                          <Text style={styles.subtitleText} numberOfLines={1}>
+                            {rank.name_ar}
+                          </Text>
+                        </View>
+                      )}
+                      <Pressable
+                        style={styles.idContainer}
+                        onPress={() => void copyId()}
+                        disabled={!author.short_id}
+                        accessibilityRole="button"
+                        accessibilityLabel="نسخ معرّف المستخدم"
+                      >
+                        <Ionicons name="copy-outline" size={12} color={theme.onImage} />
+                        <Text style={styles.shortId} numberOfLines={1}>
+                          {author.short_id ?? "—"}
+                        </Text>
+                      </Pressable>
                     </View>
                   </View>
                 </View>
-              </ImageBackground>
+              </View>
+            </ImageBackground>
 
-              {(!!heroName || roles.length > 0) && (
-                <View style={styles.tagsContainer}>
-                  {!!heroName && <View style={styles.tagChip}><Text style={styles.tagChipText}>{heroName}</Text></View>}
-                  {roles.map((role) => (
-                    <View key={role} style={styles.tagChip}><Text style={styles.tagChipText}>{role}</Text></View>
-                  ))}
-                </View>
-              )}
-            </>}
-          </ScrollView>
-          <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
-            <Text style={styles.closeText}>إغلاق</Text>
-          </Pressable>
+            {(!!heroName || roles.length > 0) && (
+              <View style={styles.tagsContainer}>
+                {!!heroName && (
+                  <View style={styles.tagChip}>
+                    <Text style={styles.tagChipText}>{heroName}</Text>
+                  </View>
+                )}
+                {roles.map((role) => (
+                  <View key={role} style={styles.tagChip}>
+                    <Text style={styles.tagChipText}>{role}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        )}
+      </ScrollView>
+      <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
+        <Text style={styles.closeText}>إغلاق</Text>
+      </Pressable>
     </BottomSheet>
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  scrollContent: { paddingBottom: 0 },
-  profileHeaderContainer: { width: "100%", height: 240, backgroundColor: theme.surface, overflow: "hidden" },
-  profileBackgroundImage: { resizeMode: "cover" },
-  headerOverlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", paddingBottom: 14 },
-  // The identity row stands on this scrim, so it stays dark enough for white
-  // type even in light mode, where the fade below washes the band to cream.
-  identityScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "78%" },
-  // The band has to dissolve into the cream page rather than stop on a grey
-  // line, but the fade only covers the bottom strip the text does not use.
-  bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 30 },
-  userInfoContainer: { flexDirection: "row-reverse", alignItems: "flex-end", paddingHorizontal: 20, gap: 14 },
-  userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 4 },
-  nameAndBadgeContainer: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
-  username: {
-    fontFamily: APP_FONT.bold,
-    fontSize: 24,
-    lineHeight: 34,
-    color: "#FFFFFF",
-    flexShrink: 1,
-    textShadowColor: "rgba(0,0,0,0.65)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 10,
-  },
-  communityRoleBadge: {
-    fontFamily: APP_FONT.bold,
-    fontSize: 9,
-    lineHeight: 12,
-    color: "#FFFFFF",
-    backgroundColor: "rgba(20,24,33,0.82)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)",
-    paddingHorizontal: 4,
-    paddingVertical: 0,
-    borderRadius: 4,
-    overflow: "hidden",
-  },
-  // A single line that never wraps: chips keep their size, the ID shrinks and
-  // drops its text before anything else does.
-  metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5, maxWidth: "100%", overflow: "hidden" },
-  // Every chip can give up a little width with an ellipsis, and the ID gives up
-  // the most, so nothing is ever sliced down the middle.
-  rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 0 },
-  tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, paddingHorizontal: 18, paddingTop: 12 },
-  subtitleText: {
-    fontFamily: APP_FONT.semibold,
-    fontSize: 11,
-    lineHeight: 18,
-    color: "#FFFFFF",
-    flexShrink: 1,
-    textShadowColor: "rgba(0,0,0,0.8)",
-    textShadowRadius: 4,
-  },
-  idContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    flexShrink: 0,
-    backgroundColor: "rgba(0,0,0,0.72)",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 7,
-  },
-  shortId: { fontFamily: APP_FONT.regular, fontSize: 10.5, lineHeight: 16, color: "#FFFFFF", writingDirection: "ltr", flexShrink: 1 },
-  tagChip: {
-    flexShrink: 0,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.goldRim,
-    borderRadius: CHIP.borderRadius,
-    paddingHorizontal: CHIP.paddingHorizontal,
-    paddingVertical: CHIP.paddingVertical,
-  },
-  tagChipText: { fontFamily: CHIP.fontFamily, fontSize: CHIP.fontSize, lineHeight: CHIP.lineHeight, color: theme.textPrimary },
-  closeButton: {
-    marginHorizontal: 18,
-    marginTop: 12,
-    marginBottom: 8,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: theme.goldBorder,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.surface,
-  },
-  closeText: { fontFamily: APP_FONT.bold, fontSize: 13, lineHeight: 22, color: theme.textPrimary },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    scrollContent: { paddingBottom: 0 },
+    profileHeaderContainer: {
+      width: "100%",
+      height: 240,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+    },
+    profileBackgroundImage: { resizeMode: "cover" },
+    headerOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      justifyContent: "flex-end",
+      paddingBottom: 14,
+    },
+    // The identity row stands on this scrim, so it stays dark enough for white
+    // type even in light mode, where the fade below washes the band to cream.
+    identityScrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "78%" },
+    // The band has to dissolve into the cream page rather than stop on a grey
+    // line, but the fade only covers the bottom strip the text does not use.
+    bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 30 },
+    userInfoContainer: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-end",
+      paddingHorizontal: 20,
+      gap: 14,
+    },
+    userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 4 },
+    nameAndBadgeContainer: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      maxWidth: "100%",
+    },
+    username: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 24,
+      lineHeight: 34,
+      color: "#FFFFFF",
+      flexShrink: 1,
+      textShadowColor: "rgba(0,0,0,0.65)",
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 10,
+    },
+    communityRoleBadge: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 9,
+      lineHeight: 12,
+      color: "#FFFFFF",
+      backgroundColor: "rgba(20,24,33,0.82)",
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.4)",
+      paddingHorizontal: 4,
+      paddingVertical: 0,
+      borderRadius: 4,
+      overflow: "hidden",
+    },
+    // A single line that never wraps: chips keep their size, the ID shrinks and
+    // drops its text before anything else does.
+    metaRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      maxWidth: "100%",
+      overflow: "hidden",
+    },
+    // Every chip can give up a little width with an ellipsis, and the ID gives up
+    // the most, so nothing is ever sliced down the middle.
+    rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 0 },
+    tagsContainer: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 6,
+      paddingHorizontal: 18,
+      paddingTop: 12,
+    },
+    subtitleText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11,
+      lineHeight: 18,
+      color: "#FFFFFF",
+      flexShrink: 1,
+      textShadowColor: "rgba(0,0,0,0.8)",
+      textShadowRadius: 4,
+    },
+    idContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      flexShrink: 0,
+      backgroundColor: "rgba(0,0,0,0.72)",
+      paddingHorizontal: 7,
+      paddingVertical: 3,
+      borderRadius: 7,
+    },
+    shortId: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10.5,
+      lineHeight: 16,
+      color: "#FFFFFF",
+      writingDirection: "ltr",
+      flexShrink: 1,
+    },
+    tagChip: {
+      flexShrink: 0,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.goldRim,
+      borderRadius: CHIP.borderRadius,
+      paddingHorizontal: CHIP.paddingHorizontal,
+      paddingVertical: CHIP.paddingVertical,
+    },
+    tagChipText: {
+      fontFamily: CHIP.fontFamily,
+      fontSize: CHIP.fontSize,
+      lineHeight: CHIP.lineHeight,
+      color: theme.textPrimary,
+    },
+    closeButton: {
+      marginHorizontal: 18,
+      marginTop: 12,
+      marginBottom: 8,
+      height: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.surface,
+    },
+    closeText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      lineHeight: 22,
+      color: theme.textPrimary,
+    },
+  });

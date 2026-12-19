@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { isAppActive } from "../lib/appLifecycle";
 import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
+import useUiStrings from "../hooks/useUiStrings";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { APP_FONT } from "../theme/typography";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -49,9 +51,7 @@ const TabBarButton = ({
   if (isFocused) {
     finalIconName = baseIconName;
   } else {
-    finalIconName = `${baseIconName}-outline` as React.ComponentProps<
-      typeof Ionicons
-    >["name"];
+    finalIconName = `${baseIconName}-outline` as React.ComponentProps<typeof Ionicons>["name"];
   }
 
   const tint = isFocused ? theme.barActive : theme.barIdle;
@@ -66,8 +66,10 @@ const TabBarButton = ({
       <View style={styles.iconWrap}>
         <Ionicons name={finalIconName} size={23} color={tint} />
         {badgeCount && badgeCount > 0 ? (
-          <View style={[styles.countBadge, { backgroundColor: theme.error }]}>
-            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
+          <View style={[styles.countBadge, { backgroundColor: "#B93A3A" }]}>
+            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>
+              {badgeCount > 99 ? "99+" : badgeCount}
+            </Text>
           </View>
         ) : badge ? (
           <View style={[styles.dotBadge, { backgroundColor: theme.error }]} />
@@ -76,7 +78,9 @@ const TabBarButton = ({
       <Text style={[styles.tabLabel, { color: tint }]} numberOfLines={1}>
         {label}
       </Text>
-      <View style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]} />
+      <View
+        style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]}
+      />
     </TouchableOpacity>
   );
 };
@@ -88,7 +92,8 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
     style={styles.centralButtonContainer}
     onPress={onPress}
   >
-    <View style={[styles.centralHalo, { borderColor: `${theme.barActive}29` }]} />
+    {/* الحلقة التانية (centralHalo) اتشالت: طارق شافها بوردر زيادة حوالين
+        أيقونة الأحداث. الحلقة الذهبية على القرص + الجلو هما اللي فاضلين. */}
     <View
       style={[
         styles.centralDiscWrap,
@@ -109,8 +114,18 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
   </TouchableOpacity>
 );
 
+const TAB_STRINGS: Record<string, string> = {
+  "tab.home": "الرئيسية",
+  "tab.events": "الأحداث",
+  "tab.teams": "الفرق",
+  "tab.charge": "الشركاء",
+  "tab.profile": "الحساب",
+};
+
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const { theme, mode } = useTheme();
+  // أسماء التابات من ui_strings، والافتراضي هو اللي تحت.
+  const tabStrings = useUiStrings(TAB_STRINGS);
   const insets = useSafeAreaInsets();
   const session = useSelector((s: RootState) => s.auth.session);
   const [hasTeamRequests, setHasTeamRequests] = useState(false);
@@ -159,7 +174,9 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(1);
-      const newestRequestAt = newestRequest?.[0]?.created_at ? String(newestRequest[0].created_at) : "";
+      const newestRequestAt = newestRequest?.[0]?.created_at
+        ? String(newestRequest[0].created_at)
+        : "";
       const requestsSeen = myTeam?.id
         ? await AsyncStorage.getItem(`team-requests-seen-${myTeam.id}`)
         : null;
@@ -168,11 +185,18 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       }
     };
     void check();
-    const timer = setInterval(() => void check(), 30000);
+    // شارات الطلبات/الرسائل مش محتاجة دقة ٣٠ ثانية — ١٢٠ ثانية كفاية وبتوفر طلبات.
+    const timer = setInterval(() => {
+      if (isAppActive()) void check();
+    }, 120000);
     // Reading the chat or the requests screen must clear the dot immediately,
     // not on the next 30s tick.
     const unsubscribe = onTeamBadgesChanged(() => void check());
-    return () => { cancelled = true; clearInterval(timer); unsubscribe(); };
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, [session?.user.id, state.index]);
 
   const isDark = mode === "dark";
@@ -187,18 +211,22 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         end={{ x: 1, y: 0 }}
         style={styles.topRule}
       />
-      {isDark ? <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} /> : <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />}
+      {isDark ? (
+        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} />
+      ) : (
+        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />
+      )}
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
-          label="الرئيسية"
+          label={tabStrings["tab.home"]}
           iconName="home"
           onPress={() => navigation.navigate("الرئيسية")}
           isFocused={state.index === 0}
           theme={theme}
         />
         <TabBarButton
-          label="الشحن"
+          label={tabStrings["tab.charge"]}
           iconName="diamond-outline"
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
@@ -211,7 +239,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           isFocused={state.index === 2}
         />
         <TabBarButton
-          label="الفرق"
+          label={tabStrings["tab.teams"]}
           iconName="people"
           onPress={() => navigation.navigate("الفرق")}
           isFocused={state.index === 3}
@@ -220,7 +248,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           badgeCount={unreadMessages}
         />
         <TabBarButton
-          label="الحساب"
+          label={tabStrings["tab.profile"]}
           iconName="person-circle"
           onPress={() => navigation.navigate("الحساب")}
           isFocused={state.index === 4}

@@ -1,8 +1,6 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
-// import HeroesScreen from "../screens/HeroesScreen";
-// import PartnersScreen from "../screens/PartnersScreen";
 import CommunityScreen from "../screens/CommunityScreen"; // <-- ضيف السطر ده
 import ChatScreen from "../screens/TeamsScreen"; // <-- وضيف السطر ده
 import ProfileScreen from "../screens/ProfileScreen";
@@ -20,10 +18,8 @@ export default function TabNavigator() {
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="الرئيسية" component={HomeScreen} />
-      {/* <Tab.Screen name="الأبطال" component={HeroesScreen} /> */}
       <Tab.Screen name="الشحن" component={StoreScreen} />
       <Tab.Screen name="Community" component={CommunityScreen} />
-      {/* <Tab.Screen name="الشركاء" component={PartnersScreen} /> */}
       <Tab.Screen name="الفرق" component={ChatScreen} />
       <Tab.Screen name="الحساب" component={ProfileScreen} />
     </Tab.Navigator>

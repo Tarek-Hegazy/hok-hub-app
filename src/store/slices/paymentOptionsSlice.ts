@@ -28,7 +28,6 @@ const initialState: PaymentOptionsState = {
 export const fetchAllPaymentOptions = createAsyncThunk(
   "paymentOptions/fetchAll",
   async (_, { rejectWithValue }) => {
-    console.log("🔄 Fetching all payment options...");
     const { data, error } = await supabase
       .from("payment_options")
       .select("id, name, icon_url")
@@ -39,9 +38,8 @@ export const fetchAllPaymentOptions = createAsyncThunk(
       return rejectWithValue(error.message);
     }
 
-    console.log(`✅ Fetched ${data.length} payment options.`);
     return data as PaymentOption[];
-  }
+  },
 );
 
 // 5. الـ Slice
@@ -59,7 +57,7 @@ const paymentOptionsSlice = createSlice({
         (state, action: PayloadAction<PaymentOption[]>) => {
           state.status = "succeeded";
           state.options = action.payload; // تحديث الداتا
-        }
+        },
       )
       .addCase(fetchAllPaymentOptions.rejected, (state, action) => {
         state.status = "failed";

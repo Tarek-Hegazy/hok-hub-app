@@ -16,6 +16,8 @@ import { useSelector } from "react-redux";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import NoInternetState from "../components/shared/NoInternetState";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { RootState } from "../store/store";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -48,6 +50,8 @@ export default function AccountOfferDetailScreen() {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const isConnected = useNetworkStatus();
   const countedRef = useRef(false);
 
   useEffect(() => {
@@ -60,9 +64,7 @@ export default function AccountOfferDetailScreen() {
         if (row && !countedRef.current && row.owner_id !== userId) {
           countedRef.current = true;
           incrementOfferViews(row.id)
-            .then((count) =>
-              setOffer((prev) => (prev ? { ...prev, views_count: count } : prev))
-            )
+            .then((count) => setOffer((prev) => (prev ? { ...prev, views_count: count } : prev)))
             .catch(() => {});
         }
       } catch {
@@ -74,13 +76,11 @@ export default function AccountOfferDetailScreen() {
     return () => {
       cancelled = true;
     };
-  }, [route.params.offerId, userId]);
+  }, [route.params.offerId, userId, reloadKey]);
 
   const images = useMemo(() => {
     if (!offer) return [];
-    const all = [offer.cover_image_url, ...offer.gallery_images].filter(
-      (u): u is string => !!u
-    );
+    const all = [offer.cover_image_url, ...offer.gallery_images].filter((u): u is string => !!u);
     return Array.from(new Set(all));
   }, [offer]);
 
@@ -92,6 +92,19 @@ export default function AccountOfferDetailScreen() {
     );
   }
   if (!offer) {
+    // أوفلاين ومفيش نسخة محفوظة: «لم يعد متاحًا» كانت بتطلع غلط في الحالة دي.
+    if (isConnected === false) {
+      return (
+        <View style={[styles.container, styles.center]}>
+          <NoInternetState
+            onRetry={() => {
+              setLoading(true);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        </View>
+      );
+    }
     return (
       <View style={[styles.container, styles.center]}>
         <Text style={styles.emptyText}>هذا العرض لم يعد متاحًا.</Text>
@@ -106,11 +119,11 @@ export default function AccountOfferDetailScreen() {
     const text = encodeURIComponent(
       `مرحبًا، أنا مهتم بعرض حسابك على HokHub: «${offer.title}» بسعر ${formatPrice(
         offer.price,
-        offer.currency
-      )}. هل ما زال متاحًا؟`
+        offer.currency,
+      )}. هل ما زال متاحًا؟`,
     );
     Linking.openURL(`https://wa.me/${offer.whatsapp_number}?text=${text}`).catch(() =>
-      Toast.show({ type: "error", text1: "تعذر فتح واتساب" })
+      Toast.show({ type: "error", text1: "تعذر فتح واتساب" }),
     );
   };
 
@@ -119,9 +132,7 @@ export default function AccountOfferDetailScreen() {
     const url = offer.facebook_url.startsWith("http")
       ? offer.facebook_url
       : `https://${offer.facebook_url}`;
-    Linking.openURL(url).catch(() =>
-      Toast.show({ type: "error", text1: "تعذر فتح الرابط" })
-    );
+    Linking.openURL(url).catch(() => Toast.show({ type: "error", text1: "تعذر فتح الرابط" }));
   };
 
   const confirmDelete = async () => {
@@ -168,13 +179,15 @@ export default function AccountOfferDetailScreen() {
         )}
 
         <View style={styles.body}>
-        <OwnerIdentityRow
-          ownerId={offer.owner_id}
-          username={offer.owner_username}
-          avatarUrl={offer.owner_avatar_url}
-          accountType={offer.owner_account_type}
-          size={32}
-        />
+          <View style={styles.bylineRow}>
+            <OwnerIdentityRow
+              ownerId={offer.owner_id}
+              username={offer.owner_username}
+              avatarUrl={offer.owner_avatar_url}
+              accountType={offer.owner_account_type}
+              size={28}
+            />
+          </View>
           <Text style={styles.title}>{offer.title}</Text>
           <Text style={styles.price}>
             {formatPrice(offer.price, offer.currency)}
@@ -198,9 +211,7 @@ export default function AccountOfferDetailScreen() {
 
           {offer.sections.map((section, index) => (
             <View key={index} style={styles.sectionBox}>
-              {!!section.title.trim() && (
-                <Text style={styles.sectionTitle}>{section.title}</Text>
-              )}
+              {!!section.title.trim() && <Text style={styles.sectionTitle}>{section.title}</Text>}
               <Text style={styles.sectionBody}>{section.body}</Text>
             </View>
           ))}
@@ -220,9 +231,7 @@ export default function AccountOfferDetailScreen() {
                 disabled={deleting}
               >
                 <Ionicons name="trash-outline" size={18} color={theme.onError} />
-                <Text style={[styles.actionButtonText, { color: theme.onError }]}>
-                  حذف العرض
-                </Text>
+                <Text style={[styles.actionButtonText, { color: theme.onError }]}>حذف العرض</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -284,8 +293,15 @@ const createStyles = (theme: ThemeColors) =>
     },
     imageCounterText: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.onImage },
     body: { padding: 14, gap: 8 },
+    bylineRow: { flexDirection: "row-reverse", width: "100%" },
     title: { ...TYPOGRAPHY.h3, fontSize: 18, lineHeight: 26, color: theme.textPrimary },
-    price: { ...TYPOGRAPHY.h4, fontSize: 15, lineHeight: 22, color: theme.primary, fontFamily: APP_FONT.bold },
+    price: {
+      ...TYPOGRAPHY.h4,
+      fontSize: 15,
+      lineHeight: 22,
+      color: theme.primary,
+      fontFamily: APP_FONT.bold,
+    },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     metaChip: {
       flexDirection: "row",
@@ -319,7 +335,13 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 13,
       backgroundColor: theme.whatsapp,
     },
-    whatsappButtonText: { ...TYPOGRAPHY.button, fontSize: 14, lineHeight: 20, color: theme.onWhatsapp, fontFamily: APP_FONT.bold },
+    whatsappButtonText: {
+      ...TYPOGRAPHY.button,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.onWhatsapp,
+      fontFamily: APP_FONT.bold,
+    },
     facebookButton: {
       flexDirection: "row",
       alignItems: "center",
@@ -331,8 +353,20 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary,
       backgroundColor: theme.surface,
     },
-    facebookButtonText: { ...TYPOGRAPHY.button, fontSize: 14, lineHeight: 20, color: theme.primary, fontFamily: APP_FONT.bold },
-    safetyNote: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.textMuted, textAlign: "center" },
+    facebookButtonText: {
+      ...TYPOGRAPHY.button,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.primary,
+      fontFamily: APP_FONT.bold,
+    },
+    safetyNote: {
+      ...TYPOGRAPHY.caption,
+      fontSize: 11,
+      lineHeight: 15,
+      color: theme.textMuted,
+      textAlign: "center",
+    },
     ownerRow: { flexDirection: "row", gap: 10, marginTop: 6 },
     actionButton: {
       flex: 1,
@@ -345,6 +379,12 @@ const createStyles = (theme: ThemeColors) =>
     },
     editButton: { backgroundColor: theme.primary },
     deleteButton: { backgroundColor: theme.error },
-    actionButtonText: { ...TYPOGRAPHY.button, fontSize: 14, lineHeight: 20, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    actionButtonText: {
+      ...TYPOGRAPHY.button,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.onPrimary,
+      fontFamily: APP_FONT.bold,
+    },
     emptyText: { ...TYPOGRAPHY.bodySmall, color: theme.textMuted },
   });

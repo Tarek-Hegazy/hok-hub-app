@@ -19,7 +19,13 @@ const STROKE_WIDTH = 4;
 const RADIUS = (LOADER_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
+const Spinner = ({
+  theme,
+  styles,
+}: {
+  theme: ThemeColors;
+  styles: ReturnType<typeof createStyles>;
+}) => {
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -29,7 +35,7 @@ const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
         duration: 1200,
         easing: Easing.linear,
         useNativeDriver: true,
-      })
+      }),
     ).start();
   }, [spinValue]);
 
@@ -47,11 +53,7 @@ const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
           transform: [{ rotate: spin }],
         }}
       >
-        <Svg
-          width={LOADER_SIZE}
-          height={LOADER_SIZE}
-          viewBox={`0 0 ${LOADER_SIZE} ${LOADER_SIZE}`}
-        >
+        <Svg width={LOADER_SIZE} height={LOADER_SIZE} viewBox={`0 0 ${LOADER_SIZE} ${LOADER_SIZE}`}>
           <Defs>
             <LinearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <Stop offset="0%" stopColor={theme.accent} stopOpacity="1" />
@@ -88,10 +90,7 @@ const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
 
 export default function AppLoader({ visible, mode = "inline", text }: Props) {
   const { theme, mode: themeMode } = useTheme();
-  const styles = useMemo(
-    () => createStyles(theme, themeMode),
-    [theme, themeMode]
-  );
+  const styles = useMemo(() => createStyles(theme, themeMode), [theme, themeMode]);
 
   const content = (
     <View style={styles.contentContainer}>
@@ -141,10 +140,7 @@ const createStyles = (theme: ThemeColors, themeMode: "light" | "dark") =>
       backgroundColor: "transparent",
     },
     boxedContainer: {
-      backgroundColor:
-        themeMode === "dark"
-          ? "rgba(22, 29, 48, 0.95)"
-          : "rgba(255, 255, 255, 0.9)",
+      backgroundColor: themeMode === "dark" ? "rgba(22, 29, 48, 0.95)" : "rgba(255, 255, 255, 0.9)",
       borderRadius: 12,
       padding: 15,
       borderWidth: 1,

@@ -8,7 +8,7 @@
 // instead of following the artwork's aspect ratio.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -18,7 +18,7 @@ import { RADIUS } from "../../theme/layout";
 interface Props {
   title: string;
   subtitle?: string;
-  imageSource: any;
+  imageSource: ImageSourcePropType;
   onPress: () => void;
 }
 
@@ -27,7 +27,13 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${title} — ${subtitle}` : title}
+    >
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimStrong}

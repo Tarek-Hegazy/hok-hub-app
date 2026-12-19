@@ -1,7 +1,15 @@
 // src/components/shared/CustomPicker.tsx
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Animated, Dimensions, TouchableWithoutFeedback } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Dimensions,
+  TouchableWithoutFeedback,
+} from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,10 +63,9 @@ export default function CustomPicker({
         useNativeDriver: true,
       }).start();
     }
-  }, [modalVisible]);
+  }, [modalVisible, slideAnim]);
 
-  const selectedLabel =
-    items.find((item) => item.value === selectedValue)?.label || placeholder;
+  const selectedLabel = items.find((item) => item.value === selectedValue)?.label || placeholder;
 
   const handleSelect = (value: string | null) => {
     onValueChange(value);
@@ -67,10 +74,7 @@ export default function CustomPicker({
 
   return (
     <>
-      <TouchableOpacity
-        style={styles.pickerButton}
-        onPress={() => setModalVisible(true)}
-      >
+      <TouchableOpacity style={styles.pickerButton} onPress={() => setModalVisible(true)}>
         <Text style={styles.pickerButtonText}>{selectedLabel}</Text>
         <Ionicons name="chevron-down" size={20} color={theme.primary} />
       </TouchableOpacity>
@@ -86,10 +90,7 @@ export default function CustomPicker({
           <View style={styles.overlay}>
             <TouchableWithoutFeedback>
               <Animated.View
-                style={[
-                  styles.bottomSheet,
-                  { transform: [{ translateY: slideAnim }] },
-                ]}
+                style={[styles.bottomSheet, { transform: [{ translateY: slideAnim }] }]}
               >
                 <SafeAreaView edges={["bottom"]}>
                   <View style={styles.handle} />
@@ -129,16 +130,14 @@ export default function CustomPicker({
                     <TouchableOpacity
                       style={[
                         styles.fullWidthChip,
-                        selectedValue === firstItem.value &&
-                          styles.optionChipSelected,
+                        selectedValue === firstItem.value && styles.optionChipSelected,
                       ]}
                       onPress={() => handleSelect(firstItem.value)}
                     >
                       <Text
                         style={[
                           styles.optionText,
-                          selectedValue === firstItem.value &&
-                            styles.selectedOptionText,
+                          selectedValue === firstItem.value && styles.selectedOptionText,
                         ]}
                       >
                         {firstItem.label}
@@ -161,27 +160,17 @@ export default function CustomPicker({
                         return (
                           <TouchableOpacity
                             key={String(item.value)}
-                            style={[
-                              styles.optionChip,
-                              isSelected && styles.optionChipSelected,
-                            ]}
+                            style={[styles.optionChip, isSelected && styles.optionChipSelected]}
                             onPress={() => handleSelect(item.value)}
                           >
                             <Text
-                              style={[
-                                styles.optionText,
-                                isSelected && styles.selectedOptionText,
-                              ]}
+                              style={[styles.optionText, isSelected && styles.selectedOptionText]}
                             >
                               {item.label}
                             </Text>
 
                             {isSelected && (
-                              <Ionicons
-                                name="checkmark-circle"
-                                size={16}
-                                color={theme.primary}
-                              />
+                              <Ionicons name="checkmark-circle" size={16} color={theme.primary} />
                             )}
                           </TouchableOpacity>
                         );

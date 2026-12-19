@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient"; // تأكد من أن المسار صحيح
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
@@ -68,9 +68,7 @@ const spellsSlice = createSlice({
       .addCase(fetchSpells.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const existingSpellsMap = new Map(
-          state.data.map((spell) => [spell.id, spell]),
-        );
+        const existingSpellsMap = new Map(state.data.map((spell) => [spell.id, spell]));
         action.payload.spells.forEach((newSpell) => {
           existingSpellsMap.set(newSpell.id, newSpell);
         });

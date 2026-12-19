@@ -4,7 +4,7 @@
 // under the copy, and the Arabic title on a single line.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -12,7 +12,7 @@ import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   title: string;
-  imageSource: any;
+  imageSource: ImageSourcePropType;
   onPress: () => void;
 }
 
@@ -21,7 +21,13 @@ export default function ToolCard({ title, imageSource, onPress }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+    >
       <Image source={imageSource} style={styles.image} resizeMode="cover" />
       <LinearGradient
         colors={theme.scrimDeep}
@@ -41,7 +47,9 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
       flex: 1,
-      height: 96,
+      // 68 كان بيخلّي حرف العنوان يلزق في الحد السفلي ويبان مقصوص (الخط
+      // العربي نازل تحت السطر). 76 بيسيب مساحة للنازل تحت النص.
+      height: 76,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.goldRimStrong,
@@ -58,12 +66,14 @@ const createStyles = (theme: ThemeColors) =>
     },
     textWrap: {
       paddingHorizontal: 7,
-      paddingBottom: 7,
+      paddingBottom: 9,
       alignItems: "flex-end",
     },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 10.5,
+      // lineHeight صريح عشان صندوق السطر مايتقصّش مع overflow: hidden.
+      lineHeight: 16,
       color: theme.onImageBright,
       textAlign: "right",
       writingDirection: "rtl",

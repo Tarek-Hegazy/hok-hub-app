@@ -3,7 +3,11 @@ import { localizedText } from "../heroes/heroData";
 
 function normalizeReference(value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number") return "";
-  return String(value).trim().toLocaleLowerCase().normalize("NFKC").replace(/[\s_-]+/g, "");
+  return String(value)
+    .trim()
+    .toLocaleLowerCase()
+    .normalize("NFKC")
+    .replace(/[\s_-]+/g, "");
 }
 
 export function resolveEquipmentHero(reference: unknown, heroes: Hero[]): Hero | null {
@@ -13,11 +17,13 @@ export function resolveEquipmentHero(reference: unknown, heroes: Hero[]): Hero |
   const byId = heroes.find((hero) => normalizeReference(hero.id) === key);
   if (byId) return byId;
 
-  return heroes.find((hero) => {
-    const arabicName = normalizeReference(localizedText(hero.name?.ar));
-    const englishName = normalizeReference(localizedText(hero.name?.en));
-    return arabicName === key || englishName === key;
-  }) ?? null;
+  return (
+    heroes.find((hero) => {
+      const arabicName = normalizeReference(localizedText(hero.name?.ar));
+      const englishName = normalizeReference(localizedText(hero.name?.en));
+      return arabicName === key || englishName === key;
+    }) ?? null
+  );
 }
 
 export function resolveEquipmentHeroIds(references: unknown, heroes: Hero[]): string[] {

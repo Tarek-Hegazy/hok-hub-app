@@ -1,14 +1,13 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect, useCallback } from "react";
 import { View, StyleSheet, FlatList, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { RootState } from "../../store/store";
-import { Hero } from "../../store/slices/heroesSlice";
+import { AppDispatch, RootState } from "../../store/store";
+import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import FilterControls, {
-  FilterConfig,
-} from "../../components/shared/FilterControls";
+import LoadErrorState from "../../components/shared/LoadErrorState";
+import FilterControls, { FilterConfig } from "../../components/shared/FilterControls";
 import HeroListRow from "../../components/heroes/HeroListRow";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { AppNavigationProp } from "../../navigation/types";
@@ -21,8 +20,15 @@ import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import TierFilter from "../../components/heroes/TierFilter";
 import { decodeUnicodeEscapes, localizedText } from "../../components/heroes/heroData";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import { supabase } from "../../lib/supabaseClient";
-import { castHeroVote, fetchMyHeroVotes, getPrimaryHeroVoteRole, HERO_VOTE_ROLES, HeroVote, normalizeHeroVoteRoleKey, parseCastHeroVoteResult } from "../../services/heroVoting";
+import {
+  castHeroVote,
+  fetchMyHeroVotes,
+  getPrimaryHeroVoteRole,
+  HERO_VOTE_ROLES,
+  HeroVote,
+  normalizeHeroVoteRoleKey,
+  parseCastHeroVoteResult,
+} from "../../services/heroVoting";
 import { Ionicons } from "@expo/vector-icons";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";
 import { saveHeroesVotingRedirect } from "../../services/postAuthRedirect";
@@ -72,7 +78,8 @@ const extractRoleValues = (rawRole: unknown): string[] => {
 
   if (typeof role === "object") {
     const roleObj = role as { ar?: unknown; all?: unknown };
-    if (typeof roleObj.ar === "string" && roleObj.ar.trim()) return [decodeUnicodeEscapes(roleObj.ar)];
+    if (typeof roleObj.ar === "string" && roleObj.ar.trim())
+      return [decodeUnicodeEscapes(roleObj.ar)];
     return Array.isArray(roleObj.all)
       ? roleObj.all
           .filter((value): value is string => typeof value === "string" && !!value.trim())
@@ -109,9 +116,7 @@ const extractLaneValues = (rawLane: unknown): string[] => {
 
 const getUniqueValues = (items: Hero[], key: "role" | "lane"): string[] => {
   const values = items.flatMap((item) =>
-    key === "role"
-      ? extractRoleValues(item.role)
-      : extractLaneValues(item.lane),
+    key === "role" ? extractRoleValues(item.role) : extractLaneValues(item.lane),
   );
   return [...new Set(values)];
 };
@@ -133,10 +138,9 @@ export default function HeroesListScreen() {
   const [compact, setCompact] = useState(false);
   const [expandedHeroId, setExpandedHeroId] = useState<string | null>(null);
   const isConnected = useNetworkStatus();
+  const dispatch = useDispatch<AppDispatch>();
 
-  const { data: allHeroes, status } = useSelector(
-    (state: RootState) => state.heroes,
-  );
+  const { data: allHeroes, status } = useSelector((state: RootState) => state.heroes);
   const session = useSelector((state: RootState) => state.auth.session);
 
   useEffect(() => {
@@ -153,14 +157,20 @@ export default function HeroesListScreen() {
     let active = true;
     if (!session?.user.id || isConnected !== true) {
       setUserVotes([]);
-      return () => { active = false; };
+      return () => {
+        active = false;
+      };
     }
     fetchMyHeroVotes(session.user.id)
-      .then((rows) => { if (active) setUserVotes(rows); })
+      .then((rows) => {
+        if (active) setUserVotes(rows);
+      })
       .catch((error: unknown) => {
         console.warn("تعذر تحميل تصويتات الأبطال:", error);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [session?.user.id, isConnected]);
 
   const dismissVoteTip = useCallback(() => {
@@ -172,88 +182,105 @@ export default function HeroesListScreen() {
     setVotingDialog({ title, message, primaryText: "حسنًا", onPrimary: () => undefined });
   }, []);
 
-  const handleVote = useCallback(async (hero: Hero) => {
-    if (isSubmittingVote) return;
-    if (!session?.user.id) {
-      setVotingDialog({
-        title: "تسجيل الدخول مطلوب",
-        message: "يجب تسجيل الدخول أولاً للتصويت لأبطالك المفضلين",
-        primaryText: "تسجيل الدخول",
-        secondaryText: "إلغاء",
-        onPrimary: () => {
-          void saveHeroesVotingRedirect()
-            .catch((error: unknown) => console.warn("تعذر حفظ وجهة العودة بعد تسجيل الدخول:", error))
-            .finally(() => navigation.navigate("Auth"));
-        },
-      });
-      return;
-    }
-    if (isConnected !== true) {
-      showVotingMessage("يتطلب التصويت اتصالًا", "يحتاج التصويت إلى اتصال بالإنترنت. يمكنك متابعة تصفح الأبطال دون اتصال.");
-      return;
-    }
-    const roleKey = getPrimaryHeroVoteRole(hero);
-    const roleInfo = HERO_VOTE_ROLES.find((role) => role.key === roleKey);
-    if (!roleInfo) {
-      showVotingMessage("تعذر التصويت", "لم نتمكن من تحديد الدور الأساسي لهذا البطل.");
-      return;
-    }
-    const resolvedRoleKey = roleInfo.key;
-
-    const submit = async (confirmSwitch: boolean) => {
-      setIsSubmittingVote(true);
-      try {
-        const { data, error } = await castHeroVote(hero.id, confirmSwitch);
-        if (error) {
-          showVotingMessage("تعذر تسجيل التصويت", error.message);
-          return;
-        }
-        const response = parseCastHeroVoteResult(data);
-        if (!response) {
-          showVotingMessage("تعذر تسجيل التصويت", "لم يصل رد صالح من خدمة التصويت. حاول مرة أخرى.");
-          return;
-        }
-        const code = response.code;
-        if (code === "CONFIRM_SWITCH_REQUIRED") {
-          setVotingDialog({
-            title: roleInfo.title,
-            message: `لديك تصويت سابق في فئة ${roleInfo.title}. هل تريد نقل تصويتك إلى ${localizedText(hero.name, "هذا البطل")}؟`,
-            primaryText: "تأكيد التغيير",
-            secondaryText: "إلغاء",
-            onPrimary: () => { void submit(true); },
-          });
-          return;
-        }
-        if (code === "COOLDOWN_24H") {
-          showVotingMessage("مهلة تغيير التصويت", response.message || `يمكنك تغيير تصويتك في فئة ${roleInfo.title} بعد مرور 24 ساعة.`);
-          return;
-        }
-        if (!response.ok) {
-          showVotingMessage("تعذر تسجيل التصويت", response.message || "حدث خطأ أثناء إرسال التصويت.");
-          return;
-        }
-        const responseRoleKey = normalizeHeroVoteRoleKey(response.role_key) ?? resolvedRoleKey;
-        const votedHeroId = response.hero_id ?? hero.id;
-        setUserVotes((current) => [
-          ...current.filter((vote) => vote.role_key.toLowerCase() !== responseRoleKey),
-          { role_key: responseRoleKey, hero_id: votedHeroId },
-        ]);
-      } catch (error) {
-        console.warn("تعذر تسجيل تصويت البطل:", error);
-        showVotingMessage("تعذر تسجيل التصويت", "حدث خطأ أثناء إرسال التصويت. حاول مرة أخرى.");
-      } finally {
-        setIsSubmittingVote(false);
+  const handleVote = useCallback(
+    async (hero: Hero) => {
+      if (isSubmittingVote) return;
+      if (!session?.user.id) {
+        setVotingDialog({
+          title: "تسجيل الدخول مطلوب",
+          message: "يجب تسجيل الدخول أولاً للتصويت لأبطالك المفضلين",
+          primaryText: "تسجيل الدخول",
+          secondaryText: "إلغاء",
+          onPrimary: () => {
+            void saveHeroesVotingRedirect()
+              .catch((error: unknown) =>
+                console.warn("تعذر حفظ وجهة العودة بعد تسجيل الدخول:", error),
+              )
+              .finally(() => navigation.navigate("Auth"));
+          },
+        });
+        return;
       }
-    };
+      if (isConnected !== true) {
+        showVotingMessage(
+          "يتطلب التصويت اتصالًا",
+          "يحتاج التصويت إلى اتصال بالإنترنت. يمكنك متابعة تصفح الأبطال دون اتصال.",
+        );
+        return;
+      }
+      const roleKey = getPrimaryHeroVoteRole(hero);
+      const roleInfo = HERO_VOTE_ROLES.find((role) => role.key === roleKey);
+      if (!roleInfo) {
+        showVotingMessage("تعذر التصويت", "لم نتمكن من تحديد الدور الأساسي لهذا البطل.");
+        return;
+      }
+      const resolvedRoleKey = roleInfo.key;
 
-    await submit(false);
-  }, [isConnected, session?.user.id, navigation, showVotingMessage, isSubmittingVote]);
+      const submit = async (confirmSwitch: boolean) => {
+        setIsSubmittingVote(true);
+        try {
+          const { data, error } = await castHeroVote(hero.id, confirmSwitch);
+          if (error) {
+            showVotingMessage("تعذر تسجيل التصويت", error.message);
+            return;
+          }
+          const response = parseCastHeroVoteResult(data);
+          if (!response) {
+            showVotingMessage(
+              "تعذر تسجيل التصويت",
+              "لم يصل رد صالح من خدمة التصويت. حاول مرة أخرى.",
+            );
+            return;
+          }
+          const code = response.code;
+          if (code === "CONFIRM_SWITCH_REQUIRED") {
+            setVotingDialog({
+              title: roleInfo.title,
+              message: `لديك تصويت سابق في فئة ${roleInfo.title}. هل تريد نقل تصويتك إلى ${localizedText(hero.name, "هذا البطل")}؟`,
+              primaryText: "تأكيد التغيير",
+              secondaryText: "إلغاء",
+              onPrimary: () => {
+                void submit(true);
+              },
+            });
+            return;
+          }
+          if (code === "COOLDOWN_24H") {
+            showVotingMessage(
+              "مهلة تغيير التصويت",
+              response.message || `يمكنك تغيير تصويتك في فئة ${roleInfo.title} بعد مرور 24 ساعة.`,
+            );
+            return;
+          }
+          if (!response.ok) {
+            showVotingMessage(
+              "تعذر تسجيل التصويت",
+              response.message || "حدث خطأ أثناء إرسال التصويت.",
+            );
+            return;
+          }
+          const responseRoleKey = normalizeHeroVoteRoleKey(response.role_key) ?? resolvedRoleKey;
+          const votedHeroId = response.hero_id ?? hero.id;
+          setUserVotes((current) => [
+            ...current.filter((vote) => vote.role_key.toLowerCase() !== responseRoleKey),
+            { role_key: responseRoleKey, hero_id: votedHeroId },
+          ]);
+        } catch (error) {
+          console.warn("تعذر تسجيل تصويت البطل:", error);
+          showVotingMessage("تعذر تسجيل التصويت", "حدث خطأ أثناء إرسال التصويت. حاول مرة أخرى.");
+        } finally {
+          setIsSubmittingVote(false);
+        }
+      };
+
+      await submit(false);
+    },
+    [isConnected, session?.user.id, navigation, showVotingMessage, isSubmittingVote],
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      header: () => (
-        <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
-      ),
+      header: () => <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />,
     });
   }, [navigation]);
 
@@ -275,22 +302,16 @@ export default function HeroesListScreen() {
   const filteredHeroes = useMemo(() => {
     let heroes = allHeroes;
     if (selectedRole) {
-      heroes = heroes.filter((hero) =>
-        extractRoleValues(hero.role).includes(selectedRole),
-      );
+      heroes = heroes.filter((hero) => extractRoleValues(hero.role).includes(selectedRole));
     }
     if (selectedLane) {
-      heroes = heroes.filter((hero) =>
-        extractLaneValues(hero.lane).includes(selectedLane),
-      );
+      heroes = heroes.filter((hero) => extractLaneValues(hero.lane).includes(selectedLane));
     }
     if (searchQuery.trim() !== "") {
       const normalizedQuery = normalizeArabic(searchQuery.toLowerCase().trim());
       heroes = heroes.filter(
         (hero) =>
-          normalizeArabic(localizedText(hero.name, ""))
-            .toLowerCase()
-            .includes(normalizedQuery) ||
+          normalizeArabic(localizedText(hero.name, "")).toLowerCase().includes(normalizedQuery) ||
           normalizeArabic(decodeUnicodeEscapes(hero.name?.en))
             .toLowerCase()
             .includes(normalizedQuery),
@@ -305,31 +326,38 @@ export default function HeroesListScreen() {
   const filterConfigs: FilterConfig[] = [
     {
       placeholder: "الدور",
-      items: [
-        { label: "كل الأدوار", value: null },
-        ...roles.map((r) => ({ label: r, value: r })),
-      ],
+      items: [{ label: "كل الأدوار", value: null }, ...roles.map((r) => ({ label: r, value: r }))],
       selectedValue: selectedRole,
       onValueChange: (value: string | null) => setSelectedRole(value),
       modalTitle: "تصفية حسب الدور",
     },
     {
       placeholder: "المسار",
-      items: [
-        { label: "كل المسارات", value: null },
-        ...lanes.map((l) => ({ label: l, value: l })),
-      ],
+      items: [{ label: "كل المسارات", value: null }, ...lanes.map((l) => ({ label: l, value: l }))],
       selectedValue: selectedLane,
       onValueChange: (value: string | null) => setSelectedLane(value),
       modalTitle: "تصفية حسب المسار",
     },
   ];
 
-  if (status !== "succeeded" && allHeroes.length === 0) {
+  if (allHeroes.length === 0) {
     return (
       <ScreenContainer withImage>
         <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
-        <SkeletonPlaceholder variant="list" rows={6} />
+        {status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل الأبطال. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
+        ) : status === "succeeded" ? (
+          <LoadErrorState
+            message="لا توجد أبطال متاحة حاليًا."
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
+        ) : (
+          <SkeletonPlaceholder variant="list" rows={6} />
+        )}
       </ScreenContainer>
     );
   }
@@ -339,7 +367,12 @@ export default function HeroesListScreen() {
       {showVoteTip && isConnected === true ? (
         <View style={styles.tip}>
           <Text style={styles.tipText}>اضغط على القلب بجانب أي بطل للتصويت لأفضل بطل في دوره.</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="إغلاق التلميح" onPress={dismissVoteTip} style={styles.tipClose}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق التلميح"
+            onPress={dismissVoteTip}
+            style={styles.tipClose}
+          >
             <Ionicons name="close" size={18} color={theme.textPrimary} />
           </TouchableOpacity>
         </View>
@@ -372,19 +405,22 @@ export default function HeroesListScreen() {
       />
       <View style={styles.tierRow}>
         <View style={{ flex: 1 }}>
-          <TierFilter
-            tiers={tiers}
-            selectedTier={selectedTier}
-            onSelect={setSelectedTier}
-          />
+          <TierFilter tiers={tiers} selectedTier={selectedTier} onSelect={setSelectedTier} />
         </View>
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={compact ? "عرض الصفوف" : "عرض المربعات"}
-          onPress={() => { setCompact((v) => !v); setExpandedHeroId(null); }}
+          onPress={() => {
+            setCompact((v) => !v);
+            setExpandedHeroId(null);
+          }}
           style={styles.viewToggle}
         >
-          <Ionicons name={compact ? "list-outline" : "grid-outline"} size={17} color={theme.primary} />
+          <Ionicons
+            name={compact ? "list-outline" : "grid-outline"}
+            size={17}
+            color={theme.primary}
+          />
         </TouchableOpacity>
       </View>
       <View
@@ -404,7 +440,8 @@ export default function HeroesListScreen() {
           <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={styles.gridContent}>
             {(() => {
               const rows: Hero[][] = [];
-              for (let i = 0; i < filteredHeroes.length; i += 4) rows.push(filteredHeroes.slice(i, i + 4));
+              for (let i = 0; i < filteredHeroes.length; i += 4)
+                rows.push(filteredHeroes.slice(i, i + 4));
               return rows.map((row, index) => (
                 <View key={`row-${index}`}>
                   <View style={styles.gridRow}>
@@ -412,10 +449,18 @@ export default function HeroesListScreen() {
                       <TouchableOpacity
                         key={hero.id}
                         style={styles.square}
-                        onPress={() => setExpandedHeroId((current) => (current === hero.id ? null : hero.id))}
+                        onPress={() =>
+                          setExpandedHeroId((current) => (current === hero.id ? null : hero.id))
+                        }
                       >
-                        <ImageWithFallback uri={hero.image_url} style={styles.squareImg} contentFit="cover" />
-                        <Text style={styles.squareName} numberOfLines={1}>{localizedText(hero.name, "")}</Text>
+                        <ImageWithFallback
+                          uri={hero.image_url}
+                          style={styles.squareImg}
+                          contentFit="cover"
+                        />
+                        <Text style={styles.squareName} numberOfLines={1}>
+                          {localizedText(hero.name, "")}
+                        </Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -425,8 +470,14 @@ export default function HeroesListScreen() {
                       <View key={`expanded-${hero.id}`} style={styles.expandedCard}>
                         <HeroListRow
                           hero={hero}
-                          onVotePress={() => { void handleVote(hero); }}
-                          isVoted={userVotes.some((vote) => vote.role_key === getPrimaryHeroVoteRole(hero) && vote.hero_id === hero.id)}
+                          onVotePress={() => {
+                            void handleVote(hero);
+                          }}
+                          isVoted={userVotes.some(
+                            (vote) =>
+                              vote.role_key === getPrimaryHeroVoteRole(hero) &&
+                              vote.hero_id === hero.id,
+                          )}
                           voteDisabled={isSubmittingVote}
                           onPress={() => navigation.navigate("HeroDetail", { heroId: hero.id })}
                         />
@@ -446,8 +497,13 @@ export default function HeroesListScreen() {
             renderItem={({ item }) => (
               <HeroListRow
                 hero={item}
-                onVotePress={() => { void handleVote(item); }}
-                isVoted={userVotes.some((vote) => vote.role_key === getPrimaryHeroVoteRole(item) && vote.hero_id === item.id)}
+                onVotePress={() => {
+                  void handleVote(item);
+                }}
+                isVoted={userVotes.some(
+                  (vote) =>
+                    vote.role_key === getPrimaryHeroVoteRole(item) && vote.hero_id === item.id,
+                )}
                 voteDisabled={isSubmittingVote}
                 onPress={() =>
                   navigation.navigate("HeroDetail", {
@@ -471,11 +527,16 @@ const createStyles = (theme: ThemeColors) =>
       flexGrow: 1,
     },
 
+    // صف الفلاتر: التييرات على اليمين ملزوقة في نفس مارجن حقل البحث (15)،
+    // وأيقونة العرض على الشمال على نفس المارجن، والفراغ بينهم في النص.
     tierRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 8,
-      paddingRight: 8,
+      justifyContent: "space-between",
+      paddingHorizontal: 15,
+      marginTop: 4,
+      // مسافة صغيرة تحت الصف عشان مايبقاش لازق في الكارت اللي تحته.
+      marginBottom: 3,
     },
 
     viewToggle: {
@@ -598,5 +659,11 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       textAlign: "right",
     },
-    tipClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginStart: 4 },
+    tipClose: {
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      marginStart: 4,
+    },
   });

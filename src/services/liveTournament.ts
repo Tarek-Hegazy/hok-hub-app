@@ -5,6 +5,7 @@
 // وشاشة التفاصيل، فمفيش شاشة بتقرأ الجدول لوحدها.
 
 import { supabase } from "../lib/supabaseClient";
+import { toLatinDigits } from "../lib/format";
 
 export interface LiveTournament {
   id?: string;
@@ -41,15 +42,36 @@ export async function fetchLiveTournament(): Promise<LiveTournament | null> {
   }
 }
 
+/**
+ * نفس الاستعلام بس **بيرمي** لو حصل خطأ بدل ما يرجّع null.
+ * شاشة تفاصيل البطولة محتاجة تفرّق بين «مفيش بث» و«الطلب فشل» — الرئيسية
+ * بتفضل على النسخة اللي فوق عشان ما تقعش لو الجدول مش موجود.
+ */
+export async function fetchLiveTournamentStrict(): Promise<LiveTournament | null> {
+  const { data, error } = await supabase
+    .from("live_tournament")
+    .select(SELECT)
+    .eq("is_live", true)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as LiveTournament;
+  return row.is_live ? row : null;
+}
+
 /** وقت البداية بصيغة عربية قصيرة، ولو مش موجود بيرجع null. */
 export function formatStartedAt(value: string | null): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString("ar-EG", {
-    day: "numeric",
-    month: "long",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return toLatinDigits(
+    date.toLocaleString("ar-EG", {
+      day: "numeric",
+      month: "long",
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+  );
 }

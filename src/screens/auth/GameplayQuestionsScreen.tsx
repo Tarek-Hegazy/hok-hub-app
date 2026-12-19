@@ -28,7 +28,6 @@ import {
 } from "../../store/slices/onboardingSlice";
 import AlertModal from "../../components/shared/AlertModal";
 import GameplayEditor from "../../components/shared/GameplayEditor"; // ١. استيراد المكون الجديد
-import { Hero } from "../../store/slices/heroesSlice";
 import { ThemeColors } from "../../theme/theme";
 
 export default function GameplayQuestionsScreen() {
@@ -85,11 +84,11 @@ export default function GameplayQuestionsScreen() {
       await dispatch(fetchProfile({ user, lastSync: null }));
       dispatch(resetOnboardingState());
       navigation.replace("MainApp");
-    } catch (err: any) {
+    } catch (err) {
       setLoading(false);
       setAlertInfo({
         title: "خطأ",
-        message: err.message || "حدث خطأ أثناء حفظ البيانات.",
+        message: (err as { message?: string })?.message || "حدث خطأ أثناء حفظ البيانات.",
       });
       setAlertVisible(true);
     }
@@ -103,9 +102,7 @@ export default function GameplayQuestionsScreen() {
         contentContainerStyle={styles.container}
       >
         <Text style={styles.title}>تفضيلات اللعب</Text>
-        <Text style={styles.subtitle}>
-          اختر بطلك وأدوارك المفضلة لبدء رحلتك.
-        </Text>
+        <Text style={styles.subtitle}>اختر بطلك وأدوارك المفضلة لبدء رحلتك.</Text>
 
         {/* ٢. استخدام المكون الجديد هنا بدلاً من الكود المكرر */}
         <GameplayEditor
@@ -121,11 +118,7 @@ export default function GameplayQuestionsScreen() {
         />
 
         <View style={styles.buttonsContainer}>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={handleFinish}
-            disabled={loading}
-          >
+          <TouchableOpacity style={styles.button} onPress={handleFinish} disabled={loading}>
             {loading ? (
               <ActivityIndicator color={theme.onPrimary} />
             ) : (

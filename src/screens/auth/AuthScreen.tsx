@@ -21,9 +21,7 @@ import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaff
 import AuthField from "../../components/auth/AuthField";
 
 const LoginSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("صيغة بريد إلكتروني غير صالحة")
-    .required("البريد الإلكتروني مطلوب"),
+  email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
   password: Yup.string().required("كلمة المرور مطلوبة"),
 });
 
@@ -64,7 +62,14 @@ export default function AuthScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // نفس السبب: التوكن بيتستهلك مرة واحدة، فبنجدّده بعد أي فشل.
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
 
   const formik = useFormik({
     initialValues: { email: "", password: "" },
@@ -73,6 +78,8 @@ export default function AuthScreen() {
       setSubmitError(null);
       const { error } = await signInWithEmail(values.email, values.password, captchaToken);
       if (error) {
+        resetCaptcha();
+        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         const mapped = describeAuthError(error.message);
         if (mapped.field) setFieldError(mapped.field, mapped.text);
         else setSubmitError(mapped.text);
@@ -99,7 +106,7 @@ export default function AuthScreen() {
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
         onBlur={formik.handleBlur("email")}
-        error={formik.touched.email ? formik.errors.email ?? null : null}
+        error={formik.touched.email ? (formik.errors.email ?? null) : null}
       />
       <AuthField
         label="كلمة المرور"
@@ -108,7 +115,7 @@ export default function AuthScreen() {
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
         onBlur={formik.handleBlur("password")}
-        error={formik.touched.password ? formik.errors.password ?? null : null}
+        error={formik.touched.password ? (formik.errors.password ?? null) : null}
       />
 
       <TouchableOpacity
@@ -122,7 +129,19 @@ export default function AuthScreen() {
       <TurnstileWidget
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
         onToken={setCaptchaToken}
+        resetKey={captchaResetKey}
       />
+
+      {captchaFailed ? (
+        <TouchableOpacity
+          style={styles.captchaRetry}
+          onPress={() => setCaptchaFailed(false)}
+          accessibilityRole="button"
+          accessibilityLabel="إعادة المحاولة"
+        >
+          <Text style={styles.captchaRetryText}>إعادة المحاولة</Text>
+        </TouchableOpacity>
+      ) : null}
 
       {submitError ? <Text style={styles.formError}>{submitError}</Text> : null}
 
@@ -140,7 +159,11 @@ export default function AuthScreen() {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.google} onPress={() => void handleGoogleSignIn()} accessibilityRole="button">
+      <TouchableOpacity
+        style={styles.google}
+        onPress={() => void handleGoogleSignIn()}
+        accessibilityRole="button"
+      >
         <Ionicons name="logo-google" size={16} color={theme.textMuted} />
         <Text style={styles.googleText}>أو المتابعة باستخدام جوجل</Text>
       </TouchableOpacity>
@@ -150,6 +173,21 @@ export default function AuthScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    captchaRetry: {
+      alignSelf: "flex-end",
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      marginTop: 6,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+    },
+    captchaRetryText: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
     formError: {
       marginBottom: 10,
       fontSize: 13,

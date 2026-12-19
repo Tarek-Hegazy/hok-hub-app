@@ -25,14 +25,15 @@ export default function HeroVideosSection({ videos, onPlayVideo }: Props) {
     <CollapsibleSection title="فيديوهات الشرح">
       {videos && videos.length > 0 ? (
         <>
-          <Text style={styles.helperText}>
-            أفضل الشروحات والدروس لمساعدتك على إتقان البطل
-          </Text>
+          <Text style={styles.helperText}>أفضل الشروحات والدروس لمساعدتك على إتقان البطل</Text>
 
           <View style={styles.videosContainer}>
             {videos.map((video, index) => (
               <VideoCard
-                key={video.youtubeId || `${localizedText(video.title) || localizedText(video.channelName) || "video"}-${index}`}
+                key={
+                  video.youtubeId ||
+                  `${localizedText(video.title) || localizedText(video.channelName) || "video"}-${index}`
+                }
                 video={video}
                 onPress={onPlayVideo}
               />
@@ -43,9 +44,7 @@ export default function HeroVideosSection({ videos, onPlayVideo }: Props) {
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>لا توجد فيديوهات حالياً</Text>
 
-          <Text style={styles.emptySubtitle}>
-            سيتم إضافة شروحات ودروس لهذا البطل قريباً
-          </Text>
+          <Text style={styles.emptySubtitle}>سيتم إضافة شروحات ودروس لهذا البطل قريباً</Text>
         </View>
       )}
     </CollapsibleSection>

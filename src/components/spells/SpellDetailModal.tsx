@@ -41,7 +41,12 @@ export default function SpellDetailModal({ item, onClose }: Props) {
       <Pressable style={styles.overlay} onPress={onClose}>
         <SafeAreaView style={styles.modalSafeArea}>
           <Pressable style={styles.modalContainer}>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق"
+            >
               <Ionicons name="close" size={24} color={theme.textPrimary} />
             </TouchableOpacity>
 
@@ -49,17 +54,12 @@ export default function SpellDetailModal({ item, onClose }: Props) {
                 below scroll, so the spell never loses its identity. */}
             <View style={styles.header}>
               <View style={styles.heroRow}>
-                <ImageWithFallback
-                  uri={item.image_url}
-                  style={styles.itemImage}
-                />
+                <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
 
                 <View style={styles.infoContainer}>
                   <Text style={styles.itemName}>{item.name?.ar}</Text>
 
-                  {!!item.name?.en && (
-                    <Text style={styles.englishName}>{item.name.en}</Text>
-                  )}
+                  {!!item.name?.en && <Text style={styles.englishName}>{item.name.en}</Text>}
                 </View>
               </View>
             </View>
@@ -69,7 +69,6 @@ export default function SpellDetailModal({ item, onClose }: Props) {
               style={styles.scroll}
               contentContainerStyle={styles.scrollContent}
             >
-
               {/* The cooldown stands on its own: a spell can have one without
                   recommended roles, and it is not a role chip. */}
               {!!item.cooldown && (

@@ -14,6 +14,8 @@ import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
 import ScreenContainer from "./ScreenContainer";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
+import NoInternetState from "./NoInternetState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { RootState } from "../../store/store";
 import { supabase } from "../../lib/supabaseClient";
@@ -36,11 +38,25 @@ const CATEGORIES = [
   { key: "other", label: "أخرى" },
 ] as const;
 
-export default function FeedbackFormScreen({ category: initialCategory, title, description, submitLabel }: Props) {
+// فئات مش من اختيار المستخدم: الشاشة بتيجي مقفولة عليها (زي طلب نسخة من
+// بياناته) فمش بنعرض له شرائح يغيّرها.
+const FIXED_CATEGORY_LABELS: Record<string, string> = {
+  data_request: "طلب نسخة من بياناتي",
+};
+
+export default function FeedbackFormScreen({
+  category: initialCategory,
+  description,
+  submitLabel,
+}: Props) {
+  const fixedLabel = initialCategory ? FIXED_CATEGORY_LABELS[initialCategory] : undefined;
   const [category, setCategory] = useState<string>(
-    initialCategory === "suggestion" ? "suggestion" : "inquiry",
+    initialCategory && (fixedLabel || initialCategory === "suggestion")
+      ? initialCategory
+      : "inquiry",
   );
   const { theme } = useTheme();
+  const isConnected = useNetworkStatus();
   const styles = createStyles(theme);
   const bottomPadding = useBottomSafeAreaPadding();
   const user = useSelector((state: RootState) => state.auth.session?.user);
@@ -60,7 +76,11 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
       return;
     }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      Toast.show({ type: "error", text1: "البريد غير صالح", text2: "راجع البريد الإلكتروني أو اتركه فارغاً." });
+      Toast.show({
+        type: "error",
+        text1: "البريد غير صالح",
+        text2: "راجع البريد الإلكتروني أو اتركه فارغاً.",
+      });
       return;
     }
 
@@ -79,39 +99,71 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
         text1: "تم إرسال رسالتك",
         text2: "شكراً لمساهمتك في تحسين HOK Hub.",
       });
-    } catch (error) {
+    } catch {
       Toast.show({ type: "error", text1: "تعذر الإرسال", text2: "تحقق من اتصالك وحاول مرة أخرى." });
     } finally {
       setSubmitting(false);
     }
   };
 
+  // إرسال الطلب محتاج سيرفر، فمن غير نت بنقولها صريحة بدل فورم مش هيشتغل.
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState />
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
         >
           <Text style={styles.description}>{description}</Text>
-          <Text style={styles.label}>حدد الموضوع</Text>
-          <View style={styles.categoryRow}>
-            {CATEGORIES.map((item) => (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.categoryChip, category === item.key && styles.categoryChipActive]}
-                onPress={() => setCategory(item.key)}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.categoryChipText, category === item.key && styles.categoryChipTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {fixedLabel ? (
+            <>
+              <Text style={styles.label}>الموضوع</Text>
+              <View style={styles.categoryRow}>
+                <View style={[styles.categoryChip, styles.categoryChipActive]}>
+                  <Text style={[styles.categoryChipText, styles.categoryChipTextActive]}>
+                    {fixedLabel}
+                  </Text>
+                </View>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.label}>حدد الموضوع</Text>
+              <View style={styles.categoryRow}>
+                {CATEGORIES.map((item) => (
+                  <TouchableOpacity
+                    key={item.key}
+                    style={[
+                      styles.categoryChip,
+                      category === item.key && styles.categoryChipActive,
+                    ]}
+                    onPress={() => setCategory(item.key)}
+                    accessibilityRole="button"
+                  >
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        category === item.key && styles.categoryChipTextActive,
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
           <Text style={styles.label}>الوصف</Text>
           <TextInput
             value={message}
@@ -144,7 +196,18 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
             disabled={submitting || !message.trim()}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={[styles.submitText, (submitting || !message.trim()) && styles.submitTextDisabled]}>{submitLabel}</Text>}
+            {submitting ? (
+              <ActivityIndicator color={theme.onPrimary} />
+            ) : (
+              <Text
+                style={[
+                  styles.submitText,
+                  (submitting || !message.trim()) && styles.submitTextDisabled,
+                ]}
+              >
+                {submitLabel}
+              </Text>
+            )}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -152,50 +215,66 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
-  categoryChip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: theme.border,
-    backgroundColor: theme.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-  categoryChipTextActive: { color: theme.onPrimary },
-  flex: { flex: 1 },
-  content: { padding: 20, gap: 10 },
-  title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
-  description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", marginBottom: 8 },
-  label: { ...TYPOGRAPHY.h5, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  input: {
-    ...TYPOGRAPHY.body,
-    minHeight: 50,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: RADIUS.chip,
-    borderWidth: 1,
-    borderColor: theme.border,
-    backgroundColor: theme.surface,
-    color: theme.textPrimary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  messageInput: { minHeight: 160 },
-  submitButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-    paddingHorizontal: 20,
-    borderRadius: RADIUS.chip,
-    backgroundColor: theme.primary,
-  },
-  disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
-  submitTextDisabled: { color: theme.textMuted },
-  submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+    categoryChip: {
+      minHeight: 40,
+      paddingHorizontal: 14,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    categoryChipText: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.bold,
+    },
+    categoryChipTextActive: { color: theme.onPrimary },
+    flex: { flex: 1 },
+    content: { padding: 20, gap: 10 },
+    title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
+    description: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 8,
+    },
+    label: {
+      ...TYPOGRAPHY.h5,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    input: {
+      ...TYPOGRAPHY.body,
+      minHeight: 50,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: RADIUS.chip,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    messageInput: { minHeight: 160 },
+    submitButton: {
+      minHeight: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 8,
+      paddingHorizontal: 20,
+      borderRadius: RADIUS.chip,
+      backgroundColor: theme.primary,
+    },
+    disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+    submitTextDisabled: { color: theme.textMuted },
+    submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+  });

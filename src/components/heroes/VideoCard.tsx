@@ -1,13 +1,8 @@
 // src/components/heroes/VideoCard.tsx
 
 import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
+import { formatNumber } from "../../lib/format";
+import { View, Text, StyleSheet, TouchableOpacity, ImageBackground } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 
@@ -39,23 +34,27 @@ export default function VideoCard({ video, onPress }: Props) {
       activeOpacity={0.85}
       style={styles.card}
       disabled={!videoId}
-      onPress={() => { if (videoId) onPress(videoId); }}
+      onPress={() => {
+        if (videoId) onPress(videoId);
+      }}
     >
-      {videoId ? <ImageBackground
-        source={{
-          uri: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
-        }}
-        style={styles.thumbnail}
-        imageStyle={styles.thumbnailImage}
-      >
-        <View style={styles.playOverlay}>
-          <Ionicons
-            name="play-circle"
-            size={42}
-            color="rgba(255,255,255,0.95)"
-          />
+      {videoId ? (
+        <ImageBackground
+          source={{
+            uri: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+          }}
+          style={styles.thumbnail}
+          imageStyle={styles.thumbnailImage}
+        >
+          <View style={styles.playOverlay}>
+            <Ionicons name="play-circle" size={42} color="rgba(255,255,255,0.95)" />
+          </View>
+        </ImageBackground>
+      ) : (
+        <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+          <Ionicons name="videocam-outline" size={36} color={theme.textMuted} />
         </View>
-      </ImageBackground> : <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}><Ionicons name="videocam-outline" size={36} color={theme.textMuted} /></View>}
+      )}
 
       <View style={styles.infoContainer}>
         <Text style={styles.title} numberOfLines={2}>
@@ -66,16 +65,14 @@ export default function VideoCard({ video, onPress }: Props) {
           {video.channelName || "غير معروف"}
         </Text>
         <Text style={styles.metaText} numberOfLines={1}>
-          {viewCount > 0 && ` ${viewCount.toLocaleString()} مشاهدة`}
+          {viewCount > 0 && ` ${formatNumber(viewCount)} مشاهدة`}
         </Text> */}
         <View style={styles.metaRow}>
-          {!!localizedText(video.channelName) && <Text style={styles.creatorName}>{localizedText(video.channelName)}</Text>}
-
-          {!!viewCount && (
-            <Text style={styles.metaText}>
-              {viewCount.toLocaleString()} مشاهدة
-            </Text>
+          {!!localizedText(video.channelName) && (
+            <Text style={styles.creatorName}>{localizedText(video.channelName)}</Text>
           )}
+
+          {!!viewCount && <Text style={styles.metaText}>{formatNumber(viewCount)} مشاهدة</Text>}
         </View>
         {!videoId && <Text style={styles.noLinkNotice}>رابط الفيديو لم يُضف بعد</Text>}
       </View>
@@ -156,7 +153,9 @@ const createStyles = (theme: ThemeColors) =>
     creatorName: {
       ...TYPOGRAPHY.caption,
 
-      color: theme.primaryLight,
+      // كان لون ثابت من الثيم الفاتح: في الغامق كان بيقع على كارت غامق
+      // ويبقى 2.8:1. توكن الثيم بيتغيّر مع الوضع (9.5:1 غامق).
+      color: theme.textSecondary,
 
       marginTop: 4,
     },

@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabaseClient";
 import { CommunityAuthor } from "../constants/communityRoles";
 import { getProfileBackgroundId } from "../constants/profileBackgrounds";
 
+// صف الحدث وصف الاشتراك جايين من سوبابيز من غير types مولّدة: بنوصّف
+// الحقول اللي بنقراها والباقي بيفضل في الكائن زي ما هو.
+type EventRow = CommunityEvent & { id: string; created_by: string };
+type EntryRow = CommunityEventEntry & { id: string; event_id: string; user_id: string };
+
 export interface CommunityEvent {
   id: string;
   created_by: string;
@@ -51,20 +56,22 @@ const VIEWER_KEY_STORAGE = "hokhub:community-event-viewer-key";
 
 export function formatCommunityError(error: unknown): string {
   if (error instanceof Error) return error.message;
-  const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const value = error && typeof error === "object" ? (error as Record<string, unknown>) : {};
   const code = typeof value.code === "string" ? value.code : "";
-  const message = typeof value.message === "string" ? value.message : String(error ?? "خطأ غير معروف");
+  const message =
+    typeof value.message === "string" ? value.message : String(error ?? "خطأ غير معروف");
   const details = typeof value.details === "string" ? value.details : "";
   const hint = typeof value.hint === "string" ? value.hint : "";
-  const prefix = code === "42501"
-    ? "لا تملك صلاحية المشاركة، أو أن الحدث مغلق/منتهي."
-    : code === "42P10"
-      ? "قاعدة البيانات لا تحتوي قيد الرد الواحد (event_id, user_id). طبّق ترحيلات الأحداث ثم أعد المحاولة."
-      : code === "23502"
-        ? "هناك حقل مطلوب غير موجود في جدول المشاركات."
-        : code === "PGRST204" || code === "42703"
-          ? "مخطط جدول المشاركات غير محدث. طبّق ترحيلات الأحداث ثم أعد المحاولة."
-          : "تعذر إكمال طلب قاعدة البيانات.";
+  const prefix =
+    code === "42501"
+      ? "لا تملك صلاحية المشاركة، أو أن الحدث مغلق/منتهي."
+      : code === "42P10"
+        ? "قاعدة البيانات لا تحتوي قيد الرد الواحد (event_id, user_id). طبّق ترحيلات الأحداث ثم أعد المحاولة."
+        : code === "23502"
+          ? "هناك حقل مطلوب غير موجود في جدول المشاركات."
+          : code === "PGRST204" || code === "42703"
+            ? "مخطط جدول المشاركات غير محدث. طبّق ترحيلات الأحداث ثم أعد المحاولة."
+            : "تعذر إكمال طلب قاعدة البيانات.";
   const diagnostic = [code && `(${code})`, message, details, hint].filter(Boolean).join(" — ");
   return `${prefix}${diagnostic ? ` ${diagnostic}` : ""}`;
 }
@@ -80,49 +87,100 @@ async function getViewerKey(): Promise<string> {
 async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAuthor>> {
   const unique = [...new Set(ids)];
   if (!unique.length) return new Map();
-  const { data, error } = await supabase.from("community_author_profiles").select("*").in("id", unique);
+  const { data, error } = await supabase
+    .from("community_author_profiles")
+    .select("*")
+    .in("id", unique);
   if (error) throw error;
-  const rows = (data ?? []) as Array<Record<string, any>>;
-  const rankIds = rows.map((row) => row.highest_rank_id).filter((value): value is string => typeof value === "string");
-  const heroIds = rows.map((row) => row.tags?.main_hero_id).filter((value): value is string => typeof value === "string");
+  // صفوف سوبابيز من غير types مولّدة: بنوصّف الحقول اللي بنقراها بس.
+  type AuthorRow = {
+    id: string;
+    highest_rank_id?: string | null;
+    tags?: { main_hero_id?: string | null } | null;
+    active_background_id?: unknown;
+  };
+  const rows = (data ?? []) as AuthorRow[];
+  const rankIds = rows
+    .map((row) => row.highest_rank_id)
+    .filter((value): value is string => typeof value === "string");
+  const heroIds = rows
+    .map((row) => row.tags?.main_hero_id)
+    .filter((value): value is string => typeof value === "string");
   const [ranksResult, heroesResult] = await Promise.all([
-    rankIds.length ? supabase.from("hok_ranks").select("id,name_ar,name_en,badge_url,tier_order,accent_color").in("id", rankIds) : Promise.resolve({ data: [], error: null }),
-    heroIds.length ? supabase.from("heroes").select("id,name").in("id", heroIds) : Promise.resolve({ data: [], error: null }),
+    rankIds.length
+      ? supabase
+          .from("hok_ranks")
+          .select("id,name_ar,name_en,badge_url,tier_order,accent_color")
+          .in("id", rankIds)
+      : Promise.resolve({ data: [], error: null }),
+    heroIds.length
+      ? supabase.from("heroes").select("id,name").in("id", heroIds)
+      : Promise.resolve({ data: [], error: null }),
   ]);
   const lookupError = ranksResult.error ?? heroesResult.error;
   if (lookupError) throw lookupError;
-  const ranks = new Map((ranksResult.data ?? []).map((row: any) => [String(row.id), row]));
-  const heroes = new Map((heroesResult.data ?? []).map((row: any) => [String(row.id), row]));
-  return new Map(rows.map((row) => {
-    const rank: any = ranks.get(String(row.highest_rank_id));
-    const hero: any = heroes.get(String(row.tags?.main_hero_id));
-    return [String(row.id), {
-      ...row,
-      active_background_id: getProfileBackgroundId(row.active_background_id),
-      rank: rank ? { ...rank } : null,
-      favorite_hero: hero ? { id: String(hero.id), name: hero.name } : null,
-    } as CommunityAuthor];
-  }));
+  const ranks = new Map(
+    ((ranksResult.data ?? []) as { id: string; [key: string]: unknown }[]).map((row) => [
+      String(row.id),
+      row,
+    ]),
+  );
+  const heroes = new Map(
+    ((heroesResult.data ?? []) as { id: string; name: unknown }[]).map((row) => [
+      String(row.id),
+      row,
+    ]),
+  );
+  return new Map(
+    rows.map((row) => {
+      const rank = ranks.get(String(row.highest_rank_id));
+      const hero = heroes.get(String(row.tags?.main_hero_id));
+      return [
+        String(row.id),
+        {
+          ...row,
+          active_background_id: getProfileBackgroundId(
+            typeof row.active_background_id === "string" ? row.active_background_id : null,
+          ),
+          rank: rank ? { ...rank } : null,
+          favorite_hero: hero ? { id: String(hero.id), name: hero.name } : null,
+        } as CommunityAuthor,
+      ];
+    }),
+  );
 }
 
-export async function fetchCommunityEvents(archived = false): Promise<CommunityEvent[]> {
+export async function fetchCommunityEvents(
+  archived = false,
+  page = 0,
+  pageSize = 20,
+): Promise<CommunityEvent[]> {
   const now = new Date().toISOString();
   // المخفي مش بيظهر لحد (والفلتر ده احتياطي فوق RLS)، والمثبّت فوق الجديد.
-  const { data, error } = await supabase.from("community_events")
+  const { data, error } = await supabase
+    .from("community_events")
     .select("*")
     .eq("is_active", !archived)
     .or(`expires_at.is.null,expires_at.gt.${now}`)
     .filter("is_hidden", "not.is", true)
     .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    // صفحة واحدة كل مرة: قبل كده كانت بترجع كل الأحداث + كل المشاركات + كل
+    // الكتّاب في طلب واحد، وده بيكبر للأبد. الصفحة ٢٠ حدث، والشاشة بتطلب
+    // اللي بعدها لما توصل لآخر القايمة.
+    .range(page * pageSize, page * pageSize + pageSize - 1);
   if (error) throw error;
-  const events = (data ?? []) as Array<Record<string, any>>;
+  const events = (data ?? []) as EventRow[];
   const eventIds = events.map((event) => String(event.id));
   const { data: entryData, error: entryError } = eventIds.length
-    ? await supabase.from("community_event_entries").select("*").in("event_id", eventIds).order("created_at", { ascending: true })
+    ? await supabase
+        .from("community_event_entries")
+        .select("*")
+        .in("event_id", eventIds)
+        .order("created_at", { ascending: true })
     : { data: [], error: null };
   if (entryError) throw entryError;
-  const entries = (entryData ?? []) as Array<Record<string, any>>;
+  const entries = (entryData ?? []) as EntryRow[];
   const authors = await hydrateAuthors([
     ...events.map((event) => String(event.created_by)),
     ...entries.map((entry) => String(entry.user_id)),
@@ -130,7 +188,10 @@ export async function fetchCommunityEvents(archived = false): Promise<CommunityE
   const entriesByEvent = new Map<string, CommunityEventEntry[]>();
   for (const entry of entries) {
     const list = entriesByEvent.get(String(entry.event_id)) ?? [];
-    list.push({ ...entry, author: authors.get(String(entry.user_id)) ?? null } as CommunityEventEntry);
+    list.push({
+      ...entry,
+      author: authors.get(String(entry.user_id)) ?? null,
+    } as CommunityEventEntry);
     entriesByEvent.set(String(entry.event_id), list);
   }
   return events.map((event) => ({
@@ -148,31 +209,49 @@ export async function fetchCommunityEvents(archived = false): Promise<CommunityE
   })) as CommunityEvent[];
 }
 
-export async function createCommunityEvent(input: CommunityEventInput, creatorId: string): Promise<CommunityEvent> {
-  const { data, error } = await supabase.from("community_events")
+export async function createCommunityEvent(
+  input: CommunityEventInput,
+  creatorId: string,
+): Promise<CommunityEvent> {
+  const { data, error } = await supabase
+    .from("community_events")
     .insert({ ...input, created_by: creatorId, mode: "single_entry" })
-    .select("*").single();
+    .select("*")
+    .single();
   if (error) throw error;
   return { ...data, creator: null, entries: [] } as CommunityEvent;
 }
 
-export async function updateCommunityEvent(eventId: string, input: CommunityEventInput): Promise<void> {
-  const { data: previous, error: fetchError } = await supabase.from("community_events")
-    .select("image_url").eq("id", eventId).single();
+export async function updateCommunityEvent(
+  eventId: string,
+  input: CommunityEventInput,
+): Promise<void> {
+  const { data: previous, error: fetchError } = await supabase
+    .from("community_events")
+    .select("image_url")
+    .eq("id", eventId)
+    .single();
   if (fetchError) throw fetchError;
   const { error } = await supabase.from("community_events").update(input).eq("id", eventId);
   if (error) throw error;
-  if (previous.image_url && previous.image_url !== input.image_url) await removeEventBanner(previous.image_url);
+  if (previous.image_url && previous.image_url !== input.image_url)
+    await removeEventBanner(previous.image_url);
 }
 
 export async function setCommunityEventActive(eventId: string, isActive: boolean): Promise<void> {
-  const { error } = await supabase.from("community_events").update({ is_active: isActive }).eq("id", eventId);
+  const { error } = await supabase
+    .from("community_events")
+    .update({ is_active: isActive })
+    .eq("id", eventId);
   if (error) throw error;
 }
 
 export async function deleteCommunityEvent(eventId: string): Promise<void> {
-  const { data: event, error: fetchError } = await supabase.from("community_events")
-    .select("image_url").eq("id", eventId).single();
+  const { data: event, error: fetchError } = await supabase
+    .from("community_events")
+    .select("image_url")
+    .eq("id", eventId)
+    .single();
   if (fetchError) throw fetchError;
   await removeEventBanner(event.image_url);
   const { error } = await supabase.from("community_events").delete().eq("id", eventId);
@@ -186,7 +265,13 @@ function getCommunityPostObjectPath(imageUrl: string | null): string | null {
     const marker = "/storage/v1/object/public/community-posts/";
     const markerIndex = pathname.indexOf(marker);
     if (markerIndex < 0) return null;
-    return pathname.slice(markerIndex + marker.length).split("/").map(decodeURIComponent).join("/") || null;
+    return (
+      pathname
+        .slice(markerIndex + marker.length)
+        .split("/")
+        .map(decodeURIComponent)
+        .join("/") || null
+    );
   } catch {
     return null;
   }
@@ -199,20 +284,31 @@ async function removeEventBanner(imageUrl: string | null): Promise<void> {
   if (error) throw new Error(`تعذر حذف صورة الحدث (${path}): ${error.message}`);
 }
 
-export async function cleanupExpiredCommunityEvents(): Promise<{ deleted: number; failures: string[] }> {
-  const { data, error } = await supabase.from("community_events")
-    .select("id,image_url").not("expires_at", "is", null).lte("expires_at", new Date().toISOString());
+export async function cleanupExpiredCommunityEvents(): Promise<{
+  deleted: number;
+  failures: string[];
+}> {
+  const { data, error } = await supabase
+    .from("community_events")
+    .select("id,image_url")
+    .not("expires_at", "is", null)
+    .lte("expires_at", new Date().toISOString());
   if (error) throw error;
   let deleted = 0;
   const failures: string[] = [];
   for (const event of data ?? []) {
     try {
       await removeEventBanner(event.image_url);
-      const { error: deleteError } = await supabase.from("community_events").delete().eq("id", event.id);
+      const { error: deleteError } = await supabase
+        .from("community_events")
+        .delete()
+        .eq("id", event.id);
       if (deleteError) throw deleteError;
       deleted += 1;
     } catch (cleanupError) {
-      failures.push(`${event.id}: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`);
+      failures.push(
+        `${event.id}: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`,
+      );
     }
   }
   return { deleted, failures };
@@ -223,11 +319,14 @@ export async function upsertMyCommunityEventEntry(
   userId: string,
   replyText: string,
 ): Promise<void> {
-  const { error } = await supabase.from("community_event_entries").upsert({
-    event_id: eventId,
-    user_id: userId,
-    code_or_text: replyText,
-  }, { onConflict: "event_id,user_id" });
+  const { error } = await supabase.from("community_event_entries").upsert(
+    {
+      event_id: eventId,
+      user_id: userId,
+      code_or_text: replyText,
+    },
+    { onConflict: "event_id,user_id" },
+  );
   if (error) {
     throw new Error(formatCommunityError(error));
   }
@@ -245,7 +344,9 @@ export async function recordCommunityEventView(eventId: string): Promise<number>
     p_viewer_key: viewerKey,
   });
   if (error) throw error;
-  return typeof data === "number" ? data : Number((data as { views_count?: number } | null)?.views_count ?? 0);
+  return typeof data === "number"
+    ? data
+    : Number((data as { views_count?: number } | null)?.views_count ?? 0);
 }
 
 export async function uploadEventImage(uri: string, userId: string): Promise<string> {

@@ -1,9 +1,12 @@
 // src/screens/admin/AdminHeroContentScreen.tsx
 //
-// «تعديل محتوى الأبطال»: الأدمن والمشرف يعدّلوا نصوص البطل ولينك فيديو الشرح
-// من غير ما يلمسوا الداتا بإيدهم. الدخول نفسه محكوم بمفتاح heroes.edit
-// (والزرار في اللوحة محكوم بـ ui.edit_heroes)، فلو المفتاح مقفول الشاشة
-// بتقول كده بدل ما تسمح بالحفظ.
+// «تعديل محتوى الأبطال»: الأدمن والمشرف (بمفتاح heroes.edit) يعدّلوا أي نص
+// ظاهر في صفحة البطل — الاسم واللقب والوصف وأسلوب اللعب، المهارات ووصفها،
+// فيديوهات الشرح، الأدوار والمسارات والصعوبة، والتلميحات (لحظات القوة،
+// الأخطاء الشائعة، امتى تختاره/تتجنبه، القوة والضعف).
+//
+// التعديلات بتتخزن في جدول hero_content_overrides (حقل لكل صف) وبتتقرأ فوق
+// القيمة الأصلية، فالداتا الأصلية ما بتتلمسش و«رجوع للأصل» بيمسح التعديل.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -14,30 +17,57 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  StyleProp,
+  TextStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
-import { useRoute } from "@react-navigation/native";
+import { RouteProp, useRoute } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
+import type { Hero } from "../../store/slices/heroesSlice";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import useHasPermission from "../../hooks/useHasPermission";
-import { localizedText, parseSkillDescription, stripColorTags } from "../../components/heroes/heroData";
+import { fetchProfilePermissionGrants } from "../../services/permissions";
+import {
+  getHeroTextList,
+  getLaneLabels,
+  getRoleLabels,
+  localizedText,
+  parseSkillDescription,
+  stripColorTags,
+} from "../../components/heroes/heroData";
+import {
+  applyHeroOverrides,
+  clearHeroOverrides,
+  fetchHeroOverrides,
+  saveHeroOverrides,
+  HeroFieldOverrides,
+  HeroOverrideField,
+  HeroOverridesByHero,
+} from "../../services/heroContentOverrides";
+
+/** نص عربي/إنجليزي جاي من الداتا: ممكن يكون كائن {ar,en} أو نص مباشر. */
+type Localized = { ar?: string | null; en?: string | null } | string | null;
 
 interface HeroRow {
   id: string;
-  name: any;
-  hero_title: any;
-  description: any;
-  playstyleGuide: any;
-  guideVideos: any;
-  skills: any;
+  name: Localized;
+  hero_title: Localized;
+  description: Localized;
+  playstyleGuide: unknown;
+  guideVideos: unknown;
+  skills: unknown;
+  role: Hero["role"];
+  lane: Hero["lane"];
+  difficulty: Localized;
   image_url: string | null;
+  [key: string]: unknown;
 }
 
 interface SkillDraft {
@@ -50,14 +80,39 @@ interface VideoDraft {
   title: string;
 }
 
-const textOf = (value: any): string => {
+/** الحقول اللي بتتكتب كسطور: كل سطر عنصر واحد. */
+type ListFieldKey =
+  | "playstyle_tips"
+  | "power_spikes"
+  | "common_mistakes"
+  | "pick_when"
+  | "avoid_when"
+  | "strengths"
+  | "weaknesses";
+
+const LIST_FIELDS: { key: ListFieldKey; label: string; hint?: string }[] = [
+  { key: "playstyle_tips", label: "تلميحات أسلوب اللعب", hint: "سطر لكل تلميح" },
+  { key: "power_spikes", label: "لحظات القوة", hint: "سطر لكل لحظة" },
+  { key: "common_mistakes", label: "أخطاء شائعة", hint: "سطر لكل خطأ" },
+  { key: "pick_when", label: "امتى تختاره", hint: "سطر لكل حالة" },
+  { key: "avoid_when", label: "امتى تتجنبه", hint: "سطر لكل حالة" },
+  { key: "strengths", label: "نقاط القوة", hint: "سطر لكل نقطة" },
+  { key: "weaknesses", label: "نقاط الضعف", hint: "سطر لكل نقطة" },
+];
+
+const textOf = (value: unknown): string => {
   if (!value) return "";
   if (typeof value === "string") return value;
-  return typeof value.ar === "string" ? value.ar : "";
+  if (typeof value === "object" && value !== null && "ar" in value) {
+    const ar = (value as { ar?: unknown }).ar;
+    return typeof ar === "string" ? ar : "";
+  }
+  return "";
 };
-const textEnOf = (value: any): string => {
-  if (!value || typeof value !== "object") return "";
-  return typeof value.en === "string" ? value.en : "";
+const textEnOf = (value: unknown): string => {
+  if (!value || typeof value !== "object" || !("en" in value)) return "";
+  const en = (value as { en?: unknown }).en;
+  return typeof en === "string" ? en : "";
 };
 
 // الوصف وأسلوب اللعب مخزّنين فيهم تاجات ألوان (color=#...). بنعرضهم من غير
@@ -70,7 +125,56 @@ const resolveText = (raw: string, current: string): string => {
 
 const hasColorTag = (value: string): boolean => /<color\s*=/i.test(value);
 
-function ColorPreview({ text, style }: { text: string; style?: any }) {
+const splitLines = (value: string): string[] =>
+  value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+const linesOf = (value: unknown): string => getHeroTextList(value).join("\n");
+
+// الأدوار والمسارات مخزّنين [{ar,en}] أو نص واحد؛ بنرجّعهم سطور ونبني منهم
+// نفس الشكل مع الحفاظ على الإنجليزي القديم لو موجود.
+const buildLabels = (originalValue: unknown, lines: string[]) => {
+  const raw = originalValue;
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object"
+      ? Array.isArray((raw as { all?: unknown }).all)
+        ? (raw as { all: unknown[] }).all
+        : [raw]
+      : [];
+  return lines.map((line, index) => {
+    const base = list[index];
+    const en = base && typeof base === "object" && typeof base.en === "string" ? base.en : "";
+    return en ? { ar: line, en } : { ar: line };
+  });
+};
+
+// مقارنة قيمة الفورم بقيمة الداتا: لو زيها يبقى مفيش تعديل (أو نمسح تعديل قديم).
+const stableValue = (value: unknown): string => {
+  if (value === null || value === undefined) return "null";
+  if (typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${stableValue(record[key])}`)
+    .join(",")}}`;
+};
+
+const sameValue = (a: unknown, b: unknown): boolean => stableValue(a) === stableValue(b);
+
+// ارتفاع الحقل بيكبر مع النص، عشان السطر الأخير مايتقصّش عند حدود الصندوق.
+const fieldHeight = (value: string, min = 96, max = 360): number => {
+  const lines = value
+    .split("\n")
+    .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / 38)), 0);
+  return Math.min(max, Math.max(min, lines * 24 + 30));
+};
+
+function ColorPreview({ text, style }: { text: string; style?: StyleProp<TextStyle> }) {
   const segments = parseSkillDescription(text);
   return (
     <Text style={style}>
@@ -88,10 +192,13 @@ export default function AdminHeroContentScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const canEdit = useHasPermission("heroes.edit");
-  const route = useRoute<any>();
-  const requestedHeroId: string | undefined = route?.params?.heroId ? String(route.params.heroId) : undefined;
+  const route = useRoute<RouteProp<Record<string, { heroId?: string } | undefined>, string>>();
+  const requestedHeroId: string | undefined = route?.params?.heroId
+    ? String(route.params.heroId)
+    : undefined;
 
   const [heroes, setHeroes] = useState<HeroRow[]>([]);
+  const [overridesByHero, setOverridesByHero] = useState<HeroOverridesByHero>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<HeroRow | null>(null);
@@ -103,30 +210,138 @@ export default function AdminHeroContentScreen() {
     descriptionEn: "",
     playstyleAr: "",
   });
+  const [roleText, setRoleText] = useState("");
+  const [laneText, setLaneText] = useState("");
+  const [difficultyText, setDifficultyText] = useState("");
+  const [lists, setLists] = useState<Record<ListFieldKey, string>>({
+    playstyle_tips: "",
+    power_spikes: "",
+    common_mistakes: "",
+    pick_when: "",
+    avoid_when: "",
+    strengths: "",
+    weaknesses: "",
+  });
   const [skills, setSkills] = useState<SkillDraft[]>([]);
   const [videos, setVideos] = useState<VideoDraft[]>([]);
   const [rawText, setRawText] = useState({ descriptionAr: "", descriptionEn: "", playstyleAr: "" });
   const [rawSkillDesc, setRawSkillDesc] = useState<string[]>([]);
+  // لو المفتاح جاي من منح شخصي (مش من نوع الحساب) بنقوله كده صريح.
+  const [personalGrant, setPersonalGrant] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      const userId = data?.session?.user?.id;
+      if (!userId) return;
+      const grants = await fetchProfilePermissionGrants(userId);
+      if (alive) setPersonalGrant(grants["heroes.edit"] === true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("heroes")
-      .select("id,name,hero_title,description,playstyleGuide,guideVideos,skills,image_url")
-      .order("name", { ascending: true });
-    if (error) {
-      Toast.show({ type: "error", text1: "مقدرتش أقرأ الأبطال", text2: error.message.slice(0, 80) });
+    const [heroesResult, overrides] = await Promise.all([
+      supabase
+        .from("heroes")
+        .select(
+          "id,name,hero_title,description,playstyleGuide,guideVideos,skills,role,lane,difficulty,image_url,playstyle_tips,power_spikes,common_mistakes,pick_when,avoid_when,strengths,weaknesses",
+        )
+        .order("name", { ascending: true }),
+      fetchHeroOverrides(),
+    ]);
+    if (heroesResult.error) {
+      Toast.show({
+        type: "error",
+        text1: "مقدرتش أقرأ الأبطال",
+        text2: heroesResult.error.message.slice(0, 80),
+      });
       setHeroes([]);
     } else {
-      setHeroes((data ?? []) as HeroRow[]);
+      setHeroes((heroesResult.data ?? []) as HeroRow[]);
     }
+    setOverridesByHero(overrides);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const pick = (hero: HeroRow) => {
+    const heroOverrides = overridesByHero[String(hero.id)] ?? {};
+    // الفورم بيعرض القيمة الفعّالة (المعدّلة لو موجودة، وإلا الأصلية).
+    // HeroRow هو صف الداتا الخام؛ applyHeroOverrides متوقّع Hero، فبنمرّره بالشكل
+    // اللي بيقراه (نفس الحقول) ونرجّعه لصف تاني بعد الدمج.
+    const effective = applyHeroOverrides(
+      hero as unknown as Hero,
+      heroOverrides,
+    ) as unknown as HeroRow;
+    setSelected(hero);
+    setConfirmReset(false);
+    const raw = {
+      descriptionAr: textOf(effective.description),
+      descriptionEn: textEnOf(effective.description),
+      playstyleAr: textOf(effective.playstyleGuide),
+    };
+    setRawText(raw);
+    setForm({
+      nameAr: textOf(effective.name),
+      nameEn: textEnOf(effective.name),
+      titleAr: textOf(effective.hero_title),
+      descriptionAr: stripColorTags(raw.descriptionAr),
+      descriptionEn: stripColorTags(raw.descriptionEn),
+      playstyleAr: stripColorTags(raw.playstyleAr),
+    });
+    setRoleText(
+      getRoleLabels(effective.role)
+        .map((label) => label.ar || label.en || "")
+        .filter(Boolean)
+        .join("\n"),
+    );
+    setLaneText(
+      getLaneLabels(effective.lane)
+        .map((label) => label.ar || label.en || "")
+        .filter(Boolean)
+        .join("\n"),
+    );
+    setDifficultyText(
+      effective.difficulty == null || effective.difficulty === ""
+        ? ""
+        : String(effective.difficulty),
+    );
+    setLists({
+      playstyle_tips: linesOf(effective.playstyle_tips),
+      power_spikes: linesOf(effective.power_spikes),
+      common_mistakes: linesOf(effective.common_mistakes),
+      pick_when: linesOf(effective.pick_when),
+      avoid_when: linesOf(effective.avoid_when),
+      strengths: linesOf(effective.strengths),
+      weaknesses: linesOf(effective.weaknesses),
+    });
+    const rawSkills = Array.isArray(effective.skills) ? effective.skills : [];
+    setRawSkillDesc(rawSkills.map((skill) => textOf(skill?.description ?? skill?.skillDesc)));
+    setSkills(
+      rawSkills.map((skill) => ({
+        nameAr: textOf(skill?.name ?? skill?.skillName),
+        descAr: stripColorTags(textOf(skill?.description ?? skill?.skillDesc)),
+      })),
+    );
+    const rawVideos = Array.isArray(effective.guideVideos) ? effective.guideVideos : [];
+    setVideos(
+      rawVideos.map((video) => ({
+        youtubeId: (video?.youtubeId ?? video?.videoId ?? "") as string,
+        title: textOf(video?.title),
+      })),
+    );
+  };
 
   // لو الشاشة اتفتحت من صفحة بطل، بنفتح محرره على طول بدل ما نرجع للقايمة.
   const preselected = useRef(false);
@@ -137,40 +352,9 @@ export default function AdminHeroContentScreen() {
       preselected.current = true;
       pick(match);
     }
+    // pick دالة في الكومبوننت وبتتغير كل رندر؛ الحماية من التكرار بـpreselected (ref).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heroes, requestedHeroId]);
-
-  const pick = (hero: HeroRow) => {
-    setSelected(hero);
-    const raw = {
-      descriptionAr: textOf(hero.description),
-      descriptionEn: textEnOf(hero.description),
-      playstyleAr: textOf(hero.playstyleGuide),
-    };
-    setRawText(raw);
-    setForm({
-      nameAr: textOf(hero.name),
-      nameEn: textEnOf(hero.name),
-      titleAr: textOf(hero.hero_title),
-      descriptionAr: stripColorTags(raw.descriptionAr),
-      descriptionEn: stripColorTags(raw.descriptionEn),
-      playstyleAr: stripColorTags(raw.playstyleAr),
-    });
-    const rawSkills = Array.isArray(hero.skills) ? hero.skills : [];
-    setRawSkillDesc(rawSkills.map((skill: any) => textOf(skill?.description ?? skill?.skillDesc)));
-    setSkills(
-      rawSkills.map((skill: any) => ({
-        nameAr: textOf(skill?.name ?? skill?.skillName),
-        descAr: stripColorTags(textOf(skill?.description ?? skill?.skillDesc)),
-      })),
-    );
-    const rawVideos = Array.isArray(hero.guideVideos) ? hero.guideVideos : [];
-    setVideos(
-      rawVideos.map((video: any) => ({
-        youtubeId: (video?.youtubeId ?? video?.videoId ?? "") as string,
-        title: textOf(video?.title),
-      })),
-    );
-  };
 
   const save = async () => {
     if (!selected) return;
@@ -178,12 +362,22 @@ export default function AdminHeroContentScreen() {
       Toast.show({ type: "error", text1: "الاسم العربي مطلوب" });
       return;
     }
+    const difficultyValue = difficultyText.trim();
+    const difficultyNumber = difficultyValue === "" ? null : Number(difficultyValue);
+    if (
+      difficultyNumber !== null &&
+      (Number.isNaN(difficultyNumber) || difficultyNumber < 0 || difficultyNumber > 5)
+    ) {
+      Toast.show({ type: "error", text1: "الصعوبة من 0 لـ 5" });
+      return;
+    }
     setSaving(true);
-    const merge = (old: any, ar: string, en: string) => {
+    const original = selected as Record<string, unknown>;
+    const merge = (old: unknown, ar: string, en: string) => {
       const base = old && typeof old === "object" ? old : {};
       return { ...base, ar: ar.trim(), en: en.trim() };
     };
-    const existingVideos = Array.isArray(selected.guideVideos) ? selected.guideVideos : [];
+    const existingVideos = Array.isArray(original.guideVideos) ? original.guideVideos : [];
     const guideVideos = videos
       .filter((video) => video.youtubeId.trim())
       .map((video, index) => ({
@@ -191,8 +385,8 @@ export default function AdminHeroContentScreen() {
         youtubeId: video.youtubeId.trim(),
         title: video.title.trim() || (existingVideos[index]?.title ?? null),
       }));
-    const existingSkills = Array.isArray(selected.skills) ? selected.skills : [];
-    const nextSkills = existingSkills.map((skill: any, index: number) => {
+    const existingSkills = Array.isArray(original.skills) ? original.skills : [];
+    const nextSkills = existingSkills.map((skill, index: number) => {
       const draft = skills[index];
       if (!draft) return skill;
       const rawDesc = rawSkillDesc[index] ?? "";
@@ -206,28 +400,83 @@ export default function AdminHeroContentScreen() {
       };
     });
 
-    const { error } = await supabase
-      .from("heroes")
-      .update({
-        name: merge(selected.name, form.nameAr, form.nameEn),
-        hero_title: merge(selected.hero_title, form.titleAr, textEnOf(selected.hero_title)),
-        description: merge(
-          selected.description,
-          resolveText(rawText.descriptionAr, form.descriptionAr),
-          resolveText(rawText.descriptionEn, form.descriptionEn),
-        ),
-        playstyleGuide: merge(selected.playstyleGuide, resolveText(rawText.playstyleAr, form.playstyleAr), textEnOf(selected.playstyleGuide)),
-        guideVideos,
-        skills: nextSkills,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", selected.id);
-    setSaving(false);
-    if (error) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: error.message.slice(0, 90) });
+    const candidate: Record<string, unknown> = {
+      name: merge(original.name, form.nameAr, form.nameEn),
+      hero_title: merge(original.hero_title, form.titleAr, textEnOf(original.hero_title)),
+      description: merge(
+        original.description,
+        resolveText(rawText.descriptionAr, form.descriptionAr),
+        resolveText(rawText.descriptionEn, form.descriptionEn),
+      ),
+      playstyleGuide: merge(
+        original.playstyleGuide,
+        resolveText(rawText.playstyleAr, form.playstyleAr),
+        textEnOf(original.playstyleGuide),
+      ),
+      skills: nextSkills,
+      guideVideos,
+      role: buildLabels(original.role, splitLines(roleText)),
+      lane: buildLabels(original.lane, splitLines(laneText)),
+      difficulty: difficultyNumber,
+    };
+    for (const field of LIST_FIELDS) {
+      candidate[field.key] = splitLines(lists[field.key]);
+    }
+
+    const existingOverrides = overridesByHero[String(selected.id)] ?? {};
+    const toSave: HeroFieldOverrides = {};
+    const toClear: HeroOverrideField[] = [];
+    for (const [field, value] of Object.entries(candidate)) {
+      if (sameValue(value, original[field])) {
+        if (field in existingOverrides) toClear.push(field as HeroOverrideField);
+        continue;
+      }
+      toSave[field as HeroOverrideField] = value;
+    }
+
+    const saveError = await saveHeroOverrides(String(selected.id), toSave);
+    if (saveError) {
+      setSaving(false);
+      Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.slice(0, 90) });
       return;
     }
-    Toast.show({ type: "success", text1: "اتحفظ", text2: "هيظهر في التطبيق بعد إعادة التحميل." });
+    if (toClear.length) {
+      const clearError = await clearHeroOverrides(String(selected.id), toClear);
+      if (clearError) {
+        setSaving(false);
+        Toast.show({
+          type: "error",
+          text1: "اتحفظ لكن ممسحش التعديلات القديمة",
+          text2: clearError.slice(0, 90),
+        });
+        return;
+      }
+    }
+    setSaving(false);
+    Toast.show({
+      type: "success",
+      text1: toSave ? "اتحفظ" : "مفيش تغيير",
+      text2: toSave ? "هيظهر في التطبيق بعد إعادة التحميل." : undefined,
+    });
+    setSelected(null);
+    await load();
+  };
+
+  const resetToOriginal = async () => {
+    if (!selected) return;
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setResetting(true);
+    const error = await clearHeroOverrides(String(selected.id));
+    setResetting(false);
+    setConfirmReset(false);
+    if (error) {
+      Toast.show({ type: "error", text1: "مقدرتش أرجّع الأصل", text2: error.slice(0, 90) });
+      return;
+    }
+    Toast.show({ type: "success", text1: "رجعت للأصل" });
     setSelected(null);
     await load();
   };
@@ -256,9 +505,14 @@ export default function AdminHeroContentScreen() {
     const resolvedDescAr = resolveText(rawText.descriptionAr, form.descriptionAr);
     const resolvedDescEn = resolveText(rawText.descriptionEn, form.descriptionEn);
     const resolvedPlaystyle = resolveText(rawText.playstyleAr, form.playstyleAr);
+    const overrideCount = Object.keys(overridesByHero[String(selected.id)] ?? {}).length;
     return (
       <View style={styles.container}>
-        <CustomHeader title={textOf(selected.name) || "تعديل بطل"} subtitle="محتوى البطل" canGoBack />
+        <CustomHeader
+          title={textOf(selected.name) || "تعديل بطل"}
+          subtitle="محتوى البطل"
+          canGoBack
+        />
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
           keyboardShouldPersistTaps="handled"
@@ -267,24 +521,48 @@ export default function AdminHeroContentScreen() {
             <ImageWithFallback uri={selected.image_url} style={styles.avatar} contentFit="cover" />
             <Text style={styles.heroName}>{textOf(selected.name)}</Text>
           </View>
+          {personalGrant ? (
+            <View style={styles.grantBanner}>
+              <Ionicons name="key-outline" size={14} color={theme.primary} />
+              <Text style={styles.grantBannerText}>
+                المفتاح ده مفتوح لك انت — منح شخصي من الإدارة.
+              </Text>
+            </View>
+          ) : null}
           <Text style={styles.hint}>
-            تاجات الألوان متشالة من الحقول عشان التعديل يبقى مقروء. لو الحقل ماتعدلش بيتحفظ زي ما هو بالألوان، ولو عدّلته بيتحفظ النص الجديد من غير تاجات.
+            التعديلات بتتحفظ في جدول التعديلات وبتتقرأ فوق النص الأصلي — الأصل ما بيتلمسش.
+            {overrideCount > 0 ? ` فيه ${overrideCount} حقل معدّل على البطل ده.` : ""}
           </Text>
 
           <Text style={styles.label}>الاسم بالعربي</Text>
-          <TextInput value={form.nameAr} onChangeText={(v) => setForm({ ...form, nameAr: v })} style={styles.input} maxLength={60} />
+          <TextInput
+            value={form.nameAr}
+            onChangeText={(v) => setForm({ ...form, nameAr: v })}
+            style={styles.input}
+            maxLength={60}
+          />
 
           <Text style={styles.label}>الاسم بالإنجليزي</Text>
-          <TextInput value={form.nameEn} onChangeText={(v) => setForm({ ...form, nameEn: v })} style={[styles.input, styles.ltrInput]} maxLength={60} />
+          <TextInput
+            value={form.nameEn}
+            onChangeText={(v) => setForm({ ...form, nameEn: v })}
+            style={[styles.input, styles.ltrInput]}
+            maxLength={60}
+          />
 
           <Text style={styles.label}>اللقب</Text>
-          <TextInput value={form.titleAr} onChangeText={(v) => setForm({ ...form, titleAr: v })} style={styles.input} maxLength={80} />
+          <TextInput
+            value={form.titleAr}
+            onChangeText={(v) => setForm({ ...form, titleAr: v })}
+            style={styles.input}
+            maxLength={80}
+          />
 
           <Text style={styles.label}>الوصف (عربي)</Text>
           <TextInput
             value={form.descriptionAr}
             onChangeText={(v) => setForm({ ...form, descriptionAr: v })}
-            style={[styles.input, styles.multiline]}
+            style={[styles.input, styles.multiline, { minHeight: fieldHeight(form.descriptionAr) }]}
             multiline
             maxLength={1200}
             textAlignVertical="top"
@@ -300,7 +578,12 @@ export default function AdminHeroContentScreen() {
           <TextInput
             value={form.descriptionEn}
             onChangeText={(v) => setForm({ ...form, descriptionEn: v })}
-            style={[styles.input, styles.multiline, styles.ltrInput]}
+            style={[
+              styles.input,
+              styles.multiline,
+              styles.ltrInput,
+              { minHeight: fieldHeight(form.descriptionEn) },
+            ]}
             multiline
             maxLength={1200}
             textAlignVertical="top"
@@ -316,7 +599,7 @@ export default function AdminHeroContentScreen() {
           <TextInput
             value={form.playstyleAr}
             onChangeText={(v) => setForm({ ...form, playstyleAr: v })}
-            style={[styles.input, styles.multiline]}
+            style={[styles.input, styles.multiline, { minHeight: fieldHeight(form.playstyleAr) }]}
             multiline
             maxLength={1200}
             textAlignVertical="top"
@@ -329,6 +612,42 @@ export default function AdminHeroContentScreen() {
           )}
 
           <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>الأدوار والمسارات والصعوبة</Text>
+          </View>
+          <Text style={styles.label}>الأدوار</Text>
+          <TextInput
+            value={roleText}
+            onChangeText={setRoleText}
+            style={[styles.input, styles.multilineSmall]}
+            multiline
+            placeholder="سطر لكل دور"
+            placeholderTextColor={theme.textMuted}
+            maxLength={300}
+            textAlignVertical="top"
+          />
+          <Text style={styles.label}>المسارات</Text>
+          <TextInput
+            value={laneText}
+            onChangeText={setLaneText}
+            style={[styles.input, styles.multilineSmall]}
+            multiline
+            placeholder="سطر لكل مسار"
+            placeholderTextColor={theme.textMuted}
+            maxLength={300}
+            textAlignVertical="top"
+          />
+          <Text style={styles.label}>الصعوبة (0 - 5)</Text>
+          <TextInput
+            value={difficultyText}
+            onChangeText={(v) => setDifficultyText(v.replace(/[^\d]/g, "").slice(0, 1))}
+            style={[styles.input, styles.ltrInput]}
+            keyboardType="number-pad"
+            maxLength={1}
+            placeholder="3"
+            placeholderTextColor={theme.textMuted}
+          />
+
+          <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle}>المهارات ({skills.length})</Text>
           </View>
           {skills.length === 0 ? (
@@ -337,41 +656,45 @@ export default function AdminHeroContentScreen() {
             skills.map((skill, index) => {
               const resolvedSkillDesc = resolveText(rawSkillDesc[index] ?? "", skill.descAr);
               return (
-              <View key={`skill-${index}`} style={styles.skillBox}>
-                <Text style={styles.skillIndex}>مهارة {index + 1}</Text>
-                <TextInput
-                  value={skill.nameAr}
-                  onChangeText={(v) => {
-                    const next = [...skills];
-                    next[index] = { ...skill, nameAr: v };
-                    setSkills(next);
-                  }}
-                  style={styles.input}
-                  placeholder="اسم المهارة"
-                  placeholderTextColor={theme.textMuted}
-                  maxLength={60}
-                />
-                <TextInput
-                  value={skill.descAr}
-                  onChangeText={(v) => {
-                    const next = [...skills];
-                    next[index] = { ...skill, descAr: v };
-                    setSkills(next);
-                  }}
-                  style={[styles.input, styles.multiline]}
-                  placeholder="وصف المهارة"
-                  placeholderTextColor={theme.textMuted}
-                  multiline
-                  maxLength={800}
-                  textAlignVertical="top"
-                />
-                {hasColorTag(resolvedSkillDesc) && (
-                  <View style={styles.previewBox}>
-                    <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
-                    <ColorPreview text={resolvedSkillDesc} style={styles.preview} />
-                  </View>
-                )}
-              </View>
+                <View key={`skill-${index}`} style={styles.skillBox}>
+                  <Text style={styles.skillIndex}>مهارة {index + 1}</Text>
+                  <TextInput
+                    value={skill.nameAr}
+                    onChangeText={(v) => {
+                      const next = [...skills];
+                      next[index] = { ...skill, nameAr: v };
+                      setSkills(next);
+                    }}
+                    style={styles.input}
+                    placeholder="اسم المهارة"
+                    placeholderTextColor={theme.textMuted}
+                    maxLength={60}
+                  />
+                  <TextInput
+                    value={skill.descAr}
+                    onChangeText={(v) => {
+                      const next = [...skills];
+                      next[index] = { ...skill, descAr: v };
+                      setSkills(next);
+                    }}
+                    style={[
+                      styles.input,
+                      styles.multiline,
+                      { minHeight: fieldHeight(skill.descAr) },
+                    ]}
+                    placeholder="وصف المهارة"
+                    placeholderTextColor={theme.textMuted}
+                    multiline
+                    maxLength={800}
+                    textAlignVertical="top"
+                  />
+                  {hasColorTag(resolvedSkillDesc) && (
+                    <View style={styles.previewBox}>
+                      <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+                      <ColorPreview text={resolvedSkillDesc} style={styles.preview} />
+                    </View>
+                  )}
+                </View>
               );
             })
           )}
@@ -425,15 +748,63 @@ export default function AdminHeroContentScreen() {
             </View>
           ))}
 
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>التلميحات والنصوص الإضافية</Text>
+          </View>
+          <Text style={styles.hint}>
+            كل سطر بيتحول لعنصر لوحده في صفحة البطل. سيب الحقل فاضي لو مش عايزه يظهر.
+          </Text>
+          {LIST_FIELDS.map((field) => (
+            <View key={field.key} style={styles.listField}>
+              <Text style={styles.label}>{field.label}</Text>
+              <TextInput
+                value={lists[field.key]}
+                onChangeText={(v) => setLists({ ...lists, [field.key]: v })}
+                style={[
+                  styles.input,
+                  styles.multiline,
+                  { minHeight: fieldHeight(lists[field.key]) },
+                ]}
+                multiline
+                placeholder={field.hint}
+                placeholderTextColor={theme.textMuted}
+                maxLength={1200}
+                textAlignVertical="top"
+              />
+            </View>
+          ))}
+
           <TouchableOpacity
             style={[styles.primaryButton, saving && styles.disabledButton]}
             onPress={() => void save()}
             disabled={saving}
             accessibilityRole="button"
           >
-            {saving ? <ActivityIndicator color={theme.onPrimaryFill} /> : <Text style={styles.primaryText}>حفظ</Text>}
+            {saving ? (
+              <ActivityIndicator color={theme.onPrimaryFill} />
+            ) : (
+              <Text style={styles.primaryText}>حفظ</Text>
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.ghostButton} onPress={() => setSelected(null)} accessibilityRole="button">
+          <TouchableOpacity
+            style={[styles.ghostButton, resetting && styles.disabledButton]}
+            onPress={() => void resetToOriginal()}
+            disabled={resetting}
+            accessibilityRole="button"
+          >
+            {resetting ? (
+              <ActivityIndicator color={theme.textPrimary} />
+            ) : (
+              <Text style={styles.ghostText}>
+                {confirmReset ? "متأكد؟ اضغط تاني لمسح كل التعديلات" : "رجوع للأصل (مسح التعديلات)"}
+              </Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.ghostButton}
+            onPress={() => setSelected(null)}
+            accessibilityRole="button"
+          >
             <Text style={styles.ghostText}>رجوع للقائمة</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -459,15 +830,36 @@ export default function AdminHeroContentScreen() {
           />
         </View>
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={theme.primary} /></View>
+          <View style={styles.center}>
+            <ActivityIndicator color={theme.primary} />
+          </View>
         ) : (
-          filtered.map((hero) => (
-            <TouchableOpacity key={hero.id} style={styles.row} onPress={() => pick(hero)} accessibilityRole="button">
-              <ImageWithFallback uri={hero.image_url} style={styles.rowAvatar} contentFit="cover" />
-              <Text style={styles.rowName} numberOfLines={1}>{localizedText(hero.name, "")}</Text>
-              <Ionicons name="chevron-back" size={15} color={theme.textMuted} />
-            </TouchableOpacity>
-          ))
+          filtered.map((hero) => {
+            const editedCount = Object.keys(overridesByHero[String(hero.id)] ?? {}).length;
+            return (
+              <TouchableOpacity
+                key={hero.id}
+                style={styles.row}
+                onPress={() => pick(hero)}
+                accessibilityRole="button"
+              >
+                <ImageWithFallback
+                  uri={hero.image_url}
+                  style={styles.rowAvatar}
+                  contentFit="cover"
+                />
+                <Text style={styles.rowName} numberOfLines={1}>
+                  {localizedText(hero.name, "")}
+                </Text>
+                {editedCount > 0 ? (
+                  <View style={styles.editedChip}>
+                    <Text style={styles.editedChipText}>معدّل {editedCount}</Text>
+                  </View>
+                ) : null}
+                <Ionicons name="chevron-back" size={15} color={theme.textMuted} />
+              </TouchableOpacity>
+            );
+          })
         )}
       </ScrollView>
     </View>
@@ -487,8 +879,18 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
       writingDirection: "rtl",
     },
-    heroHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, marginBottom: SPACING.xs },
-    avatar: { width: 44, height: 44, borderRadius: RADIUS.sm, backgroundColor: theme.surfaceElevated },
+    heroHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginBottom: SPACING.xs,
+    },
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: RADIUS.sm,
+      backgroundColor: theme.surfaceElevated,
+    },
     heroName: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.sub,
@@ -518,6 +920,8 @@ const createStyles = (theme: ThemeColors) =>
     },
     ltrInput: { writingDirection: "ltr", textAlign: "left" },
     multiline: { minHeight: 96 },
+    multilineSmall: { minHeight: 64 },
+    listField: { gap: 4 },
     sectionHead: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -528,6 +932,25 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,
       color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    grantBanner: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: 8,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    grantBannerText: {
+      flex: 1,
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      textAlign: "right",
       writingDirection: "rtl",
     },
     hint: {
@@ -585,7 +1008,12 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
     },
-    addText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.primary, writingDirection: "rtl" },
+    addText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
     videoRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     videoInput: { width: 130 },
     videoTitle: { flex: 1 },
@@ -607,7 +1035,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primaryFill,
       marginTop: SPACING.sm,
     },
-    primaryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.body, color: theme.onPrimaryFill, writingDirection: "rtl" },
+    primaryText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
     disabledButton: { opacity: 0.6 },
     ghostButton: {
       minHeight: MIN_TOUCH_TARGET,
@@ -617,7 +1050,12 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
     },
-    ghostText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.textPrimary, writingDirection: "rtl" },
+    ghostText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
     searchBox: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -650,13 +1088,32 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    rowAvatar: { width: 34, height: 34, borderRadius: RADIUS.sm, backgroundColor: theme.surfaceElevated },
+    rowAvatar: {
+      width: 34,
+      height: 34,
+      borderRadius: RADIUS.sm,
+      backgroundColor: theme.surfaceElevated,
+    },
     rowName: {
       flex: 1,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.body,
       color: theme.textPrimary,
       textAlign: "right",
+      writingDirection: "rtl",
+    },
+    editedChip: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    editedChipText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.primary,
       writingDirection: "rtl",
     },
   });

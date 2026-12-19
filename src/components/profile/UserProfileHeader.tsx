@@ -22,10 +22,14 @@ import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { RootState } from "../../store/store";
 
 import UserName from "../shared/UserName";
-import { getAdminRingStyle, isAdminAccount } from "../shared/AdminIdentity";
+import { isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
-import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import {
+  ACCOUNT_TYPE_LABELS,
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../../constants/communityRoles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
@@ -41,6 +45,8 @@ interface Props {
   // A guest sees the same band, with the same shape, minus the controls that
   // only make sense for an account.
   editable?: boolean;
+  /** للزائر: زرار دخول صغير جنب الاسم على نفس الصف. */
+  onSignIn?: () => void;
 }
 
 export default function UserProfileHeader({
@@ -52,6 +58,7 @@ export default function UserProfileHeader({
   onBackgroundPress,
   onCopyId,
   editable = true,
+  onSignIn,
 }: Props) {
   const { height: windowHeight } = useWindowDimensions();
   useAccountTypeStyles();
@@ -109,34 +116,36 @@ export default function UserProfileHeader({
           />
 
           {editable && (
-          <TouchableOpacity
-            style={styles.settingsIcon}
-            onPress={onSettingsPress}
-            accessibilityRole="button"
-            accessibilityLabel="تعديل معلومات اللعب"
-          >
-            <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.settingsIcon}
+              onPress={onSettingsPress}
+              accessibilityRole="button"
+              accessibilityLabel="تعديل معلومات اللعب"
+            >
+              <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
           )}
           {editable && (
-          <TouchableOpacity
-            style={styles.editBackgroundIcon}
-            onPress={onBackgroundPress}
-            accessibilityRole="button"
-            accessibilityLabel="تغيير الخلفية"
-          >
-            <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.editBackgroundIcon}
+              onPress={onBackgroundPress}
+              accessibilityRole="button"
+              accessibilityLabel="تغيير الخلفية"
+            >
+              <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
           )}
 
           <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-            <TouchableOpacity
-              onPress={onAvatarPress}
-              style={[styles.avatarRing, adminIdentity ? getAdminRingStyle(theme, "a") : null]}
-            >
-              <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
+            <TouchableOpacity onPress={onAvatarPress} style={styles.avatarRing}>
+              <UserAvatar
+                avatarUri={profile.avatar_url}
+                border={null}
+                size={72}
+                showBorder={false}
+              />
             </TouchableOpacity>
 
             <View style={styles.userInfoText}>
@@ -148,7 +157,11 @@ export default function UserProfileHeader({
                     name={profile.username}
                     accountType={profile.account_type}
                     bold={adminIdentity}
-                    style={[styles.username, { fontFamily: usernameFont }, adminIdentity ? adminNameStyle : null]}
+                    style={[
+                      styles.username,
+                      { fontFamily: usernameFont },
+                      adminIdentity ? adminNameStyle : null,
+                    ]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.65}
@@ -158,6 +171,17 @@ export default function UserProfileHeader({
                       {ACCOUNT_TYPE_LABELS[communityAccountType]}
                     </Text>
                   )}
+                  {onSignIn ? (
+                    <TouchableOpacity
+                      onPress={onSignIn}
+                      style={styles.signInPill}
+                      accessibilityRole="button"
+                      accessibilityLabel="تسجيل الدخول"
+                    >
+                      <Ionicons name="log-in-outline" size={13} color={theme.onPrimaryFill} />
+                      <Text style={styles.signInPillText}>تسجيل الدخول</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </TouchableOpacity>
 
@@ -231,6 +255,14 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       paddingHorizontal: 20,
       gap: 15,
     },
+    adminHalo: {
+      position: "absolute",
+      width: 92,
+      height: 92,
+      borderRadius: 46,
+      top: -6,
+      right: -6,
+    },
     avatarRing: {
       width: 80,
       height: 80,
@@ -268,6 +300,21 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       paddingVertical: 1,
       borderRadius: 6,
       overflow: "hidden",
+    },
+    signInPill: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: 10,
+      height: 26,
+      borderRadius: 999,
+      backgroundColor: theme.primaryFill,
+    },
+    signInPillText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11.5,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
     },
     rankAndIdRow: {
       flexDirection: "row-reverse",

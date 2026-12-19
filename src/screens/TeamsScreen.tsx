@@ -1,3 +1,4 @@
+import FilterControls from "../components/shared/FilterControls";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,6 +14,9 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../navigation/types";
+import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -21,15 +25,28 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
-import { TeamsSkeleton, EventsSkeleton, AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import { TeamsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, PAGE_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import { HOK_RANKS } from "../constants/ranks";
-import { deriveTeamTag,  fetchMyTeamId, fetchTeams, findMyTeamIdForLeader, normalizeTeamTag, roleLabel, Team, TEAM_ROLES, TEAM_TAG_MAX, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import {
+  deriveTeamTag,
+  fetchMyTeamId,
+  fetchTeams,
+  findMyTeamIdForLeader,
+  normalizeTeamTag,
+  roleLabel,
+  Team,
+  TEAM_ROLES,
+  TEAM_TAG_MAX,
+  updateTeamCountryAndTag,
+  validateTeamTag,
+} from "../services/teams";
 
 /** A team created without a country gets مصر. */
 const DEFAULT_TEAM_COUNTRY = "EG";
@@ -37,21 +54,62 @@ import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
+import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
 
+/** طلب انضمام بصيغة العرض: صف الطلب + اسم الفريق. */
+interface MyJoinRequest {
+  id: string;
+  team_id: string;
+  status: string;
+  created_at: string;
+  team_name?: string;
+}
+
 export default function TeamsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const session = useSelector((s: RootState) => s.auth.session);
   const profile = useSelector((s: RootState) => s.profile.profile);
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
+  // فريقي وقائده — عشان زرار «إدارة» يظهر للمدير بس.
+  const userId = session?.user?.id ?? "";
+  const myTeam = useMemo(
+    () => teams.find((team) => team.id === myTeamId) ?? null,
+    [teams, myTeamId],
+  );
+  const isMyTeamLeader = !!myTeam && !!session?.user?.id && myTeam.leader_id === session.user.id;
   const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
+  // عدد سكلتون الفرق = آخر عدد فرق حقيقي.
+  const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
+
+  useEffect(() => {
+    void readSkeletonCounts().then(setSkeletonCounts);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    if (teams.length > 0) saveSkeletonCounts({ teams: teams.length });
+  }, [loading, teams.length]);
   const isConnected = useNetworkStatus();
+
+  // أول حاجة: نعرض آخر قايمة محفوظة (لو موجودة) قبل أي طلب شبكة.
+  useEffect(() => {
+    let alive = true;
+    void readCache<Team[]>(CACHE_KEYS.teams(userId)).then((cached) => {
+      if (alive && cached && cached.length)
+        setTeams((current) => (current.length ? current : cached));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
   const [refreshing, setRefreshing] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [forMe, setForMe] = useState(false);
@@ -70,7 +128,7 @@ export default function TeamsScreen() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [filterPickerOpen, setFilterPickerOpen] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [myRequests, setMyRequests] = useState<any[]>([]);
+  const [myRequests, setMyRequests] = useState<MyJoinRequest[]>([]);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [joinTarget, setJoinTarget] = useState<Team | null>(null);
   const [joinMessage, setJoinMessage] = useState("");
@@ -79,12 +137,21 @@ export default function TeamsScreen() {
   const myRoles = useMemo(() => {
     const raw = (profile?.tags?.roles ?? []) as string[];
     const map: Record<string, string> = {
-      "مدرّع": "tank", "مدافع": "tank", tank: "tank",
-      "مقاتل": "fighter", fighter: "fighter",
-      "قاتل": "assassin", "سفاح": "assassin", assassin: "assassin",
-      "ساحر": "mage", mage: "mage",
-      "قناص": "marksman", "رامي": "marksman", marksman: "marksman",
-      "داعم": "support", support: "support",
+      مدرّع: "tank",
+      مدافع: "tank",
+      tank: "tank",
+      مقاتل: "fighter",
+      fighter: "fighter",
+      قاتل: "assassin",
+      سفاح: "assassin",
+      assassin: "assassin",
+      ساحر: "mage",
+      mage: "mage",
+      قناص: "marksman",
+      رامي: "marksman",
+      marksman: "marksman",
+      داعم: "support",
+      support: "support",
     };
     return raw.map((r) => map[r] ?? r.toLowerCase());
   }, [profile?.tags?.roles]);
@@ -93,35 +160,39 @@ export default function TeamsScreen() {
     try {
       const [list, mine] = await Promise.all([
         fetchTeams(),
-        session?.user.id ? fetchMyTeamId(session.user.id) : Promise.resolve(null),
+        userId ? fetchMyTeamId(userId) : Promise.resolve(null),
       ]);
       setTeams(list);
+      // آخر قايمة ناجحة بتتحفظ عشان تتعرض من غير نت.
+      void saveCache(CACHE_KEYS.teams(userId), list);
       setMyTeamId(mine);
-      if (mine && session?.user.id) {
+      if (mine && userId) {
         const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
         const lastRead = await AsyncStorage.getItem(`team-last-read-${mine}`);
         let unreadQuery = supabase
           .from("team_messages")
           .select("id", { count: "exact", head: true })
           .eq("team_id", mine)
-          .neq("sender_id", session.user.id);
+          .neq("sender_id", userId);
         if (lastRead) unreadQuery = unreadQuery.gt("created_at", lastRead);
         const { count: unreadCount } = await unreadQuery;
         setTeamUnread(unreadCount ?? 0);
       } else {
         setTeamUnread(0);
       }
-      if (session?.user.id) {
+      if (userId) {
         const { data: reqs } = await supabase
           .from("team_join_requests")
           .select("id, team_id, status, message, created_at")
-          .eq("user_id", session.user.id)
+          .eq("user_id", userId)
           .in("status", ["pending", "rejected"])
           .order("created_at", { ascending: false });
-        setMyRequests((reqs ?? []).map((r: any) => ({
-          ...r,
-          team_name: list.find((t) => t.id === r.team_id)?.name ?? "فريق",
-        })));
+        setMyRequests(
+          ((reqs ?? []) as MyJoinRequest[]).map((r) => ({
+            ...r,
+            team_name: list.find((t) => t.id === r.team_id)?.name ?? "فريق",
+          })),
+        );
       } else {
         setMyRequests([]);
       }
@@ -131,21 +202,26 @@ export default function TeamsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [session?.user.id]);
+  }, [userId]);
 
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
-
-  const sorted = [...teams].sort((a, b) =>
-    a.id === myTeamId ? -1 : b.id === myTeamId ? 1 : 0,
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
   );
+
+  // رجوع النت = إعادة تحميل الفرق لوحدها (من غير ما المستخدم يعمل refresh).
+  useEffect(() => subscribeReconnect(() => void load()), [load]);
+
+  const sorted = [...teams].sort((a, b) => (a.id === myTeamId ? -1 : b.id === myTeamId ? 1 : 0));
   const visible = sorted.filter((t) => {
     if (activeTab === "mine" && t.id !== myTeamId) return false;
     if (activeTab === "others" && t.id === myTeamId) return false;
     if (search.trim() && !t.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (availableOnly && t.member_count >= 10) return false;
     if (countryFilter && (t.country ?? "") !== countryFilter) return false;
-    if (forMe && t.needed_roles.length > 0 &&
-        !t.needed_roles.some((r) => myRoles.includes(r))) return false;
+    if (forMe && t.needed_roles.length > 0 && !t.needed_roles.some((r) => myRoles.includes(r)))
+      return false;
     return true;
   });
 
@@ -212,14 +288,21 @@ export default function TeamsScreen() {
       // الدولة والتاج على صف الفريق مباشرة بعد الـ RPC
       let extrasSaved = true;
       try {
-        const createdId = typeof rpcData === "string"
-          ? rpcData
-          : (rpcData as any)?.id ?? (rpcData as any)?.team_id ?? null;
-        const teamId = editing?.id
-          ?? createdId
-          ?? (session ? await findMyTeamIdForLeader(session.user.id) : null);
+        const createdId =
+          typeof rpcData === "string"
+            ? rpcData
+            : ((rpcData as { id?: string; team_id?: string } | null)?.id ??
+              (rpcData as { id?: string; team_id?: string } | null)?.team_id ??
+              null);
+        const teamId =
+          editing?.id ??
+          createdId ??
+          (session ? await findMyTeamIdForLeader(session.user.id) : null);
         if (teamId) {
-          await updateTeamCountryAndTag(teamId, { country: countryValue || null, tag: tagValue || null });
+          await updateTeamCountryAndTag(teamId, {
+            country: countryValue || null,
+            tag: tagValue || null,
+          });
           invalidateTeamTags();
         } else {
           extrasSaved = false;
@@ -228,16 +311,18 @@ export default function TeamsScreen() {
         extrasSaved = false;
       }
       setFormOpen(false);
-      Toast.show(extrasSaved
-        ? { type: "success", text1: editing ? "تم تحديث الفريق" : "تم إنشاء فريقك" }
-        : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" });
+      Toast.show(
+        extrasSaved
+          ? { type: "success", text1: editing ? "تم تحديث الفريق" : "تم إنشاء فريقك" }
+          : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" },
+      );
       await load();
-    } catch (e: any) {
+    } catch (e) {
       Toast.show({
         type: "error",
-        text1: String(e?.message ?? "").includes("ALREADY_IN_TEAM")
+        text1: String((e as { message?: string } | null)?.message ?? "").includes("ALREADY_IN_TEAM")
           ? "أنت في فريق بالفعل"
-          : String(e?.message ?? "").includes("TEAM_NAME_TAKEN")
+          : String((e as { message?: string } | null)?.message ?? "").includes("TEAM_NAME_TAKEN")
             ? "اسم الفريق مستخدم بالفعل"
             : "تعذر الحفظ",
       });
@@ -263,6 +348,17 @@ export default function TeamsScreen() {
       p_message: joinMessage.trim(),
     });
     if (error) {
+      const message = String(error.message);
+      // فشل الشبكة ≠ رفض السيرفر: لازم النص يقول إن مفيش نت عشان المستخدم
+      // يعرف إن الطلب ما وصلش أصلًا، ويعيده لما النت يرجع.
+      if (/network|fetch|timeout|abort/i.test(message)) {
+        Toast.show({
+          type: "error",
+          text1: "لا يوجد اتصال بالإنترنت",
+          text2: "حاول الاتصال مرة أخرى",
+        });
+        return;
+      }
       Toast.show({
         type: "error",
         text1: String(error.message).includes("TEAM_FULL")
@@ -280,6 +376,7 @@ export default function TeamsScreen() {
     await load();
   };
 
+  const confirmImage = useImageConfirm();
   const pickTeamImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
@@ -292,10 +389,14 @@ export default function TeamsScreen() {
       aspect: [1, 1],
       quality: 0.7,
     });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
+    if (result.canceled) return;
+    if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
+    setImageUri(result.assets[0].uri);
   };
 
-  if (isConnected === false) {
+  // شاشة «مفيش اتصال» بقت للحالة اللي مفيش فيها كاش خالص؛ لو فيه قايمة محفوظة
+  // بتتعرض عادي مع شريط الأوفلاين فوق.
+  if (isConnected === false && teams.length === 0) {
     return (
       <ScreenContainer>
         <NoInternetState onRetry={() => void load()} />
@@ -305,10 +406,11 @@ export default function TeamsScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.empty, { textAlign: "center", marginTop: 16 }]}>جاري تحميل الفرق...</Text>
-          <LoadingSkeleton label="جاري تحميل الفرق..."><TeamsSkeleton /></LoadingSkeleton>
-        </View>
+        {/* نص واحد بس: LoadingSkeleton بيرسم العنوان بنفس ستايل باقي الشاشات،
+            وكان قبله <Text> زيادة بنفس الكلام فالعنوان كان بيطلع مرتين. */}
+        <LoadingSkeleton label="جاري تحميل الفرق...">
+          <TeamsSkeleton count={skeletonCounts.teams} />
+        </LoadingSkeleton>
       </ScreenContainer>
     );
   }
@@ -318,6 +420,17 @@ export default function TeamsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
         <View style={{ flexDirection: "row-reverse", gap: 8 }}>
+          {isMyTeamLeader ? (
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={() => openForm(myTeam ?? undefined)}
+              accessibilityRole="button"
+              accessibilityLabel="إدارة الفريق"
+            >
+              <Ionicons name="settings-outline" size={15} color={theme.primary} />
+              <Text style={styles.manageText}>إدارة</Text>
+            </TouchableOpacity>
+          ) : null}
           {session && !myTeamId ? (
             <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
               <Text style={styles.requestsText}>
@@ -333,22 +446,14 @@ export default function TeamsScreen() {
           ) : null}
         </View>
       </View>
-      <View style={styles.searchWrap}>
-        {search.length > 0 ? (
-          <TouchableOpacity onPress={() => setSearch("")} hitSlop={8}>
-            <Ionicons name="close-circle" size={20} color={theme.textMuted} />
-          </TouchableOpacity>
-        ) : (
-          <Ionicons name="search" size={17} color={theme.textMuted} />
-        )}
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          style={styles.searchInput}
-          placeholder="ابحث عن فريق بالاسم..."
-          placeholderTextColor={theme.textMuted}
-        />
-      </View>
+      {/* نفس كومبوننت البحث بتاع الأبطال والمعدات بالحرف — مش شكل شبيه. */}
+      <FilterControls
+        searchQuery={search}
+        setSearchQuery={setSearch}
+        filters={[]}
+        alwaysVisible
+        showClearButton={false}
+      />
       <View style={styles.tabsRow}>
         <TouchableOpacity
           style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
@@ -360,7 +465,9 @@ export default function TeamsScreen() {
           style={[styles.tabButton, activeTab === "others" && styles.tabButtonActive]}
           onPress={() => setActiveTab("others")}
         >
-          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>فرق أخرى</Text>
+          <Text style={[styles.tabText, activeTab === "others" && styles.tabTextActive]}>
+            فرق أخرى
+          </Text>
         </TouchableOpacity>
       </View>
       <View style={styles.filterRow}>
@@ -383,15 +490,27 @@ export default function TeamsScreen() {
           <Text style={[styles.chipText, countryFilter && styles.chipTextActive]}>
             {countryFilter ? countryLabel(countryFilter) : "الدولة"}
           </Text>
-          <Ionicons name="chevron-down" size={13} color={countryFilter ? theme.onPrimary : theme.primary} />
+          <Ionicons
+            name="chevron-down"
+            size={13}
+            color={countryFilter ? theme.onPrimary : theme.primary}
+          />
         </TouchableOpacity>
       </View>
-      {(
+      {
         <FlatList
           data={visible}
           keyExtractor={(t) => t.id}
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                void load();
+              }}
+            />
+          }
           ListEmptyComponent={
             activeTab === "mine" && !myTeamId ? (
               <View style={{ alignItems: "center", gap: 12, marginTop: 40 }}>
@@ -411,15 +530,28 @@ export default function TeamsScreen() {
             const mine = item.id === myTeamId;
             const full = item.member_count >= 10;
             return (
+              // الكارت بيفتح بس لفريقك في تبويب «فريقي». في «فرق أخرى» الكارت
+              // مالوش أي مفعول (لا شات ولا تفاصيل ولا إعدادات) — الشغال بس زرار
+              // «طلب انضمام». قرار طارق 19 ديسمبر (180511320).
               <TouchableOpacity
                 style={[styles.card, mine && styles.myCard]}
-                onPress={() => navigation.navigate("TeamDetail", { teamId: item.id })}
+                onPress={
+                  mine ? () => navigation.navigate("TeamDetail", { teamId: item.id }) : undefined
+                }
+                disabled={!mine}
+                activeOpacity={mine ? 0.2 : 1}
               >
                 <View style={styles.cardRow}>
-                  <ImageWithFallback uri={item.image_url} style={styles.teamImage} contentFit="cover" />
+                  <ImageWithFallback
+                    uri={item.image_url}
+                    style={styles.teamImage}
+                    contentFit="cover"
+                  />
                   <View style={styles.cardInfo}>
                     <View style={styles.nameRow}>
-                      <Text numberOfLines={1} style={styles.teamName}>{item.name}</Text>
+                      <Text numberOfLines={1} style={styles.teamName}>
+                        {item.name}
+                      </Text>
                       <TeamTagBadge tag={item.tag} />
                       {mine && teamUnread > 0 ? (
                         <View style={styles.unreadBadge}>
@@ -437,7 +569,9 @@ export default function TeamsScreen() {
                         </>
                       ) : null}
                       <Text style={styles.metaText}>
-                        {rankLabel(item.required_rank_id) ? `رانك ${rankLabel(item.required_rank_id)}+` : "بدون رانك مطلوب"}
+                        {rankLabel(item.required_rank_id)
+                          ? `رانك ${rankLabel(item.required_rank_id)}+`
+                          : "بدون رانك مطلوب"}
                       </Text>
                     </View>
                   </View>
@@ -446,8 +580,19 @@ export default function TeamsScreen() {
                   </Text>
                 </View>
                 <View style={styles.rolesRow}>
-                  {(item.needed_roles.length ? item.needed_roles : TEAM_ROLES.map((r) => r.key)).map((r) => (
-                    <Text key={r} style={[styles.roleChip, item.needed_roles.length ? styles.roleChipWant : null]}>{roleLabel(r)}</Text>
+                  {(item.needed_roles.length
+                    ? item.needed_roles
+                    : TEAM_ROLES.map((r) => r.key)
+                  ).map((r) => (
+                    <Text
+                      key={r}
+                      style={[
+                        styles.roleChip,
+                        item.needed_roles.length ? styles.roleChipWant : null,
+                      ]}
+                    >
+                      {roleLabel(r)}
+                    </Text>
                   ))}
                 </View>
                 <View style={styles.cardFoot}>
@@ -467,7 +612,12 @@ export default function TeamsScreen() {
                     <View style={styles.footMine}>
                       <Text style={styles.mineText}>تم الانضمام</Text>
                       {item.leader_id === session?.user.id ? (
-                        <TouchableOpacity style={styles.editIcon} onPress={() => openForm(item)}>
+                        <TouchableOpacity
+                          style={styles.editIcon}
+                          onPress={() => openForm(item)}
+                          accessibilityRole="button"
+                          accessibilityLabel="تعديل الفريق"
+                        >
                           <Ionicons name="create-outline" size={15} color={theme.primary} />
                         </TouchableOpacity>
                       ) : null}
@@ -487,27 +637,63 @@ export default function TeamsScreen() {
             );
           }}
         />
-      )}
+      }
 
-      <Modal visible={formOpen} transparent animationType="slide" onRequestClose={() => setFormOpen(false)}>
+      <Modal
+        visible={formOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFormOpen(false)}
+      >
         <View style={styles.modalBackdrop}>
-          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <ScrollView
+            style={styles.modalCard}
+            contentContainerStyle={{ gap: 10, padding: 20 }}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+          >
             <Text style={styles.modalTitle}>{editing ? "تعديل الفريق" : "إنشاء فريق"}</Text>
             <Text style={styles.label}>اسم الفريق</Text>
-            <TextInput value={name} onChangeText={setName} style={styles.input} maxLength={40} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              style={styles.input}
+              maxLength={40}
+              placeholder="اسم الفريق"
+              placeholderTextColor={theme.textMuted}
+            />
             <Text style={styles.label}>الوصف (اختياري)</Text>
-            <TextInput value={description} onChangeText={setDescription} style={[styles.input, { minHeight: 70 }]} multiline maxLength={300} placeholder="نبذة عن الفريق ومواعيد اللعب" placeholderTextColor={theme.textMuted} />
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              style={[styles.input, { minHeight: 70 }]}
+              multiline
+              maxLength={300}
+              placeholder="نبذة عن الفريق ومواعيد اللعب"
+              placeholderTextColor={theme.textMuted}
+            />
             <Text style={styles.label}>صورة الفريق</Text>
             <TouchableOpacity style={styles.imagePick} onPress={() => void pickTeamImage()}>
               {imageUri ? (
-                <ImageWithFallback uri={imageUri} style={styles.imagePickPreview} contentFit="cover" />
+                <ImageWithFallback
+                  uri={imageUri}
+                  style={styles.imagePickPreview}
+                  contentFit="cover"
+                />
               ) : (
                 <Ionicons name="image-outline" size={26} color={theme.primary} />
               )}
               <Text style={styles.imagePickText}>{imageUri ? "تغيير الصورة" : "اختيار صورة"}</Text>
             </TouchableOpacity>
             <Text style={styles.label}>سؤال للمتقدمين (اختياري)</Text>
-            <TextInput value={joinQuestion} onChangeText={setJoinQuestion} style={styles.input} maxLength={200} placeholder="مثال: مواعيد اللعب مناسبة ليك؟" placeholderTextColor={theme.textMuted} />
+            <TextInput
+              value={joinQuestion}
+              onChangeText={setJoinQuestion}
+              style={styles.input}
+              maxLength={200}
+              placeholder="مثال: مواعيد اللعب مناسبة ليك؟"
+              placeholderTextColor={theme.textMuted}
+            />
             <Text style={styles.label}>الدولة</Text>
             <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
               <Text style={[styles.pickerFieldText, !country && { color: theme.textMuted }]}>
@@ -539,16 +725,25 @@ export default function TeamsScreen() {
                   <TouchableOpacity
                     key={r.key}
                     style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => setNeededRoles((cur) => active ? cur.filter((x) => x !== r.key) : [...cur, r.key])}
+                    onPress={() =>
+                      setNeededRoles((cur) =>
+                        active ? cur.filter((x) => x !== r.key) : [...cur, r.key],
+                      )
+                    }
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{r.label}</Text>
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {r.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
             <Text style={styles.label}>الحد الأدنى للرانك (اختياري)</Text>
             <View style={styles.filterRow}>
-              <TouchableOpacity style={[styles.chip, !requiredRank && styles.chipActive]} onPress={() => setRequiredRank(null)}>
+              <TouchableOpacity
+                style={[styles.chip, !requiredRank && styles.chipActive]}
+                onPress={() => setRequiredRank(null)}
+              >
                 <Text style={[styles.chipText, !requiredRank && styles.chipTextActive]}>الكل</Text>
               </TouchableOpacity>
               {HOK_RANKS.slice(4).map((r) => (
@@ -557,12 +752,24 @@ export default function TeamsScreen() {
                   style={[styles.chip, requiredRank === r.rank_key && styles.chipActive]}
                   onPress={() => setRequiredRank(r.rank_key)}
                 >
-                  <Text style={[styles.chipText, requiredRank === r.rank_key && styles.chipTextActive]}>{r.name_ar}</Text>
+                  <Text
+                    style={[styles.chipText, requiredRank === r.rank_key && styles.chipTextActive]}
+                  >
+                    {r.name_ar}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.saveButton} onPress={() => void save()} disabled={saving}>
-              {saving ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={styles.saveText}>{editing ? "حفظ التعديل" : "إنشاء الفريق"}</Text>}
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={() => void save()}
+              disabled={saving}
+            >
+              {saving ? (
+                <ActivityIndicator color={theme.onPrimary} />
+              ) : (
+                <Text style={styles.saveText}>{editing ? "حفظ التعديل" : "إنشاء الفريق"}</Text>
+              )}
             </TouchableOpacity>
             <TouchableOpacity style={styles.cancelButton} onPress={() => setFormOpen(false)}>
               <Text style={styles.cancelText}>إلغاء</Text>
@@ -571,7 +778,12 @@ export default function TeamsScreen() {
         </View>
       </Modal>
 
-      <Modal visible={!!joinTarget} transparent animationType="slide" onRequestClose={() => setJoinTarget(null)}>
+      <Modal
+        visible={!!joinTarget}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setJoinTarget(null)}
+      >
         <View style={styles.modalBackdrop}>
           <View style={[styles.modalCard, { padding: 20, gap: 10 }]}>
             <Text style={styles.modalTitle}>طلب انضمام إلى {joinTarget?.name}</Text>
@@ -597,31 +809,47 @@ export default function TeamsScreen() {
         </View>
       </Modal>
 
-      <Modal visible={requestsOpen} transparent animationType="slide" onRequestClose={() => setRequestsOpen(false)}>        <View style={styles.modalBackdrop}>
-          <ScrollView style={styles.modalCard} contentContainerStyle={{ gap: 10, padding: 20 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <Modal
+        visible={requestsOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setRequestsOpen(false)}
+      >
+        {" "}
+        <View style={styles.modalBackdrop}>
+          <ScrollView
+            style={styles.modalCard}
+            contentContainerStyle={{ gap: 10, padding: 20 }}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+          >
             <Text style={styles.modalTitle}>طلباتي</Text>
             {myRequests.length === 0 ? (
               <Text style={styles.empty}>لا توجد طلبات بعد.</Text>
-            ) : myRequests.map((request) => (
-              <View key={request.id} style={styles.requestRow}>
-                <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text style={styles.teamName}>{request.team_name}</Text>
-                  <Text style={[styles.meta, request.status === "rejected" && { color: theme.error }]}>
-                    {request.status === "rejected" ? "مرفوض" : "قيد الانتظار"}
-                  </Text>
+            ) : (
+              myRequests.map((request) => (
+                <View key={request.id} style={styles.requestRow}>
+                  <View style={{ flex: 1, alignItems: "flex-end" }}>
+                    <Text style={styles.teamName}>{request.team_name}</Text>
+                    <Text
+                      style={[styles.meta, request.status === "rejected" && { color: theme.error }]}
+                    >
+                      {request.status === "rejected" ? "مرفوض" : "قيد الانتظار"}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={async () => {
+                      await supabase.rpc("cancel_join_request", { p_request_id: request.id });
+                      await load();
+                    }}
+                  >
+                    <Text style={{ color: theme.error, fontFamily: APP_FONT.bold }}>
+                      {request.status === "rejected" ? "مسح" : "إلغاء الطلب"}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  onPress={async () => {
-                    await supabase.rpc("cancel_join_request", { p_request_id: request.id });
-                    await load();
-                  }}
-                >
-                  <Text style={{ color: theme.error, fontFamily: APP_FONT.bold }}>
-                    {request.status === "rejected" ? "مسح" : "إلغاء الطلب"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ))}
+              ))
+            )}
             <TouchableOpacity style={styles.cancelButton} onPress={() => setRequestsOpen(false)}>
               <Text style={styles.cancelText}>إغلاق</Text>
             </TouchableOpacity>
@@ -650,83 +878,337 @@ export default function TeamsScreen() {
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  header: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 15, paddingTop: 16 },
-  title: { ...PAGE_TYPE.title, color: theme.textPrimary },
-  createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 34, borderRadius: 999, paddingHorizontal: 12, backgroundColor: theme.primaryFill },
-  createText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
-  filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7, paddingHorizontal: 15, paddingTop: 8 },
-  chip: { height: 29, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "2E", alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
-  chipWithIcon: { flexDirection: "row-reverse", gap: 4 },
-  nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
-  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: "rgba(204,156,83,0.45)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
-  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 50, borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 14, backgroundColor: theme.surface },
-  pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
-  fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
-  fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-  chipActive: { backgroundColor: theme.primary + "21", borderColor: theme.primary + "6B" },
-  chipText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
-  chipTextActive: { color: theme.primary },
-  list: { paddingHorizontal: 15, paddingTop: 4, gap: 10, paddingBottom: 110 },
-  empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 40 },
-  loadingGate: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
-  card: { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "42", borderRadius: 16, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10 },
-  myCard: { borderColor: theme.primary + "A6" },
-  cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
-  teamImage: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.primary + "73", overflow: "hidden", backgroundColor: theme.surface },
-  cardInfo: { flex: 1, alignItems: "flex-end", gap: 2, minWidth: 0 },
-  teamName: { fontFamily: APP_FONT.bold, fontSize: TYPE.sub, lineHeight: 21, color: theme.cream, textAlign: "right", flexShrink: 1 },
-  meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-  countBadge: { fontSize: TYPE.caption, lineHeight: 24, height: 24, paddingHorizontal: 8, borderRadius: 999, overflow: "hidden", fontFamily: APP_FONT.bold, color: theme.primary, backgroundColor: theme.primary + "21", borderWidth: 1, borderColor: theme.primary + "66" },
-  fullBadge: { color: theme.textMuted, backgroundColor: "transparent", borderColor: theme.border },
-  unreadBadge: {
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: 10,
-    backgroundColor: theme.error,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  unreadBadgeText: { fontSize: TYPE.caption, lineHeight: 14, fontFamily: APP_FONT.bold, color: theme.onImage },
-  description: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
-  rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
-  roleChip: { fontSize: TYPE.caption, lineHeight: 18, paddingHorizontal: 7, borderRadius: 5, overflow: "hidden", fontFamily: APP_FONT.semibold, color: theme.textSecondary, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
-  mineText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
-  joinButton: { height: 28, paddingHorizontal: 13, borderRadius: 999, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
-  joinText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
-  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" },
-  modalTitle: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right" },
-  label: { ...TYPOGRAPHY.h5, color: theme.textPrimary, textAlign: "right" },
-  input: { ...TYPOGRAPHY.body, minHeight: 50, borderWidth: 1, borderColor: theme.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: theme.surface, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  saveButton: { backgroundColor: theme.primary, borderRadius: 12, minHeight: 50, alignItems: "center", justifyContent: "center" },
-  saveText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
-  cancelButton: { minHeight: 46, alignItems: "center", justifyContent: "center" },
-  cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
-  requestsButton: { borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 12, minHeight: 38, alignItems: "center", justifyContent: "center", backgroundColor: theme.surface },
-  requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-  searchWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginHorizontal: 15, marginTop: 11, height: 40, borderWidth: 1, borderColor: theme.primary + "38", borderRadius: 12, backgroundColor: theme.surface, paddingHorizontal: 12 },
-  searchInput: { flex: 1, fontSize: TYPE.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl", paddingVertical: 6 },
-  sentButton: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 5, height: 28, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.primary + "61", borderRadius: 999, backgroundColor: theme.primary + "1A" },
-  sentText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
-  imagePick: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.border, borderRadius: 12, padding: 10 },
-  imagePickPreview: { width: 44, height: 44, borderRadius: 12, overflow: "hidden", backgroundColor: theme.surface },
-  imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-  tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
-  tabButton: { flex: 1, height: 32, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "33", backgroundColor: theme.surface, alignItems: "center", justifyContent: "center" },
-  tabButtonActive: { backgroundColor: theme.primary + "24", borderColor: theme.primary + "80" },
-  tabText: { fontSize: TYPE.body, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
-  tabTextActive: { color: theme.primary },
-  editIcon: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: theme.primary + "4D", alignItems: "center", justifyContent: "center" },
-  requestRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 12 },
-  cardRow: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
-  metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
-  metaText: { fontSize: TYPE.caption, lineHeight: 15, fontFamily: APP_FONT.semibold, color: theme.textMuted },
-  metaSep: { fontSize: TYPE.caption, color: theme.textMuted },
-  roleChipWant: { color: theme.primary, backgroundColor: theme.primary + "1A", borderColor: theme.primary + "52" },
-  cardFoot: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 7, paddingTop: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
-  leaderRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
-  leaderLabel: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
-  footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    header: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      paddingHorizontal: 15,
+      paddingTop: 16,
+    },
+    title: { ...PAGE_TYPE.title, color: theme.textPrimary },
+    createButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      height: 34,
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      backgroundColor: theme.primaryFill,
+    },
+    manageButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      height: 34,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    manageText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    createText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+    filterRow: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 7,
+      paddingHorizontal: 15,
+      paddingTop: 8,
+    },
+    chip: {
+      height: 29,
+      paddingHorizontal: 11,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.primary + "2E",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "transparent",
+    },
+    chipWithIcon: { flexDirection: "row-reverse", gap: 4 },
+    nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
+    countryChip: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textPrimary,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: "rgba(204,156,83,0.45)",
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      overflow: "hidden",
+    },
+    pickerField: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 50,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      backgroundColor: theme.surface,
+    },
+    pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
+    fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+    chipActive: { backgroundColor: theme.primary + "21", borderColor: theme.primary + "6B" },
+    chipText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+    chipTextActive: { color: theme.primary },
+    list: { paddingHorizontal: 15, paddingTop: 4, gap: 10, paddingBottom: 110 },
+    empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 40 },
+    loadingGate: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
+    card: {
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.primary + "42",
+      borderRadius: 16,
+      paddingHorizontal: 12,
+      paddingTop: 10,
+      paddingBottom: 10,
+    },
+    myCard: { borderColor: theme.primary + "A6" },
+    cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
+    teamImage: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.primary + "73",
+      overflow: "hidden",
+      backgroundColor: theme.surface,
+    },
+    cardInfo: { flex: 1, alignItems: "flex-end", gap: 2, minWidth: 0 },
+    teamName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      lineHeight: 21,
+      color: theme.cream,
+      textAlign: "right",
+      flexShrink: 1,
+    },
+    meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
+    countBadge: {
+      fontSize: TYPE.caption,
+      lineHeight: 24,
+      height: 24,
+      paddingHorizontal: 8,
+      borderRadius: 999,
+      overflow: "hidden",
+      fontFamily: APP_FONT.bold,
+      color: theme.primary,
+      backgroundColor: theme.primary + "21",
+      borderWidth: 1,
+      borderColor: theme.primary + "66",
+    },
+    fullBadge: {
+      color: theme.textMuted,
+      backgroundColor: "transparent",
+      borderColor: theme.border,
+    },
+    unreadBadge: {
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: 5,
+      borderRadius: 10,
+      backgroundColor: theme.error,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    unreadBadgeText: {
+      fontSize: TYPE.caption,
+      lineHeight: 14,
+      fontFamily: APP_FONT.bold,
+      color: theme.onImage,
+    },
+    description: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
+    roleChip: {
+      fontSize: TYPE.caption,
+      lineHeight: 18,
+      paddingHorizontal: 7,
+      borderRadius: 5,
+      overflow: "hidden",
+      fontFamily: APP_FONT.semibold,
+      color: theme.textSecondary,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    mineText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
+    joinButton: {
+      height: 28,
+      paddingHorizontal: 13,
+      borderRadius: 999,
+      backgroundColor: theme.primaryFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    joinText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+    modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
+    modalCard: {
+      backgroundColor: theme.background,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      maxHeight: "92%",
+    },
+    modalTitle: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right" },
+    label: { ...TYPOGRAPHY.h5, color: theme.textPrimary, textAlign: "right" },
+    input: {
+      ...TYPOGRAPHY.body,
+      minHeight: 50,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      backgroundColor: theme.surface,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    saveButton: {
+      backgroundColor: theme.primary,
+      borderRadius: 12,
+      minHeight: 50,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    saveText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    cancelButton: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+    cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
+    requestsButton: {
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      minHeight: 38,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.surface,
+    },
+    requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
+    searchWrap: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      marginHorizontal: 15,
+      marginTop: 11,
+      height: 40,
+      borderWidth: 1,
+      borderColor: theme.primary + "38",
+      borderRadius: 12,
+      backgroundColor: theme.surface,
+      paddingHorizontal: 12,
+    },
+    searchInput: {
+      flex: 1,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      paddingVertical: 6,
+    },
+    sentButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+      height: 28,
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: theme.primary + "61",
+      borderRadius: 999,
+      backgroundColor: theme.primary + "1A",
+    },
+    sentText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
+    imagePick: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: theme.border,
+      borderRadius: 12,
+      padding: 10,
+    },
+    imagePickPreview: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      overflow: "hidden",
+      backgroundColor: theme.surface,
+    },
+    imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
+    tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
+    tabButton: {
+      flex: 1,
+      height: 32,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.primary + "33",
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    tabButtonActive: { backgroundColor: theme.primary + "24", borderColor: theme.primary + "80" },
+    tabText: { fontSize: TYPE.body, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
+    tabTextActive: { color: theme.primary },
+    editIcon: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      borderWidth: 1,
+      borderColor: theme.primary + "4D",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    requestRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 14,
+      padding: 12,
+    },
+    cardRow: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
+    metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
+    metaText: {
+      fontSize: TYPE.caption,
+      lineHeight: 15,
+      fontFamily: APP_FONT.semibold,
+      color: theme.textMuted,
+    },
+    metaSep: { fontSize: TYPE.caption, color: theme.textMuted },
+    roleChipWant: {
+      color: theme.primary,
+      backgroundColor: theme.primary + "1A",
+      borderColor: theme.primary + "52",
+    },
+    cardFoot: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 7,
+      paddingTop: 7,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.border,
+    },
+    leaderRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    leaderLabel: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
+    footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  });

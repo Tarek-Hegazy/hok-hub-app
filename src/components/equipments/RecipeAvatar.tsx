@@ -29,20 +29,14 @@ export default function RecipeAvatar({
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
-  const components = useSelector(
-    (state: RootState) => state.recipeComponents.data,
-  );
+  const components = useSelector((state: RootState) => state.recipeComponents.data);
 
   const component = components.find((c) => c.id === componentId);
 
   const displayName = decodeUnicodeEscapes(component?.name?.ar || componentId.replace(/_/g, " "));
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={onPress}
-      style={styles.container}
-    >
+    <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.container}>
       <View style={styles.ring}>
         <ImageWithFallback
           uri={component?.image_url}
@@ -50,10 +44,7 @@ export default function RecipeAvatar({
         />
       </View>
 
-      <Text
-        numberOfLines={1}
-        style={[styles.name, expanded && styles.nameExpanded]}
-      >
+      <Text numberOfLines={1} style={[styles.name, expanded && styles.nameExpanded]}>
         {displayName}
       </Text>
 
@@ -64,7 +55,7 @@ export default function RecipeAvatar({
   );
 }
 
-const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
+const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -124,5 +115,4 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       color: theme.goldBright,
       writingDirection: "ltr",
     },
-
   });

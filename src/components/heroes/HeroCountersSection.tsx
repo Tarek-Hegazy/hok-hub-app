@@ -30,9 +30,13 @@ export default function HeroCountersSection({
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const resolveIds = (ids: Hero["goodAgainstHeroIds"]) => (ids || [])
-    .map(String)
-    .filter((id, index, list) => list.indexOf(id) === index && allHeroes.some((hero) => String(hero.id) === id));
+  const resolveIds = (ids: Hero["goodAgainstHeroIds"]) =>
+    (ids || [])
+      .map(String)
+      .filter(
+        (id, index, list) =>
+          list.indexOf(id) === index && allHeroes.some((hero) => String(hero.id) === id),
+      );
   const resolvedPartners = resolveIds(partnerHeroIds);
   const resolvedGoodAgainst = resolveIds(goodAgainst);
   const resolvedWeakAgainst = resolveIds(weakAgainst);

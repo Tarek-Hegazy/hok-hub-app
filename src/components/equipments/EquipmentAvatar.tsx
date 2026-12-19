@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { Text, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -30,10 +30,14 @@ export default function EquipmentAvatar({ itemId, onPress }: Props) {
     <TouchableOpacity
       style={styles.container}
       activeOpacity={0.8}
-      onPress={() => onPress ? onPress(item.id) : navigation.navigate("EquipmentDetail", { itemId: item.id })}
+      onPress={() =>
+        onPress ? onPress(item.id) : navigation.navigate("EquipmentDetail", { itemId: item.id })
+      }
     >
       <ImageWithFallback uri={item.image_url} style={styles.avatar} />
-      <Text numberOfLines={2} style={styles.name}>{decodeUnicodeEscapes(item.name?.ar)}</Text>
+      <Text numberOfLines={2} style={styles.name}>
+        {decodeUnicodeEscapes(item.name?.ar)}
+      </Text>
     </TouchableOpacity>
   );
 }

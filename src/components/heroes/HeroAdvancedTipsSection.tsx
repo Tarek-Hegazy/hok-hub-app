@@ -108,7 +108,8 @@ export default function HeroAdvancedTipsSection({
   const avoids = getHeroTextList(avoidWhen);
   const spikes = getHeroTextList(powerSpikes);
   const mistakes = getHeroTextList(commonMistakes);
-  const hasContent = tips.length || picks.length || avoids.length || spikes.length || mistakes.length;
+  const hasContent =
+    tips.length || picks.length || avoids.length || spikes.length || mistakes.length;
 
   if (!hasContent) return null;
 

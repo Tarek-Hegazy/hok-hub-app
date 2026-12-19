@@ -18,9 +18,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import type { LocalizedText } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
+import { getTierTextColor } from "../../theme/tierColors";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import { supabase } from "../../lib/supabaseClient";
@@ -32,7 +34,7 @@ const TIERS = ["S", "A", "B", "C", "D"];
 
 interface HeroRow {
   id: string;
-  name: any;
+  name: LocalizedText;
   image_url: string | null;
   tier: string | null;
   tier_locked: boolean | null;
@@ -72,7 +74,13 @@ export default function AdminTierListScreen() {
       setError("مقدرتش أقرأ الأبطال. جرّب تحديث الصفحة.");
       setHeroes([]);
     } else {
-      setHeroes(((fallback.data ?? []) as HeroRow[]).map((row) => ({ ...row, tier_locked: null, tier_locked_at: null })));
+      setHeroes(
+        ((fallback.data ?? []) as HeroRow[]).map((row) => ({
+          ...row,
+          tier_locked: null,
+          tier_locked_at: null,
+        })),
+      );
       setError("عمود القفل لسه مش موجود على heroes — التعديل هيتحفظ من غير تثبيت ضد السكربت.");
     }
     setLoading(false);
@@ -178,7 +186,9 @@ export default function AdminTierListScreen() {
               <ImageWithFallback uri={hero.image_url} style={styles.avatar} contentFit="cover" />
               <View style={styles.info}>
                 <View style={styles.nameRow}>
-                  <Text style={styles.name} numberOfLines={1}>{localizedText(hero.name, "")}</Text>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {localizedText(hero.name, "")}
+                  </Text>
                   {hero.tier_locked === true ? (
                     <View style={styles.lockChip}>
                       <Ionicons name="lock-closed" size={10} color={theme.primary} />
@@ -196,17 +206,29 @@ export default function AdminTierListScreen() {
                         disabled={savingId === hero.id}
                         style={[
                           styles.tierChip,
-                          active && { backgroundColor: getTierColor(tier, theme), borderColor: getTierColor(tier, theme) },
+                          active && {
+                            backgroundColor: getTierColor(tier, theme),
+                            borderColor: getTierColor(tier, theme),
+                          },
                         ]}
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
                         accessibilityLabel={`تير ${tier}`}
                       >
-                        <Text style={[styles.tierChipText, active && styles.tierChipTextActive]}>{tier}</Text>
+                        <Text
+                          style={[
+                            styles.tierChipText,
+                            active && { color: getTierTextColor(tier, theme) },
+                          ]}
+                        >
+                          {tier}
+                        </Text>
                       </TouchableOpacity>
                     );
                   })}
-                  {savingId === hero.id ? <ActivityIndicator size="small" color={theme.primary} /> : null}
+                  {savingId === hero.id ? (
+                    <ActivityIndicator size="small" color={theme.primary} />
+                  ) : null}
                 </View>
               </View>
               {hero.tier_locked === true ? (
@@ -252,7 +274,11 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    summaryRow: { flexDirection: "row-reverse", justifyContent: "space-between", paddingHorizontal: 2 },
+    summaryRow: {
+      flexDirection: "row-reverse",
+      justifyContent: "space-between",
+      paddingHorizontal: 2,
+    },
     summaryText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.label,
@@ -300,7 +326,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    avatar: { width: 40, height: 40, borderRadius: RADIUS.sm, backgroundColor: theme.surfaceElevated },
+    avatar: {
+      width: 40,
+      height: 40,
+      borderRadius: RADIUS.sm,
+      backgroundColor: theme.surfaceElevated,
+    },
     info: { flex: 1, gap: 5 },
     nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     name: {
@@ -321,7 +352,12 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 4,
       paddingVertical: 1,
     },
-    lockText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.caption, color: theme.primary, writingDirection: "rtl" },
+    lockText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
     tierRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
     tierChip: {
       minWidth: 34,
@@ -334,7 +370,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     tierChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textSecondary },
-    tierChipTextActive: { color: "#141414" },
+    tierChipTextActive: { color: theme.onPrimary },
     releaseButton: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -346,5 +382,10 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    releaseText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.caption, color: theme.primary, writingDirection: "rtl" },
+    releaseText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
   });

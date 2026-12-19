@@ -6,7 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
-import { signOut } from "../services/authService";
+import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { Hero } from "../store/slices/heroesSlice";
@@ -18,23 +18,26 @@ import { supabase } from "../lib/supabaseClient";
 import UserProfileHeader from "../components/profile/UserProfileHeader";
 import ProfileStats from "../components/profile/ProfileStats";
 import ProfileMenuList from "../components/profile/ProfileMenuList";
-import ProfileAuthActions from "../components/profile/ProfileAuthActions";
 import NameActionsModal from "../components/profile/NameActionsModal";
 import EditGameplayModal from "../components/profile/EditGameplayModal";
 import AvatarActionsModal from "../components/profile/AvatarActionsModal";
 import ImageViewerModal from "../components/shared/ImageViewerModal";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import BackgroundActionsModal from "../components/profile/BackgroundActionsModal";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { useNetworkStatus } from "../hooks/useNetworkStatus"; // ٢
 import AppLoader from "../components/shared/AppLoader";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
-import { sanitizeUsernameInput, USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH } from "../utils/username";
+import {
+  sanitizeUsernameInput,
+  USERNAME_ALLOWED_PATTERN,
+  USERNAME_MAX_LENGTH,
+} from "../utils/username";
 import { GAMEPLAY_ROLE_OPTIONS } from "../components/shared/GameplayEditor";
 import { fetchRanks } from "../store/slices/ranksSlice";
-
 
 // A guest renders the same screen as a signed-in user, with placeholder values
 // in place of the account's own. One layout, two data states.
@@ -59,6 +62,7 @@ const GUEST_PROFILE: Profile = {
 };
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>(); // ✨ أضف هذا السطر هنا
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -76,8 +80,7 @@ export default function ProfileScreen() {
     if (ranksStatus === "idle") void dispatch(fetchRanks());
   }, [dispatch, ranksStatus]);
   // استقبل الحالة الجديدة من الـ hook
-  const { isUploading, isPickerOpening, pickAndUploadAvatar } =
-    useAvatarUploader();
+  const { isUploading, isPickerOpening, pickAndUploadAvatar } = useAvatarUploader();
   // --- State for Modals ---
   const [isAvatarModalVisible, setAvatarModalVisible] = useState(false);
   const [signOutConfirmVisible, setSignOutConfirmVisible] = useState(false);
@@ -96,10 +99,6 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(false);
   const [newUsername, setNewUsername] = useState("");
 
-  const [usernameConfirm, setUsernameConfirm] = useState({
-    visible: false,
-    newName: "",
-  });
   // const { pickAndUploadAvatar } = useAvatarUploader();
 
   // --- Handlers for Header Actions ---
@@ -149,20 +148,6 @@ export default function ProfileScreen() {
       });
     }
   };
-  // const handleChangeBorder = () => {
-  //   setAvatarModalVisible(false);
-  //   // ✨ أضف حارس الإنترنت هنا ✨
-  //   if (!isConnected) {
-  //     setAlertInfo({
-  //       visible: true,
-  //       title: "غير متصل",
-  //       message: "هذه الميزة تتطلب اتصالاً بالإنترنت.",
-  //     });
-  //     return;
-  //   }
-  //   // TODO: Navigate to Border Store
-  //   console.log("Navigate to Border Store");
-  // };
 
   // --- Handlers for Username Change ---
 
@@ -207,7 +192,7 @@ export default function ProfileScreen() {
   //       text1: "نجاح",
   //       text2: "تم تفعيل اللون بنجاح!",
   //     });
-  //   } catch (err: any) {
+  //   } catch (err) {
   //     Toast.show({
   //       type: "error",
   //       text1: "حدث خطأ",
@@ -222,7 +207,11 @@ export default function ProfileScreen() {
     if (!user) return;
     const username = sanitizeUsernameInput(newUsername).trim().slice(0, USERNAME_MAX_LENGTH);
     if (username.length < 3 || !USERNAME_ALLOWED_PATTERN.test(username)) {
-      Toast.show({ type: "error", text1: "اسم غير صالح", text2: `استخدم 3 إلى ${USERNAME_MAX_LENGTH} حرفًا أو رقمًا أو شرطة سفلية.` });
+      Toast.show({
+        type: "error",
+        text1: "اسم غير صالح",
+        text2: `استخدم 3 إلى ${USERNAME_MAX_LENGTH} حرفًا أو رقمًا أو شرطة سفلية.`,
+      });
       return;
     }
     setConfirmVisible(false);
@@ -245,7 +234,11 @@ export default function ProfileScreen() {
           return;
         }
         if (error.message?.includes("USERNAME_TAKEN")) {
-          Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
+          Toast.show({
+            type: "error",
+            text1: "الاسم مستخدم بالفعل",
+            text2: "اختر اسم مستخدم آخر.",
+          });
           return;
         }
         throw error;
@@ -256,11 +249,11 @@ export default function ProfileScreen() {
         text1: "تم بنجاح",
         text2: "تم تغيير الاسم بنجاح!",
       });
-    } catch (err: any) {
+    } catch (err) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: err.message || "فشل تغيير الاسم.",
+        text2: (err as { message?: string })?.message || "فشل تغيير الاسم.",
       });
     } finally {
       setLoading(false);
@@ -268,11 +261,19 @@ export default function ProfileScreen() {
   };
 
   // --- Handler for Gameplay Info Change ---
-  const handleSaveGameplay = async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {
+  const handleSaveGameplay = async (data: {
+    hero: Hero | null;
+    roles: string[];
+    highestRankId: string | null;
+  }) => {
     if (!user || !profile) return;
-    const heroId = data.hero ? allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null : null;
+    const heroId = data.hero
+      ? (allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null)
+      : null;
     if (data.hero && !heroId) return;
-    const roles = [...new Set(data.roles)].filter((role) => GAMEPLAY_ROLE_OPTIONS.includes(role)).slice(0, 2);
+    const roles = [...new Set(data.roles)]
+      .filter((role) => GAMEPLAY_ROLE_OPTIONS.includes(role))
+      .slice(0, 2);
     const rank = data.highestRankId
       ? ranks.find((item) => item.id === data.highestRankId || item.rank_key === data.highestRankId)
       : null;
@@ -297,11 +298,11 @@ export default function ProfileScreen() {
         text1: "تم بنجاح",
         text2: "تم تحديث معلومات اللعب!",
       });
-    } catch (err: any) {
+    } catch (err) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: err.message || "فشل تحدث معلومات اللعب.",
+        text2: (err as { message?: string })?.message || "فشل تحدث معلومات اللعب.",
       });
     } finally {
       setLoading(false);
@@ -312,9 +313,6 @@ export default function ProfileScreen() {
   const handleBackgroundPress = () => setBackgroundModalVisible(true);
 
   // --- Sign Out ---
-  // --- 🔹 3. الكود الكامل للدالة 🔹 ---
-  const handleSignOut = () => setSignOutConfirmVisible(true);
-
   const confirmSignOut = async () => {
     setSignOutConfirmVisible(false);
     setSigningOut(true);
@@ -326,18 +324,16 @@ export default function ProfileScreen() {
         throw error;
       }
 
-
       // 2. (الأهم) نضف الـ Redux
       // dispatch(clearProfile());
       // dispatch(clearOffers());
       // (ضيف أي Slices تانية محتاجة تتنضف)
 
-
       // 3. (اختياري) وديه لصفحة اللوجن
       // (لو إنت عامل الـ Auth flow صح، التطبيق المفروض
       // هيعمل ده لوحده لأنه هيلاقي البروفايل بقى null)
       // navigation.navigate('Login');
-    } catch (error: any) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "فشل تسجيل الخروج",
@@ -361,32 +357,31 @@ export default function ProfileScreen() {
           onSettingsPress={handleSettingsPress}
           onBackgroundPress={handleBackgroundPress}
           onCopyId={profile ? handleCopyId : () => {}}
+          onSignIn={session ? undefined : () => navigation.navigate("Auth")}
         />
 
         <ScrollView
           style={styles.lowerContent}
-          contentContainerStyle={styles.lowerContentInner}
+          contentContainerStyle={[
+            styles.lowerContentInner,
+            // آخر صف لازم يطلع كامل فوق التاب بار + هامش بصري.
+            { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 },
+          ]}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.profileTopBlock}>
-              <ProfileStats profile={profile ?? GUEST_PROFILE} theme={theme} />
-              <View style={styles.sectionHead}>
-                <View style={styles.sectionHeadRight}>
-                  <View style={styles.sectionRule} />
-                  <View>
-                    <Text style={styles.sectionTitle}>إعدادات الحساب</Text>
-                    <Text style={styles.sectionSub}>المظهر والتفضيلات</Text>
-                  </View>
+            <ProfileStats profile={profile ?? GUEST_PROFILE} theme={theme} />
+            <View style={styles.sectionHead}>
+              <View style={styles.sectionHeadRight}>
+                <View style={styles.sectionRule} />
+                <View>
+                  <Text style={styles.sectionTitle}>إعدادات الحساب</Text>
+                  <Text style={styles.sectionSub}>المظهر والتفضيلات</Text>
                 </View>
               </View>
             </View>
+          </View>
           <ProfileMenuList theme={theme} />
-          <ProfileAuthActions
-            isLoggedIn={!!session}
-            onSignOut={handleSignOut}
-            loading={loading}
-            theme={theme}
-          />
         </ScrollView>
       </View>
 
@@ -436,7 +431,7 @@ export default function ProfileScreen() {
         mode="fullscreen"
         text={isPickerOpening ? "جاري فتح المعرض..." : "جاري تنفيذ طلبك..."}
       />
-          <ConfirmationModal
+      <ConfirmationModal
         visible={signOutConfirmVisible}
         title="تسجيل الخروج"
         message="هل تريد تسجيل الخروج من حسابك؟"
@@ -453,7 +448,8 @@ export default function ProfileScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    profileTopBlock: { paddingHorizontal: 15, paddingTop: 10 },
+    // مسافة واضحة بين صف الاسم وصف البادجات التلاتة.
+    profileTopBlock: { paddingHorizontal: 15, paddingTop: 14 },
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",
@@ -467,8 +463,23 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     sectionRule: { width: 3, height: 34, borderRadius: 2, backgroundColor: theme.primary },
-    sectionTitle: { fontFamily: APP_FONT.bold, fontSize: 17, lineHeight: 24, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
-    sectionSub: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 19, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 17,
+      lineHeight: 24,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    sectionSub: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: -1,
+    },
     lowerContent: { flex: 1, backgroundColor: theme.background },
     lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 48 },
   });

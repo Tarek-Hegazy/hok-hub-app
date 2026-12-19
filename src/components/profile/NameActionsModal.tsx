@@ -7,11 +7,23 @@ import { supabase } from "../../lib/supabaseClient";
 import { RADIUS, BORDER } from "../../theme/layout";
 import BottomSheet from "../shared/BottomSheet";
 
-interface Props { visible: boolean; currentUsername: string; usernameChangedAt?: string | null; onSaveUsername: (name: string) => void; onClose: () => void }
+interface Props {
+  visible: boolean;
+  currentUsername: string;
+  usernameChangedAt?: string | null;
+  onSaveUsername: (name: string) => void;
+  onClose: () => void;
+}
 
 type CheckState = "idle" | "checking" | "available" | "taken" | "invalid" | "same" | "error";
 
-export default function NameActionsModal({ visible, currentUsername, usernameChangedAt, onSaveUsername, onClose }: Props) {
+export default function NameActionsModal({
+  visible,
+  currentUsername,
+  usernameChangedAt,
+  onSaveUsername,
+  onClose,
+}: Props) {
   const { theme } = useTheme();
   const [username, setUsername] = useState(currentUsername);
   const [check, setCheck] = useState<CheckState>("same");
@@ -54,7 +66,10 @@ export default function NameActionsModal({ visible, currentUsername, usernameCha
   }, [username, visible, currentUsername]);
 
   const cooldownDaysLeft = usernameChangedAt
-    ? Math.ceil((new Date(usernameChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000 - Date.now()) / (24 * 60 * 60 * 1000))
+    ? Math.ceil(
+        (new Date(usernameChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000 - Date.now()) /
+          (24 * 60 * 60 * 1000),
+      )
     : 0;
   const inCooldown = cooldownDaysLeft > 0;
   const canSave = check === "available" && !inCooldown;
@@ -77,76 +92,81 @@ export default function NameActionsModal({ visible, currentUsername, usernameCha
 
   return (
     <BottomSheet visible={visible} onClose={onClose}>
-          <Text style={[styles.title, { color: theme.textPrimary }]}>تغيير اسم المستخدم</Text>
-          <TextInput
-            value={username}
-            onChangeText={(value) =>
-              setUsername(sanitizeUsernameInput(value).slice(0, USERNAME_MAX_LENGTH))
-            }
-            autoCapitalize="none"
-            style={[
-              styles.input,
-              {
-                color: theme.textPrimary,
-                borderColor:
-                  check === "taken" || check === "invalid"
-                    ? theme.error
-                    : check === "available"
-                      ? theme.success
-                      : theme.border,
-                backgroundColor: theme.surface,
-              },
-            ]}
-          />
-          <View style={styles.statusRow}>
-            {check === "checking" && (
-              <ActivityIndicator size="small" color={theme.textSecondary} />
-            )}
-            <Text style={[styles.statusText, { color: statusColor }]}>
-              {statusText[check]}
-            </Text>
-            <Text style={[styles.counter, { color: theme.textMuted }]}>
-              {username.trim().length}/{USERNAME_MAX_LENGTH}
-            </Text>
-          </View>
-          <Text style={[styles.note, { color: inCooldown ? theme.error : theme.textSecondary }]}>
-            {inCooldown
-              ? `تقدر تغير اسمك تاني بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، التغيير كل 14 يوم.`
-              : "تغيير الاسم مجاني، وبعد التغيير ده تقدر تغيره تاني بعد 14 يوم."}
-          </Text>
-          <View style={styles.actions}>
-            <Pressable
-              onPress={onClose}
-              style={[
-                styles.secondaryButton,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-            >
-              <Text style={[styles.buttonText, { color: theme.textPrimary }]}>
-                إلغاء
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => onSaveUsername(username.trim())}
-              disabled={!canSave}
-              style={[
-                styles.primaryButton,
-                { backgroundColor: theme.primary, opacity: canSave ? 1 : 0.45 },
-              ]}
-            >
-              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-                حفظ
-              </Text>
-            </Pressable>
-          </View>
+      <Text style={[styles.title, { color: theme.textPrimary }]}>تغيير اسم المستخدم</Text>
+      <TextInput
+        value={username}
+        onChangeText={(value) =>
+          setUsername(sanitizeUsernameInput(value).slice(0, USERNAME_MAX_LENGTH))
+        }
+        autoCapitalize="none"
+        style={[
+          styles.input,
+          {
+            color: theme.textPrimary,
+            borderColor:
+              check === "taken" || check === "invalid"
+                ? theme.error
+                : check === "available"
+                  ? theme.success
+                  : theme.border,
+            backgroundColor: theme.surface,
+          },
+        ]}
+      />
+      <View style={styles.statusRow}>
+        {check === "checking" && <ActivityIndicator size="small" color={theme.textSecondary} />}
+        <Text style={[styles.statusText, { color: statusColor }]}>{statusText[check]}</Text>
+        <Text style={[styles.counter, { color: theme.textMuted }]}>
+          {username.trim().length}/{USERNAME_MAX_LENGTH}
+        </Text>
+      </View>
+      <Text style={[styles.note, { color: inCooldown ? theme.error : theme.textSecondary }]}>
+        {inCooldown
+          ? `تقدر تغير اسمك تاني بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، التغيير كل 14 يوم.`
+          : "تغيير الاسم مجاني، وبعد التغيير ده تقدر تغيره تاني بعد 14 يوم."}
+      </Text>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={onClose}
+          style={[
+            styles.secondaryButton,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <Text style={[styles.buttonText, { color: theme.textPrimary }]}>إلغاء</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => onSaveUsername(username.trim())}
+          disabled={!canSave}
+          style={[
+            styles.primaryButton,
+            { backgroundColor: theme.primary, opacity: canSave ? 1 : 0.45 },
+          ]}
+        >
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>حفظ</Text>
+        </Pressable>
+      </View>
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
   title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "right", marginBottom: 14 },
-  input: { ...TYPOGRAPHY.body, fontFamily: APP_FONT.regular, borderWidth: BORDER.hairline, borderRadius: RADIUS.md, padding: 12, textAlign: "right" },
-  statusRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 8, minHeight: 20 },
+  input: {
+    ...TYPOGRAPHY.body,
+    fontFamily: APP_FONT.regular,
+    borderWidth: BORDER.hairline,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    textAlign: "right",
+  },
+  statusRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 8,
+    minHeight: 20,
+  },
   statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
   counter: { ...TYPOGRAPHY.caption },
   note: { ...TYPOGRAPHY.bodySmall, textAlign: "right", marginTop: 10 },

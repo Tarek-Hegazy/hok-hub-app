@@ -8,22 +8,24 @@ export type OnboardingStackParamList = {
   GameplayQuestions: undefined;
 };
 
-export type OnboardingNavigationProp =
-  NativeStackNavigationProp<OnboardingStackParamList>;
+export type OnboardingNavigationProp = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export type AppTabParamList = {
-  "الرئيسية": undefined;
+  الرئيسية: undefined;
   Community: { eventId?: string } | undefined;
-  "الشحن": undefined;
-  "الفرق": undefined;
-  "الحساب": undefined;
+  الشحن: undefined;
+  الفرق: undefined;
+  الحساب: undefined;
 };
 
 // 2. تم التعديل على الـ RootStackParamList الأصلي بتاعك
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Splash: undefined;
-  MainApp: { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
+  MainApp:
+    { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
+  // جذر ستاك الزائر: اسم مختلف عن MainApp عشان الـcontainer ميمسكش نفس الـroute
+  GuestApp: undefined;
 
   // --- 👇 الإضافات الجديدة هنا 👇 ---
   // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
@@ -32,6 +34,7 @@ export type RootStackParamList = {
   SignUp: undefined;
   ForgotPassword: undefined;
   ResetPassword: undefined;
+  ProfileSetup: undefined;
   RecoveryCode: { email: string };
 
   // شاشات استكمال البيانات (بتظهر فوق التطبيق عند الحاجة)
@@ -60,22 +63,27 @@ export type RootStackParamList = {
   AdminSectionViews: undefined;
   AdminMessages: undefined;
   AdminReports: undefined;
+  AdminAppErrors: undefined;
   AdminUsers: undefined;
   AdminCustomization: undefined;
   AdminPermissions: undefined;
   LiveTournament: undefined;
   AdminSections: undefined;
+  AdminUiStrings: undefined;
   AdminTierList: undefined;
   AdminCarousel: undefined;
+  AdminFreeScreen: undefined;
+  FreeScreen: undefined;
   AdminHeroContent: { heroId?: string } | undefined;
   AdminPosts: undefined;
   ExploreMore: undefined;
   ChangePassword: undefined;
   AccountSettings: undefined;
+  DeleteAccount: undefined;
+  DataRequest: undefined;
   TeamDetail: { teamId: string; settingsOnly?: boolean; openSettings?: boolean };
 
   EditProfile: undefined; // ✅ أضف هذا السطر
-
 
   // الشاشات التي كانت في الدرج (زي ما كانت)
   About: undefined;
@@ -87,10 +95,7 @@ export type RootStackParamList = {
 };
 
 // نوع خاص بشاشة البداية (زي ما كان)
-export type SplashScreenNavigationProp = NativeStackNavigationProp<
-  RootStackParamList,
-  "Splash"
->;
+export type SplashScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, "Splash">;
 
 // نوع عام يمكن استخدامه في معظم الشاشات الداخلية (زي ما كان)
 export type AppNavigationProp = NativeStackNavigationProp<RootStackParamList>;

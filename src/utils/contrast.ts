@@ -12,7 +12,11 @@ export const normalizeHex = (value: string): string | null => {
   const trimmed = String(value ?? "").trim();
   if (!HEX_PATTERN.test(trimmed)) return null;
   let body = trimmed.slice(1);
-  if (body.length === 3) body = body.split("").map((char) => char + char).join("");
+  if (body.length === 3)
+    body = body
+      .split("")
+      .map((char) => char + char)
+      .join("");
   return `#${body.toUpperCase()}`;
 };
 

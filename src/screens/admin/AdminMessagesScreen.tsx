@@ -1,19 +1,29 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { formatDateTime } from "../../lib/format";
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
+  Image,
+  Linking,
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
+import Toast from "react-native-toast-message";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
+import { showAppAlert } from "../../lib/appAlert";
+import {
+  FEEDBACK_BUCKET,
+  collectFeedbackImagePaths,
+  createFeedbackImageUrl,
+} from "../../lib/feedbackImage";
 import CustomHeader from "../../components/shared/CustomHeader";
 
 interface AdminFeedback {
@@ -24,6 +34,7 @@ interface AdminFeedback {
   username: string | null;
   is_read: boolean;
   created_at: string;
+  image_path: string | null;
 }
 
 const FEEDBACK_LABELS: Record<string, string> = {
@@ -32,6 +43,7 @@ const FEEDBACK_LABELS: Record<string, string> = {
   inquiry: "استفسار",
   contact: "استفسار",
   other: "أخرى",
+  data_request: "طلب نسخة بيانات",
 };
 
 export default function AdminMessagesScreen() {
@@ -41,6 +53,8 @@ export default function AdminMessagesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     const { data, error: rpcError } = await supabase.rpc("admin_list_feedback", { p_limit: 100 });
@@ -49,7 +63,22 @@ export default function AdminMessagesScreen() {
       return;
     }
     setError(null);
-    setMessages((data ?? []) as AdminFeedback[]);
+    const rows = (data ?? []) as AdminFeedback[];
+    setMessages(rows);
+    // الباكت خاص: بنطلب لينك موقّع لكل صورة عشان تتعرض.
+    const entries = await Promise.all(
+      rows
+        .filter((row) => !!row.image_path)
+        .map(
+          async (row) => [row.id, await createFeedbackImageUrl(row.image_path as string)] as const,
+        ),
+    );
+    setSignedUrls(
+      entries.reduce<Record<string, string>>((acc, [id, url]) => {
+        if (url) acc[id] = url;
+        return acc;
+      }, {}),
+    );
   }, []);
 
   useEffect(() => {
@@ -65,9 +94,47 @@ export default function AdminMessagesScreen() {
   const markRead = async (item: AdminFeedback) => {
     if (item.is_read) return;
     setMessages((current) =>
-      current.map((row) => (row.id === item.id ? { ...row, is_read: true } : row))
+      current.map((row) => (row.id === item.id ? { ...row, is_read: true } : row)),
     );
     await supabase.rpc("admin_mark_feedback_read", { p_id: item.id });
+  };
+
+  const confirmDelete = (item: AdminFeedback) => {
+    showAppAlert("حذف الرسالة", "الرسالة هتتشال، ولو فيها صورة هتتمسح من التخزين كمان.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "حذف",
+        style: "destructive",
+        onPress: async () => {
+          setBusyId(item.id);
+          const { data, error: rpcError } = await supabase.rpc("admin_delete_feedback", {
+            p_ids: [item.id],
+          });
+          if (rpcError) {
+            Toast.show({ type: "error", text1: "فشل الحذف", text2: rpcError.message });
+            setBusyId(null);
+            return;
+          }
+          // الدالة بترجّع مسارات الصور اللي بقت من غير صف: بنمسحها من الـstorage.
+          const removedPaths = collectFeedbackImagePaths(data);
+          if (removedPaths.length > 0) {
+            const { error: storageError } = await supabase.storage
+              .from(FEEDBACK_BUCKET)
+              .remove(removedPaths);
+            if (storageError) {
+              Toast.show({
+                type: "error",
+                text1: "الرسالة اتحذفت",
+                text2: `الصورة مااتمسحتش: ${storageError.message}`,
+              });
+            }
+          }
+          await load();
+          setBusyId(null);
+          Toast.show({ type: "success", text1: "اتحذفت" });
+        },
+      },
+    ]);
   };
 
   const unread = messages.filter((item) => !item.is_read).length;
@@ -106,9 +173,7 @@ export default function AdminMessagesScreen() {
                   </Text>
                 </View>
                 {!item.is_read ? <View style={styles.dot} /> : null}
-                <Text style={styles.date}>
-                  {new Date(item.created_at).toLocaleString("ar-EG")}
-                </Text>
+                <Text style={styles.date}>{formatDateTime(item.created_at)}</Text>
               </View>
               <Text style={styles.sender}>
                 {item.username ?? "زائر"}
@@ -117,6 +182,48 @@ export default function AdminMessagesScreen() {
               <Text selectable style={styles.message}>
                 {item.message}
               </Text>
+
+              {item.image_path ? (
+                signedUrls[item.id] ? (
+                  <TouchableOpacity
+                    style={styles.imageRow}
+                    onPress={() => void Linking.openURL(signedUrls[item.id])}
+                    accessibilityRole="button"
+                    accessibilityLabel="افتح الصورة المرفقة"
+                  >
+                    <Image source={{ uri: signedUrls[item.id] }} style={styles.imageThumb} />
+                    <View style={styles.imageText}>
+                      <Text style={styles.imageTitle}>صورة مرفقة</Text>
+                      <Text style={styles.imageHint}>دوس تفتحها بالحجم الكامل</Text>
+                    </View>
+                    <Ionicons name="open-outline" size={15} color={theme.primary} />
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.imageRow}>
+                    <Ionicons name="image-outline" size={15} color={theme.textMuted} />
+                    <Text style={styles.imageHint}>صورة مرفقة — اللينك مش متاح دلوقتي</Text>
+                  </View>
+                )
+              ) : null}
+
+              <View style={styles.actionRow}>
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  onPress={() => confirmDelete(item)}
+                  disabled={busyId === item.id}
+                  accessibilityRole="button"
+                  accessibilityLabel="احذف الرسالة"
+                >
+                  {busyId === item.id ? (
+                    <ActivityIndicator size="small" color={theme.error} />
+                  ) : (
+                    <>
+                      <Ionicons name="trash-outline" size={14} color={theme.error} />
+                      <Text style={styles.deleteText}>حذف</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
             </TouchableOpacity>
           )}
         />
@@ -160,7 +267,39 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    hint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center", marginTop: SPACING.xl },
+    imageRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      padding: 6,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    imageThumb: { width: 52, height: 52, borderRadius: RADIUS.sm },
+    imageText: { flex: 1 },
+    imageTitle: { ...TYPOGRAPHY.caption, color: theme.textPrimary, textAlign: "right" },
+    imageHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+    actionRow: { flexDirection: "row-reverse", justifyContent: "flex-start" },
+    deleteButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      minHeight: 36,
+      paddingHorizontal: SPACING.sm,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
+      backgroundColor: theme.errorWash,
+    },
+    deleteText: { ...TYPOGRAPHY.caption, color: theme.error },
+    hint: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: SPACING.xl,
+    },
     errorRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

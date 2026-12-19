@@ -27,9 +27,7 @@ export default function EquipmentPassives({ passives }: Props) {
       <View style={styles.stack}>
         {passives.map((passive, index) => (
           <View key={index} style={styles.card}>
-            <Text style={styles.passiveName}>
-              {decodeUnicodeEscapes(passive.name?.ar)}
-            </Text>
+            <Text style={styles.passiveName}>{decodeUnicodeEscapes(passive.name?.ar)}</Text>
             <Text style={styles.passiveDescription}>
               {decodeUnicodeEscapes(passive.description?.ar)}
             </Text>

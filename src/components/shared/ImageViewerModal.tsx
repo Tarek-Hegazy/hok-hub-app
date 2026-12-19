@@ -14,11 +14,7 @@ interface ImageViewerModalProps {
   onClose: () => void;
 }
 
-export default function ImageViewerModal({
-  visible,
-  imageUrl,
-  onClose,
-}: ImageViewerModalProps) {
+export default function ImageViewerModal({ visible, imageUrl, onClose }: ImageViewerModalProps) {
   const { theme } = useTheme();
   const styles = createStyles(theme);
 
@@ -34,11 +30,7 @@ export default function ImageViewerModal({
     >
       <View style={styles.container}>
         {/* The image is now the main content */}
-        <ImageWithFallback
-          uri={imageUrl}
-          style={styles.image}
-          contentFit="contain"
-        />
+        <ImageWithFallback uri={imageUrl} style={styles.image} contentFit="contain" />
 
         {/* ✨ The new "Cancel" button is here ✨ */}
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>

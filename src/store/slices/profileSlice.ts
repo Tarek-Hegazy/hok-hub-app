@@ -2,6 +2,10 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { User } from "@supabase/supabase-js";
 import { getProfileBackgroundId, ProfileBackgroundId } from "../../constants/profileBackgrounds";
+import { getItem, setItem } from "../../lib/offlineStore";
+
+/** كاش البروفايل المحلي: بيفضل معروض أوفلاين بدل شاشة خطأ. */
+export const profileCacheKey = (userId: string) => `profile:${userId}`;
 
 export interface ProfileTags {
   gender: "male" | "female" | null;
@@ -19,6 +23,7 @@ export interface Profile {
 
   // الحقول الجديدة
   age: number | null;
+  country?: string | null;
   gender: "male" | "female" | null;
   is_verified: boolean;
   is_premium: boolean;
@@ -40,25 +45,32 @@ interface ProfileState {
   profile: Profile | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   lastSync: string | null;
+  /** سبب فشل إنشاء/قراءة صف البروفايل — بيظهر للمستخدم بدل ما يتوه كزائر. */
+  error: string | null;
 }
 
 const initialState: ProfileState = {
   profile: null,
   status: "idle",
   lastSync: null, // إضافة القيمة الابتدائية
+  error: null,
 };
 
 // ٣. تحديث الـ Thunk ليصبح أذكى ويقبل بارامترات جديدة
 export const fetchProfile = createAsyncThunk(
   "profile/fetchProfile",
   async (params: { user: User; lastSync: string | null }) => {
-    const wrap = (row: any) => ({
-      profile: {
+    const wrap = (row: Record<string, unknown>) => {
+      const profile = {
         ...row,
-        active_background_id: getProfileBackgroundId(row.active_background_id),
-      } as Profile,
-      syncTime: new Date().toISOString(),
-    });
+        active_background_id: getProfileBackgroundId(
+          typeof row.active_background_id === "string" ? row.active_background_id : null,
+        ),
+      } as unknown as Profile;
+      // نحفظ نسخة محلية عشان الشاشة تفتح أوفلاين بنفس البيانات.
+      if (profile?.id) void setItem(profileCacheKey(profile.id), profile);
+      return { profile, syncTime: new Date().toISOString() };
+    };
 
     const selectProfile = async () => {
       const { data, error } = await supabase
@@ -79,9 +91,7 @@ export const fetchProfile = createAsyncThunk(
         .gt("updated_at", params.lastSync)
         .maybeSingle();
       if (error) throw error;
-      return data
-        ? wrap(data)
-        : { profile: null, syncTime: new Date().toISOString() };
+      return data ? wrap(data) : { profile: null, syncTime: new Date().toISOString() };
     }
 
     const existing = await selectProfile();
@@ -91,8 +101,7 @@ export const fetchProfile = createAsyncThunk(
     // the same moment, and the email prefix may already be taken as a
     // username, so recover from both instead of failing into guest mode.
     const baseUsername =
-      params.user.email?.split("@")[0]?.replace(/[^a-zA-Z0-9_]/g, "") ||
-      "player";
+      params.user.email?.split("@")[0]?.replace(/[^a-zA-Z0-9_]/g, "") || "player";
     const candidates = [
       baseUsername,
       `${baseUsername}_${params.user.id.slice(0, 6)}`,
@@ -100,6 +109,9 @@ export const fetchProfile = createAsyncThunk(
     ];
     let lastError: unknown = null;
     for (const username of candidates) {
+      // الحقول المسموح بها للـauthenticated هنا: id وusername بس. account_type
+      // باخد default 'USER' من الداتا، وأي محاولة لكتابته بتترفض قبل RLS
+      // (permission denied for table profiles).
       const { data: newProfile, error: insertError } = await supabase
         .from("profiles")
         .insert({ id: params.user.id, username })
@@ -111,8 +123,25 @@ export const fetchProfile = createAsyncThunk(
       const raced = await selectProfile().catch(() => null);
       if (raced) return wrap(raced);
     }
-    throw lastError ?? new Error("Could not create profile");
-  }
+    throw lastError instanceof Error
+      ? lastError
+      : new Error(
+          (lastError as { message?: string } | null)?.message ?? "Could not create profile",
+        );
+  },
+);
+
+/** بيقرا البروفايل المتخزن محليًا (أوفلاين) قبل ما نحاول الشبكة. */
+export const loadCachedProfile = createAsyncThunk(
+  "profile/loadCachedProfile",
+  async (userId: string) => {
+    const cached = await getItem<Profile>(profileCacheKey(userId));
+    if (!cached?.id) return null;
+    return {
+      ...cached,
+      active_background_id: getProfileBackgroundId(cached.active_background_id),
+    } as Profile;
+  },
 );
 
 const profileSlice = createSlice({
@@ -128,7 +157,8 @@ const profileSlice = createSlice({
     clearProfile: (state) => {
       state.profile = null;
       state.status = "idle";
-      state.lastSync = null; // إعادة تعيين وقت المزامنة عند الخروج
+      state.lastSync = null;
+      state.error = null; // إعادة تعيين وقت المزامنة عند الخروج
     },
   },
   extraReducers: (builder) => {
@@ -141,6 +171,7 @@ const profileSlice = createSlice({
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.error = null;
         // ٤. نحدّث البروفايل فقط إذا جاءت بيانات جديدة في الرد
         if (action.payload.profile) {
           state.profile = action.payload.profile;
@@ -148,8 +179,22 @@ const profileSlice = createSlice({
         // نحدّث دائمًا وقت آخر مزامنة
         state.lastSync = action.payload.syncTime;
       })
-      .addCase(fetchProfile.rejected, (state) => {
+      .addCase(fetchProfile.rejected, (state, action) => {
+        // عندنا نسخة محلية؟ نكمل بيها بدل شاشة الخطأ.
+        if (state.profile) {
+          state.status = "succeeded";
+          state.error = null;
+          return;
+        }
         state.status = "failed";
+        state.error = action.error.message ?? "تعذر تجهيز البروفايل";
+      })
+      .addCase(loadCachedProfile.fulfilled, (state, action) => {
+        if (!action.payload) return;
+        if (!state.profile) {
+          state.profile = action.payload;
+          if (state.status !== "succeeded") state.status = "succeeded";
+        }
       });
   },
 });

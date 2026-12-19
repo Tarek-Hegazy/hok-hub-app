@@ -13,6 +13,14 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
   if (!existing) document.head.appendChild(meta);
 }
 
+// كاش الصور على الويب: الـSW بيحفظ صور الأبطال والكاروسيل في Cache API عشان
+// تظهر أوفلاين (الصور بتيجي من سيرفرات مابتبعتش CORS، فالـfetch العادي ممنوع).
+if (Platform.OS === "web" && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/offline-images-sw.js").catch(() => {
+    // من غير SW الصور بتشتغل أونلاين عادي، بس مش هتتحفظ.
+  });
+}
+
 // نسخة الويب تفتح بمقاس موبايل في نص الشاشة، والموبايل الأصلي مش متأثر.
 if (Platform.OS === "web" && typeof document !== "undefined") {
   const frameStyleId = "hok-web-mobile-frame";
@@ -27,7 +35,12 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
         margin: 0 auto;
         height: 100vh;
         height: 100dvh;
+        /* overflow: clip مش hidden: الاتنين بيقصّوا، لكن hidden **بيسمح**
+           بالتمرير البرمجي (scrollTop) والتمرير ده هو اللي كان بيزحزح التطبيق
+           كله لفوق ٣٤px ويقصّ عناوين الشاشات اللي فوقها هامش صغير زي المتجر.
+           clip بيمنع التمرير خالص. hidden مسيبة كـfallback للمتصفحات القديمة. */
         overflow: hidden;
+        overflow: clip;
         background: #000;
         box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
       }
@@ -49,23 +62,15 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
-import React, {
-  Component,
-  ErrorInfo,
-  ReactNode,
-  useEffect,
-} from "react";
+import React, { Component, ErrorInfo, ReactNode, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
+import OfflineAppBar from "./src/components/shared/OfflineAppBar";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, I18nManager, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
-import {
-  APP_FONT,
-  APP_FONT_ALIASES,
-  APP_FONT_ASSETS,
-} from "./src/theme/typography";
+import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -73,6 +78,11 @@ import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { darkColors, lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
+import { logAppError } from "./src/lib/errorLog";
+import FirstRunPreload from "./src/components/shared/FirstRunPreload";
+import HeroPrefetch from "./src/components/shared/HeroPrefetch";
+import ReconnectToast from "./src/components/shared/ReconnectToast";
+import ContentRealtime from "./src/components/shared/ContentRealtime";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
@@ -82,10 +92,10 @@ import { RealtimeChannel } from "@supabase/supabase-js"; // ١
 import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
+import ImageConfirmProvider from "./src/components/shared/ImageConfirmProvider";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
-import { fetchCarousel } from "./src/store/slices/carouselSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
@@ -99,9 +109,7 @@ function PresenceManager() {
     const beat = async () => {
       try {
         if (!deviceId) {
-          const AsyncStorage = (
-            await import("@react-native-async-storage/async-storage")
-          ).default;
+          const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
           deviceId = await AsyncStorage.getItem("hokhub-device-id");
           if (!deviceId) {
             deviceId = `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
@@ -139,11 +147,9 @@ function AuthManager() {
       if (session) {
         // عند تسجيل الدخول، اطلب دائمًا نسخة جديدة ومحدثة من البروفايل
         // نمرر lastSync: null لإجباره على جلب البيانات من السيرفر
-        console.log("Auth state changed: Logged in. Fetching fresh profile...");
         dispatch(fetchProfile({ user: session.user, lastSync: null }));
       } else {
         // عند تسجيل الخروج، قم بمسح البروفايل
-        console.log("Auth state changed: Logged out. Clearing profile.");
         dispatch(clearProfile());
       }
     });
@@ -162,14 +168,11 @@ function RealtimeManager() {
   const user = useSelector((state: RootState) => state.auth.session?.user);
 
   useEffect(() => {
-    console.log("📡 [Realtime] Initializing listeners setup...");
-
     // مصفوفة لتخزين كل القنوات لسهولة التنظيف
     const allChannels: RealtimeChannel[] = [];
 
     const setupRealtime = () => {
       // --- المستمعات العامة (تعمل دائمًا) ---
-      console.log("📡 [Realtime] Setting up public listeners...");
 
       // عداد مشاهدات الفيديو
       allChannels.push(
@@ -182,10 +185,12 @@ function RealtimeManager() {
               const row = payload.eventType === "DELETE" ? payload.old : payload.new;
               const videoId = typeof row.video_id === "string" ? row.video_id : null;
               if (!videoId) return;
-              dispatch(applyVideoViewCount({
-                videoId,
-                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-              }));
+              dispatch(
+                applyVideoViewCount({
+                  videoId,
+                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+                }),
+              );
             },
           )
           .subscribe(),
@@ -201,10 +206,12 @@ function RealtimeManager() {
               const row = payload.eventType === "DELETE" ? payload.old : payload.new;
               const sectionKey = typeof row.section_key === "string" ? row.section_key : null;
               if (!sectionKey) return;
-              dispatch(applySectionViewCount({
-                sectionKey,
-                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-              }));
+              dispatch(
+                applySectionViewCount({
+                  sectionKey,
+                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+                }),
+              );
             },
           )
           .subscribe(),
@@ -216,8 +223,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "app_promotions" },
-            (payload) => {
-              console.log("🔔 [Realtime] App Promotions updated!");
+            (_payload) => {
               dispatch(fetchActiveEvents());
             },
           )
@@ -230,8 +236,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "payment_options" },
-            (payload) => {
-              console.log("🔔 [Realtime] Payment Options updated!");
+            (_payload) => {
               dispatch(fetchAllPaymentOptions());
             },
           )
@@ -245,8 +250,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "charge_offers" },
-            (payload) => {
-              console.log("🔔 [Realtime] Charge Offers updated!");
+            (_payload) => {
               dispatch(fetchAllChargeOffers());
             },
           )
@@ -257,27 +261,28 @@ function RealtimeManager() {
     setupRealtime();
 
     return () => {
-      console.log(
-        `📡 [Realtime] Unsubscribing from ${allChannels.length} channels.`,
-      );
       allChannels.forEach((channel) => supabase.removeChannel(channel));
     };
   }, [dispatch]); // الاعتمادية الصحيحة ليعمل مرة واحدة فقط
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user) return;
     const signedInUser = user;
     const profileChannel = supabase
       .channel(`profile:${user.id}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "profiles", filter: `id=eq.${user.id}` },
-        () => { void dispatch(fetchProfile({ user: signedInUser, lastSync: null })); },
+        () => {
+          void dispatch(fetchProfile({ user: signedInUser, lastSync: null }));
+        },
       )
       .subscribe();
 
-    return () => { void supabase.removeChannel(profileChannel); };
-  }, [dispatch, user?.id]);
+    return () => {
+      void supabase.removeChannel(profileChannel);
+    };
+  }, [dispatch, user]);
 
   return null;
 }
@@ -287,7 +292,6 @@ function AppContent() {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    console.log("App content mounted. Fetching all video views...");
     // ألوان أنواع الحسابات (الاسم والبادج) بتتحمل من الكاش فورًا وبعدين من
     // الجدول. من غير النداء ده الشاشات كانت بتفضل على ألوان الثيم.
     void initAccountTypeStyles();
@@ -298,6 +302,9 @@ function AppContent() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <OfflineAppBar />
+      {/* شريط «تم الاتصال بالشبكة مرة أخرى» في نفس مكان شريط الانقطاع. */}
+      <ReconnectToast />
       <RootNavigator />
       <AuthManager />
       <PresenceManager />
@@ -305,6 +312,9 @@ function AppContent() {
       <StatusBar style={mode === "light" ? "dark" : "light"} />
       <ToastHost />
       <AppAlertHost />
+      {/* تحميل أول مرة: فوق كل حاجة عشان المستخدم يشوف تقدّم واضح بدل شاشات
+          فاضية. بدون نت مش بيظهر أصلًا. */}
+      <FirstRunPreload />
     </GestureHandlerRootView>
   );
 }
@@ -332,14 +342,17 @@ export default function App() {
     <AppErrorBoundary>
       <Provider store={store}>
         <PersistGate
-          loading={
-            <View style={{ flex: 1, backgroundColor: darkColors.background }} />
-          }
+          loading={<View style={{ flex: 1, backgroundColor: darkColors.background }} />}
           persistor={persistor}
         >
           <ThemeProvider>
             <SafeAreaProvider>
-              <AppContent />
+              {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
+              <HeroPrefetch />
+              <ContentRealtime />
+              <ImageConfirmProvider>
+                <AppContent />
+              </ImageConfirmProvider>
             </SafeAreaProvider>
           </ThemeProvider>
         </PersistGate>
@@ -352,10 +365,7 @@ interface AppErrorBoundaryState {
   error: Error | null;
 }
 
-class AppErrorBoundary extends Component<
-  { children: ReactNode },
-  AppErrorBoundaryState
-> {
+class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBoundaryState> {
   state: AppErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
@@ -364,17 +374,24 @@ class AppErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("HOK Hub failed to render:", error, info.componentStack);
+    // نفس الخطأ بيروح لسجل الأخطاء في سوبابيز عشان يظهر في لوحة الأدمن.
+    void logAppError({
+      errorType: "react",
+      message: error?.message ?? String(error),
+      stack: error?.stack ?? null,
+      componentStack: info?.componentStack ?? null,
+    });
   }
 
   render() {
     if (this.state.error) {
       return (
         <View style={startupStyles.error}>
-          <Text style={startupStyles.errorTitle}>
-            لم يتمكن HOK Hub من التحميل
-          </Text>
+          <Text style={startupStyles.errorTitle}>لم يتمكن HOK Hub من التحميل</Text>
           <Text selectable style={startupStyles.errorMessage}>
-            {String(this.state.error?.message ?? "حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.")}
+            {String(
+              this.state.error?.message ?? "حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.",
+            )}
           </Text>
           <Pressable
             style={startupStyles.retryButton}

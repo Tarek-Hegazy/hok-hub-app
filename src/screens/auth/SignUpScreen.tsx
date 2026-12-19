@@ -25,9 +25,7 @@ import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaff
 import AuthField from "../../components/auth/AuthField";
 
 const SignUpSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("صيغة بريد إلكتروني غير صالحة")
-    .required("البريد الإلكتروني مطلوب"),
+  email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
   password: Yup.string()
     .min(8, "يجب أن تكون كلمة المرور 8 أحرف على الأقل")
     .matches(/[a-z]/, "يجب أن تحتوي على حرف صغير واحد على الأقل")
@@ -46,6 +44,14 @@ export default function SignUpScreen() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // توكن Turnstile بيتستهلك مرة واحدة: أي إرسال فاشل لازم يولّد ويدجت جديد،
+  // وإلا كل محاولة بعد كده بترجع captcha_failed.
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
+  };
 
   const formik = useFormik({
     initialValues: { email: "", password: "", confirmPassword: "" },
@@ -53,6 +59,8 @@ export default function SignUpScreen() {
     onSubmit: async (values, { setFieldError }) => {
       const { data, error } = await signUpWithEmail(values.email, values.password, captchaToken);
       if (error) {
+        resetCaptcha();
+        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
@@ -82,7 +90,7 @@ export default function SignUpScreen() {
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
         onBlur={formik.handleBlur("email")}
-        error={formik.touched.email ? formik.errors.email ?? null : null}
+        error={formik.touched.email ? (formik.errors.email ?? null) : null}
       />
       <AuthField
         label="كلمة المرور"
@@ -92,7 +100,7 @@ export default function SignUpScreen() {
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
         onBlur={formik.handleBlur("password")}
-        error={formik.touched.password ? formik.errors.password ?? null : null}
+        error={formik.touched.password ? (formik.errors.password ?? null) : null}
       />
       <AuthField
         label="تأكيد كلمة المرور"
@@ -101,11 +109,16 @@ export default function SignUpScreen() {
         value={formik.values.confirmPassword}
         onChangeText={formik.handleChange("confirmPassword")}
         onBlur={formik.handleBlur("confirmPassword")}
-        error={formik.touched.confirmPassword ? formik.errors.confirmPassword ?? null : null}
+        error={formik.touched.confirmPassword ? (formik.errors.confirmPassword ?? null) : null}
       />
 
       <View style={styles.note}>
-        <Ionicons name="information-circle-outline" size={15} color={theme.primary} style={styles.noteIcon} />
+        <Ionicons
+          name="information-circle-outline"
+          size={15}
+          color={theme.primary}
+          style={styles.noteIcon}
+        />
         <Text style={styles.noteText}>
           اسم المستخدم بيتكوّن من أول جزء من بريدك، وتقدر تغيّره بعدين من البروفايل.
         </Text>
@@ -114,7 +127,14 @@ export default function SignUpScreen() {
       <TurnstileWidget
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
         onToken={setCaptchaToken}
+        resetKey={captchaResetKey}
       />
+
+      {captchaFailed ? (
+        <Text style={styles.captchaRetryText} onPress={() => setCaptchaFailed(false)}>
+          إعادة المحاولة
+        </Text>
+      ) : null}
 
       <AuthPrimaryButton
         label="إنشاء حساب"
@@ -125,8 +145,13 @@ export default function SignUpScreen() {
 
       <Text style={styles.terms}>
         بالمتابعة أنت توافق على{" "}
-        <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>الشروط والأحكام</Text>
-        {" "}و<Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>سياسة الخصوصية</Text>
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>
+          الشروط والأحكام
+        </Text>{" "}
+        و
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>
+          سياسة الخصوصية
+        </Text>
       </Text>
 
       <View style={styles.switchLine}>
@@ -164,6 +189,19 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     primary: { marginTop: 16 },
+    captchaRetryText: {
+      alignSelf: "flex-end",
+      marginTop: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      color: theme.primary,
+      fontSize: 13,
+      fontWeight: "700",
+      writingDirection: "rtl",
+    },
     terms: {
       marginTop: 12,
       textAlign: "center",

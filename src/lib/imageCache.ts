@@ -1,0 +1,245 @@
+// src/lib/imageCache.ts
+//
+// كاش صور الأبطال محليًا عشان تظهر أوفلاين زي البيانات.
+//
+// - الويب: الصورة بتتخزن كـBlob في IndexedDB، وبنعرضها بـobject URL.
+// - الموبايل: بتتنزّل كملف في expo-file-system، وبنعرض مسار الملف.
+// - كل صورة ليها فهرس فيه `updated_at`، فلو الرابط اتغيّر بننزّلها تاني.
+// - سقف صريح للمجموع: MAX_TOTAL_BYTES. لو عدّى، بنوقف التنزيل.
+//
+// الصور بتيجي من سيرفرات خارجية (camp.honorofkings.com / wikia)، فالتنزيل
+// بيحصل مرة واحدة وبعدها الشاشات بتقرا من المحلي.
+
+import { Platform } from "react-native";
+import { getItem, getKeys, removeItem, setItem } from "./offlineStore";
+
+const INDEX_PREFIX = "imgidx:";
+const BLOB_PREFIX = "imgblob:";
+/** سقف أمان تقني لكل الصور المتخزنة (١ جيجا) — مش حد اقتصادي. */
+/**
+ * سقف أمان عالي بس (مش حد اقتصادي): الأزياء مستثناة من الكاش تمامًا، والباقي
+ * (أبطال/معدات/أركان/تعويذات) بيتنزّل كله. الرقم ده موجود عشان أي حلقة
+ * تحميل غلط ما تملاش ذاكرة الجهاز.
+ */
+export const MAX_TOTAL_BYTES = 1024 * 1024 * 1024;
+const NATIVE_IMAGE_DIR = "images";
+
+export interface ImageIndexEntry {
+  url: string;
+  /** `updated_at` بتاع البطل وقت التنزيل — بيتغيّر يعني الصورة اتغيّرت. */
+  updatedAt?: string | null;
+  bytes: number;
+  mime?: string | null;
+}
+
+function hashUrl(url: string): string {
+  // FNV-1a: كفاية لتمييز روابط الصور، ومفيش تصادم عملي هنا.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < url.length; i += 1) {
+    hash ^= url.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16);
+}
+
+const indexKey = (url: string) => `${INDEX_PREFIX}${hashUrl(url)}`;
+const blobKey = (url: string) => `${BLOB_PREFIX}${hashUrl(url)}`;
+
+const isWeb = Platform.OS === "web";
+
+type NativeFs = {
+  documentDirectory: string | null;
+  getInfoAsync: (path: string) => Promise<{ exists: boolean; size?: number }>;
+  makeDirectoryAsync: (path: string, options?: { intermediates?: boolean }) => Promise<void>;
+  downloadAsync: (url: string, path: string) => Promise<{ uri?: string; status?: number }>;
+  deleteAsync: (path: string, options?: { idempotent?: boolean }) => Promise<void>;
+};
+
+let nativeFsPromise: Promise<NativeFs | null> | null = null;
+
+function nativeFs(): Promise<NativeFs | null> {
+  if (nativeFsPromise) return nativeFsPromise;
+  nativeFsPromise = (async () => {
+    try {
+      const mod = (await import("expo-file-system/legacy")) as unknown as NativeFs;
+      if (!mod?.documentDirectory) return null;
+      const dir = `${mod.documentDirectory}${NATIVE_IMAGE_DIR}/`;
+      const info = await mod.getInfoAsync(dir);
+      if (!info.exists) await mod.makeDirectoryAsync(dir, { intermediates: true });
+      return mod;
+    } catch {
+      return null;
+    }
+  })();
+  return nativeFsPromise;
+}
+
+async function nativePath(url: string): Promise<string | null> {
+  const fs = await nativeFs();
+  if (!fs?.documentDirectory) return null;
+  return `${fs.documentDirectory}${NATIVE_IMAGE_DIR}/${hashUrl(url)}`;
+}
+
+/** بترجّع URI محلي للصورة لو متخزنة، أو null. */
+export async function getCachedImageUri(url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  const entry = await getItem<ImageIndexEntry>(indexKey(url));
+  if (!entry) return null;
+  if (isWeb) {
+    // الـservice worker بيقدّم الصورة من الكاش لما الرابط نفسه يتطلب، فمفيش
+    // داعي لـobject URL هنا.
+    return null;
+  }
+  const path = await nativePath(url);
+  if (!path) return null;
+  const fs = await nativeFs();
+  if (!fs) return null;
+  const info = await fs.getInfoAsync(path);
+  return info.exists ? path : null;
+}
+
+/** بتحمّل الصورة كـ<img> عشان الـservice worker يحفظها. */
+function warmWebImage(url: string): Promise<boolean> {
+  if (typeof window === "undefined" || typeof window.Image === "undefined")
+    return Promise.resolve(false);
+  return new Promise<boolean>((resolve) => {
+    const image = new window.Image();
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = url;
+  });
+}
+
+/** حجم الصورة من timing API (تقريبي على الويب). */
+function webTransferSize(url: string): number {
+  try {
+    const entry = performance.getEntriesByName(url).pop() as PerformanceResourceTiming | undefined;
+    return entry?.transferSize || entry?.encodedBodySize || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** إجمالي حجم الصور المتخزنة بالبايت. */
+export async function getImageCacheBytes(): Promise<number> {
+  const keys = await getKeys(INDEX_PREFIX);
+  const entries = await Promise.all(keys.map((key) => getItem<ImageIndexEntry>(key)));
+  return entries.reduce((total, entry) => total + (entry?.bytes ?? 0), 0);
+}
+
+export async function isImageCached(url: string, updatedAt?: string | null): Promise<boolean> {
+  const entry = await getItem<ImageIndexEntry>(indexKey(url));
+  if (!entry) return false;
+  if (updatedAt && entry.updatedAt && entry.updatedAt !== updatedAt) return false;
+  return true;
+}
+
+/**
+ * بتنزّل الصورة وتخزنها. بترجع true لو بقت متخزنة.
+ * بترفض التنزيل لو السقف اتعدّى.
+ */
+export async function cacheImage(
+  url: string,
+  options: { updatedAt?: string | null; bytesAlreadyUsed?: number } = {},
+): Promise<boolean> {
+  if (!url) return false;
+  const already = await isImageCached(url, options.updatedAt);
+  if (already) return true;
+
+  const used = options.bytesAlreadyUsed ?? (await getImageCacheBytes());
+  if (used >= MAX_TOTAL_BYTES) return false;
+
+  if (isWeb) {
+    // على الويب مبنقدرش نقرا بايتات الصورة (السيرفر مابيبعتش CORS)، فبنحمّلها
+    // كـ<img> عادي — والـservice worker بيحفظها في Cache API ويقدّمها أوفلاين.
+    const loaded = await warmWebImage(url);
+    if (!loaded) return false;
+    const bytes = webTransferSize(url);
+    await setItem(indexKey(url), {
+      url,
+      updatedAt: options.updatedAt ?? null,
+      bytes,
+      mime: null,
+    } satisfies ImageIndexEntry);
+    return true;
+  }
+
+  const fs = await nativeFs();
+  const path = await nativePath(url);
+  if (!fs || !path) return false;
+  try {
+    await fs.deleteAsync(path, { idempotent: true });
+    const result = await fs.downloadAsync(url, path);
+    if (result.status && result.status >= 400) return false;
+    const info = await fs.getInfoAsync(path);
+    if (!info.exists) return false;
+    const bytes = info.size ?? 0;
+    if (used + bytes > MAX_TOTAL_BYTES) {
+      await fs.deleteAsync(path, { idempotent: true });
+      return false;
+    }
+    await setItem(indexKey(url), {
+      url,
+      updatedAt: options.updatedAt ?? null,
+      bytes,
+      mime: null,
+    } satisfies ImageIndexEntry);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** كل الصور المتخزنة (الفهرس بس، من غير البيانات). */
+export async function listCachedImages(): Promise<ImageIndexEntry[]> {
+  const keys = await getKeys(INDEX_PREFIX);
+  const entries = await Promise.all(keys.map((key) => getItem<ImageIndexEntry>(key)));
+  return entries.filter((entry): entry is ImageIndexEntry => !!entry && !!entry.url);
+}
+
+/** بتمسح صورة متخزنة (لما الرابط يتغيّر أو المستخدم يمسح البيانات). */
+export async function evictImage(url: string): Promise<void> {
+  await removeItem(blobKey(url));
+  await removeItem(indexKey(url));
+  if (!isWeb) {
+    const fs = await nativeFs();
+    const path = await nativePath(url);
+    if (fs && path) await fs.deleteAsync(path, { idempotent: true }).catch(() => {});
+  }
+}
+
+// ---- كاش-عند-العرض ----
+// أي صورة بتتعرض بنجاح على الموبايل بتتحفظ محليًا، فكل اللي المستخدم شافه
+// (مهارات، معدات، أركان، تعويذات، أزياء فتحها) بيفضل شغال أوفلاين.
+// على الويب نفس النداء بيسجّل الصورة في الفهرس والـservice worker بيحفظ بايتاتها.
+const viewQueue: string[] = [];
+let viewRunning = 0;
+const VIEW_CONCURRENCY = 2;
+/** حماية بسيطة من طوابير ضخمة لو شاشة عرضت مئات الصور مرة واحدة. */
+const VIEW_QUEUE_LIMIT = 400;
+
+export function cacheImageOnView(url: string | null | undefined): void {
+  if (!url || !/^https?:/i.test(url)) return;
+  if (viewQueue.includes(url) || viewQueue.length >= VIEW_QUEUE_LIMIT) return;
+  viewQueue.push(url);
+  void pumpViewQueue();
+}
+
+async function pumpViewQueue(): Promise<void> {
+  while (viewRunning < VIEW_CONCURRENCY && viewQueue.length > 0) {
+    const url = viewQueue.shift() as string;
+    viewRunning += 1;
+    void (async () => {
+      try {
+        if (await isImageCached(url)) return;
+        const used = await getImageCacheBytes();
+        await cacheImage(url, { bytesAlreadyUsed: used });
+      } catch {
+        // الفشل هنا مش مهم: الصورة ظاهرة أصلًا، وهنحاول تاني لما تتعرض تاني.
+      } finally {
+        viewRunning -= 1;
+        void pumpViewQueue();
+      }
+    })();
+  }
+}

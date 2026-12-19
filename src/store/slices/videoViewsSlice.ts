@@ -15,20 +15,17 @@ const initialState: VideoViewsState = {
 };
 
 // Thunk لجلب كل عدادات المشاهدات مرة واحدة
-export const fetchVideoViews = createAsyncThunk(
-  "videoViews/fetchAll",
-  async () => {
-    const { data, error } = await supabase.rpc("get_all_video_views");
-    if (error) throw error;
+export const fetchVideoViews = createAsyncThunk("videoViews/fetchAll", async () => {
+  const { data, error } = await supabase.rpc("get_all_video_views");
+  if (error) throw error;
 
-    // تحويل القائمة إلى كائن لسهولة الوصول
-    const viewsRecord: Record<string, number> = {};
-    for (const item of data) {
-      viewsRecord[item.video_id] = item.view_count;
-    }
-    return viewsRecord;
+  // تحويل القائمة إلى كائن لسهولة الوصول
+  const viewsRecord: Record<string, number> = {};
+  for (const item of data) {
+    viewsRecord[item.video_id] = item.view_count;
   }
-);
+  return viewsRecord;
+});
 
 const videoViewsSlice = createSlice({
   name: "videoViews",

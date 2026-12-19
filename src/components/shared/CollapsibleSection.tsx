@@ -15,10 +15,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS, BORDER } from "../../theme/layout";
 
-if (
-  Platform.OS === "android" &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
@@ -43,23 +40,14 @@ export default function CollapsibleSection({ title, children, defaultExpanded = 
 
   return (
     <View style={[styles.container, !isCollapsed && styles.containerExpanded]}>
-      <TouchableOpacity
-        activeOpacity={0.85}
-        style={styles.header}
-        onPress={toggleCollapse}
-      >
+      <TouchableOpacity activeOpacity={0.85} style={styles.header} onPress={toggleCollapse}>
         <View style={styles.titleContainer}>
           <View style={styles.titleAccent} />
 
           <Text style={styles.title}>{title}</Text>
         </View>
 
-        <View
-          style={[
-            styles.iconContainer,
-            !isCollapsed && styles.iconContainerExpanded,
-          ]}
-        >
+        <View style={[styles.iconContainer, !isCollapsed && styles.iconContainerExpanded]}>
           <Ionicons
             name={isCollapsed ? "chevron-down-outline" : "chevron-up-outline"}
             size={18}

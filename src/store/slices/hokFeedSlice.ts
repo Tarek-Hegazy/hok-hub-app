@@ -107,14 +107,16 @@ export function normalizeHokFeedItem(value: unknown): HokFeedItem | null {
 
 export function normalizeHokFeedItems(value: unknown): HokFeedItem[] {
   if (!Array.isArray(value)) return [];
-  return value
-    .map(normalizeHokFeedItem)
-    .filter((item): item is HokFeedItem => item !== null);
+  return value.map(normalizeHokFeedItem).filter((item): item is HokFeedItem => item !== null);
 }
 
 function normalizeSeenIds(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0))];
+  return [
+    ...new Set(
+      value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0),
+    ),
+  ];
 }
 
 export const fetchHokFeed = createAsyncThunk(
@@ -134,16 +136,16 @@ export const fetchHokFeed = createAsyncThunk(
 function getSignature(items: HokFeedItem[]): string {
   return [...items]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map((item) => `${item.id}:${item.updated_at}:${item.title ?? ""}:${JSON.stringify(item.payload)}`)
+    .map(
+      (item) => `${item.id}:${item.updated_at}:${item.title ?? ""}:${JSON.stringify(item.payload)}`,
+    )
     .join("|");
 }
 
 function getLatestUpdatedAt(items: HokFeedItem[]): string | null {
   return items.reduce<string | null>((latest, item) => {
     if (!item.updated_at || Number.isNaN(Date.parse(item.updated_at))) return latest;
-    return !latest || Date.parse(item.updated_at) > Date.parse(latest)
-      ? item.updated_at
-      : latest;
+    return !latest || Date.parse(item.updated_at) > Date.parse(latest) ? item.updated_at : latest;
   }, null);
 }
 
@@ -153,15 +155,17 @@ const hokFeedSlice = createSlice({
   reducers: {
     markHokFeedSeen(state, action: PayloadAction<string>) {
       state.data = normalizeHokFeedItems(state.data);
-      state.seenIds = [...new Set([...normalizeSeenIds(state.seenIds), ...state.data.map((item) => item.id)])];
-      state.lastSeenAt = typeof state.latestUpdatedAt === "string"
-        ? state.latestUpdatedAt
-        : typeof action.payload === "string"
-          ? action.payload
-          : null;
-      state.lastSeenSignature = typeof state.latestContentSignature === "string"
-        ? state.latestContentSignature
-        : null;
+      state.seenIds = [
+        ...new Set([...normalizeSeenIds(state.seenIds), ...state.data.map((item) => item.id)]),
+      ];
+      state.lastSeenAt =
+        typeof state.latestUpdatedAt === "string"
+          ? state.latestUpdatedAt
+          : typeof action.payload === "string"
+            ? action.payload
+            : null;
+      state.lastSeenSignature =
+        typeof state.latestContentSignature === "string" ? state.latestContentSignature : null;
       state.hasUnread = false;
     },
     setHokFeedSeenIds(state, action: PayloadAction<string[]>) {
@@ -194,13 +198,19 @@ const hokFeedSlice = createSlice({
         const signature = getSignature(state.data);
         const latestUpdatedAt = getLatestUpdatedAt(state.data);
         const unseenItem = state.data.some((item) => !state.seenIds.includes(item.id));
-        const lastSeenAt = typeof state.lastSeenAt === "string" ? Date.parse(state.lastSeenAt) : Number.NaN;
-        const newerItem = Number.isFinite(lastSeenAt) && state.data.some((item) =>
-          Number.isFinite(Date.parse(item.updated_at)) && Date.parse(item.updated_at) > lastSeenAt,
-        );
-        const changedSinceSeen = typeof state.lastSeenSignature === "string"
-          && state.lastSeenSignature.length > 0
-          && signature !== state.lastSeenSignature;
+        const lastSeenAt =
+          typeof state.lastSeenAt === "string" ? Date.parse(state.lastSeenAt) : Number.NaN;
+        const newerItem =
+          Number.isFinite(lastSeenAt) &&
+          state.data.some(
+            (item) =>
+              Number.isFinite(Date.parse(item.updated_at)) &&
+              Date.parse(item.updated_at) > lastSeenAt,
+          );
+        const changedSinceSeen =
+          typeof state.lastSeenSignature === "string" &&
+          state.lastSeenSignature.length > 0 &&
+          signature !== state.lastSeenSignature;
 
         state.latestContentSignature = signature;
         state.latestUpdatedAt = latestUpdatedAt;

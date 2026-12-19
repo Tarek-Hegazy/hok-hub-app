@@ -1,7 +1,16 @@
 // src/components/shared/PaymentMethodModal.tsx
 
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TouchableWithoutFeedback, FlatList } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Dimensions,
+  TouchableWithoutFeedback,
+  FlatList,
+} from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
@@ -52,7 +61,7 @@ export default function PaymentMethodModal({
         setModalVisible(false);
       });
     }
-  }, [visible]);
+  }, [visible, slideAnim]);
 
   // 🔹 دالة اختيار/إلغاء اختيار
   const toggleSelection = (id: string) => {
@@ -72,15 +81,8 @@ export default function PaymentMethodModal({
         style={[styles.card, isSelected && styles.selectedCard]}
         onPress={() => toggleSelection(item.id)}
       >
-        <ImageWithFallback
-          uri={item.icon_url}
-          style={styles.cardIcon}
-          contentFit="contain"
-        />
-        <Text
-          style={[styles.cardName, isSelected && styles.selectedCardName]}
-          numberOfLines={1}
-        >
+        <ImageWithFallback uri={item.icon_url} style={styles.cardIcon} contentFit="contain" />
+        <Text style={[styles.cardName, isSelected && styles.selectedCardName]} numberOfLines={1}>
           {item.name}
         </Text>
       </TouchableOpacity>
@@ -98,18 +100,11 @@ export default function PaymentMethodModal({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.container}>
           <TouchableWithoutFeedback>
-            <Animated.View
-              style={[
-                styles.modalView,
-                { transform: [{ translateY: slideAnim }] },
-              ]}
-            >
+            <Animated.View style={[styles.modalView, { transform: [{ translateY: slideAnim }] }]}>
               <SafeAreaView edges={[]} style={{ paddingBottom: bottomSafeAreaPadding }}>
                 {/* 🔹 --- المحتوى الجديد --- 🔹 */}
                 <Text style={styles.title}>اختر طرق الدفع</Text>
-                <Text style={styles.subtitle}>
-                  حدد طرق الدفع التي تقبلها في عرضك.
-                </Text>
+                <Text style={styles.subtitle}>حدد طرق الدفع التي تقبلها في عرضك.</Text>
 
                 <FlatList
                   data={options}
@@ -117,11 +112,7 @@ export default function PaymentMethodModal({
                   keyExtractor={(item) => item.id}
                   numColumns={3} // 🔹 (هنخليهم 3 في كل صف)
                   style={styles.listContainer}
-                  ListEmptyComponent={
-                    <Text style={styles.subtitle}>
-                      لا توجد طرق دفع متاحة...
-                    </Text>
-                  }
+                  ListEmptyComponent={<Text style={styles.subtitle}>لا توجد طرق دفع متاحة...</Text>}
                 />
 
                 {/* 🔹 زرار إغلاق (زي بتاعك) 🔹 */}

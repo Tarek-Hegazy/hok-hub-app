@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
@@ -76,9 +76,7 @@ const talentsSlice = createSlice({
       .addCase(fetchTalents.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const existingTalentsMap = new Map(
-          state.data.map((talent) => [talent.id, talent]),
-        );
+        const existingTalentsMap = new Map(state.data.map((talent) => [talent.id, talent]));
         action.payload.talents.forEach((newTalent) => {
           existingTalentsMap.set(newTalent.id, newTalent);
         });

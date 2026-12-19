@@ -18,7 +18,12 @@ interface Props {
   children: ReactNode;
 }
 
-export default function AdminSection({ title, description, icon = "options-outline", children }: Props) {
+export default function AdminSection({
+  title,
+  description,
+  icon = "options-outline",
+  children,
+}: Props) {
   const { theme } = useTheme();
   const styles = createStyles(theme);
 

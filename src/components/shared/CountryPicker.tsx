@@ -48,18 +48,28 @@ export default function CountryPicker({
             contentContainerStyle={{ paddingBottom: 12 }}
             ListHeaderComponent={
               allowAll ? (
-                <TouchableOpacity style={[styles.row, !selected && styles.rowActive]} onPress={() => pick(null)}>
-                  <Text style={[styles.rowText, !selected && styles.rowTextActive]}>{allLabel}</Text>
-                  {!selected ? <Ionicons name="checkmark" size={18} color={theme.onPrimary} /> : null}
+                <TouchableOpacity
+                  style={[styles.row, !selected && styles.rowActive]}
+                  onPress={() => pick(null)}
+                >
+                  <Text style={[styles.rowText, !selected && styles.rowTextActive]}>
+                    {allLabel}
+                  </Text>
+                  {!selected ? (
+                    <Ionicons name="checkmark" size={18} color={theme.onPrimary} />
+                  ) : null}
                 </TouchableOpacity>
               ) : null
             }
             renderItem={({ item }) => {
               const active = selected === item.code;
               return (
-                <TouchableOpacity style={[styles.row, active && styles.rowActive]} onPress={() => pick(item.code)}>
+                <TouchableOpacity
+                  style={[styles.row, active && styles.rowActive]}
+                  onPress={() => pick(item.code)}
+                >
                   <Text style={[styles.rowText, active && styles.rowTextActive]}>
-                    {item.flag}  {item.name}
+                    {item.flag} {item.name}
                   </Text>
                   {active ? <Ionicons name="checkmark" size={18} color={theme.onPrimary} /> : null}
                 </TouchableOpacity>
@@ -86,8 +96,21 @@ const createStyles = (theme: ThemeColors) =>
       paddingBottom: 18,
       maxHeight: "82%",
     },
-    handle: { alignSelf: "center", width: 42, height: 4, borderRadius: 4, backgroundColor: theme.border, marginBottom: 10 },
-    title: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right", paddingHorizontal: 20, marginBottom: 8 },
+    handle: {
+      alignSelf: "center",
+      width: 42,
+      height: 4,
+      borderRadius: 4,
+      backgroundColor: theme.border,
+      marginBottom: 10,
+    },
+    title: {
+      ...TYPOGRAPHY.h3,
+      color: theme.textPrimary,
+      textAlign: "right",
+      paddingHorizontal: 20,
+      marginBottom: 8,
+    },
     list: { paddingHorizontal: 16 },
     row: {
       flexDirection: "row-reverse",
@@ -102,8 +125,20 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
     rowActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-    rowText: { ...TYPOGRAPHY.body, color: theme.textPrimary, fontFamily: APP_FONT.semibold, textAlign: "right" },
+    rowText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.semibold,
+      textAlign: "right",
+    },
     rowTextActive: { color: theme.onPrimary },
-    closeButton: { marginHorizontal: 16, minHeight: 46, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: theme.surfaceElevated },
+    closeButton: {
+      marginHorizontal: 16,
+      minHeight: 46,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+      backgroundColor: theme.surfaceElevated,
+    },
     closeText: { ...TYPOGRAPHY.body, color: theme.textSecondary, fontFamily: APP_FONT.semibold },
   });

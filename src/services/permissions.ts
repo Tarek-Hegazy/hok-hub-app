@@ -79,6 +79,60 @@ export async function setAccountTypePermission(
   clearPermissionCache();
 }
 
+/** منح الصلاحية لمستخدم بعينه فوق قيمة نوع حسابه. */
+export interface ProfilePermissionGrant {
+  profile_id: string;
+  permission_key: string;
+  enabled: boolean;
+}
+
+export async function fetchProfilePermissionGrants(
+  profileId: string,
+): Promise<Record<string, boolean>> {
+  const { data, error } = await supabase
+    .from("profile_permission_grants")
+    .select("permission_key,enabled")
+    .eq("profile_id", profileId);
+  // لو الجدول لسه مش موجود، التطبيق بيكمل بقيمة نوع الحساب.
+  if (error) return {};
+  const map: Record<string, boolean> = {};
+  for (const row of (data ?? []) as { permission_key: string; enabled: boolean }[]) {
+    map[row.permission_key] = row.enabled === true;
+  }
+  return map;
+}
+
+/** منح المفتاح لمستخدم بعينه، أو سحب المنح (enabled = false بيمسح الصف). */
+export async function setProfilePermissionGrant(
+  profileId: string,
+  permissionKey: string,
+  enabled: boolean,
+): Promise<void> {
+  if (!enabled) {
+    const { error } = await supabase
+      .from("profile_permission_grants")
+      .delete()
+      .eq("profile_id", profileId)
+      .eq("permission_key", permissionKey);
+    if (error) throw error;
+    clearPermissionCache();
+    return;
+  }
+  const { data } = await supabase.auth.getSession();
+  const { error } = await supabase.from("profile_permission_grants").upsert(
+    {
+      profile_id: profileId,
+      permission_key: permissionKey,
+      enabled: true,
+      granted_by: data?.session?.user?.id ?? null,
+      granted_at: new Date().toISOString(),
+    },
+    { onConflict: "profile_id,permission_key" },
+  );
+  if (error) throw error;
+  clearPermissionCache();
+}
+
 const cache = new Map<string, boolean>();
 const inflight = new Map<string, Promise<boolean>>();
 
@@ -92,7 +146,9 @@ export async function resolvePermission(
   accountType: string | null | undefined,
   key: string,
 ): Promise<boolean> {
-  const type = String(accountType ?? "USER").trim().toUpperCase();
+  const type = String(accountType ?? "USER")
+    .trim()
+    .toUpperCase();
   if (type === "ADMIN") return true;
   const cacheKey = `${type}|${key}`;
   const cached = cache.get(cacheKey);
@@ -101,6 +157,10 @@ export async function resolvePermission(
   if (pending) return pending;
 
   const run = (async () => {
+    // effective_permission بتغطي المنح الفردية فوق نوع الحساب. لو الدالة لسه
+    // مش موجودة بنكمّل على has_permission وبعده الجدول.
+    const effective = await supabase.rpc("effective_permission", { p_key: key } as never);
+    if (!effective.error) return effective.data === true;
     for (const args of [{ key }, { p_key: key }, { permission_key: key }]) {
       const { data, error } = await supabase.rpc("has_permission", args as never);
       if (!error) return data === true;
@@ -131,4 +191,51 @@ export async function resolvePermission(
 export function clearPermissionCache(): void {
   cache.clear();
   inflight.clear();
+}
+
+// ---------------------------------------------------------------------------
+// كاش كتالوج الصلاحيات + فحص وجود المفتاح
+//
+// شاشة الأدمن بتحجب كل قسم بمفتاحه. لو المفتاح مش موجود في الكتالوج أصلاً
+// (اسمه اتغير أو لسه ما اتضافش)، الحجب بيقع والقسم بيفضل ظاهر — أحسن من إن
+// قسم يختفي من كل الحسابات بسبب مفتاح غلط.
+// ---------------------------------------------------------------------------
+
+let catalogCache: Promise<PermissionRow[]> | null = null;
+
+export function fetchPermissionsCatalogCached(): Promise<PermissionRow[]> {
+  if (!catalogCache) {
+    catalogCache = fetchPermissionsCatalog().catch((error) => {
+      catalogCache = null;
+      throw error;
+    });
+  }
+  return catalogCache;
+}
+
+export async function permissionKeyExists(key: string): Promise<boolean> {
+  try {
+    const rows = await fetchPermissionsCatalogCached();
+    return rows.some((row) => row.key === key);
+  } catch {
+    return false;
+  }
+}
+
+export function clearPermissionCatalogCache(): void {
+  catalogCache = null;
+}
+
+/**
+ * زي permissionKeyExists بس بتفرّق بين «المفتاح مش موجود» و«الكتالوج نفسه
+ * مااتحمّلش»: null = مش عارفين (تحميل الكتالوج فشل)، true/false = اتحمّل
+ * وعرفنا الإجابة.
+ */
+export async function permissionKeyLookup(key: string): Promise<boolean | null> {
+  try {
+    const rows = await fetchPermissionsCatalogCached();
+    return rows.some((row) => row.key === key);
+  } catch {
+    return null;
+  }
 }

@@ -72,10 +72,11 @@ export const signInWithGoogle = async () => {
     const accessToken = hashParams.get("access_token") ?? queryParams.get("access_token");
     const refreshToken = hashParams.get("refresh_token") ?? queryParams.get("refresh_token");
     if (!accessToken || !refreshToken) {
-      const callbackError = hashParams.get("error_description")
-        ?? queryParams.get("error_description")
-        ?? hashParams.get("error")
-        ?? queryParams.get("error");
+      const callbackError =
+        hashParams.get("error_description") ??
+        queryParams.get("error_description") ??
+        hashParams.get("error") ??
+        queryParams.get("error");
       if (callbackError) throw new Error(callbackError);
       throw new Error("The OAuth callback did not include a session or authorization code.");
     }
@@ -99,10 +100,9 @@ export const signInWithGoogle = async () => {
 export const sendRecoveryLink = async (email: string, captchaToken?: string | null) => {
   // على الموبايل لازم redirectTo صريح بالـ scheme، مش معتمدين على الإعداد الافتراضي.
   // على الويب بنرجع لنفس الأصل والتوكنز بتيجي في الهاش.
-  const isWeb = typeof window !== "undefined" && !!(window as any).location?.origin;
-  const redirectTo = isWeb
-    ? (window as any).location.origin
-    : NATIVE_RECOVERY_REDIRECT;
+  const webLocation = typeof window !== "undefined" ? window.location : undefined;
+  const isWeb = !!webLocation?.origin;
+  const redirectTo = isWeb && webLocation ? webLocation.origin : NATIVE_RECOVERY_REDIRECT;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
     ...(captchaToken ? { captchaToken } : null),
@@ -145,7 +145,15 @@ export const getCurrentAuthProvider = async () => {
 };
 
 export const signOut = async () => {
+  // كاش الحساب (البروفايل، الفرق، شات الفريق) بيتشال مع الخروج عشان
+  // الدخول بحساب تاني على نفس الجهاز مايعرضش بيانات اللي قبله.
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user.id;
   const { error } = await supabase.auth.signOut();
+  if (userId) {
+    const { purgeUserCache } = await import("../lib/offlineCache");
+    await purgeUserCache(userId);
+  }
   if (error) {
     showAppAlert("خطأ في تسجيل الخروج", error.message);
   }

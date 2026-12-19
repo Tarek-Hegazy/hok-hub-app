@@ -92,8 +92,7 @@ const recipeComponentsSlice = createSlice({
       .addCase(fetchRecipeComponents.rejected, (state, action) => {
         state.status = "failed";
 
-        state.error =
-          action.error.message || "Failed to fetch recipe components";
+        state.error = action.error.message || "Failed to fetch recipe components";
       });
   },
 });

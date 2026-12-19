@@ -1,15 +1,11 @@
 // src/components/shared/FormImagePicker.tsx
 
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "./ImageConfirmProvider";
+import { ensureMediaPermission } from "../../lib/mediaPermission";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
@@ -36,9 +32,7 @@ export default function FormImagePicker({
   onPickerClose, // 🔹 2. (استقبال)
 }: FormImagePickerProps) {
   const { theme } = useTheme();
-  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(
-    initialUrl,
-  );
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(initialUrl);
   // 🔹 3. نقل الستايلز جوه دالة
   const styles = createStyles(theme);
 
@@ -48,16 +42,14 @@ export default function FormImagePicker({
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
   const requestPermissions = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
-      return false;
-    }
-    return true;
+    if (await ensureMediaPermission()) return true;
+    showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
+    return false;
   };
   // --- -------------------- ---
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
+  const confirmImage = useImageConfirm();
   const pickImage = async () => {
     const hasPermission = await requestPermissions();
     if (!hasPermission) return;
@@ -65,7 +57,7 @@ export default function FormImagePicker({
     onPickerOpen(); // (بلغ الشاشة الرئيسية إننا بنفتح)
 
     try {
-      let result = await ImagePicker.launchImageLibraryAsync({
+      const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [1, 1],
@@ -74,10 +66,11 @@ export default function FormImagePicker({
 
       if (!result.canceled) {
         const uri = result.assets[0].uri;
+        if (!(await confirmImage(uri, "صورة المعرض"))) return;
         setSelectedImageUri(uri);
         onImageSelected(uri);
       }
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -98,6 +91,8 @@ export default function FormImagePicker({
           !!error && styles.errorBorder, // 🔹 4. تطبيق البوردر
         ]}
         onPress={pickImage}
+        accessibilityRole="button"
+        accessibilityLabel="اختيار صورة"
       >
         {selectedImageUri ? (
           <Image

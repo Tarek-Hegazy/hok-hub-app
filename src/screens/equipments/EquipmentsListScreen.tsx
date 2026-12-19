@@ -1,58 +1,42 @@
-import React, {
-  useState,
-  useMemo,
-  useLayoutEffect,
-  useRef,
-  useEffect,
-} from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  Animated,
-  ScrollView,
-  I18nManager,
-} from "react-native";
-import { useSelector } from "react-redux"; // 1. استيراد useDispatch
+import React, { useState, useMemo, useLayoutEffect, useEffect } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, I18nManager } from "react-native";
+import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
-import { RootState } from "../../store/store"; // 1. استيراد AppDispatch
-import { Equipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
+import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
+import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import FilterControls, {
-  FilterConfig,
-} from "../../components/shared/FilterControls";
+import LoadErrorState from "../../components/shared/LoadErrorState";
+import FilterControls from "../../components/shared/FilterControls";
+import FilterChipBar from "../../components/shared/FilterChipBar";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomHeader from "../../components/shared/CustomHeader";
-import { LinearGradient } from "expo-linear-gradient";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
-const getArabicName = (field: any): string => {
+type LocalizedField = string | { ar?: string; en?: string } | null | undefined;
+
+const getArabicName = (field: LocalizedField): string => {
   if (!field) return "";
   if (typeof field === "object" && field.ar) return decodeUnicodeEscapes(field.ar);
   if (typeof field === "string") return decodeUnicodeEscapes(field);
   return "";
 };
-const getEnglishName = (field: any): string => {
+const getEnglishName = (field: LocalizedField): string => {
   if (!field) return "";
   if (typeof field === "object" && field.en) return decodeUnicodeEscapes(field.en);
   return "";
 };
-const getArabicCategories = (field: any): string[] => {
+const getArabicCategories = (field: unknown): string[] => {
   if (!Array.isArray(field)) return [];
 
-  return field
-    .filter(
-      (item) => item && typeof item === "object" && typeof item.ar === "string",
-    )
-    .map((item) => decodeUnicodeEscapes(item.ar));
+  return (field as { ar?: unknown }[])
+    .filter((item) => item && typeof item === "object" && typeof item.ar === "string")
+    .map((item) => decodeUnicodeEscapes(item.ar as string));
 };
 
 // const groupItemsByCategory = (
@@ -71,19 +55,13 @@ const getArabicCategories = (field: any): string[] => {
 //   );
 // };
 
-// A colour at zero alpha, so a fade ends in its own backdrop rather than in
-// transparent black, which reads as a smudge on a light ground.
-const fadeOut = (color: string) =>
-  /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}00` : "transparent";
-
 export default function EquipmentsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const insets = useSafeAreaInsets();
-  // const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
+  const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
+  const isConnected = useNetworkStatus();
   const navigation = useNavigation<AppNavigationProp>();
 
-  const chipsRef = useRef<ScrollView | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -101,15 +79,17 @@ export default function EquipmentsListScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
+        <CustomHeader
+          title="المعدات"
+          subtitle="تصفح المعدات حسب النوع"
+          canGoBack={navigation.canGoBack()}
+        />
       ),
     });
   }, [navigation]);
 
   const categories = useMemo(() => {
-    const allCategoryNames = allItems.flatMap((item) =>
-      getArabicCategories(item.category),
-    );
+    const allCategoryNames = allItems.flatMap((item) => getArabicCategories(item.category));
     return [...new Set(allCategoryNames)];
   }, [allItems]);
 
@@ -117,15 +97,13 @@ export default function EquipmentsListScreen() {
     if (!selectedCategory && categories.length > 0) {
       setSelectedCategory(categories[0]);
     }
-  }, [categories]);
+  }, [categories, selectedCategory]);
 
   const filteredItems = useMemo(() => {
     let items = allItems;
 
     if (selectedCategory) {
-      items = items.filter((item) =>
-        getArabicCategories(item.category).includes(selectedCategory),
-      );
+      items = items.filter((item) => getArabicCategories(item.category).includes(selectedCategory));
     }
 
     if (searchQuery.trim()) {
@@ -160,11 +138,28 @@ export default function EquipmentsListScreen() {
   //   },
   // ];
 
-  if (status !== "succeeded" && allItems.length === 0) {
+  if (allItems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
-        <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
+        <CustomHeader
+          title="المعدات"
+          subtitle="تصفح المعدات حسب النوع"
+          canGoBack={navigation.canGoBack()}
+        />
+        {status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل المعدات. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchEquipment(null))}
+          />
+        ) : status === "succeeded" ? (
+          <LoadErrorState
+            message="لا توجد معدات متاحة حاليًا."
+            onRetry={() => void dispatch(fetchEquipment(null))}
+          />
+        ) : (
+          <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
+        )}
       </ScreenContainer>
     );
   }
@@ -178,49 +173,15 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
-      <View style={styles.chipsWrap}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabsWrap}
-        style={styles.tabsScroll}
-        // The web build lays a horizontal row out from the left, so the row is
-        // parked at its end: the first category then sits on the right edge and
-        // the rest run off to the left, which is how the mockup reads.
-        onContentSizeChange={(w) => {
-          if (!I18nManager.isRTL) chipsRef.current?.scrollToEnd({ animated: false });
-        }}
-        ref={chipsRef}
-      >
-        {categories.map((cat) => {
-          const active = selectedCategory === cat;
-
-          return (
-            <TouchableOpacity
-              key={cat}
-              activeOpacity={0.85}
-              style={[styles.tabChip, active && styles.tabChipActive]}
-              onPress={() => setSelectedCategory(cat)}
-            >
-              <Text
-                style={[styles.tabChipText, active && styles.tabChipTextActive]}
-              >
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-
-        {/* The row is parked at its end, so only the left edge runs on past the
-            margin. This fades that edge out instead of leaving half a chip
-            pressed against the screen. */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={[theme.navbar, fadeOut(theme.navbar)]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.chipFade}
+      {/* الشريط جوّه نفس حدود المحتوى (١٥px يمين وشمال) زي الكروت تحته،
+          والسكرول بيحصل جوّه الإطار ده بس. */}
+      <View style={styles.chipBarWrap}>
+        <FilterChipBar
+          options={categories}
+          value={selectedCategory ?? categories[0] ?? ""}
+          onChange={(next) => setSelectedCategory(next)}
+          scrollable
+          accessibilityLabel="فلترة المعدات حسب النوع"
         />
       </View>
 
@@ -259,7 +220,15 @@ export default function EquipmentsListScreen() {
           >
             <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
 
-            <Text style={styles.itemName} numberOfLines={1}>
+            {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
+                بـ«...» على طول. السطر التاني بيكمّل الاسم، والارتفاع ثابت
+                عشان الصفوف تفضل مستوية. */}
+            <Text
+              style={styles.itemName}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {getArabicName(item.name)}
             </Text>
             {item.cost != null ? (
@@ -362,7 +331,8 @@ const createStyles = (theme: ThemeColors) =>
     itemName: {
       fontFamily: APP_FONT.semibold,
       fontSize: 11,
-      lineHeight: 16,
+      lineHeight: 15,
+      minHeight: 30,
       color: theme.textPrimary,
       textAlign: "center",
       writingDirection: "rtl",
@@ -400,8 +370,19 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
-    sectionTitle: { ...SECTION_TYPE.title, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
-    sectionSub: { ...SECTION_TYPE.subtitle, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
+    sectionTitle: {
+      ...SECTION_TYPE.title,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    sectionSub: {
+      ...SECTION_TYPE.subtitle,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: -1,
+    },
     countPill: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -417,6 +398,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       color: theme.goldBright,
     },
+    chipBarWrap: { paddingHorizontal: 15 },
     stickySection: {
       backgroundColor: theme.navbar,
 

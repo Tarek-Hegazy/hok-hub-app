@@ -10,6 +10,7 @@ export default function AuthBackButton() {
   const { theme } = useTheme();
   const goBack = () => {
     if (navigation.canGoBack()) navigation.goBack();
+    else if (navigation.getState()?.routeNames?.includes("GuestApp")) navigation.navigate("GuestApp");
     else navigation.navigate("MainApp");
   };
 

@@ -1,13 +1,7 @@
 // src/components/shared/CustomTextInput.tsx
 
 import React from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TextInputProps,
-} from "react-native";
+import { View, Text, TextInput, StyleSheet, TextInputProps } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS, BORDER } from "../../theme/layout";
@@ -19,11 +13,7 @@ interface CustomTextInputProps extends TextInputProps {
   error?: string; // 🔹 1. إضافة الـ prop
 }
 
-export default function CustomTextInput({
-  label,
-  error,
-  ...props
-}: CustomTextInputProps) {
+export default function CustomTextInput({ label, error, ...props }: CustomTextInputProps) {
   const { theme } = useTheme();
   // 🔹 2. نقل الستايلز جوه دالة
   const styles = createStyles(theme);

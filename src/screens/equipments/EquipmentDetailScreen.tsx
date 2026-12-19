@@ -1,8 +1,7 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, StatusBar } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useSelector } from "react-redux";
 import { useRoute, RouteProp } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { RootState } from "../../store/store";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -38,9 +37,7 @@ export default function EquipmentDetailScreen() {
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const item = useSelector((state: RootState) =>
-    state.equipment.data.find((i) => i.id === itemId),
-  );
+  const item = useSelector((state: RootState) => state.equipment.data.find((i) => i.id === itemId));
 
   if (!item) {
     return (
@@ -60,7 +57,10 @@ export default function EquipmentDetailScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: TAB_BAR_HEIGHT + bottomPadding }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: TAB_BAR_HEIGHT + bottomPadding },
+        ]}
         style={{ paddingTop: HEADER_HEIGHT }}
       >
         <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
@@ -69,19 +69,10 @@ export default function EquipmentDetailScreen() {
         <EquipmentActiveSkill activeSkill={item.active_skill} />
         <EquipmentRecipe recipe={item.recipe} />
         <EquipmentTips tips={item.tips} />
-        <EquipmentSuitableFor
-          suitableFor={item.suitable_for_heroes}
-          withBox={false}
-        />
+        <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
         {/* --- 2. إضافة المكون الجديد هنا --- */}
-        <EquipmentGoodAgainst
-          goodAgainst={item.good_against_heroes}
-          withBox={false}
-        />
-        <EquipmentCounteredBy
-          counteredBy={item.countered_by}
-          counterNotes={item.counter_notes}
-        />
+        <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
+        <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
       </ScrollView>
     </ScreenContainer>
   );

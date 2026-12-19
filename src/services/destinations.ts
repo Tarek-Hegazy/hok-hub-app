@@ -43,7 +43,9 @@ export function resolveDestination(value: string | null | undefined): ResolvedDe
 
 /** بيبني نص الوجهة من شاشة ومعاملاتها. */
 export function buildDestination(route: string, params?: Record<string, string | number>): string {
-  const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== null && `${value}` !== "");
+  const entries = Object.entries(params ?? {}).filter(
+    ([, value]) => value !== undefined && value !== null && `${value}` !== "",
+  );
   if (!entries.length) return route;
   return `${route}?${entries.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")}`;
 }
@@ -61,7 +63,7 @@ export const STATIC_SCREENS: Destination[] = [
   { value: "EmblemsList", label: "الأركانا", group: "شاشات" },
   { value: "RedeemCodes", label: "أكواد الاسترداد", group: "شاشات" },
   { value: "BuildCompare", label: "قارن البيلد", group: "شاشات" },
-  { value: "AccountMarket", label: "سوق الحسابات", group: "شاشات" },
+  { value: "AccountMarket", label: "عروض شركاء", group: "شاشات" },
   { value: "OffersList", label: "العروض", group: "شاشات" },
   { value: "Teams", label: "الفرق", group: "شاشات" },
 ];
@@ -72,27 +74,27 @@ export const STATIC_SCREENS: Destination[] = [
  * ميعملش استعلامات إضافية على الداتا.
  */
 export function useDestinations(): Destination[] {
-  const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
-  const equipment = useSelector((s: RootState) => (s.equipment as any).data ?? []);
-  const spells = useSelector((s: RootState) => (s.spells as any).data ?? []);
+  const heroes = useSelector((s: RootState) => s.heroes.data ?? []);
+  const equipment = useSelector((s: RootState) => s.equipment.data ?? []);
+  const spells = useSelector((s: RootState) => s.spells.data ?? []);
 
   return useMemo(() => {
     const list: Destination[] = [...STATIC_SCREENS];
-    for (const hero of heroes as any[]) {
+    for (const hero of heroes) {
       list.push({
         value: buildDestination("HeroDetail", { heroId: String(hero.id) }),
         label: localizedText(hero.name, "بطل"),
         group: "أبطال",
       });
     }
-    for (const item of equipment as any[]) {
+    for (const item of equipment) {
       list.push({
         value: buildDestination("EquipmentDetail", { itemId: String(item.id) }),
         label: localizedText(item.name, "معدة"),
         group: "معدات",
       });
     }
-    for (const spell of spells as any[]) {
+    for (const spell of spells) {
       // شاشة التعويذات مفيهاش مسار تفاصيل بمعامل، فالوجهة هي الشاشة نفسها.
       list.push({
         value: "SpellsList",

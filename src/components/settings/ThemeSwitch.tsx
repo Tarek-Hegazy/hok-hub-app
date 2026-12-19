@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme, ThemeModePreference } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { MIN_TOUCH_TARGET } from "../../theme/layout";
 
 const OPTIONS: Array<{
   mode: ThemeModePreference;

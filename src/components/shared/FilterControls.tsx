@@ -1,17 +1,11 @@
 import React, { useMemo } from "react";
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-} from "react-native";
+import { View, TextInput, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import CustomPicker, { PickerItem } from "./CustomPicker";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { MIN_TOUCH_TARGET, RADIUS, BORDER } from "../../theme/layout";
+import { RADIUS, BORDER } from "../../theme/layout";
 
 // --- 👇 التعديل هنا: إضافة كلمة 'export' 👇 ---
 export interface FilterConfig {
@@ -101,20 +95,13 @@ export default function FilterControls({
             <TouchableOpacity
               onPress={() => setSearchQuery("")}
               style={styles.inputClearButton}
+              accessibilityRole="button"
+              accessibilityLabel="مسح البحث"
             >
-              <Ionicons
-                name="close-circle"
-                size={20}
-                color={theme.placeholder}
-              />
+              <Ionicons name="close-circle" size={20} color={theme.placeholder} />
             </TouchableOpacity>
           ) : (
-            <Ionicons
-              name="search"
-              size={17}
-              color={theme.placeholder}
-              style={styles.searchIcon}
-            />
+            <Ionicons name="search" size={17} color={theme.placeholder} style={styles.searchIcon} />
           )}
           <TextInput
             style={styles.input}
@@ -136,12 +123,10 @@ export default function FilterControls({
               <TouchableOpacity
                 onPress={onClear}
                 style={styles.mainClearButton}
+                accessibilityRole="button"
+                accessibilityLabel="مسح الفلاتر"
               >
-                <Ionicons
-                  name="close-circle-outline"
-                  size={20}
-                  color={theme.textSecondary}
-                />
+                <Ionicons name="close-circle-outline" size={20} color={theme.textSecondary} />
               </TouchableOpacity>
             )}
 

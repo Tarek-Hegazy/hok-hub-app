@@ -3,12 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Pressable,
   Dimensions,
   Linking,
+  ImageSourcePropType,
 } from "react-native";
-import Carousel from "react-native-reanimated-carousel";
+import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -35,9 +35,8 @@ const CAROUSEL_WIDTH = width - 30;
 // 148 كان بيقص 10% من الطول (وبيقطع آخر سطر)، و180 كان بيقص من العرض ويطلّع
 // الكاركتر بره الإطار. فالارتفاع بيتحسب من نسبة الأرت نفسه — الصورة تبان كاملة
 // زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
-const CAROUSEL_ART_RATIO = 1074 / 444;
-const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
-const CARD_INSET = (width - CAROUSEL_WIDTH) / 2;
+export const CAROUSEL_ART_RATIO = 1074 / 444;
+export const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
 
 // The three designed slides ship as finished artwork: the hero art and the
 // Arabic headline are baked into the image, so the card only draws the badge,
@@ -57,15 +56,8 @@ const BAKED_SLIDES = [
     badge: "المجتمع",
     cta: "انضم للمجتمع",
     target: "Community",
-    // نص السلايد محروق في الأرت بخط صغير، فبيتغطى بسكريم قوي والنص بيتكتب
-    // من الكود بخط أكبر — الصورة نفسها زي ما هي ومفيش قص.
-    title: "أول مجتمع عربي لـ Honor of Kings",
-    bullets: [
-      "أدلة الأبطال والمهارات",
-      "بيلدات وتعاويذ محدثة مع كل موسم",
-      "تصويت وتصنيف الأبطال",
-      "بطولات ومجتمع للاعبين",
-    ],
+    // سلايد المجتمع: الصورة بس + الزرار. مفيش أي نص من الكود فوقها،
+    // والأرت نفسه مفيهوش نص محروق.
   },
   {
     id: "season-updates",
@@ -86,7 +78,7 @@ const BAKED_SLIDES = [
 type BakedSlide = {
   kind: "baked";
   id: string;
-  image: any;
+  image: ImageSourcePropType;
   badge: string;
   cta: string;
   target: string;
@@ -100,10 +92,11 @@ type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 type Slide = BakedSlide | RemoteSlide;
 
 export default function FeaturedCarousel() {
-  const navigation = useNavigation<any>();
+  // الوجهات جاية من الداتا كنص (action_value)، فبنوصّف اللي بنستخدمه بس.
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const { theme, mode } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
-  const carouselRef = useRef<any>(null);
+  const carouselRef = useRef<ICarouselInstance | null>(null);
 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
@@ -151,7 +144,7 @@ export default function FeaturedCarousel() {
       const next = ((Math.round(raw) % slideCount) + slideCount) % slideCount;
       setActiveIndex((prev) => (prev === next ? prev : next));
     },
-    [slideCount]
+    [slideCount],
   );
 
   // Belt and braces: read the pager's own current index on a short tick, so the
@@ -180,7 +173,7 @@ export default function FeaturedCarousel() {
         // الوجهة بتيجي من DestinationPicker بالشكل `Route` أو `Route?key=value`.
         const destination = resolveDestination(item.action_value);
         if (destination) {
-          if (destination.params) navigation.navigate(destination.route, destination.params as never);
+          if (destination.params) navigation.navigate(destination.route, destination.params);
           else navigation.navigate(destination.route);
         }
         return;
@@ -190,9 +183,7 @@ export default function FeaturedCarousel() {
         await Linking.openURL(item.action_value);
         return;
       }
-    } catch (error) {
-      console.log("Carousel Action Error:", error);
-    }
+    } catch {}
   };
 
   if (slides.length === 0) {
@@ -218,18 +209,18 @@ export default function FeaturedCarousel() {
           <LinearGradient
             pointerEvents="none"
             colors={theme.scrimArtText}
-            locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
+            locations={[0, 0.3, 0.42, 0.5, 0.58, 1]}
             start={{ x: 1, y: 0 }}
             end={{ x: 0, y: 0 }}
             style={styles.bakedScrim}
           />
           <View style={styles.bakedText}>
-            <Text numberOfLines={2} style={styles.bakedTitle}>
+            <Text numberOfLines={2} style={[styles.bakedTitle, styles.copyShadow]}>
               {slide.title}
             </Text>
             {slide.bullets?.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
-                <Text numberOfLines={1} style={styles.bakedBullet}>
+                <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
                   {line}
                 </Text>
                 <View style={styles.bakedBulletDot} />
@@ -268,42 +259,50 @@ export default function FeaturedCarousel() {
   // الكارت نفسه مش زرار — التنقل على الزرار لوحده.
   const renderRemote = (item: CarouselItem) => {
     const bullets = (item.bullets ?? []).filter((line) => !!line && line.trim().length > 0);
+    // الشرائح المعتمدة فنّها فيه النص محروق جوه الصورة. لو الصف مفيهوش سطور
+    // نص من الداتا، معناها إن الصورة هي الشريحة الكاملة — فمنعرضش سكريم ولا
+    // عنوان ولا زرار فوقها، عشان مايبقاش فيه نص مكرر.
+    const artOnly = bullets.length === 0;
     const buttonX = typeof item.button_x === "number" ? item.button_x : 4;
     const buttonY = typeof item.button_y === "number" ? item.button_y : 77;
     return (
       <View style={styles.card}>
         <ImageWithFallback uri={item.image_url} style={styles.image} />
 
-        <LinearGradient
-          pointerEvents="none"
-          colors={theme.scrimArtText}
-          locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
-          start={{ x: 1, y: 0 }}
-          end={{ x: 0, y: 0 }}
-          style={styles.bakedScrim}
-        />
+        {!artOnly ? (
+          <LinearGradient
+            pointerEvents="none"
+            colors={theme.scrimArtText}
+            locations={[0, 0.3, 0.42, 0.5, 0.58, 1]}
+            start={{ x: 1, y: 0 }}
+            end={{ x: 0, y: 0 }}
+            style={styles.bakedScrim}
+          />
+        ) : null}
 
-        {item.badge_text ? (
+        {!artOnly && item.badge_text ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
           </View>
         ) : null}
 
-        <View style={styles.bakedText}>
-          {item.title ? (
-            <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
-              {decodeUnicodeEscapes(item.title)}
-            </GradientText>
-          ) : null}
-          {bullets.map((line) => (
-            <View key={line} style={styles.bakedBulletRow}>
-              <Text numberOfLines={1} style={styles.bakedBullet}>
-                {decodeUnicodeEscapes(line)}
-              </Text>
-              <View style={styles.bakedBulletDot} />
-            </View>
-          ))}
-        </View>
+        {!artOnly ? (
+          <View style={styles.bakedText}>
+            {item.title ? (
+              <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
+                {decodeUnicodeEscapes(item.title)}
+              </GradientText>
+            ) : null}
+            {bullets.map((line) => (
+              <View key={line} style={styles.bakedBulletRow}>
+                <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
+                  {decodeUnicodeEscapes(line)}
+                </Text>
+                <View style={styles.bakedBulletDot} />
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {item.button_text && item.action_type !== "none" ? (
           <Pressable
@@ -312,7 +311,7 @@ export default function FeaturedCarousel() {
             accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
             style={[
               styles.remoteCtaHit,
-              { left: `${buttonX}%`, top: `${buttonY}%` },
+              artOnly ? { left: 12, bottom: 16 } : { left: `${buttonX}%`, top: `${buttonY}%` },
             ]}
           >
             <LinearGradient
@@ -349,21 +348,28 @@ export default function FeaturedCarousel() {
         pagingEnabled
         snapEnabled
         onSnapToItem={applyIndex}
-        onProgressChange={(_offsetProgress, absoluteProgress) =>
-          applyIndex(absoluteProgress)
-        }
+        onProgressChange={(_offsetProgress, absoluteProgress) => applyIndex(absoluteProgress)}
         renderItem={({ item }) =>
           item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
         }
       />
 
-      <View style={styles.dotsRow} pointerEvents="none">
-        {slides.map((slide, index) => (
-          <View
-            key={slide.id}
-            style={[styles.dot, index === activeIndex && styles.dotActive]}
-          />
-        ))}
+      {/* الدوتس رجعت جوه حدود الكارت على الحد السفلي، مرفوعة ٨، وعلى خلفية
+          غامقة شفافة بتغطي الدوتس بس (مش الصورة كلها) عشان تبان على الفن.
+          absolute عشان الكارت ياخد المساحة اللي كانت الدوتس واخداها تحته. */}
+      <View style={styles.dotsOverlay} pointerEvents="none">
+        <View style={styles.dotsPill}>
+          {slides.map((slide, index) => (
+            <View
+              key={slide.id}
+              style={[
+                styles.dot,
+                index === activeIndex && styles.dotActive,
+                index === slides.length - 1 && styles.dotLast,
+              ]}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -442,6 +448,14 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       writingDirection: "rtl",
     },
 
+    // ظل خفيف تحت نص الشرائح اللي فوق الأرت — بيمسك الحالة القصوى على أفتح
+    // بكسل في الصورة من غير ما نغمّق السكريم أكتر.
+    copyShadow: {
+      textShadowColor: "rgba(0,0,0,0.45)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
+    },
+
     bakedBulletDot: {
       width: 5,
       height: 5,
@@ -449,8 +463,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       marginLeft: 6,
       backgroundColor: theme.primaryFill,
     },
-
-
 
     // الزرار في الشرائح اللي من الجدول: مكانه من الأدمن، وركنه الأعلى الشمال.
     remoteCtaHit: {
@@ -465,11 +477,13 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     bakedCta: {
-      minHeight: 36,
+      // زرار الشريحة: بادينج للنص بس (كان أوسع من اللازم)، والارتفاع على قد
+      // السطر + مسافة صغيرة.
+      minHeight: 30,
       justifyContent: "center",
-      paddingVertical: 6,
-      paddingLeft: 32,
-      paddingRight: 16,
+      paddingVertical: 4,
+      paddingLeft: 24,
+      paddingRight: 12,
       borderRadius: RADIUS.pill,
     },
 
@@ -480,16 +494,41 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     bakedCtaArrow: {
       position: "absolute",
-      left: 13,
-      top: 12,
+      left: 9,
+      top: 9,
     },
 
-    dotsRow: {
+    // الدوتس بقت تحت الكاروسيل بره الصورة: مكانها جوه الكارت كان بيتصادم
+    // مع زرار الشريحة ومع النص المحروق في الفن المعتمد.
+    // الطبقة اللي بتثبت الدوتس على الحد السفلي جوه الكارت، في نص العرض.
+    dotsOverlay: {
       position: "absolute",
-      bottom: 12,
-      left: CARD_INSET + SPACING.lg,
+      // يمين تحت جوه الكارت: اليمين في التلات سلايدات فيه فن مش نص.
+      right: 12,
+      bottom: 8,
+      alignItems: "flex-end",
+      justifyContent: "flex-end",
+    },
+
+    // الخلفية الغامقة الشفافة: pill حوالين الدوتس بس.
+    dotsPill: {
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 8,
+      // بادينج رأسي ٣ بدل ٥: الـ pill يفضل رفيع فما يوصلش لآخر سطر في الفن.
+      paddingVertical: 3,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.glass,
+    },
+
+    // (النسخة القديمة: الدوتس تحت الكارت) — مسيبة عشان الرجوع بسطر واحد.
+    dotsRow: {
+      marginTop: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      alignSelf: "center",
     },
 
     dot: {
@@ -500,12 +539,15 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       backgroundColor: theme.paperVeil,
     },
 
+    // آخر دوت من غير الهامش بتاعه عشان الدوتس تفضل متوسطة بالظبط في الـ pill.
+    dotLast: {
+      marginRight: 0,
+    },
+
     dotActive: {
       width: 14,
       backgroundColor: theme.primaryFill,
     },
-
-
 
     // --- remote carousel rows from the database keep the original treatment ---
     overlay: {

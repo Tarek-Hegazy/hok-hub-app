@@ -2,11 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import {
-  Hero,
-  HeroSkill,
-  ComboStep as ComboStepType,
-} from "../../store/slices/heroesSlice";
+import { Hero, HeroSkill, ComboStep as ComboStepType } from "../../store/slices/heroesSlice";
 
 import CollapsibleSection from "../shared/CollapsibleSection";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -21,16 +17,27 @@ interface Props {
 }
 
 function cleanComboTitle(value: string): string {
-  return decodeUnicodeEscapes(value).replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f]/g, " ").trim();
+  return (
+    decodeUnicodeEscapes(value)
+      .replace(/<[^>]*>/g, "")
+      // eslint-disable-next-line no-control-regex -- بنشيل محارف التحكم من نص السكل (تنضيف مقصود).
+      .replace(/[\u0000-\u001f]/g, " ")
+      .trim()
+  );
 }
 
 const getSkillTag = (skill: HeroSkill, index: number): string => {
   const skillId = skill.id || String(skill.skillId || "");
   if (skill.isPassive || skillId.includes("_passive")) return "\u0643\u0627\u0645\u0646\u0629";
-  if (skill.isUlt || skillId.includes("_ult")) return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
+  if (skill.isUlt || skillId.includes("_ult"))
+    return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
   const skillIndex = skill.skillIndex || Number(skillId.match(/_s(\d+)/)?.[1]);
   if (skillIndex) return `\u0645\u0647\u0627\u0631\u0629 ${skillIndex}`;
-  return decodeUnicodeEscapes(skill.name?.ar) || decodeUnicodeEscapes(skill.name?.en) || `مهارة ${index + 1}`;
+  return (
+    decodeUnicodeEscapes(skill.name?.ar) ||
+    decodeUnicodeEscapes(skill.name?.en) ||
+    `مهارة ${index + 1}`
+  );
 };
 
 function ComboStep({
@@ -54,7 +61,9 @@ function ComboStep({
   }
 
   if (step.type === "skill" && step.skillId) {
-    const skill = heroSkills.find((s) => String(s.id) === String(step.skillId) || String(s.skillId) === String(step.skillId));
+    const skill = heroSkills.find(
+      (s) => String(s.id) === String(step.skillId) || String(s.skillId) === String(step.skillId),
+    );
 
     if (!skill) return null;
 
@@ -62,14 +71,13 @@ function ComboStep({
 
     return (
       <View style={styles.comboStepContainer}>
-        <ImageWithFallback
-          uri={skill.image_url}
-          style={styles.comboStepImage}
-        />
+        <ImageWithFallback uri={skill.image_url} style={styles.comboStepImage} />
 
         {tag && (
           <View style={styles.skillTagContainer}>
-            <Text style={styles.skillTag}>{decodeUnicodeEscapes(tag, `مهارة ${heroSkills.indexOf(skill) + 1}`)}</Text>
+            <Text style={styles.skillTag}>
+              {decodeUnicodeEscapes(tag, `مهارة ${heroSkills.indexOf(skill) + 1}`)}
+            </Text>
           </View>
         )}
       </View>
@@ -111,12 +119,7 @@ export default function HeroComboSection({ hero }: Props) {
                 style={[styles.comboTab, active && styles.comboTabActive]}
                 onPress={() => setSelectedCombo(index)}
               >
-                <Text
-                  style={[
-                    styles.comboTabText,
-                    active && styles.comboTabTextActive,
-                  ]}
-                >
+                <Text style={[styles.comboTabText, active && styles.comboTabTextActive]}>
                   {cleanComboTitle(localizedText(item.name, `تركيبة ${index + 1}`))}
                 </Text>
               </TouchableOpacity>
@@ -137,11 +140,7 @@ export default function HeroComboSection({ hero }: Props) {
           >
             {(combo.steps || []).map((step, index) => (
               <React.Fragment key={index}>
-                <ComboStep
-                  step={step}
-                  heroSkills={skills}
-                  styles={styles}
-                />
+                <ComboStep step={step} heroSkills={skills} styles={styles} />
 
                 {index < (combo.steps || []).length - 1 && (
                   <Ionicons

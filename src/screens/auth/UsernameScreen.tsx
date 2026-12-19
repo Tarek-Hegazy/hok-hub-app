@@ -1,15 +1,9 @@
 // src/screens/Onboarding/UsernameScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
 import { ThemeColors } from "../../theme/theme";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -25,10 +19,14 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import AppLoader from "../../components/shared/AppLoader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
+import {
+  USERNAME_ALLOWED_PATTERN,
+  USERNAME_MAX_LENGTH,
+  sanitizeUsernameInput,
+} from "../../utils/username";
 import { uploadImageAnywhere } from "../../lib/storage";
+import { ensureMediaPermission } from "../../lib/mediaPermission";
 import { showAppAlert } from "../../lib/appAlert";
-
 
 export default function UsernameScreen() {
   const { theme } = useTheme();
@@ -47,14 +45,11 @@ export default function UsernameScreen() {
   const [loading, setLoading] = useState(false);
   const [isPickerOpening, setIsPickerOpening] = useState(false);
 
+  const confirmImage = useImageConfirm();
   const handlePickImage = async () => {
     // 1. طلب صلاحية
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      showAppAlert(
-        "صلاحية مرفوضة",
-        "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.",
-      );
+    if (!(await ensureMediaPermission())) {
+      showAppAlert("صلاحية مرفوضة", "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.");
       return;
     }
 
@@ -69,7 +64,7 @@ export default function UsernameScreen() {
         aspect: [1, 1],
         quality: 0.5,
       });
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -84,6 +79,7 @@ export default function UsernameScreen() {
     }
 
     const image = result.assets[0];
+    if (!(await confirmImage(image.uri, "صورة البروفايل"))) return;
     const maxSizeInBytes = 1 * 1024 * 1024; // 1 MB
 
     if (image.fileSize && image.fileSize > maxSizeInBytes) {
@@ -103,9 +99,9 @@ export default function UsernameScreen() {
       if (oldAvatarUrl) {
         try {
           const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-          if (oldFilePath?.startsWith(`${user.id}/`)) await supabase.storage.from("avatars").remove([oldFilePath]);
-        } catch (deleteError) {
-        }
+          if (oldFilePath?.startsWith(`${user.id}/`))
+            await supabase.storage.from("avatars").remove([oldFilePath]);
+        } catch {}
       }
 
       // --- رفع الصورة الجديدة ---
@@ -116,20 +112,19 @@ export default function UsernameScreen() {
         webp: "image/webp",
         heic: "image/heic",
       };
-      const requestedExtension = image.fileName?.split(".").pop()?.toLowerCase()
-        || image.uri.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
-      const fileExt = requestedExtension && allowedImageTypes[requestedExtension] ? requestedExtension : "jpg";
-      if (image.mimeType && !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())) {
+      if (
+        image.mimeType &&
+        !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())
+      ) {
         throw new Error("نوع ملف الصورة غير مدعوم.");
       }
-      const newFilePath = `${user.id}/${new Date().getTime()}.${fileExt}`;
 
       const publicUrl = await uploadImageAnywhere("avatars", image.uri, user.id);
 
       if (!publicUrl) throw new Error("لم يتم العثور على رابط الصورة العام.");
 
       dispatch(setAvatarUrl(publicUrl));
-    } catch (err: any) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -142,7 +137,10 @@ export default function UsernameScreen() {
 
   useEffect(() => {
     if (!localUsername && user?.email) {
-      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH);
+      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(
+        0,
+        USERNAME_MAX_LENGTH,
+      );
       setLocalUsername(initialUsername);
     }
   }, [user, localUsername]);
@@ -161,7 +159,11 @@ export default function UsernameScreen() {
   const handleNext = async () => {
     const cleanedUsername = localUsername.trim();
 
-    if (!user) return;
+    if (!user) {
+      // ممنوع السكوت: لو الجلسة مش جاهزة بنقول للمستخدم بدل ما الزرار يبان ميت.
+      setValidationError("الجلسة مش جاهزة. اقفل التطبيق وافتحه تاني وجرب.");
+      return;
+    }
 
     if (!cleanedUsername || cleanedUsername.length < 3) {
       setValidationError("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
@@ -191,12 +193,16 @@ export default function UsernameScreen() {
         }
         if (message.includes("USERNAME_INVALID")) {
           setLoading(false);
-          setValidationError("الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.");
+          setValidationError(
+            "الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.",
+          );
           return;
         }
         if (message.includes("USERNAME_LOCKED")) {
           setLoading(false);
-          setValidationError("تقدر تحدد اسمك مرة واحدة من هنا. لو محتاج تغيّره، غيّره من شاشة الحساب.");
+          setValidationError(
+            "تقدر تحدد اسمك مرة واحدة من هنا. لو محتاج تغيّره، غيّره من شاشة الحساب.",
+          );
           return;
         }
         throw rpcError;
@@ -214,8 +220,14 @@ export default function UsernameScreen() {
 
       setLoading(false);
       navigation.navigate("PersonalQuestions");
-    } catch (err: any) {
+    } catch (err) {
       setLoading(false);
+      const message = (err as { message?: string })?.message ?? "";
+      setValidationError(
+        message
+          ? `تعذر حفظ الاسم: ${message.slice(0, 80)}`
+          : "حدث خطأ أثناء تحديث البيانات.",
+      );
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -234,6 +246,8 @@ export default function UsernameScreen() {
           style={styles.avatarContainer}
           onPress={handlePickImage}
           disabled={loading || isPickerOpening}
+          accessibilityRole="button"
+          accessibilityLabel="اختيار صورة شخصية"
         >
           <ImageWithFallback uri={avatarUrl} style={styles.avatar} contentFit="cover" />
           <View style={styles.cameraIconContainer}>
@@ -249,9 +263,7 @@ export default function UsernameScreen() {
           placeholderTextColor={theme.textSecondary}
           autoCapitalize="none"
         />
-        {validationError && (
-          <Text style={styles.errorText}>{validationError}</Text>
-        )}
+        {validationError && <Text style={styles.errorText}>{validationError}</Text>}
 
         <TouchableOpacity
           style={styles.button}

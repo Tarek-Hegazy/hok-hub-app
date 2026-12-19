@@ -25,9 +25,8 @@ export default function UserAvatar({ avatarUri, border, size }: Props) {
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
 
   useEffect(() => setAvatarLoadFailed(false), [avatarUri]);
-  const avatarSource = !isInvalidAvatarUrl(avatarUri) && !avatarLoadFailed
-    ? { uri: avatarUri! }
-    : placeholderAvatar;
+  const avatarSource =
+    !isInvalidAvatarUrl(avatarUri) && !avatarLoadFailed ? { uri: avatarUri! } : placeholderAvatar;
 
   if (!border || !border.image_url || !border.mask_url) {
     return (

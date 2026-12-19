@@ -27,7 +27,9 @@ import { useSelector } from "react-redux";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import { parseIntegerInRange, sanitizeIntegerText } from "../../lib/numericInput";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
@@ -68,6 +70,8 @@ export default function AdminCarouselScreen() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<CarouselItem> | null>(null);
   const [saving, setSaving] = useState(false);
+  // نص الأولوية زي ما المستخدم كتبه — بيتحقق قبل الحفظ.
+  const [priorityText, setPriorityText] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const userId = useSelector((state: RootState) => state.auth.session?.user?.id) ?? null;
@@ -78,17 +82,22 @@ export default function AdminCarouselScreen() {
     const { w, h } = previewSize.current;
     const x = Math.max(0, Math.min(94, (lx / Math.max(1, w)) * 100));
     const y = Math.max(0, Math.min(92, (ly / Math.max(1, h)) * 100));
-    setDraft((d) => (d ? { ...d, button_x: Math.round(x * 10) / 10, button_y: Math.round(y * 10) / 10 } : d));
+    setDraft((d) =>
+      d ? { ...d, button_x: Math.round(x * 10) / 10, button_y: Math.round(y * 10) / 10 } : d,
+    );
   };
   const dragPan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (event) => setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
-      onPanResponderMove: (event) => setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
-    })
+      onPanResponderGrant: (event) =>
+        setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
+      onPanResponderMove: (event) =>
+        setButtonPos(event.nativeEvent.locationX, event.nativeEvent.locationY),
+    }),
   ).current;
 
+  const confirmImage = useImageConfirm();
   const pickAndUpload = async () => {
     try {
       setUploading(true);
@@ -99,10 +108,14 @@ export default function AdminCarouselScreen() {
           return;
         }
       }
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.9 });
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.9,
+      });
       if (result.canceled) return;
       const asset = result.assets?.[0];
       if (!asset?.uri) return;
+      if (!(await confirmImage(asset.uri, "صورة السلايد"))) return;
       const url = await uploadImageAnywhere(BUCKET, asset.uri, userId ?? "admin");
       setDraft((d) => (d ? { ...d, image_url: url } : d));
       Toast.show({ type: "success", text1: "الصورة اترفعت" });
@@ -136,6 +149,11 @@ export default function AdminCarouselScreen() {
 
   const save = async () => {
     if (!draft) return;
+    const priority = parseIntegerInRange(priorityText ?? String(draft.priority ?? 0), 0, 999);
+    if (priority === null) {
+      Toast.show({ type: "error", text1: "أولوية غير صحيحة", text2: "اكتب رقم صحيح من ٠ لـ٩٩٩." });
+      return;
+    }
     if (!draft.title?.trim() || !draft.image_url?.trim()) {
       Toast.show({ type: "error", text1: "ناقص بيانات", text2: "العنوان والصورة مطلوبين." });
       return;
@@ -153,7 +171,7 @@ export default function AdminCarouselScreen() {
       button_x: typeof draft.button_x === "number" ? draft.button_x : 4,
       button_y: typeof draft.button_y === "number" ? draft.button_y : 77,
       design_version: 1,
-      priority: Number(draft.priority ?? 0),
+      priority,
       is_active: draft.is_active !== false,
       updated_at: new Date().toISOString(),
     };
@@ -161,6 +179,7 @@ export default function AdminCarouselScreen() {
       ? await supabase.from("carousel_items").update(payload).eq("id", draft.id)
       : await supabase.from("carousel_items").insert(payload);
     setSaving(false);
+    if (!saveError) setPriorityText(null);
     if (saveError) {
       Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.message.slice(0, 90) });
       return;
@@ -199,7 +218,11 @@ export default function AdminCarouselScreen() {
   if (draft) {
     return (
       <View style={styles.container}>
-        <CustomHeader title={draft.id ? "تعديل شريحة" : "شريحة جديدة"} subtitle="كاروسيل الرئيسية" canGoBack />
+        <CustomHeader
+          title={draft.id ? "تعديل شريحة" : "شريحة جديدة"}
+          subtitle="كاروسيل الرئيسية"
+          canGoBack
+        />
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
           keyboardShouldPersistTaps="handled"
@@ -238,6 +261,7 @@ export default function AdminCarouselScreen() {
             onPress={() => void pickAndUpload()}
             disabled={uploading}
             accessibilityRole="button"
+            accessibilityLabel="رفع صورة"
           >
             {uploading ? (
               <ActivityIndicator color={theme.primary} />
@@ -249,7 +273,7 @@ export default function AdminCarouselScreen() {
             )}
           </TouchableOpacity>
 
-          {!!draft.image_url ? (
+          {draft.image_url ? (
             <>
               <View
                 style={styles.previewWrap}
@@ -261,8 +285,12 @@ export default function AdminCarouselScreen() {
                 }}
                 {...dragPan.panHandlers}
               >
-                <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
-                {!!draft.button_text ? (
+                <ImageWithFallback
+                  uri={draft.image_url}
+                  style={styles.preview}
+                  contentFit="cover"
+                />
+                {draft.button_text ? (
                   <View
                     pointerEvents="none"
                     style={[
@@ -277,7 +305,8 @@ export default function AdminCarouselScreen() {
                 ) : null}
               </View>
               <Text style={styles.hint}>
-                اسحب الزرار على الصورة عشان تحدّد مكانه. المكان بيتحفظ بنسبة من الكارت، فبيتظبط على أي مقاس شاشة.
+                اسحب الزرار على الصورة عشان تحدّد مكانه. المكان بيتحفظ بنسبة من الكارت، فبيتظبط على
+                أي مقاس شاشة.
               </Text>
             </>
           ) : null}
@@ -340,9 +369,15 @@ export default function AdminCarouselScreen() {
           </TouchableOpacity>
 
           <Text style={styles.label}>وجهة الزرار</Text>
-          <TouchableOpacity style={styles.destinationRow} onPress={() => setPickerOpen(true)} accessibilityRole="button">
+          <TouchableOpacity
+            style={styles.destinationRow}
+            onPress={() => setPickerOpen(true)}
+            accessibilityRole="button"
+          >
             <Ionicons name="map-outline" size={14} color={theme.primary} />
-            <Text style={styles.destinationText} numberOfLines={1}>{destinationLabel}</Text>
+            <Text style={styles.destinationText} numberOfLines={1}>
+              {destinationLabel}
+            </Text>
             <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
           </TouchableOpacity>
 
@@ -359,8 +394,8 @@ export default function AdminCarouselScreen() {
 
           <Text style={styles.label}>الترتيب (الأكبر يظهر الأول)</Text>
           <TextInput
-            value={String(draft.priority ?? 0)}
-            onChangeText={(value) => setDraft({ ...draft, priority: Number(value.replace(/[^\d-]/g, "")) || 0 })}
+            value={priorityText ?? String(draft.priority ?? 0)}
+            onChangeText={(value) => setPriorityText(sanitizeIntegerText(value, 3))}
             style={styles.input}
             keyboardType="number-pad"
           />
@@ -371,9 +406,17 @@ export default function AdminCarouselScreen() {
             disabled={saving}
             accessibilityRole="button"
           >
-            {saving ? <ActivityIndicator color={theme.onPrimaryFill} /> : <Text style={styles.primaryText}>حفظ</Text>}
+            {saving ? (
+              <ActivityIndicator color={theme.onPrimaryFill} />
+            ) : (
+              <Text style={styles.primaryText}>حفظ</Text>
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.ghostButton} onPress={() => setDraft(null)} accessibilityRole="button">
+          <TouchableOpacity
+            style={styles.ghostButton}
+            onPress={() => setDraft(null)}
+            accessibilityRole="button"
+          >
             <Text style={styles.ghostText}>إلغاء</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -398,7 +441,8 @@ export default function AdminCarouselScreen() {
         <View style={styles.noteBanner}>
           <Ionicons name="information-circle-outline" size={15} color={theme.primary} />
           <Text style={styles.noteText}>
-            الشرائح بتتحفظ هنا، والرئيسية دلوقتي بتعرض ثلاث شرائح مصمّمة جوه التطبيق. تشغيل الشرائح دي على الرئيسية قرار منفصل.
+            الشرائح بتتحفظ هنا، والرئيسية دلوقتي بتعرض ثلاث شرائح مصمّمة جوه التطبيق. تشغيل الشرائح
+            دي على الرئيسية قرار منفصل.
           </Text>
         </View>
 
@@ -411,7 +455,9 @@ export default function AdminCarouselScreen() {
         </TouchableOpacity>
 
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={theme.primary} /></View>
+          <View style={styles.center}>
+            <ActivityIndicator color={theme.primary} />
+          </View>
         ) : error ? (
           <Text style={styles.warnText}>{error}</Text>
         ) : items.length === 0 ? (
@@ -421,7 +467,9 @@ export default function AdminCarouselScreen() {
             <View key={item.id} style={styles.card}>
               <ImageWithFallback uri={item.image_url} style={styles.thumb} contentFit="cover" />
               <View style={styles.cardInfo}>
-                <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+                <Text style={styles.cardTitle} numberOfLines={1}>
+                  {item.title}
+                </Text>
                 <Text style={styles.cardMeta} numberOfLines={1}>
                   {item.is_active ? "مفعّلة" : "موقوفة"} · ترتيب {item.priority}
                 </Text>
@@ -430,13 +478,32 @@ export default function AdminCarouselScreen() {
                 </Text>
               </View>
               <View style={styles.cardActions}>
-                <TouchableOpacity onPress={() => void toggleActive(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="تشغيل أو إيقاف">
-                  <Ionicons name={item.is_active ? "pause-outline" : "play-outline"} size={15} color={theme.primary} />
+                <TouchableOpacity
+                  onPress={() => void toggleActive(item)}
+                  style={styles.iconButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="تشغيل أو إيقاف"
+                >
+                  <Ionicons
+                    name={item.is_active ? "pause-outline" : "play-outline"}
+                    size={15}
+                    color={theme.primary}
+                  />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setDraft(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="تعديل">
+                <TouchableOpacity
+                  onPress={() => setDraft(item)}
+                  style={styles.iconButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="تعديل"
+                >
                   <Ionicons name="create-outline" size={15} color={theme.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => void remove(item)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="حذف">
+                <TouchableOpacity
+                  onPress={() => void remove(item)}
+                  style={styles.iconButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="حذف"
+                >
                   <Ionicons name="trash-outline" size={15} color={theme.error} />
                 </TouchableOpacity>
               </View>
@@ -493,7 +560,12 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     urlInput: { writingDirection: "ltr", textAlign: "left" },
-    preview: { width: "100%", height: 120, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
+    preview: {
+      width: "100%",
+      height: 120,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.surfaceElevated,
+    },
     previewWrap: { position: "relative" },
     buttonGhost: {
       position: "absolute",
@@ -503,7 +575,11 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
       backgroundColor: theme.primaryFill,
     },
-    buttonGhostText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.onPrimaryFill },
+    buttonGhostText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.onPrimaryFill,
+    },
     hint: {
       marginTop: 6,
       fontFamily: APP_FONT.regular,
@@ -561,7 +637,12 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    switchRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: MIN_TOUCH_TARGET },
+    switchRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: MIN_TOUCH_TARGET,
+    },
     primaryButton: {
       minHeight: MIN_TOUCH_TARGET + 4,
       alignItems: "center",
@@ -570,7 +651,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primaryFill,
       marginTop: SPACING.xs,
     },
-    primaryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.body, color: theme.onPrimaryFill, writingDirection: "rtl" },
+    primaryText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
     disabledButton: { opacity: 0.6 },
     ghostButton: {
       minHeight: MIN_TOUCH_TARGET,
@@ -580,7 +666,12 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
     },
-    ghostText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.textPrimary, writingDirection: "rtl" },
+    ghostText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
     center: { paddingVertical: SPACING.xl, alignItems: "center" },
     warnText: {
       fontFamily: APP_FONT.regular,
@@ -599,7 +690,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    thumb: { width: 64, height: 44, borderRadius: RADIUS.sm, backgroundColor: theme.surfaceElevated },
+    thumb: {
+      width: 64,
+      height: 44,
+      borderRadius: RADIUS.sm,
+      backgroundColor: theme.surfaceElevated,
+    },
     cardInfo: { flex: 1, gap: 2 },
     cardTitle: {
       fontFamily: APP_FONT.semibold,

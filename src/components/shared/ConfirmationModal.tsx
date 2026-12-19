@@ -54,10 +54,30 @@ export default function ConfirmationModal({
 
           <View style={styles.buttonsRow}>
             <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.cancelButtonText}>{cancelText}</Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={styles.cancelButtonText}
+              >
+                {cancelText}
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.confirmButton, destructive && styles.confirmButtonDestructive]} onPress={onConfirm}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.confirmButtonText, destructive && styles.confirmButtonTextDestructive]}>{confirmText}</Text>
+            <TouchableOpacity
+              style={[styles.confirmButton, destructive && styles.confirmButtonDestructive]}
+              onPress={onConfirm}
+            >
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={[
+                  styles.confirmButtonText,
+                  destructive && styles.confirmButtonTextDestructive,
+                ]}
+              >
+                {confirmText}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

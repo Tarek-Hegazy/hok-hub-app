@@ -35,13 +35,19 @@ export default function HeroHeader({ hero }: Props) {
   const difficulty = hero.difficulty || 0;
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
   const stats = getTopHeroStats(hero);
-  const headlineStats = stats.filter((stat) => stat.label === "نسبة الفوز" || stat.label === "نسبة الحظر");
+  const headlineStats = stats.filter(
+    (stat) => stat.label === "نسبة الفوز" || stat.label === "نسبة الحظر",
+  );
   const secondaryStats = stats.filter((stat) => !headlineStats.includes(stat));
 
   return (
     <View style={styles.container}>
       <View style={styles.heroImage}>
-<ImageWithFallback uri={hero.full_image_url || hero.image_url} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+        <ImageWithFallback
+          uri={hero.full_image_url || hero.image_url}
+          style={StyleSheet.absoluteFillObject}
+          contentFit="cover"
+        />
         <LinearGradient
           colors={[
             colorWithAlpha(theme.background, 0),
@@ -58,22 +64,39 @@ export default function HeroHeader({ hero }: Props) {
       <View style={styles.content}>
         <View style={styles.nameRow}>
           <View style={[styles.tierBadge, { borderColor: getTierColor(hero.tier, theme) }]}>
-            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>{hero.tier || "-"}</Text>
+            <Text style={[styles.tierText, { color: getTierColor(hero.tier, theme) }]}>
+              {hero.tier || "-"}
+            </Text>
           </View>
 
           <View style={styles.heroInfo}>
             <Text style={styles.heroName} numberOfLines={2}>
-              {localizedText(hero.name, "بطل")}{localizedText(hero.name?.en) ? <Text style={styles.heroNameEn}> - {localizedText(hero.name?.en)}</Text> : null}
+              {localizedText(hero.name, "بطل")}
+              {localizedText(hero.name?.en) ? (
+                <Text style={styles.heroNameEn}> - {localizedText(hero.name?.en)}</Text>
+              ) : null}
             </Text>
 
-            {!!localizedText(hero.hero_title) && <Text style={styles.heroTitle}>{localizedText(hero.hero_title)}</Text>}
+            {!!localizedText(hero.hero_title) && (
+              <Text style={styles.heroTitle}>{localizedText(hero.hero_title)}</Text>
+            )}
           </View>
-          {!!headlineStats.length && <View style={styles.headlineStats}>
-            {headlineStats.map((stat) => <View key={stat.label} style={styles.headlineStat}>
-              <Text accessibilityLabel={stat.label} style={styles.headlineStatLabel} numberOfLines={1}>{stat.label.replace("نسبة ", "")}</Text>
-              <Text style={styles.headlineStatValue}>{stat.value}</Text>
-            </View>)}
-          </View>}
+          {!!headlineStats.length && (
+            <View style={styles.headlineStats}>
+              {headlineStats.map((stat) => (
+                <View key={stat.label} style={styles.headlineStat}>
+                  <Text
+                    accessibilityLabel={stat.label}
+                    style={styles.headlineStatLabel}
+                    numberOfLines={1}
+                  >
+                    {stat.label.replace("نسبة ", "")}
+                  </Text>
+                  <Text style={styles.headlineStatValue}>{stat.value}</Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
         {/* <View style={styles.roleContainer}>
@@ -102,50 +125,56 @@ export default function HeroHeader({ hero }: Props) {
 
         <View style={styles.hexRow}>
           <View style={styles.hexSide}>
-        <View style={styles.tagsContainer}>
-          {labels.map((label, index) => (
-            <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
-              <Text style={styles.tagText} numberOfLines={1}>{label.ar || label.en}</Text>
+            <View style={styles.tagsContainer}>
+              {labels.map((label, index) => (
+                <View key={`${label.en || label.ar || "tag"}-${index}`} style={styles.tag}>
+                  <Text style={styles.tagText} numberOfLines={1}>
+                    {label.ar || label.en}
+                  </Text>
+                </View>
+              ))}
+              {secondaryStats.map((stat) => (
+                <View key={stat.label} style={styles.secondaryStat}>
+                  <Text style={styles.secondaryStatLabel} numberOfLines={1}>
+                    {stat.label}
+                  </Text>
+                  <Text style={styles.secondaryStatValue}>{stat.value}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-          {secondaryStats.map((stat) => <View key={stat.label} style={styles.secondaryStat}>
-            <Text style={styles.secondaryStatLabel} numberOfLines={1}>{stat.label}</Text>
-            <Text style={styles.secondaryStatValue}>{stat.value}</Text>
-          </View>)}
-        </View>
 
-        <View style={styles.difficultySection}>
-          <View style={styles.difficultyHeading}>
-            <Text style={styles.difficultyLabel}>الصعوبة</Text>
-            <Text style={styles.difficultyValue}>{difficulty}/5</Text>
-          </View>
+            <View style={styles.difficultySection}>
+              <View style={styles.difficultyHeading}>
+                <Text style={styles.difficultyLabel}>الصعوبة</Text>
+                <Text style={styles.difficultyValue}>{difficulty}/5</Text>
+              </View>
 
-          <View style={styles.difficultyBar}>
-            {[1, 2, 3, 4, 5].map((item) => (
-              <View
-                key={item}
-                style={[
-                  styles.difficultySegment,
+              <View style={styles.difficultyBar}>
+                {[1, 2, 3, 4, 5].map((item) => (
+                  <View
+                    key={item}
+                    style={[
+                      styles.difficultySegment,
 
-                  item <= difficulty
-                    ? {
-                        backgroundColor:
-                          difficulty <= 2
-                            ? theme.success
-                            : difficulty <= 3
-                              ? theme.primary
-                              : theme.error,
-                      }
-                    : {
-                        backgroundColor: "transparent",
-                        borderWidth: 1,
-                        borderColor: theme.primary,
-                      },
-                ]}
-              />
-            ))}
-          </View>
-        </View>
+                      item <= difficulty
+                        ? {
+                            backgroundColor:
+                              difficulty <= 2
+                                ? theme.success
+                                : difficulty <= 3
+                                  ? theme.primary
+                                  : theme.error,
+                          }
+                        : {
+                            backgroundColor: "transparent",
+                            borderWidth: 1,
+                            borderColor: theme.primary,
+                          },
+                    ]}
+                  />
+                ))}
+              </View>
+            </View>
           </View>
           <HeroHexagon hero={hero} />
         </View>
@@ -159,7 +188,12 @@ function createStyles(theme: ThemeColors) {
     hexOverlay: { position: "absolute", right: 10, top: 34 },
     heroImageHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: "62%" },
     splitGradient: { position: "absolute", left: "38%", top: 0, bottom: 0, width: "30%" },
-    hexRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10 },
+    hexRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 10,
+    },
     hexSide: { flex: 1, gap: 10 },
     container: {
       marginBottom: 10,
@@ -193,10 +227,20 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 38, height: 38, paddingHorizontal: 8, borderRadius: RADIUS.md,
-      borderWidth: BORDER.control, borderColor: theme.primary, backgroundColor: theme.surfaceElevated,
-      justifyContent: "center", alignItems: "center",
-      shadowColor: theme.shadowInk, shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4,
+      minWidth: 38,
+      height: 38,
+      paddingHorizontal: 8,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.control,
+      borderColor: theme.primary,
+      backgroundColor: theme.surfaceElevated,
+      justifyContent: "center",
+      alignItems: "center",
+      shadowColor: theme.shadowInk,
+      shadowOpacity: 0.35,
+      shadowRadius: 6,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 4,
     },
 
     tierText: { color: theme.primary, fontSize: 20, fontFamily: APP_FONT.bold },
@@ -307,8 +351,19 @@ function createStyles(theme: ThemeColors) {
       backgroundColor: "transparent",
     },
 
-    secondaryStatLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, lineHeight: 16, flexShrink: 1 },
-    secondaryStatValue: { ...TYPOGRAPHY.caption, color: theme.textHighlight, fontSize: 11, lineHeight: 16 },
+    secondaryStatLabel: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      fontSize: 11,
+      lineHeight: 16,
+      flexShrink: 1,
+    },
+    secondaryStatValue: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textHighlight,
+      fontSize: 11,
+      lineHeight: 16,
+    },
 
     difficultyLabel: {
       ...TYPOGRAPHY.caption,
@@ -341,8 +396,12 @@ function createStyles(theme: ThemeColors) {
     },
 
     tag: {
-      backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldHairline,
-      borderRadius: CHIP.borderRadius, paddingHorizontal: CHIP.paddingHorizontal, paddingVertical: CHIP.paddingVertical,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: CHIP.borderRadius,
+      paddingHorizontal: CHIP.paddingHorizontal,
+      paddingVertical: CHIP.paddingVertical,
     },
 
     tagText: {

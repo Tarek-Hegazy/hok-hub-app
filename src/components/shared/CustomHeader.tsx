@@ -10,7 +10,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import GradientText from "./GradientText";
-import { APP_CONFIG } from "../../constants/app";
 import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET, BORDER } from "../../theme/layout";
 
 // The branded home header (logo + wordmark + tagline) keeps its own dark
@@ -29,6 +28,10 @@ interface CustomHeaderProps {
   subtitle?: string;
 
   canGoBack?: boolean;
+  /** جرس الإشعارات: بيظهر في الهيدر الرئيسي بس (شاشة التابات). */
+  showNotifications?: boolean;
+  notificationUnread?: boolean;
+  onNotificationPress?: () => void;
 
   showSearch?: boolean;
   isSearchActive?: boolean;
@@ -98,8 +101,12 @@ export default function CustomHeader({
             <Ionicons name="chevron-forward" size={26} color={theme.primary} />
           </TouchableOpacity>
           <View style={{ flexShrink: 1 }}>
-            <Text style={styles.pageTitle} numberOfLines={1}>{title}</Text>
-            <Text style={styles.pageSub} numberOfLines={1}>{subtitle}</Text>
+            <Text style={styles.pageTitle} numberOfLines={1}>
+              {title}
+            </Text>
+            <Text style={styles.pageSub} numberOfLines={1}>
+              {subtitle}
+            </Text>
           </View>
         </View>
       </View>
@@ -111,10 +118,13 @@ export default function CustomHeader({
       style={[
         styles.container,
         {
-          backgroundColor: theme.navbar,
+          // هيدر الرئيسية (من غير عنوان) بيلبس لون خلفية الشاشة بالظبط:
+          // مفيش شريط ولا ظل ولا فاصل بينه وبين المحتوى في الوضعين.
+          backgroundColor: title ? theme.navbar : theme.background,
           paddingTop: insets.top,
           height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
         },
+        title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}
     >
       <View style={styles.contentContainer}>
@@ -125,31 +135,67 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
             >
-              <Ionicons
-                name="chevron-forward"
-                size={28}
-                color={theme.primary}
-              />
+              <Ionicons name="chevron-forward" size={28} color={theme.primary} />
             </TouchableOpacity>
           ) : null}
         </View>
         {/* Center */}
-        <View style={[styles.titleContainer, { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-start", gap: 10 }]}>
+        <View
+          style={[
+            styles.titleContainer,
+            {
+              flexDirection: "row-reverse",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              gap: 10,
+            },
+          ]}
+        >
           {!title ? (
-            <AppLogo size={52} style={{ borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }} />
+            <AppLogo
+              size={52}
+              style={{ borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }}
+            />
           ) : null}
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
-              <View style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}>
-                <GradientText colors={wordmarkLeft} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>HOK </GradientText>
-                <GradientText colors={wordmarkRight} style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}>Hub</GradientText>
-                
+              <View
+                style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}
+              >
+                <GradientText
+                  colors={wordmarkLeft}
+                  style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}
+                >
+                  HOK{" "}
+                </GradientText>
+                <GradientText
+                  colors={wordmarkRight}
+                  style={{ fontSize: 24, lineHeight: 28, fontFamily: APP_FONT.bold }}
+                >
+                  Hub
+                </GradientText>
               </View>
             ) : (
-              <Text style={styles.title} numberOfLines={1}>{title}</Text>
+              <Text style={styles.title} numberOfLines={1}>
+                {title}
+              </Text>
             )}
-            {!title ? <Text style={{ color: taglineColor, fontSize: 11, marginTop: -4, lineHeight: 14, marginTop: 1, fontFamily: APP_FONT.semibold }}>أول مجتمع عربي لـ Honor of Kings</Text> : null}
+            {!title ? (
+              <Text
+                style={{
+                  color: taglineColor,
+                  fontSize: 11,
+                  lineHeight: 14,
+                  marginTop: 1,
+                  fontFamily: APP_FONT.semibold,
+                }}
+              >
+                أول مجتمع عربي لـ Honor of Kings
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -161,6 +207,8 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={onSearchPress}
+              accessibilityRole="button"
+              accessibilityLabel={isSearchActive ? "إغلاق البحث" : "بحث"}
             >
               <Ionicons
                 name={isSearchActive ? "close-outline" : "search-outline"}
@@ -173,12 +221,10 @@ export default function CustomHeader({
               style={styles.iconButton}
               activeOpacity={0.7}
               onPress={onRightIconPress}
+              accessibilityRole="button"
+              accessibilityLabel="إجراء"
             >
-              <Ionicons
-                name={rightIcon}
-                size={ICON_SIZE.lg}
-                color={theme.primary}
-              />
+              <Ionicons name={rightIcon} size={ICON_SIZE.lg} color={theme.primary} />
             </TouchableOpacity>
           ) : null}
         </View>

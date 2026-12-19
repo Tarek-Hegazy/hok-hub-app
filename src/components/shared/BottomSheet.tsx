@@ -44,10 +44,7 @@ export default function BottomSheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable
-        style={[styles.backdrop, { backgroundColor: theme.backdrop }]}
-        onPress={onClose}
-      >
+      <Pressable style={[styles.backdrop, { backgroundColor: theme.backdrop }]} onPress={onClose}>
         {/* Swallows the press so a tap inside the sheet does not close it. */}
         <Pressable
           style={[
@@ -57,13 +54,13 @@ export default function BottomSheet({
               borderTopColor: theme.goldHairline,
               padding,
             },
-            maxHeightRatio
-              ? { maxHeight: `${maxHeightRatio * 100}%` as `${number}%` }
-              : null,
+            maxHeightRatio ? { maxHeight: `${maxHeightRatio * 100}%` as `${number}%` } : null,
           ]}
           onPress={() => {}}
         >
-          <View style={[styles.handle, { backgroundColor: theme.border, marginBottom: handleSpacing }]} />
+          <View
+            style={[styles.handle, { backgroundColor: theme.border, marginBottom: handleSpacing }]}
+          />
           {children}
         </Pressable>
       </Pressable>

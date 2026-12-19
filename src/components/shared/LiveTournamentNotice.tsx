@@ -5,7 +5,10 @@
 // ١٥ ثانية، وبنسجّل إننا علنّاه عشان ميتكررش مع كل فتحة.
 
 import React, { useCallback, useEffect, useState } from "react";
+import { isAppActive } from "../../lib/appLifecycle";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigation/types";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,7 +27,7 @@ export default function LiveTournamentNotice() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [tournament, setTournament] = useState<LiveTournament | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -55,7 +58,8 @@ export default function LiveTournamentNotice() {
     let alive = true;
     void check();
     const timer = setInterval(() => {
-      if (alive) void check();
+      // في الخلفية بنوقف السحب؛ بنرجع نسحب أول ما التطبيق يرجع للمقدمة.
+      if (alive && isAppActive()) void check();
     }, POLL_MS);
     return () => {
       alive = false;
@@ -72,7 +76,10 @@ export default function LiveTournamentNotice() {
   if (!visible || !tournament) return null;
 
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + (Platform.OS === "web" ? 6 : 0) }]} pointerEvents="box-none">
+    <View
+      style={[styles.wrap, { paddingTop: insets.top + (Platform.OS === "web" ? 6 : 0) }]}
+      pointerEvents="box-none"
+    >
       <Pressable
         style={styles.banner}
         onPress={() => {
@@ -84,7 +91,9 @@ export default function LiveTournamentNotice() {
       >
         <View style={styles.dot} />
         <View style={styles.textWrap}>
-          <Text style={styles.title} numberOfLines={1}>البطولة بدأت</Text>
+          <Text style={styles.title} numberOfLines={1}>
+            البطولة بدأت
+          </Text>
           <Text style={styles.line} numberOfLines={1}>
             {tournament.tournament_name ?? tournament.title ?? "بث مباشر شغال دلوقتي"}
           </Text>

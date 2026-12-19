@@ -14,15 +14,8 @@ export default function ToastHost() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={[StyleSheet.absoluteFill, styles.layer]}
-    >
-      <Toast
-        config={toastConfig}
-        topOffset={insets.top + 12}
-        visibilityTime={2500}
-      />
+    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.layer]}>
+      <Toast config={toastConfig} topOffset={insets.top + 12} visibilityTime={2500} />
     </View>
   );
 }

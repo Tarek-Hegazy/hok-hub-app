@@ -1,10 +1,14 @@
 // src/screens/admin/AdminPermissionsScreen.tsx
 //
-// «تعديل الصلاحيات»: تختار نوع حساب، تشوف كل مفتاح في permissions_catalog
-// متجمّع بالكاتيجوري، وتشغّل/تقفل سويتش. كل سويتش بيتحفظ فورًا في
-// account_type_permissions، فمفيش زرار حفظ ومفيش تغييرات معلّقة.
+// «تعديل الصلاحيات» بشقين:
+// ١) حسب نوع الحساب: تختار نوع، تشوف كل مفتاح في permissions_catalog متجمّع
+//    بالكاتيجوري، وتشغّل/تقفل سويتش. كل سويتش بيتحفظ فورًا في
+//    account_type_permissions، فمفيش زرار حفظ ومفيش تغييرات معلّقة.
+// ٢) لمستخدم بعينه: تبحث باسم المستخدم، تختاره، وتفتح له مفتاح معيّن فوق نوع
+//    حسابه في profile_permission_grants. المفتاح اللي بيتفتح هنا بيبان لصاحبه
+//    في شاشته على طول (الشاشات بتسأل effective_permission).
 //
-// الأدمن دايمًا عنده كل حاجة، فشاشته للعرض بس (كل السويتشات مفتوحة ومقفولة).
+// الأدمن دايمًا عنده كل حاجة، فشق نوع الحساب عنده للعرض بس.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -13,6 +17,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -23,14 +28,17 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import {
   PERMISSION_ACCOUNT_TYPES,
   PermissionRow,
   fetchAccountTypePermissions,
   fetchPermissionsCatalog,
+  fetchProfilePermissionGrants,
   permissionCategoryLabel,
   setAccountTypePermission,
+  setProfilePermissionGrant,
 } from "../../services/permissions";
 
 interface Group {
@@ -38,17 +46,41 @@ interface Group {
   rows: PermissionRow[];
 }
 
+interface GrantedUser {
+  id: string;
+  username: string;
+  account_type: string | null;
+}
+
+const accountTypeLabel = (value: string | null): string => {
+  const key = String(value ?? "USER")
+    .trim()
+    .toUpperCase();
+  return PERMISSION_ACCOUNT_TYPES.find((option) => option.value === key)?.label ?? key;
+};
+
 export default function AdminPermissionsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
+  const [mode, setMode] = useState<"type" | "user">("type");
   const [accountType, setAccountType] = useState("USER");
   const [catalog, setCatalog] = useState<PermissionRow[]>([]);
   const [values, setValues] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  // شق المستخدم الواحد
+  const [userSearch, setUserSearch] = useState("");
+  const [userResults, setUserResults] = useState<GrantedUser[]>([]);
+  const [userSearching, setUserSearching] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<GrantedUser | null>(null);
+  const [grants, setGrants] = useState<Record<string, boolean>>({});
+  const [typeDefaults, setTypeDefaults] = useState<Record<string, boolean>>({});
+  const [grantsLoading, setGrantsLoading] = useState(false);
+  const [savingGrantKey, setSavingGrantKey] = useState<string | null>(null);
 
   const isAdmin = accountType === "ADMIN";
 
@@ -62,7 +94,7 @@ export default function AdminPermissionsScreen() {
       ]);
       setCatalog(rows);
       setValues(current);
-    } catch (error) {
+    } catch {
       setCatalog([]);
       setValues({});
       setLoadError("مقدرتش أقرأ جدول الصلاحيات. جرّب تحديث الصفحة أو كلم المسؤول.");
@@ -74,6 +106,29 @@ export default function AdminPermissionsScreen() {
   useEffect(() => {
     void load(accountType);
   }, [accountType, load]);
+
+  // بحث المستخدمين — بيستخدم نفس RPC شاشة المستخدمين.
+  useEffect(() => {
+    if (mode !== "user" || selectedUser) return;
+    let alive = true;
+    setUserSearching(true);
+    const timer = setTimeout(() => {
+      void (async () => {
+        const { data, error } = await supabase.rpc("admin_list_users", {
+          p_search: userSearch.trim(),
+          p_limit: 20,
+          p_offset: 0,
+        });
+        if (!alive) return;
+        setUserResults(error ? [] : ((data ?? []) as GrantedUser[]));
+        setUserSearching(false);
+      })();
+    }, 400);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [mode, userSearch, selectedUser]);
 
   const groups: Group[] = useMemo(() => {
     const byCategory = new Map<string, PermissionRow[]>();
@@ -92,13 +147,99 @@ export default function AdminPermissionsScreen() {
     setSavingKey(row.key);
     try {
       await setAccountTypePermission(accountType, row.key, next);
-    } catch (error) {
+    } catch {
       setValues((current) => ({ ...current, [row.key]: previous }));
       Toast.show({ type: "error", text1: "مش اتحفظ", text2: "الصلاحية رجعت زي ما كانت." });
     } finally {
       setSavingKey(null);
     }
   };
+
+  const pickUser = async (user: GrantedUser) => {
+    setSelectedUser(user);
+    setGrantsLoading(true);
+    const [grantMap, defaults] = await Promise.all([
+      fetchProfilePermissionGrants(user.id),
+      fetchAccountTypePermissions(
+        String(user.account_type ?? "USER")
+          .trim()
+          .toUpperCase(),
+      ),
+    ]);
+    setGrants(grantMap);
+    setTypeDefaults(defaults);
+    setGrantsLoading(false);
+  };
+
+  const toggleGrant = async (row: PermissionRow, next: boolean) => {
+    if (!selectedUser || savingGrantKey) return;
+    setSavingGrantKey(row.key);
+    try {
+      await setProfilePermissionGrant(selectedUser.id, row.key, next);
+      setGrants((current) => {
+        const copy = { ...current };
+        if (next) copy[row.key] = true;
+        else delete copy[row.key];
+        return copy;
+      });
+      Toast.show({
+        type: "success",
+        text1: next ? "اتفتح له" : "اتقفل",
+        text2: `${row.label_ar} — ${selectedUser.username}`,
+      });
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: "مش اتحفظ",
+        text2: String((error as { message?: string } | null)?.message ?? "").slice(0, 90),
+      });
+    } finally {
+      setSavingGrantKey(null);
+    }
+  };
+
+  const renderSwitchList = (
+    onToggle: (row: PermissionRow, next: boolean) => void,
+    isOn: (row: PermissionRow) => boolean,
+    busyKey: string | null,
+    note?: (row: PermissionRow) => string | null,
+  ) =>
+    groups.map((group) => (
+      <View key={group.category} style={styles.group}>
+        <Text style={styles.groupTitle}>{permissionCategoryLabel(group.category)}</Text>
+        <View style={styles.groupCard}>
+          {group.rows.map((row, index) => {
+            const noteText = note?.(row) ?? null;
+            return (
+              <View
+                key={row.key}
+                style={[styles.row, index < group.rows.length - 1 && styles.rowDivider]}
+              >
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{row.label_ar}</Text>
+                  {!!row.description_ar && <Text style={styles.rowDesc}>{row.description_ar}</Text>}
+                  <Text style={styles.rowKey}>{row.key}</Text>
+                  {!!noteText && <Text style={styles.rowNote}>{noteText}</Text>}
+                </View>
+                <View style={styles.switchWrap}>
+                  {busyKey === row.key ? (
+                    <ActivityIndicator size="small" color={theme.primary} />
+                  ) : (
+                    <Switch
+                      value={isOn(row)}
+                      onValueChange={(next) => onToggle(row, next)}
+                      trackColor={{ false: theme.surfaceElevated, true: theme.primary }}
+                      thumbColor={theme.textPrimary}
+                      ios_backgroundColor={theme.surfaceElevated}
+                    />
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    ));
 
   return (
     <View style={styles.container}>
@@ -108,85 +249,173 @@ export default function AdminPermissionsScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.sectionLabel}>نوع الحساب</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {PERMISSION_ACCOUNT_TYPES.map((option) => {
-            const active = option.value === accountType;
-            return (
-              <TouchableOpacity
-                key={option.value}
-                onPress={() => setAccountType(option.value)}
-                style={[styles.chip, active && styles.chipActive]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{option.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View style={styles.modeRow}>
+          <TouchableOpacity
+            onPress={() => setMode("type")}
+            style={[styles.modeChip, mode === "type" && styles.modeChipActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === "type" }}
+          >
+            <Text style={[styles.modeChipText, mode === "type" && styles.modeChipTextActive]}>
+              حسب نوع الحساب
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setMode("user")}
+            style={[styles.modeChip, mode === "user" && styles.modeChipActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === "user" }}
+          >
+            <Text style={[styles.modeChipText, mode === "user" && styles.modeChipTextActive]}>
+              لمستخدم بعينه
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-        {isAdmin ? (
-          <View style={styles.noteBanner}>
-            <Ionicons name="shield-checkmark-outline" size={16} color={theme.primary} />
-            <Text style={styles.noteText}>الإدارة عندها كل الصلاحيات دايمًا — السويتشات هنا للعرض بس.</Text>
-          </View>
-        ) : null}
+        {mode === "type" ? (
+          <>
+            <Text style={styles.sectionLabel}>نوع الحساب</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
+              {PERMISSION_ACCOUNT_TYPES.map((option) => {
+                const active = option.value === accountType;
+                return (
+                  <TouchableOpacity
+                    key={option.value}
+                    onPress={() => setAccountType(option.value)}
+                    style={[styles.chip, active && styles.chipActive]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {option.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        ) : loadError ? (
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>{loadError}</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={() => void load(accountType)}>
-              <Text style={styles.retryText}>حاول تاني</Text>
-            </TouchableOpacity>
-          </View>
-        ) : groups.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>مفيش صلاحيات متسجلة لسه.</Text>
-          </View>
-        ) : (
-          groups.map((group) => (
-            <View key={group.category} style={styles.group}>
-              <Text style={styles.groupTitle}>{permissionCategoryLabel(group.category)}</Text>
-              <View style={styles.groupCard}>
-                {group.rows.map((row, index) => {
-                  const enabled = isAdmin ? true : values[row.key] === true;
-                  return (
-                    <View
-                      key={row.key}
-                      style={[styles.row, index < group.rows.length - 1 && styles.rowDivider]}
-                    >
-                      <View style={styles.rowText}>
-                        <Text style={styles.rowTitle}>{row.label_ar}</Text>
-                        {!!row.description_ar && (
-                          <Text style={styles.rowDesc}>{row.description_ar}</Text>
-                        )}
-                        <Text style={styles.rowKey}>{row.key}</Text>
-                      </View>
-                      <View style={styles.switchWrap}>
-                        {savingKey === row.key ? (
-                          <ActivityIndicator size="small" color={theme.primary} />
-                        ) : (
-                          <Switch
-                            value={enabled}
-                            disabled={isAdmin}
-                            onValueChange={(next) => void toggle(row, next)}
-                            trackColor={{ false: theme.surfaceElevated, true: theme.primary }}
-                            thumbColor={theme.textPrimary}
-                            ios_backgroundColor={theme.surfaceElevated}
-                          />
-                        )}
-                      </View>
-                    </View>
-                  );
-                })}
+            {isAdmin ? (
+              <View style={styles.noteBanner}>
+                <Ionicons name="shield-checkmark-outline" size={16} color={theme.primary} />
+                <Text style={styles.noteText}>
+                  الإدارة عندها كل الصلاحيات دايمًا — السويتشات هنا للعرض بس.
+                </Text>
               </View>
-            </View>
-          ))
+            ) : null}
+
+            {loading ? (
+              <View style={styles.center}>
+                <ActivityIndicator color={theme.primary} />
+              </View>
+            ) : loadError ? (
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyText}>{loadError}</Text>
+                <TouchableOpacity style={styles.retryButton} onPress={() => void load(accountType)}>
+                  <Text style={styles.retryText}>حاول تاني</Text>
+                </TouchableOpacity>
+              </View>
+            ) : groups.length === 0 ? (
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyText}>مفيش صلاحيات متسجلة لسه.</Text>
+              </View>
+            ) : (
+              renderSwitchList(
+                (row, next) => void toggle(row, next),
+                (row) => (isAdmin ? true : values[row.key] === true),
+                savingKey,
+              )
+            )}
+          </>
+        ) : (
+          <>
+            {!selectedUser ? (
+              <>
+                <Text style={styles.sectionLabel}>ابحث عن المستخدم</Text>
+                <View style={styles.searchBox}>
+                  <Ionicons name="search" size={15} color={theme.textMuted} />
+                  <TextInput
+                    value={userSearch}
+                    onChangeText={setUserSearch}
+                    placeholder="اسم المستخدم..."
+                    placeholderTextColor={theme.textMuted}
+                    style={styles.searchInput}
+                    autoCapitalize="none"
+                  />
+                </View>
+                {userSearching ? (
+                  <View style={styles.center}>
+                    <ActivityIndicator color={theme.primary} />
+                  </View>
+                ) : userResults.length === 0 ? (
+                  <View style={styles.emptyBox}>
+                    <Text style={styles.emptyText}>مفيش مستخدم مطابق.</Text>
+                  </View>
+                ) : (
+                  userResults.map((user) => (
+                    <TouchableOpacity
+                      key={user.id}
+                      style={styles.userRow}
+                      onPress={() => void pickUser(user)}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.userText}>
+                        <Text style={styles.userName}>{user.username || "بدون اسم"}</Text>
+                        <Text style={styles.userType}>{accountTypeLabel(user.account_type)}</Text>
+                      </View>
+                      <Ionicons name="chevron-back" size={15} color={theme.textMuted} />
+                    </TouchableOpacity>
+                  ))
+                )}
+              </>
+            ) : (
+              <>
+                <View style={styles.selectedCard}>
+                  <View style={styles.userText}>
+                    <Text style={styles.userName}>{selectedUser.username || "بدون اسم"}</Text>
+                    <Text style={styles.userType}>
+                      نوع حسابه: {accountTypeLabel(selectedUser.account_type)}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSelectedUser(null);
+                      setGrants({});
+                      setTypeDefaults({});
+                    }}
+                    style={styles.changeButton}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.changeText}>تغيير</Text>
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.hintText}>
+                  اللي بتفتحه هنا لمستخدم واحد بس، فوق قيمة نوع حسابه. تحت كل مفتاح مكتوب مفتاح نوع
+                  حسابه (مفتوح ولا مقفول).
+                </Text>
+                {grantsLoading ? (
+                  <View style={styles.center}>
+                    <ActivityIndicator color={theme.primary} />
+                  </View>
+                ) : groups.length === 0 ? (
+                  <View style={styles.emptyBox}>
+                    <Text style={styles.emptyText}>مفيش صلاحيات متسجلة لسه.</Text>
+                  </View>
+                ) : (
+                  renderSwitchList(
+                    (row, next) => void toggleGrant(row, next),
+                    (row) => grants[row.key] === true,
+                    savingGrantKey,
+                    (row) =>
+                      typeDefaults[row.key] === true ? "نوع حسابه: مفتوح" : "نوع حسابه: مقفول",
+                  )
+                )}
+              </>
+            )}
+          </>
         )}
       </ScrollView>
     </View>
@@ -197,6 +426,25 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.md },
+    modeRow: { flexDirection: "row-reverse", gap: SPACING.sm },
+    modeChip: {
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    modeChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    modeChipText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.body,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
+    modeChipTextActive: { color: theme.onPrimary },
     sectionLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
@@ -223,7 +471,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onPrimary },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -241,6 +489,84 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: TYPE.label,
       lineHeight: 19,
       color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    searchBox: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.inputBackground,
+      paddingHorizontal: SPACING.md,
+    },
+    searchInput: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      paddingVertical: 6,
+    },
+    userRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      minHeight: 56,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    selectedCard: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      padding: SPACING.md,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.card,
+    },
+    userText: { flex: 1, gap: 2 },
+    userName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    userType: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    changeButton: {
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: "center",
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+    },
+    changeText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    hintText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 19,
+      color: theme.textMuted,
       textAlign: "right",
       writingDirection: "rtl",
     },
@@ -319,6 +645,13 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       textAlign: "right",
       writingDirection: "ltr",
+    },
+    rowNote: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.primary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     switchWrap: { width: 52, alignItems: "center", justifyContent: "center" },
   });

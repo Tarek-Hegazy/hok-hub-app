@@ -35,7 +35,7 @@ export const fetchSections = createAsyncThunk(
     const { data, error } = await query;
     if (error) throw new Error(error.message);
     return { sections: data as Section[], syncTime: new Date().toISOString() };
-  }
+  },
 );
 
 const sectionsSlice = createSlice({

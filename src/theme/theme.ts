@@ -171,7 +171,7 @@ export const darkColors: ThemeColors = {
   tierS: "#D4A84F",
   tierA: "#6DBB4F",
   tierB: "#E38B3D",
-  tierC: "#8B8B8B",
+  tierC: "#9A9A9A",
   // The app's gold, the one the wordmarks and the tab bar ring use. The old
   // muted brown-gold that used to sit here is gone; every screen reads this.
   primary: "#E7C27A",
@@ -220,8 +220,8 @@ export const darkColors: ThemeColors = {
   cream: "#F5D9A8",
   goldWash: "rgba(204,156,83,0.13)",
   goldHairline: "rgba(204,156,83,0.22)",
-  goldBorder: "rgba(204,156,83,0.34)",
-  goldRim: "rgba(204,156,83,0.45)",
+  goldBorder: "#8A6B3C",
+  goldRim: "#8A6B3C",
   goldRimStrong: "rgba(204,156,83,0.60)",
   glass: "rgba(0,0,0,0.45)",
   glassDeep: "rgba(0,0,0,0.62)",
@@ -234,10 +234,10 @@ export const darkColors: ThemeColors = {
   // النص المحروق في أرت السلايد اتشال من الصورة نفسها، فالسكريم بقى خفيف
   // وبيدّي عمق بسيط للنص من غير ما يغطي الأرت — البطل ووشه بيبانوا كاملين.
   scrimArtText: [
-    "rgba(26,17,8,0.34)",
-    "rgba(26,17,8,0.30)",
-    "rgba(26,17,8,0.20)",
-    "rgba(26,17,8,0.08)",
+    "rgba(26,17,8,0.60)",
+    "rgba(26,17,8,0.52)",
+    "rgba(26,17,8,0.38)",
+    "rgba(26,17,8,0.16)",
     "rgba(26,17,8,0.00)",
     "transparent",
   ],
@@ -269,7 +269,7 @@ export const darkColors: ThemeColors = {
   border: "#3D3D3D",
 
   separator: "#2B2B2B",
-  inputBorder: "#3D3D3D",
+  inputBorder: "#6E6E6E",
 
   primaryGradient: ["#F6D79B", "#E7C27A", "#CC9C53"],
 
@@ -314,8 +314,8 @@ export const lightColors: ThemeColors = {
   nameModerator: "#B42332",
   nameStreamer: "#805600",
   nameCreator: "#805600",
-  nameShopStart: "#2E9BFF",
-  nameShopEnd: "#1F6FD0",
+  nameShopStart: "#1A62B8",
+  nameShopEnd: "#17579F",
 
   primaryFill: "#E7C27A",
   onPrimaryFill: "#1A1408",
@@ -342,7 +342,7 @@ export const lightColors: ThemeColors = {
   barIdle: "#6E6047",
   barActive: "#815820",
   card: "#FFFDF8",
-  goldBright: "#8F642C",
+  goldBright: "#7F5827",
   cream: "#815820",
   goldWash: "rgba(143,100,44,0.10)",
   goldHairline: "rgba(143,100,44,0.20)",
@@ -360,10 +360,10 @@ export const lightColors: ThemeColors = {
   // النص المحروق في أرت السلايد اتشال من الصورة نفسها، فالسكريم بقى خفيف
   // وبيدّي عمق بسيط للنص من غير ما يغطي الأرت — البطل ووشه بيبانوا كاملين.
   scrimArtText: [
-    "rgba(26,17,8,0.34)",
-    "rgba(26,17,8,0.30)",
-    "rgba(26,17,8,0.20)",
-    "rgba(26,17,8,0.08)",
+    "rgba(26,17,8,0.60)",
+    "rgba(26,17,8,0.52)",
+    "rgba(26,17,8,0.38)",
+    "rgba(26,17,8,0.16)",
     "rgba(26,17,8,0.00)",
     "transparent",
   ],
@@ -388,13 +388,13 @@ export const lightColors: ThemeColors = {
   wordmarkGradientStrong: ["#8F642C", "#704A1D", "#5C3A16"],
   ctaGradient: ["#D6B477", "#C39A5A", "#A97835"],
   titleGradient: ["#8F642C", "#704A1D", "#5C3A16"],
-  placeholder: "#8A8272",
+  placeholder: "#6E6557",
   link: "#815820",
   onDisabled: "#8A8272",
 
   border: "#C9BEAA",
   separator: "#E1D8C9",
-  inputBorder: "#C9BEAA",
+  inputBorder: "#9C8D74",
 
   primaryGradient: ["#D6B477", "#815820", "#704A1D"],
 
@@ -403,16 +403,16 @@ export const lightColors: ThemeColors = {
   badgeBackground: "#F2E5C7",
   badgeBorder: "#8F642C",
 
-  success: "#237A4B",
+  success: "#1E6B41",
   onSuccess: "#FFFFFF",
-  warning: "#936314",
-  error: "#C23F45",
+  warning: "#7E5410",
+  error: "#B0363C",
   errorWash: "rgba(194,63,69,0.08)",
   errorBorder: "rgba(194,63,69,0.30)",
   successWash: "rgba(35,122,75,0.10)",
   infoWash: "rgba(29,111,184,0.10)",
   onError: "#FFFFFF",
-  info: "#1D6FB8",
+  info: "#175E9E",
   disabled: "#E7DFCE",
   skeleton: "#EFE6D4",
   skeletonHighlight: "#FAF5EA",

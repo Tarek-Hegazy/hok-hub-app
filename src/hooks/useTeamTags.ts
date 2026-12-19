@@ -15,7 +15,7 @@ export default function useTeamTags(): Record<string, string> {
   useEffect(() => {
     if (cache) return;
     let alive = true;
-    if (!inflight) inflight = fetchTeamTagsByUser().catch(() => ({} as Record<string, string>));
+    if (!inflight) inflight = fetchTeamTagsByUser().catch(() => ({}) as Record<string, string>);
     void inflight.then((value) => {
       cache = value;
       if (alive) setTags(value);

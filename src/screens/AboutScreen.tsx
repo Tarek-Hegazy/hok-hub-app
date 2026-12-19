@@ -5,14 +5,37 @@
 // بالنص — التغيير في الشكل بس.
 
 import React, { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
+
+// نفس رقم الإصدار اللي في app.json — بيتحدث معاه في نفس الكوميت.
+const APP_VERSION = "1.0.0";
+
+// الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
+// بقت المدخل الطبيعي لها.
+const LINKS: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] =
+  [
+    {
+      key: "privacy",
+      label: "سياسة الخصوصية",
+      icon: "lock-closed-outline",
+      route: "PrivacyPolicy",
+    },
+    {
+      key: "terms",
+      label: "شروط الاستخدام",
+      icon: "document-text-outline",
+      route: "TermsOfService",
+    },
+    { key: "contact", label: "تواصل معنا", icon: "chatbubbles-outline", route: "Contact" },
+  ];
 
 type Section = {
   key: string;
@@ -48,6 +71,7 @@ const SECTIONS: Section[] = [
 
 export default function AboutScreen() {
   const { theme } = useTheme();
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
@@ -62,9 +86,28 @@ export default function AboutScreen() {
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
-              تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف محتوى اللعبة.
+              تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف
+              محتوى اللعبة.
             </Text>
+            <View style={styles.versionPill}>
+              <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
+            </View>
           </View>
+        </View>
+
+        <View style={styles.linksCard}>
+          {LINKS.map((link, index) => (
+            <TouchableOpacity
+              key={link.key}
+              onPress={() => navigation.navigate(link.route)}
+              accessibilityRole="button"
+              style={[styles.linkRow, index > 0 && styles.linkRowDivider]}
+            >
+              <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
+              <Text style={styles.linkLabel}>{link.label}</Text>
+              <Ionicons name={link.icon} size={16} color={theme.primary} />
+            </TouchableOpacity>
+          ))}
         </View>
 
         {SECTIONS.map((section) => {
@@ -72,7 +115,12 @@ export default function AboutScreen() {
           return (
             <View key={section.key} style={styles.card}>
               <View style={styles.cardHead}>
-                <View style={[styles.iconDisc, { backgroundColor: tint + "1A", borderColor: tint + "33" }]}>
+                <View
+                  style={[
+                    styles.iconDisc,
+                    { backgroundColor: tint + "1A", borderColor: tint + "33" },
+                  ]}
+                >
                   <Ionicons name={section.icon} size={16} color={tint} />
                 </View>
                 <Text style={styles.cardTitle}>{section.title}</Text>
@@ -115,6 +163,46 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
       textAlign: "right",
+    },
+    versionPill: {
+      alignSelf: "flex-start",
+      marginTop: 2,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    versionText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+    },
+    linksCard: {
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.card,
+      overflow: "hidden",
+    },
+    linkRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      minHeight: 48,
+      paddingHorizontal: SPACING.md,
+    },
+    linkRowDivider: {
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.goldHairline,
+    },
+    linkLabel: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     card: {
       gap: SPACING.sm,

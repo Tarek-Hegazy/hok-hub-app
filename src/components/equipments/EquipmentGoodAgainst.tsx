@@ -18,10 +18,14 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
-  const references = goodAgainst && typeof goodAgainst === "object"
-    ? Object.values(goodAgainst).flatMap((value) => Array.isArray(value) ? value : [])
-    : [];
-  const heroIds = useMemo(() => resolveEquipmentHeroIds(references, allHeroes), [goodAgainst, allHeroes]);
+  // القايمة بتتحسب جوه الـmemo من نفس المصدر، فمفيش اعتماد على قيمة بتتعاد كل رندر.
+  const heroIds = useMemo(() => {
+    const references =
+      goodAgainst && typeof goodAgainst === "object"
+        ? Object.values(goodAgainst).flatMap((value) => (Array.isArray(value) ? value : []))
+        : [];
+    return resolveEquipmentHeroIds(references, allHeroes);
+  }, [goodAgainst, allHeroes]);
 
   if (!heroIds.length) return null;
 
@@ -32,10 +36,21 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
     </>
   );
 
-  return <View style={styles.container}>{withBox ? <View style={styles.box}>{content}</View> : content}</View>;
+  return (
+    <View style={styles.container}>
+      {withBox ? <View style={styles.box}>{content}</View> : content}
+    </View>
+  );
 }
 
-const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) => StyleSheet.create({
-  container: { marginTop: SPACING.xs, marginBottom: SPACING.xs },
-  box: { backgroundColor: theme.backgroundSecondary, borderRadius: RADIUS.lg, borderWidth: BORDER.hairline, borderColor: theme.border, padding: SPACING.md },
-});
+const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
+  StyleSheet.create({
+    container: { marginTop: SPACING.xs, marginBottom: SPACING.xs },
+    box: {
+      backgroundColor: theme.backgroundSecondary,
+      borderRadius: RADIUS.lg,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      padding: SPACING.md,
+    },
+  });

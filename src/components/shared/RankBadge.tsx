@@ -60,7 +60,9 @@ export default function RankBadge({ rank, size = 40 }: Props) {
         ]}
       >
         <Ionicons name="shield" size={inner * 0.52} color={rank.accent_color} />
-        <Text style={[styles.order, { color: rank.accent_color, fontSize: Math.max(8, inner * 0.22) }]}>
+        <Text
+          style={[styles.order, { color: rank.accent_color, fontSize: Math.max(8, inner * 0.22) }]}
+        >
           {rank.tier_order}
         </Text>
       </View>

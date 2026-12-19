@@ -49,8 +49,12 @@ export default function LiveTournamentCard({ tournament, onPress }: Props) {
       </View>
       <View style={styles.textWrap}>
         <Text style={styles.liveLabel}>مباشر الآن</Text>
-        <Text style={styles.name} numberOfLines={1}>{name}</Text>
-        <Text style={styles.line} numberOfLines={1}>{line}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.line} numberOfLines={1}>
+          {line}
+        </Text>
       </View>
       <Ionicons name="chevron-back" size={18} color={theme.textMuted} />
     </Pressable>

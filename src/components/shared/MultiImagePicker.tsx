@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemeColors } from "../../theme/theme";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
 import { showAppAlert } from "../../lib/appAlert";
+import { useImageConfirm } from "./ImageConfirmProvider";
 interface MultiImagePickerProps {
   initialUrls: string[];
   onImagesChanged: (urls: string[]) => void;
@@ -55,6 +56,7 @@ export default function MultiImagePicker({
   // --- -------------------- ---
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
+  const confirmImage = useImageConfirm();
   const pickImage = async () => {
     if (imageUris.length >= MAX_IMAGES) {
       showAppAlert("حد أقصى", `لا يمكن إضافة أكثر من ${MAX_IMAGES} صور.`);
@@ -67,7 +69,7 @@ export default function MultiImagePicker({
     onPickerOpen(); // (بلغ الشاشة الرئيسية إننا بنفتح)
 
     try {
-      let result = await ImagePicker.launchImageLibraryAsync({
+      const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: false,
         quality: 0.8,
@@ -75,11 +77,12 @@ export default function MultiImagePicker({
 
       if (!result.canceled) {
         const uri = result.assets[0].uri;
+        if (!(await confirmImage(uri))) return;
         const newUris = [...imageUris, uri];
         setImageUris(newUris);
         onImagesChanged(newUris);
       }
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -118,6 +121,8 @@ export default function MultiImagePicker({
                   !!error && imageUris.length === 0 && styles.errorBorder,
                 ]}
                 onPress={pickImage}
+                accessibilityRole="button"
+                accessibilityLabel="إضافة صورة"
               >
                 <Ionicons
                   name="camera-outline"
@@ -131,10 +136,7 @@ export default function MultiImagePicker({
           return (
             <View style={styles.imageCard}>
               <Image source={{ uri: item }} style={styles.imagePreview} />
-              <TouchableOpacity
-                style={styles.removeButton}
-                onPress={() => removeImage(index)}
-              >
+              <TouchableOpacity style={styles.removeButton} onPress={() => removeImage(index)}>
                 <Ionicons name="close-circle" size={24} color={theme.error} />
               </TouchableOpacity>
             </View>

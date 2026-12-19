@@ -25,11 +25,8 @@ import {
   createChargeOffer,
   updateChargeOffer,
 } from "../store/slices/chargeOffersSlice";
-import {
-  fetchAllPaymentOptions,
-  PaymentOption,
-} from "../store/slices/paymentOptionsSlice";
 import { uploadImageAnywhere as uploadImage, deleteImage } from "../lib/storage"; // (زي ما هو)
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 
 // استيراد المكونات
 import CustomTextInput from "../components/shared/CustomTextInput";
@@ -48,9 +45,7 @@ export default function ShopManagementScreen() {
 
   // جلب الداتا من Redux (زي ما هو)
   const { profile } = useSelector((state: RootState) => state.profile);
-  const { offers, status: offersStatus } = useSelector(
-    (state: RootState) => state.chargeOffers,
-  );
+  const { offers, status: offersStatus } = useSelector((state: RootState) => state.chargeOffers);
   const { options: paymentOptions, status: paymentStatus } = useSelector(
     (state: RootState) => state.paymentOptions,
   );
@@ -60,8 +55,6 @@ export default function ShopManagementScreen() {
   const [isNewOffer, setIsNewOffer] = useState(true);
 
   // حالة الفورم (زي ما هي)
-  const [companyName, setCompanyName] = useState("");
-  const [companyLogo, setCompanyLogo] = useState<string | null>(null);
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [offerTitle, setOfferTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -76,6 +69,7 @@ export default function ShopManagementScreen() {
   const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
   const [isPaymentModalVisible, setPaymentModalVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const isConnected = useNetworkStatus();
 
   // --- 🔹 1. (هنا الإضافة) 🔹 ---
   // (State جديد عشان نخزن فيه الأخطاء)
@@ -90,15 +84,13 @@ export default function ShopManagementScreen() {
       setMyOffer(foundOffer);
       setIsNewOffer(!foundOffer);
       if (foundOffer) {
-        setCompanyName(foundOffer.company_name);
-        setCompanyLogo(foundOffer.company_logo_url || null);
         setCardImage(foundOffer.card_image_url || null);
         setOfferTitle(foundOffer.offer_title);
         setDescription(foundOffer.description || "");
         setPricingRows(
           foundOffer.pricing && foundOffer.pricing.length > 0
             ? foundOffer.pricing
-            : [{ label: "", price: "" }]
+            : [{ label: "", price: "" }],
         );
         setWhatsapp(foundOffer.whatsapp_number || "");
         setFacebook(foundOffer.facebook_url || "");
@@ -126,9 +118,7 @@ export default function ShopManagementScreen() {
       newErrors.selectedPayments = "يجب اختيار وسيلة دفع واحدة على الأقل";
 
     // القاعدة (أو)
-    const validPricing = pricingRows.filter(
-      (r) => r.label.trim() && r.price.trim()
-    );
+    const validPricing = pricingRows.filter((r) => r.label.trim() && r.price.trim());
     if (validPricing.length === 0 && !description.trim() && offerImages.length === 0) {
       const errorMsg = "يجب إضافة وصف أو صور إضافية للعرض";
       newErrors.description = errorMsg;
@@ -151,6 +141,15 @@ export default function ShopManagementScreen() {
   const handleSave = async () => {
     if (!profile) {
       Toast.show({ type: "error", text1: "خطأ", text2: "يجب تسجيل الدخول" });
+      return;
+    }
+    // النشر/الحفظ محتاج نت: بنوقف قبل أي محاولة رفع أو إرسال.
+    if (isConnected === false) {
+      Toast.show({
+        type: "error",
+        text1: "محتاج اتصال بالإنترنت",
+        text2: "الحفظ مش هينفع من غير نت.",
+      });
       return;
     }
 
@@ -180,11 +179,7 @@ export default function ShopManagementScreen() {
           return undefined;
         }
         if (isLocalUri(newUri)) {
-          const newPublicUrl = await uploadImage(
-            BUCKET_NAME,
-            newUri,
-            profile.id,
-          );
+          const newPublicUrl = await uploadImage(BUCKET_NAME, newUri, profile.id);
           if (oldUrl) await deleteImage(BUCKET_NAME, oldUrl);
           return newPublicUrl;
         }
@@ -210,14 +205,8 @@ export default function ShopManagementScreen() {
         return finalUrls;
       };
       const finalCompanyLogoUrl = profile.avatar_url || undefined;
-      const finalCardImageUrl = await processImageField(
-        cardImage,
-        myOffer?.card_image_url || null,
-      );
-      const finalOfferImages = await processImagesArray(
-        offerImages,
-        myOffer?.offer_images || [],
-      );
+      const finalCardImageUrl = await processImageField(cardImage, myOffer?.card_image_url || null);
+      const finalOfferImages = await processImagesArray(offerImages, myOffer?.offer_images || []);
 
       // 4. تجهيز الداتا للحفظ
       const offerData: UpsertChargeOffer = {
@@ -257,11 +246,11 @@ export default function ShopManagementScreen() {
       }
 
       navigation.goBack();
-    } catch (error: any) {
+    } catch (error) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ فادح",
-        text2: error.message || "فشل حفظ العرض أو رفع الصور",
+        text2: (error as { message?: string })?.message || "فشل حفظ العرض أو رفع الصور",
       });
     } finally {
       setIsSaving(false);
@@ -283,16 +272,15 @@ export default function ShopManagementScreen() {
 
   // --- 🔹 5. (تعديل الـ JSX) 🔹 ---
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
-      <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <Text style={styles.title}>
-          {isNewOffer ? "إضافة عرض شحن جديد" : "تعديل عرض الشحن"}
-        </Text>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <Text style={styles.title}>{isNewOffer ? "إضافة عرض شحن جديد" : "تعديل عرض الشحن"}</Text>
 
         {/* (بنمرر الأخطاء للمكونات) */}
-
 
         <FormImagePicker
           label="صورة العرض (للكارت) (مطلوب)"
@@ -305,7 +293,6 @@ export default function ShopManagementScreen() {
           onPickerOpen={() => setIsPickerOpening(true)}
           onPickerClose={() => setIsPickerOpening(false)}
         />
-
 
         <CustomTextInput
           label="عنوان العرض (يظهر على الكارت) (مطلوب)"
@@ -328,7 +315,7 @@ export default function ShopManagementScreen() {
                 value={row.label}
                 onChangeText={(t) =>
                   setPricingRows((prev) =>
-                    prev.map((r, i) => (i === index ? { ...r, label: t } : r))
+                    prev.map((r, i) => (i === index ? { ...r, label: t } : r)),
                   )
                 }
               />
@@ -340,7 +327,7 @@ export default function ShopManagementScreen() {
                 value={row.price}
                 onChangeText={(t) =>
                   setPricingRows((prev) =>
-                    prev.map((r, i) => (i === index ? { ...r, price: t } : r))
+                    prev.map((r, i) => (i === index ? { ...r, price: t } : r)),
                   )
                 }
               />
@@ -348,9 +335,7 @@ export default function ShopManagementScreen() {
             {pricingRows.length > 1 && (
               <TouchableOpacity
                 style={styles.pricingRemove}
-                onPress={() =>
-                  setPricingRows((prev) => prev.filter((_, i) => i !== index))
-                }
+                onPress={() => setPricingRows((prev) => prev.filter((_, i) => i !== index))}
               >
                 <Text style={styles.pricingRemoveText}>✕</Text>
               </TouchableOpacity>
@@ -360,9 +345,7 @@ export default function ShopManagementScreen() {
         {pricingRows.length < 20 && (
           <TouchableOpacity
             style={styles.pricingAdd}
-            onPress={() =>
-              setPricingRows((prev) => [...prev, { label: "", price: "" }])
-            }
+            onPress={() => setPricingRows((prev) => [...prev, { label: "", price: "" }])}
           >
             <Text style={styles.pricingAddText}>+ إضافة عرض آخر</Text>
           </TouchableOpacity>
@@ -404,9 +387,7 @@ export default function ShopManagementScreen() {
 
         {/* (البادج زي ما هو) */}
         <View style={styles.switchContainer}>
-          <Text style={styles.label}>
-            {badgeVisible ? "البادج ظاهر" : "البادج مخفي"}
-          </Text>
+          <Text style={styles.label}>{badgeVisible ? "البادج ظاهر" : "البادج مخفي"}</Text>
           <Switch
             trackColor={{ false: theme.surface, true: theme.primary }}
             thumbColor={theme.textPrimary}
@@ -427,10 +408,7 @@ export default function ShopManagementScreen() {
 
         <Text style={styles.label}>اختر طرق الدفع (مطلوب)</Text>
         <TouchableOpacity
-          style={[
-            styles.modalTriggerButton,
-            !!errors.selectedPayments && styles.errorBorder,
-          ]} // 🔹
+          style={[styles.modalTriggerButton, !!errors.selectedPayments && styles.errorBorder]} // 🔹
           onPress={() => setPaymentModalVisible(true)}
         >
           <Text style={styles.modalTriggerText}>
@@ -482,11 +460,7 @@ export default function ShopManagementScreen() {
           setErrors((p) => ({ ...p, selectedPayments: "" }));
         }}
       />
-      <AppLoader
-        visible={isPickerOpening}
-        mode="fullscreen"
-        text="جاري فتح المعرض..."
-      />
+      <AppLoader visible={isPickerOpening} mode="fullscreen" text="جاري فتح المعرض..." />
     </SafeAreaView>
   );
 }
@@ -494,7 +468,7 @@ export default function ShopManagementScreen() {
 // 🔹 6. (تعديل دالة الستايلز) 🔹
 const getStyles = (
   theme: ThemeColors,
-  errors: Record<string, string>, // (بقت بتاخد الأخطاء)
+  _errors: Record<string, string>, // (بقت بتاخد الأخطاء)
 ) =>
   StyleSheet.create({
     container: {

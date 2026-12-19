@@ -1,7 +1,15 @@
 // src/components/profile/EditGameplayModal.tsx
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, TouchableWithoutFeedback, ScrollView, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  ScrollView,
+  useWindowDimensions,
+} from "react-native";
 import BottomSheet from "../shared/BottomSheet";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
@@ -13,7 +21,6 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { Hero } from "../../store/slices/heroesSlice";
 import GameplayEditor from "../shared/GameplayEditor"; // استيراد المكون الأساسي
-import { Ionicons } from "@expo/vector-icons";
 
 interface Props {
   visible: boolean;
@@ -25,10 +32,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const sheetHeight = Math.max(
-    0,
-    Math.min(windowHeight * 0.82, windowHeight - insets.top - 24),
-  );
+  const sheetHeight = Math.max(0, Math.min(windowHeight * 0.82, windowHeight - insets.top - 24));
   const bottomSafeAreaPadding = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -57,7 +61,11 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
   useEffect(() => {
     if (visible) {
       // إعادة تعيين الحالة إلى البيانات الأصلية في كل مرة يفتح فيها المودال
-      setTempSelections({ hero: initialHero, roles: initialRoles, highestRankId: initialHighestRankId });
+      setTempSelections({
+        hero: initialHero,
+        roles: initialRoles,
+        highestRankId: initialHighestRankId,
+      });
       setModalVisible(true);
       Animated.timing(slideAnim, {
         toValue: 0,
@@ -73,7 +81,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
         setModalVisible(false);
       });
     }
-  }, [visible, initialHero, initialRoles, initialHighestRankId, slideAnim]);
+  }, [visible, initialHero, initialRoles, initialHighestRankId, slideAnim, windowHeight]);
 
   // --- دوال الأزرار ---
   const handleSavePress = () => {
@@ -97,47 +105,41 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
       animationType="none"
       maxHeightRatio={0.92}
     >
-            <Animated.View
-              style={[
-                styles.bottomSheet,
-                { height: sheetHeight, maxHeight: sheetHeight },
-                { transform: [{ translateY: slideAnim }] },
-              ]}
-            >
-              <SafeAreaView edges={[]} style={styles.sheetContent}>
-                <Text style={styles.title}>تعديل معلومات اللعب</Text>
+      <Animated.View
+        style={[
+          styles.bottomSheet,
+          { height: sheetHeight, maxHeight: sheetHeight },
+          { transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        <SafeAreaView edges={[]} style={styles.sheetContent}>
+          <Text style={styles.title}>تعديل معلومات اللعب</Text>
 
-                <ScrollView
-                  style={styles.formScroll}
-                  contentContainerStyle={[styles.formContent, { paddingBottom: bottomSafeAreaPadding }]}
-                  showsVerticalScrollIndicator
-                  keyboardShouldPersistTaps="handled"
-                  nestedScrollEnabled
-                >
-                  <GameplayEditor
-                    initialHero={initialHero}
-                    initialRoles={initialRoles}
-                    initialHighestRankId={initialHighestRankId}
-                    onSelectionChange={setTempSelections} // تحديث الحالة المؤقتة
-                  />
-                </ScrollView>
+          <ScrollView
+            style={styles.formScroll}
+            contentContainerStyle={[styles.formContent, { paddingBottom: bottomSafeAreaPadding }]}
+            showsVerticalScrollIndicator
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+          >
+            <GameplayEditor
+              initialHero={initialHero}
+              initialRoles={initialRoles}
+              initialHighestRankId={initialHighestRankId}
+              onSelectionChange={setTempSelections} // تحديث الحالة المؤقتة
+            />
+          </ScrollView>
 
-                <View style={[styles.buttonsRow, { paddingBottom: bottomSafeAreaPadding }]}>
-                  <TouchableOpacity
-                    style={styles.cancelButton}
-                    onPress={onClose}
-                  >
-                    <Text style={styles.cancelButtonText}>إلغاء</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.confirmButton}
-                    onPress={handleSavePress}
-                  >
-                    <Text style={styles.confirmButtonText}>حفظ</Text>
-                  </TouchableOpacity>
-                </View>
-              </SafeAreaView>
-            </Animated.View>
+          <View style={[styles.buttonsRow, { paddingBottom: bottomSafeAreaPadding }]}>
+            <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+              <Text style={styles.cancelButtonText}>إلغاء</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.confirmButton} onPress={handleSavePress}>
+              <Text style={styles.confirmButtonText}>حفظ</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </Animated.View>
     </BottomSheet>
   );
 }

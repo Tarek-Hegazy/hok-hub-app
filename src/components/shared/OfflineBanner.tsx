@@ -1,7 +1,7 @@
 // src/components/shared/OfflineBanner.tsx
 
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, Animated } from "react-native";
+import { Text, StyleSheet, Animated } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -24,7 +24,7 @@ export default function OfflineBanner() {
       duration: 300,
       useNativeDriver: true,
     }).start();
-  }, [isConnected]);
+  }, [isConnected, slideAnim]);
 
   if (isConnected === null) return null;
 
