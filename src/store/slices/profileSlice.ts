@@ -2,6 +2,10 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { User } from "@supabase/supabase-js";
 import { getProfileBackgroundId, ProfileBackgroundId } from "../../constants/profileBackgrounds";
+import { getItem, setItem } from "../../lib/offlineStore";
+
+/** كاش البروفايل المحلي: بيفضل معروض أوفلاين بدل شاشة خطأ. */
+export const profileCacheKey = (userId: string) => `profile:${userId}`;
 
 export interface ProfileTags {
   gender: "male" | "female" | null;
@@ -55,13 +59,15 @@ const initialState: ProfileState = {
 export const fetchProfile = createAsyncThunk(
   "profile/fetchProfile",
   async (params: { user: User; lastSync: string | null }) => {
-    const wrap = (row: any) => ({
-      profile: {
+    const wrap = (row: any) => {
+      const profile = {
         ...row,
         active_background_id: getProfileBackgroundId(row.active_background_id),
-      } as Profile,
-      syncTime: new Date().toISOString(),
-    });
+      } as Profile;
+      // نحفظ نسخة محلية عشان الشاشة تفتح أوفلاين بنفس البيانات.
+      if (profile?.id) void setItem(profileCacheKey(profile.id), profile);
+      return { profile, syncTime: new Date().toISOString() };
+    };
 
     const selectProfile = async () => {
       const { data, error } = await supabase
@@ -125,6 +131,19 @@ export const fetchProfile = createAsyncThunk(
   }
 );
 
+/** بيقرا البروفايل المتخزن محليًا (أوفلاين) قبل ما نحاول الشبكة. */
+export const loadCachedProfile = createAsyncThunk(
+  "profile/loadCachedProfile",
+  async (userId: string) => {
+    const cached = await getItem<Profile>(profileCacheKey(userId));
+    if (!cached?.id) return null;
+    return {
+      ...cached,
+      active_background_id: getProfileBackgroundId(cached.active_background_id),
+    } as Profile;
+  },
+);
+
 const profileSlice = createSlice({
   name: "profile",
   initialState,
@@ -161,8 +180,21 @@ const profileSlice = createSlice({
         state.lastSync = action.payload.syncTime;
       })
       .addCase(fetchProfile.rejected, (state, action) => {
+        // عندنا نسخة محلية؟ نكمل بيها بدل شاشة الخطأ.
+        if (state.profile) {
+          state.status = "succeeded";
+          state.error = null;
+          return;
+        }
         state.status = "failed";
         state.error = action.error.message ?? "تعذر تجهيز البروفايل";
+      })
+      .addCase(loadCachedProfile.fulfilled, (state, action) => {
+        if (!action.payload) return;
+        if (!state.profile) {
+          state.profile = action.payload;
+          if (state.status !== "succeeded") state.status = "succeeded";
+        }
       });
   },
 });

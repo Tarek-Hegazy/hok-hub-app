@@ -5,7 +5,7 @@ import { NavigationContainer, useNavigationContainerRef } from "@react-navigatio
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
-import { fetchProfile } from "../store/slices/profileSlice";
+import { fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
 import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
@@ -147,6 +147,13 @@ export default function RootNavigator() {
   // Signed in but profile not loaded yet (first login / transient failure):
   // keep retrying instead of falling back to the guest stack, which showed
   // "زائر" with a sign-out button and skipped onboarding.
+  // أوفلاين: نعرض النسخة المتخزنة من البروفايل فورًا بدل شاشة الخطأ،
+  // والشبكة لما ترجع بتحدّثها لوحدها.
+  useEffect(() => {
+    if (!session?.user?.id || profile) return;
+    void dispatch(loadCachedProfile(session.user.id));
+  }, [session?.user?.id, profile, dispatch]);
+
   useEffect(() => {
     if (!session?.user || profile) {
       profileRetries.current = 0;
