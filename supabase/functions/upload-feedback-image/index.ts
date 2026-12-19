@@ -52,6 +52,20 @@ const newPath = (): string => {
   return `feedback/${folder}/${name}`;
 };
 
+/** فك حمولة الـJWT (base64url) من غير تحقق من التوقيع — البوابة بتتحقق منه. */
+const decodeJwtPayload = (token: string): { role?: string } | null => {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+    const parsed = JSON.parse(json);
+    return typeof parsed === "object" && parsed !== null ? (parsed as { role?: string }) : null;
+  } catch {
+    return null;
+  }
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -65,15 +79,21 @@ Deno.serve(async (req) => {
   const token = authHeader.slice("Bearer ".length).trim();
   if (!token) return json({ error: "missing_token" }, 401);
 
-  // التوكن لازم يكون توكن مشروع صالح: توكن مستخدم أو المفتاح العام (الزائر).
-  const isAnonKey = token === anon;
-  if (!isAnonKey) {
-    const asUser = createClient(url, anon, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false },
-    });
-    const { data, error } = await asUser.auth.getUser();
-    if (error || !data?.user) return json({ error: "invalid_token" }, 401);
+  // التوكن لازم يكون توكن مشروع صالح: توكن مستخدم، أو توكن بدور anon
+  // (المفتاح العام القديم أو الـpublishable الجديد — البوابة بتتحقق من التوقيع
+  // لما verify_jwt=true، وهنا بنتحقق من الشكل والدور).
+  // ملاحظة: مش بنقارن بـSUPABASE_ANON_KEY لأن الـenv بقى فيه الـpublishable
+  // الجديد بينما الباندل بيبعت الـanon JWT القديم.
+  let isGuest = false;
+  const asUser = createClient(url, anon, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+  const { data: userData, error: userError } = await asUser.auth.getUser();
+  if (userError || !userData?.user) {
+    const jwt = decodeJwtPayload(token);
+    if (jwt?.role !== "anon") return json({ error: "invalid_token" }, 401);
+    isGuest = true;
   }
 
   let payload: { image_base64?: string; content_type?: string; path?: string };
@@ -109,5 +129,5 @@ Deno.serve(async (req) => {
     return json({ error: "upload_failed", message: uploadError.message }, 500);
   }
 
-  return json({ path, bytes: bytes.byteLength, content_type: contentType });
+  return json({ path, bytes: bytes.byteLength, content_type: contentType, guest: isGuest });
 });
