@@ -2,7 +2,7 @@
   "expo": {
     "notification": {
       "icon": "./assets/notification-icon.png",
-      "color": "#3b82f6"
+      "color": "#E7C27A"
     },
     "scheme": "hokhub",
     "name": "HOK Hub",
