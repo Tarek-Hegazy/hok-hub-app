@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { isAppActive } from "../lib/appLifecycle";
-import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-native";
+import { View, Pressable, StyleSheet, Text, I18nManager } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
@@ -57,10 +57,12 @@ const TabBarButton = ({
   const tint = isFocused ? theme.barActive : theme.barIdle;
 
   return (
-    <TouchableOpacity
+    <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={styles.tabButton}
+      // TouchableOpacity's default activeOpacity is 0.2; keep the pressed state
+      // identical now that the press handling comes from Pressable.
+      style={({ pressed }) => [styles.tabButton, pressed && { opacity: 0.2 }]}
       onPress={onPress}
     >
       <View style={styles.iconWrap}>
@@ -81,15 +83,15 @@ const TabBarButton = ({
       <View
         style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]}
       />
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonProps) => (
-  <TouchableOpacity
+  <Pressable
     accessibilityRole="button"
     accessibilityLabel="الأحداث"
-    style={styles.centralButtonContainer}
+    style={({ pressed }) => [styles.centralButtonContainer, pressed && { opacity: 0.2 }]}
     onPress={onPress}
   >
     {/* الحلقة التانية (centralHalo) اتشالت: طارق شافها بوردر زيادة حوالين
@@ -111,7 +113,7 @@ const CentralTabButton = ({ onPress, theme, mode, isFocused }: CentralTabButtonP
       </LinearGradient>
     </View>
     <Text style={[styles.centralLabel, { color: theme.barActive }]}>الأحداث</Text>
-  </TouchableOpacity>
+  </Pressable>
 );
 
 const TAB_STRINGS: Record<string, string> = {
