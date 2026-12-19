@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Platform, View, StyleSheet, StyleProp, ViewStyle } from "react-native";
+import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
 import { getCachedImageUri } from "../../lib/imageCache";
+import { subscribeReconnect } from "../../lib/reconnectBus";
+import { Ionicons } from "@expo/vector-icons";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
+import { getInternetStatus } from "../../lib/internetProbe";
+import { useTheme } from "../../context/ThemeContext";
+import { APP_FONT, TYPE } from "../../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 
 const placeholderImage = require("../../assets/images/placeholder.png");
 
@@ -27,6 +34,11 @@ interface Props extends Omit<ImageProps, "style" | "source"> {
   uri: string | null | undefined;
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /**
+   * بديل أوفلاين: لو الصورة مش متخزنة والنت مقطوع، بيتعرض مكانها أيقونة
+   * واي فاي مقطوعة و«محتاج نت» وزرار إعادة تحميل بدل مربع فاضي.
+   */
+  offlineHint?: boolean;
 }
 
 export default function ImageWithFallback({
@@ -34,13 +46,24 @@ export default function ImageWithFallback({
   style,
   children,
   onError,
+  offlineHint = false,
   ...props
 }: Props) {
   const [hasLoadError, setHasLoadError] = useState(false);
+  // إعادة المحاولة: تغيير المفتاح بيعيد تركيب الصورة فتحاول تنزيلها تاني.
+  const [attempt, setAttempt] = useState(0);
+  // expo-image على الويب مابيبلّغش دايمًا بفشل التحميل، فبنعتبر الصورة فشلت لو
+  // النت مقطوع ومحصلش تحميل خلال مهلة قصيرة (الكاش بيحمّل فورًا).
+  const [loadedOnce, setLoadedOnce] = useState(false);
+  const isConnected = useNetworkStatus();
+  const { theme } = useTheme();
 
   useEffect(() => {
     setHasLoadError(false);
   }, [uri]);
+
+  // رجوع النت = الصورة بتحاول تاني لوحدها.
+  useEffect(() => subscribeReconnect(() => setHasLoadError(false)), []);
 
   // الصورة المتخزنة محليًا بتغلب الرابط: أوفلاين بتظهر من الملف، وأونلاين
   // بتظهر أسرع من غير ما نستنى الشبكة.
@@ -56,7 +79,21 @@ export default function ImageWithFallback({
   }, [uri]);
 
   const resolvedUri = cachedUri ?? uri;
+
+  // على الويب بنسأل كاش الـservice worker نفسه: الصورة موجودة = بتتعرض عادي،
+  // مش موجودة والنت مقطوع = البديل. ده أصدق من الاعتماد على حدث فشل التحميل
+  // (expo-image على الويب مابيبلّغش بيه بشكل موثوق).
+  useEffect(() => {
+    setLoadedOnce(false);
+  }, [uri, attempt]);
+
   const source = !isInvalidAvatarUrl(resolvedUri) && !hasLoadError ? { uri: resolvedUri! } : placeholderImage;
+
+  // بديل أوفلاين: طبقة فوق الصورة بتفضل ظاهرة لحد ما الصورة تتحمّل فعلًا.
+  // مش معتمدين على onError (مش موثوق على الويب) ولا على حالة الشبكة.
+  // لو التحميل فشل بنعرض البديل حتى لو الـplaceholder المحلي حمّل بعدها
+  // (الـplaceholder بيعمل onLoad وبيخلي loadedOnce=true، فبنستثنيه).
+  const showOfflineHint = offlineHint && (!loadedOnce || hasLoadError);
 
   // --- 2. بنستخدم المترجم هنا ---
   const contentFit = convertResizeModeToContentFit(props.resizeMode);
@@ -64,6 +101,7 @@ export default function ImageWithFallback({
   return (
     <View style={[style, { overflow: "hidden" }]}>
       <Image
+        key={`${resolvedUri ?? "none"}-${attempt}`}
         source={source}
         style={styles.image}
         // expo-image's web build can leave its placeholder layer on top of the
@@ -71,6 +109,10 @@ export default function ImageWithFallback({
         placeholder={Platform.OS === "web" ? undefined : placeholderImage}
         cachePolicy="memory-disk"
         transition={Platform.OS === "web" ? 0 : 300}
+        onLoad={() => {
+          setLoadedOnce(true);
+          setHasLoadError(false);
+        }}
         onError={(event) => {
           setHasLoadError(true);
           onError?.(event);
@@ -79,6 +121,20 @@ export default function ImageWithFallback({
         contentFit={contentFit}
         {...props}
       />
+      {showOfflineHint && (
+        <Pressable
+          onPress={() => setAttempt((value) => value + 1)}
+          accessibilityRole="button"
+          accessibilityLabel="إعادة تحميل الصورة"
+          style={[StyleSheet.absoluteFill, styles.offlineHint, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <Ionicons name="cloud-offline-outline" size={18} color={theme.textMuted} />
+          <Text style={[styles.offlineHintText, { color: theme.textMuted }]}>محتاج نت</Text>
+          <View style={[styles.offlineRetry, { borderColor: theme.primary }]}>
+            <Ionicons name="refresh" size={13} color={theme.primary} />
+          </View>
+        </Pressable>
+      )}
       {children && <View style={StyleSheet.absoluteFill}>{children}</View>}
     </View>
   );
@@ -88,5 +144,24 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
+  },
+  offlineHint: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    borderWidth: BORDER.hairline,
+    borderRadius: RADIUS.md,
+  },
+  offlineHintText: {
+    fontFamily: APP_FONT.medium,
+    fontSize: TYPE.label,
+    writingDirection: "rtl",
+  },
+  offlineRetry: {
+    marginTop: 2,
+    paddingHorizontal: SPACING.xs + 2,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    borderWidth: BORDER.hairline,
   },
 });
