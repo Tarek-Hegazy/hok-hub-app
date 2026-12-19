@@ -1,3 +1,4 @@
+import FilterControls from "../components/shared/FilterControls";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -390,22 +391,14 @@ export default function TeamsScreen() {
           ) : null}
         </View>
       </View>
-      <View style={styles.searchWrap}>
-        {search.length > 0 ? (
-          <TouchableOpacity onPress={() => setSearch("")} hitSlop={8}>
-            <Ionicons name="close-circle" size={20} color={theme.textMuted} />
-          </TouchableOpacity>
-        ) : (
-          <Ionicons name="search" size={17} color={theme.textMuted} />
-        )}
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          style={styles.searchInput}
-          placeholder="ابحث عن فريق بالاسم..."
-          placeholderTextColor={theme.textMuted}
-        />
-      </View>
+      {/* نفس كومبوننت البحث بتاع الأبطال والمعدات بالحرف — مش شكل شبيه. */}
+      <FilterControls
+        searchQuery={search}
+        setSearchQuery={setSearch}
+        filters={[]}
+        alwaysVisible
+        showClearButton={false}
+      />
       <View style={styles.tabsRow}>
         <TouchableOpacity
           style={[styles.tabButton, activeTab === "mine" && styles.tabButtonActive]}
