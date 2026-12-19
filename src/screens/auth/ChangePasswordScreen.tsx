@@ -10,6 +10,9 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import NoInternetState from "../../components/shared/NoInternetState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
@@ -21,6 +24,7 @@ import AuthField from "../../components/auth/AuthField";
 
 export default function ChangePasswordScreen() {
   const { theme } = useTheme();
+  const isConnected = useNetworkStatus();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<AppNavigationProp>();
   const email = useSelector((state: RootState) => state.auth.session?.user.email ?? "");
@@ -82,6 +86,14 @@ export default function ChangePasswordScreen() {
   };
 
   if (done) {
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState />
+      </ScreenContainer>
+    );
+  }
+
     return (
       <AuthScaffold
         title="تم تغيير كلمة المرور"

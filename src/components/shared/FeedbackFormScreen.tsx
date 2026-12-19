@@ -14,6 +14,8 @@ import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
 import ScreenContainer from "./ScreenContainer";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
+import NoInternetState from "./NoInternetState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { RootState } from "../../store/store";
 import { supabase } from "../../lib/supabaseClient";
@@ -48,6 +50,7 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
     initialCategory && (fixedLabel || initialCategory === "suggestion") ? initialCategory : "inquiry",
   );
   const { theme } = useTheme();
+  const isConnected = useNetworkStatus();
   const styles = createStyles(theme);
   const bottomPadding = useBottomSafeAreaPadding();
   const user = useSelector((state: RootState) => state.auth.session?.user);
@@ -92,6 +95,15 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
       setSubmitting(false);
     }
   };
+
+  // إرسال الطلب محتاج سيرفر، فمن غير نت بنقولها صريحة بدل فورم مش هيشتغل.
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

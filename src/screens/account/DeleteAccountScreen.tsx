@@ -15,6 +15,9 @@ import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import NoInternetState from "../../components/shared/NoInternetState";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -39,6 +42,7 @@ const KEPT_ITEMS = [
 
 export default function DeleteAccountScreen() {
   const { theme } = useTheme();
+  const isConnected = useNetworkStatus();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -149,6 +153,15 @@ export default function DeleteAccountScreen() {
       Toast.show({ type: "error", text1: "تأكيد جوجل فشل", text2: error instanceof Error ? error.message : "جرّب تاني." });
     }
   };
+
+  // حذف الحساب عملية سيرفر، فمن غير نت بنقولها صريحة.
+  if (isConnected === false) {
+    return (
+      <ScreenContainer>
+        <NoInternetState />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <View style={styles.container}>
