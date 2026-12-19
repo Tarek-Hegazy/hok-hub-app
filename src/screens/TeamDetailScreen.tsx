@@ -1,5 +1,6 @@
 import { orderMessagesAscending } from "../lib/chat";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isAppActive } from "../lib/appLifecycle";
 
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
 const OLDER_PAGE_SIZE = 50;
@@ -489,7 +490,9 @@ export default function TeamDetailScreen() {
     // ضاعت لو الـrealtime قطع، من غير ما نضرب السيرفر ٤ مرات في الدقيقة).
     // قناة الشات بتحط الرسائل الجديدة فورًا؛ البول ده شبكة أمان بس لو
     // الـsocket قطع (كان ٦٠ ثانية = طلب كل دقيقة بلا داعي).
-    const timer = setInterval(() => void loadMessages(), 300000);
+    const timer = setInterval(() => {
+      if (isAppActive()) void loadMessages();
+    }, 300000);
     return () => {
       void supabase.removeChannel(channel);
       clearInterval(timer);

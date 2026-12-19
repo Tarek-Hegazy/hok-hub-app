@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isAppActive } from "../lib/appLifecycle";
 import { View, TouchableOpacity, StyleSheet, Text, I18nManager } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -185,7 +186,9 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     };
     void check();
     // شارات الطلبات/الرسائل مش محتاجة دقة ٣٠ ثانية — ١٢٠ ثانية كفاية وبتوفر طلبات.
-    const timer = setInterval(() => void check(), 120000);
+    const timer = setInterval(() => {
+      if (isAppActive()) void check();
+    }, 120000);
     // Reading the chat or the requests screen must clear the dot immediately,
     // not on the next 30s tick.
     const unsubscribe = onTeamBadgesChanged(() => void check());

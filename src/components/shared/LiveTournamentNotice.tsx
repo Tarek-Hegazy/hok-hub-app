@@ -5,6 +5,7 @@
 // ١٥ ثانية، وبنسجّل إننا علنّاه عشان ميتكررش مع كل فتحة.
 
 import React, { useCallback, useEffect, useState } from "react";
+import { isAppActive } from "../../lib/appLifecycle";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigation/types";
@@ -57,7 +58,8 @@ export default function LiveTournamentNotice() {
     let alive = true;
     void check();
     const timer = setInterval(() => {
-      if (alive) void check();
+      // في الخلفية بنوقف السحب؛ بنرجع نسحب أول ما التطبيق يرجع للمقدمة.
+      if (alive && isAppActive()) void check();
     }, POLL_MS);
     return () => {
       alive = false;

@@ -7,6 +7,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { clearProfile, fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
 import { setSession } from "../store/slices/authSlice";
+import { useSystemBack } from "../hooks/useSystemBack";
+import { useAppResume } from "../hooks/useAppResume";
+import ConfirmationModal from "../components/shared/ConfirmationModal";
+import ResumeBanner from "../components/shared/ResumeBanner";
 import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
@@ -162,7 +166,7 @@ export default function RootNavigator() {
       }
     });
     return () => subscription.unsubscribe();
-  }, [dispatch]);
+  }, [dispatch, navigationRef]);
 
   // لينك hokhub://auth/callback: بنحوّل التوكنز لجلسة وبعدها نفتح شاشة كلمة مرور جديدة
   useEffect(
@@ -225,6 +229,23 @@ export default function RootNavigator() {
     };
   }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
 
+  // زرار رجوع النظام (أندرويد الفيزيائي / رجوع المتصفح): خطوة لورا، ولو إحنا
+  // على الهوم بيطلع كونفيرم الخروج.
+  const { confirmVisible, setConfirmVisible, exitApp } = useSystemBack(
+    navigationRef,
+    navigationReady && isInitialized,
+  );
+
+  // الرجوع من الخلفية: أقل من ١٠ دقايق بنفضل في نفس الشاشة، أكتر بنفتح من الأول.
+  const handleLongAway = useCallback(() => {
+    if (!navigationRef.isReady()) return;
+    navigationRef.resetRoot({
+      index: 0,
+      routes: [{ name: session ? "MainApp" : "GuestApp" }],
+    });
+  }, [navigationRef, session]);
+  const { resuming } = useAppResume(handleLongAway);
+
   // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
   const sessionUserId = session?.user?.id;
   useEffect(() => {
@@ -245,6 +266,7 @@ export default function RootNavigator() {
     };
   }, [sessionUserId, profileStatus, profileComplete, navigationReady, navigationRef]);
   return (
+    <>
     <NavigationContainer
       ref={navigationRef}
       onReady={() => setNavigationReady(true)}
@@ -317,5 +339,22 @@ export default function RootNavigator() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+    {/* كونفيرم الخروج من التطبيق: بيطلع بس لما زرار رجوع النظام يوصل للهوم. */}
+    <ConfirmationModal
+      visible={confirmVisible}
+      title="الخروج من التطبيق"
+      message="هل أنت متأكد إنك عايز تخرج من التطبيق؟"
+      confirmText="خروج"
+      cancelText="إلغاء"
+      destructive
+      onConfirm={() => {
+        setConfirmVisible(false);
+        exitApp();
+      }}
+      onCancel={() => setConfirmVisible(false)}
+    />
+    {/* بانر الرجوع من الخلفية. */}
+    <ResumeBanner visible={resuming} />
+    </>
   );
 }

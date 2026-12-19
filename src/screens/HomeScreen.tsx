@@ -1,6 +1,7 @@
 // src/screens/HomeScreen.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { isAppActive } from "../lib/appLifecycle";
 import {
   View,
   Text,
@@ -151,7 +152,7 @@ export default function HomeScreen() {
       let alive = true;
       void loadLiveTournament();
       const timer = setInterval(() => {
-        if (alive) void loadLiveTournament();
+        if (alive && isAppActive()) void loadLiveTournament();
       }, LIVE_TOURNAMENT_POLL_MS);
       return () => {
         alive = false;
