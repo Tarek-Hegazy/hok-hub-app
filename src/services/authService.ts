@@ -145,7 +145,15 @@ export const getCurrentAuthProvider = async () => {
 };
 
 export const signOut = async () => {
+  // كاش الحساب (البروفايل، الفرق، شات الفريق) بيتشال مع الخروج عشان
+  // الدخول بحساب تاني على نفس الجهاز مايعرضش بيانات اللي قبله.
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user.id;
   const { error } = await supabase.auth.signOut();
+  if (userId) {
+    const { purgeUserCache } = await import("../lib/offlineCache");
+    await purgeUserCache(userId);
+  }
   if (error) {
     showAppAlert("خطأ في تسجيل الخروج", error.message);
   }

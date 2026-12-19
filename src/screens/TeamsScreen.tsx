@@ -53,6 +53,7 @@ export default function TeamsScreen() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
   // فريقي وقائده — عشان زرار «إدارة» يظهر للمدير بس.
+  const userId = session?.user?.id ?? "";
   const myTeam = useMemo(() => teams.find((team) => team.id === myTeamId) ?? null, [teams, myTeamId]);
   const isMyTeamLeader = !!myTeam && !!session?.user?.id && myTeam.leader_id === session.user.id;
   const [teamUnread, setTeamUnread] = useState(0);
@@ -73,7 +74,7 @@ export default function TeamsScreen() {
   // أول حاجة: نعرض آخر قايمة محفوظة (لو موجودة) قبل أي طلب شبكة.
   useEffect(() => {
     let alive = true;
-    void readCache<Team[]>(CACHE_KEYS.teams).then((cached) => {
+    void readCache<Team[]>(CACHE_KEYS.teams(userId)).then((cached) => {
       if (alive && cached && cached.length) setTeams((current) => (current.length ? current : cached));
     });
     return () => {
@@ -125,7 +126,7 @@ export default function TeamsScreen() {
       ]);
       setTeams(list);
       // آخر قايمة ناجحة بتتحفظ عشان تتعرض من غير نت.
-      void saveCache(CACHE_KEYS.teams, list);
+      void saveCache(CACHE_KEYS.teams(userId), list);
       setMyTeamId(mine);
       if (mine && session?.user.id) {
         const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;

@@ -41,8 +41,10 @@ export async function removeCache(key: string): Promise<void> {
 
 /** مفاتيح الكاش المستخدمة، في مكان واحد عشان تفضل واضحة. */
 export const CACHE_KEYS = {
-  teams: "teams",
-  teamMessages: (teamId: string) => `team-messages:${teamId}`,
+  // كل مفتاح بيتخزن باسم صاحبه: تسجيل خروج ودخول بحساب تاني على نفس الجهاز
+  // مايعرضش بيانات الحساب اللي قبله.
+  teams: (userId: string) => `teams:${userId}`,
+  teamMessages: (userId: string, teamId: string) => `team-messages:${userId}:${teamId}`,
   communityEvents: "community-events",
   buildCompareItems: "build-compare-items",
   redeemCodes: "redeem-codes",
@@ -52,3 +54,14 @@ export const CACHE_KEYS = {
 export const TEAM_MESSAGES_CACHE_LIMIT = 50;
 /** آخر ٢٠ حدث مجتمع. */
 export const COMMUNITY_EVENTS_CACHE_LIMIT = 20;
+
+/** بيمسح كاش حساب معيّن (بيتنادى عند تسجيل الخروج). */
+export async function purgeUserCache(userId: string): Promise<void> {
+  await Promise.all([
+    removeCache(`teams:${userId}`),
+    removeCache(`profile:${userId}`),
+  ]);
+  const allKeys = await AsyncStorage.getAllKeys();
+  const messageKeys = allKeys.filter((key) => key.startsWith(`${PREFIX}team-messages:${userId}:`));
+  if (messageKeys.length) await AsyncStorage.multiRemove(messageKeys);
+}

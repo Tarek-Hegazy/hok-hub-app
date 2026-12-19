@@ -71,6 +71,7 @@ export default function TeamDetailScreen() {
   const settingsOnly = !!route.params.settingsOnly;
   const teamId: string = route.params.teamId;
   const session = useSelector((s: RootState) => s.auth.session);
+  const userId = session?.user?.id ?? "";
   const [team, setTeam] = useState<Team | null>(null);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
@@ -84,7 +85,7 @@ export default function TeamDetailScreen() {
   // أول ما الشات يفتح: نعرض آخر رسايل محفوظة قبل أي طلب شبكة.
   useEffect(() => {
     let alive = true;
-    void readCache<Message[]>(CACHE_KEYS.teamMessages(teamId)).then((cached) => {
+    void readCache<Message[]>(CACHE_KEYS.teamMessages(userId, teamId)).then((cached) => {
       if (alive && cached && cached.length) setMessages((current) => (current.length ? current : cached));
     });
     return () => {
@@ -224,7 +225,7 @@ export default function TeamDetailScreen() {
     // لو رجع ٢٠٠ بالظبط يبقى غالبًا فيه أقدم منهم.
     setHasOlder(rows.length >= 200);
     // آخر ٥٠ رسالة بتتحفظ عشان الشات يفتح من غير نت.
-    void saveCache(CACHE_KEYS.teamMessages(teamId), hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT));
+    void saveCache(CACHE_KEYS.teamMessages(userId, teamId), hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT));
     setMessagesLoading(false);
     // Mark as read up to the newest message the server returned. Using the
     // device clock here leaves the badge stuck whenever the phone clock runs
