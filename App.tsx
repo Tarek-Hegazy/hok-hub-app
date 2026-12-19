@@ -319,7 +319,11 @@ function AppContent() {
   );
 }
 
-I18nManager.forceRTL(true);
+// التطبيق مرسوم RTL يدويًا (row-reverse + writingDirection) في كل مكان، وده
+// اللي بيظهر صح على الويب. لما النظام بيفرض RTL على أندرويد (supportsRtl في
+// المانيفست + لغة الجهاز عربي) بيحصل قلب مزدوج، فبنقفل الاتجاه على LTR.
+I18nManager.allowRTL(false);
+I18nManager.forceRTL(false);
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
