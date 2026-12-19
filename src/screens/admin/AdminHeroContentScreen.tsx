@@ -17,16 +17,19 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  StyleProp,
+  TextStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
-import { useRoute } from "@react-navigation/native";
+import { RouteProp, useRoute } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
+import type { Hero } from "../../store/slices/heroesSlice";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import useHasPermission from "../../hooks/useHasPermission";
@@ -49,19 +52,22 @@ import {
   HeroOverridesByHero,
 } from "../../services/heroContentOverrides";
 
+/** نص عربي/إنجليزي جاي من الداتا: ممكن يكون كائن {ar,en} أو نص مباشر. */
+type Localized = { ar?: string | null; en?: string | null } | string | null;
+
 interface HeroRow {
   id: string;
-  name: any;
-  hero_title: any;
-  description: any;
-  playstyleGuide: any;
-  guideVideos: any;
-  skills: any;
-  role: any;
-  lane: any;
-  difficulty: any;
+  name: Localized;
+  hero_title: Localized;
+  description: Localized;
+  playstyleGuide: unknown;
+  guideVideos: unknown;
+  skills: unknown;
+  role: Hero["role"];
+  lane: Hero["lane"];
+  difficulty: Localized;
   image_url: string | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface SkillDraft {
@@ -94,14 +100,19 @@ const LIST_FIELDS: { key: ListFieldKey; label: string; hint?: string }[] = [
   { key: "weaknesses", label: "نقاط الضعف", hint: "سطر لكل نقطة" },
 ];
 
-const textOf = (value: any): string => {
+const textOf = (value: unknown): string => {
   if (!value) return "";
   if (typeof value === "string") return value;
-  return typeof value.ar === "string" ? value.ar : "";
+  if (typeof value === "object" && value !== null && "ar" in value) {
+    const ar = (value as { ar?: unknown }).ar;
+    return typeof ar === "string" ? ar : "";
+  }
+  return "";
 };
-const textEnOf = (value: any): string => {
-  if (!value || typeof value !== "object") return "";
-  return typeof value.en === "string" ? value.en : "";
+const textEnOf = (value: unknown): string => {
+  if (!value || typeof value !== "object" || !("en" in value)) return "";
+  const en = (value as { en?: unknown }).en;
+  return typeof en === "string" ? en : "";
 };
 
 // الوصف وأسلوب اللعب مخزّنين فيهم تاجات ألوان (color=#...). بنعرضهم من غير
@@ -129,8 +140,8 @@ const buildLabels = (originalValue: unknown, lines: string[]) => {
   const list = Array.isArray(raw)
     ? raw
     : raw && typeof raw === "object"
-      ? Array.isArray((raw as any).all)
-        ? (raw as any).all
+      ? Array.isArray((raw as { all?: unknown }).all)
+        ? (raw as { all: unknown[] }).all
         : [raw]
       : [];
   return lines.map((line, index) => {
@@ -163,7 +174,7 @@ const fieldHeight = (value: string, min = 96, max = 360): number => {
   return Math.min(max, Math.max(min, lines * 24 + 30));
 };
 
-function ColorPreview({ text, style }: { text: string; style?: any }) {
+function ColorPreview({ text, style }: { text: string; style?: StyleProp<TextStyle> }) {
   const segments = parseSkillDescription(text);
   return (
     <Text style={style}>
@@ -181,7 +192,7 @@ export default function AdminHeroContentScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const canEdit = useHasPermission("heroes.edit");
-  const route = useRoute<any>();
+  const route = useRoute<RouteProp<Record<string, { heroId?: string } | undefined>, string>>();
   const requestedHeroId: string | undefined = route?.params?.heroId
     ? String(route.params.heroId)
     : undefined;
@@ -267,7 +278,12 @@ export default function AdminHeroContentScreen() {
   const pick = (hero: HeroRow) => {
     const heroOverrides = overridesByHero[String(hero.id)] ?? {};
     // الفورم بيعرض القيمة الفعّالة (المعدّلة لو موجودة، وإلا الأصلية).
-    const effective = applyHeroOverrides(hero as any, heroOverrides) as HeroRow;
+    // HeroRow هو صف الداتا الخام؛ applyHeroOverrides متوقّع Hero، فبنمرّره بالشكل
+    // اللي بيقراه (نفس الحقول) ونرجّعه لصف تاني بعد الدمج.
+    const effective = applyHeroOverrides(
+      hero as unknown as Hero,
+      heroOverrides,
+    ) as unknown as HeroRow;
     setSelected(hero);
     setConfirmReset(false);
     const raw = {
@@ -311,16 +327,16 @@ export default function AdminHeroContentScreen() {
       weaknesses: linesOf(effective.weaknesses),
     });
     const rawSkills = Array.isArray(effective.skills) ? effective.skills : [];
-    setRawSkillDesc(rawSkills.map((skill: any) => textOf(skill?.description ?? skill?.skillDesc)));
+    setRawSkillDesc(rawSkills.map((skill) => textOf(skill?.description ?? skill?.skillDesc)));
     setSkills(
-      rawSkills.map((skill: any) => ({
+      rawSkills.map((skill) => ({
         nameAr: textOf(skill?.name ?? skill?.skillName),
         descAr: stripColorTags(textOf(skill?.description ?? skill?.skillDesc)),
       })),
     );
     const rawVideos = Array.isArray(effective.guideVideos) ? effective.guideVideos : [];
     setVideos(
-      rawVideos.map((video: any) => ({
+      rawVideos.map((video) => ({
         youtubeId: (video?.youtubeId ?? video?.videoId ?? "") as string,
         title: textOf(video?.title),
       })),
@@ -354,8 +370,8 @@ export default function AdminHeroContentScreen() {
       return;
     }
     setSaving(true);
-    const original = selected as Record<string, any>;
-    const merge = (old: any, ar: string, en: string) => {
+    const original = selected as Record<string, unknown>;
+    const merge = (old: unknown, ar: string, en: string) => {
       const base = old && typeof old === "object" ? old : {};
       return { ...base, ar: ar.trim(), en: en.trim() };
     };
@@ -368,7 +384,7 @@ export default function AdminHeroContentScreen() {
         title: video.title.trim() || (existingVideos[index]?.title ?? null),
       }));
     const existingSkills = Array.isArray(original.skills) ? original.skills : [];
-    const nextSkills = existingSkills.map((skill: any, index: number) => {
+    const nextSkills = existingSkills.map((skill, index: number) => {
       const draft = skills[index];
       if (!draft) return skill;
       const rawDesc = rawSkillDesc[index] ?? "";
