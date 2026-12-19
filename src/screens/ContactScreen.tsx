@@ -366,7 +366,7 @@ export default function ContactScreen() {
             value={email}
             onChangeText={signedInEmail ? undefined : setGuestEmail}
             editable={!signedInEmail}
-            style={[styles.input, !!signedInEmail && styles.inputLocked]}
+            style={[styles.input, styles.inputEmail, !!signedInEmail && styles.inputLocked]}
             placeholder="name@example.com"
             placeholderTextColor={theme.textMuted}
             keyboardType="email-address"
@@ -646,6 +646,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       writingDirection: "rtl",
     },
+    // الإيميل إنجليزي: بيتكتب من الشمال زي حقول الدخول.
+    inputEmail: { textAlign: "left", writingDirection: "ltr" },
     input: {
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: SPACING.md,
