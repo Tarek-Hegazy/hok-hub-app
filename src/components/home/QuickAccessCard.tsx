@@ -24,7 +24,6 @@ export default function QuickAccessCard({
   title,
   imageUri,
   onPress,
-  viewCount,
   imageSource,
   subtitle,
 }: Props) {

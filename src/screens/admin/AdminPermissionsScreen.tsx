@@ -92,7 +92,7 @@ export default function AdminPermissionsScreen() {
       ]);
       setCatalog(rows);
       setValues(current);
-    } catch (error) {
+    } catch {
       setCatalog([]);
       setValues({});
       setLoadError("مقدرتش أقرأ جدول الصلاحيات. جرّب تحديث الصفحة أو كلم المسؤول.");
@@ -145,7 +145,7 @@ export default function AdminPermissionsScreen() {
     setSavingKey(row.key);
     try {
       await setAccountTypePermission(accountType, row.key, next);
-    } catch (error) {
+    } catch {
       setValues((current) => ({ ...current, [row.key]: previous }));
       Toast.show({ type: "error", text1: "مش اتحفظ", text2: "الصلاحية رجعت زي ما كانت." });
     } finally {

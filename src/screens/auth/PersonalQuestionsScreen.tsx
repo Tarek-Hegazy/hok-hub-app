@@ -73,7 +73,7 @@ export default function PersonalQuestionsScreen() {
 
       setLoading(false);
       navigation.navigate("GameplayQuestions");
-    } catch (err: any) {
+    } catch {
       setLoading(false);
       setAlertInfo({
         title: "خطأ",

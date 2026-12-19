@@ -259,7 +259,7 @@ export default function AdminCarouselScreen() {
             )}
           </TouchableOpacity>
 
-          {!!draft.image_url ? (
+          {draft.image_url ? (
             <>
               <View
                 style={styles.previewWrap}
@@ -272,7 +272,7 @@ export default function AdminCarouselScreen() {
                 {...dragPan.panHandlers}
               >
                 <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
-                {!!draft.button_text ? (
+                {draft.button_text ? (
                   <View
                     pointerEvents="none"
                     style={[

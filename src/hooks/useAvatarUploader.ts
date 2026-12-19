@@ -107,7 +107,7 @@ export function useAvatarUploader() {
       if (oldPath?.startsWith(`${user.id}/`) && oldPath !== filePath) {
         try {
           await supabase.storage.from("avatars").remove([oldPath]);
-        } catch (removeError) {
+        } catch {
           // Avatar persistence succeeded; cleanup failures are non-blocking.
         }
       }
@@ -118,7 +118,7 @@ export function useAvatarUploader() {
       if (uploadedPath) {
         try {
           await supabase.storage.from("avatars").remove([uploadedPath]);
-        } catch (cleanupError) {
+        } catch {
           // Keep the original upload error as the result.
         }
       }

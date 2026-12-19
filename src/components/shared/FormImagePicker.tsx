@@ -65,7 +65,7 @@ export default function FormImagePicker({
     onPickerOpen(); // (بلغ الشاشة الرئيسية إننا بنفتح)
 
     try {
-      let result = await ImagePicker.launchImageLibraryAsync({
+      const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [1, 1],
@@ -77,7 +77,7 @@ export default function FormImagePicker({
         setSelectedImageUri(uri);
         onImageSelected(uri);
       }
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",

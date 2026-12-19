@@ -226,7 +226,7 @@ export default function AdminFreeScreen() {
                 placeholderTextColor={theme.textMuted}
                 autoCapitalize="none"
               />
-              {!!draft.image_url ? (
+              {draft.image_url ? (
                 <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
               ) : null}
             </>

@@ -34,6 +34,20 @@ export default function OfferDetailScreen() {
   const offer = useSelector((state: RootState) =>
     state.chargeOffers.offers.find((o) => o.id === offerId),
   );
+  const allPaymentOptions = useSelector(
+    (state: RootState) => state.paymentOptions.options,
+  );
+
+  // --- 🔹 1. (هنا التعديل الأهم) 🔹 ---
+  // (بقى عندنا state واحد بس للصورة اللي هندوس عليها)
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+
+  // (المودل دايما هياخد لستة فيها صورة واحدة بس، اللي هي دي)
+  const modalImages = useMemo(() => {
+    if (!selectedImageUrl) return [];
+    return [{ url: selectedImageUrl }];
+  }, [selectedImageUrl]);
+
   if (status === "loading" || status === "idle") {
     // أوفلاين ومفيش نسخة محفوظة من العرض: مفيش أي حاجة هتوصل، فبدل اللودر
     // الأبدي بنعرض حالة «مفيش اتصال» المشتركة. لو فيه كاش، اللودر بيكمّل عادي.
@@ -50,19 +64,6 @@ export default function OfferDetailScreen() {
       </View>
     );
   }
-  const allPaymentOptions = useSelector(
-    (state: RootState) => state.paymentOptions.options,
-  );
-
-  // --- 🔹 1. (هنا التعديل الأهم) 🔹 ---
-  // (بقى عندنا state واحد بس للصورة اللي هندوس عليها)
-  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
-
-  // (المودل دايما هياخد لستة فيها صورة واحدة بس، اللي هي دي)
-  const modalImages = useMemo(() => {
-    if (!selectedImageUrl) return [];
-    return [{ url: selectedImageUrl }];
-  }, [selectedImageUrl]);
   // --- ----------------------- ---
 
   // (باقي الدوال زي ما هي)

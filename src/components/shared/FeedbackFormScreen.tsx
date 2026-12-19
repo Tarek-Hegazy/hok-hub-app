@@ -44,7 +44,7 @@ const FIXED_CATEGORY_LABELS: Record<string, string> = {
   data_request: "طلب نسخة من بياناتي",
 };
 
-export default function FeedbackFormScreen({ category: initialCategory, title, description, submitLabel }: Props) {
+export default function FeedbackFormScreen({ category: initialCategory, description, submitLabel }: Props) {
   const fixedLabel = initialCategory ? FIXED_CATEGORY_LABELS[initialCategory] : undefined;
   const [category, setCategory] = useState<string>(
     initialCategory && (fixedLabel || initialCategory === "suggestion") ? initialCategory : "inquiry",
@@ -89,7 +89,7 @@ export default function FeedbackFormScreen({ category: initialCategory, title, d
         text1: "تم إرسال رسالتك",
         text2: "شكراً لمساهمتك في تحسين HOK Hub.",
       });
-    } catch (error) {
+    } catch {
       Toast.show({ type: "error", text1: "تعذر الإرسال", text2: "تحقق من اتصالك وحاول مرة أخرى." });
     } finally {
       setSubmitting(false);

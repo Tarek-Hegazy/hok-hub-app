@@ -493,7 +493,7 @@ export default function ShopManagementScreen() {
 // 🔹 6. (تعديل دالة الستايلز) 🔹
 const getStyles = (
   theme: ThemeColors,
-  errors: Record<string, string>, // (بقت بتاخد الأخطاء)
+  _errors: Record<string, string>, // (بقت بتاخد الأخطاء)
 ) =>
   StyleSheet.create({
     container: {

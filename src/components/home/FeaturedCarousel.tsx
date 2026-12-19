@@ -174,7 +174,7 @@ export default function FeaturedCarousel() {
         await Linking.openURL(item.action_value);
         return;
       }
-    } catch (error) {
+    } catch {
     }
   };
 

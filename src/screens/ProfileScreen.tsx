@@ -317,7 +317,7 @@ export default function ProfileScreen() {
       // (لو إنت عامل الـ Auth flow صح، التطبيق المفروض
       // هيعمل ده لوحده لأنه هيلاقي البروفايل بقى null)
       // navigation.navigate('Login');
-    } catch (error: any) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "فشل تسجيل الخروج",

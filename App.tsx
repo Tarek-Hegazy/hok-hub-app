@@ -230,7 +230,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "app_promotions" },
-            (payload) => {
+            (_payload) => {
               dispatch(fetchActiveEvents());
             },
           )
@@ -243,7 +243,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "payment_options" },
-            (payload) => {
+            (_payload) => {
               dispatch(fetchAllPaymentOptions());
             },
           )
@@ -257,7 +257,7 @@ function RealtimeManager() {
           .on(
             "postgres_changes",
             { event: "*", schema: "public", table: "charge_offers" },
-            (payload) => {
+            (_payload) => {
               dispatch(fetchAllChargeOffers());
             },
           )

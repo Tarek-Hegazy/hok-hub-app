@@ -59,7 +59,7 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
   );
 }
 
-const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
+const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
       flexDirection: "row-reverse",

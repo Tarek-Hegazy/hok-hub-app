@@ -72,7 +72,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
     try {
       await Clipboard.setStringAsync(author.short_id);
       Toast.show({ type: "success", text1: "تم نسخ المعرّف", text2: `ID: ${author.short_id}` });
-    } catch (error) {
+    } catch {
       Toast.show({ type: "error", text1: "تعذر نسخ المعرّف", text2: "حاول مرة أخرى." });
     }
   };

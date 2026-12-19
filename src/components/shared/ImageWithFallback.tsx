@@ -5,8 +5,6 @@ import { isInvalidAvatarUrl } from "../../utils/avatar";
 import { cacheImageOnView, getCachedImageUri } from "../../lib/imageCache";
 import { subscribeReconnect } from "../../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
-import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import { getInternetStatus } from "../../lib/internetProbe";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
@@ -60,7 +58,6 @@ export default function ImageWithFallback({
   // expo-image على الويب مابيبلّغش دايمًا بفشل التحميل، فبنعتبر الصورة فشلت لو
   // النت مقطوع ومحصلش تحميل خلال مهلة قصيرة (الكاش بيحمّل فورًا).
   const [loadedOnce, setLoadedOnce] = useState(false);
-  const isConnected = useNetworkStatus();
   const { theme } = useTheme();
 
   useEffect(() => {

@@ -50,7 +50,7 @@ export const uploadImage = async (
     } = supabase.storage.from(bucketName).getPublicUrl(filePath);
 
     return publicUrl;
-  } catch (error) {
+  } catch {
     throw new Error("فشل رفع الصورة");
   }
 };

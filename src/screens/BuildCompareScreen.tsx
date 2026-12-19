@@ -36,15 +36,6 @@ export default function BuildCompareScreen() {
       });
   }, []);
 
-  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي.
-  if (isConnected === false && items.length === 0) {
-    return (
-      <ScreenContainer>
-        <NoInternetState onRetry={() => undefined} />
-      </ScreenContainer>
-    );
-  }
-
   const totals = (build: (Item | null)[]) => {
     const map = new Map<string, { value: number; pct: boolean }>();
     let cost = 0;
@@ -54,7 +45,7 @@ export default function BuildCompareScreen() {
       (item.attributes || []).forEach((attr: any) => {
         const name = ar(attr.name);
         const raw = String(attr.value || "");
-        const num = parseFloat(raw.replace(/[^0-9.\-]/g, "")) || 0;
+        const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
         const cur = map.get(name) || { value: 0, pct: raw.includes("%") };
         cur.value += num;
         map.set(name, cur);
@@ -64,6 +55,16 @@ export default function BuildCompareScreen() {
   };
   const ta = useMemo(() => totals(a), [a]);
   const tb = useMemo(() => totals(b), [b]);
+
+  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي.
+  if (isConnected === false && items.length === 0) {
+    return (
+      <ScreenContainer>
+        <NoInternetState onRetry={() => undefined} />
+      </ScreenContainer>
+    );
+  }
+
   const statNames = [...new Set([...ta.map.keys(), ...tb.map.keys()])];
 
   const slots = (build: (Item | null)[], side: "a" | "b", title: string) => (

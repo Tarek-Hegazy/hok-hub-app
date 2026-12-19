@@ -62,7 +62,7 @@ export default function UsernameScreen() {
         aspect: [1, 1],
         quality: 0.5,
       });
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -97,7 +97,7 @@ export default function UsernameScreen() {
         try {
           const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
           if (oldFilePath?.startsWith(`${user.id}/`)) await supabase.storage.from("avatars").remove([oldFilePath]);
-        } catch (deleteError) {
+        } catch {
         }
       }
 
@@ -118,7 +118,7 @@ export default function UsernameScreen() {
       if (!publicUrl) throw new Error("لم يتم العثور على رابط الصورة العام.");
 
       dispatch(setAvatarUrl(publicUrl));
-    } catch (err: any) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",
@@ -203,7 +203,7 @@ export default function UsernameScreen() {
 
       setLoading(false);
       navigation.navigate("PersonalQuestions");
-    } catch (err: any) {
+    } catch {
       setLoading(false);
       Toast.show({
         type: "error",

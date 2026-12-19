@@ -75,7 +75,7 @@ export const ADMIN_NAME_ON_IMAGE = "#E0564C";
 
 export function getAdminNameStyle(
   theme: ThemeColors,
-  variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
+  _variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
   /** الاسم واقف على صورة/سكريم، فبياخد ظل عشان يفضل مقروء. */
   onImage = false,
   /** وضع الثيم: اللون بيتغير مع الوضع زي الجدول (light/dark). */

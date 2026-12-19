@@ -136,7 +136,7 @@ export default function EquipmentHeroRadialDiagram({
           height={height}
           style={StyleSheet.absoluteFill}
         >
-          {positions.map(({ heroId, angle, x, y, radius: orbitRadius }) => {
+          {positions.map(({ heroId, angle, radius: orbitRadius }) => {
             const ux = Math.cos(angle);
             const uy = Math.sin(angle);
             const avatarEdgeRadius = orbitRadius - avatarSize / 2;

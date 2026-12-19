@@ -67,7 +67,7 @@ export default function MultiImagePicker({
     onPickerOpen(); // (بلغ الشاشة الرئيسية إننا بنفتح)
 
     try {
-      let result = await ImagePicker.launchImageLibraryAsync({
+      const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: false,
         quality: 0.8,
@@ -79,7 +79,7 @@ export default function MultiImagePicker({
         setImageUris(newUris);
         onImagesChanged(newUris);
       }
-    } catch (e) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "خطأ",

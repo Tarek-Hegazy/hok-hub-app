@@ -21,6 +21,7 @@ interface Props {
 }
 
 function cleanComboTitle(value: string): string {
+        // eslint-disable-next-line no-control-regex -- بنشيل محارف التحكم من نص السكل (تنضيف مقصود).
   return decodeUnicodeEscapes(value).replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f]/g, " ").trim();
 }
 
