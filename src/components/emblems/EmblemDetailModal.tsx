@@ -71,7 +71,11 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
           <Pressable style={styles.modalContainer}>
             <View style={styles.header}>
               <View style={styles.iconWrapper}>
-                <RoleIcon name={localizedText(emblem.name, "")} style={styles.emblemImage} />
+                <RoleIcon
+                name={localizedText(emblem.name, "")}
+                id={emblem.id}
+                style={styles.emblemImage}
+              />
               </View>
               <View style={styles.headerText}>
                 <Text style={styles.title} numberOfLines={2}>

@@ -25,7 +25,11 @@ export default function EmblemCard({ emblem, onPress }: Props) {
       style={styles.container}
       onPress={onPress}
     >
-      <RoleIcon name={localizedText(emblem.name, "")} style={styles.icon} />
+      <RoleIcon
+        name={localizedText(emblem.name, "")}
+        id={emblem.id}
+        style={styles.icon}
+      />
 
       <Text style={styles.name} numberOfLines={2}>
         {localizedText(emblem.name, "ميزة")}
