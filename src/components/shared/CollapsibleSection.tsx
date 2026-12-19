@@ -92,14 +92,14 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       paddingHorizontal: 13,
       paddingVertical: 10,
 
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       backgroundColor: theme.surfaceElevated,
     },
 
     titleContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       gap: 10,

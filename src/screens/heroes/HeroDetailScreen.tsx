@@ -431,7 +431,7 @@ const createStyles = (theme: ThemeColors) =>
 
       zIndex: 1000,
 
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       justifyContent: "space-between",
 
@@ -483,7 +483,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.border,
     },
-    collapsedBadges: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 4 },
+    collapsedBadges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 4 },
     collapsedBadge: {
       backgroundColor: theme.surfaceElevated,
       borderWidth: BORDER.hairline,
@@ -494,7 +494,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
     },
 
@@ -504,7 +504,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     collapsedTitleRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
     },
@@ -542,7 +542,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingBottom: 20,
     },
     tabs: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       padding: 0,
       marginTop: 4,
       marginBottom: 8,
@@ -553,7 +553,7 @@ const createStyles = (theme: ThemeColors) =>
     tab: {
       minHeight: 36,
       flex: 1,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: SPACING.xs,

@@ -489,7 +489,7 @@ const getStyles = (
       textAlign: "center",
     },
     switchContainer: {
-      flexDirection: "row", // 🔹 (عدلتها لـ row-reverse)
+      flexDirection: "row-reverse", // 🔹 (عدلتها لـ row-reverse)
       justifyContent: "space-between",
       alignItems: "center",
       marginBottom: 16,
@@ -528,7 +528,7 @@ const getStyles = (
     },
     // (ستايل رسالة الخطأ اللي تحت المكونات)
     pricingRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       gap: 8,
       alignItems: "flex-start",
     },

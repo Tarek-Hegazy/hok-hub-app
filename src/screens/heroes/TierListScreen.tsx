@@ -175,7 +175,7 @@ export default function TierListScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { padding: 15, paddingBottom: 40, backgroundColor: theme.background, flexGrow: 1 },
-    filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
+    filters: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
     chipActiveLane: {},
     chip: {
       borderWidth: 1,
@@ -190,7 +190,7 @@ const createStyles = (theme: ThemeColors) =>
     chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
     chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
     chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
-    headRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 15 },
+    headRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, marginBottom: 15 },
     subtitle: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textSecondary,
@@ -215,7 +215,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "flex-start",
       marginBottom: 12,
       backgroundColor: theme.surface,
@@ -237,7 +237,7 @@ const createStyles = (theme: ThemeColors) =>
     badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
     badgeTextCompact: { fontSize: 13 },
     stripScroll: { flex: 1 },
-    strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 4 },
+    strip: { flexDirection: "row-reverse", gap: 8, alignItems: "center", paddingHorizontal: 4 },
     heroStrip: { width: 46, alignItems: "center" },
     imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
     nameStrip: {
@@ -249,7 +249,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 2,
       writingDirection: "rtl",
     },
-    grid: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
     hero: { width: 56, alignItems: "center" },
     img: { width: 52, height: 52, borderRadius: RADIUS.md },
     name: {

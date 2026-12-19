@@ -193,7 +193,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 6,
     },
     cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.goldWash },
-    topRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+    topRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     title: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", flexShrink: 1 },
     dot: { width: 8, height: 8, borderRadius: RADIUS.pill, backgroundColor: theme.error },
     date: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left", flex: 1 },
@@ -204,7 +204,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    actions: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm, marginTop: 2 },
+    actions: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm, marginTop: 2 },
     pill: {
       minHeight: 36,
       paddingHorizontal: SPACING.md,
@@ -225,7 +225,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xl,
     },
     errorRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       margin: SPACING.lg,

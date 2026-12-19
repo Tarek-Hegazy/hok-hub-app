@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     minHeight: 76,
     borderRadius: RADIUS.md,
     padding: SPACING.sm,
-    flexDirection: "row-reverse",
+    flexDirection: "row",
     alignItems: "center",
     gap: SPACING.md,
   },
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   line: { width: "72%", height: 14, borderRadius: RADIUS.pill },
   lineShort: { width: "48%", height: 11, borderRadius: RADIUS.pill },
   grid: {
-    flexDirection: "row-reverse",
+    flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     padding: SPACING.md,

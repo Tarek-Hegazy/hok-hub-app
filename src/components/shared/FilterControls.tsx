@@ -156,7 +156,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       overflow: "hidden",
     },
     searchContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       backgroundColor: theme.card,
       borderRadius: RADIUS.md,
@@ -184,7 +184,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       height: 0,
     },
     filterRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       paddingHorizontal: 15,
       marginTop: compact ? 6 : 10,

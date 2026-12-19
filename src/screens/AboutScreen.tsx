@@ -139,7 +139,7 @@ const createStyles = (theme: ThemeColors) =>
     root: { flex: 1, backgroundColor: theme.background },
     content: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: SPACING.sm },
     heroCard: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.md,
       padding: SPACING.md,
@@ -186,7 +186,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     linkRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: 48,
@@ -212,7 +212,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    cardHead: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+    cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     iconDisc: {
       width: 28,
       height: 28,

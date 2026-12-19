@@ -250,7 +250,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       backgroundColor: "rgba(204,156,83,0.14)",
     },
     userInfoContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-end",
       paddingHorizontal: 20,
       gap: 15,
@@ -275,7 +275,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
     },
     userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 7 },
     nameAndBadgeContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },
@@ -302,7 +302,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       overflow: "hidden",
     },
     signInPill: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 4,
       paddingHorizontal: 10,
@@ -317,12 +317,12 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       writingDirection: "rtl",
     },
     rankAndIdRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },
     rankBadge: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       maxWidth: 150,
@@ -343,7 +343,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       flexShrink: 1,
     },
     idContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       backgroundColor: "rgba(0,0,0,0.62)",

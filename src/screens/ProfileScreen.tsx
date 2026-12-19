@@ -451,14 +451,14 @@ const createStyles = (theme: ThemeColors) =>
     // مسافة واضحة بين صف الاسم وصف البادجات التلاتة.
     profileTopBlock: { paddingHorizontal: 15, paddingTop: 14 },
     sectionHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
       marginTop: 10,
       marginBottom: 6,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",
       gap: 8,
     },

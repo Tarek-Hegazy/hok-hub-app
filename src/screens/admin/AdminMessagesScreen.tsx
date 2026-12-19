@@ -247,7 +247,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 6,
     },
     cardUnread: { borderColor: theme.goldBorder, backgroundColor: theme.goldWash },
-    topRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+    topRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     typeChip: {
       paddingHorizontal: SPACING.sm,
       paddingVertical: 3,
@@ -268,7 +268,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     imageRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       padding: 6,
@@ -281,9 +281,9 @@ const createStyles = (theme: ThemeColors) =>
     imageText: { flex: 1 },
     imageTitle: { ...TYPOGRAPHY.caption, color: theme.textPrimary, textAlign: "right" },
     imageHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-    actionRow: { flexDirection: "row", justifyContent: "flex-start" },
+    actionRow: { flexDirection: "row-reverse", justifyContent: "flex-start" },
     deleteButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 4,
       minHeight: 36,
@@ -301,7 +301,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xl,
     },
     errorRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       margin: SPACING.lg,

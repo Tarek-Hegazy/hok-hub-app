@@ -295,7 +295,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.md },
     noteBanner: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       borderRadius: RADIUS.md,
@@ -315,7 +315,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     homeSectionRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 8,
@@ -323,7 +323,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     homeSectionText: { flex: 1, minWidth: 0, gap: 2 },
     homeSectionActions: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       flexShrink: 0,
@@ -347,7 +347,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     divider: { borderTopWidth: BORDER.hairline, borderTopColor: theme.goldHairline },
     row: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.md,
       paddingHorizontal: SPACING.md,

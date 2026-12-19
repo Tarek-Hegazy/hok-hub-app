@@ -419,7 +419,7 @@ export default function TeamsScreen() {
     <ScreenContainer>
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={{ flexDirection: "row-reverse", gap: 8 }}>
           {isMyTeamLeader ? (
             <TouchableOpacity
               style={styles.manageButton}
@@ -881,7 +881,7 @@ export default function TeamsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     header: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-start",
       justifyContent: "space-between",
       paddingHorizontal: 15,
@@ -889,7 +889,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary },
     createButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 4,
       height: 34,
@@ -898,7 +898,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.primaryFill,
     },
     manageButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       height: 34,
@@ -916,7 +916,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     createText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
     filterRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       gap: 7,
       paddingHorizontal: 15,
@@ -932,8 +932,8 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       backgroundColor: "transparent",
     },
-    chipWithIcon: { flexDirection: "row", gap: 4 },
-    nameRow: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
+    chipWithIcon: { flexDirection: "row-reverse", gap: 4 },
+    nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, maxWidth: "100%" },
     countryChip: {
       ...TYPOGRAPHY.caption,
       color: theme.textPrimary,
@@ -946,7 +946,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     pickerField: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 50,
@@ -975,7 +975,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingBottom: 10,
     },
     myCard: { borderColor: theme.primary + "A6" },
-    cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+    cardTop: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
     teamImage: {
       width: 44,
       height: 44,
@@ -1034,7 +1034,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    rolesRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 7 },
+    rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
     roleChip: {
       fontSize: TYPE.caption,
       lineHeight: 18,
@@ -1101,7 +1101,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     requestsText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
     searchWrap: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       marginHorizontal: 15,
@@ -1122,7 +1122,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 6,
     },
     sentButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 5,
@@ -1135,7 +1135,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     sentText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
     imagePick: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       borderWidth: 1,
@@ -1152,7 +1152,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     imagePickText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-    tabsRow: { flexDirection: "row", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
+    tabsRow: { flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 },
     tabButton: {
       flex: 1,
       height: 32,
@@ -1176,7 +1176,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     requestRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       backgroundColor: theme.surface,
@@ -1185,8 +1185,8 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 14,
       padding: 12,
     },
-    cardRow: { flexDirection: "row", alignItems: "center", gap: 9 },
-    metaRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+    cardRow: { flexDirection: "row-reverse", alignItems: "center", gap: 9 },
+    metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
     metaText: {
       fontSize: TYPE.caption,
       lineHeight: 15,
@@ -1200,7 +1200,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary + "52",
     },
     cardFoot: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 7,
@@ -1208,7 +1208,7 @@ const createStyles = (theme: ThemeColors) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.border,
     },
-    leaderRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+    leaderRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     leaderLabel: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
-    footMine: { flexDirection: "row", alignItems: "center", gap: 8 },
+    footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   });

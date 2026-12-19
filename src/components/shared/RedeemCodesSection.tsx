@@ -87,7 +87,7 @@ export default function RedeemCodesSection() {
               Toast.show({ type: "success", text1: "تم نسخ الكود" });
             }}
             style={{
-              flexDirection: "row",
+              flexDirection: "row-reverse",
               alignItems: "center",
               justifyContent: "space-between",
               gap: 10,
@@ -119,7 +119,7 @@ export default function RedeemCodesSection() {
               {!!c.expires_at && (
                 <View
                   style={{
-                    flexDirection: "row",
+                    flexDirection: "row-reverse",
                     alignItems: "center",
                     gap: 4,
                     marginTop: 3,

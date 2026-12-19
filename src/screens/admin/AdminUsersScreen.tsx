@@ -294,7 +294,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     searchWrap: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       marginHorizontal: SPACING.lg,
@@ -323,12 +323,12 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: SPACING.sm,
       gap: SPACING.sm,
     },
-    top: { flexDirection: "row", alignItems: "center", gap: SPACING.md },
+    top: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.md },
     info: { flex: 1, alignItems: "flex-end", gap: 2 },
-    nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+    nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
     username: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
     meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
-    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+    chipRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
     chip: {
       minHeight: 36,
       paddingHorizontal: SPACING.md,
@@ -361,7 +361,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xl,
     },
     errorRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       margin: SPACING.lg,

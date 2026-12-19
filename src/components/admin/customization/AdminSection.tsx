@@ -54,7 +54,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: SPACING.md,
     },
     header: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-start",
       gap: SPACING.sm,
     },

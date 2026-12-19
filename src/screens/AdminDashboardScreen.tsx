@@ -241,7 +241,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
     },
     grid: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       gap: SPACING.md,
     },

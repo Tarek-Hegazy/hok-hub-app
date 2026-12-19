@@ -444,7 +444,7 @@ export default function HomeScreen() {
           ))}
         </View>
         {toolSections.length > 0 || sectionsLoading ? <View style={styles.divider} /> : null}
-        <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+        <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
           {sectionsLoading
             ? // سكلتون لصف الكروت الصغيرة: ٣ بلوكات بنفس مقاس كارت الأداة.
               Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
@@ -477,7 +477,7 @@ const createStyles = (theme: ThemeColors) =>
     editRow: { alignItems: "flex-start", marginTop: 8 },
     liveCardRow: { marginTop: 10 },
     freeBanner: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: 64,
@@ -507,14 +507,14 @@ const createStyles = (theme: ThemeColors) =>
     editRowInline: { marginStart: 10 },
     sectionHead: {
       // العنوان على ناحية و«عرض المزيد» على الناحية التانية.
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 6,
       marginBottom: 8,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",
       gap: 8,
     },
@@ -541,7 +541,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     gridContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       marginHorizontal: -6,
     },
@@ -573,11 +573,11 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 2,
       backgroundColor: theme.goldHairline,
     },
-    sectionHeadTail: { flexDirection: "row", alignItems: "center", gap: 6 },
+    sectionHeadTail: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     // نص + سهم بس، من غير بوردر ولا خلفية (الشاشة بقت مليانة بدجات).
     // الشكل القديم (pill) مسيبه تحت معلّق للرجوع بسطر واحد.
     moreButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 3,
       minHeight: 30,

@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     // Stated, not inherited: native flips `row` under RTL, the web build does
     // not, so الرئيسية sits on the right on both instead of mirroring between them.
-    flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
+    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
     paddingTop: SPACING.xs,
   },
   tabButton: {

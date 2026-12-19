@@ -229,7 +229,7 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     tabsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
 
       gap: 8,
@@ -270,7 +270,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     itemsGrid: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",
@@ -296,7 +296,7 @@ function createStyles(theme: ThemeColors) {
     },
     aiButton: {
       display: "none",
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       alignItems: "center",
 
@@ -338,7 +338,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     arcanaList: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       justifyContent: "center",
       flexWrap: "wrap",
 
@@ -437,7 +437,7 @@ function createStyles(theme: ThemeColors) {
       shadowOffset: { width: 0, height: 18 },
     },
     quickViewHeader: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       padding: 16,

@@ -202,7 +202,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     header: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       alignItems: "center",
 

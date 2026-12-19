@@ -543,7 +543,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     tabsRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       gap: 6,
       paddingHorizontal: 12,
       paddingTop: SPACING.sm,
@@ -555,7 +555,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 3,
@@ -578,7 +578,7 @@ const createStyles = (theme: ThemeColors) =>
     cardBody: { gap: 6 },
     row: {
       minHeight: 44,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: SPACING.sm,
@@ -586,14 +586,14 @@ const createStyles = (theme: ThemeColors) =>
       borderTopColor: theme.goldHairline,
       paddingTop: 6,
     },
-    rowRight: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1 },
+    rowRight: { flexDirection: "row-reverse", alignItems: "center", gap: 6, flex: 1 },
     rowLabel: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
     rowValue: { ...TYPOGRAPHY.body, color: theme.textSecondary, flexShrink: 1, textAlign: "left" },
     rowValueLtr: { writingDirection: "ltr" },
     rowHint: { ...TYPOGRAPHY.caption, color: theme.textMuted },
     hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
     noteRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       backgroundColor: theme.surface,

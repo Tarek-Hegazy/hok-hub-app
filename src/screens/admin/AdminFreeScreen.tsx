@@ -463,7 +463,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     multiline: { minHeight: 90, textAlignVertical: "top" },
-    kindRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    kindRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
     kindChip: {
       paddingHorizontal: 14,
       paddingVertical: 7,
@@ -486,12 +486,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
     },
     switchRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },
     primaryButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -535,7 +535,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
     cardHidden: { opacity: 0.55 },
-    cardHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
     cardKind: {
       paddingHorizontal: 8,
       paddingVertical: 2,
@@ -554,7 +554,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    cardActions: { flexDirection: "row", alignItems: "center", gap: 4 },
+    cardActions: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
     iconButton: {
       width: MIN_TOUCH_TARGET,
       height: MIN_TOUCH_TARGET,

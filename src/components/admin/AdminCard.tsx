@@ -65,7 +65,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardWide: { flexBasis: "100%", minHeight: 96 },
     top: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },

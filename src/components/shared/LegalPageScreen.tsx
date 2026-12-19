@@ -76,7 +76,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     button: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

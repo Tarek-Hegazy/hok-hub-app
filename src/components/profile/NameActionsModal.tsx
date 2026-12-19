@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   statusRow: {
-    flexDirection: "row",
+    flexDirection: "row-reverse",
     alignItems: "center",
     gap: 6,
     marginTop: 8,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   statusText: { ...TYPOGRAPHY.bodySmall, flex: 1, textAlign: "right" },
   counter: { ...TYPOGRAPHY.caption },
   note: { ...TYPOGRAPHY.bodySmall, textAlign: "right", marginTop: 10 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 16, paddingBottom: 10 },
+  actions: { flexDirection: "row-reverse", gap: 10, marginTop: 16, paddingBottom: 10 },
   primaryButton: {
     flex: 1,
     height: 44,

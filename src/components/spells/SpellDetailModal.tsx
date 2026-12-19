@@ -184,7 +184,7 @@ const createStyles = (theme: ThemeColors) =>
     scrollContent: { paddingHorizontal: 14, paddingBottom: 14 },
     header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
     heroRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 12,
       marginTop: 10,
@@ -216,12 +216,12 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "ltr",
     },
     cooldownRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "center",
       marginTop: 10,
     },
     cooldownBadge: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 5,
       height: 26,
@@ -238,7 +238,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
     },
     rolesContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "center",
       flexWrap: "wrap",
       gap: 6,
@@ -283,7 +283,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     bulletRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-start",
       gap: 6,
       marginBottom: 3,

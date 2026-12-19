@@ -365,7 +365,7 @@ const createStyles = (theme: ThemeColors) =>
     body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
     prices: { marginTop: 7, gap: 5 },
     prow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 8,
@@ -379,7 +379,7 @@ const createStyles = (theme: ThemeColors) =>
     plabel: { fontFamily: APP_FONT.semibold, fontSize: 11.5, color: theme.textSecondary },
     pprice: { fontFamily: APP_FONT.bold, fontSize: 12, color: theme.primary },
     actions: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.border,
     },

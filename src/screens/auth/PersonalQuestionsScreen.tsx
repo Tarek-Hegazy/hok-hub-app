@@ -245,7 +245,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 20,
     },
     genderContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       justifyContent: "space-around",
       width: "100%",
       marginBottom: 30,
@@ -265,7 +265,7 @@ const createStyles = (theme: ThemeColors) =>
     pickerField: {
       width: "100%",
       height: 50,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 15,

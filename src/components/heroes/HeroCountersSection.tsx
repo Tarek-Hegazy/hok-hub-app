@@ -219,7 +219,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     heroesContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       flexWrap: "wrap",
 

@@ -170,7 +170,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     tabsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       gap: 8,
     },
 
@@ -229,7 +229,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     stepsContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       flexWrap: "nowrap",

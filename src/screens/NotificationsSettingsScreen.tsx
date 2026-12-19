@@ -176,7 +176,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     permissionCard: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 12,
@@ -227,7 +227,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     row: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 12,
@@ -255,7 +255,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     noteRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-start",
       gap: 6,
       marginTop: SPACING.md,

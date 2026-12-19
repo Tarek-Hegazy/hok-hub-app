@@ -219,14 +219,14 @@ export default function EmblemsListScreen() {
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     sectionHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
       marginTop: SPACING.sm,
       marginBottom: SPACING.sm,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",
       gap: 8,
     },
@@ -270,7 +270,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     itemsGrid: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
 
       marginHorizontal: -SPACING.xs,
@@ -345,7 +345,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     tabsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
 
       gap: SPACING.sm,
 
@@ -354,7 +354,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     tabChip: {
       flex: 1,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

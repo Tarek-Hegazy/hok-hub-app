@@ -306,7 +306,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     header: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       paddingHorizontal: 12,
@@ -372,13 +372,13 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     channelRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },
 
     channelInfoContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       flex: 1,
     },
@@ -393,7 +393,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     statsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
     },
 

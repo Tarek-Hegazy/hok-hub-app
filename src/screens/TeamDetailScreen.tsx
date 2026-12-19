@@ -710,7 +710,7 @@ export default function TeamDetailScreen() {
                   <Ionicons name="chevron-down" size={18} color={theme.primary} />
                 </TouchableOpacity>
                 <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
                   {TEAM_ROLES.map((r) => (
                     <TouchableOpacity
                       key={r.key}
@@ -787,7 +787,7 @@ export default function TeamDetailScreen() {
                   </TouchableOpacity>
                 ) : null}
                 {isLeader && kickTarget === member.user_id ? (
-                  <View style={{ flexDirection: "row-reverse", gap: 10 }}>
+                  <View style={{ flexDirection: "row", gap: 10 }}>
                     <TouchableOpacity onPress={() => void kick(member)}>
                       <Text style={styles.kickText}>تأكيد الحذف</Text>
                     </TouchableOpacity>
@@ -996,7 +996,7 @@ export default function TeamDetailScreen() {
                   {!mine && item.username ? (
                     <View
                       style={{
-                        flexDirection: "row",
+                        flexDirection: "row-reverse",
                         alignItems: "center",
                         gap: 6,
                         marginBottom: 2,
@@ -1031,7 +1031,7 @@ export default function TeamDetailScreen() {
           <View style={styles.emojiPanel}>
             <View
               style={{
-                flexDirection: "row-reverse",
+                flexDirection: "row",
                 gap: 14,
                 justifyContent: "center",
                 paddingVertical: 6,
@@ -1251,7 +1251,7 @@ const createStyles = (theme: ThemeColors) =>
     sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
     hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
     nameRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       alignSelf: "flex-end",
@@ -1270,7 +1270,7 @@ const createStyles = (theme: ThemeColors) =>
       alignSelf: "flex-end",
     },
     pickerField: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 46,
@@ -1283,7 +1283,7 @@ const createStyles = (theme: ThemeColors) =>
     pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     memberRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       backgroundColor: theme.surface,
@@ -1334,7 +1334,7 @@ const createStyles = (theme: ThemeColors) =>
     myMessageText: { color: theme.onPrimaryFill },
     messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
     dayDivider: {
-      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       marginTop: SPACING.sm,
@@ -1354,7 +1354,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: SPACING.xs,
     },
     composer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       paddingHorizontal: 12,
@@ -1396,7 +1396,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     chatHeader: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       backgroundColor: theme.surface,
@@ -1461,7 +1461,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 10,
     },
     emojiRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 10,
       paddingHorizontal: 16,

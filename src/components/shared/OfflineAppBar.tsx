@@ -100,7 +100,7 @@ const createStyles = (theme: ThemeColors) =>
     bar: {
       // شريط في التدفق مش overlay: لو كان absolute كان هيغطي هيدر الشاشة
       // وزرار الرجوع تحته.
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

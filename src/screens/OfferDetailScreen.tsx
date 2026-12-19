@@ -242,7 +242,7 @@ const createStyles = (theme: ThemeColors) =>
     center: { flex: 1, justifyContent: "center", alignItems: "center" },
     container: { flex: 1, padding: 14 },
     companyCard: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       marginBottom: 10,
     },
@@ -258,7 +258,7 @@ const createStyles = (theme: ThemeColors) =>
     companyName: {
       ...TYPOGRAPHY.h4,
     },
-    ownerRow: { flexDirection: "row-reverse", width: "100%" },
+    ownerRow: { flexDirection: "row", width: "100%" },
     title: {
       ...TYPOGRAPHY.h3,
       fontSize: 19,
@@ -277,7 +277,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     pricingBox: { marginBottom: 14 },
     pricingRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       paddingVertical: 7,
@@ -302,7 +302,7 @@ const createStyles = (theme: ThemeColors) =>
       // textAlign: "right",
     },
     imagesContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       justifyContent: "space-around",
       marginBottom: 14,
     },
@@ -312,7 +312,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 8,
     },
     paymentsContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       marginBottom: 14,
     },
@@ -331,7 +331,7 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.bodySmall,
     },
     buttonsContainer: {
-      flexDirection: "row-reverse", // 🔹 (خليتها row-reverse عشان الترتيب)
+      flexDirection: "row", // 🔹 (خليتها row-reverse عشان الترتيب)
       justifyContent: "space-around",
       marginTop: 8,
       marginBottom: 24,

@@ -149,7 +149,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light"
     },
 
     listContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       gap: 8,
 
@@ -158,7 +158,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>["theme"], mode: "light"
       alignItems: "center",
     },
     listTags: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       flexWrap: "wrap",
 
