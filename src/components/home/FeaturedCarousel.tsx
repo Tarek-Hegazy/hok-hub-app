@@ -215,12 +215,12 @@ export default function FeaturedCarousel() {
             style={styles.bakedScrim}
           />
           <View style={styles.bakedText}>
-            <Text numberOfLines={2} style={styles.bakedTitle}>
+            <Text numberOfLines={2} style={[styles.bakedTitle, styles.copyShadow]}>
               {slide.title}
             </Text>
             {slide.bullets?.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
-                <Text numberOfLines={1} style={styles.bakedBullet}>
+                <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
                   {line}
                 </Text>
                 <View style={styles.bakedBulletDot} />
@@ -295,7 +295,7 @@ export default function FeaturedCarousel() {
             ) : null}
             {bullets.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
-                <Text numberOfLines={1} style={styles.bakedBullet}>
+                <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
                   {decodeUnicodeEscapes(line)}
                 </Text>
                 <View style={styles.bakedBulletDot} />
@@ -446,6 +446,14 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       color: theme.onImage,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+
+    // ظل خفيف تحت نص الشرائح اللي فوق الأرت — بيمسك الحالة القصوى على أفتح
+    // بكسل في الصورة من غير ما نغمّق السكريم أكتر.
+    copyShadow: {
+      textShadowColor: "rgba(0,0,0,0.45)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
     },
 
     bakedBulletDot: {
