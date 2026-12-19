@@ -8,12 +8,6 @@ module.exports = function (api) {
       // الإضافة الموجودة بالفعل
       "react-native-worklets/plugin",
 
-      // hermesc بيرفض خصائص الكلاس الخاصة (#field)، وبعض ملفات react-native
-      // نفسها بتستخدمها. بنحوّلها لـJS عادي قبل التجميع.
-      "@babel/plugin-transform-class-properties",
-      "@babel/plugin-transform-private-methods",
-      "@babel/plugin-transform-private-property-in-object",
-
       // --- الإضافة الجديدة الخاصة بملف .env ---
       [
         "module:react-native-dotenv",
