@@ -61,7 +61,7 @@ export default function PaymentMethodModal({
         setModalVisible(false);
       });
     }
-  }, [visible]);
+  }, [visible, slideAnim]);
 
   // 🔹 دالة اختيار/إلغاء اختيار
   const toggleSelection = (id: string) => {

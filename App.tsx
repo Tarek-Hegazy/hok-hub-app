@@ -265,7 +265,7 @@ function RealtimeManager() {
   }, [dispatch]); // الاعتمادية الصحيحة ليعمل مرة واحدة فقط
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user) return;
     const signedInUser = user;
     const profileChannel = supabase
       .channel(`profile:${user.id}`)
@@ -281,7 +281,7 @@ function RealtimeManager() {
     return () => {
       void supabase.removeChannel(profileChannel);
     };
-  }, [dispatch, user?.id]);
+  }, [dispatch, user]);
 
   return null;
 }

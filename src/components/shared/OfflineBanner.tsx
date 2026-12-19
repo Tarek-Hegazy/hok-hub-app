@@ -24,7 +24,7 @@ export default function OfflineBanner() {
       duration: 300,
       useNativeDriver: true,
     }).start();
-  }, [isConnected]);
+  }, [isConnected, slideAnim]);
 
   if (isConnected === null) return null;
 

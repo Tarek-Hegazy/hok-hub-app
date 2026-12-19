@@ -108,7 +108,7 @@ export default function TeamsScreen() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [userId]);
   const [refreshing, setRefreshing] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [forMe, setForMe] = useState(false);
@@ -201,7 +201,7 @@ export default function TeamsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [session?.user.id]);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {

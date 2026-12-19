@@ -352,6 +352,8 @@ export default function AdminHeroContentScreen() {
       preselected.current = true;
       pick(match);
     }
+    // pick دالة في الكومبوننت وبتتغير كل رندر؛ الحماية من التكرار بـpreselected (ref).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heroes, requestedHeroId]);
 
   const save = async () => {

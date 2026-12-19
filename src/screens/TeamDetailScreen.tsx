@@ -117,7 +117,7 @@ export default function TeamDetailScreen() {
     return () => {
       alive = false;
     };
-  }, [teamId]);
+  }, [teamId, userId]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const isConnected = useNetworkStatus();
@@ -316,7 +316,7 @@ export default function TeamDetailScreen() {
     );
     void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
     notifyTeamBadgesChanged();
-  }, [teamId]);
+  }, [teamId, userId]);
 
   // رجوع النت = الشات والرسائل بيتحمّلوا تاني لوحدهم.
   useEffect(

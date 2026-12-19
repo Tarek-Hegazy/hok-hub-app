@@ -125,6 +125,8 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         widgetIdRef.current = null;
       }
     };
+    // onToken prop من الأب؛ إضافته تعيد بناء الويدجت كل رندر.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey, themeMode]);
 
   // على الأندرويد/iOS: Turnstile ملهاش SDK أصلي، فبنشغّل التحدي جوه WebView

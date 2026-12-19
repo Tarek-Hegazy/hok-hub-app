@@ -18,14 +18,14 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
-  const references =
-    suitableFor && typeof suitableFor === "object"
-      ? Object.values(suitableFor).flatMap((value) => (Array.isArray(value) ? value : []))
-      : [];
-  const heroIds = useMemo(
-    () => resolveEquipmentHeroIds(references, allHeroes),
-    [suitableFor, allHeroes],
-  );
+  // القايمة بتتحسب جوه الـmemo من نفس المصدر، فمفيش اعتماد على قيمة بتتعاد كل رندر.
+  const heroIds = useMemo(() => {
+    const references =
+      suitableFor && typeof suitableFor === "object"
+        ? Object.values(suitableFor).flatMap((value) => (Array.isArray(value) ? value : []))
+        : [];
+    return resolveEquipmentHeroIds(references, allHeroes);
+  }, [suitableFor, allHeroes]);
 
   if (!heroIds.length) return null;
 

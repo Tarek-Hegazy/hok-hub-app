@@ -97,7 +97,7 @@ export default function EquipmentsListScreen() {
     if (!selectedCategory && categories.length > 0) {
       setSelectedCategory(categories[0]);
     }
-  }, [categories]);
+  }, [categories, selectedCategory]);
 
   const filteredItems = useMemo(() => {
     let items = allItems;

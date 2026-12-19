@@ -228,6 +228,9 @@ export default function HomeScreen() {
     dispatch(fetchTalents(talentsLastSync));
     dispatch(fetchCarousel(carouselLastSync));
     dispatch(fetchHokFeed(feedLastSync));
+    // المزامنة بتتشغّل مرة عند فتح الرئيسية. لو حطينا الـ*LastSync هنا، كل ما
+    // مصدر يزامن بنغيّر الوقت اللي بيعيد تشغيل الإيفكت نفسه (حلقة طلبات).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   // حالة الفشل: الرئيسية كانت بتفضل على الـskeleton للأبد لو أي مصدر فشل في

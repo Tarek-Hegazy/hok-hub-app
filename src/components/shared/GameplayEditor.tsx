@@ -64,6 +64,9 @@ export default function GameplayEditor({
 
   useEffect(() => {
     onSelectionChange({ hero: selectedHero, roles: selectedRoles, highestRankId: selectedRankId });
+    // onSelectionChange prop جاي من الأب ومش مضمون إنه متغلّف في useCallback؛
+    // إضافته هنا تعني إعادة إرسال التحديث كل رندر.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedHero, selectedRoles, selectedRankId]);
 
   const handleSelectRank = (rank: HokRank) => {

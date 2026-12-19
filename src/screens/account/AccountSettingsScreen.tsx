@@ -169,7 +169,7 @@ export default function AccountSettingsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [dispatch, newUsername, user]);
+  }, [dispatch, newUsername, user, isConnected]);
 
   const handleSaveGameplay = useCallback(
     async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {

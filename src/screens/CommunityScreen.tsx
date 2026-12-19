@@ -358,6 +358,9 @@ export default function CommunityScreen({ route }: Props) {
     if (!events.some((event) => event.id === notificationEventId)) return;
     handledNotificationEventId.current = notificationEventId;
     if (!expandedEventIds.includes(notificationEventId)) void openEvent(notificationEventId);
+    // openEvent دالة في الكومبوننت؛ الاعتماد عليها كان هيعيد التنفيذ كل رندر.
+    // التنفيذ محمي بـhandledNotificationEventId (ref) فمفيش تكرار.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationEventId, events, expandedEventIds]);
 
   const toggleEventArchived = async (event: CommunityEvent) => {
