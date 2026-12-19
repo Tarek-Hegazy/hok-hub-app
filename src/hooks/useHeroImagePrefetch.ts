@@ -4,6 +4,7 @@
 // 1) صور الكاروسيل (الرئيسية) — أول حاجة، عشان الرئيسية تفتح كاملة أوفلاين.
 // 2) صور قايمة الأبطال (128×128، ~٢.٦ ميجا للـ١٢٠ بطل).
 // 3) صور تفاصيل الأبطال (1275×718، ~١٥ ميجا) — في الخلفية على دفعات صغيرة.
+// 4) صور المعدات والأركان والتعويذات والشعارات — في الخلفية برضه.
 //
 // القواعد: بتوقف لو النت قطع، مش بتنزّل اللي متخزن، وبتوقف عند السقف (٢٥ ميجا).
 // ولو رابط صورة اتغيّر أو `updated_at` بتاعها اتغيّر، بتنزّلها تاني وبتشيل القديمة.
@@ -32,6 +33,11 @@ const KNOWN_URLS_KEY = "imgknown:heroes";
 export function useHeroImagePrefetch() {
   const heroes = useSelector((state: RootState) => state.heroes.data);
   const carousel = useSelector((state: RootState) => state.carousel.data);
+  // صور باقي الأقسام: بتتنزّل في الخلفية برضه عشان تبقى أوفلاين.
+  const equipment = useSelector((state: RootState) => state.equipment.data);
+  const talents = useSelector((state: RootState) => state.talents.data);
+  const spells = useSelector((state: RootState) => state.spells.data);
+  const emblems = useSelector((state: RootState) => state.emblems.data);
   const isConnected = useNetworkStatus();
   const running = useRef(false);
   const connectedRef = useRef(isConnected);
@@ -40,10 +46,20 @@ export function useHeroImagePrefetch() {
   heroesRef.current = heroes;
   const carouselRef = useRef(carousel);
   carouselRef.current = carousel;
+  const sectionImagesRef = useRef<{ url: string; updatedAt: string | null }[]>([]);
+  const rawSectionImages: { url: string | null; updatedAt: string | null }[] = [
+    ...equipment.map((item) => ({ url: item.image_url, updatedAt: item.updated_at ?? null })),
+    ...talents.map((item) => ({ url: item.icon_url, updatedAt: item.updated_at ?? null })),
+    ...spells.map((item) => ({ url: item.image_url, updatedAt: item.updated_at ?? null })),
+    ...emblems.map((item) => ({ url: item.icon_url, updatedAt: item.updated_at ?? null })),
+  ];
+  sectionImagesRef.current = rawSectionImages.filter(
+    (item): item is { url: string; updatedAt: string | null } => !!item.url && item.url !== "null",
+  );
 
   useEffect(() => {
     if (isConnected === false || running.current) return;
-    if (heroes.length === 0 && carousel.length === 0) return;
+    if (heroes.length === 0 && carousel.length === 0 && sectionImagesRef.current.length === 0) return;
     running.current = true;
     let cancelled = false;
     const online = () => connectedRef.current !== false;
@@ -89,12 +105,27 @@ export function useHeroImagePrefetch() {
           await new Promise((resolve) => setTimeout(resolve, GAP_MS));
         }
 
+        // المرحلة ٤: صور المعدات والأركان والتعويذات والشعارات.
+        const sectionImages = sectionImagesRef.current;
+        for (let index = 0; index < sectionImages.length; index += BATCH) {
+          if (cancelled || !online() || used >= MAX_TOTAL_BYTES) break;
+          for (const item of sectionImages.slice(index, index + BATCH)) {
+            if (cancelled || !online()) break;
+            if (await isImageCached(item.url, item.updatedAt)) continue;
+            if (await cacheImage(item.url, { updatedAt: item.updatedAt, bytesAlreadyUsed: used })) {
+              used = await getImageCacheBytes();
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+        }
+
         // تنضيف: أي صورة كنا نزّلناها وبقت مش مستخدمة (الرابط اتغيّر أو
         // البطل اتشال) بتتشال من الكاش.
         const referenced = new Set<string>([
           ...carouselRef.current.map((item) => item.image_url).filter(Boolean),
           ...heroesRef.current.map((hero) => hero.image_url).filter(Boolean),
           ...fullImages.map((item) => item.url),
+          ...sectionImagesRef.current.map((item) => item.url),
         ] as string[]);
         const previous = (await getItem<string[]>(KNOWN_URLS_KEY)) ?? [];
         for (const oldUrl of previous) {
@@ -110,5 +141,5 @@ export function useHeroImagePrefetch() {
       cancelled = true;
       running.current = false;
     };
-  }, [isConnected, heroes.length, carousel.length]);
+  }, [isConnected, heroes.length, carousel.length, equipment.length, talents.length, spells.length, emblems.length]);
 }
