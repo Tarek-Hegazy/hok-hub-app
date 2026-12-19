@@ -16,7 +16,7 @@ import { getItem, getKeys, removeItem, setItem } from "./offlineStore";
 const INDEX_PREFIX = "imgidx:";
 const BLOB_PREFIX = "imgblob:";
 /** أقصى حجم لكل الصور المتخزنة (٢٥ ميجا). */
-export const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
 const NATIVE_IMAGE_DIR = "images";
 
 export interface ImageIndexEntry {
@@ -199,5 +199,41 @@ export async function evictImage(url: string): Promise<void> {
     const fs = await nativeFs();
     const path = await nativePath(url);
     if (fs && path) await fs.deleteAsync(path, { idempotent: true }).catch(() => {});
+  }
+}
+
+// ---- كاش-عند-العرض ----
+// أي صورة بتتعرض بنجاح على الموبايل بتتحفظ محليًا، فكل اللي المستخدم شافه
+// (مهارات، معدات، أركان، تعويذات، أزياء فتحها) بيفضل شغال أوفلاين.
+// على الويب نفس النداء بيسجّل الصورة في الفهرس والـservice worker بيحفظ بايتاتها.
+const viewQueue: string[] = [];
+let viewRunning = 0;
+const VIEW_CONCURRENCY = 2;
+/** حماية بسيطة من طوابير ضخمة لو شاشة عرضت مئات الصور مرة واحدة. */
+const VIEW_QUEUE_LIMIT = 400;
+
+export function cacheImageOnView(url: string | null | undefined): void {
+  if (!url || !/^https?:/i.test(url)) return;
+  if (viewQueue.includes(url) || viewQueue.length >= VIEW_QUEUE_LIMIT) return;
+  viewQueue.push(url);
+  void pumpViewQueue();
+}
+
+async function pumpViewQueue(): Promise<void> {
+  while (viewRunning < VIEW_CONCURRENCY && viewQueue.length > 0) {
+    const url = viewQueue.shift() as string;
+    viewRunning += 1;
+    void (async () => {
+      try {
+        if (await isImageCached(url)) return;
+        const used = await getImageCacheBytes();
+        await cacheImage(url, { bytesAlreadyUsed: used });
+      } catch {
+        // الفشل هنا مش مهم: الصورة ظاهرة أصلًا، وهنحاول تاني لما تتعرض تاني.
+      } finally {
+        viewRunning -= 1;
+        void pumpViewQueue();
+      }
+    })();
   }
 }

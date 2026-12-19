@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
-import { getCachedImageUri } from "../../lib/imageCache";
+import { cacheImageOnView, getCachedImageUri } from "../../lib/imageCache";
 import { subscribeReconnect } from "../../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -110,6 +110,8 @@ export default function ImageWithFallback({
         cachePolicy="memory-disk"
         transition={Platform.OS === "web" ? 0 : 300}
         onLoad={() => {
+          // أي صورة اتعرّضت بنجاح بتتحفظ محليًا (على الموبايل) عشان تفضل أوفلاين.
+          cacheImageOnView(uri);
           setLoadedOnce(true);
           setHasLoadError(false);
         }}
