@@ -11,7 +11,7 @@
 
 import * as FileSystem from "expo-file-system/legacy";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { supabase } from "./supabaseClient";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from "./supabaseClient";
 
 export const FEEDBACK_BUCKET = "feedback-images";
 export const FEEDBACK_IMAGE_MAX_WIDTH = 1280;
@@ -150,16 +150,30 @@ export const uploadFeedbackImage = async (
 ): Promise<string> => {
   const path = buildFeedbackImagePath(folderId);
   const { decode } = await import("base64-arraybuffer");
-  // بنرفع من base64 على الويب والموبايل: fetch على blob: بيهنج في بعض الحالات.
   const base64 =
     compressed.base64 ??
     (await FileSystem.readAsStringAsync(compressed.uri, {
       encoding: FileSystem.EncodingType.Base64,
     }));
-  const { error } = await supabase.storage
-    .from(FEEDBACK_BUCKET)
-    .upload(path, decode(base64), { contentType: "image/jpeg", upsert: false });
-  if (error) throw new Error(error.message);
+  const bytes = decode(base64);
+
+  // بنرفع بـfetch مباشر على REST التخزين بدل supabase-js: نداء الـupload
+  // بتاع المكتبة بيهنج في متصفح الويب (اتأكد بالتتبع: مفيش request بيطلع).
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token ?? SUPABASE_ANON_KEY;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${FEEDBACK_BUCKET}/${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: SUPABASE_ANON_KEY,
+      "Content-Type": "image/jpeg",
+      "x-upsert": "false",
+    },
+    body: bytes,
+  });
+  if (!response.ok) {
+    throw new Error(`upload-failed-${response.status}`);
+  }
   return path;
 };
 
