@@ -96,9 +96,6 @@ export default function NotificationsSettingsScreen() {
   return (
     <ScreenContainer withImage>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>الإشعارات</Text>
-        <Text style={styles.subtitle}>اختار إيه اللي يوصلك على الموبايل</Text>
-
         {permissionGranted === false && (
           <View style={styles.permissionCard}>
             <View style={styles.permissionTextWrap}>

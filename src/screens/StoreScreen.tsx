@@ -58,7 +58,6 @@ export default function StoreScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.topbar}>
         <Text style={styles.title}>{strings["store.title"]}</Text>
-        <Text style={styles.subtitle}>{strings["store.subtitle"]}</Text>
       </View>
 
       <View style={styles.tiles}>
