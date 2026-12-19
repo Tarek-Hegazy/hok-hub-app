@@ -163,24 +163,24 @@ export const uploadFeedbackImage = async (
   const bytes = decode(base64);
 
   const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${FEEDBACK_BUCKET}/${path}`;
-  // XHR مباشر: fetch لنفس الطلب بيهنج جوه التطبيق على الويب رغم إنه شغال من
-  // صفحة عادية — الـXHR بيثبت في الحالتين.
-  await new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", uploadUrl);
-    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-    xhr.setRequestHeader("Content-Type", "image/jpeg");
-    xhr.setRequestHeader("x-upsert", "false");
-    xhr.timeout = 20000;
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error(`upload-${xhr.status}`));
-    };
-    xhr.onerror = () => reject(new Error("upload-network"));
-    xhr.ontimeout = () => reject(new Error("upload-timeout"));
-    xhr.send(bytes);
+  // بنستخدم window.fetch صريح: الـpolyfill بيستبدل الـglobal بس.
+  const nativeFetch: typeof fetch =
+    typeof window !== "undefined" && typeof window.fetch === "function"
+      ? window.fetch.bind(window)
+      : fetch;
+  const response = await nativeFetch(uploadUrl, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: SUPABASE_ANON_KEY,
+      "Content-Type": "image/jpeg",
+      "x-upsert": "false",
+    },
+    body: bytes,
   });
+  if (!response.ok) {
+    throw new Error(`upload-${response.status}`);
+  }
   return path;
 };
 
