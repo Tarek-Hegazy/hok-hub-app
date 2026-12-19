@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
+import { finishAndRemoveTask } from "../../modules/hok-app-exit";
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/types";
 
@@ -19,6 +20,8 @@ export function useSystemBack(
 
   const exitApp = useCallback(() => {
     if (Platform.OS === "android") {
+      // إغلاق حقيقي: بنشيل المهمة من «التطبيقات المفتوحة» مش بس بنقفل الشاشة.
+      if (finishAndRemoveTask()) return;
       BackHandler.exitApp();
       return;
     }
