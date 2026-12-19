@@ -70,12 +70,12 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
         type: "success",
         text1: "تم الحذف بنجاح",
       });
-    } catch (error: any) {
+    } catch (error) {
       // 3. اظهر أيرور لو فشل
       Toast.show({
         type: "error",
         text1: "فشل الحذف",
-        text2: error.message || "حدث خطأ ما",
+        text2: (error as { message?: string })?.message || "حدث خطأ ما",
       });
     }
   };
@@ -87,7 +87,7 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
           {offer.card_image_url ? (
             <ImageWithFallback
               uri={offer.card_image_url}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
               contentFit="cover"
             />
           ) : (
@@ -95,7 +95,7 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
               colors={[theme.primary + "4D", theme.card, theme.background]}
               start={{ x: 1, y: 0 }}
               end={{ x: 0.2, y: 1 }}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
             />
           )}
           <LinearGradient
@@ -190,7 +190,8 @@ export default function OffersListScreen() {
           schema: "public",
           table: "charge_offers", // (على الجدول ده)
         },
-        (payload) => handleRealtime(payload as any), // (ابعته للدالة اللي فوق)
+        (payload) =>
+          handleRealtime(payload as unknown as RealtimePostgresChangesPayload<ChargeOffer>), // (ابعته للدالة اللي فوق)
       )
       .subscribe();
 

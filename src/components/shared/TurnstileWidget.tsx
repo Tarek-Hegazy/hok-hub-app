@@ -24,7 +24,7 @@ const loadScript = () =>
       resolve();
       return;
     }
-    if ((window as any).turnstile) {
+    if (window.turnstile) {
       resolve();
       return;
     }
@@ -52,7 +52,7 @@ interface Props {
 }
 
 export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey = 0 }: Props) {
-  const containerRef = useRef<any>(null);
+  const containerRef = useRef<View | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   // الحاوية بتاخد مقاسها من الويدجت نفسه بعد الرندر (مش رقم ثابت) عشان
   // مايحصلش قص لو كلاود فلير رجّعت مقاس مختلف.
@@ -66,7 +66,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
     let alive = true;
     void loadScript().then(() => {
       if (!alive || !containerRef.current) return;
-      const turnstile = (window as any).turnstile;
+      const turnstile = window.turnstile;
       if (!turnstile) return;
       // مانرندرش قبل ما الحاوية يبقى لها عرض حقيقي: كلاود فلير بيقيس عرض
       // الحاوية وقت الرندر، ولو كانت صفر بيرسم نسخة compact مصغّرة ومقطوعة.
@@ -88,7 +88,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
             // الويدجت اتشال خلاص
           }
         }
-        widgetIdRef.current = turnstile.render(containerRef.current, {
+        widgetIdRef.current = turnstile.render(containerRef.current as unknown as HTMLElement, {
           // الحاوية بتتوسّع للويدجت كامل، والمقاس النهائي بيتقاس بعده.
 
           sitekey: SITE_KEY,
@@ -115,7 +115,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
     });
     return () => {
       alive = false;
-      const turnstile = (window as any).turnstile;
+      const turnstile = window.turnstile;
       if (turnstile && widgetIdRef.current) {
         try {
           turnstile.remove(widgetIdRef.current);
