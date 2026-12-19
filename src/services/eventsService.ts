@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabaseClient";
 import { CommunityAuthor } from "../constants/communityRoles";
 import { getProfileBackgroundId } from "../constants/profileBackgrounds";
 
+// صف الحدث وصف الاشتراك جايين من سوبابيز من غير types مولّدة: بنوصّف
+// الحقول اللي بنقراها والباقي بيفضل في الكائن زي ما هو.
+type EventRow = CommunityEvent & { id: string; created_by: string };
+type EntryRow = CommunityEventEntry & { id: string; event_id: string; user_id: string };
+
 export interface CommunityEvent {
   id: string;
   created_by: string;
@@ -87,7 +92,14 @@ async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAutho
     .select("*")
     .in("id", unique);
   if (error) throw error;
-  const rows = (data ?? []) as Array<Record<string, any>>;
+  // صفوف سوبابيز من غير types مولّدة: بنوصّف الحقول اللي بنقراها بس.
+  type AuthorRow = {
+    id: string;
+    highest_rank_id?: string | null;
+    tags?: { main_hero_id?: string | null } | null;
+    active_background_id?: unknown;
+  };
+  const rows = (data ?? []) as AuthorRow[];
   const rankIds = rows
     .map((row) => row.highest_rank_id)
     .filter((value): value is string => typeof value === "string");
@@ -107,17 +119,26 @@ async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAutho
   ]);
   const lookupError = ranksResult.error ?? heroesResult.error;
   if (lookupError) throw lookupError;
-  const ranks = new Map((ranksResult.data ?? []).map((row: any) => [String(row.id), row]));
-  const heroes = new Map((heroesResult.data ?? []).map((row: any) => [String(row.id), row]));
+  const ranks = new Map(
+    ((ranksResult.data ?? []) as { id: string; [key: string]: unknown }[]).map((row) => [
+      String(row.id),
+      row,
+    ]),
+  );
+  const heroes = new Map(
+    ((heroesResult.data ?? []) as { id: string; name: unknown }[]).map((row) => [String(row.id), row]),
+  );
   return new Map(
     rows.map((row) => {
-      const rank: any = ranks.get(String(row.highest_rank_id));
-      const hero: any = heroes.get(String(row.tags?.main_hero_id));
+      const rank = ranks.get(String(row.highest_rank_id));
+      const hero = heroes.get(String(row.tags?.main_hero_id));
       return [
         String(row.id),
         {
           ...row,
-          active_background_id: getProfileBackgroundId(row.active_background_id),
+          active_background_id: getProfileBackgroundId(
+            typeof row.active_background_id === "string" ? row.active_background_id : null,
+          ),
           rank: rank ? { ...rank } : null,
           favorite_hero: hero ? { id: String(hero.id), name: hero.name } : null,
         } as CommunityAuthor,
@@ -146,7 +167,7 @@ export async function fetchCommunityEvents(
     // اللي بعدها لما توصل لآخر القايمة.
     .range(page * pageSize, page * pageSize + pageSize - 1);
   if (error) throw error;
-  const events = (data ?? []) as Array<Record<string, any>>;
+  const events = (data ?? []) as EventRow[];
   const eventIds = events.map((event) => String(event.id));
   const { data: entryData, error: entryError } = eventIds.length
     ? await supabase
@@ -156,7 +177,7 @@ export async function fetchCommunityEvents(
         .order("created_at", { ascending: true })
     : { data: [], error: null };
   if (entryError) throw entryError;
-  const entries = (entryData ?? []) as Array<Record<string, any>>;
+  const entries = (entryData ?? []) as EntryRow[];
   const authors = await hydrateAuthors([
     ...events.map((event) => String(event.created_by)),
     ...entries.map((entry) => String(entry.user_id)),

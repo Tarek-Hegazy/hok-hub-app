@@ -74,27 +74,27 @@ export const STATIC_SCREENS: Destination[] = [
  * ميعملش استعلامات إضافية على الداتا.
  */
 export function useDestinations(): Destination[] {
-  const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
-  const equipment = useSelector((s: RootState) => (s.equipment as any).data ?? []);
-  const spells = useSelector((s: RootState) => (s.spells as any).data ?? []);
+  const heroes = useSelector((s: RootState) => s.heroes.data ?? []);
+  const equipment = useSelector((s: RootState) => s.equipment.data ?? []);
+  const spells = useSelector((s: RootState) => s.spells.data ?? []);
 
   return useMemo(() => {
     const list: Destination[] = [...STATIC_SCREENS];
-    for (const hero of heroes as any[]) {
+    for (const hero of heroes) {
       list.push({
         value: buildDestination("HeroDetail", { heroId: String(hero.id) }),
         label: localizedText(hero.name, "بطل"),
         group: "أبطال",
       });
     }
-    for (const item of equipment as any[]) {
+    for (const item of equipment) {
       list.push({
         value: buildDestination("EquipmentDetail", { itemId: String(item.id) }),
         label: localizedText(item.name, "معدة"),
         group: "معدات",
       });
     }
-    for (const spell of spells as any[]) {
+    for (const spell of spells) {
       // شاشة التعويذات مفيهاش مسار تفاصيل بمعامل، فالوجهة هي الشاشة نفسها.
       list.push({
         value: "SpellsList",

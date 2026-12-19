@@ -69,6 +69,17 @@ export interface TeamMember {
   account_type?: string | null;
 }
 
+// صفوف الاستعلامات جاية من سوبابيز من غير types مولّدة، فبنوصّفها هنا مرة
+// واحدة بدل ما نستخدم any في كل map/forEach.
+type TeamRow = Omit<Team, "member_count" | "needed_roles"> & { needed_roles?: string[] | null };
+type TeamMemberRow = { team_id: string; user_id: string; role: "leader" | "member" };
+type AuthorRow = {
+  id: string;
+  username: string | null;
+  avatar_url: string | null;
+  account_type: string | null;
+};
+
 export async function fetchTeams(): Promise<Team[]> {
   const [{ data: teams, error }, { data: members }] = await Promise.all([
     supabase.from("teams").select("*").order("created_at", { ascending: false }),
@@ -76,16 +87,18 @@ export async function fetchTeams(): Promise<Team[]> {
   ]);
   if (error) throw error;
   const counts = new Map<string, number>();
-  (members ?? []).forEach((m: any) => counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1));
-  const leaderIds = (teams ?? []).map((t: any) => t.leader_id);
+  const memberRows = (members ?? []) as TeamMemberRow[];
+  memberRows.forEach((m) => counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1));
+  const teamRows = (teams ?? []) as TeamRow[];
+  const leaderIds = teamRows.map((t) => t.leader_id);
   const { data: authors } = leaderIds.length
     ? await supabase
         .from("community_author_profiles")
         .select("id, username, avatar_url, account_type")
         .in("id", leaderIds)
-    : { data: [] as any[] };
-  const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
-  return (teams ?? []).map((t: any) => ({
+    : { data: [] as AuthorRow[] };
+  const byId = new Map(((authors ?? []) as AuthorRow[]).map((a) => [a.id, a]));
+  return teamRows.map((t) => ({
     ...t,
     needed_roles: t.needed_roles ?? [],
     member_count: counts.get(t.id) ?? 0,
@@ -110,15 +123,16 @@ export async function fetchTeamMembers(teamId: string): Promise<TeamMember[]> {
     .select("team_id, user_id, role")
     .eq("team_id", teamId);
   if (error) throw error;
-  const ids = (data ?? []).map((m: any) => m.user_id);
+  const memberRows = (data ?? []) as TeamMemberRow[];
+  const ids = memberRows.map((m) => m.user_id);
   const { data: authors } = ids.length
     ? await supabase
         .from("community_author_profiles")
         .select("id, username, avatar_url, account_type")
         .in("id", ids)
-    : { data: [] as any[] };
-  const byId = new Map((authors ?? []).map((a: any) => [a.id, a]));
-  return (data ?? []).map((m: any) => ({
+    : { data: [] as AuthorRow[] };
+  const byId = new Map(((authors ?? []) as AuthorRow[]).map((a) => [a.id, a]));
+  return memberRows.map((m) => ({
     ...m,
     username: byId.get(m.user_id)?.username ?? null,
     avatar_url: byId.get(m.user_id)?.avatar_url ?? null,
@@ -157,12 +171,12 @@ export async function fetchTeamTagsByUser(): Promise<Record<string, string>> {
     supabase.from("team_members").select("team_id, user_id"),
   ]);
   const tagByTeam = new Map<string, string>();
-  (teams ?? []).forEach((team: any) => {
+  ((teams ?? []) as { id: string; tag: string | null }[]).forEach((team) => {
     const tag = String(team.tag ?? "").trim();
     if (tag) tagByTeam.set(String(team.id), tag);
   });
   const result: Record<string, string> = {};
-  (members ?? []).forEach((member: any) => {
+  ((members ?? []) as TeamMemberRow[]).forEach((member) => {
     const tag = tagByTeam.get(String(member.team_id));
     if (tag) result[String(member.user_id)] = tag;
   });
