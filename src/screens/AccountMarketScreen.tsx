@@ -82,9 +82,7 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
         </Text>
         <View style={styles.priceRow}>
           <Text style={styles.cardPrice}>{formatPrice(offer.price, offer.currency)}</Text>
-          {!!offer.negotiable && (
-            <Text style={[styles.negotiableChip, { color: "#7F5827" }]}>تفاوض</Text>
-          )}
+          {!!offer.negotiable && <Text style={styles.negotiableChip}>تفاوض</Text>}
         </View>
         <PartnerDisclaimer compact />
         <View style={styles.cardMetaRow}>

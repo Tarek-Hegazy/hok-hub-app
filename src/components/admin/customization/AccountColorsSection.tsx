@@ -347,7 +347,9 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                     numberOfLines={1}
                     style={[
                       styles.previewName,
-                      { color: isValidHex(row.dark) ? row.dark : theme.textMuted },
+                      // الخلفية هنا لوحة داكنة ثابتة، فالاحتياطي لازم يكون من نفس اللوحة
+                      // (theme.textMuted كان 2.96 على الكارت الداكن).
+                      { color: isValidHex(row.dark) ? row.dark : darkColors.textMuted },
                     ]}
                   >
                     {row.label_ar || "اسم تجريبي"}
@@ -366,7 +368,8 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                     numberOfLines={1}
                     style={[
                       styles.previewName,
-                      { color: isValidHex(row.light) ? row.light : theme.textMuted },
+                      // ونفس الكلام للوحة الفاتحة (theme.textMuted كان 2.67).
+                      { color: isValidHex(row.light) ? row.light : lightColors.textMuted },
                     ]}
                   >
                     {row.label_ar || "اسم تجريبي"}
