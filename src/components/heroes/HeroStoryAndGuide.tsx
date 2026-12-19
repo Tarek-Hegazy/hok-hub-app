@@ -200,7 +200,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
         {entries.map((entry) => (
           <TouchableOpacity key={entry.key} style={styles.galleryItem} activeOpacity={0.85} onPress={() => setPreviewUri(entry.uri)}>
-            <ImageWithFallback uri={entry.uri} offlineHint style={styles.galleryImage} contentFit="cover" />
+            <ImageWithFallback uri={entry.uri} offlineHint noCache style={styles.galleryImage} contentFit="cover" />
             {!!entry.title && <Text numberOfLines={1} style={styles.galleryTitle}>{entry.title}</Text>}
           </TouchableOpacity>
         ))}
@@ -231,7 +231,7 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setPreviewUri(null)} />
         <View style={styles.previewContent}>
           <TouchableOpacity accessibilityLabel="إغلاق" style={styles.previewClose} onPress={() => setPreviewUri(null)}><Ionicons name="close" size={28} color={theme.onImage} /></TouchableOpacity>
-          {previewUri && <ImageWithFallback uri={previewUri} offlineHint style={styles.previewImage} contentFit="contain" />}
+          {previewUri && <ImageWithFallback uri={previewUri} offlineHint noCache style={styles.previewImage} contentFit="contain" />}
           <TouchableOpacity style={styles.downloadButton} onPress={downloadPreview} disabled={downloading}>
             <Ionicons name="download-outline" size={20} color={theme.onImage} />
             <Text style={styles.downloadText}>{downloading ? "جارٍ التحميل..." : "تحميل"}</Text>

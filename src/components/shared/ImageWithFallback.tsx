@@ -39,6 +39,10 @@ interface Props extends Omit<ImageProps, "style" | "source"> {
    * واي فاي مقطوعة و«محتاج نت» وزرار إعادة تحميل بدل مربع فاضي.
    */
   offlineHint?: boolean;
+  /**
+   * صور الأزياء أونلاين بس: بتتعرض عادي لكن مش بتتحفظ على الجهاز.
+   */
+  noCache?: boolean;
 }
 
 export default function ImageWithFallback({
@@ -47,6 +51,7 @@ export default function ImageWithFallback({
   children,
   onError,
   offlineHint = false,
+  noCache = false,
   ...props
 }: Props) {
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -111,7 +116,7 @@ export default function ImageWithFallback({
         transition={Platform.OS === "web" ? 0 : 300}
         onLoad={() => {
           // أي صورة اتعرّضت بنجاح بتتحفظ محليًا (على الموبايل) عشان تفضل أوفلاين.
-          cacheImageOnView(uri);
+          if (!noCache) cacheImageOnView(uri);
           setLoadedOnce(true);
           setHasLoadError(false);
         }}

@@ -37,7 +37,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row-reverse", gap: 10, paddingBottom: 4 }}>
             {items.map((item, idx) => (
               <TouchableOpacity key={idx} onPress={() => setSelected(item)} style={{ width: 210, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border }}>
-                <ImageWithFallback uri={item.url} offlineHint style={{ width: "100%", height: 130 }} contentFit="cover" />
+                <ImageWithFallback uri={item.url} offlineHint noCache style={{ width: "100%", height: 130 }} contentFit="cover" />
                 <Text numberOfLines={1} style={{ color: theme.textPrimary, fontSize: 12, fontFamily: APP_FONT.semibold, textAlign: "right", paddingHorizontal: 10, paddingVertical: 8 }}>{item.name}</Text>
               </TouchableOpacity>
             ))}
@@ -48,7 +48,7 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
           <TouchableOpacity onPress={() => setSelected(null)} accessibilityRole="button" accessibilityLabel="إغلاق" style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: RADIUS.xl, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close" size={22} color="#FFFFFF" />
           </TouchableOpacity>
-          {selected && <ImageWithFallback uri={selected.url} offlineHint style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}
+          {selected && <ImageWithFallback uri={selected.url} offlineHint noCache style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}
           <Text style={{ color: "#FFFFFF", fontSize: 16, fontFamily: APP_FONT.bold, textAlign: "center", marginTop: 14 }}>{selected?.name}</Text>
           <TouchableOpacity onPress={() => selected && Linking.openURL(selected.url)} style={{ marginTop: 14, alignSelf: "center", flexDirection: "row-reverse", gap: 8, alignItems: "center", backgroundColor: theme.primary, paddingHorizontal: 22, paddingVertical: 11, borderRadius: RADIUS.pill }}>
             <Ionicons name="download-outline" size={19} color={theme.onPrimary} />

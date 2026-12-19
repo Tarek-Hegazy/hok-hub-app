@@ -16,7 +16,12 @@ import { getItem, getKeys, removeItem, setItem } from "./offlineStore";
 const INDEX_PREFIX = "imgidx:";
 const BLOB_PREFIX = "imgblob:";
 /** أقصى حجم لكل الصور المتخزنة (٢٥ ميجا). */
-export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
+/**
+ * سقف أمان عالي بس (مش حد اقتصادي): الأزياء مستثناة من الكاش تمامًا، والباقي
+ * (أبطال/معدات/أركان/تعويذات) بيتنزّل كله. الرقم ده موجود عشان أي حلقة
+ * تحميل غلط ما تملاش ذاكرة الجهاز.
+ */
+export const MAX_TOTAL_BYTES = 1024 * 1024 * 1024;
 const NATIVE_IMAGE_DIR = "images";
 
 export interface ImageIndexEntry {
