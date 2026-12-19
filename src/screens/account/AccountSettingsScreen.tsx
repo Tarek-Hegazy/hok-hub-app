@@ -160,8 +160,8 @@ export default function AccountSettingsScreen() {
       }
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({ type: "success", text1: "تم بنجاح", text2: "تم تغيير الاسم بنجاح!" });
-    } catch (err: any) {
-      Toast.show({ type: "error", text1: "حدث خطأ", text2: err?.message || "فشل تغيير الاسم." });
+    } catch (err) {
+      Toast.show({ type: "error", text1: "حدث خطأ", text2: (err as { message?: string })?.message || "فشل تغيير الاسم." });
     } finally {
       setLoading(false);
     }
@@ -199,11 +199,11 @@ export default function AccountSettingsScreen() {
         if (error) throw error;
         await dispatch(fetchProfile({ user, lastSync: null }));
         Toast.show({ type: "success", text1: "تم بنجاح", text2: "تم تحديث معلومات اللعب!" });
-      } catch (err: any) {
+      } catch (err) {
         Toast.show({
           type: "error",
           text1: "حدث خطأ",
-          text2: err?.message || "فشل تحديث المعلومات.",
+          text2: (err as { message?: string })?.message || "فشل تحديث المعلومات.",
         });
       } finally {
         setLoading(false);
@@ -216,7 +216,7 @@ export default function AccountSettingsScreen() {
     const heroId = (profile?.tags as Record<string, unknown> | null | undefined)?.main_hero_id;
     if (!heroId) return null;
     const hero = allHeroes.find((item) => String(item.id) === String(heroId));
-    const name = (hero as any)?.name;
+    const name = hero?.name;
     if (!name) return null;
     return typeof name === "string" ? name : (name.ar ?? name.en ?? null);
   })();
@@ -338,17 +338,17 @@ export default function AccountSettingsScreen() {
     return (
       <View style={styles.tabBody}>
         <SectionCard title="البيانات الشخصية">
-          <Row label="الدولة" value={(profile as any)?.country ?? "—"} />
+          <Row label="الدولة" value={profile?.country ?? "—"} />
           <Row
             label="العمر"
-            value={(profile as any)?.age != null ? String((profile as any).age) : "—"}
+            value={profile?.age != null ? String(profile.age) : "—"}
           />
           <Row
             label="الجنس"
             value={
-              (profile as any)?.gender === "male"
+              profile?.gender === "male"
                 ? "ذكر"
-                : (profile as any)?.gender === "female"
+                : profile?.gender === "female"
                   ? "أنثى"
                   : "—"
             }

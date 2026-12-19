@@ -23,6 +23,7 @@ export interface Profile {
 
   // الحقول الجديدة
   age: number | null;
+  country?: string | null;
   gender: "male" | "female" | null;
   is_verified: boolean;
   is_premium: boolean;
@@ -59,11 +60,13 @@ const initialState: ProfileState = {
 export const fetchProfile = createAsyncThunk(
   "profile/fetchProfile",
   async (params: { user: User; lastSync: string | null }) => {
-    const wrap = (row: any) => {
+    const wrap = (row: Record<string, unknown>) => {
       const profile = {
         ...row,
-        active_background_id: getProfileBackgroundId(row.active_background_id),
-      } as Profile;
+        active_background_id: getProfileBackgroundId(
+          typeof row.active_background_id === "string" ? row.active_background_id : null,
+        ),
+      } as unknown as Profile;
       // نحفظ نسخة محلية عشان الشاشة تفتح أوفلاين بنفس البيانات.
       if (profile?.id) void setItem(profileCacheKey(profile.id), profile);
       return { profile, syncTime: new Date().toISOString() };

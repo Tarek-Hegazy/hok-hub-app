@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../navigation/types";
 import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
@@ -57,10 +59,19 @@ import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../li
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
 
+/** طلب انضمام بصيغة العرض: صف الطلب + اسم الفريق. */
+interface MyJoinRequest {
+  id: string;
+  team_id: string;
+  status: string;
+  created_at: string;
+  team_name?: string;
+}
+
 export default function TeamsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const session = useSelector((s: RootState) => s.auth.session);
   const profile = useSelector((s: RootState) => s.profile.profile);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -116,7 +127,7 @@ export default function TeamsScreen() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [filterPickerOpen, setFilterPickerOpen] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [myRequests, setMyRequests] = useState<any[]>([]);
+  const [myRequests, setMyRequests] = useState<MyJoinRequest[]>([]);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [joinTarget, setJoinTarget] = useState<Team | null>(null);
   const [joinMessage, setJoinMessage] = useState("");
@@ -176,7 +187,7 @@ export default function TeamsScreen() {
           .in("status", ["pending", "rejected"])
           .order("created_at", { ascending: false });
         setMyRequests(
-          (reqs ?? []).map((r: any) => ({
+          ((reqs ?? []) as MyJoinRequest[]).map((r) => ({
             ...r,
             team_name: list.find((t) => t.id === r.team_id)?.name ?? "فريق",
           })),
@@ -279,7 +290,9 @@ export default function TeamsScreen() {
         const createdId =
           typeof rpcData === "string"
             ? rpcData
-            : ((rpcData as any)?.id ?? (rpcData as any)?.team_id ?? null);
+            : ((rpcData as { id?: string; team_id?: string } | null)?.id ??
+              (rpcData as { id?: string; team_id?: string } | null)?.team_id ??
+              null);
         const teamId =
           editing?.id ??
           createdId ??
@@ -303,12 +316,12 @@ export default function TeamsScreen() {
           : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" },
       );
       await load();
-    } catch (e: any) {
+    } catch (e) {
       Toast.show({
         type: "error",
-        text1: String(e?.message ?? "").includes("ALREADY_IN_TEAM")
+        text1: String((e as { message?: string } | null)?.message ?? "").includes("ALREADY_IN_TEAM")
           ? "أنت في فريق بالفعل"
-          : String(e?.message ?? "").includes("TEAM_NAME_TAKEN")
+          : String((e as { message?: string } | null)?.message ?? "").includes("TEAM_NAME_TAKEN")
             ? "اسم الفريق مستخدم بالفعل"
             : "تعذر الحفظ",
       });
