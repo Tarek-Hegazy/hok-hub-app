@@ -8,7 +8,7 @@
 // التايبوجرافي كله صغير عن قصد ما عدا مربع الرسالة، عشان الرسالة تاخد أكبر
 // مساحة في الشاشة.
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -26,6 +26,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
+import { useFocusEffect } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../context/ThemeContext";
@@ -81,6 +82,21 @@ export default function ContactScreen() {
   } | null>(null);
 
   const email = signedInEmail || guestEmail;
+  // الرسالة إجبارية: مفيش رفع صورة ولا إرسال قبل ما يكون فيه نص فعلي.
+  const messageReady = message.trim().length > 0;
+  const hadFocus = useRef(false);
+
+  // لو المستخدم خرج من الشاشة، اختيار الصورة بيتلغى — مفيش حاجة بتترفع
+  // ولا بتفضل معلّقة في الستيت.
+  useFocusEffect(
+    useCallback(() => {
+      if (hadFocus.current) setAttachment(null);
+      hadFocus.current = true;
+      return () => {
+        hadFocus.current = true;
+      };
+    }, []),
+  );
   const open = async (url: string) => {
     try {
       await Linking.openURL(url);
@@ -91,6 +107,10 @@ export default function ContactScreen() {
 
   const pickImage = async () => {
     if (picking || submitting) return;
+    if (!messageReady) {
+      Toast.show({ type: "error", text1: "اكتب رسالتك الأول", text2: "بعد كده تقدر تضيف صورة." });
+      return;
+    }
     setPicking(true);
     try {
       if (Platform.OS !== "web") {
@@ -289,9 +309,10 @@ export default function ContactScreen() {
 
           <View style={styles.attachRow}>
             <TouchableOpacity
-              style={styles.attachButton}
+              style={[styles.attachButton, !messageReady && styles.attachButtonDisabled]}
               onPress={() => void pickImage()}
-              disabled={picking || submitting}
+              disabled={picking || submitting || !messageReady}
+              accessibilityState={{ disabled: picking || submitting || !messageReady }}
               accessibilityRole="button"
               accessibilityLabel={attachment ? "تغيير الصورة المرفقة" : "أضف صورة أو سكرين شوت"}
             >
@@ -300,7 +321,7 @@ export default function ContactScreen() {
               ) : (
                 <Ionicons name="image-outline" size={15} color={theme.primary} />
               )}
-              <Text style={styles.attachText}>
+              <Text style={[styles.attachText, !messageReady && styles.attachTextDisabled]}>
                 {attachment
                   ? `تغيير الصورة · ${formatBytes(attachment.bytes)}`
                   : "أضف صورة أو سكرين شوت"}
@@ -321,6 +342,10 @@ export default function ContactScreen() {
               </View>
             ) : null}
           </View>
+
+          {!messageReady ? (
+            <Text style={styles.attachHint}>اكتب رسالتك الأول عشان تضيف صورة.</Text>
+          ) : null}
 
           <View style={styles.emailRow}>
             <Text style={styles.label}>الإيميل للرد</Text>
@@ -499,6 +524,15 @@ const createStyles = (theme: ThemeColors) =>
       borderStyle: "dashed",
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
+    },
+    attachButtonDisabled: { opacity: 0.55 },
+    attachTextDisabled: { color: theme.textMuted },
+    attachHint: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     attachText: {
       fontFamily: APP_FONT.medium,
