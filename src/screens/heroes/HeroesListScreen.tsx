@@ -323,6 +323,14 @@ export default function HeroesListScreen() {
     return heroes;
   }, [allHeroes, searchQuery, selectedRole, selectedLane, selectedTier]);
 
+  // صفوف العرض المربّع (٤ في الصف) — محسوبة مرة واحدة عشان الـFlatList
+  // يرسم اللي على الشاشة بس.
+  const heroRows = useMemo(() => {
+    const rows: Hero[][] = [];
+    for (let i = 0; i < filteredHeroes.length; i += 4) rows.push(filteredHeroes.slice(i, i + 4));
+    return rows;
+  }, [filteredHeroes]);
+
   const filterConfigs: FilterConfig[] = [
     {
       placeholder: "الدور",
@@ -437,56 +445,62 @@ export default function HeroesListScreen() {
         }}
       >
         {compact ? (
-          <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={styles.gridContent}>
-            {(() => {
-              const rows: Hero[][] = [];
-              for (let i = 0; i < filteredHeroes.length; i += 4)
-                rows.push(filteredHeroes.slice(i, i + 4));
-              return rows.map((row, index) => (
-                <View key={`row-${index}`}>
-                  <View style={styles.gridRow}>
-                    {row.map((hero) => (
-                      <TouchableOpacity
-                        key={hero.id}
-                        style={styles.square}
-                        onPress={() =>
-                          setExpandedHeroId((current) => (current === hero.id ? null : hero.id))
-                        }
-                      >
-                        <ImageWithFallback
-                          uri={hero.image_url}
-                          style={styles.squareImg}
-                          contentFit="cover"
-                        />
-                        <Text style={styles.squareName} numberOfLines={1}>
-                          {localizedText(hero.name, "")}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  {row
-                    .filter((hero) => hero.id === expandedHeroId)
-                    .map((hero) => (
-                      <View key={`expanded-${hero.id}`} style={styles.expandedCard}>
-                        <HeroListRow
-                          hero={hero}
-                          onVotePress={() => {
-                            void handleVote(hero);
-                          }}
-                          isVoted={userVotes.some(
-                            (vote) =>
-                              vote.role_key === getPrimaryHeroVoteRole(hero) &&
-                              vote.hero_id === hero.id,
-                          )}
-                          voteDisabled={isSubmittingVote}
-                          onPress={() => navigation.navigate("HeroDetail", { heroId: hero.id })}
-                        />
-                      </View>
-                    ))}
+          <FlatList
+            style={{ flex: 1, minHeight: 0 }}
+            data={heroRows}
+            keyExtractor={(_, index) => `row-${index}`}
+            contentContainerStyle={styles.gridContent}
+            keyboardShouldPersistTaps="handled"
+            // العرض المربّع: صفوف من ٤. كان ScrollView بيرسم كل الأبطال مرة
+            // واحدة؛ دلوقتي بيترسم اللي على الشاشة بس.
+            removeClippedSubviews
+            windowSize={7}
+            initialNumToRender={6}
+            maxToRenderPerBatch={8}
+            renderItem={({ item: row }) => (
+              <View>
+                <View style={styles.gridRow}>
+                  {row.map((hero) => (
+                    <TouchableOpacity
+                      key={hero.id}
+                      style={styles.square}
+                      onPress={() =>
+                        setExpandedHeroId((current) => (current === hero.id ? null : hero.id))
+                      }
+                    >
+                      <ImageWithFallback
+                        uri={hero.image_url}
+                        style={styles.squareImg}
+                        contentFit="cover"
+                      />
+                      <Text style={styles.squareName} numberOfLines={1}>
+                        {localizedText(hero.name, "")}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
                 </View>
-              ));
-            })()}
-          </ScrollView>
+                {row
+                  .filter((hero) => hero.id === expandedHeroId)
+                  .map((hero) => (
+                    <View key={`expanded-${hero.id}`} style={styles.expandedCard}>
+                      <HeroListRow
+                        hero={hero}
+                        onVotePress={() => {
+                          void handleVote(hero);
+                        }}
+                        isVoted={userVotes.some(
+                          (vote) =>
+                            vote.role_key === getPrimaryHeroVoteRole(hero) &&
+                            vote.hero_id === hero.id,
+                        )}
+                        voteDisabled={isSubmittingVote}
+                        onPress={() => navigation.navigate("HeroDetail", { heroId: hero.id })}
+                      />
+                    </View>
+                  ))}
+              </View>
+            )}
+          />
         ) : (
           <FlatList
             style={{ flex: 1, minHeight: 0 }}

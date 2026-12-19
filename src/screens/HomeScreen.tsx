@@ -364,6 +364,9 @@ export default function HomeScreen() {
     <ScreenContainer withImage>
       <ScrollView
         contentContainerStyle={[styles.container, { paddingBottom: 110 + insets.bottom }]}
+        // مش بنرسم الأقسام اللي برّه الشاشة قبل ما تتحاج، فالرام والتمرير
+        // أخف على الأجهزة الصغيرة.
+        removeClippedSubviews
       >
         {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
               بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}

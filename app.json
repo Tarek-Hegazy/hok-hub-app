@@ -82,6 +82,9 @@
       ],
       [
         "./plugins/withNavigationBarTheme"
+      ],
+      [
+        "./plugins/withArmOnlyAbis"
       ]
     ],
     "runtimeVersion": "1.0.0",
