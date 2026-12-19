@@ -1,6 +1,8 @@
 import React, { createContext, useEffect, useRef, useState, useContext, ReactNode } from "react";
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as NavigationBar from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
 
 import { darkColors, lightColors, ThemeColors } from "../theme/theme";
 
@@ -66,6 +68,17 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const mode: ResolvedThemeMode = preference === "system" ? (systemMode ?? "dark") : preference;
   const theme = mode === "light" ? lightColors : darkColors;
+
+  // شريط النافيجيشن والستاتوس بيتبعوا الثيم: بيج في اللايت وغامق في الدارك.
+  // edge-to-edge بيسيب الشريط شفاف، فالمهم إن خلفية الجذر تبقى لون الثيم
+  // (SystemUI) وإن أيقونات الشريط تتقلب (NavigationBar.setButtonStyle).
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(theme.background).catch(() => undefined);
+    if (Platform.OS !== "android") return;
+    void NavigationBar.setButtonStyleAsync(mode === "light" ? "dark" : "light").catch(
+      () => undefined,
+    );
+  }, [theme.background, mode]);
   const value = { theme, mode, preference, setThemeMode, toggleTheme };
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

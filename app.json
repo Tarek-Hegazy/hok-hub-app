@@ -79,6 +79,9 @@
         {
           "supportsRtl": false
         }
+      ],
+      [
+        "./plugins/withNavigationBarTheme"
       ]
     ],
     "runtimeVersion": "1.0.0",
