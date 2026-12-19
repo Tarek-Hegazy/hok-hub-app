@@ -76,7 +76,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       marginHorizontal: "4%",
       marginTop: SPACING.md,
 
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       borderLeftWidth: 4,

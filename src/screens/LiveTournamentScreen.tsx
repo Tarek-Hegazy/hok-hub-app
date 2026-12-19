@@ -165,7 +165,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.lg,
       gap: SPACING.sm,
     },
-    liveRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    liveRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: theme.error },
     liveText: {
       fontFamily: APP_FONT.bold,
@@ -190,7 +190,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    metaRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 5 },
     metaText: {
       fontFamily: APP_FONT.regular,
       fontSize: 11.5,

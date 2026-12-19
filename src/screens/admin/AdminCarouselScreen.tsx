@@ -520,7 +520,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.sm },
     noteBanner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       borderRadius: RADIUS.md,
@@ -589,7 +589,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     uploadButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -600,7 +600,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
     },
     uploadText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.primary },
-    bulletRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    bulletRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     bulletInput: { flex: 1 },
     bulletRemove: {
       width: MIN_TOUCH_TARGET,
@@ -609,7 +609,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     addLine: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 4,
@@ -619,7 +619,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     addLineText: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.primary },
     destinationRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -638,7 +638,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     switchRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: MIN_TOUCH_TARGET,
@@ -681,7 +681,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     card: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       padding: SPACING.sm,
@@ -711,7 +711,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    cardActions: { flexDirection: "row-reverse", gap: 4 },
+    cardActions: { flexDirection: "row", gap: 4 },
     iconButton: {
       width: MIN_TOUCH_TARGET,
       height: MIN_TOUCH_TARGET,

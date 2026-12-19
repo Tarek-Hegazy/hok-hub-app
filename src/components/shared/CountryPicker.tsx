@@ -113,7 +113,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     list: { paddingHorizontal: 16 },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 46,

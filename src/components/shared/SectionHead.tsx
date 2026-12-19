@@ -32,7 +32,7 @@ export default function SectionHead({ title, compact }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     wrap: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       alignItems: "center",
       gap: 8,
       marginTop: 15,

@@ -57,12 +57,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.border,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },
     labelContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 7,
     },
@@ -73,7 +73,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     options: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       padding: 1,
       gap: 1,

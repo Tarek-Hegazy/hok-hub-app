@@ -597,7 +597,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     previewImage: { width: "100%", flex: 1 },
     downloadButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 8,
       backgroundColor: theme.primary,
@@ -607,7 +607,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     downloadText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontFamily: APP_FONT.bold },
     galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
-    tagsContainer: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
     strengthText: { ...TYPOGRAPHY.chip, color: theme.success },
     weaknessText: { ...TYPOGRAPHY.chip, color: theme.warning },
   });

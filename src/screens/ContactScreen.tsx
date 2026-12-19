@@ -416,7 +416,7 @@ const createStyles = (theme: ThemeColors) =>
     flex: { flex: 1 },
     content: { padding: SPACING.lg, gap: SPACING.sm },
     devCard: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       padding: SPACING.md,
@@ -460,7 +460,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 2,
     },
     linkRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       marginTop: SPACING.sm,
@@ -493,9 +493,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       direction: "ltr",
     },
-    quickRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
+    quickRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
     quickChip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       minHeight: MIN_TOUCH_TARGET - 6,
@@ -512,13 +512,13 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     attachRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       marginTop: SPACING.xs,
     },
     attachButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -584,7 +584,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
+    categoryRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
     categoryChip: {
       minHeight: 28,
       justifyContent: "center",
@@ -603,7 +603,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     categoryTextActive: { color: theme.onPrimary },
     messageHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
@@ -628,9 +628,9 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    emailRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: SPACING.xs },
+    emailRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.xs },
     lockChip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       paddingHorizontal: 5,
@@ -681,7 +681,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     submitTextDisabled: { color: theme.textMuted },
     sentBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       paddingHorizontal: SPACING.sm,

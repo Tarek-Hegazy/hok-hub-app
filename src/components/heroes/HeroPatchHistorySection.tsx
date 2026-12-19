@@ -110,7 +110,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
     headRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
@@ -126,7 +126,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
     },
     tag: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       alignSelf: "flex-end",
       gap: 4,

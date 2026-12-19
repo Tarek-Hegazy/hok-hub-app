@@ -294,7 +294,7 @@ const createStyles = (theme: ThemeColors) =>
     primary: { marginTop: 20 },
     // الكود بيتقرأ من الشمال لليمين زي أي كود تحقق، حتى في واجهة عربي.
     codeRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       direction: "ltr",
       gap: 8,
       justifyContent: "center",

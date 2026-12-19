@@ -195,7 +195,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    badgeRow: { flexDirection: "row-reverse" },
+    badgeRow: { flexDirection: "row" },
     badge: {
       paddingHorizontal: 12,
       paddingVertical: 5,
@@ -206,7 +206,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     badgeText: { fontFamily: APP_FONT.medium, fontSize: TYPE.caption, color: theme.primary },
     button: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

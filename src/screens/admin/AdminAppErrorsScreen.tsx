@@ -318,7 +318,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: SPACING.sm,
       gap: 6,
     },
-    topRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    topRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
     typePill: {
       paddingHorizontal: SPACING.sm,
       paddingVertical: 2,
@@ -377,7 +377,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.md,
       backgroundColor: theme.surfaceElevated,
     },
-    actions: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm, marginTop: 2 },
+    actions: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm, marginTop: 2 },
     pill: {
       minHeight: 36,
       paddingHorizontal: SPACING.md,
@@ -385,7 +385,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.surfaceElevated,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -397,7 +397,7 @@ const createStyles = (theme: ThemeColors) =>
     emptyText: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "center" },
     emptyHint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center" },
     errorRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       margin: SPACING.lg,

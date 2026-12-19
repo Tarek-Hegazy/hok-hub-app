@@ -64,11 +64,11 @@ export function TeamsSkeleton({ count = 3 }: { count?: number }) {
       <View style={{ paddingHorizontal: 15, paddingTop: 11 }}>
         <B style={{ height: 40, borderRadius: 12 }} />
       </View>
-      <View style={{ flexDirection: "row-reverse", gap: 8, paddingHorizontal: 15, paddingTop: 10 }}>
+      <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 15, paddingTop: 10 }}>
         <B style={{ flex: 1, height: 32, borderRadius: RADIUS.pill }} />
         <B style={{ flex: 1, height: 32, borderRadius: RADIUS.pill }} />
       </View>
-      <View style={{ flexDirection: "row-reverse", gap: 7, paddingHorizontal: 15, paddingTop: 8 }}>
+      <View style={{ flexDirection: "row", gap: 7, paddingHorizontal: 15, paddingTop: 8 }}>
         <B style={{ width: 84, height: 29, borderRadius: RADIUS.pill }} />
         <B style={{ width: 96, height: 29, borderRadius: RADIUS.pill }} />
         <B style={{ width: 76, height: 29, borderRadius: RADIUS.pill }} />
@@ -153,7 +153,7 @@ export function EventsSkeleton({ count = 3 }: { count?: number }) {
       {rest > 0 ? (
         <View
           style={{
-            flexDirection: "row-reverse",
+            flexDirection: "row",
             alignItems: "center",
             gap: 8,
             marginTop: 14,
@@ -246,7 +246,7 @@ export function OffersSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
   card: { borderWidth: 1, borderRadius: 16, padding: 12, gap: 12 },
   teamCard: {
     height: 144,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   featured: { borderWidth: 1, borderRadius: 18, overflow: "hidden" },
   evRow: {
-    flexDirection: "row-reverse",
+    flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
     borderWidth: 1,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   grid: {
-    flexDirection: "row",
+    flexDirection: "row-reverse",
     flexWrap: "wrap",
     justifyContent: "space-between",
     paddingHorizontal: 12,

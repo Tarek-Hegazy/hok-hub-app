@@ -189,7 +189,7 @@ function createStyles(theme: ThemeColors) {
     heroImageHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: "62%" },
     splitGradient: { position: "absolute", left: "38%", top: 0, bottom: 0, width: "30%" },
     hexRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 10,
@@ -221,7 +221,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     nameRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 7,
     },
@@ -272,7 +272,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     roleContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       marginTop: 10,
       gap: SPACING.sm,
@@ -288,7 +288,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     difficultySection: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 7,
       marginTop: 4,
@@ -297,7 +297,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     difficultyHeading: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.xs,
     },
@@ -314,7 +314,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     headlineStat: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: SPACING.xs,
@@ -341,7 +341,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     secondaryStat: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.xs,
       paddingHorizontal: 2,
@@ -374,7 +374,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     difficultyBar: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       gap: 3,
       flex: 1,
       padding: 0,
@@ -389,7 +389,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     tagsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 6,
       marginTop: 7,

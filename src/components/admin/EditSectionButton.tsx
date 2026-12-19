@@ -43,7 +43,7 @@ export default function EditSectionButton({
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     button: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       minHeight: MIN_TOUCH_TARGET,

@@ -157,11 +157,11 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
     content: { paddingHorizontal: SPACING.md, gap: SPACING.md },
-    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -5 },
+    grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5 },
     cell: { width: "50%", padding: 5 },
     divider: { height: 1, marginTop: 6, marginBottom: 2, backgroundColor: theme.goldHairline },
     sectionHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       marginTop: SPACING.sm,

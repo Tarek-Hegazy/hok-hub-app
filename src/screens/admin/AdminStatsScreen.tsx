@@ -100,7 +100,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg },
     loader: { marginTop: SPACING.xxxl },
-    grid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.md },
+    grid: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.md },
     card: {
       flexGrow: 1,
       flexBasis: "47%",
@@ -127,7 +127,7 @@ const createStyles = (theme: ThemeColors) =>
     value: { ...TYPOGRAPHY.h2, color: theme.primary, textAlign: "right" },
     label: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
     errorRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       backgroundColor: theme.errorWash,

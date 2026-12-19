@@ -381,14 +381,14 @@ const createStyles = (theme: ThemeColors) =>
     },
     sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
     sectionHeader: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: 48,
     },
     sectionHeaderText: { flex: 1, alignItems: "flex-end", gap: 2 },
     topHeroText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
-    rankRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, minHeight: 42 },
+    rankRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm, minHeight: 42 },
     rankAvatar: {
       width: 36,
       height: 36,
@@ -402,7 +402,7 @@ const createStyles = (theme: ThemeColors) =>
     voteCount: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     empty: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
     voteNow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "center",
       alignItems: "center",
       gap: SPACING.sm,

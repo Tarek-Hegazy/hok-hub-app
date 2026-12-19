@@ -49,7 +49,7 @@ function TipsCard({
         activeOpacity={0.8}
         onPress={() => setExpanded(!expanded)}
         style={{
-          flexDirection: "row",
+          flexDirection: "row-reverse",
           alignItems: "center",
           justifyContent: "space-between",
           paddingHorizontal: 12,

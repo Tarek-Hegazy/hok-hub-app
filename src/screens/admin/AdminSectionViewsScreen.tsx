@@ -137,7 +137,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: SPACING.md,
     },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.md,
       minHeight: MIN_TOUCH_TARGET,
@@ -150,7 +150,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
       backgroundColor: theme.surfaceElevated,
       overflow: "hidden",
-      flexDirection: "row-reverse",
+      flexDirection: "row",
     },
     barFill: { height: 6, borderRadius: RADIUS.pill, backgroundColor: theme.primary },
     rowValue: { ...TYPOGRAPHY.body, color: theme.primary, minWidth: 44, textAlign: "left" },
@@ -161,7 +161,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xl,
     },
     errorRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       backgroundColor: theme.errorWash,

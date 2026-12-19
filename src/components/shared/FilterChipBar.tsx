@@ -119,11 +119,11 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
   const padV = Math.min(9, Math.max(6, (width / 430) * 8));
   return StyleSheet.create({
     // البادينج من تحت بس (٢–٣px) عشان الشريط مايلزقش في الكارت اللي تحته.
-    row: { flexDirection: "row-reverse", alignItems: "center", gap: 8, paddingBottom: 3 },
+    row: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 3 },
     bar: {
       flex: 1,
       minWidth: 0,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "stretch",
       borderWidth: 1,
       borderColor: theme.goldHairline,
@@ -149,7 +149,7 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
     // حشو صغير على طرفي المحتوى جوه السكرول، عشان أول وآخر شريط يبقوا
     // كاملين مش مقصوصين على حرف الإطار.
     scrollRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "stretch",
       paddingHorizontal: scrollable ? 4 : 0,
     },

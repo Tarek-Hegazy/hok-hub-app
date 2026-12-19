@@ -150,7 +150,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     primary: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -166,7 +166,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     secondary: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

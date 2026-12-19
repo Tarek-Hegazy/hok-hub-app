@@ -212,7 +212,7 @@ const createStyles = (theme: ThemeColors) =>
       //   textAlign: "right",
     },
     rolesContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
     },
@@ -234,7 +234,7 @@ const createStyles = (theme: ThemeColors) =>
     // light theme and disappears on the gold fill.
     roleChipTextSelected: { color: theme.onPrimary },
     ranksContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
       marginBottom: 18,
@@ -242,7 +242,7 @@ const createStyles = (theme: ThemeColors) =>
     rankCard: {
       width: "46%",
       minHeight: 62,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 5,
@@ -280,7 +280,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     heroListItem: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       paddingVertical: 10,

@@ -85,7 +85,7 @@ export default function CustomHeader({
       >
         <View
           style={{
-            flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+            flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
             alignItems: "center",
             gap: 6,
             paddingHorizontal: 15,
@@ -147,7 +147,7 @@ export default function CustomHeader({
           style={[
             styles.titleContainer,
             {
-              flexDirection: "row-reverse",
+              flexDirection: "row",
               alignItems: "center",
               justifyContent: "flex-start",
               gap: 10,
@@ -163,7 +163,7 @@ export default function CustomHeader({
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View
-                style={{ flexDirection: "row", direction: "ltr", alignItems: "center", gap: 0 }}
+                style={{ flexDirection: "row-reverse", direction: "ltr", alignItems: "center", gap: 0 }}
               >
                 <GradientText
                   colors={wordmarkLeft}
@@ -272,7 +272,7 @@ const createStyles = (theme: ThemeColors) =>
     contentContainer: {
       flex: 1,
 
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
 

@@ -111,7 +111,7 @@ export default function OwnerIdentityRow({
       <Pressable
         onPress={interactive ? openProfile : undefined}
         disabled={!interactive}
-        style={[styles.row, avatarSide === "end" ? { flexDirection: "row" } : null]}
+        style={[styles.row, avatarSide === "end" ? { flexDirection: "row-reverse" } : null]}
         accessibilityRole={interactive ? "button" : undefined}
         accessibilityLabel={interactive ? `بروفايل ${username}` : undefined}
       >
@@ -177,7 +177,7 @@ export const bylineNamePill = (theme: ThemeColors, mode: "light" | "dark") =>
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       alignSelf: "flex-start",

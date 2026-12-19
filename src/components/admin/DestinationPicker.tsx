@@ -129,7 +129,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.lg,
       gap: SPACING.sm,
     },
-    head: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+    head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.sub,
@@ -137,7 +137,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     searchBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -167,7 +167,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xs,
     },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: MIN_TOUCH_TARGET,

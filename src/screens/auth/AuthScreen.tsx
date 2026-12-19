@@ -205,7 +205,7 @@ const createStyles = (theme: ThemeColors) =>
     primary: { marginTop: 22 },
     switchLine: {
       marginTop: 18,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -224,7 +224,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     google: {
       marginTop: 16,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

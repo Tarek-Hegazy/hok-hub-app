@@ -168,7 +168,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     note: {
       marginTop: 14,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "flex-start",
       gap: 7,
       paddingVertical: 10,
@@ -213,7 +213,7 @@ const createStyles = (theme: ThemeColors) =>
     termsLink: { fontFamily: APP_FONT.bold, color: theme.primary },
     switchLine: {
       marginTop: 14,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

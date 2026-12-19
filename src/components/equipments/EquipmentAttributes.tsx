@@ -61,14 +61,14 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
 const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
   StyleSheet.create({
     container: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 7,
       paddingHorizontal: 14,
     },
 
     costChip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       height: 30,
@@ -85,7 +85,7 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     },
 
     attrChip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 5,
       height: 30,

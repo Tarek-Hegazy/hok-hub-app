@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
   // The card aligns its children to the far edge, so the box has to stretch
   // itself to the card width or it would size to the text and never clip.
   box: { alignSelf: "stretch", overflow: "hidden" },
-  track: { flexDirection: "row", alignItems: "center" },
+  track: { flexDirection: "row-reverse", alignItems: "center" },
   text: { flexShrink: 0, textAlign: "right" },
 });

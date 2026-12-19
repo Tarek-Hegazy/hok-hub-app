@@ -880,7 +880,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     heroHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       marginBottom: SPACING.xs,
@@ -923,7 +923,7 @@ const createStyles = (theme: ThemeColors) =>
     multilineSmall: { minHeight: 64 },
     listField: { gap: 4 },
     sectionHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: SPACING.sm,
@@ -935,7 +935,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     grantBanner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       paddingHorizontal: SPACING.sm,
@@ -999,7 +999,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     addButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       minHeight: 32,
@@ -1014,7 +1014,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
-    videoRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    videoRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     videoInput: { width: 130 },
     videoTitle: { flex: 1 },
     removeButton: {
@@ -1057,7 +1057,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     searchBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -1078,7 +1078,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     center: { paddingVertical: SPACING.xl, alignItems: "center" },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: 52,

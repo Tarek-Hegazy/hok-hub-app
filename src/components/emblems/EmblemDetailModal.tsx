@@ -216,7 +216,7 @@ const createStyles = (theme: ThemeColors) =>
 
       zIndex: 5,
 
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       paddingHorizontal: 14,
@@ -307,7 +307,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     arcanaGrid: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "flex-start",
     },

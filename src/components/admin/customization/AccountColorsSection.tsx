@@ -455,7 +455,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingTop: SPACING.md,
       gap: SPACING.sm,
     },
-    rowHeader: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    rowHeader: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
     labelInput: {
       flex: 1,
       minHeight: 40,
@@ -470,7 +470,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     typeKey: { ...TYPOGRAPHY.caption, color: theme.textMuted, writingDirection: "ltr" },
     previewWarning: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       paddingTop: 6,
@@ -483,7 +483,7 @@ const createStyles = (theme: ThemeColors) =>
       flexShrink: 1,
       textAlign: "right",
     },
-    previews: { flexDirection: "row-reverse", gap: SPACING.sm },
+    previews: { flexDirection: "row", gap: SPACING.sm },
     preview: {
       flex: 1,
       borderRadius: RADIUS.md,
@@ -495,7 +495,7 @@ const createStyles = (theme: ThemeColors) =>
     previewCaption: { ...TYPOGRAPHY.caption, color: "#949494" },
     previewName: { ...TYPOGRAPHY.h4, textAlign: "right" },
     fieldBlock: { gap: 4 },
-    fieldRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    fieldRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
     fieldLabel: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
@@ -528,7 +528,7 @@ const createStyles = (theme: ThemeColors) =>
     invalidText: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     ratioText: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
     ratioWeak: { color: theme.warning },
-    paletteRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingVertical: 4 },
+    paletteRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 4 },
     preset: {
       width: 30,
       height: 30,
@@ -537,10 +537,10 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
     },
     presetActive: { borderWidth: 2, borderColor: theme.primary },
-    errorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    errorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     errorText: { ...TYPOGRAPHY.caption, color: theme.error, flex: 1, textAlign: "right" },
     footer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       paddingTop: SPACING.xs,

@@ -101,7 +101,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.md },
     warnBanner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       borderRadius: RADIUS.md,

@@ -337,7 +337,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.md,
       gap: 8,
     },
-    cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    cardHead: { flexDirection: "row", alignItems: "center", gap: 6 },
     cardTitle: {
       ...TYPOGRAPHY.h3,
       color: theme.textHighlight,
@@ -350,7 +350,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
     },
-    line: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 6 },
+    line: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
     lineText: {
       ...TYPOGRAPHY.body,
       color: theme.textPrimary,
@@ -359,7 +359,7 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
     },
     inputWrap: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 8,
       borderWidth: BORDER.hairline,

@@ -108,7 +108,7 @@ const createStyles = (theme: ThemeColors) =>
       height: 42,
       paddingHorizontal: 12,
       borderRadius: 12,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       borderWidth: 1,

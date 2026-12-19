@@ -1001,7 +1001,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
     header: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "flex-start",
       justifyContent: "space-between",
       paddingHorizontal: 15,
@@ -1016,7 +1016,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       marginTop: 1,
     },
     createButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 4,
@@ -1028,7 +1028,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     },
     createText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     archiveFilters: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       gap: 8,
       paddingHorizontal: 15,
       paddingBottom: 8,
@@ -1049,9 +1049,9 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     list: { paddingHorizontal: 15, paddingBottom: bottom + 90 },
     empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
     emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
-    managerActions: { flexDirection: "row", gap: 12 },
+    managerActions: { flexDirection: "row-reverse", gap: 12 },
     authorRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       alignSelf: "flex-start",
@@ -1064,7 +1064,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderRadius: RADIUS.pill,
       flexShrink: 1,
     },
-    badgeCluster: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
+    badgeCluster: { flexDirection: "row", alignItems: "center", gap: 3 },
     authorNameOnPill: { color: theme.onImage },
     roleBadge: {
       fontSize: TYPE.label,
@@ -1078,7 +1078,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     },
     streamButton: {
       flex: 1,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 5,
@@ -1100,7 +1100,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderTopColor: theme.border,
     },
     closedNotice: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 7,
       backgroundColor: theme.surfaceElevated,
@@ -1109,7 +1109,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     },
     closedNoticeText: { ...TYPOGRAPHY.caption, color: theme.warning, textAlign: "right" },
     entryButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "center",
       alignItems: "center",
       gap: 6,
@@ -1145,11 +1145,11 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       writingDirection: "auto",
     },
     entryActions: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
-    copyButton: { flexDirection: "row-reverse", alignItems: "center", gap: 5, padding: 5 },
+    copyButton: { flexDirection: "row", alignItems: "center", gap: 5, padding: 5 },
     copyText: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
     backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
     sheet: {
@@ -1162,7 +1162,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       gap: 10,
     },
     modalHeader: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       marginBottom: 9,
@@ -1187,7 +1187,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       marginBottom: 9,
     },
     multiline: { minHeight: 110, textAlignVertical: "top" },
-    suggestionRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginBottom: 10 },
+    suggestionRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 10 },
     suggestionChip: {
       borderRadius: RADIUS.card,
       backgroundColor: theme.surfaceElevated,
@@ -1200,7 +1200,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     suggestionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     suggestionTextActive: { color: theme.onPrimaryFill },
     switchRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       paddingVertical: 6,
@@ -1208,7 +1208,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     switchLabels: { alignItems: "flex-end", gap: 2 },
     switchTitle: { ...TYPOGRAPHY.caption, color: theme.textPrimary, fontFamily: APP_FONT.bold },
     switchDescription: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    imagePicker: { flexDirection: "row-reverse", alignItems: "center", gap: 7, padding: 10 },
+    imagePicker: { flexDirection: "row", alignItems: "center", gap: 7, padding: 10 },
     pickText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     preview: {
       width: "100%",
@@ -1240,7 +1240,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       top: 10,
       right: 11,
       left: 11,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
@@ -1255,7 +1255,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       backgroundColor: theme.primaryFill,
     },
     viewPill: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       height: 20,
@@ -1288,7 +1288,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       textAlign: "right",
     },
     featMeta: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       marginTop: 9,
       paddingTop: 9,
@@ -1296,14 +1296,14 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderTopColor: theme.border,
     },
     featSubMeta: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       marginTop: 6,
       flexWrap: "nowrap",
     },
     featDot: { fontSize: TYPE.label, color: theme.textMuted },
-    entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+    entriesCount: { flexDirection: "row", alignItems: "center", gap: 4 },
     featTime: {
       fontSize: TYPE.label,
       fontFamily: APP_FONT.regular,
@@ -1316,10 +1316,10 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       color: theme.sectionSubtitle,
       flexShrink: 0,
     },
-    featActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 9 },
+    featActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 9 },
     ghostButton: {
       flex: 1,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 5,
@@ -1342,7 +1342,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       overflow: "hidden",
       marginBottom: 10,
     },
-    evRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, padding: 10 },
+    evRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, padding: 10 },
     thumb: {
       width: 62,
       height: 62,
@@ -1353,10 +1353,10 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       backgroundColor: theme.surfaceElevated,
     },
     evInfo: { flex: 1, minWidth: 0 },
-    evTop: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
-    badgeRow: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+    evTop: { flexDirection: "row", alignItems: "center", gap: 6 },
+    badgeRow: { flexDirection: "row", alignItems: "center", gap: 4 },
     badge: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       height: 18,
@@ -1379,7 +1379,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderWidth: 1,
       borderColor: theme.primary + "33",
     },
-    evViews: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
+    evViews: { flexDirection: "row", alignItems: "center", gap: 3 },
     evViewsText: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
     evTitle: {
       fontFamily: APP_FONT.bold,
@@ -1396,7 +1396,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       textAlign: "right",
       marginTop: 2,
     },
-    evMeta: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 5 },
+    evMeta: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 5 },
     metaAv: {
       width: 16,
       height: 16,
@@ -1416,7 +1416,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     evSep: { fontSize: TYPE.caption, color: theme.textMuted },
     chev: { alignSelf: "center" },
     sectionHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 8,
       marginTop: 14,

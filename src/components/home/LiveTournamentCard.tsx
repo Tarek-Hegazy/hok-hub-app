@@ -64,7 +64,7 @@ export default function LiveTournamentCard({ tournament, onPress }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.md,
       minHeight: MIN_TOUCH_TARGET + 20,

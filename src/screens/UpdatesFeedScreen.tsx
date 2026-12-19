@@ -1067,7 +1067,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.sm,
       gap: SPACING.xs,
     },
-    patchHeroes: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.xs },
+    patchHeroes: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.xs },
     patchHeroChip: {
       maxWidth: "100%",
       backgroundColor: theme.surface,
@@ -1079,7 +1079,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 2,
     },
     patchHeroHeader: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.xs,
       maxWidth: "100%",
@@ -1111,7 +1111,7 @@ const createStyles = (theme: ThemeColors) =>
     cardTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
     postTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
     categoryTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textHighlight, textAlign: "right" },
-    heroDetails: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    heroDetails: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
     heroIcon: {
       width: 48,
       height: 48,
@@ -1124,7 +1124,7 @@ const createStyles = (theme: ThemeColors) =>
     heroName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, textAlign: "right" },
     body: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right" },
     metadata: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-    tags: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.xs },
+    tags: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.xs },
     tag: {
       backgroundColor: theme.badgeBackground,
       borderColor: theme.badgeBorder,

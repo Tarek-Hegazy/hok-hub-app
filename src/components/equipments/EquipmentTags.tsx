@@ -98,7 +98,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { marginBottom: 2 },
 
     tagsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 6,
       paddingHorizontal: 14,

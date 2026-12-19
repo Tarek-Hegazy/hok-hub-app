@@ -90,7 +90,7 @@ export default function ReconnectToast() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     bar: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

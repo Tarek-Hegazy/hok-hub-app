@@ -314,7 +314,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tabsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       gap: 6,
       paddingHorizontal: 0,
       paddingVertical: 2,
@@ -431,7 +431,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tagsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
 
@@ -467,7 +467,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 22,
     },
     videoButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 7,
       marginTop: 12,

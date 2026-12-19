@@ -216,7 +216,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     inputMultiline: { minHeight: 92, textAlignVertical: "top" },
     chips: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 8,
     },
@@ -237,7 +237,7 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 46,
       borderRadius: RADIUS.md ?? 12,
       backgroundColor: theme.primary,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 8,
@@ -261,7 +261,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 6,
     },
     resultRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "space-between",
       paddingVertical: 4,
     },

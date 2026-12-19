@@ -26,7 +26,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
   return (
     <CollapsibleSection title="الأزياء والخلفيات">
       <View>
-        <View style={{ flexDirection: "row-reverse", gap: 8, marginBottom: 12 }}>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
           {(
             [
               ["skins", `الأزياء (${skins.length})`],
@@ -60,7 +60,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ flexDirection: "row-reverse", gap: 10, paddingBottom: 4 }}
+          contentContainerStyle={{ flexDirection: "row", gap: 10, paddingBottom: 4 }}
         >
           {items.map((item, idx) => (
             <TouchableOpacity
@@ -157,7 +157,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
             style={{
               marginTop: 14,
               alignSelf: "center",
-              flexDirection: "row-reverse",
+              flexDirection: "row",
               gap: 8,
               alignItems: "center",
               backgroundColor: theme.primary,

@@ -135,7 +135,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary + "33",
       overflow: "hidden",
     },
-    tileHead: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
+    tileHead: { flexDirection: "row", alignItems: "center", gap: 12 },
     ring: {
       width: 52,
       height: 52,

@@ -123,7 +123,7 @@ const createStyles = (theme: ThemeColors) =>
       zIndex: 50,
     },
     banner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: MIN_TOUCH_TARGET + 10,

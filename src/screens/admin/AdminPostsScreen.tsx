@@ -237,7 +237,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.sm },
     searchBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -274,7 +274,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardHidden: { opacity: 0.65 },
     cardHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "flex-start",
       justifyContent: "space-between",
       gap: SPACING.sm,
@@ -293,7 +293,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       writingDirection: "rtl",
     },
-    badges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5 },
+    badges: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
     badgePinned: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.caption,
@@ -337,9 +337,9 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 1,
       writingDirection: "rtl",
     },
-    actions: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5 },
+    actions: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
     action: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       minHeight: MIN_TOUCH_TARGET - 4,

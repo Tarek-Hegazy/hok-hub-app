@@ -172,7 +172,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 6,
     },
     pickerField: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       minHeight: 46,
@@ -188,7 +188,7 @@ const createStyles = (theme: ThemeColors) =>
     formScroll: { flex: 1 },
     formContent: { paddingBottom: 8 },
     buttonsRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       width: "100%",
       paddingTop: 12,
       gap: 12,

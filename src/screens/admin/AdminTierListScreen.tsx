@@ -255,7 +255,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.sm },
     noteBanner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       borderRadius: RADIUS.md,
@@ -275,7 +275,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     summaryRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       justifyContent: "space-between",
       paddingHorizontal: 2,
     },
@@ -286,7 +286,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     searchBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -316,7 +316,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     center: { paddingVertical: SPACING.xl, alignItems: "center" },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       paddingVertical: SPACING.sm + 2,
@@ -333,7 +333,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
     },
     info: { flex: 1, gap: 5 },
-    nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     name: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
@@ -343,7 +343,7 @@ const createStyles = (theme: ThemeColors) =>
       flexShrink: 1,
     },
     lockChip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       borderWidth: BORDER.hairline,
@@ -358,7 +358,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
-    tierRow: { flexDirection: "row-reverse", alignItems: "center", gap: 5 },
+    tierRow: { flexDirection: "row", alignItems: "center", gap: 5 },
     tierChip: {
       minWidth: 34,
       minHeight: MIN_TOUCH_TARGET - 2,
@@ -372,7 +372,7 @@ const createStyles = (theme: ThemeColors) =>
     tierChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textSecondary },
     tierChipTextActive: { color: theme.onPrimary },
     releaseButton: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 3,
       minHeight: MIN_TOUCH_TARGET - 8,

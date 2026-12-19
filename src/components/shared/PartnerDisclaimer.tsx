@@ -43,7 +43,7 @@ export default function PartnerDisclaimer({ compact }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     wrap: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       borderWidth: BORDER.hairline,

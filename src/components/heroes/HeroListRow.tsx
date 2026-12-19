@@ -187,7 +187,7 @@ export default function HeroListRow({
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       width: "100%",
       backgroundColor: theme.surface,
@@ -196,7 +196,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     rowPressable: {
       minHeight: 82,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       flex: 1,
       minWidth: 0,

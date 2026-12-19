@@ -116,7 +116,7 @@ const createStyles = (theme: ThemeColors) =>
     stateText: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center" },
     retryButton: {
       minHeight: 44,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 8,
@@ -134,7 +134,7 @@ const createStyles = (theme: ThemeColors) =>
     scrollContent: { paddingHorizontal: 10, flexGrow: 1, paddingBottom: 20 },
     listContainer: { gap: 10 },
     spellRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       backgroundColor: theme.surface,
       borderRadius: RADIUS.card,

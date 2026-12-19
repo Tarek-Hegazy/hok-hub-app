@@ -251,14 +251,14 @@ const createStyles = (theme: ThemeColors) =>
     // line, but the fade only covers the bottom strip the text does not use.
     bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 30 },
     userInfoContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "flex-end",
       paddingHorizontal: 20,
       gap: 14,
     },
     userInfoText: { flex: 1, minWidth: 0, alignItems: "flex-end", gap: 4 },
     nameAndBadgeContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       maxWidth: "100%",
@@ -289,7 +289,7 @@ const createStyles = (theme: ThemeColors) =>
     // A single line that never wraps: chips keep their size, the ID shrinks and
     // drops its text before anything else does.
     metaRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 5,
       maxWidth: "100%",
@@ -297,9 +297,9 @@ const createStyles = (theme: ThemeColors) =>
     },
     // Every chip can give up a little width with an ellipsis, and the ID gives up
     // the most, so nothing is ever sliced down the middle.
-    rankChip: { flexDirection: "row-reverse", alignItems: "center", gap: 4, flexShrink: 0 },
+    rankChip: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 0 },
     tagsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "wrap",
       gap: 6,
       paddingHorizontal: 18,
@@ -315,7 +315,7 @@ const createStyles = (theme: ThemeColors) =>
       textShadowRadius: 4,
     },
     idContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       flexShrink: 0,

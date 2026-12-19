@@ -339,7 +339,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 6,
     },
     costRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 4,
       marginTop: 2,
@@ -357,7 +357,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.barActive,
     },
     sectionHead: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 14,
@@ -365,7 +365,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 15,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       alignItems: "center",
       gap: 8,
     },
@@ -384,7 +384,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: -1,
     },
     countPill: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       paddingHorizontal: 9,
       borderRadius: 999,
@@ -420,7 +420,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       gap: 8,
       paddingHorizontal: 0,
       paddingTop: 11,

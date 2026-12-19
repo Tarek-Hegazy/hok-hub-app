@@ -83,7 +83,7 @@ export default function VideoCard({ video, onPress }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     card: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       backgroundColor: theme.surface,
@@ -144,7 +144,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     metaRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       marginTop: 6,

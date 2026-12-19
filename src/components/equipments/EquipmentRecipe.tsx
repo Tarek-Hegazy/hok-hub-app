@@ -103,7 +103,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { marginBottom: 2 },
 
     row: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       gap: 7,
       paddingHorizontal: 14,
     },
@@ -120,7 +120,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     detailHead: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: SPACING.sm,

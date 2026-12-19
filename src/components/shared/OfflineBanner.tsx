@@ -49,7 +49,7 @@ const createStyles = (theme: ThemeColors) =>
       right: 0,
       padding: 12,
       backgroundColor: theme.error,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       zIndex: 1000,

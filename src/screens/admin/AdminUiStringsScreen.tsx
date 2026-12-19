@@ -205,7 +205,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    inputRow: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+    inputRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     input: {
       flex: 1,
       minHeight: 40,

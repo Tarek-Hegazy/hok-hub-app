@@ -37,7 +37,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { marginBottom: 2 },
 
     tips: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: I18nManager.isRTL ? "row-reverse" : "row",
       gap: 9,
       marginHorizontal: 14,
       padding: 11,

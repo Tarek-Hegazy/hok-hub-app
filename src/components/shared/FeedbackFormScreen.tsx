@@ -217,7 +217,7 @@ export default function FeedbackFormScreen({
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+    categoryRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     categoryChip: {
       minHeight: 40,
       paddingHorizontal: 14,

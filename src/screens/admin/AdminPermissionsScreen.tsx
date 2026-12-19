@@ -426,7 +426,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, gap: SPACING.md },
-    modeRow: { flexDirection: "row-reverse", gap: SPACING.sm },
+    modeRow: { flexDirection: "row", gap: SPACING.sm },
     modeChip: {
       flex: 1,
       minHeight: MIN_TOUCH_TARGET,
@@ -454,7 +454,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     // الويب مش بيقلب ترتيب الصف مع RTL زي الموبايل، فبنكتب الاتجاه صريح عشان
     // أول نوع حساب (لاعب/عضو) يفضل على اليمين في الاتنين.
-    chips: { flexDirection: "row", gap: SPACING.sm, paddingVertical: 2 },
+    chips: { flexDirection: "row-reverse", gap: SPACING.sm, paddingVertical: 2 },
     chip: {
       minHeight: MIN_TOUCH_TARGET,
       justifyContent: "center",
@@ -473,7 +473,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     chipTextActive: { color: theme.onPrimary },
     noteBanner: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       borderRadius: RADIUS.md,
@@ -493,7 +493,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     searchBox: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
@@ -513,7 +513,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 6,
     },
     userRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       minHeight: 56,
@@ -524,7 +524,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
     selectedCard: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.sm,
       padding: SPACING.md,
@@ -615,7 +615,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     row: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       gap: SPACING.md,
       paddingHorizontal: SPACING.md,

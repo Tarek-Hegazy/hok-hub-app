@@ -67,7 +67,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 22,
     },
     retry: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

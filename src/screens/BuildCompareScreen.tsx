@@ -88,7 +88,7 @@ export default function BuildCompareScreen() {
       >
         {title}
       </Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+      <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
         {build.map((item, i) => (
           <TouchableOpacity
             key={i}
@@ -121,7 +121,7 @@ export default function BuildCompareScreen() {
   return (
     <ScreenContainer>
       <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: 50 }}>
-        <View style={{ flexDirection: "row-reverse", gap: 12 }}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
           {slots(a, "a", "البيلد الأول")}
           {slots(b, "b", "البيلد الثاني")}
         </View>
@@ -137,7 +137,7 @@ export default function BuildCompareScreen() {
         >
           <View
             style={{
-              flexDirection: "row-reverse",
+              flexDirection: "row",
               justifyContent: "space-between",
               paddingVertical: 6,
             }}
@@ -171,7 +171,7 @@ export default function BuildCompareScreen() {
               <View
                 key={name}
                 style={{
-                  flexDirection: "row-reverse",
+                  flexDirection: "row",
                   justifyContent: "space-between",
                   paddingVertical: 6,
                   borderTopWidth: 1,

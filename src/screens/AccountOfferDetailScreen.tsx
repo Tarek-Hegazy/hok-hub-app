@@ -293,7 +293,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     imageCounterText: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.onImage },
     body: { padding: 14, gap: 8 },
-    bylineRow: { flexDirection: "row-reverse", width: "100%" },
+    bylineRow: { flexDirection: "row", width: "100%" },
     title: { ...TYPOGRAPHY.h3, fontSize: 18, lineHeight: 26, color: theme.textPrimary },
     price: {
       ...TYPOGRAPHY.h4,
@@ -302,9 +302,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       fontFamily: APP_FONT.bold,
     },
-    metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    metaRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
     metaChip: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       borderWidth: 1,
@@ -327,7 +327,7 @@ const createStyles = (theme: ThemeColors) =>
     sectionBody: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
     contactBox: { gap: 8, marginTop: 4 },
     whatsappButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 8,
@@ -343,7 +343,7 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
     },
     facebookButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 8,
@@ -367,10 +367,10 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       textAlign: "center",
     },
-    ownerRow: { flexDirection: "row", gap: 10, marginTop: 6 },
+    ownerRow: { flexDirection: "row-reverse", gap: 10, marginTop: 6 },
     actionButton: {
       flex: 1,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

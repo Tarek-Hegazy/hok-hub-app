@@ -134,6 +134,6 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 86,
     },
     web: { width: 320, height: 86, backgroundColor: "transparent" },
-    failRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 4 },
+    failRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
     failText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, writingDirection: "rtl" },
   });

@@ -530,7 +530,7 @@ const createStyles = (theme: ThemeColors) =>
     // صف الفلاتر: التييرات على اليمين ملزوقة في نفس مارجن حقل البحث (15)،
     // وأيقونة العرض على الشمال على نفس المارجن، والفراغ بينهم في النص.
     tierRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 15,
@@ -557,7 +557,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     gridRow: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       gap: 8,
       paddingHorizontal: 10,
       marginBottom: 8,
@@ -605,7 +605,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 16,
       marginTop: 4,
       marginBottom: 10,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
@@ -642,7 +642,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
     },
     tip: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
       marginHorizontal: 12,
       marginTop: 8,

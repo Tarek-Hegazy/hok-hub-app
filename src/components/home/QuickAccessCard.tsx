@@ -110,7 +110,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       top: SPACING.sm,
       right: SPACING.sm,
 
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       alignItems: "center",
 
       backgroundColor: theme.inkPill,

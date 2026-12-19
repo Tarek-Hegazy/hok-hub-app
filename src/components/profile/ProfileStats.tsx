@@ -49,7 +49,7 @@ export default function ProfileStats({ profile, theme }: Props) {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    stats: { flexDirection: "row", gap: 6 },
+    stats: { flexDirection: "row-reverse", gap: 6 },
     stat: {
       flex: 1,
       minWidth: 0,
