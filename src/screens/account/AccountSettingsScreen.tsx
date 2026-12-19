@@ -161,7 +161,11 @@ export default function AccountSettingsScreen() {
       await dispatch(fetchProfile({ user, lastSync: null }));
       Toast.show({ type: "success", text1: "تم بنجاح", text2: "تم تغيير الاسم بنجاح!" });
     } catch (err) {
-      Toast.show({ type: "error", text1: "حدث خطأ", text2: (err as { message?: string })?.message || "فشل تغيير الاسم." });
+      Toast.show({
+        type: "error",
+        text1: "حدث خطأ",
+        text2: (err as { message?: string })?.message || "فشل تغيير الاسم.",
+      });
     } finally {
       setLoading(false);
     }
@@ -339,19 +343,10 @@ export default function AccountSettingsScreen() {
       <View style={styles.tabBody}>
         <SectionCard title="البيانات الشخصية">
           <Row label="الدولة" value={profile?.country ?? "—"} />
-          <Row
-            label="العمر"
-            value={profile?.age != null ? String(profile.age) : "—"}
-          />
+          <Row label="العمر" value={profile?.age != null ? String(profile.age) : "—"} />
           <Row
             label="الجنس"
-            value={
-              profile?.gender === "male"
-                ? "ذكر"
-                : profile?.gender === "female"
-                  ? "أنثى"
-                  : "—"
-            }
+            value={profile?.gender === "male" ? "ذكر" : profile?.gender === "female" ? "أنثى" : "—"}
           />
         </SectionCard>
         <View style={styles.noteRow}>

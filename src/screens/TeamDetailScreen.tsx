@@ -401,7 +401,11 @@ export default function TeamDetailScreen() {
         })),
       );
     } catch (e) {
-      Toast.show({ type: "error", text1: "تعذر تحميل الطلبات", text2: String((e as { message?: string } | null)?.message ?? "") });
+      Toast.show({
+        type: "error",
+        text1: "تعذر تحميل الطلبات",
+        text2: String((e as { message?: string } | null)?.message ?? ""),
+      });
     }
   }, [teamId]);
 
@@ -474,7 +478,7 @@ export default function TeamDetailScreen() {
           table: "team_messages",
           filter: `team_id=eq.${teamId}`,
         },
-        (payload) => void appendMessage((payload.new as unknown as Message)),
+        (payload) => void appendMessage(payload.new as unknown as Message),
       )
       .subscribe();
     // الشبكة الاحتياطية: إعادة مزامنة كل دقيقة بدل كل ١٥ ثانية (تغطي أي رسالة

@@ -126,7 +126,10 @@ async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAutho
     ]),
   );
   const heroes = new Map(
-    ((heroesResult.data ?? []) as { id: string; name: unknown }[]).map((row) => [String(row.id), row]),
+    ((heroesResult.data ?? []) as { id: string; name: unknown }[]).map((row) => [
+      String(row.id),
+      row,
+    ]),
   );
   return new Map(
     rows.map((row) => {
