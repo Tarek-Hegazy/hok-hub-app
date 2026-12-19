@@ -68,6 +68,11 @@ export function useHeroImagePrefetch() {
 
     (async () => {
       try {
+        // تأجيل البداية: التنزيل ده بيمشي في الخلفية بعد الفتح وبياخد ~١٥ ميجا
+        // من صور تفاصيل الأبطال. كان بيبدأ فورًا فيزوّد وقت الفتح ويحارق CPU
+        // على الموبايل، فبنستنى لحد ما أول شاشة تستقر.
+        await new Promise((resolve) => setTimeout(resolve, 8000));
+        if (cancelled) return;
         let used = await getImageCacheBytes();
 
         // المرحلة ١: صور الكاروسيل.
