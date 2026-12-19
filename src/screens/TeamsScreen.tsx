@@ -52,6 +52,9 @@ export default function TeamsScreen() {
   const profile = useSelector((s: RootState) => s.profile.profile);
   const [teams, setTeams] = useState<Team[]>([]);
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
+  // فريقي وقائده — عشان زرار «إدارة» يظهر للمدير بس.
+  const myTeam = useMemo(() => teams.find((team) => team.id === myTeamId) ?? null, [teams, myTeamId]);
+  const isMyTeamLeader = !!myTeam && !!session?.user?.id && myTeam.leader_id === session.user.id;
   const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   // عدد سكلتون الفرق = آخر عدد فرق حقيقي.
@@ -360,6 +363,17 @@ export default function TeamsScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>الفرق</Text>
         <View style={{ flexDirection: "row-reverse", gap: 8 }}>
+          {isMyTeamLeader ? (
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={() => openForm(myTeam ?? undefined)}
+              accessibilityRole="button"
+              accessibilityLabel="إدارة الفريق"
+            >
+              <Ionicons name="settings-outline" size={15} color={theme.primary} />
+              <Text style={styles.manageText}>إدارة</Text>
+            </TouchableOpacity>
+          ) : null}
           {session && !myTeamId ? (
             <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
               <Text style={styles.requestsText}>
@@ -696,6 +710,18 @@ const createStyles = (theme: ThemeColors) => StyleSheet.create({
   header: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 15, paddingTop: 16 },
   title: { ...PAGE_TYPE.title, color: theme.textPrimary },
   createButton: { flexDirection: "row-reverse", alignItems: "center", gap: 4, height: 34, borderRadius: 999, paddingHorizontal: 12, backgroundColor: theme.primaryFill },
+    manageButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      height: 34,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    manageText: { fontFamily: APP_FONT.semibold, fontSize: TYPE.label, color: theme.primary, writingDirection: "rtl" },
   createText: { fontSize: TYPE.label, fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
   filterRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7, paddingHorizontal: 15, paddingTop: 8 },
   chip: { height: 29, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: theme.primary + "2E", alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
