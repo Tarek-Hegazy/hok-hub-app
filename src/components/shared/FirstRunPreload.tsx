@@ -232,7 +232,7 @@ export default function FirstRunPreload() {
         <View style={styles.track}>
           <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
-        <Text style={styles.note}>مرة واحدة بس — بعدها التطبيق هيفتح على طول.</Text>
+        <Text style={styles.note}>التحميل الأولي سريع — باقي الصور بتتنزّل في الخلفية.</Text>
       </View>
     </Animated.View>
   );
