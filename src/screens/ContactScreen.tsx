@@ -11,6 +11,7 @@
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -21,6 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
@@ -29,6 +31,13 @@ import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../context/ThemeContext";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
+import {
+  FEEDBACK_IMAGE_MAX_BYTES,
+  compressFeedbackImage,
+  formatBytes,
+  randomUuid,
+  uploadFeedbackImage,
+} from "../lib/feedbackImage";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../theme/layout";
@@ -62,6 +71,13 @@ export default function ContactScreen() {
   const [guestEmail, setGuestEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [attachment, setAttachment] = useState<{
+    uri: string;
+    width: number;
+    height: number;
+    bytes: number;
+  } | null>(null);
 
   const email = signedInEmail || guestEmail;
   const open = async (url: string) => {
@@ -69,6 +85,37 @@ export default function ContactScreen() {
       await Linking.openURL(url);
     } catch {
       Toast.show({ type: "error", text1: "مش قادر أفتح الرابط" });
+    }
+  };
+
+  const pickImage = async () => {
+    if (picking || submitting) return;
+    setPicking(true);
+    try {
+      if (Platform.OS !== "web") {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          Toast.show({ type: "error", text1: "محتاج إذن الصور", text2: "من إعدادات الجهاز." });
+          return;
+        }
+      }
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: false,
+        quality: 1,
+      });
+      if (picked.canceled || !picked.assets?.length) return;
+      const asset = picked.assets[0];
+      if (typeof asset.fileSize === "number" && asset.fileSize > FEEDBACK_IMAGE_MAX_BYTES) {
+        Toast.show({ type: "error", text1: "الصورة كبيرة", text2: "أقصى حجم ٥ ميجا." });
+        return;
+      }
+      const compressed = await compressFeedbackImage(asset.uri, asset.width, asset.height);
+      setAttachment(compressed);
+    } catch {
+      Toast.show({ type: "error", text1: "مش قادر أجهّز الصورة" });
+    } finally {
+      setPicking(false);
     }
   };
 
@@ -85,18 +132,36 @@ export default function ContactScreen() {
     }
     setSubmitting(true);
     try {
+      // الصورة بترفع الأول (الباكت خاص)، وبعدين بنكتب مسارها في الصف.
+      let imagePath: string | null = null;
+      if (attachment) {
+        // الرفع بيتقفل بعد ٢٠ ثانية: لو التخزين اتأخر، الرسالة ما تعلّقش الفورم.
+        imagePath = await Promise.race([
+          uploadFeedbackImage(attachment, user?.id ?? randomUuid()),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error("upload-timeout")), 20000),
+          ),
+        ]);
+      }
       const { error } = await supabase.from("user_feedback").insert({
         user_id: user?.id ?? null,
         category,
         message: cleanMessage,
         contact_email: cleanEmail,
+        image_path: imagePath,
       });
       if (error) throw error;
       setMessage("");
+      setAttachment(null);
       setSent(true);
       Toast.show({ type: "success", text1: "وصلت الرسالة", text2: "هنرد على إيميلك." });
-    } catch {
-      Toast.show({ type: "error", text1: "مش اتبعتت", text2: "جرّب تاني بعد شوية." });
+    } catch (error) {
+      const uploadFailed = error instanceof Error && error.message === "upload-timeout";
+      Toast.show({
+        type: "error",
+        text1: uploadFailed ? "الصورة ما اترفعتش" : "مش اتبعتت",
+        text2: uploadFailed ? "جرّب تاني، أو ابعت الرسالة من غير صورة." : "جرّب تاني بعد شوية.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -166,15 +231,6 @@ export default function ContactScreen() {
             </TouchableOpacity>
           ) : null}
 
-          <TouchableOpacity
-            style={styles.talkButton}
-            onPress={() => void open(WHATSAPP_URL)}
-            accessibilityRole="button"
-          >
-            <Ionicons name="chatbubbles-outline" size={15} color={theme.onPrimaryFill} />
-            <Text style={styles.talkText}>كلّم المطور</Text>
-          </TouchableOpacity>
-
           <View style={styles.divider} />
 
           <Text style={styles.label}>نوع الاستفسار</Text>
@@ -215,6 +271,41 @@ export default function ContactScreen() {
             textAlignVertical="top"
             accessibilityLabel="محتوى الرسالة"
           />
+
+          <View style={styles.attachRow}>
+            <TouchableOpacity
+              style={styles.attachButton}
+              onPress={() => void pickImage()}
+              disabled={picking || submitting}
+              accessibilityRole="button"
+              accessibilityLabel={attachment ? "تغيير الصورة المرفقة" : "أضف صورة أو سكرين شوت"}
+            >
+              {picking ? (
+                <ActivityIndicator size="small" color={theme.primary} />
+              ) : (
+                <Ionicons name="image-outline" size={15} color={theme.primary} />
+              )}
+              <Text style={styles.attachText}>
+                {attachment
+                  ? `تغيير الصورة · ${formatBytes(attachment.bytes)}`
+                  : "أضف صورة أو سكرين شوت"}
+              </Text>
+            </TouchableOpacity>
+
+            {attachment ? (
+              <View style={styles.attachPreviewWrap}>
+                <Image source={{ uri: attachment.uri }} style={styles.attachPreview} />
+                <TouchableOpacity
+                  style={styles.attachRemove}
+                  onPress={() => setAttachment(null)}
+                  accessibilityRole="button"
+                  accessibilityLabel="شيل الصورة"
+                >
+                  <Ionicons name="close" size={12} color={theme.onPrimaryFill} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+          </View>
 
           <View style={styles.emailRow}>
             <Text style={styles.label}>الإيميل للرد</Text>
@@ -374,20 +465,51 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       writingDirection: "rtl",
     },
-    talkButton: {
+    attachRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginTop: SPACING.xs,
+    },
+    attachButton: {
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
-      minHeight: MIN_TOUCH_TARGET + 4,
-      borderRadius: RADIUS.pill,
-      backgroundColor: theme.primaryFill,
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: SPACING.sm,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderStyle: "dashed",
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
     },
-    talkText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.body,
-      color: theme.onPrimaryFill,
+    attachText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.label,
+      color: theme.primary,
       writingDirection: "rtl",
+    },
+    attachPreviewWrap: {
+      width: 56,
+      height: 56,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldRim,
+      overflow: "hidden",
+    },
+    attachPreview: { width: "100%", height: "100%" },
+    attachRemove: {
+      position: "absolute",
+      top: 2,
+      left: 2,
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(0,0,0,0.62)",
     },
     divider: {
       height: BORDER.hairline,
