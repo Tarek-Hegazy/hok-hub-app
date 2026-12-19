@@ -83,16 +83,34 @@ Deno.serve(async (req) => {
 
   if (!title || !body) return json({ error: "title_and_body_required" }, 400);
 
-  // 1) توكنات الأجهزة مع تفضيلات أصحابها. اللي ملهوش صف تفضيلات بيبقى مفعّل.
-  const { data: tokens, error: tokensError } = await admin
+  // 1) توكنات الأجهزة، وبعدها تفضيلات أصحابها في نداء تاني.
+  // مفيش FK بين الجدولين، فـPostgREST مش بيعرف يعمل embed بينهم (PGRST200).
+  const { data: tokenRows, error: tokensError } = await admin
     .from("device_tokens")
-    .select("user_id, token, notification_prefs(team_messages, team_requests, events, codes, daily_points)")
+    .select("user_id, token")
     .limit(10000);
   if (tokensError) return json({ error: "tokens_lookup_failed", detail: tokensError.message }, 500);
 
+  const userIds = [...new Set((tokenRows ?? []).map((row: Record<string, unknown>) => String(row.user_id)))];
+
+  const prefsByUser = new Map<string, Record<string, boolean>>();
+  const PREF_CHUNK = 200;
+  for (let i = 0; i < userIds.length; i += PREF_CHUNK) {
+    const chunk = userIds.slice(i, i + PREF_CHUNK);
+    const { data: prefRows, error: prefsError } = await admin
+      .from("notification_prefs")
+      .select("user_id, team_messages, team_requests, events, codes, daily_points")
+      .in("user_id", chunk);
+    if (prefsError) return json({ error: "prefs_lookup_failed", detail: prefsError.message }, 500);
+    (prefRows ?? []).forEach((row: Record<string, unknown>) => {
+      prefsByUser.set(String(row.user_id), row as Record<string, boolean>);
+    });
+  }
+
   const column = KIND_TO_COLUMN[kind];
-  const targets = (tokens ?? []).filter((row: Record<string, unknown>) => {
-    const prefs = row.notification_prefs as Record<string, boolean> | null;
+  // اللي ملهوش صف تفضيلات بيبقى مفعّل (نفس الافتراضي في التطبيق).
+  const targets = (tokenRows ?? []).filter((row: Record<string, unknown>) => {
+    const prefs = prefsByUser.get(String(row.user_id));
     if (!prefs) return true;
     return prefs[column] !== false;
   });
@@ -162,7 +180,7 @@ Deno.serve(async (req) => {
     sent,
     failed,
     targeted: validTokens.length,
-    skipped: (tokens ?? []).length - validTokens.length,
+    skipped: (tokenRows ?? []).length - validTokens.length,
     broadcastId: record?.id ?? null,
   });
 });
