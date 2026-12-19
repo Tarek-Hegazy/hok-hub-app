@@ -7,6 +7,7 @@
     "scheme": "hokhub",
     "name": "HOK Hub",
     "slug": "HokHub",
+    "owner": "tarekhegazy",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -48,6 +49,11 @@
         }
       ]
     ],
-    "runtimeVersion": "1.0.0"
+    "runtimeVersion": "1.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "51ed9e87-a3f7-4d2d-8066-b1776a3958f5"
+      }
+    }
   }
 }
