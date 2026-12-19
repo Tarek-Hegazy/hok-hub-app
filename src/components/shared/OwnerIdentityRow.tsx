@@ -98,7 +98,8 @@ export default function OwnerIdentityRow({
       active_background_id: data.active_background_id,
       rank: (rankRow
         ? { ...rankRow, rank_key: "community" }
-        : (FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null)) as any,
+        : (FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ??
+          null)) as unknown as CommunityAuthor["rank"],
       favorite_hero: null,
     });
   };

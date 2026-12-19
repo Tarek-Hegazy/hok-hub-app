@@ -86,7 +86,7 @@ const fallbackRows = (): ColorRow[] =>
     sort_order: (index + 1) * 10,
   }));
 
-const toRow = (raw: Record<string, any>, index: number): ColorRow => {
+const toRow = (raw: Record<string, unknown>, index: number): ColorRow => {
   const key = String(raw.account_type ?? "")
     .trim()
     .toUpperCase();
@@ -134,7 +134,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
     }
     setLoadError(null);
     if (Array.isArray(data) && data.length) {
-      const mapped = data.map((raw, index) => toRow(raw as Record<string, any>, index));
+      const mapped = data.map((raw, index) => toRow(raw as Record<string, unknown>, index));
       ORDER.forEach((key, index) => {
         if (!mapped.some((row) => row.account_type === key)) {
           const fallback = ACCOUNT_TYPE_STYLE_FALLBACK[key];

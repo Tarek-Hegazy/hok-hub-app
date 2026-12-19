@@ -19,7 +19,13 @@ const STROKE_WIDTH = 4;
 const RADIUS = (LOADER_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const Spinner = ({ theme, styles }: { theme: ThemeColors; styles: any }) => {
+const Spinner = ({
+  theme,
+  styles,
+}: {
+  theme: ThemeColors;
+  styles: ReturnType<typeof createStyles>;
+}) => {
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {

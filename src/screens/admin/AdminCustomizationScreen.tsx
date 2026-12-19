@@ -7,6 +7,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigation/types";
+import type { NavigationAction } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -33,10 +36,10 @@ export default function AdminCustomizationScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [dirtyKeys, setDirtyKeys] = useState<Record<string, boolean>>({});
   const [leavePrompt, setLeavePrompt] = useState(false);
-  const [pendingAction, setPendingAction] = useState<any>(null);
+  const [pendingAction, setPendingAction] = useState<NavigationAction | null>(null);
 
   const setSectionDirty = useCallback((key: string, dirty: boolean) => {
     setDirtyKeys((current) => (current[key] === dirty ? current : { ...current, [key]: dirty }));
@@ -45,7 +48,7 @@ export default function AdminCustomizationScreen() {
   const anyDirty = Object.values(dirtyKeys).some(Boolean);
 
   useEffect(() => {
-    const unsubscribe = (navigation as any).addListener("beforeRemove", (event: any) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (event) => {
       if (!anyDirty) return;
       event.preventDefault();
       setPendingAction(event.data?.action ?? null);
@@ -86,7 +89,7 @@ export default function AdminCustomizationScreen() {
           setLeavePrompt(false);
           const action = pendingAction;
           setPendingAction(null);
-          if (action) (navigation as any).dispatch(action);
+          if (action) navigation.dispatch(action);
         }}
       />
     </View>
