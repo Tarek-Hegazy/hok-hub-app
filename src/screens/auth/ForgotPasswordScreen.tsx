@@ -25,6 +25,12 @@ export default function ForgotPasswordScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // التوكن بيتستهلك مرة واحدة: بنولّد ويدجت جديد بعد أي فشل.
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
+  };
 
   const send = async () => {
     if (busy) return;
@@ -43,6 +49,7 @@ export default function ForgotPasswordScreen() {
     }
     const { error: sendError } = await sendRecoveryLink(clean, captchaToken);
     if (sendError) {
+      resetCaptcha();
       setError("تعذّر إرسال الكود. راجع البريد وجرّب تاني.");
       setBusy(false);
       return;
@@ -70,6 +77,7 @@ export default function ForgotPasswordScreen() {
         error={error}
       />
       <TurnstileWidget
+        resetKey={captchaResetKey}
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
         onToken={setCaptchaToken}
       />

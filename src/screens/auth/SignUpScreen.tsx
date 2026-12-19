@@ -44,6 +44,13 @@ export default function SignUpScreen() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // توكن Turnstile بيتستهلك مرة واحدة: أي إرسال فاشل لازم يولّد ويدجت جديد،
+  // وإلا كل محاولة بعد كده بترجع captcha_failed.
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
+  };
 
   const formik = useFormik({
     initialValues: { email: "", password: "", confirmPassword: "" },
@@ -51,6 +58,7 @@ export default function SignUpScreen() {
     onSubmit: async (values, { setFieldError }) => {
       const { data, error } = await signUpWithEmail(values.email, values.password, captchaToken);
       if (error) {
+        resetCaptcha();
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
@@ -117,6 +125,7 @@ export default function SignUpScreen() {
       <TurnstileWidget
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
         onToken={setCaptchaToken}
+        resetKey={captchaResetKey}
       />
 
       <AuthPrimaryButton

@@ -62,6 +62,12 @@ export default function AuthScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // نفس السبب: التوكن بيتستهلك مرة واحدة، فبنجدّده بعد أي فشل.
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((key) => key + 1);
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const formik = useFormik({
@@ -71,6 +77,7 @@ export default function AuthScreen() {
       setSubmitError(null);
       const { error } = await signInWithEmail(values.email, values.password, captchaToken);
       if (error) {
+        resetCaptcha();
         const mapped = describeAuthError(error.message);
         if (mapped.field) setFieldError(mapped.field, mapped.text);
         else setSubmitError(mapped.text);
@@ -120,6 +127,7 @@ export default function AuthScreen() {
       <TurnstileWidget
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
         onToken={setCaptchaToken}
+        resetKey={captchaResetKey}
       />
 
       {submitError ? <Text style={styles.formError}>{submitError}</Text> : null}
