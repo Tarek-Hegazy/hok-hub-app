@@ -16,7 +16,7 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
 
 // نفس رقم الإصدار اللي في app.json — بيتحدث معاه في نفس الكوميت.
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.1";
 
 // الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
 // بقت المدخل الطبيعي لها.

@@ -8,7 +8,7 @@
     "name": "HOK Hub",
     "slug": "hok-hub-app",
     "owner": "tarekhegazy",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -29,7 +29,7 @@
       "package": "com.hokhub.app",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
-      "versionCode": 1
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/logo.png",
@@ -87,7 +87,7 @@
         "./plugins/withArmOnlyAbis"
       ]
     ],
-    "runtimeVersion": "1.0.0",
+    "runtimeVersion": "1.0.1",
     "updates": {
       "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5",
       "checkAutomatically": "ON_LOAD",
