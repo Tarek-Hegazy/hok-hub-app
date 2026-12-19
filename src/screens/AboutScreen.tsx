@@ -92,7 +92,17 @@ export default function AboutScreen() {
             <View style={styles.versionPill}>
               <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
             </View>
+            <View style={styles.trialPill}>
+              <Text style={styles.trialText}>نسخة التجربة — تحديث ١</Text>
+            </View>
           </View>
+        </View>
+
+        <View style={styles.disclaimerCard}>
+          <Text style={styles.disclaimerText}>
+            هوك هب تطبيق غير رسمي من صنع المعجبين. غير تابع أو معتمد من Tencent أو TiMi أو Level
+            Infinite. أسماء اللعبة والعلامات التجارية ملك أصحابها.
+          </Text>
         </View>
 
         <View style={styles.linksCard}>
@@ -177,6 +187,37 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption,
       color: theme.textMuted,
+    },
+    trialPill: {
+      alignSelf: "flex-start",
+      marginTop: 2,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldRim,
+      backgroundColor: theme.goldWash,
+    },
+    trialText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.goldBright,
+      writingDirection: "rtl",
+    },
+    disclaimerCard: {
+      padding: SPACING.md,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    disclaimerText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      lineHeight: 19,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
     },
     linksCard: {
       borderRadius: RADIUS.md,
