@@ -53,11 +53,6 @@ export default function RedeemCodesSection() {
       }}
     >
       <Text
-        style={{ ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right", marginBottom: 4 }}
-      >
-        أكواد الاسترداد
-      </Text>
-      <Text
         style={{
           ...TYPOGRAPHY.caption,
           color: theme.textSecondary,
