@@ -181,7 +181,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
     },
     scroll: { flexShrink: 1 },
-    scrollContent: { paddingHorizontal: 14, paddingBottom: 14 },
+    scrollContent: { paddingHorizontal: 14, paddingBottom: 32 },
     header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
     heroRow: {
       flexDirection: "row-reverse",

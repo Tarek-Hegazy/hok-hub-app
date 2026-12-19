@@ -83,12 +83,24 @@
     ],
     "runtimeVersion": "1.0.0",
     "updates": {
-      "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5"
+      "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     },
     "extra": {
       "eas": {
         "projectId": "51ed9e87-a3f7-4d2d-8066-b1776a3958f5"
       }
+    },
+    "backgroundColor": "#111111",
+    "androidStatusBar": {
+      "backgroundColor": "#111111",
+      "barStyle": "light-content",
+      "translucent": false
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#111111",
+      "barStyle": "light-content"
     }
   }
 }

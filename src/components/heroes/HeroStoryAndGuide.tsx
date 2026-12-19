@@ -275,7 +275,6 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
       cgRecord?.subtitle,
   );
   const techVideos = storyRecord ? videoEntries(storyRecord.techVideos) : [];
-  const galleryItems = combinedMedia(hero.skins, hero.wallpapers);
   const downloadPreview = async () => {
     if (!previewUri || downloading) return;
     if (Platform.OS === "web") {
@@ -310,46 +309,11 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
     worldText ||
     storyDetails.length ||
     techVideos.length ||
-    galleryItems.length ||
     strengths.length ||
     weaknesses.length
   );
 
   if (!hasContent) return null;
-
-  const renderGallery = (title: string, entries: ReturnType<typeof mediaEntries>) =>
-    entries.length ? (
-      <View style={styles.gallerySection}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.gallery}
-        >
-          {entries.map((entry) => (
-            <TouchableOpacity
-              key={entry.key}
-              style={styles.galleryItem}
-              activeOpacity={0.85}
-              onPress={() => setPreviewUri(entry.uri)}
-            >
-              <ImageWithFallback
-                uri={entry.uri}
-                offlineHint
-                noCache
-                style={styles.galleryImage}
-                contentFit="cover"
-              />
-              {!!entry.title && (
-                <Text numberOfLines={1} style={styles.galleryTitle}>
-                  {entry.title}
-                </Text>
-              )}
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-    ) : null;
 
   return (
     <>
@@ -436,7 +400,6 @@ export default function HeroStoryAndGuide({ hero, hideStoryVideo = false, onPlay
             ))}
           </View>
         )}
-        {renderGallery("الأزياء والخلفيات", galleryItems)}
         {!!strengths.length && (
           <>
             <Text style={styles.sectionTitle}>نقاط القوة</Text>

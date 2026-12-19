@@ -100,7 +100,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
               contentContainerStyle={{
                 paddingTop: HEADER_HEIGHT,
                 paddingHorizontal: 14,
-                paddingBottom: 16,
+                paddingBottom: 32,
                 flexGrow: 1,
               }}
             >

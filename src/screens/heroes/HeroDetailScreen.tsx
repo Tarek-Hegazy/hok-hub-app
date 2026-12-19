@@ -348,8 +348,18 @@ export default function HeroDetailScreen() {
                 pickWhen={hero.pick_when || undefined}
                 avoidWhen={hero.avoid_when || undefined}
               />
-              <HeroTextGroup title="نقاط القوة" items={hero.strengths} styles={styles} />
-              <HeroTextGroup title="نقاط الضعف" items={hero.weaknesses} styles={styles} />
+              <HeroTextGroup
+                title="نقاط القوة"
+                items={hero.strengths}
+                styles={styles}
+                tone="good"
+              />
+              <HeroTextGroup
+                title="نقاط الضعف"
+                items={hero.weaknesses}
+                styles={styles}
+                tone="bad"
+              />
               <HeroCountersSection
                 goodAgainst={hero.goodAgainstHeroIds}
                 weakAgainst={hero.weakAgainstHeroIds}
@@ -380,18 +390,33 @@ function HeroTextGroup({
   title,
   items,
   styles,
+  tone = "neutral",
 }: {
   title: string;
   items: unknown;
   styles: ReturnType<typeof createStyles>;
+  /** لون النقط والسطور: أخضر للقوة، أحمر للضعف — عشان تفرق بنظرة. */
+  tone?: "good" | "bad" | "neutral";
 }) {
   const lines = getHeroTextList(items);
   if (!lines.length) return null;
+  const dot = tone === "good" ? "✓" : tone === "bad" ? "✕" : "•";
   return (
     <View style={styles.heroTextGroup}>
       <Text style={styles.heroTextGroupTitle}>{title}</Text>
       {lines.map((line, index) => (
-        <Text key={`${index}-${line}`} style={styles.heroTextGroupLine}>{`• ${line}`}</Text>
+        <View key={`${index}-${line}`} style={styles.heroTextGroupRow}>
+          <Text
+            style={[
+              styles.heroTextGroupDot,
+              tone === "good" && styles.heroTextGroupDotGood,
+              tone === "bad" && styles.heroTextGroupDotBad,
+            ]}
+          >
+            {dot}
+          </Text>
+          <Text style={styles.heroTextGroupLine}>{line}</Text>
+        </View>
       ))}
     </View>
   );
@@ -581,13 +606,27 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       marginBottom: SPACING.sm,
     },
+    heroTextGroupRow: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      gap: 6,
+      marginTop: 3,
+    },
+    heroTextGroupDot: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textMuted,
+      fontSize: 11,
+      lineHeight: 20,
+    },
+    heroTextGroupDotGood: { color: theme.success },
+    heroTextGroupDotBad: { color: theme.error },
     heroTextGroupLine: {
       ...TYPOGRAPHY.caption,
+      flex: 1,
       color: theme.textSecondary,
       fontSize: 11,
       textAlign: "right",
       writingDirection: "rtl",
       lineHeight: 20,
-      marginTop: 3,
     },
   });

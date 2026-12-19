@@ -112,23 +112,32 @@ export default function HomeScreen() {
   // عدد بلوكات السكلتون = آخر عدد كروت حقيقي شافه المستخدم (مش رقم ثابت).
   const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
   const [sectionsLoading, setSectionsLoading] = useState(true);
+  // cache-first: الكاش بيتعرض فورًا واللودينج مايظهرش غير لما مفيش كاش خالص.
+  // الشبكة بتحدّث في الخلفية (stale-while-revalidate) من غير أي فلاش.
   const loadHomeSections = useCallback(async () => {
-    setSectionsLoading(true);
+    const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
+    if (cached && cached.length > 0) {
+      setHomeSections(cached);
+      setSectionsError(null);
+      setSectionsLoading(false);
+    } else {
+      setSectionsLoading(true);
+    }
     const result = await fetchHomeSections();
     if (result.error) {
       // أوفلاين: آخر قايمة ناجحة بتتعرض بدل شاشة الخطأ، عشان الرئيسية تفضل
       // كاملة من الكاش زي باقي البيانات.
-      const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
       if (cached && cached.length > 0) {
-        setHomeSections(cached);
-        setSectionsError(null);
         setSectionsLoading(false);
         return;
       }
+      setSectionsError(result.error);
+      setSectionsLoading(false);
+      return;
     }
     setHomeSections(result.data);
-    setSectionsError(result.error);
-    if (!result.error && result.data.length > 0) void setItem(HOME_SECTIONS_CACHE_KEY, result.data);
+    setSectionsError(null);
+    if (result.data.length > 0) void setItem(HOME_SECTIONS_CACHE_KEY, result.data);
     setSectionsLoading(false);
   }, []);
   const loadLiveTournament = useCallback(async () => {

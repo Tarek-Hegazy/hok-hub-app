@@ -53,7 +53,10 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
             <Ionicons name="close" size={24} color={theme.textSecondary} />
           </TouchableOpacity>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 28 }}
+          >
             <View style={styles.header}>
               <ImageWithFallback uri={arcana.icon_url} style={styles.image} />
 
