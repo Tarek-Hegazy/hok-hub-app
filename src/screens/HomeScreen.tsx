@@ -10,6 +10,7 @@ import {
   I18nManager,
   AppState,
   Pressable,
+  ImageSourcePropType,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -61,7 +62,7 @@ import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 
 // صور كروت الأقسام مربوطة بمفتاح القسم (الترتيب والظهور من home_sections).
-const SECTION_ART: Record<string, any> = {
+const SECTION_ART: Record<string, ImageSourcePropType> = {
   heroes: require("../assets/images/cards/heroes.jpg"),
   items: require("../assets/images/cards/items.jpg"),
   spells: require("../assets/images/cards/spells.jpg"),
@@ -78,7 +79,7 @@ const HOME_STRINGS: Record<string, string> = {
   "home.sections_empty": "مفيش أقسام معروضة دلوقتي. جرّب تحدّث الصفحة بعد شوية.",
 };
 
-const TOOL_ART: Record<string, any> = {
+const TOOL_ART: Record<string, ImageSourcePropType> = {
   tier: require("../assets/images/cards/tier.jpg"),
   codes: require("../assets/images/cards/codes.jpg"),
   compare: require("../assets/images/cards/compare.jpg"),
@@ -371,7 +372,7 @@ export default function HomeScreen() {
               colors={[theme.primary + "26", theme.card, theme.card]}
               start={{ x: 1, y: 0 }}
               end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
             />
             <View style={styles.freeBannerText}>
               <Text style={styles.freeBannerTitle}>{freeBanner.title}</Text>
@@ -432,7 +433,7 @@ export default function HomeScreen() {
                       () => undefined,
                     );
                   }
-                  navigation.navigate(item.route as any);
+                  navigation.navigate(item.route as never);
                 }}
               />
             </View>
@@ -451,7 +452,7 @@ export default function HomeScreen() {
               key={c.route}
               title={c.title}
               imageSource={c.img}
-              onPress={() => navigation.navigate(c.route as any)}
+              onPress={() => navigation.navigate(c.route as never)}
             />
           ))}
         </View>

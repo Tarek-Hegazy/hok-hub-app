@@ -31,18 +31,24 @@ function point(i: number, ratio: number): [number, number] {
 
 export default function HeroHexagon({ hero }: { hero: Hero }) {
   const { theme } = useTheme();
-  const stats: any =
-    typeof hero.stats === "string" ? JSON.parse(hero.stats || "{}") : hero.stats || {};
+  // إحصائيات البطل ممكن تيجي نص JSON أو كائن، والحقول القديمة (win_rate…)
+  // على صف البطل نفسه. بنقراها كلها كـ unknown وبنمرّرها على pct().
+  type HeroRates = Hero & { win_rate?: unknown; pick_rate?: unknown; ban_rate?: unknown };
+  const rates = hero as HeroRates;
+  const stats: Record<string, unknown> =
+    typeof hero.stats === "string"
+      ? (JSON.parse(hero.stats || "{}") as Record<string, unknown>)
+      : ((hero.stats as Record<string, unknown> | null) ?? {});
   const axes = [
     {
       label: "الفوز",
-      value: Math.min(1, Math.max(0, (pct(stats.winRate ?? (hero as any).win_rate) - 0.4) / 0.2)),
+      value: Math.min(1, Math.max(0, (pct(stats.winRate ?? rates.win_rate) - 0.4) / 0.2)),
     },
     {
       label: "الاختيار",
-      value: Math.min(1, pct(stats.showRate ?? (hero as any).pick_rate) / 0.05),
+      value: Math.min(1, pct(stats.showRate ?? rates.pick_rate) / 0.05),
     },
-    { label: "الحظر", value: Math.min(1, pct(stats.banRate ?? (hero as any).ban_rate) / 0.1) },
+    { label: "الحظر", value: Math.min(1, pct(stats.banRate ?? rates.ban_rate) / 0.1) },
     { label: "الصعوبة", value: Math.min(1, num(hero.difficulty) / 5) },
     { label: "التير", value: TIER_SCORE[(hero.tier || "C").toUpperCase()] ?? 0.4 },
     { label: "الشعبية", value: Math.min(1, num(hero.heartsCount) / 100) },

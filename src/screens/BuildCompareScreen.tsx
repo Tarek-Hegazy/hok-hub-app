@@ -10,8 +10,16 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useTheme } from "../context/ThemeContext";
 import { APP_FONT } from "../theme/typography";
 
-type Item = { id: string; name: any; image_url?: string; cost?: number; attributes?: any[] };
-const ar = (v: any) => (typeof v === "string" ? v : v?.ar || v?.en || "");
+type LocalizedName = string | { ar?: string; en?: string } | null;
+type ItemAttribute = { name?: LocalizedName; value?: string | number | null };
+type Item = {
+  id: string;
+  name: LocalizedName;
+  image_url?: string;
+  cost?: number;
+  attributes?: ItemAttribute[];
+};
+const ar = (v: LocalizedName | undefined) => (typeof v === "string" ? v : (v?.ar ?? v?.en ?? ""));
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
@@ -42,7 +50,7 @@ export default function BuildCompareScreen() {
     build.forEach((item) => {
       if (!item) return;
       cost += item.cost || 0;
-      (item.attributes || []).forEach((attr: any) => {
+      (item.attributes || []).forEach((attr) => {
         const name = ar(attr.name);
         const raw = String(attr.value || "");
         const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
