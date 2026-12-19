@@ -34,6 +34,7 @@ import { supabase } from "../lib/supabaseClient";
 import {
   FEEDBACK_IMAGE_MAX_BYTES,
   compressFeedbackImage,
+  discardFeedbackImage,
   formatBytes,
   randomUuid,
   uploadFeedbackImage,
@@ -160,7 +161,11 @@ export default function ContactScreen() {
         contact_email: cleanEmail,
         image_path: imagePath,
       });
-      if (error) throw error;
+      if (error) {
+        // الصف ما اتكتبش: بنمسح الصورة اللي اترفعت عشان ما تفضلش يتيمة.
+        if (imagePath) await discardFeedbackImage(imagePath);
+        throw error;
+      }
       setMessage("");
       setAttachment(null);
       setSent(true);

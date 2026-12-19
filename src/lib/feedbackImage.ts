@@ -166,6 +166,19 @@ export const uploadFeedbackImage = async (
   return returned;
 };
 
+/**
+ * بيمسح صورة اترفتعت بس الصف ما اتكتبش (يتيمة). الفنكشن بيرفض المسح لو
+ * المسار مربوط بصف رسالة حقيقية.
+ */
+export const discardFeedbackImage = async (path: string): Promise<boolean> => {
+  if (!isFeedbackImagePath(path)) return false;
+  const { data, error } = await supabase.functions.invoke("upload-feedback-image", {
+    body: { delete_path: path },
+  });
+  if (error) return false;
+  return Boolean((data as { deleted?: boolean } | null)?.deleted);
+};
+
 /** لينك موقّع مؤقت للعرض في لوحة الأدمن. */
 export const createFeedbackImageUrl = async (path: string): Promise<string | null> => {
   if (!isFeedbackImagePath(path)) return null;

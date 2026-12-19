@@ -96,11 +96,35 @@ Deno.serve(async (req) => {
     isGuest = true;
   }
 
-  let payload: { image_base64?: string; content_type?: string; path?: string };
+  let payload: {
+    image_base64?: string;
+    content_type?: string;
+    path?: string;
+    delete_path?: string;
+  };
   try {
     payload = await req.json();
   } catch {
     return json({ error: "invalid_json" }, 400);
+  }
+
+  const admin = createClient(url, service, { auth: { persistSession: false } });
+
+  // مسح صورة يتيمة: الرفع نجح والصف ما اتكتبش. بنسمح بالمسح بس لو المسار
+  // شكله صح **ومفيش صف في user_feedback بيشاور عليه** — يعني عمره ما يمسح
+  // صورة رسالة حقيقية.
+  const deletePath = (payload.delete_path ?? "").trim();
+  if (deletePath) {
+    if (!PATH_RE.test(deletePath)) return json({ error: "invalid_path" }, 400);
+    const { count, error: countError } = await admin
+      .from("user_feedback")
+      .select("id", { count: "exact", head: true })
+      .eq("image_path", deletePath);
+    if (countError) return json({ error: "lookup_failed", message: countError.message }, 500);
+    if ((count ?? 0) > 0) return json({ error: "path_in_use" }, 409);
+    const { error: removeError } = await admin.storage.from(BUCKET).remove([deletePath]);
+    if (removeError) return json({ error: "delete_failed", message: removeError.message }, 500);
+    return json({ deleted: true, path: deletePath });
   }
 
   const base64 = (payload.image_base64 ?? "").trim();
@@ -120,7 +144,6 @@ Deno.serve(async (req) => {
   const requested = (payload.path ?? "").trim();
   const path = PATH_RE.test(requested) ? requested : newPath();
 
-  const admin = createClient(url, service, { auth: { persistSession: false } });
   const { error: uploadError } = await admin.storage
     .from(BUCKET)
     .upload(path, bytes, { contentType, upsert: false });
