@@ -18,7 +18,8 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
@@ -28,6 +29,7 @@ import TeamTagBadge from "../components/shared/TeamTagBadge";
 import CountryPicker from "../components/shared/CountryPicker";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
+import type { RootStackParamList } from "../navigation/types";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
@@ -89,8 +91,8 @@ interface JoinRequest {
 export default function TeamDetailScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const route = useRoute<any>();
-  const navigation = useNavigation<any>();
+  const route = useRoute<RouteProp<RootStackParamList, "TeamDetail">>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const settingsOnly = !!route.params.settingsOnly;
   const teamId: string = route.params.teamId;
   const session = useSelector((s: RootState) => s.auth.session);
@@ -234,10 +236,10 @@ export default function TeamDetailScreen() {
       );
       setEditOpen(false);
       await load();
-    } catch (e: any) {
+    } catch (e) {
       Toast.show({
         type: "error",
-        text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN")
+        text1: String((e as { message?: string } | null)?.message ?? "").includes("TEAM_NAME_TAKEN")
           ? "اسم الفريق مستخدم بالفعل"
           : "تعذر الحفظ",
       });
@@ -248,8 +250,8 @@ export default function TeamDetailScreen() {
 
   const newestRequestAt = useMemo(
     () =>
-      requests.reduce(
-        (max: string, r: any) => (!max || String(r.created_at) > max ? String(r.created_at) : max),
+      (requests as (JoinRequest & { created_at?: string })[]).reduce(
+        (max: string, r) => (!max || String(r.created_at) > max ? String(r.created_at) : max),
         "",
       ),
     [requests],
@@ -281,7 +283,7 @@ export default function TeamDetailScreen() {
       .order("created_at", { ascending: false })
       .limit(200);
     const rows = orderMessagesAscending(data);
-    const ids = [...new Set(rows.map((m: any) => m.sender_id))];
+    const ids = [...new Set(rows.map((m) => m.sender_id))];
     const { data: authors } = ids.length
       ? await supabase
           .from("community_author_profiles")
@@ -289,7 +291,7 @@ export default function TeamDetailScreen() {
           .in("id", ids)
       : { data: [] as AuthorRow[] };
     const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
-    const hydrated = rows.map((m: any) => ({
+    const hydrated = rows.map((m) => ({
       ...m,
       username: byId.get(m.sender_id)?.username ?? null,
       avatar_url: byId.get(m.sender_id)?.avatar_url ?? null,
@@ -308,7 +310,8 @@ export default function TeamDetailScreen() {
     // device clock here leaves the badge stuck whenever the phone clock runs
     // behind the server clock.
     const newestAt = rows.reduce(
-      (max: string, m: any) => (!max || String(m.created_at) > max ? String(m.created_at) : max),
+      (max: string, m: { created_at?: unknown }) =>
+        !max || String(m.created_at) > max ? String(m.created_at) : max,
       "",
     );
     void AsyncStorage.setItem(`team-last-read-${teamId}`, newestAt || new Date().toISOString());
@@ -341,13 +344,13 @@ export default function TeamDetailScreen() {
       const rows = orderMessagesAscending(data);
       setHasOlder(rows.length >= OLDER_PAGE_SIZE);
       if (rows.length === 0) return;
-      const ids = [...new Set(rows.map((m: any) => m.sender_id))];
+      const ids = [...new Set(rows.map((m) => m.sender_id))];
       const { data: authors } = await supabase
         .from("community_author_profiles")
         .select("id, username, avatar_url, account_type")
         .in("id", ids);
       const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
-      const hydrated = rows.map((m: any) => ({
+      const hydrated = rows.map((m) => ({
         ...m,
         username: byId.get(m.sender_id)?.username ?? null,
         avatar_url: byId.get(m.sender_id)?.avatar_url ?? null,
@@ -370,7 +373,7 @@ export default function TeamDetailScreen() {
         .eq("team_id", teamId)
         .eq("status", "pending")
         .order("created_at", { ascending: true });
-      const ids = (data ?? []).map((r: any) => r.user_id);
+      const ids = ((data ?? []) as { user_id: string }[]).map((r) => r.user_id);
       const { data: authors } = ids.length
         ? await supabase
             .from("community_author_profiles")
@@ -382,11 +385,13 @@ export default function TeamDetailScreen() {
         ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
         : { data: [] as { user_id: string; team_id: string }[] };
       const inOther = new Set(
-        (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
+        ((memberRows ?? []) as { team_id: string; user_id: string }[])
+          .filter((m) => m.team_id !== teamId)
+          .map((m) => m.user_id),
       );
       if (error) throw error;
       setRequests(
-        (data ?? []).map((r: any) => ({
+        ((data ?? []) as (JoinRequest & { user_id: string })[]).map((r) => ({
           ...r,
           message: r.message ?? null,
           in_other_team: inOther.has(r.user_id),
@@ -395,8 +400,8 @@ export default function TeamDetailScreen() {
           account_type: byId.get(r.user_id)?.account_type ?? null,
         })),
       );
-    } catch (e: any) {
-      Toast.show({ type: "error", text1: "تعذر تحميل الطلبات", text2: String(e?.message ?? "") });
+    } catch (e) {
+      Toast.show({ type: "error", text1: "تعذر تحميل الطلبات", text2: String((e as { message?: string } | null)?.message ?? "") });
     }
   }, [teamId]);
 
@@ -420,7 +425,7 @@ export default function TeamDetailScreen() {
     // رسالة جديدة: بنضيفها بس، مش بنعيد تحميل ٢٠٠ رسالة + بيانات الكتّاب كلهم.
     // قبل كده كل رسالة في الفرقة كانت بتعمل reload كامل للشات، وده اللي كان
     // بيخلي الكتابة تتلخبط والقايمة تنط لفوق.
-    const appendMessage = async (row: any) => {
+    const appendMessage = async (row: Message | undefined) => {
       if (!row?.id) return;
       let author: {
         username?: string | null;
@@ -469,7 +474,7 @@ export default function TeamDetailScreen() {
           table: "team_messages",
           filter: `team_id=eq.${teamId}`,
         },
-        (payload: any) => void appendMessage(payload?.new),
+        (payload) => void appendMessage((payload.new as unknown as Message)),
       )
       .subscribe();
     // الشبكة الاحتياطية: إعادة مزامنة كل دقيقة بدل كل ١٥ ثانية (تغطي أي رسالة
