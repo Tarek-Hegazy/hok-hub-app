@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../lib/supabaseClient";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { fetchProfile, setProfileAvatarUrl } from "../store/slices/profileSlice";
 import { useImageBusy, useImageConfirm } from "../components/shared/ImageConfirmProvider";
+import { ensureMediaPermission } from "../lib/mediaPermission";
 
 type UploadResult = { success: boolean; error?: string };
 
@@ -50,10 +50,8 @@ export function useAvatarUploader() {
     let uploadedPath: string | null = null;
     try {
       setIsPickerOpening(true);
-      if (Platform.OS !== "web") {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted)
-          return { success: false, error: "يرجى السماح بالوصول إلى معرض الصور لتغيير الصورة." };
+      if (!(await ensureMediaPermission())) {
+        return { success: false, error: "يرجى السماح بالوصول إلى معرض الصور لتغيير الصورة." };
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({

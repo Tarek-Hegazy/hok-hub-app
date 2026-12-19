@@ -76,16 +76,18 @@ export default function ImageConfirmProvider({ children }: { children: React.Rea
   return (
     <ImageConfirmContext.Provider value={value}>
       {children}
-      <ImageConfirmSheet
-        visible={!!uri}
-        uri={uri}
-        title={title}
-        busy={busy}
-        busyLabel={busyLabel}
-        onUse={() => finish(true)}
-        onRetry={() => finish(false)}
-        onCancel={() => finish(false)}
-      />
+      {uri ? (
+        <ImageConfirmSheet
+          visible
+          uri={uri}
+          title={title}
+          busy={busy}
+          busyLabel={busyLabel}
+          onUse={() => finish(true)}
+          onRetry={() => finish(false)}
+          onCancel={() => finish(false)}
+        />
+      ) : null}
     </ImageConfirmContext.Provider>
   );
 }

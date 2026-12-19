@@ -27,6 +27,7 @@ export default function ForgotPasswordScreen() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   // التوكن بيتستهلك مرة واحدة: بنولّد ويدجت جديد بعد أي فشل.
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
   const resetCaptcha = () => {
     setCaptchaToken(null);
     setCaptchaResetKey((key) => key + 1);
@@ -50,6 +51,11 @@ export default function ForgotPasswordScreen() {
     const { error: sendError } = await sendRecoveryLink(clean, captchaToken);
     if (sendError) {
       resetCaptcha();
+      setCaptchaFailed(
+        String(sendError.message ?? "")
+          .toLowerCase()
+          .includes("captcha"),
+      );
       setError("تعذّر إرسال الكود. راجع البريد وجرّب تاني.");
       setBusy(false);
       return;
@@ -76,6 +82,12 @@ export default function ForgotPasswordScreen() {
         }}
         error={error}
       />
+      {captchaFailed ? (
+        <Text style={styles.captchaRetryText} onPress={() => setCaptchaFailed(false)}>
+          إعادة المحاولة
+        </Text>
+      ) : null}
+
       <TurnstileWidget
         resetKey={captchaResetKey}
         themeMode={isDarkTheme(theme) ? "dark" : "light"}
@@ -103,6 +115,19 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 21,
       color: theme.textSecondary,
       textAlign: "center",
+    },
+    captchaRetryText: {
+      alignSelf: "flex-end",
+      marginTop: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      color: theme.primary,
+      fontSize: 13,
+      fontWeight: "700",
+      writingDirection: "rtl",
     },
     helper: {
       marginTop: 10,

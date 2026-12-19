@@ -69,6 +69,7 @@ export default function AuthScreen() {
     setCaptchaResetKey((key) => key + 1);
   };
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
 
   const formik = useFormik({
     initialValues: { email: "", password: "" },
@@ -78,6 +79,7 @@ export default function AuthScreen() {
       const { error } = await signInWithEmail(values.email, values.password, captchaToken);
       if (error) {
         resetCaptcha();
+        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         const mapped = describeAuthError(error.message);
         if (mapped.field) setFieldError(mapped.field, mapped.text);
         else setSubmitError(mapped.text);
@@ -130,6 +132,17 @@ export default function AuthScreen() {
         resetKey={captchaResetKey}
       />
 
+      {captchaFailed ? (
+        <TouchableOpacity
+          style={styles.captchaRetry}
+          onPress={() => setCaptchaFailed(false)}
+          accessibilityRole="button"
+          accessibilityLabel="إعادة المحاولة"
+        >
+          <Text style={styles.captchaRetryText}>إعادة المحاولة</Text>
+        </TouchableOpacity>
+      ) : null}
+
       {submitError ? <Text style={styles.formError}>{submitError}</Text> : null}
 
       <AuthPrimaryButton
@@ -160,6 +173,21 @@ export default function AuthScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    captchaRetry: {
+      alignSelf: "flex-end",
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      marginTop: 6,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+    },
+    captchaRetryText: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
     formError: {
       marginBottom: 10,
       fontSize: 13,

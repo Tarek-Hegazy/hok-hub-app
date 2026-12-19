@@ -29,6 +29,7 @@ import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
+import { ensureMediaPermission } from "../lib/mediaPermission";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../context/ThemeContext";
 import { RootState } from "../store/store";
@@ -115,12 +116,9 @@ export default function ContactScreen() {
     }
     setPicking(true);
     try {
-      if (Platform.OS !== "web") {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-          Toast.show({ type: "error", text1: "محتاج إذن الصور", text2: "من إعدادات الجهاز." });
-          return;
-        }
+      if (!(await ensureMediaPermission())) {
+        Toast.show({ type: "error", text1: "محتاج إذن الصور", text2: "من إعدادات الجهاز." });
+        return;
       }
       const picked = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,

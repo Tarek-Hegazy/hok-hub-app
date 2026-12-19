@@ -5,6 +5,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
 import { useImageConfirm } from "./ImageConfirmProvider";
+import { ensureMediaPermission } from "../../lib/mediaPermission";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
@@ -41,12 +42,9 @@ export default function FormImagePicker({
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
   const requestPermissions = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
-      return false;
-    }
-    return true;
+    if (await ensureMediaPermission()) return true;
+    showAppAlert("مطلوب إذن", "نحتاج للوصول إلى صورك لرفع الصورة.");
+    return false;
   };
   // --- -------------------- ---
 

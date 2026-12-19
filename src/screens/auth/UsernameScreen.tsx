@@ -25,6 +25,7 @@ import {
   sanitizeUsernameInput,
 } from "../../utils/username";
 import { uploadImageAnywhere } from "../../lib/storage";
+import { ensureMediaPermission } from "../../lib/mediaPermission";
 import { showAppAlert } from "../../lib/appAlert";
 
 export default function UsernameScreen() {
@@ -47,8 +48,7 @@ export default function UsernameScreen() {
   const confirmImage = useImageConfirm();
   const handlePickImage = async () => {
     // 1. طلب صلاحية
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
+    if (!(await ensureMediaPermission())) {
       showAppAlert("صلاحية مرفوضة", "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.");
       return;
     }

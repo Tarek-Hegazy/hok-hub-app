@@ -47,6 +47,7 @@ export default function SignUpScreen() {
   // توكن Turnstile بيتستهلك مرة واحدة: أي إرسال فاشل لازم يولّد ويدجت جديد،
   // وإلا كل محاولة بعد كده بترجع captcha_failed.
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
   const resetCaptcha = () => {
     setCaptchaToken(null);
     setCaptchaResetKey((key) => key + 1);
@@ -59,6 +60,7 @@ export default function SignUpScreen() {
       const { data, error } = await signUpWithEmail(values.email, values.password, captchaToken);
       if (error) {
         resetCaptcha();
+        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
@@ -128,6 +130,12 @@ export default function SignUpScreen() {
         resetKey={captchaResetKey}
       />
 
+      {captchaFailed ? (
+        <Text style={styles.captchaRetryText} onPress={() => setCaptchaFailed(false)}>
+          إعادة المحاولة
+        </Text>
+      ) : null}
+
       <AuthPrimaryButton
         label="إنشاء حساب"
         loading={formik.isSubmitting}
@@ -181,6 +189,19 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     primary: { marginTop: 16 },
+    captchaRetryText: {
+      alignSelf: "flex-end",
+      marginTop: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      color: theme.primary,
+      fontSize: 13,
+      fontWeight: "700",
+      writingDirection: "rtl",
+    },
     terms: {
       marginTop: 12,
       textAlign: "center",

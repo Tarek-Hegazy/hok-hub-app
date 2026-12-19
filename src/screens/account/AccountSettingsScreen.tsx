@@ -234,18 +234,6 @@ export default function AccountSettingsScreen() {
     if (tab === "account") {
       return (
         <View style={styles.tabBody}>
-          {/* تسجيل الخروج أول حاجة قدام المستخدم في تاب «الحساب». */}
-          {session ? (
-            <SectionCard title="الخروج">
-              <ActionRow
-                icon="log-out-outline"
-                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
-                danger
-                onPress={() => setConfirmSignOut(true)}
-              />
-            </SectionCard>
-          ) : null}
-
           {/* حذف الحساب: مطلوب لمتجر Google Play، ولازم يبقى في الإعدادات
               مش مخبّي في صفحة البروفايل (طارق 18 ديسمبر). */}
           {session ? (
@@ -255,6 +243,18 @@ export default function AccountSettingsScreen() {
                 label="حذف الحساب نهائيًا"
                 danger
                 onPress={() => navigation.navigate("DeleteAccount" as never)}
+              />
+            </SectionCard>
+          ) : null}
+
+          {/* تسجيل الخروج آخر عنصر في التاب (تحت حذف الحساب) — طارق 19 ديسمبر. */}
+          {session ? (
+            <SectionCard title="الخروج">
+              <ActionRow
+                icon="log-out-outline"
+                label={signingOut ? "جاري تسجيل الخروج..." : "تسجيل الخروج"}
+                danger
+                onPress={() => setConfirmSignOut(true)}
               />
             </SectionCard>
           ) : null}
@@ -368,6 +368,13 @@ export default function AccountSettingsScreen() {
     );
   };
 
+  // حارس: الزائر مالوش وصول لشاشة الإعدادات أصلًا.
+  React.useEffect(() => {
+    if (!session) {
+      navigation.reset({ index: 0, routes: [{ name: "Tabs", params: { screen: "الرئيسية" } }] });
+    }
+  }, [session, navigation]);
+
   const handleSignOut = async () => {
     setSigningOut(true);
     const { error } = await supabase.auth.signOut();
@@ -375,7 +382,11 @@ export default function AccountSettingsScreen() {
     setConfirmSignOut(false);
     if (error) {
       Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: error.message.slice(0, 90) });
+      return;
     }
+    // بعد الخروج بنرمي المستخدم على الرئيسية فورًا: شاشة الإعدادات مش مكان
+    // للزائر، ومكانش المفروض يفضل واقف عليها.
+    navigation.reset({ index: 0, routes: [{ name: "Tabs", params: { screen: "الرئيسية" } }] });
   };
 
   return (
