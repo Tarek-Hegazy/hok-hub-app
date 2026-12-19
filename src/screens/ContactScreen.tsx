@@ -38,7 +38,7 @@ const DEVELOPER_EMAIL = "tarek95506@gmail.com";
 const WHATSAPP_URL = "https://wa.me/201021320018";
 // TODO(طارق): لينك صفحة الفيسبوك لسه مجاش. سايبه فاضي عن قصد — الشيب بيظهر
 // لوحده أول ما اللينك يتحط، ومش بنخمّن لينك.
-const FACEBOOK_URL = "";
+const FACEBOOK_URL = "https://www.facebook.com/HOKHubArab/";
 
 const MESSAGE_MAX = 500;
 
@@ -143,18 +143,25 @@ export default function ContactScreen() {
               <Ionicons name="mail-outline" size={13} color={theme.primary} />
               <Text style={styles.quickText}>البريد</Text>
             </TouchableOpacity>
-            {FACEBOOK_URL ? (
-              <TouchableOpacity
-                style={styles.quickChip}
-                onPress={() => void open(FACEBOOK_URL)}
-                accessibilityRole="button"
-                accessibilityLabel="فيسبوك"
-              >
-                <Ionicons name="logo-facebook" size={13} color={theme.primary} />
-                <Text style={styles.quickText}>فيسبوك</Text>
-              </TouchableOpacity>
-            ) : null}
           </View>
+
+          {FACEBOOK_URL ? (
+            <TouchableOpacity
+              style={styles.linkRow}
+              onPress={() => void open(FACEBOOK_URL)}
+              accessibilityRole="link"
+              accessibilityLabel="صفحة HOK Hub على فيسبوك"
+            >
+              <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
+              <View style={styles.linkText}>
+                <Text style={styles.linkTitle}>صفحة هوك هب على فيسبوك</Text>
+                <Text style={styles.linkSub}>HOKHubArab@</Text>
+              </View>
+              <View style={styles.linkIcon}>
+                <Ionicons name="logo-facebook" size={16} color={theme.primary} />
+              </View>
+            </TouchableOpacity>
+          ) : null}
 
           <TouchableOpacity
             style={styles.talkButton}
@@ -301,6 +308,40 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
       paddingHorizontal: 2,
+    },
+    linkRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginTop: SPACING.sm,
+      paddingVertical: SPACING.sm,
+      paddingHorizontal: SPACING.sm + 2,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      minHeight: 48,
+    },
+    linkIcon: {
+      width: 32,
+      height: 32,
+      borderRadius: RADIUS.pill,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.goldWash,
+    },
+    linkText: { flex: 1, alignItems: "flex-end" },
+    linkTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    linkSub: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      direction: "ltr",
     },
     quickRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 },
     quickChip: {
