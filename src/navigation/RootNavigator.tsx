@@ -196,8 +196,11 @@ export default function RootNavigator() {
     };
   }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
 
+  // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
+  const sessionUserId = session?.user?.id;
   useEffect(() => {
-    if (!session || profileStatus !== "succeeded" || !profileComplete || !navigationReady) return;
+    if (!sessionUserId || profileStatus !== "succeeded" || !profileComplete || !navigationReady)
+      return;
     let active = true;
     consumeHeroesVotingRedirect()
       .then((shouldReturnToHeroes) => {
@@ -211,7 +214,7 @@ export default function RootNavigator() {
     return () => {
       active = false;
     };
-  }, [session?.user.id, profileStatus, profileComplete, navigationReady, navigationRef]);
+  }, [sessionUserId, profileStatus, profileComplete, navigationReady, navigationRef]);
   return (
     <NavigationContainer
       ref={navigationRef}

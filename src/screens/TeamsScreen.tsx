@@ -159,31 +159,31 @@ export default function TeamsScreen() {
     try {
       const [list, mine] = await Promise.all([
         fetchTeams(),
-        session?.user.id ? fetchMyTeamId(session.user.id) : Promise.resolve(null),
+        userId ? fetchMyTeamId(userId) : Promise.resolve(null),
       ]);
       setTeams(list);
       // آخر قايمة ناجحة بتتحفظ عشان تتعرض من غير نت.
       void saveCache(CACHE_KEYS.teams(userId), list);
       setMyTeamId(mine);
-      if (mine && session?.user.id) {
+      if (mine && userId) {
         const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
         const lastRead = await AsyncStorage.getItem(`team-last-read-${mine}`);
         let unreadQuery = supabase
           .from("team_messages")
           .select("id", { count: "exact", head: true })
           .eq("team_id", mine)
-          .neq("sender_id", session.user.id);
+          .neq("sender_id", userId);
         if (lastRead) unreadQuery = unreadQuery.gt("created_at", lastRead);
         const { count: unreadCount } = await unreadQuery;
         setTeamUnread(unreadCount ?? 0);
       } else {
         setTeamUnread(0);
       }
-      if (session?.user.id) {
+      if (userId) {
         const { data: reqs } = await supabase
           .from("team_join_requests")
           .select("id, team_id, status, message, created_at")
-          .eq("user_id", session.user.id)
+          .eq("user_id", userId)
           .in("status", ["pending", "rejected"])
           .order("created_at", { ascending: false });
         setMyRequests(

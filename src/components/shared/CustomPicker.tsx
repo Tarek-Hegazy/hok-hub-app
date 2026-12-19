@@ -63,7 +63,7 @@ export default function CustomPicker({
         useNativeDriver: true,
       }).start();
     }
-  }, [modalVisible, slideAnim, windowHeight]);
+  }, [modalVisible, slideAnim]);
 
   const selectedLabel = items.find((item) => item.value === selectedValue)?.label || placeholder;
 

@@ -81,7 +81,7 @@ export default function EditGameplayModal({ visible, onClose, onSave }: Props) {
         setModalVisible(false);
       });
     }
-  }, [visible, initialHero, initialRoles, initialHighestRankId, slideAnim]);
+  }, [visible, initialHero, initialRoles, initialHighestRankId, slideAnim, windowHeight]);
 
   // --- دوال الأزرار ---
   const handleSavePress = () => {
