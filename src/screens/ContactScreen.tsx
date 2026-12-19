@@ -110,8 +110,18 @@ export default function ContactScreen() {
         Toast.show({ type: "error", text1: "الصورة كبيرة", text2: "أقصى حجم ٥ ميجا." });
         return;
       }
-      const compressed = await compressFeedbackImage(asset.uri, asset.width, asset.height);
-      setAttachment(compressed);
+      try {
+        const compressed = await compressFeedbackImage(asset.uri, asset.width, asset.height);
+        setAttachment(compressed);
+      } catch {
+        // لو الضغط نفسه فشل: نرفع الأصل طالما تحت السقف.
+        const size = asset.fileSize ?? 0;
+        if (size > 0 && size <= FEEDBACK_IMAGE_MAX_BYTES) {
+          setAttachment({ uri: asset.uri, width: asset.width, height: asset.height, bytes: size });
+        } else {
+          Toast.show({ type: "error", text1: "مش قادر أجهّز الصورة" });
+        }
+      }
     } catch {
       Toast.show({ type: "error", text1: "مش قادر أجهّز الصورة" });
     } finally {

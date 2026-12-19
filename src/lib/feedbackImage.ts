@@ -149,6 +149,11 @@ export const uploadFeedbackImage = async (
   folderId: string,
 ): Promise<string> => {
   const path = buildFeedbackImagePath(folderId);
+
+  // مش بنستخدم getSession هنا: نداءها بيعمل deadlock على الويب (الـauth lock)
+  // وبيمنع أي طلب يطلع. سياسة الرفع بتسمح للزائر بالمفتاح العام، فبنستخدمه.
+  const token = SUPABASE_ANON_KEY;
+
   const { decode } = await import("base64-arraybuffer");
   const base64 =
     compressed.base64 ??
@@ -157,23 +162,25 @@ export const uploadFeedbackImage = async (
     }));
   const bytes = decode(base64);
 
-  // بنرفع بـfetch مباشر على REST التخزين بدل supabase-js: نداء الـupload
-  // بتاع المكتبة بيهنج في متصفح الويب (اتأكد بالتتبع: مفيش request بيطلع).
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token ?? SUPABASE_ANON_KEY;
-  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${FEEDBACK_BUCKET}/${path}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: SUPABASE_ANON_KEY,
-      "Content-Type": "image/jpeg",
-      "x-upsert": "false",
-    },
-    body: bytes,
+  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${FEEDBACK_BUCKET}/${path}`;
+  // XHR مباشر: fetch لنفس الطلب بيهنج جوه التطبيق على الويب رغم إنه شغال من
+  // صفحة عادية — الـXHR بيثبت في الحالتين.
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", uploadUrl);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+    xhr.setRequestHeader("Content-Type", "image/jpeg");
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.timeout = 20000;
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(`upload-${xhr.status}`));
+    };
+    xhr.onerror = () => reject(new Error("upload-network"));
+    xhr.ontimeout = () => reject(new Error("upload-timeout"));
+    xhr.send(bytes);
   });
-  if (!response.ok) {
-    throw new Error(`upload-failed-${response.status}`);
-  }
   return path;
 };
 
