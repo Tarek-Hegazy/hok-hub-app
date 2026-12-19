@@ -55,6 +55,7 @@ import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
@@ -375,6 +376,7 @@ export default function TeamsScreen() {
     await load();
   };
 
+  const confirmImage = useImageConfirm();
   const pickTeamImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
@@ -387,7 +389,9 @@ export default function TeamsScreen() {
       aspect: [1, 1],
       quality: 0.7,
     });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
+    if (result.canceled) return;
+    if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
+    setImageUri(result.assets[0].uri);
   };
 
   // شاشة «مفيش اتصال» بقت للحالة اللي مفيش فيها كاش خالص؛ لو فيه قايمة محفوظة

@@ -29,6 +29,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { parseIntegerInRange, sanitizeIntegerText } from "../../lib/numericInput";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
@@ -96,6 +97,7 @@ export default function AdminCarouselScreen() {
     }),
   ).current;
 
+  const confirmImage = useImageConfirm();
   const pickAndUpload = async () => {
     try {
       setUploading(true);
@@ -113,6 +115,7 @@ export default function AdminCarouselScreen() {
       if (result.canceled) return;
       const asset = result.assets?.[0];
       if (!asset?.uri) return;
+      if (!(await confirmImage(asset.uri, "صورة السلايد"))) return;
       const url = await uploadImageAnywhere(BUCKET, asset.uri, userId ?? "admin");
       setDraft((d) => (d ? { ...d, image_url: url } : d));
       Toast.show({ type: "success", text1: "الصورة اترفعت" });

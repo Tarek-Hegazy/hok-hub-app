@@ -92,6 +92,7 @@ import { RealtimeChannel } from "@supabase/supabase-js"; // ١
 import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
+import ImageConfirmProvider from "./src/components/shared/ImageConfirmProvider";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
 import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
 import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
@@ -349,7 +350,9 @@ export default function App() {
               {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
               <HeroPrefetch />
               <ContentRealtime />
-              <AppContent />
+              <ImageConfirmProvider>
+                <AppContent />
+              </ImageConfirmProvider>
             </SafeAreaProvider>
           </ThemeProvider>
         </PersistGate>

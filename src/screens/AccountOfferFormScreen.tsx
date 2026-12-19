@@ -27,6 +27,7 @@ import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import { HOK_RANKS } from "../constants/ranks";
 import { CURRENCIES } from "../constants/currencies";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 import {
   AccountOffer,
   MAX_GALLERY_IMAGES,
@@ -89,6 +90,7 @@ export default function AccountOfferFormScreen() {
       .finally(() => setLoading(false));
   }, [userId, reloadKey]);
 
+  const confirmImage = useImageConfirm();
   const pickImages = async () => {
     const remaining = MAX_GALLERY_IMAGES - images.length;
     if (remaining <= 0) {
@@ -111,6 +113,7 @@ export default function AccountOfferFormScreen() {
       quality: 0.7,
     });
     if (result.canceled) return;
+    if (!(await confirmImage(result.assets[0].uri, "صورة العرض"))) return;
     setImages((prev) => [...prev, ...result.assets.map((a) => a.uri)].slice(0, MAX_GALLERY_IMAGES));
   };
 

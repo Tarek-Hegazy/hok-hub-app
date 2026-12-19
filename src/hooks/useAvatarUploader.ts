@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { fetchProfile, setProfileAvatarUrl } from "../store/slices/profileSlice";
+import { useImageBusy, useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 type UploadResult = { success: boolean; error?: string };
 
@@ -35,6 +36,8 @@ function getAvatarStoragePath(avatarUrl: string | null): string | null {
 }
 
 export function useAvatarUploader() {
+  const confirmImage = useImageConfirm();
+  const { beginBusy, endBusy } = useImageBusy();
   const [isUploading, setIsUploading] = useState(false);
   const [isPickerOpening, setIsPickerOpening] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
@@ -68,6 +71,10 @@ export function useAvatarUploader() {
       }
 
       setIsPickerOpening(false);
+      // معاينة من عندنا قبل الرفع: زر التأكيد بتاع النظام مش واضح.
+      if (!(await confirmImage(image.uri, "صورة البروفايل"))) return { success: false };
+      // سبينر على الصورة نفسها من هنا لحد ما الرفع يخلص.
+      beginBusy(image.uri, "بيتم رفع الصورة…");
       setIsUploading(true);
       const fileExtension = (value?: string | null) =>
         value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();
@@ -147,6 +154,7 @@ export function useAvatarUploader() {
             : `تعذر تحديث الصورة الشخصية: ${message}`,
       };
     } finally {
+      endBusy();
       setIsPickerOpening(false);
       setIsUploading(false);
     }

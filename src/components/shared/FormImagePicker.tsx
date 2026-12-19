@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "./ImageConfirmProvider";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 // 🔹 (عدل المسار لو مختلف)
@@ -50,6 +51,7 @@ export default function FormImagePicker({
   // --- -------------------- ---
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
+  const confirmImage = useImageConfirm();
   const pickImage = async () => {
     const hasPermission = await requestPermissions();
     if (!hasPermission) return;
@@ -66,6 +68,7 @@ export default function FormImagePicker({
 
       if (!result.canceled) {
         const uri = result.assets[0].uri;
+        if (!(await confirmImage(uri, "صورة المعرض"))) return;
         setSelectedImageUri(uri);
         onImageSelected(uri);
       }

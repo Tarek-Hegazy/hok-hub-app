@@ -74,6 +74,7 @@ import UserAvatar from "../components/profile/UserAvatar";
 import UserName from "../components/shared/UserName";
 import { bylineNamePill } from "../components/shared/OwnerIdentityRow";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 const EVENT_LABEL_SUGGESTIONS = ["بطولة", "تقديم", "بث مباشر", "تبادل أكواد", "تنويه"];
 const EXPIRATION_OPTIONS = [
@@ -261,6 +262,7 @@ export default function CommunityScreen({ route }: Props) {
     setModalVisible(true);
   };
 
+  const confirmImage = useImageConfirm();
   const pickBanner = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
@@ -272,7 +274,9 @@ export default function CommunityScreen({ route }: Props) {
       allowsEditing: true,
       quality: 0.8,
     });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
+    if (result.canceled) return;
+    if (!(await confirmImage(result.assets[0].uri, "صورة الفعالية"))) return;
+    setImageUri(result.assets[0].uri);
   };
 
   const saveEvent = async () => {

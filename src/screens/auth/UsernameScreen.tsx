@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
+import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
 import { ThemeColors } from "../../theme/theme";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -43,6 +44,7 @@ export default function UsernameScreen() {
   const [loading, setLoading] = useState(false);
   const [isPickerOpening, setIsPickerOpening] = useState(false);
 
+  const confirmImage = useImageConfirm();
   const handlePickImage = async () => {
     // 1. طلب صلاحية
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -77,6 +79,7 @@ export default function UsernameScreen() {
     }
 
     const image = result.assets[0];
+    if (!(await confirmImage(image.uri, "صورة البروفايل"))) return;
     const maxSizeInBytes = 1 * 1024 * 1024; // 1 MB
 
     if (image.fileSize && image.fileSize > maxSizeInBytes) {

@@ -28,6 +28,7 @@ import Toast from "react-native-toast-message";
 import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../context/ThemeContext";
 import { RootState } from "../store/store";
@@ -66,6 +67,7 @@ export default function ContactScreen() {
   const bottomPadding = useBottomSafeAreaPadding();
   const user = useSelector((state: RootState) => state.auth.session?.user);
   const profile = useSelector((state: RootState) => state.profile.profile);
+  const confirmImage = useImageConfirm();
 
   const signedInEmail = user?.email ?? "";
   const [category, setCategory] = useState<string>("inquiry");
@@ -127,6 +129,7 @@ export default function ContactScreen() {
       });
       if (picked.canceled || !picked.assets?.length) return;
       const asset = picked.assets[0];
+      if (!(await confirmImage(asset.uri, "الصورة المرفقة"))) return;
       if (typeof asset.fileSize === "number" && asset.fileSize > FEEDBACK_IMAGE_MAX_BYTES) {
         Toast.show({ type: "error", text1: "الصورة كبيرة", text2: "أقصى حجم ٥ ميجا." });
         return;
@@ -331,6 +334,11 @@ export default function ContactScreen() {
             {attachment ? (
               <View style={styles.attachPreviewWrap}>
                 <Image source={{ uri: attachment.uri }} style={styles.attachPreview} />
+                {submitting ? (
+                  <View style={styles.attachBusy}>
+                    <ActivityIndicator size="small" color={theme.onPrimaryFill} />
+                  </View>
+                ) : null}
                 <TouchableOpacity
                   style={styles.attachRemove}
                   onPress={() => setAttachment(null)}
@@ -549,6 +557,12 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
     },
     attachPreview: { width: "100%", height: "100%" },
+    attachBusy: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(0,0,0,0.55)",
+    },
     attachRemove: {
       position: "absolute",
       top: 2,

@@ -59,6 +59,7 @@ import { uploadImageAnywhere } from "../lib/storage";
 import { showAppAlert } from "../lib/appAlert";
 import { CACHE_KEYS, readCache, saveCache, TEAM_MESSAGES_CACHE_LIMIT } from "../lib/offlineCache";
 import { formatTime } from "../lib/format";
+import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 interface Message {
   id: string;
@@ -181,6 +182,7 @@ export default function TeamDetailScreen() {
     setEditImage(team.image_url);
     setEditOpen(true);
   };
+  const confirmImage = useImageConfirm();
   const pickEditImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return;
@@ -190,7 +192,9 @@ export default function TeamDetailScreen() {
       aspect: [1, 1],
       quality: 0.7,
     });
-    if (!result.canceled) setEditImage(result.assets[0].uri);
+    if (result.canceled) return;
+    if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
+    setEditImage(result.assets[0].uri);
   };
   const saveEdit = async () => {
     if (!team || !session) return;

@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemeColors } from "../../theme/theme";
 import Toast from "react-native-toast-message"; // 🔹 (هنا الإضافة اللي كانت ناقصة)
 import { showAppAlert } from "../../lib/appAlert";
+import { useImageConfirm } from "./ImageConfirmProvider";
 interface MultiImagePickerProps {
   initialUrls: string[];
   onImagesChanged: (urls: string[]) => void;
@@ -55,6 +56,7 @@ export default function MultiImagePicker({
   // --- -------------------- ---
 
   // --- 🔹 (الدالة كاملة) 🔹 ---
+  const confirmImage = useImageConfirm();
   const pickImage = async () => {
     if (imageUris.length >= MAX_IMAGES) {
       showAppAlert("حد أقصى", `لا يمكن إضافة أكثر من ${MAX_IMAGES} صور.`);
@@ -75,6 +77,7 @@ export default function MultiImagePicker({
 
       if (!result.canceled) {
         const uri = result.assets[0].uri;
+        if (!(await confirmImage(uri))) return;
         const newUris = [...imageUris, uri];
         setImageUris(newUris);
         onImagesChanged(newUris);
