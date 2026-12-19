@@ -142,7 +142,23 @@ export default function RootNavigator() {
         event === "USER_UPDATED"
       ) {
         dispatch(setSession(nextSession ?? null));
-        if (event === "SIGNED_OUT") dispatch(clearProfile());
+        if (event === "SIGNED_OUT") {
+          dispatch(clearProfile());
+          // الـNavigationContainer بيمسك الـroute الحالية، فتغيير الـkey لوحده
+          // مابيرجّعش للجذر. بنصفّر الجذر على ستاك الزائر بعد ما الستاك الجديد
+          // يترسم، عشان شاشة الإعدادات تتقفل فورًا والرئيسية تظهر.
+          let tries = 0;
+          const dropToGuest = () => {
+            tries += 1;
+            const names = navigationRef.isReady() ? navigationRef.getRootState()?.routeNames : null;
+            if (names?.includes("GuestApp")) {
+              navigationRef.resetRoot({ index: 0, routes: [{ name: "GuestApp" }] });
+            } else if (tries < 6) {
+              setTimeout(dropToGuest, 80);
+            }
+          };
+          setTimeout(dropToGuest, 40);
+        }
       }
     });
     return () => subscription.unsubscribe();
@@ -291,7 +307,7 @@ export default function RootNavigator() {
           /* --- الحالة الثالثة: زائر --- */
           // ✨ **التصحيح هنا: نضع MainApp أولاً ليكون الشاشة الافتراضية للزائر** ✨
           <>
-            <Stack.Screen name="MainApp" component={StackNavigator} />
+            <Stack.Screen name="GuestApp" component={StackNavigator} />
             <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: "modal" }} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />

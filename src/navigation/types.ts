@@ -24,6 +24,8 @@ export type RootStackParamList = {
   Splash: undefined;
   MainApp:
     { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
+  // جذر ستاك الزائر: اسم مختلف عن MainApp عشان الـcontainer ميمسكش نفس الـroute
+  GuestApp: undefined;
 
   // --- 👇 الإضافات الجديدة هنا 👇 ---
   // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
