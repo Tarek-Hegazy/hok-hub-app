@@ -23,7 +23,9 @@ import SkillDescriptionText from "./SkillDescriptionText";
 import { RADIUS, BORDER } from "../../theme/layout";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
-declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
+declare const require: (moduleName: string) => {
+  WebView: React.ComponentType<{ [key: string]: unknown }>;
+};
 const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
 
 interface Props {

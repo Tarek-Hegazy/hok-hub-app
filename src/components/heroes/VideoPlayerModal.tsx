@@ -38,7 +38,9 @@ interface Props {
   } | null;
 }
 
-declare const require: (moduleName: string) => { WebView: React.ComponentType<any> };
+declare const require: (moduleName: string) => {
+  WebView: React.ComponentType<{ [key: string]: unknown }>;
+};
 const NativeWebView = Platform.OS === "web" ? null : require("react-native-webview").WebView;
 
 const { width } = Dimensions.get("window");

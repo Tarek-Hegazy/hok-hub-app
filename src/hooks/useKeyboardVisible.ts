@@ -15,7 +15,8 @@ export function useKeyboardVisible(threshold = 120): boolean {
   useEffect(() => {
     if (Platform.OS === "web") {
       if (typeof window === "undefined") return;
-      const viewport = (window as any).visualViewport as {
+      const viewport = (window as unknown as { visualViewport?: VisualViewport })
+        .visualViewport as {
         height: number;
         addEventListener: (t: string, l: () => void) => void;
         removeEventListener: (t: string, l: () => void) => void;

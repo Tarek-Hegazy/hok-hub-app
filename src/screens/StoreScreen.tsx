@@ -73,7 +73,7 @@ export default function StoreScreen() {
               colors={[theme.primary + "24", theme.card + "00"]}
               start={{ x: 0.84, y: 0 }}
               end={{ x: 0.2, y: 1 }}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
               pointerEvents="none"
             />
             <View style={styles.tileHead}>

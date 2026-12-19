@@ -84,11 +84,11 @@ export default function GameplayQuestionsScreen() {
       await dispatch(fetchProfile({ user, lastSync: null }));
       dispatch(resetOnboardingState());
       navigation.replace("MainApp");
-    } catch (err: any) {
+    } catch (err) {
       setLoading(false);
       setAlertInfo({
         title: "خطأ",
-        message: err.message || "حدث خطأ أثناء حفظ البيانات.",
+        message: (err as { message?: string })?.message || "حدث خطأ أثناء حفظ البيانات.",
       });
       setAlertVisible(true);
     }

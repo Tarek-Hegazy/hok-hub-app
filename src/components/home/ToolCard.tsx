@@ -4,7 +4,7 @@
 // under the copy, and the Arabic title on a single line.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -12,7 +12,7 @@ import { APP_FONT } from "../../theme/typography";
 
 interface Props {
   title: string;
-  imageSource: any;
+  imageSource: ImageSourcePropType;
   onPress: () => void;
 }
 

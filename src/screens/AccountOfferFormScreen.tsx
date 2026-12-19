@@ -184,11 +184,11 @@ export default function AccountOfferFormScreen() {
       }
       Toast.show({ type: "success", text1: existing ? "تم تحديث عرضك" : "تم نشر عرضك" });
       navigation.replace("AccountOfferDetail", { offerId: saved.id });
-    } catch (e: any) {
+    } catch (e) {
       Toast.show({
         type: "error",
         text1: "فشل الحفظ",
-        text2: e?.message ?? "حاول مرة أخرى",
+        text2: (e as { message?: string } | null)?.message ?? "حاول مرة أخرى",
       });
     } finally {
       setSaving(false);

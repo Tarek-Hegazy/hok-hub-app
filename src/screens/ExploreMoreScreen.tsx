@@ -7,7 +7,7 @@
 // أي ميزة جديدة في التطبيق المفروض تظهر هنا: ضيفها في EXPLORE_ITEMS تحت وخلاص.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, ImageSourcePropType } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
@@ -68,7 +68,7 @@ const EXPLORE_ITEMS = [
 ];
 
 // صور كروت «استكشف المزيد» مربوطة بمفتاح القسم (الظهور والترتيب من home_sections).
-const EXPLORE_ART: Record<string, any> = {
+const EXPLORE_ART: Record<string, ImageSourcePropType> = {
   heroes: require("../assets/images/cards/heroes.jpg"),
   items: require("../assets/images/cards/items.jpg"),
   spells: require("../assets/images/cards/spells.jpg"),

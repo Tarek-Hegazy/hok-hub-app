@@ -29,7 +29,7 @@ const RETURN_MS = 500;
 
 export default function MarqueeText({ text, style }: Props) {
   const shift = useRef(new Animated.Value(0)).current;
-  const textNode = useRef<any>(null);
+  const textNode = useRef<View | null>(null);
   const [boxWidth, setBoxWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
   const overflow = Math.max(0, Math.ceil(textWidth - boxWidth));
@@ -37,7 +37,8 @@ export default function MarqueeText({ text, style }: Props) {
   // The line is clipped by its own box, so on web its layout width is the box
   // width and says nothing about how long the text really is. scrollWidth does.
   const measureText = useCallback(() => {
-    const node = textNode.current;
+    // scrollWidth خاصية DOM على الويب (مش موجودة في أنواع View).
+    const node = textNode.current as unknown as { scrollWidth?: number } | null;
     if (
       Platform.OS === "web" &&
       node &&
@@ -93,7 +94,7 @@ export default function MarqueeText({ text, style }: Props) {
           }}
           style={[
             styles.text,
-            Platform.OS === "web" ? ({ textOverflow: "clip" } as any) : null,
+            Platform.OS === "web" ? ({ textOverflow: "clip" } as TextStyle) : null,
             style,
           ]}
         >

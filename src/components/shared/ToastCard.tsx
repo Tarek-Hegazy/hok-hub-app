@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { ComponentProps, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BaseToastProps } from "react-native-toast-message";
@@ -39,7 +39,12 @@ export const ToastCard = (props: ToastCardProps) => {
 
   return (
     <View pointerEvents="box-none" style={[styles.card, { borderColor: color }]}>
-      <Ionicons name={icon as any} size={ICON_SIZE.lg} color={color} style={styles.icon} />
+      <Ionicons
+        name={icon as ComponentProps<typeof Ionicons>["name"]}
+        size={ICON_SIZE.lg}
+        color={color}
+        style={styles.icon}
+      />
 
       <View style={styles.textContainer}>
         <Text numberOfLines={1} style={styles.title}>

@@ -1,7 +1,7 @@
 // src/components/shared/QuickAccessCard.tsx
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -16,7 +16,7 @@ interface Props {
   imageUri: string | null | undefined;
   onPress: () => void;
   viewCount?: number;
-  imageSource?: any;
+  imageSource?: ImageSourcePropType;
   subtitle?: string; // ✨ ١. إضافة prop جديد لاستقبال عدد المشاهدات
 }
 

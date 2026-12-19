@@ -143,9 +143,9 @@ export const deleteChargeOffer = createAsyncThunk(
       if (myOffer.offer_images) urlsToDelete.push(...myOffer.offer_images);
 
       await Promise.all(urlsToDelete.map((url) => deleteImage(BUCKET_NAME, url)));
-    } catch (storageError: any) {
+    } catch (storageError) {
       // 🔹 (لو مسح الصور فشل، وقف كل حاجة)
-      return rejectWithValue(storageError.message);
+      return rejectWithValue((storageError as { message?: string })?.message);
     }
 
     // 2. (لو مسح الصور نجح، امسح الداتا بيز)

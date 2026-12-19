@@ -246,11 +246,11 @@ export default function ShopManagementScreen() {
       }
 
       navigation.goBack();
-    } catch (error: any) {
+    } catch (error) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ فادح",
-        text2: error.message || "فشل حفظ العرض أو رفع الصور",
+        text2: (error as { message?: string })?.message || "فشل حفظ العرض أو رفع الصور",
       });
     } finally {
       setIsSaving(false);

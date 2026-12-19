@@ -187,11 +187,11 @@ export default function AdminPermissionsScreen() {
         text1: next ? "اتفتح له" : "اتقفل",
         text2: `${row.label_ar} — ${selectedUser.username}`,
       });
-    } catch (error: any) {
+    } catch (error) {
       Toast.show({
         type: "error",
         text1: "مش اتحفظ",
-        text2: String(error?.message ?? "").slice(0, 90),
+        text2: String((error as { message?: string } | null)?.message ?? "").slice(0, 90),
       });
     } finally {
       setSavingGrantKey(null);

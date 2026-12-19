@@ -30,7 +30,9 @@ import {
   formatStartedAt,
 } from "../services/liveTournament";
 
-declare const require: (moduleName: string) => { default: React.ComponentType<any> };
+declare const require: (moduleName: string) => {
+  default: React.ComponentType<{ [key: string]: unknown }>;
+};
 const NativeYoutube = Platform.OS === "web" ? null : require("react-native-youtube-iframe").default;
 
 export default function LiveTournamentScreen() {

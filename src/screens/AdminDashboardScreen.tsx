@@ -49,10 +49,10 @@ export default function AdminDashboardScreen() {
       supabase.rpc("admin_list_reports", { p_limit: 100 }),
     ]);
     if (!feedback.error && Array.isArray(feedback.data)) {
-      setUnreadMessages(feedback.data.filter((item: any) => !item.is_read).length);
+      setUnreadMessages(feedback.data.filter((item: { is_read: boolean }) => !item.is_read).length);
     }
     if (!reports.error && Array.isArray(reports.data)) {
-      setUnreadReports(reports.data.filter((item: any) => !item.is_read).length);
+      setUnreadReports(reports.data.filter((item: { is_read: boolean }) => !item.is_read).length);
     }
   }, []);
 

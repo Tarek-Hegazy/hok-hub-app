@@ -192,7 +192,7 @@ export default function ProfileScreen() {
   //       text1: "نجاح",
   //       text2: "تم تفعيل اللون بنجاح!",
   //     });
-  //   } catch (err: any) {
+  //   } catch (err) {
   //     Toast.show({
   //       type: "error",
   //       text1: "حدث خطأ",
@@ -249,11 +249,11 @@ export default function ProfileScreen() {
         text1: "تم بنجاح",
         text2: "تم تغيير الاسم بنجاح!",
       });
-    } catch (err: any) {
+    } catch (err) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: err.message || "فشل تغيير الاسم.",
+        text2: (err as { message?: string })?.message || "فشل تغيير الاسم.",
       });
     } finally {
       setLoading(false);
@@ -298,11 +298,11 @@ export default function ProfileScreen() {
         text1: "تم بنجاح",
         text2: "تم تحديث معلومات اللعب!",
       });
-    } catch (err: any) {
+    } catch (err) {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: err.message || "فشل تحدث معلومات اللعب.",
+        text2: (err as { message?: string })?.message || "فشل تحدث معلومات اللعب.",
       });
     } finally {
       setLoading(false);
