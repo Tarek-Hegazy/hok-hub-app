@@ -62,7 +62,14 @@ export async function fetchHeroOverridesFor(heroId: string): Promise<HeroFieldOv
     .select("field,value")
     .eq("hero_id", heroId);
   if (error) return {};
-  return collect((data ?? []).map((row: any) => ({ ...row, hero_id: heroId })))[heroId] ?? {};
+  return (
+    collect(
+      ((data ?? []) as { field: string; value: unknown }[]).map((row) => ({
+        ...row,
+        hero_id: heroId,
+      })),
+    )[heroId] ?? {}
+  );
 }
 
 /** القيمة المعدّلة بتغلب الأصل. */

@@ -73,7 +73,7 @@ const normalizeKey = (value: unknown) =>
  * الأعمدة الفعلية: name_color_dark / name_color_light.
  * القراءة المتسامحة (light_start/light_end ... إلخ) طبقة احتياطية بس.
  */
-const readColors = (row: Record<string, any>, mode: "light" | "dark"): string[] => {
+const readColors = (row: Record<string, unknown>, mode: "light" | "dark"): string[] => {
   const primary = row[`name_color_${mode}`];
   if (isHex(primary)) return [primary.trim()];
   const start = row[`${mode}_start`] ?? row[`${mode}_color`] ?? row[`color_${mode}`] ?? row[mode];
@@ -85,7 +85,7 @@ const readColors = (row: Record<string, any>, mode: "light" | "dark"): string[] 
   return [];
 };
 
-const mergeRows = (rows: any[]) => {
+const mergeRows = (rows: Record<string, unknown>[]) => {
   const next: Record<string, StylePair> = { ...ACCOUNT_TYPE_STYLE_FALLBACK };
   rows.forEach((row) => {
     const key = normalizeKey(row?.account_type ?? row?.type ?? row?.role);

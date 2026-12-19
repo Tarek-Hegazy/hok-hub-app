@@ -18,23 +18,25 @@ import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
 
-const getArabicName = (field: any): string => {
+type LocalizedField = string | { ar?: string; en?: string } | null | undefined;
+
+const getArabicName = (field: LocalizedField): string => {
   if (!field) return "";
   if (typeof field === "object" && field.ar) return decodeUnicodeEscapes(field.ar);
   if (typeof field === "string") return decodeUnicodeEscapes(field);
   return "";
 };
-const getEnglishName = (field: any): string => {
+const getEnglishName = (field: LocalizedField): string => {
   if (!field) return "";
   if (typeof field === "object" && field.en) return decodeUnicodeEscapes(field.en);
   return "";
 };
-const getArabicCategories = (field: any): string[] => {
+const getArabicCategories = (field: unknown): string[] => {
   if (!Array.isArray(field)) return [];
 
-  return field
+  return (field as { ar?: unknown }[])
     .filter((item) => item && typeof item === "object" && typeof item.ar === "string")
-    .map((item) => decodeUnicodeEscapes(item.ar));
+    .map((item) => decodeUnicodeEscapes(item.ar as string));
 };
 
 // const groupItemsByCategory = (

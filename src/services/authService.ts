@@ -100,8 +100,9 @@ export const signInWithGoogle = async () => {
 export const sendRecoveryLink = async (email: string, captchaToken?: string | null) => {
   // على الموبايل لازم redirectTo صريح بالـ scheme، مش معتمدين على الإعداد الافتراضي.
   // على الويب بنرجع لنفس الأصل والتوكنز بتيجي في الهاش.
-  const isWeb = typeof window !== "undefined" && !!(window as any).location?.origin;
-  const redirectTo = isWeb ? (window as any).location.origin : NATIVE_RECOVERY_REDIRECT;
+  const webLocation = typeof window !== "undefined" ? window.location : undefined;
+  const isWeb = !!webLocation?.origin;
+  const redirectTo = isWeb && webLocation ? webLocation.origin : NATIVE_RECOVERY_REDIRECT;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
     ...(captchaToken ? { captchaToken } : null),

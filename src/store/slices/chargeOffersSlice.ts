@@ -65,13 +65,19 @@ export const fetchAllChargeOffers = createAsyncThunk(
         .from("community_author_profiles")
         .select("id, username, avatar_url, account_type")
         .in("id", ownerIds);
-      const byId = new Map((owners ?? []).map((o: any) => [o.id, o]));
+      type OwnerRow = {
+        id: string;
+        username: string | null;
+        avatar_url: string | null;
+        account_type: string | null;
+      };
+      const byId = new Map(((owners ?? []) as OwnerRow[]).map((o) => [o.id, o]));
       for (const offer of offers) {
-        const owner: any = byId.get(offer.owner_id);
+        const owner = byId.get(offer.owner_id);
         if (owner) {
-          offer.owner_username = owner.username;
-          offer.owner_avatar_url = owner.avatar_url;
-          offer.owner_account_type = owner.account_type;
+          offer.owner_username = owner.username ?? undefined;
+          offer.owner_avatar_url = owner.avatar_url ?? undefined;
+          offer.owner_account_type = owner.account_type ?? undefined;
         }
       }
     }

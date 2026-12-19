@@ -6,11 +6,12 @@ import { APP_FONT } from "../../theme/typography";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import { RADIUS, BORDER } from "../../theme/layout";
+import type { Hero } from "../../store/slices/heroesSlice";
 
 type Skin = { name_en?: string; name_ar?: string; url?: string };
 type Wallpaper = { url?: string; title?: string };
 
-export default function HeroSkinsSection({ hero }: { hero: any }) {
+export default function HeroSkinsSection({ hero }: { hero: Hero }) {
   const { theme } = useTheme();
   const [tab, setTab] = useState<"skins" | "wallpapers">("skins");
   const [selected, setSelected] = useState<{ url: string; name: string } | null>(null);

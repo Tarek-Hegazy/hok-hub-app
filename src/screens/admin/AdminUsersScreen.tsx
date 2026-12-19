@@ -89,9 +89,7 @@ export default function AdminUsersScreen() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      load(search).catch((e: any) =>
-        Toast.show({ type: "error", text1: "خطأ", text2: e?.message }),
-      );
+      load(search).catch((e) => Toast.show({ type: "error", text1: "خطأ", text2: e?.message }));
     }, 400);
     return () => clearTimeout(timer);
   }, [search, load]);

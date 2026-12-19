@@ -71,7 +71,7 @@ const SECTIONS: Section[] = [
 
 export default function AboutScreen() {
   const { theme } = useTheme();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 

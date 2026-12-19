@@ -56,7 +56,7 @@ export default function OwnerIdentityRow({
   useAccountTypeStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const myId = useSelector(
     (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
   );

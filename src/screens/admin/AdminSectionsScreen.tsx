@@ -7,7 +7,15 @@
 // السويتش نفسه بيتظبط من «تعديل الصلاحيات»، مش من هنا — هنا بنقرأ الحالة بس.
 
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+  type SwitchProps,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -80,7 +88,7 @@ function SectionRow({ section }: { section: SectionDef }) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const canEdit = true;
   const [noticeOpen, setNoticeOpen] = useState(false);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
 
   return (
     <View style={styles.row}>
@@ -223,7 +231,10 @@ function HomeSectionsPanel() {
               thumbColor={theme.textPrimary}
               ios_backgroundColor={theme.surfaceElevated}
               // الويب بيقرا الأسماء دي، والموبايل بيقرا اللي فوق.
-              {...({ activeTrackColor: theme.primary, activeThumbColor: theme.textPrimary } as any)}
+              {...({
+                activeTrackColor: theme.primary,
+                activeThumbColor: theme.textPrimary,
+              } as unknown as SwitchProps)}
             />
           </View>
         </View>

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, StatusBar, TouchableOpacity } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
@@ -66,7 +67,7 @@ export default function HeroDetailScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const heroStrings = useUiStrings(HERO_STRINGS);
   const route = useRoute<HeroDetailRouteProp>();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useDispatch<AppDispatch>();
   const insets = useSafeAreaInsets();
   const { heroId } = route.params;

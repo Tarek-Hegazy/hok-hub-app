@@ -87,7 +87,7 @@ export default function ExploreMoreScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const strings = useUiStrings(EXPLORE_STRINGS);
   const [rows, setRows] = useState<HomeSection[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);

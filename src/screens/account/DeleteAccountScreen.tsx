@@ -18,6 +18,8 @@ import {
   TextInput,
   ActivityIndicator,
 } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigation/types";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
@@ -57,7 +59,7 @@ export default function DeleteAccountScreen() {
   const { theme } = useTheme();
   const isConnected = useNetworkStatus();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const session = useSelector((state: RootState) => state.auth.session);
   const user = session?.user;

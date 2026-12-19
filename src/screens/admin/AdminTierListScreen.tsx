@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
+import type { LocalizedText } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
@@ -33,7 +34,7 @@ const TIERS = ["S", "A", "B", "C", "D"];
 
 interface HeroRow {
   id: string;
-  name: any;
+  name: LocalizedText;
   image_url: string | null;
   tier: string | null;
   tier_locked: boolean | null;
