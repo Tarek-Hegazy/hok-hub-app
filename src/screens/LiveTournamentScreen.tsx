@@ -24,7 +24,11 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { LiveTournament, fetchLiveTournamentStrict, formatStartedAt } from "../services/liveTournament";
+import {
+  LiveTournament,
+  fetchLiveTournamentStrict,
+  formatStartedAt,
+} from "../services/liveTournament";
 
 declare const require: (moduleName: string) => { default: React.ComponentType<any> };
 const NativeYoutube = Platform.OS === "web" ? null : require("react-native-youtube-iframe").default;
@@ -100,7 +104,10 @@ export default function LiveTournamentScreen() {
           <LoadErrorState
             message="تعذر تحميل تفاصيل البطولة. جرّب تاني."
             offline={isConnected === false}
-            onRetry={() => { setLoading(true); void load(); }}
+            onRetry={() => {
+              setLoading(true);
+              void load();
+            }}
           />
         ) : tournament ? (
           <View style={styles.infoCard}>

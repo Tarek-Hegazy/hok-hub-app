@@ -1,7 +1,7 @@
-import { registerRootComponent } from 'expo';
+import { registerRootComponent } from "expo";
 
-import App from './App';
-import { installGlobalErrorHandlers } from './src/lib/errorLog';
+import App from "./App";
+import { installGlobalErrorHandlers } from "./src/lib/errorLog";
 
 // قبل أي حاجة تانية: عشان أي خطأ يحصل أثناء التحميل نفسه يتسجل.
 installGlobalErrorHandlers();

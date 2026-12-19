@@ -72,7 +72,7 @@ export default function OwnerIdentityRow({
     const { data, error } = await supabase
       .from("community_author_profiles")
       .select(
-        "id, username, avatar_url, account_type, short_id, tags, highest_rank_id, active_background_id"
+        "id, username, avatar_url, account_type, short_id, tags, highest_rank_id, active_background_id",
       )
       .eq("id", ownerId)
       .maybeSingle();
@@ -81,7 +81,11 @@ export default function OwnerIdentityRow({
       return;
     }
     const { data: rankRow } = data.highest_rank_id
-      ? await supabase.from("hok_ranks").select("id,name_ar,name_en,badge_url,tier_order,accent_color").eq("id", data.highest_rank_id).maybeSingle()
+      ? await supabase
+          .from("hok_ranks")
+          .select("id,name_ar,name_en,badge_url,tier_order,accent_color")
+          .eq("id", data.highest_rank_id)
+          .maybeSingle()
       : { data: null };
     setAuthor({
       id: data.id,
@@ -92,7 +96,9 @@ export default function OwnerIdentityRow({
       tags: data.tags,
       highest_rank_id: data.highest_rank_id,
       active_background_id: data.active_background_id,
-      rank: (rankRow ? { ...rankRow, rank_key: "community" } : FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null) as any,
+      rank: (rankRow
+        ? { ...rankRow, rank_key: "community" }
+        : (FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ?? null)) as any,
       favorite_hero: null,
     });
   };
@@ -108,7 +114,11 @@ export default function OwnerIdentityRow({
         accessibilityRole={interactive ? "button" : undefined}
         accessibilityLabel={interactive ? `بروفايل ${username}` : undefined}
       >
-        <AdminRing accountType={showAdminFrame ? accountType : null} radius={size / 2} variant={adminVariant}>
+        <AdminRing
+          accountType={showAdminFrame ? accountType : null}
+          radius={size / 2}
+          variant={adminVariant}
+        >
           <UserAvatar avatarUri={avatarUrl ?? null} border={null} size={size} showBorder={!admin} />
         </AdminRing>
         {/* لون الاسم من جدول account_type_styles لكل الأنواع، بما فيها الأدمن.
@@ -165,25 +175,25 @@ export const bylineNamePill = (theme: ThemeColors, mode: "light" | "dark") =>
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-  row: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 3,
-    alignSelf: "flex-start",
-    paddingVertical: 2,
-    minHeight: 36,
-  },
-  name: { ...TYPOGRAPHY.caption, fontSize: 13, fontFamily: APP_FONT.bold },
-  namePill: {
-    backgroundColor: theme.glass,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-  },
-  nameShadow: {
-    textShadowColor: "rgba(0,0,0,0.85)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 6,
-  },
-  nameOnPill: { color: theme.onImage },
-});
+    row: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 3,
+      alignSelf: "flex-start",
+      paddingVertical: 2,
+      minHeight: 36,
+    },
+    name: { ...TYPOGRAPHY.caption, fontSize: 13, fontFamily: APP_FONT.bold },
+    namePill: {
+      backgroundColor: theme.glass,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+    },
+    nameShadow: {
+      textShadowColor: "rgba(0,0,0,0.85)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
+    },
+    nameOnPill: { color: theme.onImage },
+  });

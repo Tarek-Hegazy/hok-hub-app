@@ -103,7 +103,11 @@ function getClientKey(): Promise<string | null> {
 }
 
 /** بصمة الخطأ: نفس الخطأ في نفس الشاشة بنفس أول ٢٠٠ حرف = صف واحد في اليوم. */
-export function buildFingerprint(errorType: string, screen: string | null | undefined, message: string): string {
+export function buildFingerprint(
+  errorType: string,
+  screen: string | null | undefined,
+  message: string,
+): string {
   return md5(`${errorType}|${screen ?? ""}|${(message ?? "").slice(0, FINGERPRINT_MESSAGE_LIMIT)}`);
 }
 
@@ -170,7 +174,11 @@ export async function logAppError(input: AppErrorInput): Promise<void> {
     if (sentThisSession.has(dedupeKey)) return;
     sentThisSession.add(dedupeKey);
 
-    const [clientKey, userId, connection] = await Promise.all([getClientKey(), currentUserId(), connectionState()]);
+    const [clientKey, userId, connection] = await Promise.all([
+      getClientKey(),
+      currentUserId(),
+      connectionState(),
+    ]);
     // مفيش معرّف جهاز ثابت → منسجّلش. صف بهوية مؤقتة بيكسر الـdedupe.
     if (!clientKey) return;
 
@@ -208,7 +216,10 @@ export async function logAppError(input: AppErrorInput): Promise<void> {
  */
 export function installGlobalErrorHandlers(): void {
   const globalScope = globalThis as unknown as {
-    ErrorUtils?: { setGlobalHandler?: (handler: (error: Error, isFatal?: boolean) => void) => void; getGlobalHandler?: () => (error: Error, isFatal?: boolean) => void };
+    ErrorUtils?: {
+      setGlobalHandler?: (handler: (error: Error, isFatal?: boolean) => void) => void;
+      getGlobalHandler?: () => (error: Error, isFatal?: boolean) => void;
+    };
     addEventListener?: (type: string, listener: (event: unknown) => void) => void;
   };
 

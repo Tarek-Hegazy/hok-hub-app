@@ -135,7 +135,7 @@ export default function FeaturedCarousel() {
       const next = ((Math.round(raw) % slideCount) + slideCount) % slideCount;
       setActiveIndex((prev) => (prev === next ? prev : next));
     },
-    [slideCount]
+    [slideCount],
   );
 
   // Belt and braces: read the pager's own current index on a short tick, so the
@@ -164,7 +164,8 @@ export default function FeaturedCarousel() {
         // الوجهة بتيجي من DestinationPicker بالشكل `Route` أو `Route?key=value`.
         const destination = resolveDestination(item.action_value);
         if (destination) {
-          if (destination.params) navigation.navigate(destination.route, destination.params as never);
+          if (destination.params)
+            navigation.navigate(destination.route, destination.params as never);
           else navigation.navigate(destination.route);
         }
         return;
@@ -174,8 +175,7 @@ export default function FeaturedCarousel() {
         await Linking.openURL(item.action_value);
         return;
       }
-    } catch {
-    }
+    } catch {}
   };
 
   if (slides.length === 0) {
@@ -201,7 +201,7 @@ export default function FeaturedCarousel() {
           <LinearGradient
             pointerEvents="none"
             colors={theme.scrimArtText}
-            locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
+            locations={[0, 0.3, 0.42, 0.5, 0.58, 1]}
             start={{ x: 1, y: 0 }}
             end={{ x: 0, y: 0 }}
             style={styles.bakedScrim}
@@ -262,14 +262,14 @@ export default function FeaturedCarousel() {
         <ImageWithFallback uri={item.image_url} style={styles.image} />
 
         {!artOnly ? (
-        <LinearGradient
-          pointerEvents="none"
-          colors={theme.scrimArtText}
-          locations={[0, 0.30, 0.42, 0.50, 0.58, 1]}
-          start={{ x: 1, y: 0 }}
-          end={{ x: 0, y: 0 }}
-          style={styles.bakedScrim}
-        />
+          <LinearGradient
+            pointerEvents="none"
+            colors={theme.scrimArtText}
+            locations={[0, 0.3, 0.42, 0.5, 0.58, 1]}
+            start={{ x: 1, y: 0 }}
+            end={{ x: 0, y: 0 }}
+            style={styles.bakedScrim}
+          />
         ) : null}
 
         {!artOnly && item.badge_text ? (
@@ -279,21 +279,21 @@ export default function FeaturedCarousel() {
         ) : null}
 
         {!artOnly ? (
-        <View style={styles.bakedText}>
-          {item.title ? (
-            <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
-              {decodeUnicodeEscapes(item.title)}
-            </GradientText>
-          ) : null}
-          {bullets.map((line) => (
-            <View key={line} style={styles.bakedBulletRow}>
-              <Text numberOfLines={1} style={styles.bakedBullet}>
-                {decodeUnicodeEscapes(line)}
-              </Text>
-              <View style={styles.bakedBulletDot} />
-            </View>
-          ))}
-        </View>
+          <View style={styles.bakedText}>
+            {item.title ? (
+              <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
+                {decodeUnicodeEscapes(item.title)}
+              </GradientText>
+            ) : null}
+            {bullets.map((line) => (
+              <View key={line} style={styles.bakedBulletRow}>
+                <Text numberOfLines={1} style={styles.bakedBullet}>
+                  {decodeUnicodeEscapes(line)}
+                </Text>
+                <View style={styles.bakedBulletDot} />
+              </View>
+            ))}
+          </View>
         ) : null}
 
         {item.button_text && item.action_type !== "none" ? (
@@ -303,9 +303,7 @@ export default function FeaturedCarousel() {
             accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
             style={[
               styles.remoteCtaHit,
-              artOnly
-                ? { left: 12, bottom: 16 }
-                : { left: `${buttonX}%`, top: `${buttonY}%` },
+              artOnly ? { left: 12, bottom: 16 } : { left: `${buttonX}%`, top: `${buttonY}%` },
             ]}
           >
             <LinearGradient
@@ -342,9 +340,7 @@ export default function FeaturedCarousel() {
         pagingEnabled
         snapEnabled
         onSnapToItem={applyIndex}
-        onProgressChange={(_offsetProgress, absoluteProgress) =>
-          applyIndex(absoluteProgress)
-        }
+        onProgressChange={(_offsetProgress, absoluteProgress) => applyIndex(absoluteProgress)}
         renderItem={({ item }) =>
           item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
         }

@@ -23,12 +23,48 @@ import LoadErrorState from "../components/shared/LoadErrorState";
 
 // الأربعة الأساسيين. الترتيب هو ترتيب العرض (يمين لليسار، اتنين في السطر).
 const EXPLORE_ITEMS = [
-  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList", img: require("../assets/images/cards/heroes.jpg") },
-  { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList", img: require("../assets/images/cards/items.jpg") },
-  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList", img: require("../assets/images/cards/spells.jpg") },
-  { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList", img: require("../assets/images/cards/emblems.jpg") },
-  { key: "updates", title: "التحديثات", subtitle: "جديد الموسم", route: "Updates", img: require("../assets/images/cards/season.jpg") },
-  { key: "vote", title: "تصويت الأبطال", subtitle: "صوّت لأبطالك", route: "HeroRanking", img: require("../assets/images/cards/tier.jpg") },
+  {
+    key: "heroes",
+    title: "الأبطال",
+    subtitle: "تعرف على جميع الأبطال",
+    route: "HeroesList",
+    img: require("../assets/images/cards/heroes.jpg"),
+  },
+  {
+    key: "items",
+    title: "المعدات",
+    subtitle: "ابنِ أقوى العتاد",
+    route: "ItemsList",
+    img: require("../assets/images/cards/items.jpg"),
+  },
+  {
+    key: "spells",
+    title: "التعويذات",
+    subtitle: "اختر تعويذتك المثالية",
+    route: "SpellsList",
+    img: require("../assets/images/cards/spells.jpg"),
+  },
+  {
+    key: "emblems",
+    title: "الأركانا",
+    subtitle: "خصص قدراتك",
+    route: "EmblemsList",
+    img: require("../assets/images/cards/emblems.jpg"),
+  },
+  {
+    key: "updates",
+    title: "التحديثات",
+    subtitle: "جديد الموسم",
+    route: "Updates",
+    img: require("../assets/images/cards/season.jpg"),
+  },
+  {
+    key: "vote",
+    title: "تصويت الأبطال",
+    subtitle: "صوّت لأبطالك",
+    route: "HeroRanking",
+    img: require("../assets/images/cards/tier.jpg"),
+  },
 ];
 
 // صور كروت «استكشف المزيد» مربوطة بمفتاح القسم (الظهور والترتيب من home_sections).
@@ -69,9 +105,7 @@ export default function ExploreMoreScreen() {
 
   // اللي جاي من الجدول الأول؛ لو الجدول لسه فاضي بنعرض القايمة الافتراضية.
   const items = useMemo(() => {
-    const fromDb = rows.filter(
-      (section) => section.scope === "explore" && section.is_visible,
-    );
+    const fromDb = rows.filter((section) => section.scope === "explore" && section.is_visible);
     if (fromDb.length > 0) {
       return fromDb.map((section) => ({
         key: section.key,
@@ -98,18 +132,18 @@ export default function ExploreMoreScreen() {
             onRetry={() => void load()}
           />
         ) : (
-        <View style={styles.grid}>
-          {items.map((item) => (
-            <View key={item.key} style={styles.cell}>
-              <SectionTile
-                title={item.title}
-                subtitle={item.subtitle}
-                imageSource={item.img}
-                onPress={() => navigation.navigate(item.route)}
-              />
-            </View>
-          ))}
-        </View>
+          <View style={styles.grid}>
+            {items.map((item) => (
+              <View key={item.key} style={styles.cell}>
+                <SectionTile
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  imageSource={item.img}
+                  onPress={() => navigation.navigate(item.route)}
+                />
+              </View>
+            ))}
+          </View>
         )}
 
         <View style={styles.divider} />
@@ -126,7 +160,12 @@ const createStyles = (theme: ThemeColors) =>
     grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -5 },
     cell: { width: "50%", padding: 5 },
     divider: { height: 1, marginTop: 6, marginBottom: 2, backgroundColor: theme.goldHairline },
-    sectionHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, marginTop: SPACING.sm },
+    sectionHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginTop: SPACING.sm,
+    },
     sectionRule: { width: 3, height: 26, borderRadius: 2, backgroundColor: theme.primary },
     moreSoon: {
       fontFamily: APP_FONT.regular,

@@ -29,9 +29,7 @@ export default function EquipmentRecipe({ recipe }: Props) {
 
   const [expandedRecipeId, setExpandedRecipeId] = useState<string | null>(null);
 
-  const components = useSelector(
-    (state: RootState) => state.recipeComponents.data,
-  );
+  const components = useSelector((state: RootState) => state.recipeComponents.data);
 
   const expandedComponent = expandedRecipeId
     ? components.find((component) => component.id === expandedRecipeId)
@@ -61,9 +59,7 @@ export default function EquipmentRecipe({ recipe }: Props) {
             quantity={item.quantity}
             expanded={expandedRecipeId === item.item_id}
             onPress={() =>
-              setExpandedRecipeId((prev) =>
-                prev === item.item_id ? null : item.item_id,
-              )
+              setExpandedRecipeId((prev) => (prev === item.item_id ? null : item.item_id))
             }
           />
         ))}

@@ -72,10 +72,11 @@ export const signInWithGoogle = async () => {
     const accessToken = hashParams.get("access_token") ?? queryParams.get("access_token");
     const refreshToken = hashParams.get("refresh_token") ?? queryParams.get("refresh_token");
     if (!accessToken || !refreshToken) {
-      const callbackError = hashParams.get("error_description")
-        ?? queryParams.get("error_description")
-        ?? hashParams.get("error")
-        ?? queryParams.get("error");
+      const callbackError =
+        hashParams.get("error_description") ??
+        queryParams.get("error_description") ??
+        hashParams.get("error") ??
+        queryParams.get("error");
       if (callbackError) throw new Error(callbackError);
       throw new Error("The OAuth callback did not include a session or authorization code.");
     }
@@ -100,9 +101,7 @@ export const sendRecoveryLink = async (email: string, captchaToken?: string | nu
   // على الموبايل لازم redirectTo صريح بالـ scheme، مش معتمدين على الإعداد الافتراضي.
   // على الويب بنرجع لنفس الأصل والتوكنز بتيجي في الهاش.
   const isWeb = typeof window !== "undefined" && !!(window as any).location?.origin;
-  const redirectTo = isWeb
-    ? (window as any).location.origin
-    : NATIVE_RECOVERY_REDIRECT;
+  const redirectTo = isWeb ? (window as any).location.origin : NATIVE_RECOVERY_REDIRECT;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
     ...(captchaToken ? { captchaToken } : null),

@@ -102,9 +102,7 @@ export default function GameplayQuestionsScreen() {
         contentContainerStyle={styles.container}
       >
         <Text style={styles.title}>تفضيلات اللعب</Text>
-        <Text style={styles.subtitle}>
-          اختر بطلك وأدوارك المفضلة لبدء رحلتك.
-        </Text>
+        <Text style={styles.subtitle}>اختر بطلك وأدوارك المفضلة لبدء رحلتك.</Text>
 
         {/* ٢. استخدام المكون الجديد هنا بدلاً من الكود المكرر */}
         <GameplayEditor
@@ -120,11 +118,7 @@ export default function GameplayQuestionsScreen() {
         />
 
         <View style={styles.buttonsContainer}>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={handleFinish}
-            disabled={loading}
-          >
+          <TouchableOpacity style={styles.button} onPress={handleFinish} disabled={loading}>
             {loading ? (
               <ActivityIndicator color={theme.onPrimary} />
             ) : (

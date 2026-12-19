@@ -71,10 +71,7 @@ export default function AlertModal({
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[
-                  styles.confirmButton,
-                  destructive && styles.confirmButtonDestructive,
-                ]}
+                style={[styles.confirmButton, destructive && styles.confirmButtonDestructive]}
                 onPress={onConfirm}
               >
                 <Text
@@ -101,11 +98,7 @@ export default function AlertModal({
   );
 }
 
-const createStyles = (
-  theme: ThemeColors,
-  mode: "light" | "dark",
-  screenWidth: number,
-) => {
+const createStyles = (theme: ThemeColors, mode: "light" | "dark", screenWidth: number) => {
   const isNarrow = screenWidth < 360;
   return StyleSheet.create({
     centeredView: {

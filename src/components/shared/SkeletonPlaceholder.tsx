@@ -27,7 +27,16 @@ export default function SkeletonPlaceholder({ variant = "list", rows = 5, column
     return (
       <View style={styles.grid} accessibilityLabel="Loading content">
         {Array.from({ length: rows }, (_, index) => (
-          <View key={index} style={[styles.gridCard, { width: columns === 2 ? "48%" : columns === 3 ? "31%" : "23%", backgroundColor: theme.skeleton }]}>
+          <View
+            key={index}
+            style={[
+              styles.gridCard,
+              {
+                width: columns === 2 ? "48%" : columns === 3 ? "31%" : "23%",
+                backgroundColor: theme.skeleton,
+              },
+            ]}
+          >
             <View style={[styles.gridImage, { backgroundColor: theme.skeletonHighlight }]} />
             <View style={[styles.gridLine, { backgroundColor: theme.skeletonHighlight }]} />
           </View>
@@ -54,13 +63,33 @@ export default function SkeletonPlaceholder({ variant = "list", rows = 5, column
 const styles = StyleSheet.create({
   block: { borderRadius: RADIUS.md },
   list: { padding: SPACING.md, gap: SPACING.sm },
-  listRow: { minHeight: 76, borderRadius: RADIUS.md, padding: SPACING.sm, flexDirection: "row", alignItems: "center", gap: SPACING.md },
+  listRow: {
+    minHeight: 76,
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
+  },
   listImage: { width: 52, height: 52, borderRadius: RADIUS.md },
   listLines: { flex: 1, gap: SPACING.sm },
   line: { width: "72%", height: 14, borderRadius: RADIUS.pill },
   lineShort: { width: "48%", height: 11, borderRadius: RADIUS.pill },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", padding: SPACING.md },
-  gridCard: { height: 116, borderRadius: RADIUS.md, padding: SPACING.sm, alignItems: "center", justifyContent: "center", gap: SPACING.sm, marginBottom: SPACING.sm },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    padding: SPACING.md,
+  },
+  gridCard: {
+    height: 116,
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
   gridImage: { width: 56, height: 56, borderRadius: RADIUS.pill },
   gridLine: { width: "75%", height: 12, borderRadius: RADIUS.pill },
   detail: { padding: SPACING.md, gap: SPACING.md },

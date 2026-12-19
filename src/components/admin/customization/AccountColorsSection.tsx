@@ -87,7 +87,9 @@ const fallbackRows = (): ColorRow[] =>
   }));
 
 const toRow = (raw: Record<string, any>, index: number): ColorRow => {
-  const key = String(raw.account_type ?? "").trim().toUpperCase();
+  const key = String(raw.account_type ?? "")
+    .trim()
+    .toUpperCase();
   const fallback = ACCOUNT_TYPE_STYLE_FALLBACK[key as AccountTypeStyleKey];
   const dark = normalizeHex(String(raw.name_color_dark ?? "")) ?? fallback?.dark[0] ?? "#FFFFFF";
   const light = normalizeHex(String(raw.name_color_light ?? "")) ?? fallback?.light[0] ?? "#1A2230";
@@ -162,7 +164,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
   const dirty = useMemo(() => signature(rows) !== signature(baseline), [rows, baseline]);
   const hasInvalid = useMemo(
     () => rows.some((row) => !isValidHex(row.dark) || !isValidHex(row.light)),
-    [rows]
+    [rows],
   );
   const canSave = dirty && !hasInvalid && !saving;
 
@@ -172,7 +174,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
 
   const updateRow = (accountType: string, patch: Partial<ColorRow>) => {
     setRows((current) =>
-      current.map((row) => (row.account_type === accountType ? { ...row, ...patch } : row))
+      current.map((row) => (row.account_type === accountType ? { ...row, ...patch } : row)),
     );
     setSaveError(null);
   };
@@ -287,7 +289,10 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                   normalizeHex(value) === preset && styles.presetActive,
                 ]}
                 onPress={() =>
-                  updateRow(row.account_type, mode === "dark" ? { dark: preset } : { light: preset })
+                  updateRow(
+                    row.account_type,
+                    mode === "dark" ? { dark: preset } : { light: preset },
+                  )
                 }
                 accessibilityRole="button"
                 accessibilityLabel={`لون ${preset}`}
@@ -340,7 +345,10 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                   <Text style={styles.previewCaption}>داكن</Text>
                   <Text
                     numberOfLines={1}
-                    style={[styles.previewName, { color: isValidHex(row.dark) ? row.dark : theme.textMuted }]}
+                    style={[
+                      styles.previewName,
+                      { color: isValidHex(row.dark) ? row.dark : theme.textMuted },
+                    ]}
                   >
                     {row.label_ar || "اسم تجريبي"}
                   </Text>
@@ -351,10 +359,15 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                     { backgroundColor: lightColors.card, borderColor: lightColors.goldHairline },
                   ]}
                 >
-                  <Text style={[styles.previewCaption, { color: lightColors.textMuted }]}>فاتح</Text>
+                  <Text style={[styles.previewCaption, { color: lightColors.textMuted }]}>
+                    فاتح
+                  </Text>
                   <Text
                     numberOfLines={1}
-                    style={[styles.previewName, { color: isValidHex(row.light) ? row.light : theme.textMuted }]}
+                    style={[
+                      styles.previewName,
+                      { color: isValidHex(row.light) ? row.light : theme.textMuted },
+                    ]}
                   >
                     {row.label_ar || "اسم تجريبي"}
                   </Text>
@@ -364,8 +377,12 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
               {(() => {
                 // تحذير جنب المعاينة نفسها: اللون اللي بيختفي على واحد من
                 // الخلفيتين لازم يبان قبل الحفظ، مش بعده.
-                const darkRatio = isValidHex(row.dark) ? contrastRatio(row.dark, darkColors.card) : null;
-                const lightRatio = isValidHex(row.light) ? contrastRatio(row.light, lightColors.card) : null;
+                const darkRatio = isValidHex(row.dark)
+                  ? contrastRatio(row.dark, darkColors.card)
+                  : null;
+                const lightRatio = isValidHex(row.light)
+                  ? contrastRatio(row.light, lightColors.card)
+                  : null;
                 const weakDark = darkRatio !== null && darkRatio < 4.5;
                 const weakLight = lightRatio !== null && lightRatio < 4.5;
                 if (!weakDark && !weakLight) return null;
@@ -410,7 +427,11 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                   <Text style={styles.saveButtonText}>حفظ</Text>
                 )}
               </TouchableOpacity>
-              <TouchableOpacity style={styles.resetButton} onPress={reset} accessibilityRole="button">
+              <TouchableOpacity
+                style={styles.resetButton}
+                onPress={reset}
+                accessibilityRole="button"
+              >
                 <Text style={styles.resetButtonText}>تراجع</Text>
               </TouchableOpacity>
               <Text style={styles.dirtyHint}>فيه تغييرات مش محفوظة</Text>
@@ -446,20 +467,20 @@ const createStyles = (theme: ThemeColors) =>
     },
     typeKey: { ...TYPOGRAPHY.caption, color: theme.textMuted, writingDirection: "ltr" },
     previewWarning: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 6,
-    paddingTop: 6,
-  },
-  previewWarningText: {
-    fontFamily: APP_FONT.medium,
-    fontSize: 11.5,
-    lineHeight: 18,
-    color: theme.warning,
-    flexShrink: 1,
-    textAlign: "right",
-  },
-  previews: { flexDirection: "row-reverse", gap: SPACING.sm },
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      paddingTop: 6,
+    },
+    previewWarningText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.warning,
+      flexShrink: 1,
+      textAlign: "right",
+    },
+    previews: { flexDirection: "row-reverse", gap: SPACING.sm },
     preview: {
       flex: 1,
       borderRadius: RADIUS.md,
@@ -472,7 +493,12 @@ const createStyles = (theme: ThemeColors) =>
     previewName: { ...TYPOGRAPHY.h4, textAlign: "right" },
     fieldBlock: { gap: 4 },
     fieldRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
-    fieldLabel: { ...TYPOGRAPHY.caption, color: theme.textSecondary, width: 34, textAlign: "right" },
+    fieldLabel: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      width: 34,
+      textAlign: "right",
+    },
     input: {
       flex: 1,
       minHeight: 40,
@@ -510,7 +536,12 @@ const createStyles = (theme: ThemeColors) =>
     presetActive: { borderWidth: 2, borderColor: theme.primary },
     errorRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     errorText: { ...TYPOGRAPHY.caption, color: theme.error, flex: 1, textAlign: "right" },
-    footer: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, paddingTop: SPACING.xs },
+    footer: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      paddingTop: SPACING.xs,
+    },
     saveButton: {
       minHeight: 40,
       minWidth: 88,

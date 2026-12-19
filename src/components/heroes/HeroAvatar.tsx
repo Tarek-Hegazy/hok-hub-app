@@ -45,8 +45,7 @@ export default function HeroAvatar({
 
   const role = getRoleLabels(hero?.role)[0]?.en || "Default";
 
-  const finalBorderColor =
-    borderColor || ROLE_COLORS[role] || ROLE_COLORS.Default;
+  const finalBorderColor = borderColor || ROLE_COLORS[role] || ROLE_COLORS.Default;
 
   const heroName = hero ? localizedText(hero.name, "بطل غير معروف") : "بطل غير معروف";
 
@@ -71,7 +70,17 @@ export default function HeroAvatar({
     </>
   );
 
-  if (onPress) return <TouchableOpacity accessibilityRole="button" activeOpacity={0.78} onPress={onPress} style={[styles.container, { width: size + 12 }]}>{content}</TouchableOpacity>;
+  if (onPress)
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        activeOpacity={0.78}
+        onPress={onPress}
+        style={[styles.container, { width: size + 12 }]}
+      >
+        {content}
+      </TouchableOpacity>
+    );
   return <View style={[styles.container, { width: size + 12 }]}>{content}</View>;
 }
 

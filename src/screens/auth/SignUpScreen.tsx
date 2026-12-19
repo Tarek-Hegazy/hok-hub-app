@@ -25,9 +25,7 @@ import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaff
 import AuthField from "../../components/auth/AuthField";
 
 const SignUpSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("صيغة بريد إلكتروني غير صالحة")
-    .required("البريد الإلكتروني مطلوب"),
+  email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
   password: Yup.string()
     .min(8, "يجب أن تكون كلمة المرور 8 أحرف على الأقل")
     .matches(/[a-z]/, "يجب أن تحتوي على حرف صغير واحد على الأقل")
@@ -82,7 +80,7 @@ export default function SignUpScreen() {
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
         onBlur={formik.handleBlur("email")}
-        error={formik.touched.email ? formik.errors.email ?? null : null}
+        error={formik.touched.email ? (formik.errors.email ?? null) : null}
       />
       <AuthField
         label="كلمة المرور"
@@ -92,7 +90,7 @@ export default function SignUpScreen() {
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
         onBlur={formik.handleBlur("password")}
-        error={formik.touched.password ? formik.errors.password ?? null : null}
+        error={formik.touched.password ? (formik.errors.password ?? null) : null}
       />
       <AuthField
         label="تأكيد كلمة المرور"
@@ -101,11 +99,16 @@ export default function SignUpScreen() {
         value={formik.values.confirmPassword}
         onChangeText={formik.handleChange("confirmPassword")}
         onBlur={formik.handleBlur("confirmPassword")}
-        error={formik.touched.confirmPassword ? formik.errors.confirmPassword ?? null : null}
+        error={formik.touched.confirmPassword ? (formik.errors.confirmPassword ?? null) : null}
       />
 
       <View style={styles.note}>
-        <Ionicons name="information-circle-outline" size={15} color={theme.primary} style={styles.noteIcon} />
+        <Ionicons
+          name="information-circle-outline"
+          size={15}
+          color={theme.primary}
+          style={styles.noteIcon}
+        />
         <Text style={styles.noteText}>
           اسم المستخدم بيتكوّن من أول جزء من بريدك، وتقدر تغيّره بعدين من البروفايل.
         </Text>
@@ -125,8 +128,13 @@ export default function SignUpScreen() {
 
       <Text style={styles.terms}>
         بالمتابعة أنت توافق على{" "}
-        <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>الشروط والأحكام</Text>
-        {" "}و<Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>سياسة الخصوصية</Text>
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("TermsOfService")}>
+          الشروط والأحكام
+        </Text>{" "}
+        و
+        <Text style={styles.termsLink} onPress={() => navigation.navigate("PrivacyPolicy")}>
+          سياسة الخصوصية
+        </Text>
       </Text>
 
       <View style={styles.switchLine}>

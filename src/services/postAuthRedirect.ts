@@ -17,9 +17,11 @@ export async function consumeHeroesVotingRedirect(): Promise<boolean> {
   await AsyncStorage.removeItem(REDIRECT_KEY);
   try {
     const value = JSON.parse(saved) as { route?: unknown; createdAt?: unknown };
-    return value.route === "HeroesList" &&
+    return (
+      value.route === "HeroesList" &&
       typeof value.createdAt === "number" &&
-      Date.now() - value.createdAt <= REDIRECT_MAX_AGE_MS;
+      Date.now() - value.createdAt <= REDIRECT_MAX_AGE_MS
+    );
   } catch {
     return false;
   }

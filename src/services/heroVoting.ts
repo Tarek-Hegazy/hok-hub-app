@@ -14,12 +14,23 @@ export const HERO_VOTE_ROLES = [
 export type HeroVoteRoleKey = (typeof HERO_VOTE_ROLES)[number]["key"];
 
 const ROLE_ALIASES: Record<string, HeroVoteRoleKey> = {
-  tank: "tank", defender: "tank", مدافع: "tank", مدرع: "tank", "مدرّع": "tank",
-  mage: "mage", ساحر: "mage",
-  fighter: "fighter", مقاتل: "fighter",
-  marksman: "marksman", قناص: "marksman", "رامي": "marksman",
-  support: "support", داعم: "support", دعم: "support",
-  assassin: "assassin", قاتل: "assassin",
+  tank: "tank",
+  defender: "tank",
+  مدافع: "tank",
+  مدرع: "tank",
+  مدرّع: "tank",
+  mage: "mage",
+  ساحر: "mage",
+  fighter: "fighter",
+  مقاتل: "fighter",
+  marksman: "marksman",
+  قناص: "marksman",
+  رامي: "marksman",
+  support: "support",
+  داعم: "support",
+  دعم: "support",
+  assassin: "assassin",
+  قاتل: "assassin",
 };
 
 export function normalizeHeroVoteRoleKey(value: unknown): HeroVoteRoleKey | null {

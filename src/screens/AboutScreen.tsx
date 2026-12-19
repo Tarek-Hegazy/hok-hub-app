@@ -20,11 +20,22 @@ const APP_VERSION = "1.0.0";
 
 // الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
 // بقت المدخل الطبيعي لها.
-const LINKS: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] = [
-  { key: "privacy", label: "سياسة الخصوصية", icon: "lock-closed-outline", route: "PrivacyPolicy" },
-  { key: "terms", label: "شروط الاستخدام", icon: "document-text-outline", route: "TermsOfService" },
-  { key: "contact", label: "تواصل معنا", icon: "chatbubbles-outline", route: "Contact" },
-];
+const LINKS: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] =
+  [
+    {
+      key: "privacy",
+      label: "سياسة الخصوصية",
+      icon: "lock-closed-outline",
+      route: "PrivacyPolicy",
+    },
+    {
+      key: "terms",
+      label: "شروط الاستخدام",
+      icon: "document-text-outline",
+      route: "TermsOfService",
+    },
+    { key: "contact", label: "تواصل معنا", icon: "chatbubbles-outline", route: "Contact" },
+  ];
 
 type Section = {
   key: string;
@@ -75,7 +86,8 @@ export default function AboutScreen() {
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
-              تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف محتوى اللعبة.
+              تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف
+              محتوى اللعبة.
             </Text>
             <View style={styles.versionPill}>
               <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
@@ -103,7 +115,12 @@ export default function AboutScreen() {
           return (
             <View key={section.key} style={styles.card}>
               <View style={styles.cardHead}>
-                <View style={[styles.iconDisc, { backgroundColor: tint + "1A", borderColor: tint + "33" }]}>
+                <View
+                  style={[
+                    styles.iconDisc,
+                    { backgroundColor: tint + "1A", borderColor: tint + "33" },
+                  ]}
+                >
                   <Ionicons name={section.icon} size={16} color={tint} />
                 </View>
                 <Text style={styles.cardTitle}>{section.title}</Text>

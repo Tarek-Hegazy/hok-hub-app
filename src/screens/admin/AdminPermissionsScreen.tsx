@@ -53,7 +53,9 @@ interface GrantedUser {
 }
 
 const accountTypeLabel = (value: string | null): string => {
-  const key = String(value ?? "USER").trim().toUpperCase();
+  const key = String(value ?? "USER")
+    .trim()
+    .toUpperCase();
   return PERMISSION_ACCOUNT_TYPES.find((option) => option.value === key)?.label ?? key;
 };
 
@@ -158,7 +160,11 @@ export default function AdminPermissionsScreen() {
     setGrantsLoading(true);
     const [grantMap, defaults] = await Promise.all([
       fetchProfilePermissionGrants(user.id),
-      fetchAccountTypePermissions(String(user.account_type ?? "USER").trim().toUpperCase()),
+      fetchAccountTypePermissions(
+        String(user.account_type ?? "USER")
+          .trim()
+          .toUpperCase(),
+      ),
     ]);
     setGrants(grantMap);
     setTypeDefaults(defaults);
@@ -182,7 +188,11 @@ export default function AdminPermissionsScreen() {
         text2: `${row.label_ar} — ${selectedUser.username}`,
       });
     } catch (error: any) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: String(error?.message ?? "").slice(0, 90) });
+      Toast.show({
+        type: "error",
+        text1: "مش اتحفظ",
+        text2: String(error?.message ?? "").slice(0, 90),
+      });
     } finally {
       setSavingGrantKey(null);
     }
@@ -201,7 +211,10 @@ export default function AdminPermissionsScreen() {
           {group.rows.map((row, index) => {
             const noteText = note?.(row) ?? null;
             return (
-              <View key={row.key} style={[styles.row, index < group.rows.length - 1 && styles.rowDivider]}>
+              <View
+                key={row.key}
+                style={[styles.row, index < group.rows.length - 1 && styles.rowDivider]}
+              >
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{row.label_ar}</Text>
                   {!!row.description_ar && <Text style={styles.rowDesc}>{row.description_ar}</Text>}
@@ -243,7 +256,9 @@ export default function AdminPermissionsScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: mode === "type" }}
           >
-            <Text style={[styles.modeChipText, mode === "type" && styles.modeChipTextActive]}>حسب نوع الحساب</Text>
+            <Text style={[styles.modeChipText, mode === "type" && styles.modeChipTextActive]}>
+              حسب نوع الحساب
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setMode("user")}
@@ -251,14 +266,20 @@ export default function AdminPermissionsScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: mode === "user" }}
           >
-            <Text style={[styles.modeChipText, mode === "user" && styles.modeChipTextActive]}>لمستخدم بعينه</Text>
+            <Text style={[styles.modeChipText, mode === "user" && styles.modeChipTextActive]}>
+              لمستخدم بعينه
+            </Text>
           </TouchableOpacity>
         </View>
 
         {mode === "type" ? (
           <>
             <Text style={styles.sectionLabel}>نوع الحساب</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
               {PERMISSION_ACCOUNT_TYPES.map((option) => {
                 const active = option.value === accountType;
                 return (
@@ -269,7 +290,9 @@ export default function AdminPermissionsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{option.label}</Text>
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {option.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -278,7 +301,9 @@ export default function AdminPermissionsScreen() {
             {isAdmin ? (
               <View style={styles.noteBanner}>
                 <Ionicons name="shield-checkmark-outline" size={16} color={theme.primary} />
-                <Text style={styles.noteText}>الإدارة عندها كل الصلاحيات دايمًا — السويتشات هنا للعرض بس.</Text>
+                <Text style={styles.noteText}>
+                  الإدارة عندها كل الصلاحيات دايمًا — السويتشات هنا للعرض بس.
+                </Text>
               </View>
             ) : null}
 
@@ -351,7 +376,9 @@ export default function AdminPermissionsScreen() {
                 <View style={styles.selectedCard}>
                   <View style={styles.userText}>
                     <Text style={styles.userName}>{selectedUser.username || "بدون اسم"}</Text>
-                    <Text style={styles.userType}>نوع حسابه: {accountTypeLabel(selectedUser.account_type)}</Text>
+                    <Text style={styles.userType}>
+                      نوع حسابه: {accountTypeLabel(selectedUser.account_type)}
+                    </Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => {
@@ -366,7 +393,8 @@ export default function AdminPermissionsScreen() {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.hintText}>
-                  اللي بتفتحه هنا لمستخدم واحد بس، فوق قيمة نوع حسابه. تحت كل مفتاح مكتوب مفتاح نوع حسابه (مفتوح ولا مقفول).
+                  اللي بتفتحه هنا لمستخدم واحد بس، فوق قيمة نوع حسابه. تحت كل مفتاح مكتوب مفتاح نوع
+                  حسابه (مفتوح ولا مقفول).
                 </Text>
                 {grantsLoading ? (
                   <View style={styles.center}>
@@ -381,7 +409,8 @@ export default function AdminPermissionsScreen() {
                     (row, next) => void toggleGrant(row, next),
                     (row) => grants[row.key] === true,
                     savingGrantKey,
-                    (row) => (typeDefaults[row.key] === true ? "نوع حسابه: مفتوح" : "نوع حسابه: مقفول"),
+                    (row) =>
+                      typeDefaults[row.key] === true ? "نوع حسابه: مفتوح" : "نوع حسابه: مقفول",
                   )
                 )}
               </>

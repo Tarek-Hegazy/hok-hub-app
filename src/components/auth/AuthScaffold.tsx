@@ -5,7 +5,18 @@
 // follow the approved login and signup mockups.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Animated, LayoutChangeEvent } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Animated,
+  LayoutChangeEvent,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import ScreenContainer from "../shared/ScreenContainer";
 import AuthBackButton from "./AuthBackButton";
@@ -119,64 +130,72 @@ export function AuthPrimaryButton({ label, onPress, loading, style }: PrimaryPro
       accessibilityState={{ disabled: !!loading }}
       style={[styles.primary, style]}
     >
-      {loading
-        ? <ActivityIndicator color={theme.onPrimaryFill} />
-        : <Text style={styles.primaryText}>{label}</Text>}
+      {loading ? (
+        <ActivityIndicator color={theme.onPrimaryFill} />
+      ) : (
+        <Text style={styles.primaryText}>{label}</Text>
+      )}
     </TouchableOpacity>
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
     flex: { flex: 1 },
     scrollContent: { flexGrow: 1 },
-  wash: { position: "absolute", top: 0, left: 0, right: 0, height: 340 },
-  body: { flex: 1, justifyContent: "center", paddingHorizontal: 22 },
-  brand: { alignItems: "center", justifyContent: "center" },
-  brandLogo: { width: 76, height: 76, borderRadius: 38 },
-  hexInner: { position: "absolute", alignItems: "center", justifyContent: "center", opacity: 0.35 },
-  title: {
-    marginTop: 18,
-    textAlign: "center",
-    fontFamily: APP_FONT.bold,
-    fontSize: 26,
-    lineHeight: 34,
-    color: theme.textPrimary,
-  },
-  subtitle: {
-    marginTop: 2,
-    textAlign: "center",
-    fontFamily: APP_FONT.medium,
-    fontSize: 13,
-    lineHeight: 20,
-    color: theme.sectionSubtitle,
-  },
-  form: { marginTop: 26 },
-  foot: { paddingHorizontal: 22, paddingBottom: 26, alignItems: "center" },
-  note: {
-    fontFamily: APP_FONT.medium,
-    fontSize: 11,
-    lineHeight: 18,
-    color: theme.textMuted,
-    textAlign: "center",
-  },
-  primary: {
-    height: 54,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    // The settled filled-button treatment: the app gold itself in both modes,
-    // with a dark label. A gradient ran to bronze in light mode.
-    backgroundColor: theme.primaryFill,
-    shadowColor: theme.primary,
-    shadowOpacity: 0.22,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
-  },
-  primaryText: {
-    fontFamily: APP_FONT.bold,
-    fontSize: 15,
-    lineHeight: 22,
-    color: theme.onPrimaryFill,
-  },
-});
+    wash: { position: "absolute", top: 0, left: 0, right: 0, height: 340 },
+    body: { flex: 1, justifyContent: "center", paddingHorizontal: 22 },
+    brand: { alignItems: "center", justifyContent: "center" },
+    brandLogo: { width: 76, height: 76, borderRadius: 38 },
+    hexInner: {
+      position: "absolute",
+      alignItems: "center",
+      justifyContent: "center",
+      opacity: 0.35,
+    },
+    title: {
+      marginTop: 18,
+      textAlign: "center",
+      fontFamily: APP_FONT.bold,
+      fontSize: 26,
+      lineHeight: 34,
+      color: theme.textPrimary,
+    },
+    subtitle: {
+      marginTop: 2,
+      textAlign: "center",
+      fontFamily: APP_FONT.medium,
+      fontSize: 13,
+      lineHeight: 20,
+      color: theme.sectionSubtitle,
+    },
+    form: { marginTop: 26 },
+    foot: { paddingHorizontal: 22, paddingBottom: 26, alignItems: "center" },
+    note: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      lineHeight: 18,
+      color: theme.textMuted,
+      textAlign: "center",
+    },
+    primary: {
+      height: 54,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      // The settled filled-button treatment: the app gold itself in both modes,
+      // with a dark label. A gradient ran to bronze in light mode.
+      backgroundColor: theme.primaryFill,
+      shadowColor: theme.primary,
+      shadowOpacity: 0.22,
+      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 10 },
+      elevation: 6,
+    },
+    primaryText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 15,
+      lineHeight: 22,
+      color: theme.onPrimaryFill,
+    },
+  });

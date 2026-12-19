@@ -2,10 +2,10 @@
 // مهم: أي مصدر مش موجود بيتخطى بتحذير بدل ما يوقف البناء — الشعار بقى ملف
 // حقيقي (assets/logo.png) فمش محتاج تفكيك، وباقي الصور متسجلة في الريبو
 // أصلًا، والسكربت ده طبقة احتياطية لإعادة التوليد.
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, "..");
 
 function decode(srcRel, outRel) {
   const src = path.join(root, srcRel);
@@ -22,7 +22,7 @@ function decode(srcRel, outRel) {
     return;
   }
   try {
-    const buf = Buffer.from(fs.readFileSync(src, 'utf8').trim(), 'base64');
+    const buf = Buffer.from(fs.readFileSync(src, "utf8").trim(), "base64");
     const out = path.join(root, outRel);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, buf);
@@ -33,10 +33,25 @@ function decode(srcRel, outRel) {
 }
 
 const groups = [
-  ['assets/roles', 'src/assets/images/roles', 'png', ['fighter', 'jungler', 'mage', 'roamer', 'marksman']],
-  ['assets/cards', 'src/assets/images/cards', 'jpg', ['heroes', 'items', 'emblems', 'spells', 'tier', 'codes', 'compare', 'season']],
-  ['assets/icons', 'src/assets/images/icons', 'png', ['flash', 'home', 'charge', 'events']],
-  ['assets/carousel', 'src/assets/images/carousel', 'jpg', ['slide1_updates', 'slide2_vote', 'slide3_community']],
+  [
+    "assets/roles",
+    "src/assets/images/roles",
+    "png",
+    ["fighter", "jungler", "mage", "roamer", "marksman"],
+  ],
+  [
+    "assets/cards",
+    "src/assets/images/cards",
+    "jpg",
+    ["heroes", "items", "emblems", "spells", "tier", "codes", "compare", "season"],
+  ],
+  ["assets/icons", "src/assets/images/icons", "png", ["flash", "home", "charge", "events"]],
+  [
+    "assets/carousel",
+    "src/assets/images/carousel",
+    "jpg",
+    ["slide1_updates", "slide2_vote", "slide3_community"],
+  ],
 ];
 
 for (const [srcDir, outDir, ext, names] of groups) {
@@ -45,4 +60,4 @@ for (const [srcDir, outDir, ext, names] of groups) {
   }
 }
 
-console.log('decode-logo: done');
+console.log("decode-logo: done");

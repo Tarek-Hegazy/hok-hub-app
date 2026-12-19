@@ -72,7 +72,10 @@ export default function LiveTournamentNotice() {
   if (!visible || !tournament) return null;
 
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + (Platform.OS === "web" ? 6 : 0) }]} pointerEvents="box-none">
+    <View
+      style={[styles.wrap, { paddingTop: insets.top + (Platform.OS === "web" ? 6 : 0) }]}
+      pointerEvents="box-none"
+    >
       <Pressable
         style={styles.banner}
         onPress={() => {
@@ -84,7 +87,9 @@ export default function LiveTournamentNotice() {
       >
         <View style={styles.dot} />
         <View style={styles.textWrap}>
-          <Text style={styles.title} numberOfLines={1}>البطولة بدأت</Text>
+          <Text style={styles.title} numberOfLines={1}>
+            البطولة بدأت
+          </Text>
           <Text style={styles.line} numberOfLines={1}>
             {tournament.tournament_name ?? tournament.title ?? "بث مباشر شغال دلوقتي"}
           </Text>

@@ -5,12 +5,20 @@ const row = (id, at) => ({ id, created_at: at });
 
 describe("orderMessagesAscending", () => {
   test("بتعكس ترتيب السيرفر للأقدم أولًا", () => {
-    const server = [row("c", "2026-12-19T03:00:00Z"), row("b", "2026-12-19T02:00:00Z"), row("a", "2026-12-19T01:00:00Z")];
+    const server = [
+      row("c", "2026-12-19T03:00:00Z"),
+      row("b", "2026-12-19T02:00:00Z"),
+      row("a", "2026-12-19T01:00:00Z"),
+    ];
     expect(orderMessagesAscending(server).map((m) => m.id)).toEqual(["a", "b", "c"]);
   });
 
   test("بتشيل التكرار بنفس الـid", () => {
-    const server = [row("b", "2026-12-19T02:00:00Z"), row("b", "2026-12-19T02:00:00Z"), row("a", "2026-12-19T01:00:00Z")];
+    const server = [
+      row("b", "2026-12-19T02:00:00Z"),
+      row("b", "2026-12-19T02:00:00Z"),
+      row("a", "2026-12-19T01:00:00Z"),
+    ];
     expect(orderMessagesAscending(server).map((m) => m.id)).toEqual(["a", "b"]);
   });
 

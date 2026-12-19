@@ -16,7 +16,7 @@ import { SUPABASE_URL } from "@env";
 export const uploadImage = async (
   bucketName: string,
   localUri: string,
-  userId: string
+  userId: string,
 ): Promise<string> => {
   try {
     const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -60,10 +60,7 @@ export const uploadImage = async (
  * (زي ما هي بالظبط من المرة اللي فاتت)
  */
 
-export const deleteImage = async (
-  bucketName: string,
-  publicUrl: string
-): Promise<void> => {
+export const deleteImage = async (bucketName: string, publicUrl: string): Promise<void> => {
   try {
     // ✅ 1. تحقق من صحة اللينك
     if (!publicUrl || publicUrl.trim() === "") {
@@ -83,14 +80,11 @@ export const deleteImage = async (
     }
 
     // ✅ 3. تنفيذ عملية المسح
-    const { error } = await supabase.storage
-      .from(bucketName)
-      .remove([path]);
+    const { error } = await supabase.storage.from(bucketName).remove([path]);
 
     if (error) {
       throw new Error("فشل مسح الصورة.");
     }
-
   } catch {
     throw new Error("فشل مسح الصورة.");
   }
@@ -103,7 +97,7 @@ export const deleteImage = async (
 export const uploadImageAnywhere = async (
   bucketName: string,
   localUri: string,
-  userId: string
+  userId: string,
 ): Promise<string> => {
   const { Platform } = await import("react-native");
   if (Platform.OS !== "web") {
@@ -112,12 +106,9 @@ export const uploadImageAnywhere = async (
   const response = await fetch(localUri);
   const blob = await response.blob();
   const contentType = blob.type || "image/jpeg";
-  const ext =
-    contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+  const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-  const { error } = await supabase.storage
-    .from(bucketName)
-    .upload(path, blob, { contentType });
+  const { error } = await supabase.storage.from(bucketName).upload(path, blob, { contentType });
   if (error) throw new Error(error.message);
   const { data } = supabase.storage.from(bucketName).getPublicUrl(path);
   return data.publicUrl;

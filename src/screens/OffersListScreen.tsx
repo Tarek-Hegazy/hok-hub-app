@@ -33,13 +33,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import NoInternetState from "../components/shared/NoInternetState";
 
 // --- مكون الكارت (هنا كل التعديلات) ---
-const OfferCard = ({
-  offer,
-  isMyOffer,
-}: {
-  offer: ChargeOffer;
-  isMyOffer: boolean;
-}) => {
+const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolean }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
@@ -62,7 +56,11 @@ const OfferCard = ({
     setDeleteModalVisible(false); // 1. اقفل المودل
     // الحذف محتاج نت: بنوقف قبل أي محاولة إرسال.
     if (isConnected === false) {
-      Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "الحذف مش هينفع من غير نت." });
+      Toast.show({
+        type: "error",
+        text1: "محتاج اتصال بالإنترنت",
+        text2: "الحذف مش هينفع من غير نت.",
+      });
       return;
     }
     try {
@@ -87,7 +85,11 @@ const OfferCard = ({
       <TouchableOpacity activeOpacity={0.92} onPress={goToDetails}>
         <View style={styles.banner}>
           {offer.card_image_url ? (
-            <ImageWithFallback uri={offer.card_image_url} style={StyleSheet.absoluteFill as any} contentFit="cover" />
+            <ImageWithFallback
+              uri={offer.card_image_url}
+              style={StyleSheet.absoluteFill as any}
+              contentFit="cover"
+            />
           ) : (
             <LinearGradient
               colors={[theme.primary + "4D", theme.card, theme.background]}
@@ -118,7 +120,9 @@ const OfferCard = ({
         </View>
 
         <View style={styles.body}>
-          <Text style={styles.offerTitle} numberOfLines={2}>{offer.offer_title}</Text>
+          <Text style={styles.offerTitle} numberOfLines={2}>
+            {offer.offer_title}
+          </Text>
           {/* أسعار الشحن بقت جوه صفحة التفاصيل بس، مش على الكارت. */}
         </View>
       </TouchableOpacity>
@@ -156,18 +160,13 @@ export default function OffersListScreen() {
   const isConnected = useNetworkStatus();
   const styles = createStyles(theme);
   // 1. جلب الداتا من Redux
-  const { offers, status } = useSelector(
-    (state: RootState) => state.chargeOffers,
-  );
+  const { offers, status } = useSelector((state: RootState) => state.chargeOffers);
   const { profile } = useSelector((state: RootState) => state.profile);
 
   // --- 🔹 6. إضافة الـ useEffect بتاع الريال تايم 🔹 ---
   useEffect(() => {
     // (دالة الاستماع)
-    const handleRealtime = (
-      payload: RealtimePostgresChangesPayload<ChargeOffer>,
-    ) => {
-
+    const handleRealtime = (payload: RealtimePostgresChangesPayload<ChargeOffer>) => {
       if (payload.eventType === "INSERT") {
         dispatch(realtimeOfferAdded(payload.new));
       } else if (payload.eventType === "UPDATE") {
@@ -195,7 +194,6 @@ export default function OffersListScreen() {
       )
       .subscribe();
 
-
     // (تنظيف الاشتراك لما الشاشة تقفل)
     return () => {
       supabase.removeChannel(channel);
@@ -203,7 +201,13 @@ export default function OffersListScreen() {
   }, [dispatch]); // (عشان الـ useEffect ميرنش كل شوية)
 
   // رجوع النت = إعادة تحميل العروض لوحدها.
-  useEffect(() => subscribeReconnect(() => { void dispatch(fetchAllChargeOffers()); }), [dispatch]);
+  useEffect(
+    () =>
+      subscribeReconnect(() => {
+        void dispatch(fetchAllChargeOffers());
+      }),
+    [dispatch],
+  );
   // --- ----------------------- ---
 
   // (جلب العروض أول مرة: الـ thunk كان موجود بس مكانش بيتنادى، فالشاشة كانت بتفضل على السكيلتون)
@@ -235,7 +239,9 @@ export default function OffersListScreen() {
         {/* السطر التوضيحي بيترسم في الحالتين: هو أول عنصر فوق القايمة الحقيقية،
             فوجوده هنا هو اللي بيخلي أول كارت يقع في نفس مكان السكلتون. */}
         <PartnerDisclaimer />
-        <LoadingSkeleton label="جاري تحميل العروض..."><OffersSkeleton /></LoadingSkeleton>
+        <LoadingSkeleton label="جاري تحميل العروض...">
+          <OffersSkeleton />
+        </LoadingSkeleton>
       </View>
     );
   }
@@ -281,9 +287,7 @@ export default function OffersListScreen() {
           style={[styles.addButton, { backgroundColor: theme.primaryFill }]}
           onPress={() => navigation.navigate("ShopManagement")}
         >
-          <Text style={[styles.addButtonText, { color: theme.onPrimaryFill }]}>
-            +
-          </Text>
+          <Text style={[styles.addButtonText, { color: theme.onPrimaryFill }]}>+</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -304,25 +308,100 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
       writingDirection: "rtl",
     },
-    emptyText: { ...TYPOGRAPHY.bodySmall, textAlign: "center", marginTop: 50, color: theme.textSecondary },
-    offerTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, lineHeight: 22, color: theme.textPrimary, textAlign: "right" },
-    badgeText: { fontFamily: APP_FONT.bold, fontSize: 10, lineHeight: 17, color: theme.onPrimaryFill },
-    card: { overflow: "hidden", marginHorizontal: 12, marginBottom: 11, borderRadius: 16, backgroundColor: theme.card, borderWidth: 1, borderColor: theme.primary + "33" },
+    emptyText: {
+      ...TYPOGRAPHY.bodySmall,
+      textAlign: "center",
+      marginTop: 50,
+      color: theme.textSecondary,
+    },
+    offerTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 14.5,
+      lineHeight: 22,
+      color: theme.textPrimary,
+      textAlign: "right",
+    },
+    badgeText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10,
+      lineHeight: 17,
+      color: theme.onPrimaryFill,
+    },
+    card: {
+      overflow: "hidden",
+      marginHorizontal: 12,
+      marginBottom: 11,
+      borderRadius: 16,
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.primary + "33",
+    },
     // نسبة ثابتة 16:9 لكارت العرض، بدل ارتفاع ثابت بيسيب الصورة تاخد الشاشة.
     banner: { aspectRatio: 16 / 9, overflow: "hidden" },
     bannerTopScrim: { position: "absolute", top: 0, left: 0, right: 0, height: 64 },
-    ownerChip: { position: "absolute", top: 9, right: 9, maxWidth: "80%", paddingLeft: 6, paddingRight: 6, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" },
-    badge: { position: "absolute", top: 9, left: 9, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 7, backgroundColor: theme.primaryFill },
+    ownerChip: {
+      position: "absolute",
+      top: 9,
+      right: 9,
+      maxWidth: "80%",
+      paddingLeft: 6,
+      paddingRight: 6,
+      paddingVertical: 3,
+      borderRadius: 999,
+      backgroundColor: "rgba(0,0,0,0.55)",
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.10)",
+    },
+    badge: {
+      position: "absolute",
+      top: 9,
+      left: 9,
+      paddingHorizontal: 8,
+      paddingVertical: 1,
+      borderRadius: 7,
+      backgroundColor: theme.primaryFill,
+    },
     body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
     prices: { marginTop: 7, gap: 5 },
-    prow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 8, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, backgroundColor: theme.surfaceElevated, borderWidth: 1, borderColor: theme.border },
+    prow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingHorizontal: 9,
+      paddingVertical: 6,
+      borderRadius: 9,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
     plabel: { fontFamily: APP_FONT.semibold, fontSize: 11.5, color: theme.textSecondary },
     pprice: { fontFamily: APP_FONT.bold, fontSize: 12, color: theme.primary },
-    actions: { flexDirection: "row-reverse", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border },
+    actions: {
+      flexDirection: "row-reverse",
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.border,
+    },
     act: { flex: 1, height: 42, alignItems: "center", justifyContent: "center" },
     actEdit: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.border },
     actEditText: { fontSize: 12.5, fontFamily: APP_FONT.bold, color: theme.primary },
     actDeleteText: { fontSize: 12.5, fontFamily: APP_FONT.bold, color: theme.error },
-    addButton: { position: "absolute", bottom: 60, right: 30, width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", backgroundColor: theme.primaryFill, elevation: 8 },
-    addButtonText: { fontFamily: APP_FONT.bold, fontSize: 27, lineHeight: 27, color: theme.onPrimaryFill },
+    addButton: {
+      position: "absolute",
+      bottom: 60,
+      right: 30,
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: theme.primaryFill,
+      elevation: 8,
+    },
+    addButtonText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 27,
+      lineHeight: 27,
+      color: theme.onPrimaryFill,
+    },
   });

@@ -43,7 +43,9 @@ export function resolveDestination(value: string | null | undefined): ResolvedDe
 
 /** بيبني نص الوجهة من شاشة ومعاملاتها. */
 export function buildDestination(route: string, params?: Record<string, string | number>): string {
-  const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== null && `${value}` !== "");
+  const entries = Object.entries(params ?? {}).filter(
+    ([, value]) => value !== undefined && value !== null && `${value}` !== "",
+  );
   if (!entries.length) return route;
   return `${route}?${entries.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")}`;
 }

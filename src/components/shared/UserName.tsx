@@ -13,7 +13,11 @@ import React from "react";
 import { StyleProp, Text, TextStyle } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
-import { getAccessibleNameColors, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import {
+  getAccessibleNameColors,
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../../constants/communityRoles";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 import GradientText from "./GradientText";
 
@@ -52,15 +56,16 @@ export default function UserName({
   // اسم الأدمن كان بيطلع أحمر من جدول account_type_styles، وده بيبان كأنه خطأ
   // أو تحذير في نص عادي. الهوية الذهبية هي لون التطبيق، فبنستخدمها للأدمن مهما
   // كان اللون المخزّن في الجدول (باقي الأنواع زي ما هي من الجدول).
-  const colors = communityType === "ADMIN"
-    ? [theme.primary]
-    : communityType
-    ? getAccessibleNameColors(
-        getAccountTypeNameColors(communityType, onImage ? true : mode === "dark"),
-        onImage ? "#1A1A1A" : theme.background,
-        fallbackNameColor,
-      )
-    : [fallbackNameColor];
+  const colors =
+    communityType === "ADMIN"
+      ? [theme.primary]
+      : communityType
+        ? getAccessibleNameColors(
+            getAccountTypeNameColors(communityType, onImage ? true : mode === "dark"),
+            onImage ? "#1A1A1A" : theme.background,
+            fallbackNameColor,
+          )
+        : [fallbackNameColor];
 
   const textStyle: StyleProp<TextStyle> = [
     style,

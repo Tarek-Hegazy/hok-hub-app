@@ -58,7 +58,7 @@ const TYPE_LABELS: Record<string, string> = {
   unhandled_rejection: "Promise مرفوض",
 };
 
-const typeLabel = (value: string | null): string => (value ? TYPE_LABELS[value] ?? value : "خطأ");
+const typeLabel = (value: string | null): string => (value ? (TYPE_LABELS[value] ?? value) : "خطأ");
 
 const sourceLabel = (value: string | null): string => (value === "manual" ? "بلاغ يدوي" : "تلقائي");
 
@@ -74,7 +74,9 @@ export default function AdminAppErrorsScreen() {
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
-    const { data, error: rpcError } = await supabase.rpc("admin_list_app_errors", { p_limit: LIST_LIMIT });
+    const { data, error: rpcError } = await supabase.rpc("admin_list_app_errors", {
+      p_limit: LIST_LIMIT,
+    });
     if (rpcError) {
       setError(rpcError.message);
       return;
@@ -94,7 +96,9 @@ export default function AdminAppErrorsScreen() {
   };
 
   const copyStack = async (row: AppErrorRow) => {
-    const text = [row.error_message, row.error_stack, row.component_stack].filter(Boolean).join("\n\n");
+    const text = [row.error_message, row.error_stack, row.component_stack]
+      .filter(Boolean)
+      .join("\n\n");
     await Clipboard.setStringAsync(text);
     Toast.show({ type: "success", text1: "اتنسخ", text2: "نص الخطأ والـstack" });
   };
@@ -121,7 +125,9 @@ export default function AdminAppErrorsScreen() {
         style: "destructive",
         onPress: async () => {
           setBusyId(row.id);
-          const { data, error: rpcError } = await supabase.rpc("admin_delete_app_errors", { p_ids: [row.id] });
+          const { data, error: rpcError } = await supabase.rpc("admin_delete_app_errors", {
+            p_ids: [row.id],
+          });
           if (rpcError) {
             Toast.show({ type: "error", text1: "فشل الحذف", text2: rpcError.message });
             setBusyId(null);
@@ -130,9 +136,15 @@ export default function AdminAppErrorsScreen() {
           // الدالة بترجّع مسارات الصور اللي بقت من غير صف: بنمسحها من الـstorage.
           const removedPaths = (data ?? []) as string[];
           if (removedPaths.length > 0) {
-            const { error: storageError } = await supabase.storage.from(SCREENSHOT_BUCKET).remove(removedPaths);
+            const { error: storageError } = await supabase.storage
+              .from(SCREENSHOT_BUCKET)
+              .remove(removedPaths);
             if (storageError) {
-              Toast.show({ type: "error", text1: "الصف اتحذف", text2: `الصورة مااتمسحتش: ${storageError.message}` });
+              Toast.show({
+                type: "error",
+                text1: "الصف اتحذف",
+                text2: `الصورة مااتمسحتش: ${storageError.message}`,
+              });
             }
           }
           if (expandedId === row.id) setExpandedId(null);
@@ -217,12 +229,20 @@ export default function AdminAppErrorsScreen() {
               </>
             ) : null}
             {item.screenshot_path && signedUrls[item.id] ? (
-              <Image source={{ uri: signedUrls[item.id] }} style={styles.screenshot} resizeMode="contain" />
+              <Image
+                source={{ uri: signedUrls[item.id] }}
+                style={styles.screenshot}
+                resizeMode="contain"
+              />
             ) : item.screenshot_path ? (
               <Text style={styles.detailLine}>الصورة بتحمّل…</Text>
             ) : null}
             <View style={styles.actions}>
-              <TouchableOpacity style={styles.pill} accessibilityRole="button" onPress={() => void copyStack(item)}>
+              <TouchableOpacity
+                style={styles.pill}
+                accessibilityRole="button"
+                onPress={() => void copyStack(item)}
+              >
                 <Ionicons name="copy-outline" size={14} color={theme.textPrimary} />
                 <Text style={styles.pillText}>نسخ التفاصيل</Text>
               </TouchableOpacity>
@@ -250,7 +270,9 @@ export default function AdminAppErrorsScreen() {
     <View style={styles.container}>
       <CustomHeader
         title="الأخطاء"
-        subtitle={rows.length > 0 ? `${rows.length}${atLimit ? "+" : ""} خطأ مسجّل` : "سجل أخطاء التطبيق"}
+        subtitle={
+          rows.length > 0 ? `${rows.length}${atLimit ? "+" : ""} خطأ مسجّل` : "سجل أخطاء التطبيق"
+        }
         canGoBack
       />
       {loading ? (
@@ -270,7 +292,9 @@ export default function AdminAppErrorsScreen() {
             <View style={styles.emptyBox}>
               <Ionicons name="checkmark-circle-outline" size={34} color={theme.textMuted} />
               <Text style={styles.emptyText}>مفيش أخطاء مسجلة</Text>
-              <Text style={styles.emptyHint}>أي كراش أو خطأ غير معالج في التطبيق هيظهر هنا لوحده.</Text>
+              <Text style={styles.emptyHint}>
+                أي كراش أو خطأ غير معالج في التطبيق هيظهر هنا لوحده.
+              </Text>
             </View>
           }
           renderItem={renderRow}
@@ -313,10 +337,20 @@ const createStyles = (theme: ThemeColors) =>
     },
     meta: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
     details: { gap: 6, marginTop: 4 },
-    detailLine: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
+    detailLine: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     // عناوين التفاصيل سطر لوحده، والقيم التقنية (JSON / stacks) بتتقرأ LTR
     // وإلا النقطتين والأقواس بتتقلب في العرض العربي.
-    detailLabel: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right", writingDirection: "rtl" },
+    detailLabel: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     codeLine: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
@@ -337,7 +371,12 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "left",
       writingDirection: "ltr",
     },
-    screenshot: { width: "100%", height: 220, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
+    screenshot: {
+      width: "100%",
+      height: 220,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.surfaceElevated,
+    },
     actions: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm, marginTop: 2 },
     pill: {
       minHeight: 36,

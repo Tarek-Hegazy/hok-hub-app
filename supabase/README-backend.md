@@ -8,24 +8,25 @@
 
 ## ترتيب التنفيذ
 
-| # | الملف | بيعمل إيه | المتطلبات |
-|---|---|---|---|
-| 1 | `0001_extensions_enums.sql` | الإكستنشنز + `app_role` و`user_gender` | داتابيز فاضية |
-| 2 | `0002_tables.sql` | 55 جدول (أعمدة + defaults + not null)، بعدها 153 قيد (pk/unique/check/fk)، بعدها الـview | بعد 0001 |
-| 3 | `0003_indexes.sql` | 28 فهرس مستقل (الـ71 الباقيين تابعين لقيود وعملهم اتضمن في 0002) | بعد 0002 |
-| 4 | `0004_functions.sql` | 60 دالة بجسمها الكامل (security definer / search_path زي ما هي) | بعد 0002 |
-| 5 | `0005_rls_policies.sql` | تفعيل RLS على 64 جدول + 107 سياسة (public + storage) | بعد 0002 ووجود `storage` schema |
-| 6 | `0006_grants.sql` | 905 منح لـanon/authenticated/service_role + PUBLIC (جداول/دوال/sequences) | بعد 0002 و0004 |
-| 7 | `0007_storage.sql` | 6 buckets بإعداداتها (public/private، حد الحجم، mime) | بعد وجود `storage` schema |
-| 8 | `0008_triggers.sql` | 17 trigger | بعد 0004 |
-| 9 | `0009_seed_config.sql` | داتا الإعداد والمحتوى (26 جدول) | بعد 0002 |
-| 10 | `0010_cron_jobs.sql` | 7 وظايف pg_cron | بعد 0004 و 0009 |
+| #   | الملف                       | بيعمل إيه                                                                                | المتطلبات                       |
+| --- | --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------- |
+| 1   | `0001_extensions_enums.sql` | الإكستنشنز + `app_role` و`user_gender`                                                   | داتابيز فاضية                   |
+| 2   | `0002_tables.sql`           | 55 جدول (أعمدة + defaults + not null)، بعدها 153 قيد (pk/unique/check/fk)، بعدها الـview | بعد 0001                        |
+| 3   | `0003_indexes.sql`          | 28 فهرس مستقل (الـ71 الباقيين تابعين لقيود وعملهم اتضمن في 0002)                         | بعد 0002                        |
+| 4   | `0004_functions.sql`        | 60 دالة بجسمها الكامل (security definer / search_path زي ما هي)                          | بعد 0002                        |
+| 5   | `0005_rls_policies.sql`     | تفعيل RLS على 64 جدول + 107 سياسة (public + storage)                                     | بعد 0002 ووجود `storage` schema |
+| 6   | `0006_grants.sql`           | 905 منح لـanon/authenticated/service_role + PUBLIC (جداول/دوال/sequences)                | بعد 0002 و0004                  |
+| 7   | `0007_storage.sql`          | 6 buckets بإعداداتها (public/private، حد الحجم، mime)                                    | بعد وجود `storage` schema       |
+| 8   | `0008_triggers.sql`         | 17 trigger                                                                               | بعد 0004                        |
+| 9   | `0009_seed_config.sql`      | داتا الإعداد والمحتوى (26 جدول)                                                          | بعد 0002                        |
+| 10  | `0010_cron_jobs.sql`        | 7 وظايف pg_cron                                                                          | بعد 0004 و 0009                 |
 
 **الترتيب مهم:** 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010.
 
 **إثبات المسح:** جدول النقل المؤقت `_schema_export` اتمسح بعد التصدير (`table_exists = 0`)، والداتا رجعت زي ما كانت: 55 جدول، 107 سياسة، 6 buckets.
 
 ### طريقة التنفيذ
+
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f 0001_extensions_enums.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f 0002_tables.sql
@@ -33,6 +34,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f 0002_tables.sql
 ```
 
 ### على سوبابيز تحديدًا
+
 - بعض الإكستنشنز (`pg_cron`, `pg_net`, `supabase_vault`, `pg_stat_statements`) متاحة جاهزة أو محتاجة تفعيل من الداشبورد (Database → Extensions). لو `create extension` فشل، فعّلها من الداشبورد وكمّل.
 - `storage` schema بيتعمل تلقائيًا مع مشروع سوبابيز. **لو الداتابيز مش سوبابيز**، ملفات الـstorage (0005 لبوليسي `storage.objects` و0007) مش هتشتغل من غير إعداد Storage API.
 - `auth.uid()` و`auth.jwt()` موجودين جاهزين على سوبابيز. على PostgreSQL عادي محتاجين تعملهم shim في schema اسمه `auth`.
@@ -66,14 +68,14 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f 0002_tables.sql
 
 ## جرد التحقق (الملفات مقابل الداتا)
 
-| العنصر | في الداتا | في الملفات |
-|---|---|---|
-| جداول `public` | 55 | 55 (`create table`) |
-| قيود (pk/unique/check/fk) | 153 | 153 |
-| views | 1 | 1 |
-| دوال `public` | 60 | 60 |
-| سياسات RLS (public + storage) | 107 | 107 |
-| فهارس | 99 (28 مستقلة + 71 تابعة لقيود) | 28 + القيود في 0002 |
-| triggers | 17 | 17 |
-| buckets | 6 | 6 |
-| جداول seed | 26 | 26 |
+| العنصر                        | في الداتا                       | في الملفات          |
+| ----------------------------- | ------------------------------- | ------------------- |
+| جداول `public`                | 55                              | 55 (`create table`) |
+| قيود (pk/unique/check/fk)     | 153                             | 153                 |
+| views                         | 1                               | 1                   |
+| دوال `public`                 | 60                              | 60                  |
+| سياسات RLS (public + storage) | 107                             | 107                 |
+| فهارس                         | 99 (28 مستقلة + 71 تابعة لقيود) | 28 + القيود في 0002 |
+| triggers                      | 17                              | 17                  |
+| buckets                       | 6                               | 6                   |
+| جداول seed                    | 26                              | 26                  |

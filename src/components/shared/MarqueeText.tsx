@@ -7,7 +7,16 @@
 // is measured once and nothing re-renders while it runs.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, StyleSheet, Text, TextStyle, StyleProp, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+  Text,
+  TextStyle,
+  StyleProp,
+  View,
+} from "react-native";
 
 interface Props {
   text: string;
@@ -29,7 +38,12 @@ export default function MarqueeText({ text, style }: Props) {
   // width and says nothing about how long the text really is. scrollWidth does.
   const measureText = useCallback(() => {
     const node = textNode.current;
-    if (Platform.OS === "web" && node && typeof node.scrollWidth === "number" && node.scrollWidth > 0) {
+    if (
+      Platform.OS === "web" &&
+      node &&
+      typeof node.scrollWidth === "number" &&
+      node.scrollWidth > 0
+    ) {
       setTextWidth(node.scrollWidth);
     }
   }, []);
@@ -68,13 +82,8 @@ export default function MarqueeText({ text, style }: Props) {
   }, [overflow, shift, text]);
 
   return (
-    <View
-      style={styles.box}
-      onLayout={(event) => setBoxWidth(event.nativeEvent.layout.width)}
-    >
-      <Animated.View
-        style={[styles.track, { transform: [{ translateX: shift }] }]}
-      >
+    <View style={styles.box} onLayout={(event) => setBoxWidth(event.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.track, { transform: [{ translateX: shift }] }]}>
         <Text
           ref={textNode}
           numberOfLines={1}
@@ -82,7 +91,11 @@ export default function MarqueeText({ text, style }: Props) {
           onLayout={(event) => {
             if (Platform.OS !== "web") setTextWidth(event.nativeEvent.layout.width);
           }}
-          style={[styles.text, Platform.OS === "web" ? ({ textOverflow: "clip" } as any) : null, style]}
+          style={[
+            styles.text,
+            Platform.OS === "web" ? ({ textOverflow: "clip" } as any) : null,
+            style,
+          ]}
         >
           {text}
         </Text>

@@ -29,18 +29,15 @@ async function runProbe(): Promise<InternetStatus> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/app_settings?select=key&limit=1`,
-      {
-        method: "GET",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        cache: "no-store",
-        signal: controller.signal,
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?select=key&limit=1`, {
+      method: "GET",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
-    );
+      cache: "no-store",
+      signal: controller.signal,
+    });
     if (response.ok) return "online";
     // 5xx معناها إننا وصلنا للسيرفر وهو اللي واقع — مش النت مقطوع.
     if (response.status >= 500) return "server-error";

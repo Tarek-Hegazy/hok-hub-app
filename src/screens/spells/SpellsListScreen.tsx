@@ -1,11 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -29,18 +23,13 @@ export default function SpellsListScreen() {
   const bottomPadding = useBottomSafeAreaPadding();
   const lastFetchKey = useRef<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<Spell | null>(null);
-  const { data: spells, status, lastSync } = useSelector(
-    (state: RootState) => state.spells,
-  );
+  const { data: spells, status, lastSync } = useSelector((state: RootState) => state.spells);
 
   useEffect(() => {
     const lastSyncTime = lastSync ? Date.parse(lastSync) : Number.NaN;
-    const isStale = !Number.isFinite(lastSyncTime) ||
-      Date.now() - lastSyncTime > SPELL_SYNC_INTERVAL_MS;
-    if (
-      status === "loading" ||
-      (!isStale && (spells.length > 0 || status === "succeeded"))
-    ) return;
+    const isStale =
+      !Number.isFinite(lastSyncTime) || Date.now() - lastSyncTime > SPELL_SYNC_INTERVAL_MS;
+    if (status === "loading" || (!isStale && (spells.length > 0 || status === "succeeded"))) return;
 
     const fetchKey = lastSync ?? "empty-catalog";
     if (lastFetchKey.current === fetchKey) return;
@@ -79,10 +68,7 @@ export default function SpellsListScreen() {
 
   return (
     <ScreenContainer>
-      <SpellDetailModal
-        item={selectedItem}
-        onClose={() => setSelectedItem(null)}
-      />
+      <SpellDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -90,9 +76,7 @@ export default function SpellsListScreen() {
         ]}
       >
         {status === "failed" ? (
-          <Text style={styles.refreshMessage}>
-            تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.
-          </Text>
+          <Text style={styles.refreshMessage}>تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.</Text>
         ) : null}
         <View style={styles.listContainer}>
           {spells.map((item) => (
@@ -104,7 +88,9 @@ export default function SpellsListScreen() {
             >
               <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
               <View style={styles.spellInfo}>
-                <Text style={styles.spellName} numberOfLines={2}>{item.name?.ar || item.name?.en || "تعويذة"}</Text>
+                <Text style={styles.spellName} numberOfLines={2}>
+                  {item.name?.ar || item.name?.en || "تعويذة"}
+                </Text>
                 <Text style={styles.spellDescription} numberOfLines={2}>
                   {item.summary?.ar || item.summary?.en || ""}
                 </Text>

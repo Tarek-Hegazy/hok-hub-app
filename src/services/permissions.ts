@@ -146,7 +146,9 @@ export async function resolvePermission(
   accountType: string | null | undefined,
   key: string,
 ): Promise<boolean> {
-  const type = String(accountType ?? "USER").trim().toUpperCase();
+  const type = String(accountType ?? "USER")
+    .trim()
+    .toUpperCase();
   if (type === "ADMIN") return true;
   const cacheKey = `${type}|${key}`;
   const cached = cache.get(cacheKey);

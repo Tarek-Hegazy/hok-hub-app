@@ -22,7 +22,13 @@ function getAvatarStoragePath(avatarUrl: string | null): string | null {
     const marker = "/storage/v1/object/public/avatars/";
     const markerIndex = pathname.indexOf(marker);
     if (markerIndex < 0) return null;
-    return pathname.slice(markerIndex + marker.length).split("/").map(decodeURIComponent).join("/") || null;
+    return (
+      pathname
+        .slice(markerIndex + marker.length)
+        .split("/")
+        .map(decodeURIComponent)
+        .join("/") || null
+    );
   } catch {
     return null;
   }
@@ -43,7 +49,8 @@ export function useAvatarUploader() {
       setIsPickerOpening(true);
       if (Platform.OS !== "web") {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) return { success: false, error: "يرجى السماح بالوصول إلى معرض الصور لتغيير الصورة." };
+        if (!permission.granted)
+          return { success: false, error: "يرجى السماح بالوصول إلى معرض الصور لتغيير الصورة." };
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -54,18 +61,21 @@ export function useAvatarUploader() {
       });
       if (result.canceled) return { success: false };
       const image = result.assets?.[0];
-      if (!image?.uri) return { success: false, error: "لم يتمكن التطبيق من قراءة الصورة المحددة." };
+      if (!image?.uri)
+        return { success: false, error: "لم يتمكن التطبيق من قراءة الصورة المحددة." };
       if (image.fileSize && image.fileSize > 5 * 1024 * 1024) {
         return { success: false, error: "اختر صورة حجمها أقل من 5 ميجابايت." };
       }
 
       setIsPickerOpening(false);
       setIsUploading(true);
-      const fileExtension = (value?: string | null) => value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();
-      const requestedExtension = fileExtension(image.fileName)
-        || image.mimeType?.split("/").pop()?.toLowerCase()
-        || fileExtension(image.uri.split(/[?#]/)[0])
-        || "jpg";
+      const fileExtension = (value?: string | null) =>
+        value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();
+      const requestedExtension =
+        fileExtension(image.fileName) ||
+        image.mimeType?.split("/").pop()?.toLowerCase() ||
+        fileExtension(image.uri.split(/[?#]/)[0]) ||
+        "jpg";
       const normalizedCandidate = requestedExtension === "jpeg" ? "jpg" : requestedExtension;
       const contentTypeByExtension: Record<string, string> = {
         jpg: "image/jpeg",
@@ -73,19 +83,24 @@ export function useAvatarUploader() {
         webp: "image/webp",
         heic: "image/heic",
       };
-      const normalizedExtension = contentTypeByExtension[normalizedCandidate] ? normalizedCandidate : "jpg";
+      const normalizedExtension = contentTypeByExtension[normalizedCandidate]
+        ? normalizedCandidate
+        : "jpg";
       const contentType = contentTypeByExtension[normalizedExtension];
       const filePath = `${user.id}/${Date.now()}.${normalizedExtension}`;
       const webFile = (image as ImagePicker.ImagePickerAsset & { file?: Blob }).file;
       const response = webFile ? null : await fetch(image.uri);
-      if (response && !response.ok) throw new Error(`تعذر قراءة الصورة المحددة (HTTP ${response.status}).`);
+      if (response && !response.ok)
+        throw new Error(`تعذر قراءة الصورة المحددة (HTTP ${response.status}).`);
       const imageBytes = webFile ? await webFile.arrayBuffer() : await response!.arrayBuffer();
       if (!imageBytes.byteLength) throw new Error("ملف الصورة المحددة فارغ أو غير قابل للقراءة.");
 
-      const { error: uploadError } = await supabase.storage.from("avatars").upload(filePath, imageBytes, {
-        contentType,
-        upsert: false,
-      });
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, imageBytes, {
+          contentType,
+          upsert: false,
+        });
       if (uploadError) throw new Error(`تعذر رفع الصورة: ${uploadError.message}`);
       uploadedPath = filePath;
 
@@ -100,7 +115,8 @@ export function useAvatarUploader() {
         .select("avatar_url")
         .single();
       if (updateError) throw new Error(`تعذر حفظ الصورة في الملف الشخصي: ${updateError.message}`);
-      if (!updatedProfile?.avatar_url) throw new Error("لم يتم تأكيد تحديث الصورة في الملف الشخصي.");
+      if (!updatedProfile?.avatar_url)
+        throw new Error("لم يتم تأكيد تحديث الصورة في الملف الشخصي.");
 
       dispatch(setProfileAvatarUrl(updatedProfile.avatar_url));
       const oldPath = getAvatarStoragePath(profile.avatar_url);
@@ -123,7 +139,13 @@ export function useAvatarUploader() {
         }
       }
       const message = errorMessage(error);
-      return { success: false, error: message.startsWith("تعذر") || message.startsWith("لم ") ? message : `تعذر تحديث الصورة الشخصية: ${message}` };
+      return {
+        success: false,
+        error:
+          message.startsWith("تعذر") || message.startsWith("لم ")
+            ? message
+            : `تعذر تحديث الصورة الشخصية: ${message}`,
+      };
     } finally {
       setIsPickerOpening(false);
       setIsUploading(false);

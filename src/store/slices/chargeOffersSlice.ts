@@ -5,10 +5,7 @@ import { deleteImage } from "../../lib/storage"; // (بنستخدم دالة ا�
 import { supabase } from "../../lib/supabaseClient";
 import { RootState } from "../store";
 
-export type UpsertChargeOffer = Omit<
-  ChargeOffer,
-  "id" | "created_at" | "updated_at"
->;
+export type UpsertChargeOffer = Omit<ChargeOffer, "id" | "created_at" | "updated_at">;
 
 // 1. تعريف شكل الداتا (مطابق للجدول)
 export interface ChargeOffer {
@@ -79,7 +76,7 @@ export const fetchAllChargeOffers = createAsyncThunk(
       }
     }
     return offers;
-  }
+  },
 );
 
 // 5. الـ Thunk (إنشاء عرض)
@@ -97,16 +94,13 @@ export const createChargeOffer = createAsyncThunk(
     }
 
     return data as ChargeOffer;
-  }
+  },
 );
 
 // 6. الـ Thunk (تعديل عرض)
 export const updateChargeOffer = createAsyncThunk(
   "chargeOffers/update",
-  async (
-    updatedOfferData: Partial<UpsertChargeOffer>,
-    { rejectWithValue, getState }
-  ) => {
+  async (updatedOfferData: Partial<UpsertChargeOffer>, { rejectWithValue, getState }) => {
     const { profile } = (getState() as RootState).profile;
     const { offers } = (getState() as RootState).chargeOffers;
 
@@ -114,7 +108,6 @@ export const updateChargeOffer = createAsyncThunk(
 
     const myOffer = offers.find((o) => o.owner_id === profile.id);
     if (!myOffer) return rejectWithValue("No offer found to update");
-
 
     const { data, error } = await supabase
       .from("charge_offers")
@@ -128,7 +121,7 @@ export const updateChargeOffer = createAsyncThunk(
     }
 
     return data as ChargeOffer;
-  }
+  },
 );
 
 // 7. الـ Thunk (المسح)
@@ -141,7 +134,6 @@ export const deleteChargeOffer = createAsyncThunk(
     const myOffer = offers.find((o) => o.owner_id === profile.id);
     if (!myOffer) return rejectWithValue("No offer found to delete");
 
-
     // 1. (هنمسح الصور "الأول")
     try {
       const BUCKET_NAME = "offer-images";
@@ -150,24 +142,19 @@ export const deleteChargeOffer = createAsyncThunk(
       if (myOffer.card_image_url) urlsToDelete.push(myOffer.card_image_url);
       if (myOffer.offer_images) urlsToDelete.push(...myOffer.offer_images);
 
-      await Promise.all(
-        urlsToDelete.map((url) => deleteImage(BUCKET_NAME, url))
-      );
+      await Promise.all(urlsToDelete.map((url) => deleteImage(BUCKET_NAME, url)));
     } catch (storageError: any) {
       // 🔹 (لو مسح الصور فشل، وقف كل حاجة)
       return rejectWithValue(storageError.message);
     }
 
     // 2. (لو مسح الصور نجح، امسح الداتا بيز)
-    const { error: dbError } = await supabase
-      .from("charge_offers")
-      .delete()
-      .eq("id", myOffer.id);
+    const { error: dbError } = await supabase.from("charge_offers").delete().eq("id", myOffer.id);
     if (dbError) {
       return rejectWithValue(dbError.message);
     }
     return myOffer.id;
-  }
+  },
 );
 // --- 🔹 نهاية التعديل 🔹 ---
 // --- (نهاية الـ Thunks) ---
@@ -214,13 +201,10 @@ const chargeOffersSlice = createSlice({
       .addCase(fetchAllChargeOffers.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(
-        fetchAllChargeOffers.fulfilled,
-        (state, action: PayloadAction<ChargeOffer[]>) => {
-          state.status = "succeeded";
-          state.offers = action.payload;
-        }
-      )
+      .addCase(fetchAllChargeOffers.fulfilled, (state, action: PayloadAction<ChargeOffer[]>) => {
+        state.status = "succeeded";
+        state.offers = action.payload;
+      })
       .addCase(fetchAllChargeOffers.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
@@ -230,14 +214,11 @@ const chargeOffersSlice = createSlice({
       .addCase(createChargeOffer.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(
-        createChargeOffer.fulfilled,
-        (state, action: PayloadAction<ChargeOffer>) => {
-          // 🔹 (push زي ما طلبت)
-          state.offers.push(action.payload);
-          state.status = "succeeded";
-        }
-      )
+      .addCase(createChargeOffer.fulfilled, (state, action: PayloadAction<ChargeOffer>) => {
+        // 🔹 (push زي ما طلبت)
+        state.offers.push(action.payload);
+        state.status = "succeeded";
+      })
       .addCase(createChargeOffer.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
@@ -247,23 +228,18 @@ const chargeOffersSlice = createSlice({
       .addCase(updateChargeOffer.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(
-        updateChargeOffer.fulfilled,
-        (state, action: PayloadAction<ChargeOffer>) => {
-          const index = state.offers.findIndex(
-            (o) => o.id === action.payload.id
-          );
-          if (index !== -1) {
-            state.offers[index] = {
-          ...action.payload,
-          owner_username: state.offers[index].owner_username,
-          owner_avatar_url: state.offers[index].owner_avatar_url,
-          owner_account_type: state.offers[index].owner_account_type,
-        };
-          }
-          state.status = "succeeded";
+      .addCase(updateChargeOffer.fulfilled, (state, action: PayloadAction<ChargeOffer>) => {
+        const index = state.offers.findIndex((o) => o.id === action.payload.id);
+        if (index !== -1) {
+          state.offers[index] = {
+            ...action.payload,
+            owner_username: state.offers[index].owner_username,
+            owner_avatar_url: state.offers[index].owner_avatar_url,
+            owner_account_type: state.offers[index].owner_account_type,
+          };
         }
-      )
+        state.status = "succeeded";
+      })
       .addCase(updateChargeOffer.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
@@ -273,13 +249,10 @@ const chargeOffersSlice = createSlice({
       .addCase(deleteChargeOffer.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(
-        deleteChargeOffer.fulfilled,
-        (state, action: PayloadAction<string>) => {
-          state.offers = state.offers.filter((o) => o.id !== action.payload);
-          state.status = "succeeded";
-        }
-      )
+      .addCase(deleteChargeOffer.fulfilled, (state, action: PayloadAction<string>) => {
+        state.offers = state.offers.filter((o) => o.id !== action.payload);
+        state.status = "succeeded";
+      })
       .addCase(deleteChargeOffer.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;

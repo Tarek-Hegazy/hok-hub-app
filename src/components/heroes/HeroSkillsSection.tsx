@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Pressable, Platform, Linking, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+  Platform,
+  Linking,
+  ScrollView,
+} from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -34,7 +43,10 @@ export default function HeroSkillsSection({ skills }: Props) {
   const normalizedSkills = getHeroSkills(skills);
   const tabsScrollRef = useRef<ScrollView>(null);
   const skillListKey = normalizedSkills
-    .map((skill, index) => `${skill.id ?? ""}:${skill.skillId ?? ""}:${skill.skillIndex ?? index}:${skill.image_url ?? ""}`)
+    .map(
+      (skill, index) =>
+        `${skill.id ?? ""}:${skill.skillId ?? ""}:${skill.skillIndex ?? index}:${skill.image_url ?? ""}`,
+    )
     .join("|");
 
   useEffect(() => {
@@ -56,7 +68,8 @@ export default function HeroSkillsSection({ skills }: Props) {
   const getSkillLabel = (index: number) => {
     const skill = normalizedSkills[index];
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
-    if (skill.isUlt || skill.skillType === "ultimate") return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
+    if (skill.isUlt || skill.skillType === "ultimate")
+      return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
     return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
@@ -85,23 +98,15 @@ export default function HeroSkillsSection({ skills }: Props) {
                 <ImageWithFallback
                   uri={skill.image_url || undefined}
                   // style={styles.skillTabImage}
-                  style={[
-                    styles.skillTabImage,
-                    active && styles.skillTabImageActive,
-                  ]}
+                  style={[styles.skillTabImage, active && styles.skillTabImageActive]}
                   contentFit="cover"
                 />
 
-                <View
-                  style={[styles.skillBadge, active && styles.skillBadgeActive]}
-                >
+                <View style={[styles.skillBadge, active && styles.skillBadgeActive]}>
                   <Text
                     numberOfLines={1}
                     ellipsizeMode="tail"
-                    style={[
-                      styles.skillBadgeText,
-                      active && styles.skillBadgeTextActive,
-                    ]}
+                    style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
                   >
                     {decodeUnicodeEscapes(getSkillLabel(index), `مهارة ${index + 1}`)}
                   </Text>
@@ -132,27 +137,50 @@ export default function HeroSkillsSection({ skills }: Props) {
             contentFit="cover"
           /> */}
 
-          <Text style={styles.skillName}>{decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}</Text>
+          <Text style={styles.skillName}>
+            {decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}
+          </Text>
 
           {!!selectedSkill.tags?.length && (
             <View style={styles.tagsContainer}>
               {selectedSkill.tags.map((tag, index) => {
-                const presentation = getSkillTagPresentation(tag, theme.textPrimary, theme.badgeBackground);
+                const presentation = getSkillTagPresentation(
+                  tag,
+                  theme.textPrimary,
+                  theme.badgeBackground,
+                );
                 if (!presentation.label) return null;
                 return (
-                  <View key={`${presentation.label}-${index}`} style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}>
-                    <Text style={[styles.tagText, { color: presentation.textColor }]}>{presentation.label}</Text>
+                  <View
+                    key={`${presentation.label}-${index}`}
+                    style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}
+                  >
+                    <Text style={[styles.tagText, { color: presentation.textColor }]}>
+                      {presentation.label}
+                    </Text>
                   </View>
                 );
               })}
             </View>
           )}
 
-          <SkillDescriptionText description={selectedSkill.description} style={styles.skillDescription} />
-          {(selectedSkill.isPassive || selectedSkill.isUlt || selectedSkill.skillType || selectedSkill.cooldown || selectedSkill.skillCd) && (
+          <SkillDescriptionText
+            description={selectedSkill.description}
+            style={styles.skillDescription}
+          />
+          {(selectedSkill.isPassive ||
+            selectedSkill.isUlt ||
+            selectedSkill.skillType ||
+            selectedSkill.cooldown ||
+            selectedSkill.skillCd) && (
             <Text style={styles.skillDescription}>
-              {decodeUnicodeEscapes(getSkillTypeLabel(selectedSkill, selectedIndex), `مهارة ${selectedIndex + 1}`)}
-              {selectedSkill.cooldown || selectedSkill.skillCd ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}` : ""}
+              {decodeUnicodeEscapes(
+                getSkillTypeLabel(selectedSkill, selectedIndex),
+                `مهارة ${selectedIndex + 1}`,
+              )}
+              {selectedSkill.cooldown || selectedSkill.skillCd
+                ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}`
+                : ""}
             </Text>
           )}
           {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
@@ -160,7 +188,9 @@ export default function HeroSkillsSection({ skills }: Props) {
               onPress={() => {
                 const video = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
                 setVideoError(false);
-                setVideoUri(/^https?:\/\//i.test(video) ? video : `https://www.youtube.com/embed/${video}`);
+                setVideoUri(
+                  /^https?:\/\//i.test(video) ? video : `https://www.youtube.com/embed/${video}`,
+                );
               }}
               style={styles.videoButton}
             >
@@ -170,24 +200,78 @@ export default function HeroSkillsSection({ skills }: Props) {
           )}
         </View>
       </View>
-      <ToastAwareModal visible={!!videoUri} animationType="fade" transparent onRequestClose={() => setVideoUri(null)}>
+      <ToastAwareModal
+        visible={!!videoUri}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setVideoUri(null)}
+      >
         <View style={styles.videoOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setVideoUri(null)} />
           <View style={styles.videoModal}>
-            <TouchableOpacity accessibilityLabel="إغلاق" style={styles.videoClose} onPress={() => setVideoUri(null)}><Ionicons name="close" size={28} color={theme.textPrimary} /></TouchableOpacity>
+            <TouchableOpacity
+              accessibilityLabel="إغلاق"
+              style={styles.videoClose}
+              onPress={() => setVideoUri(null)}
+            >
+              <Ionicons name="close" size={28} color={theme.textPrimary} />
+            </TouchableOpacity>
             {isConnected === false ? (
               <View style={styles.videoFallback}>
-                <Text style={styles.videoFallbackText}>لا يوجد اتصال بالإنترنت لتشغيل الفيديو.</Text>
+                <Text style={styles.videoFallbackText}>
+                  لا يوجد اتصال بالإنترنت لتشغيل الفيديو.
+                </Text>
               </View>
             ) : null}
-            {isConnected !== false && videoUri && Platform.OS === "web" && React.createElement(
-              (videoUri.toLowerCase().includes(".mp4") ? "video" : "iframe") as React.ElementType,
-              videoUri.toLowerCase().includes(".mp4")
-                ? { src: videoUri, controls: true, autoPlay: true, playsInline: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", backgroundColor: "#000" } }
-                : { src: videoUri, allow: "autoplay; fullscreen; picture-in-picture", allowFullScreen: true, onError: () => setVideoError(true), style: { width: "100%", height: "100%", border: 0, backgroundColor: "#000" } },
+            {isConnected !== false &&
+              videoUri &&
+              Platform.OS === "web" &&
+              React.createElement(
+                (videoUri.toLowerCase().includes(".mp4") ? "video" : "iframe") as React.ElementType,
+                videoUri.toLowerCase().includes(".mp4")
+                  ? {
+                      src: videoUri,
+                      controls: true,
+                      autoPlay: true,
+                      playsInline: true,
+                      onError: () => setVideoError(true),
+                      style: { width: "100%", height: "100%", backgroundColor: "#000" },
+                    }
+                  : {
+                      src: videoUri,
+                      allow: "autoplay; fullscreen; picture-in-picture",
+                      allowFullScreen: true,
+                      onError: () => setVideoError(true),
+                      style: { width: "100%", height: "100%", border: 0, backgroundColor: "#000" },
+                    },
+              )}
+            {isConnected !== false && videoUri && NativeWebView && (
+              <NativeWebView
+                source={
+                  videoUri.toLowerCase().includes(".mp4")
+                    ? {
+                        html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>`,
+                      }
+                    : { uri: videoUri }
+                }
+                style={styles.videoPlayer}
+                allowsFullscreenVideo
+                allowsInlineMediaPlayback
+                mediaPlaybackRequiresUserAction={false}
+                onError={() => setVideoError(true)}
+                onMessage={(event: { nativeEvent: { data: string } }) => {
+                  if (event.nativeEvent.data === "video-error") setVideoError(true);
+                }}
+              />
             )}
-            {isConnected !== false && videoUri && NativeWebView && <NativeWebView source={videoUri.toLowerCase().includes(".mp4") ? { html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>` } : { uri: videoUri }} style={styles.videoPlayer} allowsFullscreenVideo allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} onError={() => setVideoError(true)} onMessage={(event: { nativeEvent: { data: string } }) => { if (event.nativeEvent.data === "video-error") setVideoError(true); }} />}
-            {videoError && videoUri && <View style={styles.videoFallback}><Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text><TouchableOpacity onPress={() => void Linking.openURL(videoUri)}><Text style={styles.videoFallbackLink}>فتح الفيديو</Text></TouchableOpacity></View>}
+            {videoError && videoUri && (
+              <View style={styles.videoFallback}>
+                <Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text>
+                <TouchableOpacity onPress={() => void Linking.openURL(videoUri)}>
+                  <Text style={styles.videoFallbackLink}>فتح الفيديو</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         </View>
       </ToastAwareModal>
@@ -196,7 +280,10 @@ export default function HeroSkillsSection({ skills }: Props) {
 }
 
 function formatCooldown(value: unknown): string {
-  const text = decodeUnicodeEscapes(String(value ?? "")).replace(/^\s*\d+\s*\u2022\s*/, "").replace(/^CD\s*/i, "").trim();
+  const text = decodeUnicodeEscapes(String(value ?? ""))
+    .replace(/^\s*\d+\s*\u2022\s*/, "")
+    .replace(/^CD\s*/i, "")
+    .trim();
   const numeric = text.match(/^(\d+(?:\.\d+)?)(\s*(?:ms|milliseconds?))?$/i);
   if (!numeric) return text;
   const amount = Number(numeric[1]);
@@ -205,8 +292,10 @@ function formatCooldown(value: unknown): string {
 }
 
 function getSkillTypeLabel(skill: ReturnType<typeof getHeroSkills>[number], index: number): string {
-  if (skill.isPassive || skill.skillType?.toLowerCase() === "passive") return "\u0643\u0627\u0645\u0646\u0629";
-  if (skill.isUlt || ["ultimate", "ult"].includes(skill.skillType?.toLowerCase() || "")) return "\u0642\u0635\u0648\u0649";
+  if (skill.isPassive || skill.skillType?.toLowerCase() === "passive")
+    return "\u0643\u0627\u0645\u0646\u0629";
+  if (skill.isUlt || ["ultimate", "ult"].includes(skill.skillType?.toLowerCase() || ""))
+    return "\u0642\u0635\u0648\u0649";
   if (skill.skillType?.toLowerCase() === "morph") return "\u062a\u062d\u0648\u0644";
   return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
 }
@@ -375,13 +464,58 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       lineHeight: 22,
     },
-    videoButton: { flexDirection: "row-reverse", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: theme.primary, borderRadius: RADIUS.chip, paddingHorizontal: 14, paddingVertical: 9 },
+    videoButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 7,
+      marginTop: 12,
+      backgroundColor: theme.primary,
+      borderRadius: RADIUS.chip,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+    },
     videoButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
-    videoOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.88)", justifyContent: "center", padding: 16 },
-    videoModal: { width: "100%", aspectRatio: 16 / 10, backgroundColor: "#000", borderRadius: RADIUS.card, overflow: "hidden" },
+    videoOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.88)",
+      justifyContent: "center",
+      padding: 16,
+    },
+    videoModal: {
+      width: "100%",
+      aspectRatio: 16 / 10,
+      backgroundColor: "#000",
+      borderRadius: RADIUS.card,
+      overflow: "hidden",
+    },
     videoPlayer: { flex: 1, backgroundColor: "#000" },
-    videoFallback: { position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", gap: 8, backgroundColor: "rgba(0,0,0,0.8)", padding: 12, borderRadius: RADIUS.chip },
+    videoFallback: {
+      position: "absolute",
+      left: 12,
+      right: 12,
+      bottom: 12,
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: "rgba(0,0,0,0.8)",
+      padding: 12,
+      borderRadius: RADIUS.chip,
+    },
     videoFallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
-    videoFallbackLink: { ...TYPOGRAPHY.caption, color: theme.accent, textDecorationLine: "underline" },
-    videoClose: { position: "absolute", zIndex: 2, right: 8, top: 8, width: 42, height: 42, borderRadius: RADIUS.pill, backgroundColor: theme.inkPill, alignItems: "center", justifyContent: "center" },
+    videoFallbackLink: {
+      ...TYPOGRAPHY.caption,
+      color: theme.accent,
+      textDecorationLine: "underline",
+    },
+    videoClose: {
+      position: "absolute",
+      zIndex: 2,
+      right: 8,
+      top: 8,
+      width: 42,
+      height: 42,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.inkPill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
   });

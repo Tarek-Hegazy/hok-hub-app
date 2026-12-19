@@ -50,9 +50,7 @@ const TabBarButton = ({
   if (isFocused) {
     finalIconName = baseIconName;
   } else {
-    finalIconName = `${baseIconName}-outline` as React.ComponentProps<
-      typeof Ionicons
-    >["name"];
+    finalIconName = `${baseIconName}-outline` as React.ComponentProps<typeof Ionicons>["name"];
   }
 
   const tint = isFocused ? theme.barActive : theme.barIdle;
@@ -68,7 +66,9 @@ const TabBarButton = ({
         <Ionicons name={finalIconName} size={23} color={tint} />
         {badgeCount && badgeCount > 0 ? (
           <View style={[styles.countBadge, { backgroundColor: "#B93A3A" }]}>
-            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>{badgeCount > 99 ? "99+" : badgeCount}</Text>
+            <Text style={[styles.countBadgeText, { color: theme.onImage }]}>
+              {badgeCount > 99 ? "99+" : badgeCount}
+            </Text>
           </View>
         ) : badge ? (
           <View style={[styles.dotBadge, { backgroundColor: theme.error }]} />
@@ -77,7 +77,9 @@ const TabBarButton = ({
       <Text style={[styles.tabLabel, { color: tint }]} numberOfLines={1}>
         {label}
       </Text>
-      <View style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]} />
+      <View
+        style={[styles.activeDot, { backgroundColor: isFocused ? theme.barActive : "transparent" }]}
+      />
     </TouchableOpacity>
   );
 };
@@ -171,7 +173,9 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         .eq("status", "pending")
         .order("created_at", { ascending: false })
         .limit(1);
-      const newestRequestAt = newestRequest?.[0]?.created_at ? String(newestRequest[0].created_at) : "";
+      const newestRequestAt = newestRequest?.[0]?.created_at
+        ? String(newestRequest[0].created_at)
+        : "";
       const requestsSeen = myTeam?.id
         ? await AsyncStorage.getItem(`team-requests-seen-${myTeam.id}`)
         : null;
@@ -185,7 +189,11 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     // Reading the chat or the requests screen must clear the dot immediately,
     // not on the next 30s tick.
     const unsubscribe = onTeamBadgesChanged(() => void check());
-    return () => { cancelled = true; clearInterval(timer); unsubscribe(); };
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, [session?.user.id, state.index]);
 
   const isDark = mode === "dark";
@@ -200,7 +208,11 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         end={{ x: 1, y: 0 }}
         style={styles.topRule}
       />
-      {isDark ? <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} /> : <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />}
+      {isDark ? (
+        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} />
+      ) : (
+        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />
+      )}
 
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton

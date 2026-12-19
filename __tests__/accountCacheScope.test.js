@@ -19,8 +19,12 @@ describe("كاش مربوط بالحساب", () => {
   });
 
   test("رسايل نفس الفريق بتتخزن منفصلة لكل حساب", async () => {
-    await saveCache(CACHE_KEYS.teamMessages("user-a", "team-1"), [{ id: "a1", message: "من الحساب أ" }]);
-    await saveCache(CACHE_KEYS.teamMessages("user-b", "team-1"), [{ id: "b1", message: "من الحساب ب" }]);
+    await saveCache(CACHE_KEYS.teamMessages("user-a", "team-1"), [
+      { id: "a1", message: "من الحساب أ" },
+    ]);
+    await saveCache(CACHE_KEYS.teamMessages("user-b", "team-1"), [
+      { id: "b1", message: "من الحساب ب" },
+    ]);
 
     await expect(readCache(CACHE_KEYS.teamMessages("user-a", "team-1"))).resolves.toEqual([
       { id: "a1", message: "من الحساب أ" },

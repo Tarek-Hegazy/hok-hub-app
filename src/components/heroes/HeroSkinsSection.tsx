@@ -17,42 +17,158 @@ export default function HeroSkinsSection({ hero }: { hero: any }) {
   const skins: Skin[] = Array.isArray(hero?.hero_skins) ? hero.hero_skins : [];
   const wallpapers: Wallpaper[] = Array.isArray(hero?.wallpapers) ? hero.wallpapers : [];
   if (!skins.length && !wallpapers.length) return null;
-  const items = (tab === "skins"
-    ? skins.map((s) => ({ url: s.url || "", name: s.name_ar || s.name_en || "" }))
-    : wallpapers.map((w) => ({ url: w.url || "", name: w.title || "" }))).filter((i) => i.url);
+  const items = (
+    tab === "skins"
+      ? skins.map((s) => ({ url: s.url || "", name: s.name_ar || s.name_en || "" }))
+      : wallpapers.map((w) => ({ url: w.url || "", name: w.title || "" }))
+  ).filter((i) => i.url);
   return (
     <CollapsibleSection title="الأزياء والخلفيات">
-        <View>
-          <View style={{ flexDirection: "row-reverse", gap: 8, marginBottom: 12 }}>
-            {([["skins", `الأزياء (${skins.length})`], ["wallpapers", `الخلفيات (${wallpapers.length})`]] as const).map(([key, label]) => (
-              <TouchableOpacity key={key} onPress={() => setTab(key)} style={{
-                paddingHorizontal: 16, paddingVertical: 7, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline,
+      <View>
+        <View style={{ flexDirection: "row-reverse", gap: 8, marginBottom: 12 }}>
+          {(
+            [
+              ["skins", `الأزياء (${skins.length})`],
+              ["wallpapers", `الخلفيات (${wallpapers.length})`],
+            ] as const
+          ).map(([key, label]) => (
+            <TouchableOpacity
+              key={key}
+              onPress={() => setTab(key)}
+              style={{
+                paddingHorizontal: 16,
+                paddingVertical: 7,
+                borderRadius: RADIUS.pill,
+                borderWidth: BORDER.hairline,
                 borderColor: tab === key ? theme.primary : theme.border,
                 backgroundColor: tab === key ? theme.primary : theme.surfaceElevated,
-              }}>
-                <Text style={{ color: tab === key ? theme.onPrimary : theme.textSecondary, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row-reverse", gap: 10, paddingBottom: 4 }}>
-            {items.map((item, idx) => (
-              <TouchableOpacity key={idx} onPress={() => setSelected(item)} style={{ width: 210, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border }}>
-                <ImageWithFallback uri={item.url} offlineHint noCache style={{ width: "100%", height: 130 }} contentFit="cover" />
-                <Text numberOfLines={1} style={{ color: theme.textPrimary, fontSize: 12, fontFamily: APP_FONT.semibold, textAlign: "right", paddingHorizontal: 10, paddingVertical: 8 }}>{item.name}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+              }}
+            >
+              <Text
+                style={{
+                  color: tab === key ? theme.onPrimary : theme.textSecondary,
+                  fontFamily: APP_FONT.semibold,
+                  fontSize: 13,
+                }}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
-      <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: 16 }}>
-          <TouchableOpacity onPress={() => setSelected(null)} accessibilityRole="button" accessibilityLabel="إغلاق" style={{ position: "absolute", top: 48, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: RADIUS.xl, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ flexDirection: "row-reverse", gap: 10, paddingBottom: 4 }}
+        >
+          {items.map((item, idx) => (
+            <TouchableOpacity
+              key={idx}
+              onPress={() => setSelected(item)}
+              style={{
+                width: 210,
+                borderRadius: RADIUS.card,
+                overflow: "hidden",
+                backgroundColor: theme.surfaceElevated,
+                borderWidth: BORDER.hairline,
+                borderColor: theme.border,
+              }}
+            >
+              <ImageWithFallback
+                uri={item.url}
+                offlineHint
+                noCache
+                style={{ width: "100%", height: 130 }}
+                contentFit="cover"
+              />
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: theme.textPrimary,
+                  fontSize: 12,
+                  fontFamily: APP_FONT.semibold,
+                  textAlign: "right",
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                }}
+              >
+                {item.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+      <Modal
+        visible={!!selected}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelected(null)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.92)",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setSelected(null)}
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق"
+            style={{
+              position: "absolute",
+              top: 48,
+              left: 16,
+              zIndex: 2,
+              width: 40,
+              height: 40,
+              borderRadius: RADIUS.xl,
+              backgroundColor: "rgba(255,255,255,0.15)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
             <Ionicons name="close" size={22} color="#FFFFFF" />
           </TouchableOpacity>
-          {selected && <ImageWithFallback uri={selected.url} offlineHint noCache style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }} contentFit="contain" />}
-          <Text style={{ color: "#FFFFFF", fontSize: 16, fontFamily: APP_FONT.bold, textAlign: "center", marginTop: 14 }}>{selected?.name}</Text>
-          <TouchableOpacity onPress={() => selected && Linking.openURL(selected.url)} style={{ marginTop: 14, alignSelf: "center", flexDirection: "row-reverse", gap: 8, alignItems: "center", backgroundColor: theme.primary, paddingHorizontal: 22, paddingVertical: 11, borderRadius: RADIUS.pill }}>
+          {selected && (
+            <ImageWithFallback
+              uri={selected.url}
+              offlineHint
+              noCache
+              style={{ width: "100%", height: "62%", borderRadius: RADIUS.lg }}
+              contentFit="contain"
+            />
+          )}
+          <Text
+            style={{
+              color: "#FFFFFF",
+              fontSize: 16,
+              fontFamily: APP_FONT.bold,
+              textAlign: "center",
+              marginTop: 14,
+            }}
+          >
+            {selected?.name}
+          </Text>
+          <TouchableOpacity
+            onPress={() => selected && Linking.openURL(selected.url)}
+            style={{
+              marginTop: 14,
+              alignSelf: "center",
+              flexDirection: "row-reverse",
+              gap: 8,
+              alignItems: "center",
+              backgroundColor: theme.primary,
+              paddingHorizontal: 22,
+              paddingVertical: 11,
+              borderRadius: RADIUS.pill,
+            }}
+          >
             <Ionicons name="download-outline" size={19} color={theme.onPrimary} />
-            <Text style={{ color: theme.onPrimary, fontFamily: APP_FONT.bold, fontSize: 14 }}>تحميل</Text>
+            <Text style={{ color: theme.onPrimary, fontFamily: APP_FONT.bold, fontSize: 14 }}>
+              تحميل
+            </Text>
           </TouchableOpacity>
         </View>
       </Modal>

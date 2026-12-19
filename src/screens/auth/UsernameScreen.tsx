@@ -18,10 +18,13 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import AppLoader from "../../components/shared/AppLoader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
+import {
+  USERNAME_ALLOWED_PATTERN,
+  USERNAME_MAX_LENGTH,
+  sanitizeUsernameInput,
+} from "../../utils/username";
 import { uploadImageAnywhere } from "../../lib/storage";
 import { showAppAlert } from "../../lib/appAlert";
-
 
 export default function UsernameScreen() {
   const { theme } = useTheme();
@@ -44,10 +47,7 @@ export default function UsernameScreen() {
     // 1. طلب صلاحية
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      showAppAlert(
-        "صلاحية مرفوضة",
-        "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.",
-      );
+      showAppAlert("صلاحية مرفوضة", "نحتاج إلى صلاحية الوصول لمعرض الصور لاختيار صورة.");
       return;
     }
 
@@ -96,9 +96,9 @@ export default function UsernameScreen() {
       if (oldAvatarUrl) {
         try {
           const oldFilePath = oldAvatarUrl.split("/avatars/")[1];
-          if (oldFilePath?.startsWith(`${user.id}/`)) await supabase.storage.from("avatars").remove([oldFilePath]);
-        } catch {
-        }
+          if (oldFilePath?.startsWith(`${user.id}/`))
+            await supabase.storage.from("avatars").remove([oldFilePath]);
+        } catch {}
       }
 
       // --- رفع الصورة الجديدة ---
@@ -109,7 +109,10 @@ export default function UsernameScreen() {
         webp: "image/webp",
         heic: "image/heic",
       };
-      if (image.mimeType && !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())) {
+      if (
+        image.mimeType &&
+        !Object.values(allowedImageTypes).includes(image.mimeType.toLowerCase())
+      ) {
         throw new Error("نوع ملف الصورة غير مدعوم.");
       }
 
@@ -131,7 +134,10 @@ export default function UsernameScreen() {
 
   useEffect(() => {
     if (!localUsername && user?.email) {
-      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH);
+      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(
+        0,
+        USERNAME_MAX_LENGTH,
+      );
       setLocalUsername(initialUsername);
     }
   }, [user, localUsername]);
@@ -180,12 +186,16 @@ export default function UsernameScreen() {
         }
         if (message.includes("USERNAME_INVALID")) {
           setLoading(false);
-          setValidationError("الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.");
+          setValidationError(
+            "الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.",
+          );
           return;
         }
         if (message.includes("USERNAME_LOCKED")) {
           setLoading(false);
-          setValidationError("تقدر تحدد اسمك مرة واحدة من هنا. لو محتاج تغيّره، غيّره من شاشة الحساب.");
+          setValidationError(
+            "تقدر تحدد اسمك مرة واحدة من هنا. لو محتاج تغيّره، غيّره من شاشة الحساب.",
+          );
           return;
         }
         throw rpcError;
@@ -240,9 +250,7 @@ export default function UsernameScreen() {
           placeholderTextColor={theme.textSecondary}
           autoCapitalize="none"
         />
-        {validationError && (
-          <Text style={styles.errorText}>{validationError}</Text>
-        )}
+        {validationError && <Text style={styles.errorText}>{validationError}</Text>}
 
         <TouchableOpacity
           style={styles.button}

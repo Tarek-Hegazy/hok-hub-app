@@ -37,7 +37,9 @@ export default function ProfileStats({ profile, theme }: Props) {
     <View style={styles.stats}>
       {cards.map((card) => (
         <View key={card.label} style={styles.stat}>
-          <Text style={styles.lbl} numberOfLines={1}>{card.label}</Text>
+          <Text style={styles.lbl} numberOfLines={1}>
+            {card.label}
+          </Text>
           <MarqueeText text={card.value} style={styles.val} />
         </View>
       ))}

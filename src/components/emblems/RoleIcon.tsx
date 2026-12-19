@@ -34,7 +34,10 @@ export function roleIconKey(rawName: string): string {
 /** يحوّل id صف الأركانا (assassin_arcana) لمفتاح الأيقونة المحلية، أو null. */
 export function arcanaIconKey(rawId?: string | null): string | null {
   if (!rawId) return null;
-  const key = rawId.trim().toLowerCase().replace(/_arcana$/, "");
+  const key = rawId
+    .trim()
+    .toLowerCase()
+    .replace(/_arcana$/, "");
   return ARCANA_ICONS[key] ? key : null;
 }
 
@@ -50,7 +53,18 @@ export default function RoleIcon({
   const arcanaKey = arcanaIconKey(id);
   const source = arcanaKey ? ARCANA_ICONS[arcanaKey] : ICONS[roleIconKey(name)];
   return (
-    <View style={[style, { backgroundColor: "#14213D", borderRadius: 999, alignItems: "center", justifyContent: "center", overflow: "hidden" }]}>
+    <View
+      style={[
+        style,
+        {
+          backgroundColor: "#14213D",
+          borderRadius: 999,
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+        },
+      ]}
+    >
       <Image source={source} style={{ width: "78%", height: "78%" }} resizeMode="contain" />
     </View>
   );

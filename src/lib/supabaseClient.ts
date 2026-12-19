@@ -8,15 +8,11 @@ import { createClient } from "@supabase/supabase-js";
 import { trackedFetch } from "./networkHealth";
 
 // استيراد المفاتيح بأمان من ملف .env باستخدام react-native-dotenv
-import {
-  SUPABASE_URL as ENV_SUPABASE_URL,
-  SUPABASE_ANON_KEY as ENV_SUPABASE_ANON_KEY,
-} from "@env";
+import { SUPABASE_URL as ENV_SUPABASE_URL, SUPABASE_ANON_KEY as ENV_SUPABASE_ANON_KEY } from "@env";
 
 // نسخة الويب (Vercel) بتقرأ من EXPO_PUBLIC_*، والموبايل محلياً من .env
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? ENV_SUPABASE_URL;
-const SUPABASE_ANON_KEY =
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ENV_SUPABASE_ANON_KEY;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ENV_SUPABASE_ANON_KEY;
 
 // التأكد من أن المفاتيح موجودة
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {

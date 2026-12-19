@@ -5,13 +5,15 @@
 // بتشتغل على UTF-8 صح (النصوص العربية بتتحوّل لبايتات قبل الحساب).
 
 const SHIFTS = [
-  7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-  5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-  4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-  6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+  7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14,
+  20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6,
+  10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
 ];
 
-const K = Array.from({ length: 64 }, (_, index) => Math.floor(Math.abs(Math.sin(index + 1)) * 4294967296) | 0);
+const K = Array.from(
+  { length: 64 },
+  (_, index) => Math.floor(Math.abs(Math.sin(index + 1)) * 4294967296) | 0,
+);
 
 function utf8Bytes(input: string): number[] {
   const bytes: number[] = [];
@@ -28,7 +30,7 @@ function utf8Bytes(input: string): number[] {
         0xf0 | (code >> 18),
         0x80 | ((code >> 12) & 0x3f),
         0x80 | ((code >> 6) & 0x3f),
-        0x80 | (code & 0x3f)
+        0x80 | (code & 0x3f),
       );
     }
   }
@@ -36,7 +38,7 @@ function utf8Bytes(input: string): number[] {
 }
 
 function rotateLeft(value: number, bits: number): number {
-  return ((value << bits) | (value >>> (32 - bits))) | 0;
+  return (value << bits) | (value >>> (32 - bits)) | 0;
 }
 
 function wordToHex(word: number): string {
@@ -52,7 +54,16 @@ export function md5(input: string): string {
   const bitLength = bytes.length * 8;
   bytes.push(0x80);
   while (bytes.length % 64 !== 56) bytes.push(0);
-  bytes.push(bitLength & 0xff, (bitLength >>> 8) & 0xff, (bitLength >>> 16) & 0xff, (bitLength >>> 24) & 0xff, 0, 0, 0, 0);
+  bytes.push(
+    bitLength & 0xff,
+    (bitLength >>> 8) & 0xff,
+    (bitLength >>> 16) & 0xff,
+    (bitLength >>> 24) & 0xff,
+    0,
+    0,
+    0,
+    0,
+  );
 
   let a0 = 0x67452301;
   let b0 = 0xefcdab89;
@@ -63,7 +74,8 @@ export function md5(input: string): string {
     const chunk = new Array<number>(16).fill(0);
     for (let index = 0; index < 16; index += 1) {
       const base = offset + index * 4;
-      chunk[index] = bytes[base] | (bytes[base + 1] << 8) | (bytes[base + 2] << 16) | (bytes[base + 3] << 24);
+      chunk[index] =
+        bytes[base] | (bytes[base + 1] << 8) | (bytes[base + 2] << 16) | (bytes[base + 3] << 24);
     }
 
     let a = a0;

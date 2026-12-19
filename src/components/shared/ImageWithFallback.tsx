@@ -12,9 +12,7 @@ import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 const placeholderImage = require("../../assets/images/placeholder.png");
 
 // --- 1. دالة "المترجم" الجديدة ---
-const convertResizeModeToContentFit = (
-  resizeMode?: ImageProps["resizeMode"],
-): ImageContentFit => {
+const convertResizeModeToContentFit = (resizeMode?: ImageProps["resizeMode"]): ImageContentFit => {
   switch (resizeMode) {
     case "stretch":
       return "fill";
@@ -73,11 +71,16 @@ export default function ImageWithFallback({
   useEffect(() => {
     let alive = true;
     setCachedUri(null);
-    if (!uri) return () => { alive = false; };
+    if (!uri)
+      return () => {
+        alive = false;
+      };
     void getCachedImageUri(uri).then((local) => {
       if (alive && local) setCachedUri(local);
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [uri]);
 
   const resolvedUri = cachedUri ?? uri;
@@ -89,7 +92,8 @@ export default function ImageWithFallback({
     setLoadedOnce(false);
   }, [uri, attempt]);
 
-  const source = !isInvalidAvatarUrl(resolvedUri) && !hasLoadError ? { uri: resolvedUri! } : placeholderImage;
+  const source =
+    !isInvalidAvatarUrl(resolvedUri) && !hasLoadError ? { uri: resolvedUri! } : placeholderImage;
 
   // بديل أوفلاين: طبقة فوق الصورة بتفضل ظاهرة لحد ما الصورة تتحمّل فعلًا.
   // مش معتمدين على onError (مش موثوق على الويب) ولا على حالة الشبكة.
@@ -130,7 +134,11 @@ export default function ImageWithFallback({
           onPress={() => setAttempt((value) => value + 1)}
           accessibilityRole="button"
           accessibilityLabel="إعادة تحميل الصورة"
-          style={[StyleSheet.absoluteFill, styles.offlineHint, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          style={[
+            StyleSheet.absoluteFill,
+            styles.offlineHint,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
         >
           <Ionicons name="cloud-offline-outline" size={18} color={theme.textMuted} />
           <Text style={[styles.offlineHintText, { color: theme.textMuted }]}>محتاج نت</Text>

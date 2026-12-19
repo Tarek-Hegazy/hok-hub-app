@@ -2,10 +2,7 @@
 
 import React from "react";
 import { useSelector } from "react-redux";
-import {
-  createNativeStackNavigator,
-  NativeStackHeaderProps,
-} from "@react-navigation/native-stack";
+import { createNativeStackNavigator, NativeStackHeaderProps } from "@react-navigation/native-stack";
 import TabNavigator from "./TabNavigator";
 import CustomHeader from "../components/shared/CustomHeader";
 
@@ -70,288 +67,284 @@ export default function StackNavigator() {
 
   return (
     <View style={{ flex: 1 }}>
-    <Stack.Navigator
-      screenOptions={{
-        header: (props: NativeStackHeaderProps) => {
-          const title = props.options.title;
-          const canGoBack = props.navigation.canGoBack();
-          return (
-            <CustomHeader
-              title={title}
-              // showMenu={!canGoBack}
-              canGoBack={canGoBack}
-              showNotifications={props.route.name === "Tabs"}
-              notificationUnread={props.route.name === "Tabs" && hasUnreadUpdates}
-              onNotificationPress={() => props.navigation.navigate("Updates")}
-            />
-          );
-        },
-      }}
-    >
-      <Stack.Screen
-        name="Tabs"
-        component={TabNavigator}
-        options={({ route }) => ({
-          headerShown: (getFocusedRouteNameFromRoute(route) ?? "الرئيسية") === "الرئيسية",
-        })}
-      />
-      <Stack.Screen
-        name="Updates"
-        component={UpdatesFeedScreen}
-        options={{ title: "\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a" }}
-      />
-
-      {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
-      <Stack.Screen
-        name="About"
-        component={AboutScreen}
-        options={{ title: "عن التطبيق" }}
-      />
-      <Stack.Screen
-        name="Contact"
-        component={ContactScreen}
-        options={{ title: "تواصل معنا" }}
-      />
-      <Stack.Screen
-        name="Suggestions"
-        component={SuggestionsScreen}
-        options={{ title: "الاقتراحات" }}
-      />
-
-      {/* V-- إضافة الشاشات الجديدة هنا --V */}
-      <Stack.Screen
-        name="PrivacyPolicy"
-        component={PrivacyPolicyScreen}
-        options={{ title: "سياسة الخصوصية" }}
-      />
-      <Stack.Screen
-        name="TermsOfService"
-        component={TermsOfServiceScreen}
-        options={{ title: "الشروط والأحكام" }}
-      />
-      <Stack.Screen
-        name="HeroesList"
-        component={HeroesListScreen}
-        options={{ title: "الأبطال" }}
-      />
-      <Stack.Screen name="TierList" component={TierListScreen} options={{ title: "تير ليست موسم 16" }} />
-      <Stack.Screen name="RedeemCodes" component={RedeemCodesScreen} options={{ title: "أكواد الاسترداد" }} />
-      <Stack.Screen name="BuildCompare" component={BuildCompareScreen} options={{ title: "مقارنة البيلدات" }} />
+      <Stack.Navigator
+        screenOptions={{
+          header: (props: NativeStackHeaderProps) => {
+            const title = props.options.title;
+            const canGoBack = props.navigation.canGoBack();
+            return (
+              <CustomHeader
+                title={title}
+                // showMenu={!canGoBack}
+                canGoBack={canGoBack}
+                showNotifications={props.route.name === "Tabs"}
+                notificationUnread={props.route.name === "Tabs" && hasUnreadUpdates}
+                onNotificationPress={() => props.navigation.navigate("Updates")}
+              />
+            );
+          },
+        }}
+      >
         <Stack.Screen
-        name="HeroRanking"
-        component={HeroRankingScreen}
-        options={{ title: "ترتيب الأبطال" }}
-      />
-      <Stack.Screen
-        name="ItemsList"
-        component={ItemsListScreen}
-        options={{ title: "المعدات" }}
-      />
-      <Stack.Screen
-        name="SpellsList"
-        component={SpellsListScreen}
-        options={{ title: "التعويذات" }}
-      />
-      <Stack.Screen
-        name="EmblemsList"
-        component={EmblemsListScreen}
-        // The screen draws the mockups' stack header itself.
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="HeroDetail"
-        component={HeroDetailScreen}
-        // يمكننا إضافة هيدر مخصص هنا لاحقًا
-        options={{ headerShown: false, headerTitle: "تفاصيل البطل" }}
-      />
-      <Stack.Screen
-        name="EquipmentDetail"
-        component={EquipmentDetailScreen}
-        options={{ headerShown: false }} // 👈 مهم لإخفاء الهيدر الافتراضي (لأنك عملت هيدر ثابت بنفسك)
-      />
-      <Stack.Screen
-        name="OffersList"
-        component={OffersListScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="OfferDetail"
-        component={OfferDetailScreen}
-        options={{ title: "تفاصيل العرض" }}
-      />
-      <Stack.Screen
-        name="AccountMarket"
-        component={AccountMarketScreen}
-        options={{ title: "عروض شركاء" }}
-      />
-      <Stack.Screen
-        name="AccountOfferDetail"
-        component={AccountOfferDetailScreen}
-        options={{ title: "تفاصيل الحساب" }}
-      />
-      <Stack.Screen
-        name="AccountOfferForm"
-        component={AccountOfferFormScreen}
-        options={{ title: "عرضي للبيع" }}
-      />
-      <Stack.Screen
-        name="TeamDetail"
-        component={TeamDetailScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="AdminDashboard"
-        component={AdminDashboardScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="AdminStats" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="stats.view">
-            <AdminStatsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="sections.view">
-            <AdminSectionViewsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminMessages" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="messages.manage">
-            <AdminMessagesScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminReports" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="reports.manage">
-            <AdminReportsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminAppErrors" options={{ headerShown: false }}>
-        {() => (
-          // نفس صلاحية البلاغات: سجل الأخطاء جزء من متابعة مشاكل المستخدمين،
-          // ومفيش مفتاح صلاحية مستقل ليه في الكتالوج دلوقتي.
-          <AdminRouteGuard permissionKey="reports.manage">
-            <AdminAppErrorsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminUsers" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="users.manage">
-            <AdminUsersScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminCustomization" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="customization.edit">
-            <AdminCustomizationScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen
-        name="LiveTournament"
-        component={LiveTournamentScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="ExploreMore"
-        component={ExploreMoreScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="AdminPosts" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="posts.moderate">
-            <AdminPostsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminHeroContent" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_heroes">
-            <AdminHeroContentScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminCarousel" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_carousel">
-            <AdminCarouselScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminFreeScreen" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_free_screen">
-            <AdminFreeScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen
-        name="FreeScreen"
-        component={FreeScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="AdminTierList" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_tierlist">
-            <AdminTierListScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminPermissions" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="permissions.manage">
-            <AdminPermissionsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminSections" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_sections">
-            <AdminSectionsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen name="AdminUiStrings" options={{ headerShown: false }}>
-        {() => (
-          <AdminRouteGuard permissionKey="ui.edit_strings">
-            <AdminUiStringsScreen />
-          </AdminRouteGuard>
-        )}
-      </Stack.Screen>
-      <Stack.Screen
-        name="ChangePassword"
-        component={ChangePasswordScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="AccountSettings"
-        component={AccountSettingsScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="DeleteAccount"
-        component={DeleteAccountScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="DataRequest"
-        component={DataRequestScreen}
-        options={{ title: "طلب نسخة من بياناتك" }}
-      />
-      <Stack.Screen
-        name="ShopManagement"
-        component={ShopManagementScreen}
-        options={{ title: "إدارة عرضي" }}
-      />
-    </Stack.Navigator>
+          name="Tabs"
+          component={TabNavigator}
+          options={({ route }) => ({
+            headerShown: (getFocusedRouteNameFromRoute(route) ?? "الرئيسية") === "الرئيسية",
+          })}
+        />
+        <Stack.Screen
+          name="Updates"
+          component={UpdatesFeedScreen}
+          options={{ title: "\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a" }}
+        />
+
+        {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
+        <Stack.Screen name="About" component={AboutScreen} options={{ title: "عن التطبيق" }} />
+        <Stack.Screen name="Contact" component={ContactScreen} options={{ title: "تواصل معنا" }} />
+        <Stack.Screen
+          name="Suggestions"
+          component={SuggestionsScreen}
+          options={{ title: "الاقتراحات" }}
+        />
+
+        {/* V-- إضافة الشاشات الجديدة هنا --V */}
+        <Stack.Screen
+          name="PrivacyPolicy"
+          component={PrivacyPolicyScreen}
+          options={{ title: "سياسة الخصوصية" }}
+        />
+        <Stack.Screen
+          name="TermsOfService"
+          component={TermsOfServiceScreen}
+          options={{ title: "الشروط والأحكام" }}
+        />
+        <Stack.Screen
+          name="HeroesList"
+          component={HeroesListScreen}
+          options={{ title: "الأبطال" }}
+        />
+        <Stack.Screen
+          name="TierList"
+          component={TierListScreen}
+          options={{ title: "تير ليست موسم 16" }}
+        />
+        <Stack.Screen
+          name="RedeemCodes"
+          component={RedeemCodesScreen}
+          options={{ title: "أكواد الاسترداد" }}
+        />
+        <Stack.Screen
+          name="BuildCompare"
+          component={BuildCompareScreen}
+          options={{ title: "مقارنة البيلدات" }}
+        />
+        <Stack.Screen
+          name="HeroRanking"
+          component={HeroRankingScreen}
+          options={{ title: "ترتيب الأبطال" }}
+        />
+        <Stack.Screen name="ItemsList" component={ItemsListScreen} options={{ title: "المعدات" }} />
+        <Stack.Screen
+          name="SpellsList"
+          component={SpellsListScreen}
+          options={{ title: "التعويذات" }}
+        />
+        <Stack.Screen
+          name="EmblemsList"
+          component={EmblemsListScreen}
+          // The screen draws the mockups' stack header itself.
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="HeroDetail"
+          component={HeroDetailScreen}
+          // يمكننا إضافة هيدر مخصص هنا لاحقًا
+          options={{ headerShown: false, headerTitle: "تفاصيل البطل" }}
+        />
+        <Stack.Screen
+          name="EquipmentDetail"
+          component={EquipmentDetailScreen}
+          options={{ headerShown: false }} // 👈 مهم لإخفاء الهيدر الافتراضي (لأنك عملت هيدر ثابت بنفسك)
+        />
+        <Stack.Screen
+          name="OffersList"
+          component={OffersListScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="OfferDetail"
+          component={OfferDetailScreen}
+          options={{ title: "تفاصيل العرض" }}
+        />
+        <Stack.Screen
+          name="AccountMarket"
+          component={AccountMarketScreen}
+          options={{ title: "عروض شركاء" }}
+        />
+        <Stack.Screen
+          name="AccountOfferDetail"
+          component={AccountOfferDetailScreen}
+          options={{ title: "تفاصيل الحساب" }}
+        />
+        <Stack.Screen
+          name="AccountOfferForm"
+          component={AccountOfferFormScreen}
+          options={{ title: "عرضي للبيع" }}
+        />
+        <Stack.Screen
+          name="TeamDetail"
+          component={TeamDetailScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="AdminDashboard"
+          component={AdminDashboardScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="AdminStats" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="stats.view">
+              <AdminStatsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="sections.view">
+              <AdminSectionViewsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminMessages" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="messages.manage">
+              <AdminMessagesScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminReports" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="reports.manage">
+              <AdminReportsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminAppErrors" options={{ headerShown: false }}>
+          {() => (
+            // نفس صلاحية البلاغات: سجل الأخطاء جزء من متابعة مشاكل المستخدمين،
+            // ومفيش مفتاح صلاحية مستقل ليه في الكتالوج دلوقتي.
+            <AdminRouteGuard permissionKey="reports.manage">
+              <AdminAppErrorsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminUsers" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="users.manage">
+              <AdminUsersScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminCustomization" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="customization.edit">
+              <AdminCustomizationScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen
+          name="LiveTournament"
+          component={LiveTournamentScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ExploreMore"
+          component={ExploreMoreScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="AdminPosts" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="posts.moderate">
+              <AdminPostsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminHeroContent" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_heroes">
+              <AdminHeroContentScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminCarousel" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_carousel">
+              <AdminCarouselScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminFreeScreen" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_free_screen">
+              <AdminFreeScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="FreeScreen" component={FreeScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="AdminTierList" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_tierlist">
+              <AdminTierListScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminPermissions" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="permissions.manage">
+              <AdminPermissionsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminSections" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_sections">
+              <AdminSectionsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen name="AdminUiStrings" options={{ headerShown: false }}>
+          {() => (
+            <AdminRouteGuard permissionKey="ui.edit_strings">
+              <AdminUiStringsScreen />
+            </AdminRouteGuard>
+          )}
+        </Stack.Screen>
+        <Stack.Screen
+          name="ChangePassword"
+          component={ChangePasswordScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="AccountSettings"
+          component={AccountSettingsScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="DeleteAccount"
+          component={DeleteAccountScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="DataRequest"
+          component={DataRequestScreen}
+          options={{ title: "طلب نسخة من بياناتك" }}
+        />
+        <Stack.Screen
+          name="ShopManagement"
+          component={ShopManagementScreen}
+          options={{ title: "إدارة عرضي" }}
+        />
+      </Stack.Navigator>
       <LiveTournamentNotice />
     </View>
   );

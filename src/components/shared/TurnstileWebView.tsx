@@ -126,7 +126,13 @@ export default function TurnstileWebView({ onToken, themeMode = "dark", resetKey
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    wrap: { alignItems: "center", justifyContent: "center", marginTop: 16, marginBottom: 4, minHeight: 86 },
+    wrap: {
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 16,
+      marginBottom: 4,
+      minHeight: 86,
+    },
     web: { width: 320, height: 86, backgroundColor: "transparent" },
     failRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 4 },
     failText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, writingDirection: "rtl" },

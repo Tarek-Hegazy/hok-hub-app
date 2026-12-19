@@ -69,12 +69,41 @@ export default function BuildCompareScreen() {
 
   const slots = (build: (Item | null)[], side: "a" | "b", title: string) => (
     <View style={{ flex: 1 }}>
-      <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold, fontSize: 15, textAlign: "center", marginBottom: 8 }}>{title}</Text>
+      <Text
+        style={{
+          color: theme.primary,
+          fontFamily: APP_FONT.bold,
+          fontSize: 15,
+          textAlign: "center",
+          marginBottom: 8,
+        }}
+      >
+        {title}
+      </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
         {build.map((item, i) => (
-          <TouchableOpacity key={i} onPress={() => setPick({ side, index: i })} accessibilityRole="button" accessibilityLabel="اختيار عنصر"
-            style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: theme.primary, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            {item ? <ImageWithFallback uri={item.image_url} style={{ width: 48, height: 48 }} /> : <Ionicons name="add" size={20} color={theme.primary} />}
+          <TouchableOpacity
+            key={i}
+            onPress={() => setPick({ side, index: i })}
+            accessibilityRole="button"
+            accessibilityLabel="اختيار عنصر"
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: theme.primary,
+              backgroundColor: theme.surface,
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
+            }}
+          >
+            {item ? (
+              <ImageWithFallback uri={item.image_url} style={{ width: 48, height: 48 }} />
+            ) : (
+              <Ionicons name="add" size={20} color={theme.primary} />
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -88,42 +117,144 @@ export default function BuildCompareScreen() {
           {slots(a, "a", "البيلد الأول")}
           {slots(b, "b", "البيلد الثاني")}
         </View>
-        <View style={{ marginTop: 18, backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.border, padding: 14 }}>
-          <View style={{ flexDirection: "row-reverse", justifyContent: "space-between", paddingVertical: 6 }}>
-            <Text style={{ color: ta.cost >= tb.cost ? theme.primary : theme.textSecondary, fontFamily: APP_FONT.bold }}>{ta.cost}</Text>
-            <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>التكلفة الكلية</Text>
-            <Text style={{ color: tb.cost >= ta.cost ? theme.primary : theme.textSecondary, fontFamily: APP_FONT.bold }}>{tb.cost}</Text>
+        <View
+          style={{
+            marginTop: 18,
+            backgroundColor: theme.surface,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: theme.border,
+            padding: 14,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row-reverse",
+              justifyContent: "space-between",
+              paddingVertical: 6,
+            }}
+          >
+            <Text
+              style={{
+                color: ta.cost >= tb.cost ? theme.primary : theme.textSecondary,
+                fontFamily: APP_FONT.bold,
+              }}
+            >
+              {ta.cost}
+            </Text>
+            <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>
+              التكلفة الكلية
+            </Text>
+            <Text
+              style={{
+                color: tb.cost >= ta.cost ? theme.primary : theme.textSecondary,
+                fontFamily: APP_FONT.bold,
+              }}
+            >
+              {tb.cost}
+            </Text>
           </View>
           {statNames.map((name) => {
-            const va = ta.map.get(name); const vb = tb.map.get(name);
-            const fmt = (v?: { value: number; pct: boolean }) => v ? `${v.value}${v.pct ? "%" : ""}` : "0";
+            const va = ta.map.get(name);
+            const vb = tb.map.get(name);
+            const fmt = (v?: { value: number; pct: boolean }) =>
+              v ? `${v.value}${v.pct ? "%" : ""}` : "0";
             return (
-              <View key={name} style={{ flexDirection: "row-reverse", justifyContent: "space-between", paddingVertical: 6, borderTopWidth: 1, borderTopColor: theme.border }}>
-                <Text style={{ color: (va?.value || 0) >= (vb?.value || 0) ? "#4ADE80" : theme.textSecondary, fontFamily: APP_FONT.bold }}>{fmt(va)}</Text>
-                <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>{name}</Text>
-                <Text style={{ color: (vb?.value || 0) >= (va?.value || 0) ? "#4ADE80" : theme.textSecondary, fontFamily: APP_FONT.bold }}>{fmt(vb)}</Text>
+              <View
+                key={name}
+                style={{
+                  flexDirection: "row-reverse",
+                  justifyContent: "space-between",
+                  paddingVertical: 6,
+                  borderTopWidth: 1,
+                  borderTopColor: theme.border,
+                }}
+              >
+                <Text
+                  style={{
+                    color: (va?.value || 0) >= (vb?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    fontFamily: APP_FONT.bold,
+                  }}
+                >
+                  {fmt(va)}
+                </Text>
+                <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>
+                  {name}
+                </Text>
+                <Text
+                  style={{
+                    color: (vb?.value || 0) >= (va?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    fontFamily: APP_FONT.bold,
+                  }}
+                >
+                  {fmt(vb)}
+                </Text>
               </View>
             );
           })}
-          {!statNames.length ? <Text style={{ color: theme.textSecondary, fontFamily: APP_FONT.regular, textAlign: "center" }}>اختار معدات للبيلدين وهتظهر المقارنة هنا</Text> : null}
+          {!statNames.length ? (
+            <Text
+              style={{
+                color: theme.textSecondary,
+                fontFamily: APP_FONT.regular,
+                textAlign: "center",
+              }}
+            >
+              اختار معدات للبيلدين وهتظهر المقارنة هنا
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
       <Modal visible={!!pick} animationType="slide" onRequestClose={() => setPick(null)}>
         <View style={{ flex: 1, backgroundColor: theme.background, padding: 15 }}>
-          <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.bold, fontSize: 17, textAlign: "right", marginBottom: 12 }}>اختر معدة</Text>
-          <FlatList data={items} keyExtractor={(i) => String(i.id)} numColumns={4}
+          <Text
+            style={{
+              color: theme.textPrimary,
+              fontFamily: APP_FONT.bold,
+              fontSize: 17,
+              textAlign: "right",
+              marginBottom: 12,
+            }}
+          >
+            اختر معدة
+          </Text>
+          <FlatList
+            data={items}
+            keyExtractor={(i) => String(i.id)}
+            numColumns={4}
             renderItem={({ item }) => (
-              <TouchableOpacity style={{ flex: 1, alignItems: "center", margin: 6 }} onPress={() => {
-                if (!pick) return;
-                const setter = pick.side === "a" ? setA : setB;
-                setter((prev) => prev.map((x, i) => (i === pick.index ? item : x)));
-                setPick(null);
-              }}>
-                <ImageWithFallback uri={item.image_url} style={{ width: 56, height: 56, borderRadius: 14 }} />
-                <Text numberOfLines={2} style={{ color: theme.textSecondary, fontFamily: APP_FONT.regular, fontSize: 11, textAlign: "center", marginTop: 4 }}>{ar(item.name)}</Text>
+              <TouchableOpacity
+                style={{ flex: 1, alignItems: "center", margin: 6 }}
+                onPress={() => {
+                  if (!pick) return;
+                  const setter = pick.side === "a" ? setA : setB;
+                  setter((prev) => prev.map((x, i) => (i === pick.index ? item : x)));
+                  setPick(null);
+                }}
+              >
+                <ImageWithFallback
+                  uri={item.image_url}
+                  style={{ width: 56, height: 56, borderRadius: 14 }}
+                />
+                <Text
+                  numberOfLines={2}
+                  style={{
+                    color: theme.textSecondary,
+                    fontFamily: APP_FONT.regular,
+                    fontSize: 11,
+                    textAlign: "center",
+                    marginTop: 4,
+                  }}
+                >
+                  {ar(item.name)}
+                </Text>
               </TouchableOpacity>
-            )} />
-          <TouchableOpacity onPress={() => setPick(null)} style={{ padding: 14, alignItems: "center" }}>
+            )}
+          />
+          <TouchableOpacity
+            onPress={() => setPick(null)}
+            style={{ padding: 14, alignItems: "center" }}
+          >
             <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>إلغاء</Text>
           </TouchableOpacity>
         </View>

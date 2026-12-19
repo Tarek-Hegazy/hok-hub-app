@@ -21,9 +21,7 @@ import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaff
 import AuthField from "../../components/auth/AuthField";
 
 const LoginSchema = Yup.object().shape({
-  email: Yup.string()
-    .email("صيغة بريد إلكتروني غير صالحة")
-    .required("البريد الإلكتروني مطلوب"),
+  email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
   password: Yup.string().required("كلمة المرور مطلوبة"),
 });
 
@@ -99,7 +97,7 @@ export default function AuthScreen() {
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
         onBlur={formik.handleBlur("email")}
-        error={formik.touched.email ? formik.errors.email ?? null : null}
+        error={formik.touched.email ? (formik.errors.email ?? null) : null}
       />
       <AuthField
         label="كلمة المرور"
@@ -108,7 +106,7 @@ export default function AuthScreen() {
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
         onBlur={formik.handleBlur("password")}
-        error={formik.touched.password ? formik.errors.password ?? null : null}
+        error={formik.touched.password ? (formik.errors.password ?? null) : null}
       />
 
       <TouchableOpacity
@@ -140,7 +138,11 @@ export default function AuthScreen() {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.google} onPress={() => void handleGoogleSignIn()} accessibilityRole="button">
+      <TouchableOpacity
+        style={styles.google}
+        onPress={() => void handleGoogleSignIn()}
+        accessibilityRole="button"
+      >
         <Ionicons name="logo-google" size={16} color={theme.textMuted} />
         <Text style={styles.googleText}>أو المتابعة باستخدام جوجل</Text>
       </TouchableOpacity>

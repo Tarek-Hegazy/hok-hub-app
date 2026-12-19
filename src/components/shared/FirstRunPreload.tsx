@@ -56,7 +56,9 @@ const PRELOAD_STEPS: PreloadStep[] = [
     run: async (dispatch) => {
       await dispatch(fetchSections(null)).unwrap();
       await dispatch(fetchCarousel(null)).unwrap();
-      void dispatch(fetchHokFeed(null)).unwrap().catch(() => undefined);
+      void dispatch(fetchHokFeed(null))
+        .unwrap()
+        .catch(() => undefined);
       const { data, error } = await supabase
         .from("equipment")
         .select("id,name,image_url,cost,attributes");
@@ -64,8 +66,16 @@ const PRELOAD_STEPS: PreloadStep[] = [
       if (data && data.length) await saveCache(CACHE_KEYS.buildCompareItems, data);
     },
   },
-  { id: "heroes", label: "أسماء الأبطال", run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()) },
-  { id: "events", label: "الأحداث", run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()) },
+  {
+    id: "heroes",
+    label: "أسماء الأبطال",
+    run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()),
+  },
+  {
+    id: "events",
+    label: "الأحداث",
+    run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()),
+  },
   {
     id: "codes",
     label: "الأكواد",
@@ -124,7 +134,9 @@ export default function FirstRunPreload() {
         // كل خطوة مسموح لها بالمتبقي من الـ١٠ ثواني بس.
         await Promise.race([
           step.run(dispatch),
-          new Promise((_resolve, reject) => setTimeout(() => reject(new Error("preload-timeout")), remaining)),
+          new Promise((_resolve, reject) =>
+            setTimeout(() => reject(new Error("preload-timeout")), remaining),
+          ),
         ]);
         done[step.id] = true;
         finished += 1;
@@ -209,7 +221,9 @@ export default function FirstRunPreload() {
     if (phase !== "done" && phase !== "partial") return;
     const delay = phase === "partial" ? 2600 : 150;
     const timer = setTimeout(() => {
-      Animated.timing(fade, { toValue: 0, duration: 220, useNativeDriver: true }).start(() => setPhase("idle"));
+      Animated.timing(fade, { toValue: 0, duration: 220, useNativeDriver: true }).start(() =>
+        setPhase("idle"),
+      );
     }, delay);
     return () => clearTimeout(timer);
   }, [phase, fade]);

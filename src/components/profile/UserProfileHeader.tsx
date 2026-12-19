@@ -25,7 +25,11 @@ import UserName from "../shared/UserName";
 import { isAdminAccount } from "../shared/AdminIdentity";
 import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
-import { ACCOUNT_TYPE_LABELS, getAccountTypeNameColors, getCommunityAccountType } from "../../constants/communityRoles";
+import {
+  ACCOUNT_TYPE_LABELS,
+  getAccountTypeNameColors,
+  getCommunityAccountType,
+} from "../../constants/communityRoles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
@@ -112,34 +116,36 @@ export default function UserProfileHeader({
           />
 
           {editable && (
-          <TouchableOpacity
-            style={styles.settingsIcon}
-            onPress={onSettingsPress}
-            accessibilityRole="button"
-            accessibilityLabel="تعديل معلومات اللعب"
-          >
-            <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.settingsIcon}
+              onPress={onSettingsPress}
+              accessibilityRole="button"
+              accessibilityLabel="تعديل معلومات اللعب"
+            >
+              <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
           )}
           {editable && (
-          <TouchableOpacity
-            style={styles.editBackgroundIcon}
-            onPress={onBackgroundPress}
-            accessibilityRole="button"
-            accessibilityLabel="تغيير الخلفية"
-          >
-            <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.editBackgroundIcon}
+              onPress={onBackgroundPress}
+              accessibilityRole="button"
+              accessibilityLabel="تغيير الخلفية"
+            >
+              <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
           )}
 
           <View style={styles.avatarGlow} pointerEvents="none" />
 
           <View style={styles.userInfoContainer}>
-            <TouchableOpacity
-              onPress={onAvatarPress}
-              style={styles.avatarRing}
-            >
-              <UserAvatar avatarUri={profile.avatar_url} border={null} size={72} showBorder={false} />
+            <TouchableOpacity onPress={onAvatarPress} style={styles.avatarRing}>
+              <UserAvatar
+                avatarUri={profile.avatar_url}
+                border={null}
+                size={72}
+                showBorder={false}
+              />
             </TouchableOpacity>
 
             <View style={styles.userInfoText}>
@@ -151,7 +157,11 @@ export default function UserProfileHeader({
                     name={profile.username}
                     accountType={profile.account_type}
                     bold={adminIdentity}
-                    style={[styles.username, { fontFamily: usernameFont }, adminIdentity ? adminNameStyle : null]}
+                    style={[
+                      styles.username,
+                      { fontFamily: usernameFont },
+                      adminIdentity ? adminNameStyle : null,
+                    ]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.65}

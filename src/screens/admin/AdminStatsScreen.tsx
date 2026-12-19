@@ -84,7 +84,7 @@ export default function AdminStatsScreen() {
                 <View style={styles.iconWrap}>
                   <Ionicons name={card.icon} size={18} color={theme.primary} />
                 </View>
-                <Text style={styles.value}>{stats ? stats[card.key] ?? 0 : 0}</Text>
+                <Text style={styles.value}>{stats ? (stats[card.key] ?? 0) : 0}</Text>
                 <Text style={styles.label}>{card.label}</Text>
               </View>
             ))}

@@ -21,7 +21,12 @@ export default function SplashScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.background },
+    container: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.background,
+    },
     logo: { width: 160, height: 160, resizeMode: "contain", borderRadius: 80 },
     spinner: { marginTop: 24 },
     // سطر التحميل يفضل أوضح من جملة الذكر، فبيبقى أكبر واحد بالخط العريض.

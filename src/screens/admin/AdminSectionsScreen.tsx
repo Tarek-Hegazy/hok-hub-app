@@ -90,7 +90,9 @@ function SectionRow({ section }: { section: SectionDef }) {
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>{section.title}</Text>
         <Text style={styles.rowDesc}>{section.description}</Text>
-        <Text style={styles.rowKeys}>{section.permissionKey} · {section.editKey}</Text>
+        <Text style={styles.rowKeys}>
+          {section.permissionKey} · {section.editKey}
+        </Text>
       </View>
       <View style={styles.rowActions}>
         {canEdit ? null : (
@@ -117,7 +119,6 @@ function SectionRow({ section }: { section: SectionDef }) {
     </View>
   );
 }
-
 
 // ---------------------------------------------------------------------------
 // ظهور وترتيب كروت «استكشف الأقسام» في الرئيسية — بيتحفظ في home_sections
@@ -192,7 +193,11 @@ function HomeSectionsPanel() {
               accessibilityLabel={`تحريك ${section.title_ar} لفوق`}
               style={[styles.orderButton, index === 0 ? styles.orderButtonOff : null]}
             >
-              <Ionicons name="chevron-up" size={15} color={index === 0 ? theme.textMuted : theme.primary} />
+              <Ionicons
+                name="chevron-up"
+                size={15}
+                color={index === 0 ? theme.textMuted : theme.primary}
+              />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => void move(section, "down")}
@@ -245,7 +250,8 @@ export default function AdminSectionsScreen() {
         <View style={styles.noteBanner}>
           <Ionicons name="information-circle-outline" size={16} color={theme.primary} />
           <Text style={styles.noteText}>
-            السويتشات بتتظبط من «تعديل الصلاحيات». هنا بتشوف الأقسام اللي التعديل فيها متاح لك وتفتح محررها.
+            السويتشات بتتظبط من «تعديل الصلاحيات». هنا بتشوف الأقسام اللي التعديل فيها متاح لك وتفتح
+            محررها.
           </Text>
         </View>
 
@@ -305,7 +311,12 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 6,
     },
     homeSectionText: { flex: 1, minWidth: 0, gap: 2 },
-    homeSectionActions: { flexDirection: "row-reverse", alignItems: "center", gap: 6, flexShrink: 0 },
+    homeSectionActions: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      flexShrink: 0,
+    },
     orderButton: {
       width: 32,
       height: 32,

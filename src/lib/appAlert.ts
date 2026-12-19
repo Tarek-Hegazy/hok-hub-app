@@ -27,11 +27,7 @@ function emit() {
   listeners.forEach((listener) => listener(current));
 }
 
-export function showAppAlert(
-  title: string,
-  message?: string,
-  buttons?: AppAlertButton[],
-) {
+export function showAppAlert(title: string, message?: string, buttons?: AppAlertButton[]) {
   const next: AppAlertOptions = { title, message, buttons };
   // لو فيه تنبيه مفتوح، الجديد يستنى دوره بدل ما يقطعه.
   if (current) {
@@ -47,9 +43,7 @@ export function dismissAppAlert() {
   emit();
 }
 
-export function subscribeAppAlert(
-  listener: (alert: AppAlertOptions | null) => void,
-) {
+export function subscribeAppAlert(listener: (alert: AppAlertOptions | null) => void) {
   listeners.add(listener);
   listener(current);
   return () => {

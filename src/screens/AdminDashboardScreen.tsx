@@ -59,7 +59,7 @@ export default function AdminDashboardScreen() {
   useFocusEffect(
     useCallback(() => {
       void loadCounts();
-    }, [loadCounts])
+    }, [loadCounts]),
   );
 
   const onRefresh = async () => {

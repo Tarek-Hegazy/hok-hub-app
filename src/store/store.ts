@@ -48,8 +48,7 @@ import {
 // سبب وقوف الـprefetch عند ١١٠ بطل). فبنتجاهلها هنا، وبتتحفظ في
 // IndexedDB (الويب) / ملفات (الموبايل) عن طريق offlineStore.
 const heroesTransform = createTransform<Record<string, unknown>, Record<string, unknown>>(
-  (inbound, key) =>
-    key === "heroes" ? { ...inbound, details: {}, detailStatus: {} } : inbound,
+  (inbound, key) => (key === "heroes" ? { ...inbound, details: {}, detailStatus: {} } : inbound),
   (outbound) => outbound,
   { whitelist: ["heroes"] },
 );

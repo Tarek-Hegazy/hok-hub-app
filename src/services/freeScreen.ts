@@ -75,21 +75,23 @@ export async function setFreeBlockVisible(id: string, visible: boolean): Promise
 }
 
 /** تحريك بلوك خطوة لفوق أو تحت بتبديل الترتيب مع اللي جنبه. */
-export async function moveFreeBlock(blocks: FreeBlock[], id: string, direction: -1 | 1): Promise<void> {
+export async function moveFreeBlock(
+  blocks: FreeBlock[],
+  id: string,
+  direction: -1 | 1,
+): Promise<void> {
   const index = blocks.findIndex((block) => block.id === id);
   const target = index + direction;
   if (index < 0 || target < 0 || target >= blocks.length) return;
   const a = blocks[index];
   const b = blocks[target];
-  const { error } = await supabase
-    .from("free_screen_blocks")
-    .upsert(
-      [
-        { id: a.id, sort_order: b.sort_order, updated_at: new Date().toISOString() },
-        { id: b.id, sort_order: a.sort_order, updated_at: new Date().toISOString() },
-      ],
-      { onConflict: "id" }
-    );
+  const { error } = await supabase.from("free_screen_blocks").upsert(
+    [
+      { id: a.id, sort_order: b.sort_order, updated_at: new Date().toISOString() },
+      { id: b.id, sort_order: a.sort_order, updated_at: new Date().toISOString() },
+    ],
+    { onConflict: "id" },
+  );
   if (error) throw new Error(error.message);
 }
 

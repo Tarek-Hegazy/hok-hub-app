@@ -4,7 +4,10 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { parseSkillDescription } from "./heroData";
 
-interface Props { description: unknown; style?: TextStyle }
+interface Props {
+  description: unknown;
+  style?: TextStyle;
+}
 
 export default function SkillDescriptionText({ description, style }: Props) {
   const { theme } = useTheme();

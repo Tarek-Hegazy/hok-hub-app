@@ -17,10 +17,7 @@ interface Props {
   counterNotes?: Equipment["counter_notes"];
 }
 
-export default function EquipmentCounteredBy({
-  counteredBy,
-  counterNotes,
-}: Props) {
+export default function EquipmentCounteredBy({ counteredBy, counterNotes }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
@@ -28,11 +25,12 @@ export default function EquipmentCounteredBy({
   if (!counteredBy) return null;
 
   const { items, heroes, effects, description } = counteredBy;
-  const heroIds = resolveEquipmentHeroIds(heroes?.map((heroItem) => heroItem.name), allHeroes);
+  const heroIds = resolveEquipmentHeroIds(
+    heroes?.map((heroItem) => heroItem.name),
+    allHeroes,
+  );
   const hasAnyData =
-    (items && items.length > 0) ||
-    heroIds.length > 0 ||
-    (effects && effects.length > 0);
+    (items && items.length > 0) || heroIds.length > 0 || (effects && effects.length > 0);
 
   if (!hasAnyData) {
     return null;
@@ -66,7 +64,12 @@ export default function EquipmentCounteredBy({
 
       {heroIds.length > 0 && (
         <View style={styles.subSection}>
-          <EquipmentHeroRadialDiagram heroIds={heroIds} label={"\u0645\u0636\u0627\u062f \u0645\u0646"} color={theme.error} icon="shield-outline" />
+          <EquipmentHeroRadialDiagram
+            heroIds={heroIds}
+            label={"\u0645\u0636\u0627\u062f \u0645\u0646"}
+            color={theme.error}
+            icon="shield-outline"
+          />
         </View>
       )}
 

@@ -62,12 +62,7 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
-import React, {
-  Component,
-  ErrorInfo,
-  ReactNode,
-  useEffect,
-} from "react";
+import React, { Component, ErrorInfo, ReactNode, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
@@ -75,11 +70,7 @@ import OfflineAppBar from "./src/components/shared/OfflineAppBar";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
-import {
-  APP_FONT,
-  APP_FONT_ALIASES,
-  APP_FONT_ASSETS,
-} from "./src/theme/typography";
+import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -117,9 +108,7 @@ function PresenceManager() {
     const beat = async () => {
       try {
         if (!deviceId) {
-          const AsyncStorage = (
-            await import("@react-native-async-storage/async-storage")
-          ).default;
+          const AsyncStorage = (await import("@react-native-async-storage/async-storage")).default;
           deviceId = await AsyncStorage.getItem("hokhub-device-id");
           if (!deviceId) {
             deviceId = `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
@@ -178,7 +167,6 @@ function RealtimeManager() {
   const user = useSelector((state: RootState) => state.auth.session?.user);
 
   useEffect(() => {
-
     // مصفوفة لتخزين كل القنوات لسهولة التنظيف
     const allChannels: RealtimeChannel[] = [];
 
@@ -196,10 +184,12 @@ function RealtimeManager() {
               const row = payload.eventType === "DELETE" ? payload.old : payload.new;
               const videoId = typeof row.video_id === "string" ? row.video_id : null;
               if (!videoId) return;
-              dispatch(applyVideoViewCount({
-                videoId,
-                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-              }));
+              dispatch(
+                applyVideoViewCount({
+                  videoId,
+                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+                }),
+              );
             },
           )
           .subscribe(),
@@ -215,10 +205,12 @@ function RealtimeManager() {
               const row = payload.eventType === "DELETE" ? payload.old : payload.new;
               const sectionKey = typeof row.section_key === "string" ? row.section_key : null;
               if (!sectionKey) return;
-              dispatch(applySectionViewCount({
-                sectionKey,
-                count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-              }));
+              dispatch(
+                applySectionViewCount({
+                  sectionKey,
+                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
+                }),
+              );
             },
           )
           .subscribe(),
@@ -280,11 +272,15 @@ function RealtimeManager() {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "profiles", filter: `id=eq.${user.id}` },
-        () => { void dispatch(fetchProfile({ user: signedInUser, lastSync: null })); },
+        () => {
+          void dispatch(fetchProfile({ user: signedInUser, lastSync: null }));
+        },
       )
       .subscribe();
 
-    return () => { void supabase.removeChannel(profileChannel); };
+    return () => {
+      void supabase.removeChannel(profileChannel);
+    };
   }, [dispatch, user?.id]);
 
   return null;
@@ -345,9 +341,7 @@ export default function App() {
     <AppErrorBoundary>
       <Provider store={store}>
         <PersistGate
-          loading={
-            <View style={{ flex: 1, backgroundColor: darkColors.background }} />
-          }
+          loading={<View style={{ flex: 1, backgroundColor: darkColors.background }} />}
           persistor={persistor}
         >
           <ThemeProvider>
@@ -368,10 +362,7 @@ interface AppErrorBoundaryState {
   error: Error | null;
 }
 
-class AppErrorBoundary extends Component<
-  { children: ReactNode },
-  AppErrorBoundaryState
-> {
+class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBoundaryState> {
   state: AppErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
@@ -393,11 +384,11 @@ class AppErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <View style={startupStyles.error}>
-          <Text style={startupStyles.errorTitle}>
-            لم يتمكن HOK Hub من التحميل
-          </Text>
+          <Text style={startupStyles.errorTitle}>لم يتمكن HOK Hub من التحميل</Text>
           <Text selectable style={startupStyles.errorMessage}>
-            {String(this.state.error?.message ?? "حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.")}
+            {String(
+              this.state.error?.message ?? "حدث خطأ أثناء تحميل التطبيق. يرجى المحاولة مرة أخرى.",
+            )}
           </Text>
           <Pressable
             style={startupStyles.retryButton}

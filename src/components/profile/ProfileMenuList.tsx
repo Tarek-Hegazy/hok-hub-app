@@ -15,10 +15,25 @@ interface Props {
 }
 
 const LINKS = [
-  { route: "About", labelKey: "profile.about", label: "عن التطبيق", icon: "information-circle-outline" },
+  {
+    route: "About",
+    labelKey: "profile.about",
+    label: "عن التطبيق",
+    icon: "information-circle-outline",
+  },
   { route: "Contact", labelKey: "profile.contact", label: "تواصل معنا", icon: "mail-outline" },
-  { route: "PrivacyPolicy", labelKey: "profile.privacy", label: "سياسة الخصوصية", icon: "shield-checkmark-outline" },
-  { route: "TermsOfService", labelKey: "profile.terms", label: "الشروط والأحكام", icon: "document-text-outline" },
+  {
+    route: "PrivacyPolicy",
+    labelKey: "profile.privacy",
+    label: "سياسة الخصوصية",
+    icon: "shield-checkmark-outline",
+  },
+  {
+    route: "TermsOfService",
+    labelKey: "profile.terms",
+    label: "الشروط والأحكام",
+    icon: "document-text-outline",
+  },
 ] as const;
 
 const PROFILE_STRINGS: Record<string, string> = {
@@ -31,7 +46,7 @@ const PROFILE_STRINGS: Record<string, string> = {
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
   const isAdmin = useSelector(
-    (state: RootState) => state.profile.profile?.account_type === "ADMIN"
+    (state: RootState) => state.profile.profile?.account_type === "ADMIN",
   );
   const isLoggedIn = useSelector((state: RootState) => !!state.auth.session);
   const strings = useUiStrings(PROFILE_STRINGS);

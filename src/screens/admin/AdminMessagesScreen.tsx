@@ -67,7 +67,7 @@ export default function AdminMessagesScreen() {
   const markRead = async (item: AdminFeedback) => {
     if (item.is_read) return;
     setMessages((current) =>
-      current.map((row) => (row.id === item.id ? { ...row, is_read: true } : row))
+      current.map((row) => (row.id === item.id ? { ...row, is_read: true } : row)),
     );
     await supabase.rpc("admin_mark_feedback_read", { p_id: item.id });
   };
@@ -108,9 +108,7 @@ export default function AdminMessagesScreen() {
                   </Text>
                 </View>
                 {!item.is_read ? <View style={styles.dot} /> : null}
-                <Text style={styles.date}>
-                  {formatDateTime(item.created_at)}
-                </Text>
+                <Text style={styles.date}>{formatDateTime(item.created_at)}</Text>
               </View>
               <Text style={styles.sender}>
                 {item.username ?? "زائر"}
@@ -162,7 +160,12 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    hint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center", marginTop: SPACING.xl },
+    hint: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: SPACING.xl,
+    },
     errorRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

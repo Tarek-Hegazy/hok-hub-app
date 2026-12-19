@@ -18,7 +18,11 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { RootState } from "../../store/store";
 import { AppNavigationProp } from "../../navigation/types";
-import { getCurrentAuthProvider, updatePassword, verifyCurrentPassword } from "../../services/authService";
+import {
+  getCurrentAuthProvider,
+  updatePassword,
+  verifyCurrentPassword,
+} from "../../services/authService";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
 
@@ -38,7 +42,9 @@ export default function ChangePasswordScreen() {
   const [provider, setProvider] = useState<string | null>(null);
 
   useEffect(() => {
-    getCurrentAuthProvider().then(setProvider).catch(() => setProvider(null));
+    getCurrentAuthProvider()
+      .then(setProvider)
+      .catch(() => setProvider(null));
   }, []);
 
   const isPasswordAccount = provider === null || provider === "email";
@@ -86,13 +92,13 @@ export default function ChangePasswordScreen() {
   };
 
   if (done) {
-  if (isConnected === false) {
-    return (
-      <ScreenContainer>
-        <NoInternetState />
-      </ScreenContainer>
-    );
-  }
+    if (isConnected === false) {
+      return (
+        <ScreenContainer>
+          <NoInternetState />
+        </ScreenContainer>
+      );
+    }
 
     return (
       <AuthScaffold

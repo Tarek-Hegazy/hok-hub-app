@@ -25,23 +25,11 @@ export default function EquipmentHeader({ item }: Props) {
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   return (
-    <View
-      style={[
-        styles.header,
-        { height: HEADER_HEIGHT + insets.top, paddingTop: insets.top },
-      ]}
-    >
+    <View style={[styles.header, { height: HEADER_HEIGHT + insets.top, paddingTop: insets.top }]}>
       {/* الجزء الأيمن: زر الرجوع */}
       <View style={styles.sideContainer}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons
-            name="chevron-forward-outline"
-            size={24}
-            color={theme.primary}
-          />
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Ionicons name="chevron-forward-outline" size={24} color={theme.primary} />
         </TouchableOpacity>
       </View>
 
@@ -50,7 +38,9 @@ export default function EquipmentHeader({ item }: Props) {
         <Text style={styles.headerItemName} numberOfLines={2}>
           {decodeUnicodeEscapes(item.name?.ar)}
         </Text>
-        <Text style={styles.headerEnglishName} numberOfLines={1}>{decodeUnicodeEscapes(item.name?.en)}</Text>
+        <Text style={styles.headerEnglishName} numberOfLines={1}>
+          {decodeUnicodeEscapes(item.name?.en)}
+        </Text>
       </View>
 
       {/* الجزء الأيسر: الصورة */}

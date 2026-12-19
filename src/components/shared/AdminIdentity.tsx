@@ -16,7 +16,11 @@ import { getAccountTypeTextColor } from "../../services/accountTypeStyles";
 export const ADMIN_IDENTITY_VARIANT: "a" | "b" = "a";
 
 export function isAdminAccount(accountType?: string | null): boolean {
-  return String(accountType ?? "").trim().toUpperCase() === "ADMIN";
+  return (
+    String(accountType ?? "")
+      .trim()
+      .toUpperCase() === "ADMIN"
+  );
 }
 
 /** #RGB / #RRGGBB → نفس اللون بشفافية، عشان الهالة تطلع خفيفة من غير لون جديد. */
@@ -26,7 +30,13 @@ export function withAlpha(color: string, alpha: number): string {
   const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
   if (!hex) return value;
   const raw = hex[1];
-  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  const full =
+    raw.length === 3
+      ? raw
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : raw;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
   const b = parseInt(full.slice(4, 6), 16);
@@ -72,7 +82,6 @@ export function getAdminHaloStyle(theme: ThemeColors): ViewStyle {
 /** أحمر دموي مقروء على البانر الغامق (4.6:1 على أغمق سكريم). */
 export const ADMIN_NAME_ON_IMAGE = "#E0564C";
 
-
 export function getAdminNameStyle(
   theme: ThemeColors,
   _variant: "a" | "b" = ADMIN_IDENTITY_VARIANT,
@@ -89,7 +98,11 @@ export function getAdminNameStyle(
     color,
     fontFamily: APP_FONT.bold,
     ...(onImage
-      ? { textShadowColor: "rgba(0,0,0,0.85)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }
+      ? {
+          textShadowColor: "rgba(0,0,0,0.85)",
+          textShadowOffset: { width: 0, height: 1 },
+          textShadowRadius: 6,
+        }
       : null),
   };
 }
@@ -120,4 +133,3 @@ export default function AdminRing({
   void style;
   return <>{children}</>;
 }
-

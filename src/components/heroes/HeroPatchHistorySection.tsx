@@ -40,10 +40,15 @@ function patchDate(entry: PatchEntry): string {
  * لون الشارة من نوع التغيير: تقوية / تضعيف / تعديل.
  * الألوان كلها من الثيم زي باقي الشاشات، مش من ألوان اللعبة.
  */
-function tagTone(theme: ThemeColors, tag?: PatchTag): { color: string; icon: "trending-up" | "trending-down" | "swap-horizontal" } {
+function tagTone(
+  theme: ThemeColors,
+  tag?: PatchTag,
+): { color: string; icon: "trending-up" | "trending-down" | "swap-horizontal" } {
   const text = tag?.text ?? "";
-  if (text.includes("تقوي") || text.includes("ترقية")) return { color: theme.success, icon: "trending-up" };
-  if (text.includes("تضعي") || text.includes("تخفيض") || text.includes("إنقاص")) return { color: theme.error, icon: "trending-down" };
+  if (text.includes("تقوي") || text.includes("ترقية"))
+    return { color: theme.success, icon: "trending-up" };
+  if (text.includes("تضعي") || text.includes("تخفيض") || text.includes("إنقاص"))
+    return { color: theme.error, icon: "trending-down" };
   return { color: theme.textSecondary, icon: "swap-horizontal" };
 }
 
@@ -104,7 +109,11 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    headRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+    headRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
     season: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.label,

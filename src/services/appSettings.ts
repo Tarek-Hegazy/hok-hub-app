@@ -11,10 +11,7 @@ export type AppSettings = Record<string, string>;
 
 export async function fetchAppSettings(keys: string[]): Promise<AppSettings> {
   if (!keys.length) return {};
-  const { data, error } = await supabase
-    .from("app_settings")
-    .select("key,value")
-    .in("key", keys);
+  const { data, error } = await supabase.from("app_settings").select("key,value").in("key", keys);
   if (error) return {};
   const map: AppSettings = {};
   for (const row of (data ?? []) as { key: string; value: string | null }[]) {

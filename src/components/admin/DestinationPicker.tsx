@@ -37,7 +37,9 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
   const filtered = useMemo(() => {
     const needle = search.trim();
     if (!needle) return destinations;
-    return destinations.filter((item) => item.label.includes(needle) || item.value.includes(needle));
+    return destinations.filter(
+      (item) => item.label.includes(needle) || item.value.includes(needle),
+    );
   }, [destinations, search]);
 
   const groups = useMemo(() => {
@@ -56,7 +58,12 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
         <View style={styles.sheet}>
           <View style={styles.head}>
             <Text style={styles.title}>اختر الوجهة</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق" hitSlop={8}>
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق"
+              hitSlop={8}
+            >
               <Ionicons name="close" size={18} color={theme.textMuted} />
             </TouchableOpacity>
           </View>
@@ -87,10 +94,15 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
                     >
-                      <Text style={[styles.rowLabel, active && styles.rowLabelActive]} numberOfLines={1}>
+                      <Text
+                        style={[styles.rowLabel, active && styles.rowLabelActive]}
+                        numberOfLines={1}
+                      >
                         {item.label}
                       </Text>
-                      {active ? <Ionicons name="checkmark" size={14} color={theme.primary} /> : null}
+                      {active ? (
+                        <Ionicons name="checkmark" size={14} color={theme.primary} />
+                      ) : null}
                     </TouchableOpacity>
                   );
                 })}

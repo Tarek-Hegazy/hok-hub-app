@@ -57,10 +57,7 @@ export const COMMUNITY_EVENTS_CACHE_LIMIT = 20;
 
 /** بيمسح كاش حساب معيّن (بيتنادى عند تسجيل الخروج). */
 export async function purgeUserCache(userId: string): Promise<void> {
-  await Promise.all([
-    removeCache(`teams:${userId}`),
-    removeCache(`profile:${userId}`),
-  ]);
+  await Promise.all([removeCache(`teams:${userId}`), removeCache(`profile:${userId}`)]);
   const allKeys = await AsyncStorage.getAllKeys();
   const messageKeys = allKeys.filter((key) => key.startsWith(`${PREFIX}team-messages:${userId}:`));
   if (messageKeys.length) await AsyncStorage.multiRemove(messageKeys);

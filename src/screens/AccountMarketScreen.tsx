@@ -81,9 +81,7 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
           {offer.title}
         </Text>
         <View style={styles.priceRow}>
-          <Text style={styles.cardPrice}>
-            {formatPrice(offer.price, offer.currency)}
-          </Text>
+          <Text style={styles.cardPrice}>{formatPrice(offer.price, offer.currency)}</Text>
           {!!offer.negotiable && (
             <Text style={[styles.negotiableChip, { color: "#7F5827" }]}>تفاوض</Text>
           )}
@@ -136,19 +134,19 @@ const RangeSheet = ({
   }, [visible, initialMin, initialMax]);
 
   return (
-    <ToastAwareModal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <ToastAwareModal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.sheetOverlay}>
           <TouchableWithoutFeedback>
             <View style={styles.sheetBox}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{title}</Text>
-                <TouchableOpacity style={styles.sheetClose} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
+                <TouchableOpacity
+                  style={styles.sheetClose}
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel="إغلاق"
+                >
                   <Ionicons name="close" size={20} color={theme.textSecondary} />
                 </TouchableOpacity>
               </View>
@@ -203,7 +201,6 @@ const RangeSheet = ({
     </ToastAwareModal>
   );
 };
-
 
 interface ListSheetProps {
   visible: boolean;
@@ -355,7 +352,7 @@ export default function AccountMarketScreen() {
       } else {
         setMyOfferId(null);
       }
-    }, [reload, userId])
+    }, [reload, userId]),
   );
 
   useEffect(() => {
@@ -406,11 +403,7 @@ export default function AccountMarketScreen() {
       >
         {label}
       </Text>
-      <Ionicons
-        name="chevron-down"
-        size={14}
-        color={theme.primary}
-      />
+      <Ionicons name="chevron-down" size={14} color={theme.primary} />
     </TouchableOpacity>
   );
 
@@ -432,28 +425,26 @@ export default function AccountMarketScreen() {
           {rangeButton(
             currency ? currencyByCode(currency).nameAr : "العملة",
             currency !== null,
-            () => setOpenSheet("currency")
+            () => setOpenSheet("currency"),
           )}
         </View>
         <View style={styles.filterSlot}>
           {rangeButton(
             rangeLabel("السعر", minPrice, maxPrice),
             parseNum(minPrice) !== null || parseNum(maxPrice) !== null,
-            () => setOpenSheet("price")
+            () => setOpenSheet("price"),
           )}
         </View>
         <View style={styles.filterSlot}>
           {rangeButton(
             rangeLabel("السكينز", minSkins, maxSkins),
             parseNum(minSkins) !== null || parseNum(maxSkins) !== null,
-            () => setOpenSheet("skins")
+            () => setOpenSheet("skins"),
           )}
         </View>
         <View style={styles.filterSlot}>
-          {rangeButton(
-            rankKey ? rankNameAr(rankKey) : "الرانك",
-            rankKey !== null,
-            () => setOpenSheet("rank")
+          {rangeButton(rankKey ? rankNameAr(rankKey) : "الرانك", rankKey !== null, () =>
+            setOpenSheet("rank"),
           )}
         </View>
       </View>
@@ -463,61 +454,61 @@ export default function AccountMarketScreen() {
           {/* نفس ترتيب الحالة الحقيقية: السطر التوضيحي فوق القايمة، فأول كارت
               بيفضل في مكانه لما الداتا توصل. */}
           <PartnerDisclaimer />
-          <LoadingSkeleton label="جاري تحميل الحسابات..."><AccountsSkeleton /></LoadingSkeleton>
+          <LoadingSkeleton label="جاري تحميل الحسابات...">
+            <AccountsSkeleton />
+          </LoadingSkeleton>
         </>
       ) : (
         <>
           <PartnerDisclaimer />
           <FlatList
-          automaticallyAdjustKeyboardInsets
-          keyboardShouldPersistTaps="handled"
-          data={offers}
-          keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={styles.columnWrapper}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <OfferCard offer={item} isMine={item.id === myOfferId} />
-          )}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.4}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={async () => {
-                setRefreshing(true);
-                await reload();
-                setRefreshing(false);
-              }}
-              tintColor={theme.primary}
-            />
-          }
-          ListEmptyComponent={
-            failed || currenciesFailed ? (
-              <LoadErrorState
-                message="تعذر تحميل العروض. جرّب تاني."
-                offline={isConnected === false}
-                onRetry={() => {
-                  void reload();
-                  fetchAvailableCurrencies()
-                    .then((rows) => {
-                      setCurrencies(rows);
-                      setCurrenciesFailed(false);
-                    })
-                    .catch(() => setCurrenciesFailed(true));
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+            data={offers}
+            keyExtractor={(item) => item.id}
+            numColumns={2}
+            columnWrapperStyle={styles.columnWrapper}
+            contentContainerStyle={styles.listContent}
+            renderItem={({ item }) => <OfferCard offer={item} isMine={item.id === myOfferId} />}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.4}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={async () => {
+                  setRefreshing(true);
+                  await reload();
+                  setRefreshing(false);
                 }}
+                tintColor={theme.primary}
               />
-            ) : (
-              <Text style={styles.emptyText}>
-                لا توجد عروض مطابقة حاليًا. كن أول من يعرض حسابه للبيع.
-              </Text>
-            )
-          }
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator color={theme.primary} style={{ marginVertical: 16 }} />
-            ) : null
-          }
+            }
+            ListEmptyComponent={
+              failed || currenciesFailed ? (
+                <LoadErrorState
+                  message="تعذر تحميل العروض. جرّب تاني."
+                  offline={isConnected === false}
+                  onRetry={() => {
+                    void reload();
+                    fetchAvailableCurrencies()
+                      .then((rows) => {
+                        setCurrencies(rows);
+                        setCurrenciesFailed(false);
+                      })
+                      .catch(() => setCurrenciesFailed(true));
+                  }}
+                />
+              ) : (
+                <Text style={styles.emptyText}>
+                  لا توجد عروض مطابقة حاليًا. كن أول من يعرض حسابه للبيع.
+                </Text>
+              )
+            }
+            ListFooterComponent={
+              loadingMore ? (
+                <ActivityIndicator color={theme.primary} style={{ marginVertical: 16 }} />
+              ) : null
+            }
           />
         </>
       )}
@@ -630,7 +621,12 @@ const createStyles = (theme: ThemeColors) =>
       height: 40,
     },
     filterButtonActive: { borderColor: theme.primary, backgroundColor: theme.primarySoft },
-    filterButtonText: { ...TYPOGRAPHY.caption, fontSize: 12.5, color: theme.textPrimary, flexShrink: 1 },
+    filterButtonText: {
+      ...TYPOGRAPHY.caption,
+      fontSize: 12.5,
+      color: theme.textPrimary,
+      flexShrink: 1,
+    },
     filterButtonTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
     sheetOverlay: {
       flex: 1,
@@ -736,20 +732,38 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 7,
       paddingVertical: 1,
     },
-  ownerChip: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    backgroundColor: "rgba(0,0,0,0.55)",
-    borderRadius: 999,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    maxWidth: "85%",
-  },
-    mineBadgeText: { ...TYPOGRAPHY.chip, fontSize: 11, lineHeight: 15, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    ownerChip: {
+      position: "absolute",
+      top: 8,
+      right: 8,
+      backgroundColor: "rgba(0,0,0,0.55)",
+      borderRadius: 999,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      maxWidth: "85%",
+    },
+    mineBadgeText: {
+      ...TYPOGRAPHY.chip,
+      fontSize: 11,
+      lineHeight: 15,
+      color: theme.onPrimary,
+      fontFamily: APP_FONT.bold,
+    },
     cardBody: { padding: 8, gap: 3 },
-    cardTitle: { fontFamily: APP_FONT.bold, fontSize: 11.5, lineHeight: 17, color: theme.textPrimary, textAlign: "right" },
-    cardPrice: { ...TYPOGRAPHY.bodySmall, fontSize: 13, lineHeight: 19, color: theme.primary, fontFamily: APP_FONT.bold },
+    cardTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11.5,
+      lineHeight: 17,
+      color: theme.textPrimary,
+      textAlign: "right",
+    },
+    cardPrice: {
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: 13,
+      lineHeight: 19,
+      color: theme.primary,
+      fontFamily: APP_FONT.bold,
+    },
     priceRow: {
       flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
       alignItems: "center",

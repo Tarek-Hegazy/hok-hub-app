@@ -68,9 +68,7 @@ const spellsSlice = createSlice({
       .addCase(fetchSpells.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const existingSpellsMap = new Map(
-          state.data.map((spell) => [spell.id, spell]),
-        );
+        const existingSpellsMap = new Map(state.data.map((spell) => [spell.id, spell]));
         action.payload.spells.forEach((newSpell) => {
           existingSpellsMap.set(newSpell.id, newSpell);
         });

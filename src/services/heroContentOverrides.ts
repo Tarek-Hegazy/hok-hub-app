@@ -66,7 +66,10 @@ export async function fetchHeroOverridesFor(heroId: string): Promise<HeroFieldOv
 }
 
 /** القيمة المعدّلة بتغلب الأصل. */
-export function applyHeroOverrides<T extends Hero>(hero: T, overrides?: HeroFieldOverrides | null): T {
+export function applyHeroOverrides<T extends Hero>(
+  hero: T,
+  overrides?: HeroFieldOverrides | null,
+): T {
   if (!overrides) return hero;
   const next: Record<string, unknown> = { ...(hero as unknown as Record<string, unknown>) };
   let changed = false;
@@ -75,7 +78,7 @@ export function applyHeroOverrides<T extends Hero>(hero: T, overrides?: HeroFiel
     next[field] = value;
     changed = true;
   }
-  return (changed ? (next as T) : hero);
+  return changed ? (next as T) : hero;
 }
 
 async function currentUserId(): Promise<string | null> {
@@ -92,7 +95,9 @@ export async function saveHeroOverrides(
   heroId: string,
   fields: HeroFieldOverrides,
 ): Promise<string | null> {
-  const entries = Object.entries(fields).filter(([field, value]) => isOverrideField(field) && value !== undefined);
+  const entries = Object.entries(fields).filter(
+    ([field, value]) => isOverrideField(field) && value !== undefined,
+  );
   if (!entries.length) return null;
   const updatedBy = await currentUserId();
   const updatedAt = new Date().toISOString();

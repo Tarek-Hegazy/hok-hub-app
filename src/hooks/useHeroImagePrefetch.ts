@@ -60,7 +60,8 @@ export function useHeroImagePrefetch() {
 
   useEffect(() => {
     if (isConnected === false || running.current) return;
-    if (heroes.length === 0 && carousel.length === 0 && sectionImagesRef.current.length === 0) return;
+    if (heroes.length === 0 && carousel.length === 0 && sectionImagesRef.current.length === 0)
+      return;
     running.current = true;
     let cancelled = false;
     const online = () => connectedRef.current !== false;
@@ -92,7 +93,10 @@ export function useHeroImagePrefetch() {
         // المرحلة ٣: صور تفاصيل الأبطال، دفعات صغيرة.
         const fullImages: { url: string; updatedAt: string | null }[] = heroesRef.current
           .filter((hero) => !!hero.full_image_url)
-          .map((hero) => ({ url: hero.full_image_url as string, updatedAt: hero.updated_at ?? null }));
+          .map((hero) => ({
+            url: hero.full_image_url as string,
+            updatedAt: hero.updated_at ?? null,
+          }));
 
         for (let index = 0; index < fullImages.length; index += BATCH) {
           if (cancelled || !online() || used >= MAX_TOTAL_BYTES) break;

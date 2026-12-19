@@ -21,7 +21,11 @@ interface Props {
   initialHero: Hero | null;
   initialRoles: string[];
   initialHighestRankId: string | null;
-  onSelectionChange: (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => void;
+  onSelectionChange: (data: {
+    hero: Hero | null;
+    roles: string[];
+    highestRankId: string | null;
+  }) => void;
 }
 
 export default function GameplayEditor({
@@ -63,7 +67,7 @@ export default function GameplayEditor({
   }, [selectedHero, selectedRoles, selectedRankId]);
 
   const handleSelectRank = (rank: HokRank) => {
-    setSelectedRankId((current) => current === rank.id ? null : rank.id);
+    setSelectedRankId((current) => (current === rank.id ? null : rank.id));
   };
 
   const handleSelectRole = (role: string) => {
@@ -87,10 +91,7 @@ export default function GameplayEditor({
   return (
     <>
       <Text style={styles.label}>بطلك المفضل؟</Text>
-      <TouchableOpacity
-        style={styles.selectorBox}
-        onPress={() => setHeroListVisible(true)}
-      >
+      <TouchableOpacity style={styles.selectorBox} onPress={() => setHeroListVisible(true)}>
         <Text style={styles.selectorText}>
           {selectedHero ? selectedHero.name?.ar : "اختر بطل..."}
         </Text>
@@ -101,10 +102,7 @@ export default function GameplayEditor({
         {ROLES.map((role) => (
           <TouchableOpacity
             key={role}
-            style={[
-              styles.roleChip,
-              selectedRoles.includes(role) && styles.roleChipSelected,
-            ]}
+            style={[styles.roleChip, selectedRoles.includes(role) && styles.roleChipSelected]}
             onPress={() => handleSelectRole(role)}
           >
             <Text
@@ -175,10 +173,7 @@ export default function GameplayEditor({
                   setSearchQuery("");
                 }}
               >
-                <Image
-                  source={{ uri: item.image_url || undefined }}
-                  style={styles.heroIcon}
-                />
+                <Image source={{ uri: item.image_url || undefined }} style={styles.heroIcon} />
                 <Text style={styles.heroName}>{item.name?.ar}</Text>
               </TouchableOpacity>
             )}

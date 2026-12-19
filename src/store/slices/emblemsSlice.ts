@@ -87,9 +87,7 @@ const emblemsSlice = createSlice({
       .addCase(fetchEmblems.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const existingEmblemsMap = new Map(
-          state.data.map((emblem) => [emblem.id, emblem]),
-        );
+        const existingEmblemsMap = new Map(state.data.map((emblem) => [emblem.id, emblem]));
         action.payload.emblems.forEach((newEmblem) => {
           existingEmblemsMap.set(newEmblem.id, newEmblem);
         });

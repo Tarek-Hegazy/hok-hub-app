@@ -1,12 +1,5 @@
 import React, { useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-  I18nManager,
-} from "react-native";
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, I18nManager } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
@@ -30,9 +23,7 @@ import { localizedText } from "../../components/heroes/heroData";
 export default function EmblemsListScreen() {
   const [selectedEmblem, setSelectedEmblem] = useState<Emblem | null>(null);
   const [selectedArcana, setSelectedArcana] = useState<Talent | null>(null);
-  const [selectedArcanaTab, setSelectedArcanaTab] = useState<
-    "red" | "blue" | "green"
-  >("red");
+  const [selectedArcanaTab, setSelectedArcanaTab] = useState<"red" | "blue" | "green">("red");
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
   const navigation = useNavigation();
@@ -78,7 +69,6 @@ export default function EmblemsListScreen() {
     </View>
   );
 
-
   const currentArcana = useMemo(() => {
     switch (selectedArcanaTab) {
       case "red":
@@ -91,13 +81,21 @@ export default function EmblemsListScreen() {
         return redArcana;
     }
   }, [selectedArcanaTab, redArcana, blueArcana, greenArcana]);
-  const arcanaColor = selectedArcanaTab === "red" ? theme.error
-    : selectedArcanaTab === "blue" ? "#3B82F6" : theme.success;
+  const arcanaColor =
+    selectedArcanaTab === "red"
+      ? theme.error
+      : selectedArcanaTab === "blue"
+        ? "#3B82F6"
+        : theme.success;
 
   if (emblems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <CustomHeader title="الأركانا" subtitle="الشعارات وأحجار الأركانا" canGoBack={navigation.canGoBack()} />
+        <CustomHeader
+          title="الأركانا"
+          subtitle="الشعارات وأحجار الأركانا"
+          canGoBack={navigation.canGoBack()}
+        />
         {status === "failed" ? (
           <LoadErrorState
             message="تعذر تحميل الأركانا. جرّب تاني."
@@ -105,7 +103,10 @@ export default function EmblemsListScreen() {
             onRetry={() => void dispatch(fetchEmblems(null))}
           />
         ) : status === "succeeded" ? (
-          <LoadErrorState message="لا توجد أركانا متاحة حاليًا." onRetry={() => void dispatch(fetchEmblems(null))} />
+          <LoadErrorState
+            message="لا توجد أركانا متاحة حاليًا."
+            onRetry={() => void dispatch(fetchEmblems(null))}
+          />
         ) : (
           <SkeletonPlaceholder variant="grid" columns={3} rows={6} />
         )}
@@ -148,12 +149,7 @@ export default function EmblemsListScreen() {
                 onPress={() => setSelectedArcanaTab("red")}
               >
                 <View style={[styles.tabDot, { backgroundColor: theme.error }]} />
-                <Text
-                  style={[
-                    styles.tabText,
-                    selectedArcanaTab === "red" && styles.tabTextActive,
-                  ]}
-                >
+                <Text style={[styles.tabText, selectedArcanaTab === "red" && styles.tabTextActive]}>
                   أحمر
                 </Text>
               </TouchableOpacity>
@@ -169,10 +165,7 @@ export default function EmblemsListScreen() {
               >
                 <View style={[styles.tabDot, { backgroundColor: theme.info }]} />
                 <Text
-                  style={[
-                    styles.tabText,
-                    selectedArcanaTab === "blue" && styles.tabTextActive,
-                  ]}
+                  style={[styles.tabText, selectedArcanaTab === "blue" && styles.tabTextActive]}
                 >
                   أزرق
                 </Text>
@@ -189,10 +182,7 @@ export default function EmblemsListScreen() {
               >
                 <View style={[styles.tabDot, { backgroundColor: theme.success }]} />
                 <Text
-                  style={[
-                    styles.tabText,
-                    selectedArcanaTab === "green" && styles.tabTextActive,
-                  ]}
+                  style={[styles.tabText, selectedArcanaTab === "green" && styles.tabTextActive]}
                 >
                   أخضر
                 </Text>
@@ -220,14 +210,8 @@ export default function EmblemsListScreen() {
           </View>
         }
       />
-      <EmblemDetailModal
-        emblem={selectedEmblem}
-        onClose={() => setSelectedEmblem(null)}
-      />
-      <ArcanaDetailModal
-        arcana={selectedArcana}
-        onClose={() => setSelectedArcana(null)}
-      />
+      <EmblemDetailModal emblem={selectedEmblem} onClose={() => setSelectedEmblem(null)} />
+      <ArcanaDetailModal arcana={selectedArcana} onClose={() => setSelectedArcana(null)} />
     </ScreenContainer>
   );
 }

@@ -9,12 +9,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabaseClient";
 
 export type AccountTypeStyleKey =
-  | "USER"
-  | "ADMIN"
-  | "MODERATOR"
-  | "STREAMER"
-  | "CONTENT_CREATOR"
-  | "STORE_OWNER";
+  "USER" | "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "STORE_OWNER";
 
 interface StylePair {
   light: string[];
@@ -69,7 +64,10 @@ const notify = () => {
 };
 
 const normalizeKey = (value: unknown) =>
-  String(value ?? "").trim().toUpperCase().replace(/^SHOP_OWNER$/, "STORE_OWNER");
+  String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/^SHOP_OWNER$/, "STORE_OWNER");
 
 /**
  * الأعمدة الفعلية: name_color_dark / name_color_light.
@@ -97,11 +95,14 @@ const mergeRows = (rows: any[]) => {
     const dark = readColors(row, "dark");
     const base = next[key] ?? ACCOUNT_TYPE_STYLE_FALLBACK[key as AccountTypeStyleKey];
     next[key] = {
-      light: light.length ? light : base?.light ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.light,
-      dark: dark.length ? dark : base?.dark ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.dark,
+      light: light.length ? light : (base?.light ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.light),
+      dark: dark.length ? dark : (base?.dark ?? ACCOUNT_TYPE_STYLE_FALLBACK.USER.dark),
       badgeBg: isHex(row?.badge_bg) ? row.badge_bg.trim() : base?.badgeBg,
       badgeFg: isHex(row?.badge_fg) ? row.badge_fg.trim() : base?.badgeFg,
-      label: typeof row?.label_ar === "string" && row.label_ar.trim() ? row.label_ar.trim() : base?.label,
+      label:
+        typeof row?.label_ar === "string" && row.label_ar.trim()
+          ? row.label_ar.trim()
+          : base?.label,
     };
   });
   return next;
@@ -141,7 +142,8 @@ export const initAccountTypeStyles = async () => {
 };
 
 /** فيه صف حقيقي في الجدول للنوع ده؟ */
-export const hasAccountTypeRow = (accountType: string): boolean => serverKeys.has(normalizeKey(accountType));
+export const hasAccountTypeRow = (accountType: string): boolean =>
+  serverKeys.has(normalizeKey(accountType));
 
 /**
  * لون نص الاسم من الجدول للنوع ده في الوضع الحالي، أو null لو النوع مالوش صف.
@@ -155,7 +157,9 @@ export const getAccountTypeTextColor = (accountType: string, darkMode: boolean):
 };
 
 /** خلفية ونص بادج نوع الحساب لو الجدول فيه قيم، وإلا null (الثيم هو الافتراضي). */
-export const getAccountTypeBadgeColors = (accountType: string): { bg: string; fg: string } | null => {
+export const getAccountTypeBadgeColors = (
+  accountType: string,
+): { bg: string; fg: string } | null => {
   const pair = styles[normalizeKey(accountType)];
   if (!pair?.badgeBg || !pair?.badgeFg) return null;
   return { bg: pair.badgeBg, fg: pair.badgeFg };

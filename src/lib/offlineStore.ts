@@ -44,7 +44,10 @@ function openWebDb(): Promise<Idb> {
   return dbPromise;
 }
 
-function webRequest<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T | null> {
+function webRequest<T>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T | null> {
   return openWebDb().then(
     (db) =>
       new Promise<T | null>((resolve) => {
@@ -175,7 +178,10 @@ export async function getItem<T>(key: string): Promise<T | null> {
 /** بيحفظ قيمة. بيرجع false لو التخزين رفض (سقف/متصفح قديم) من غير ما يرمي. */
 export async function setItem(key: string, value: unknown): Promise<boolean> {
   if (isWeb) {
-    const result = await webRequest("readwrite", (store) => store.put(value, key) as IDBRequest<unknown>);
+    const result = await webRequest(
+      "readwrite",
+      (store) => store.put(value, key) as IDBRequest<unknown>,
+    );
     // put بيرجع المفتاح اللي اتخزن؛ null معناها إن العملية فشلت.
     return result !== null;
   }
@@ -185,7 +191,10 @@ export async function setItem(key: string, value: unknown): Promise<boolean> {
 /** بيمسح قيمة. */
 export async function removeItem(key: string): Promise<boolean> {
   if (isWeb) {
-    const result = await webRequest("readwrite", (store) => store.delete(key) as IDBRequest<undefined>);
+    const result = await webRequest(
+      "readwrite",
+      (store) => store.delete(key) as IDBRequest<undefined>,
+    );
     return result !== null;
   }
   return nativeDel(key);
@@ -194,7 +203,10 @@ export async function removeItem(key: string): Promise<boolean> {
 /** كل المفاتيح اللي بتبدأ بـprefix. */
 export async function getKeys(prefix: string): Promise<string[]> {
   if (isWeb) {
-    const keys = await webRequest<IDBValidKey[]>("readonly", (store) => store.getAllKeys() as IDBRequest<IDBValidKey[]>);
+    const keys = await webRequest<IDBValidKey[]>(
+      "readonly",
+      (store) => store.getAllKeys() as IDBRequest<IDBValidKey[]>,
+    );
     return (keys ?? []).map(String).filter((key) => key.startsWith(prefix));
   }
   return nativeKeys(prefix);

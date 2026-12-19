@@ -21,15 +21,11 @@ export default function RecipeItemRenderer({
   expanded = false,
   onPress,
 }: Props) {
-  const recipeComponents = useSelector(
-    (state: RootState) => state.recipeComponents.data,
-  );
+  const recipeComponents = useSelector((state: RootState) => state.recipeComponents.data);
 
   const equipments = useSelector((state: RootState) => state.equipment.data);
 
-  const recipeComponent = recipeComponents.find(
-    (item) => item.id === componentId,
-  );
+  const recipeComponent = recipeComponents.find((item) => item.id === componentId);
 
   if (recipeComponent) {
     return (

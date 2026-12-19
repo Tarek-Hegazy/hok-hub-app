@@ -1,5 +1,15 @@
 import React, { useState, useMemo } from "react";
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -95,97 +105,86 @@ export default function PersonalQuestionsScreen() {
           automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
-      <View style={styles.container}>
-        <Text style={styles.title}>بعض المعلومات عنك</Text>
-        <Text style={styles.subtitle}>
-          هذه المعلومات تساعدنا في تخصيص تجربتك.
-        </Text>
+          <View style={styles.container}>
+            <Text style={styles.title}>بعض المعلومات عنك</Text>
+            <Text style={styles.subtitle}>هذه المعلومات تساعدنا في تخصيص تجربتك.</Text>
 
-        <Text style={styles.fieldLabel}>العمر</Text>
-        <TextInput
-          style={styles.input}
-          value={age} // ٧. القيمة مقروءة من Redux
-          onChangeText={(text) => dispatch(setAge(text))} // ٨. التحديث يذهب إلى Redux
-          placeholder="كم عمرك؟"
-          placeholderTextColor={theme.textSecondary}
-          keyboardType="number-pad"
-          maxLength={2}
-        />
+            <Text style={styles.fieldLabel}>العمر</Text>
+            <TextInput
+              style={styles.input}
+              value={age} // ٧. القيمة مقروءة من Redux
+              onChangeText={(text) => dispatch(setAge(text))} // ٨. التحديث يذهب إلى Redux
+              placeholder="كم عمرك؟"
+              placeholderTextColor={theme.textSecondary}
+              keyboardType="number-pad"
+              maxLength={2}
+            />
 
-        <View style={styles.genderContainer}>
-          <TouchableOpacity
-            style={[
-              styles.genderButton,
-              gender === "male" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
-            ]}
-            onPress={() => dispatch(setGender("male"))} // ١٠. التحديث يذهب إلى Redux
-          >
-            <Text
-              style={[
-                styles.genderButtonText,
-                gender === "male" && styles.genderButtonTextSelected,
-              ]}
+            <View style={styles.genderContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.genderButton,
+                  gender === "male" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
+                ]}
+                onPress={() => dispatch(setGender("male"))} // ١٠. التحديث يذهب إلى Redux
+              >
+                <Text
+                  style={[
+                    styles.genderButtonText,
+                    gender === "male" && styles.genderButtonTextSelected,
+                  ]}
+                >
+                  ذكر
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.genderButton,
+                  gender === "female" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
+                ]}
+                onPress={() => dispatch(setGender("female"))} // ١٠. التحديث يذهب إلى Redux
+              >
+                <Text
+                  style={[
+                    styles.genderButtonText,
+                    gender === "female" && styles.genderButtonTextSelected,
+                  ]}
+                >
+                  أنثى
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.fieldLabel}>الدولة</Text>
+            <TouchableOpacity
+              style={styles.pickerField}
+              onPress={() => setCountryPickerOpen(true)}
+              activeOpacity={0.8}
             >
-              ذكر
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.genderButton,
-              gender === "female" && styles.genderSelected, // ٩. القيمة مقروءة من Redux
-            ]}
-            onPress={() => dispatch(setGender("female"))} // ١٠. التحديث يذهب إلى Redux
-          >
-            <Text
-              style={[
-                styles.genderButtonText,
-                gender === "female" && styles.genderButtonTextSelected,
-              ]}
-            >
-              أنثى
-            </Text>
-          </TouchableOpacity>
-        </View>
+              <Text style={[styles.pickerFieldText, !country && { color: theme.textMuted }]}>
+                {country ? countryLabel(country) : "اختر الدولة"}
+              </Text>
+              <Ionicons name="chevron-down" size={16} color={theme.primary} />
+            </TouchableOpacity>
 
-        <Text style={styles.fieldLabel}>الدولة</Text>
-        <TouchableOpacity
-          style={styles.pickerField}
-          onPress={() => setCountryPickerOpen(true)}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[
-              styles.pickerFieldText,
-              !country && { color: theme.textMuted },
-            ]}
-          >
-            {country ? countryLabel(country) : "اختر الدولة"}
-          </Text>
-          <Ionicons name="chevron-down" size={16} color={theme.primary} />
-        </TouchableOpacity>
-
-        {/* ✨✨✨ التعديل هنا: إضافة أزرار التالي والرجوع ✨✨✨ */}
-        <View style={styles.buttonsContainer}>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={handleNext}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color={theme.onPrimary} />
-            ) : (
-              <Text style={styles.buttonText}>التالي</Text>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-            disabled={loading}
-          >
-            <Text style={styles.backButtonText}>رجوع</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+            {/* ✨✨✨ التعديل هنا: إضافة أزرار التالي والرجوع ✨✨✨ */}
+            <View style={styles.buttonsContainer}>
+              <TouchableOpacity style={styles.button} onPress={handleNext} disabled={loading}>
+                {loading ? (
+                  <ActivityIndicator color={theme.onPrimary} />
+                ) : (
+                  <Text style={styles.buttonText}>التالي</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={() => navigation.goBack()}
+                disabled={loading}
+              >
+                <Text style={styles.backButtonText}>رجوع</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
       <CountryPicker

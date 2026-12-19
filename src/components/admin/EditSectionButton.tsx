@@ -19,7 +19,11 @@ interface Props {
   icon?: keyof typeof Ionicons.glyphMap;
 }
 
-export default function EditSectionButton({ onPress, label = "تعديل", icon = "create-outline" }: Props) {
+export default function EditSectionButton({
+  onPress,
+  label = "تعديل",
+  icon = "create-outline",
+}: Props) {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   return (

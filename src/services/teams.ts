@@ -15,7 +15,9 @@ export const TEAM_TAG_MAX = 4;
 const TEAM_TAG_PATTERN = /^[A-Za-z0-9\u0621-\u064A]{2,4}$/;
 
 export function normalizeTeamTag(input: string): string {
-  const raw = String(input ?? "").replace(/\s+/g, "").trim();
+  const raw = String(input ?? "")
+    .replace(/\s+/g, "")
+    .trim();
   return /^[A-Za-z0-9]+$/.test(raw) ? raw.toUpperCase() : raw;
 }
 
@@ -38,8 +40,7 @@ export function validateTeamTag(input: string): string | null {
   return null;
 }
 
-export const roleLabel = (key: string) =>
-  TEAM_ROLES.find((r) => r.key === key)?.label ?? key;
+export const roleLabel = (key: string) => TEAM_ROLES.find((r) => r.key === key)?.label ?? key;
 
 export interface Team {
   id: string;
@@ -75,9 +76,7 @@ export async function fetchTeams(): Promise<Team[]> {
   ]);
   if (error) throw error;
   const counts = new Map<string, number>();
-  (members ?? []).forEach((m: any) =>
-    counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1),
-  );
+  (members ?? []).forEach((m: any) => counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1));
   const leaderIds = (teams ?? []).map((t: any) => t.leader_id);
   const { data: authors } = leaderIds.length
     ? await supabase

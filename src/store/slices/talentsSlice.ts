@@ -76,9 +76,7 @@ const talentsSlice = createSlice({
       .addCase(fetchTalents.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const existingTalentsMap = new Map(
-          state.data.map((talent) => [talent.id, talent]),
-        );
+        const existingTalentsMap = new Map(state.data.map((talent) => [talent.id, talent]));
         action.payload.talents.forEach((newTalent) => {
           existingTalentsMap.set(newTalent.id, newTalent);
         });

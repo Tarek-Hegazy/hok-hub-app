@@ -1,13 +1,7 @@
 // src/components/shared/FormImagePicker.tsx
 
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -36,9 +30,7 @@ export default function FormImagePicker({
   onPickerClose, // 🔹 2. (استقبال)
 }: FormImagePickerProps) {
   const { theme } = useTheme();
-  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(
-    initialUrl,
-  );
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(initialUrl);
   // 🔹 3. نقل الستايلز جوه دالة
   const styles = createStyles(theme);
 

@@ -90,7 +90,7 @@ const normalize = (row: any): AccountOffer => ({
 export async function fetchOffersPage(
   page: number,
   pageSize: number,
-  filters: OfferFilters
+  filters: OfferFilters,
 ): Promise<{ offers: AccountOffer[]; hasMore: boolean }> {
   let query = supabase
     .from("account_offers")
@@ -156,7 +156,7 @@ export async function fetchMyOffer(userId: string): Promise<AccountOffer | null>
 export async function saveMyOffer(
   userId: string,
   input: AccountOfferInput,
-  existingId?: string | null
+  existingId?: string | null,
 ): Promise<AccountOffer> {
   if (existingId) {
     const { data, error } = await supabase
@@ -186,11 +186,9 @@ export async function deleteMyOffer(offer: AccountOffer): Promise<void> {
     .eq("owner_id", offer.owner_id);
   if (error) throw error;
   // Row is gone; remove its files from the bucket (best effort).
-  const urls = [offer.cover_image_url, ...offer.gallery_images].filter(
-    (u): u is string => !!u
-  );
+  const urls = [offer.cover_image_url, ...offer.gallery_images].filter((u): u is string => !!u);
   await Promise.allSettled(
-    Array.from(new Set(urls)).map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u))
+    Array.from(new Set(urls)).map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u)),
   );
 }
 
@@ -208,24 +206,18 @@ export async function incrementOfferViews(offerId: string): Promise<number> {
  */
 async function compressImage(localUri: string): Promise<string> {
   try {
-    const { manipulateAsync, SaveFormat } = await import(
-      "expo-image-manipulator"
-    );
-    const result = await manipulateAsync(
-      localUri,
-      [{ resize: { width: 1280 } }],
-      { compress: 0.65, format: SaveFormat.JPEG }
-    );
+    const { manipulateAsync, SaveFormat } = await import("expo-image-manipulator");
+    const result = await manipulateAsync(localUri, [{ resize: { width: 1280 } }], {
+      compress: 0.65,
+      format: SaveFormat.JPEG,
+    });
     return result.uri;
   } catch {
     return localUri;
   }
 }
 
-export async function uploadOfferImage(
-  localUri: string,
-  userId: string
-): Promise<string> {
+export async function uploadOfferImage(localUri: string, userId: string): Promise<string> {
   const compressed = await compressImage(localUri);
   if (Platform.OS !== "web") {
     return uploadImage(ACCOUNT_IMAGES_BUCKET, compressed, userId);
@@ -247,7 +239,5 @@ export async function uploadOfferImage(
 }
 
 export async function deleteOfferImages(urls: string[]): Promise<void> {
-  await Promise.allSettled(
-    urls.map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u))
-  );
+  await Promise.allSettled(urls.map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u)));
 }

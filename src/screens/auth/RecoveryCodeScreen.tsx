@@ -84,7 +84,10 @@ export default function RecoveryCodeScreen() {
     // بتتفضى من القيمة القديمة عشان ما تسبش الكود كله في خانة واحدة.
     if (clean.length > 1) {
       const next = Array(CODE_LENGTH).fill("");
-      clean.slice(0, CODE_LENGTH).split("").forEach((char, i) => (next[i] = char));
+      clean
+        .slice(0, CODE_LENGTH)
+        .split("")
+        .forEach((char, i) => (next[i] = char));
       setDigits(next);
       if (error) setError(null);
       const last = Math.min(clean.length, CODE_LENGTH) - 1;
@@ -116,7 +119,8 @@ export default function RecoveryCodeScreen() {
     if (verifyError) {
       const message = String(verifyError.message ?? "");
       if (/expired/i.test(message)) setError("الكود انتهت صلاحيته. اطلب كود جديد.");
-      else if (/rate|too many|security/i.test(message)) setError("محاولات كتير. استنى شوية وجرّب تاني.");
+      else if (/rate|too many|security/i.test(message))
+        setError("محاولات كتير. استنى شوية وجرّب تاني.");
       else setError("الكود غلط. راجع الأرقام وجرّب تاني.");
       return;
     }
@@ -256,7 +260,11 @@ export default function RecoveryCodeScreen() {
         onPress={() => void verify()}
         style={styles.primary}
       />
-      <TouchableOpacity style={styles.resend} onPress={() => void resend()} accessibilityRole="button">
+      <TouchableOpacity
+        style={styles.resend}
+        onPress={() => void resend()}
+        accessibilityRole="button"
+      >
         <Text style={[styles.resendText, seconds > 0 ? styles.resendMuted : null]}>
           {seconds > 0 ? `إعادة إرسال الكود بعد ${seconds} ثانية` : "إعادة إرسال الكود"}
         </Text>

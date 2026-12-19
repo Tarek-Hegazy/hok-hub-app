@@ -34,9 +34,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
   const allTalents = useSelector((state: RootState) => state.talents.data);
 
   const getArcana = (ids: string[] = []) =>
-    ids
-      .map((id) => allTalents.find((t) => t.id === id))
-      .filter(Boolean) as Talent[];
+    ids.map((id) => allTalents.find((t) => t.id === id)).filter(Boolean) as Talent[];
 
   if (!emblem) return null;
   const recommended = (emblem.recommended_arcana as RecommendedArcana) || {};
@@ -53,7 +51,9 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
     <View key={talent.id} style={styles.arcanaCard}>
       <ImageWithFallback uri={talent.icon_url} style={styles.arcanaIcon} />
 
-      <Text style={styles.arcanaName} numberOfLines={2}>{localizedText(talent.name, "أركانا")}</Text>
+      <Text style={styles.arcanaName} numberOfLines={2}>
+        {localizedText(talent.name, "أركانا")}
+      </Text>
     </View>
   );
 
@@ -72,24 +72,27 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
             <View style={styles.header}>
               <View style={styles.iconWrapper}>
                 <RoleIcon
-                name={localizedText(emblem.name, "")}
-                id={emblem.id}
-                style={styles.emblemImage}
-              />
+                  name={localizedText(emblem.name, "")}
+                  id={emblem.id}
+                  style={styles.emblemImage}
+                />
               </View>
               <View style={styles.headerText}>
                 <Text style={styles.title} numberOfLines={2}>
                   {localizedText(emblem.name, "ميزة")}
                 </Text>
-                <Text style={styles.englishName} numberOfLines={1}>{decodeUnicodeEscapes(emblem.name?.en)}</Text>
+                <Text style={styles.englishName} numberOfLines={1}>
+                  {decodeUnicodeEscapes(emblem.name?.en)}
+                </Text>
               </View>
             </View>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
-              <Ionicons
-                name="close-outline"
-                size={32}
-                color={theme.textSecondary}
-              />
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق"
+            >
+              <Ionicons name="close-outline" size={32} color={theme.textSecondary} />
             </TouchableOpacity>
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -101,16 +104,15 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 flexGrow: 1,
               }}
             >
-              {!!localizedText(emblem.summary, "") && <Text style={styles.summary}>{localizedText(emblem.summary, "")}</Text>}
+              {!!localizedText(emblem.summary, "") && (
+                <Text style={styles.summary}>{localizedText(emblem.summary, "")}</Text>
+              )}
 
-              {!!localizedText(emblem.description, "") && <Text style={styles.description}>{localizedText(emblem.description, "")}</Text>}
+              {!!localizedText(emblem.description, "") && (
+                <Text style={styles.description}>{localizedText(emblem.description, "")}</Text>
+              )}
 
-              <View
-                style={[
-                  styles.sectionCard,
-                  { borderColor: arcanaColors.red },
-                ]}
-              >
+              <View style={[styles.sectionCard, { borderColor: arcanaColors.red }]}>
                 {/* <View
                   style={[
                     styles.colorBadge,
@@ -124,17 +126,10 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 <Text style={styles.sectionDescription}>
                   {localizedText(emblem.red_description, "")}
                 </Text>
-                <View style={styles.arcanaGrid}>
-                  {redArcana.map(renderArcana)}
-                </View>
+                <View style={styles.arcanaGrid}>{redArcana.map(renderArcana)}</View>
               </View>
 
-              <View
-                style={[
-                  styles.sectionCard,
-                  { borderColor: arcanaColors.blue },
-                ]}
-              >
+              <View style={[styles.sectionCard, { borderColor: arcanaColors.blue }]}>
                 {/* <View
                   style={[
                     styles.colorBadge,
@@ -148,17 +143,10 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 <Text style={styles.sectionDescription}>
                   {localizedText(emblem.blue_description, "")}
                 </Text>
-                <View style={styles.arcanaGrid}>
-                  {blueArcana.map(renderArcana)}
-                </View>
+                <View style={styles.arcanaGrid}>{blueArcana.map(renderArcana)}</View>
               </View>
 
-              <View
-                style={[
-                  styles.sectionCard,
-                  { borderColor: arcanaColors.green },
-                ]}
-              >
+              <View style={[styles.sectionCard, { borderColor: arcanaColors.green }]}>
                 {/* <View
                   style={[
                     styles.colorBadge,
@@ -172,9 +160,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                 <Text style={styles.sectionDescription}>
                   {localizedText(emblem.green_description, "")}
                 </Text>
-                <View style={styles.arcanaGrid}>
-                  {greenArcana.map(renderArcana)}
-                </View>
+                <View style={styles.arcanaGrid}>{greenArcana.map(renderArcana)}</View>
               </View>
             </ScrollView>
           </Pressable>
@@ -211,7 +197,16 @@ const createStyles = (theme: ThemeColors) =>
 
       overflow: "hidden",
     },
-    closeButton: { position: "absolute", top: 0, right: 0, zIndex: 10, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+    closeButton: {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      zIndex: 10,
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     header: {
       position: "absolute",
 
@@ -259,7 +254,12 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "ltr",
     },
-    title: { ...TYPOGRAPHY.modalTitle, color: theme.textHighlight, textAlign: "right", writingDirection: "rtl" },
+    title: {
+      ...TYPOGRAPHY.modalTitle,
+      color: theme.textHighlight,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     summary: {
       ...TYPOGRAPHY.caption,
       color: theme.textHighlight,

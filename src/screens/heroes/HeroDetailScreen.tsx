@@ -1,13 +1,7 @@
 // src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  StatusBar,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity } from "react-native";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
@@ -53,7 +47,9 @@ function getYoutubeId(target: string): string | null {
     const url = new URL(target);
     if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
     if (!url.hostname.endsWith("youtube.com")) return null;
-    return url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || null;
+    return (
+      url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || null
+    );
   } catch {
     return null;
   }
@@ -75,7 +71,11 @@ export default function HeroDetailScreen() {
   const insets = useSafeAreaInsets();
   const { heroId } = route.params;
   const scrollY = useSharedValue(0);
-  const { data: allHeroes, status: heroesStatus, error: heroesError } = useSelector((state: RootState) => state.heroes);
+  const {
+    data: allHeroes,
+    status: heroesStatus,
+    error: heroesError,
+  } = useSelector((state: RootState) => state.heroes);
   // القايمة بقت خفيفة (بدون skills/builds/hero_story…) فالتفاصيل الكاملة
   // بتتجاب من `details` لما الشاشة تفتح.
   const detail = useSelector((state: RootState) => state.heroes.details[String(heroId)]);
@@ -101,7 +101,14 @@ export default function HeroDetailScreen() {
 
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
-    video: { videoId?: string; url?: string; title: string; channelName: string; subtitle?: string; isHeroStoryVideo?: boolean } | null;
+    video: {
+      videoId?: string;
+      url?: string;
+      title: string;
+      channelName: string;
+      subtitle?: string;
+      isHeroStoryVideo?: boolean;
+    } | null;
   }>({ visible: false, video: null });
   const [hiddenStoryVideoHeroId, setHiddenStoryVideoHeroId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "playstyle" | "matchups">("overview");
@@ -119,14 +126,21 @@ export default function HeroDetailScreen() {
     });
   };
   const handleStoryVideoPress = (target: string | null, title: string, subtitle: string) => {
-    const trimmedTarget = target?.trim().startsWith("//") ? `https:${target.trim()}` : target?.trim() || "";
-    const isMediaPath = trimmedTarget.startsWith("/") || /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(trimmedTarget);
+    const trimmedTarget = target?.trim().startsWith("//")
+      ? `https:${target.trim()}`
+      : target?.trim() || "";
+    const isMediaPath =
+      trimmedTarget.startsWith("/") || /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(trimmedTarget);
     const isUrl = /^https?:\/\//i.test(trimmedTarget);
     const videoId = isUrl ? getYoutubeId(trimmedTarget) : isMediaPath ? null : trimmedTarget.trim();
     setVideoModal({
       visible: true,
       video: {
-        ...(videoId ? { videoId } : isUrl || isMediaPath ? { url: trimmedTarget } : { videoId: trimmedTarget }),
+        ...(videoId
+          ? { videoId }
+          : isUrl || isMediaPath
+            ? { url: trimmedTarget }
+            : { videoId: trimmedTarget }),
         title: title || "فيديو البطل",
         channelName: subtitle || "فيديو البطل",
         subtitle: subtitle || undefined,
@@ -160,7 +174,10 @@ export default function HeroDetailScreen() {
               {heroesError ? "تعذر تحميل بيانات البطل." : "لم يتم العثور على هذا البطل."}
             </Text>
             {heroesError && <Text style={styles.emptyMessage}>{heroesError}</Text>}
-            <TouchableOpacity style={styles.emptyButton} onPress={() => void dispatch(fetchHeroes(null))}>
+            <TouchableOpacity
+              style={styles.emptyButton}
+              onPress={() => void dispatch(fetchHeroes(null))}
+            >
               <Text style={styles.emptyButtonText}>إعادة المحاولة</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.goBack()}>
@@ -182,7 +199,13 @@ export default function HeroDetailScreen() {
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle={hero.full_image_url || hero.image_url ? "light-content" : mode === "dark" ? "light-content" : "dark-content"}
+        barStyle={
+          hero.full_image_url || hero.image_url
+            ? "light-content"
+            : mode === "dark"
+              ? "light-content"
+              : "dark-content"
+        }
       />
       <Animated.View
         style={[
@@ -199,11 +222,7 @@ export default function HeroDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="رجوع"
         >
-          <Ionicons
-            name="chevron-forward-outline"
-            size={28}
-            color={theme.primary}
-          />
+          <Ionicons name="chevron-forward-outline" size={28} color={theme.primary} />
         </TouchableOpacity>
       </Animated.View>
 
@@ -215,14 +234,14 @@ export default function HeroDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            <Ionicons
-              name="chevron-forward-outline"
-              size={24}
-              color={theme.primary}
-            />
+            <Ionicons name="chevron-forward-outline" size={24} color={theme.primary} />
           </TouchableOpacity>
 
-          <ImageWithFallback uri={hero.image_url} style={styles.collapsedAvatar} contentFit="cover" />
+          <ImageWithFallback
+            uri={hero.image_url}
+            style={styles.collapsedAvatar}
+            contentFit="cover"
+          />
           <View style={styles.collapsedCenter}>
             <View style={styles.collapsedTitleRow}>
               <Text numberOfLines={1} style={styles.collapsedName}>
@@ -249,7 +268,6 @@ export default function HeroDetailScreen() {
               </View>
             </View>
           </View>
-
         </View>
       </Animated.View>
 
@@ -267,48 +285,78 @@ export default function HeroDetailScreen() {
 
         <View style={styles.sectionsContainer}>
           <View style={styles.tabs} accessibilityRole="tablist">
-            {([
-              ["overview", heroStrings["hero.tab.overview"], "grid-outline"],
-              ["playstyle", heroStrings["hero.tab.gameplay"], "flash-outline"],
-              ["matchups", heroStrings["hero.tab.matchups"], "git-branch-outline"],
-            ] as const).map(([key, label, icon]) => {
+            {(
+              [
+                ["overview", heroStrings["hero.tab.overview"], "grid-outline"],
+                ["playstyle", heroStrings["hero.tab.gameplay"], "flash-outline"],
+                ["matchups", heroStrings["hero.tab.matchups"], "git-branch-outline"],
+              ] as const
+            ).map(([key, label, icon]) => {
               const selected = activeTab === key;
-              return <TouchableOpacity key={key} activeOpacity={0.7} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => setActiveTab(key)} style={[styles.tab, selected && styles.tabSelected]}>
-                <Ionicons name={icon} size={16} color={selected ? theme.primary : theme.textSecondary} />
-                <Text style={[styles.tabLabel, selected && styles.tabLabelSelected]}>{label}</Text>
-              </TouchableOpacity>;
+              return (
+                <TouchableOpacity
+                  key={key}
+                  activeOpacity={0.7}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  onPress={() => setActiveTab(key)}
+                  style={[styles.tab, selected && styles.tabSelected]}
+                >
+                  <Ionicons
+                    name={icon}
+                    size={16}
+                    color={selected ? theme.primary : theme.textSecondary}
+                  />
+                  <Text style={[styles.tabLabel, selected && styles.tabLabelSelected]}>
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              );
             })}
           </View>
 
-          {activeTab === "overview" && <>
-            <HeroSkinsSection hero={hero} />
-            <HeroSkillsSection skills={hero.skills} />
-            <HeroComboSection hero={hero} />
-            <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
-            <HeroPatchHistorySection history={hero.patch_history} />
-          </>}
+          {activeTab === "overview" && (
+            <>
+              <HeroSkinsSection hero={hero} />
+              <HeroSkillsSection skills={hero.skills} />
+              <HeroComboSection hero={hero} />
+              <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
+              <HeroPatchHistorySection history={hero.patch_history} />
+            </>
+          )}
 
-          {activeTab === "playstyle" && <>
-            <HeroStoryAndGuide hero={hero} hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)} onPlayVideo={handleStoryVideoPress} />
-            <HeroAdvancedTipsSection
-              playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
-              powerSpikes={hero.power_spikes || undefined}
-              commonMistakes={hero.common_mistakes || undefined}
-            />
-            <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
-          </>}
+          {activeTab === "playstyle" && (
+            <>
+              <HeroStoryAndGuide
+                hero={hero}
+                hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)}
+                onPlayVideo={handleStoryVideoPress}
+              />
+              <HeroAdvancedTipsSection
+                playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
+                powerSpikes={hero.power_spikes || undefined}
+                commonMistakes={hero.common_mistakes || undefined}
+              />
+              <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
+            </>
+          )}
 
-          {activeTab === "matchups" && <>
-            <HeroAdvancedTipsSection pickWhen={hero.pick_when || undefined} avoidWhen={hero.avoid_when || undefined} />
-            <HeroTextGroup title="نقاط القوة" items={hero.strengths} styles={styles} />
-            <HeroTextGroup title="نقاط الضعف" items={hero.weaknesses} styles={styles} />
-            <HeroCountersSection
-              goodAgainst={hero.goodAgainstHeroIds}
-              weakAgainst={hero.weakAgainstHeroIds}
-              partnerHeroIds={hero.partnerHeroIds}
-              allHeroes={allHeroes}
-            />
-          </>}
+          {activeTab === "matchups" && (
+            <>
+              <HeroAdvancedTipsSection
+                pickWhen={hero.pick_when || undefined}
+                avoidWhen={hero.avoid_when || undefined}
+              />
+              <HeroTextGroup title="نقاط القوة" items={hero.strengths} styles={styles} />
+              <HeroTextGroup title="نقاط الضعف" items={hero.weaknesses} styles={styles} />
+              <HeroCountersSection
+                goodAgainst={hero.goodAgainstHeroIds}
+                weakAgainst={hero.weakAgainstHeroIds}
+                partnerHeroIds={hero.partnerHeroIds}
+                allHeroes={allHeroes}
+              />
+            </>
+          )}
         </View>
       </Animated.ScrollView>
 
@@ -327,20 +375,45 @@ export default function HeroDetailScreen() {
   );
 }
 
-function HeroTextGroup({ title, items, styles }: { title: string; items: unknown; styles: ReturnType<typeof createStyles> }) {
+function HeroTextGroup({
+  title,
+  items,
+  styles,
+}: {
+  title: string;
+  items: unknown;
+  styles: ReturnType<typeof createStyles>;
+}) {
   const lines = getHeroTextList(items);
   if (!lines.length) return null;
-  return <View style={styles.heroTextGroup}>
-    <Text style={styles.heroTextGroupTitle}>{title}</Text>
-    {lines.map((line, index) => <Text key={`${index}-${line}`} style={styles.heroTextGroupLine}>{`• ${line}`}</Text>)}
-  </View>;
+  return (
+    <View style={styles.heroTextGroup}>
+      <Text style={styles.heroTextGroupTitle}>{title}</Text>
+      {lines.map((line, index) => (
+        <Text key={`${index}-${line}`} style={styles.heroTextGroupLine}>{`• ${line}`}</Text>
+      ))}
+    </View>
+  );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    emptyState: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: SPACING.sm },
+    emptyState: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 24,
+      gap: SPACING.sm,
+    },
     emptyMessage: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "center" },
-    emptyButton: { minWidth: 140, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.sm, backgroundColor: theme.primaryFill, alignItems: "center" },
+    emptyButton: {
+      minWidth: 140,
+      paddingVertical: SPACING.sm,
+      paddingHorizontal: SPACING.lg,
+      borderRadius: RADIUS.sm,
+      backgroundColor: theme.primaryFill,
+      alignItems: "center",
+    },
     emptyButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     centered: {
       flex: 1,
@@ -402,9 +475,22 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
     },
-    collapsedAvatar: { width: 38, height: 38, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.border },
+    collapsedAvatar: {
+      width: 38,
+      height: 38,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+    },
     collapsedBadges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 4 },
-    collapsedBadge: { backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.border, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
+    collapsedBadge: {
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
     collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
       flexDirection: "row",
@@ -480,7 +566,27 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabLabel: { ...TYPOGRAPHY.chip, color: theme.textSecondary, textAlign: "center" },
     tabLabelSelected: { color: theme.textHighlight },
-    heroTextGroup: { backgroundColor: theme.surface, borderColor: theme.goldHairline, borderWidth: BORDER.hairline, borderRadius: RADIUS.lg, padding: 14, marginBottom: SPACING.md },
-    heroTextGroupTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginBottom: SPACING.sm },
-    heroTextGroupLine: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11, textAlign: "right", writingDirection: "rtl", lineHeight: 20, marginTop: 3 },
+    heroTextGroup: {
+      backgroundColor: theme.surface,
+      borderColor: theme.goldHairline,
+      borderWidth: BORDER.hairline,
+      borderRadius: RADIUS.lg,
+      padding: 14,
+      marginBottom: SPACING.md,
+    },
+    heroTextGroupTitle: {
+      ...TYPOGRAPHY.h4,
+      color: theme.textPrimary,
+      textAlign: "right",
+      marginBottom: SPACING.sm,
+    },
+    heroTextGroupLine: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      fontSize: 11,
+      textAlign: "right",
+      writingDirection: "rtl",
+      lineHeight: 20,
+      marginTop: 3,
+    },
   });

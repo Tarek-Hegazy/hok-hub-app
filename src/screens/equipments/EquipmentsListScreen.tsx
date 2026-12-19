@@ -1,9 +1,4 @@
-import React, {
-  useState,
-  useMemo,
-  useLayoutEffect,
-  useEffect,
-} from "react";
+import React, { useState, useMemo, useLayoutEffect, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, I18nManager } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
@@ -38,9 +33,7 @@ const getArabicCategories = (field: any): string[] => {
   if (!Array.isArray(field)) return [];
 
   return field
-    .filter(
-      (item) => item && typeof item === "object" && typeof item.ar === "string",
-    )
+    .filter((item) => item && typeof item === "object" && typeof item.ar === "string")
     .map((item) => decodeUnicodeEscapes(item.ar));
 };
 
@@ -84,15 +77,17 @@ export default function EquipmentsListScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
+        <CustomHeader
+          title="المعدات"
+          subtitle="تصفح المعدات حسب النوع"
+          canGoBack={navigation.canGoBack()}
+        />
       ),
     });
   }, [navigation]);
 
   const categories = useMemo(() => {
-    const allCategoryNames = allItems.flatMap((item) =>
-      getArabicCategories(item.category),
-    );
+    const allCategoryNames = allItems.flatMap((item) => getArabicCategories(item.category));
     return [...new Set(allCategoryNames)];
   }, [allItems]);
 
@@ -106,9 +101,7 @@ export default function EquipmentsListScreen() {
     let items = allItems;
 
     if (selectedCategory) {
-      items = items.filter((item) =>
-        getArabicCategories(item.category).includes(selectedCategory),
-      );
+      items = items.filter((item) => getArabicCategories(item.category).includes(selectedCategory));
     }
 
     if (searchQuery.trim()) {
@@ -146,7 +139,11 @@ export default function EquipmentsListScreen() {
   if (allItems.length === 0) {
     return (
       <ScreenContainer withImage>
-        <CustomHeader title="المعدات" subtitle="تصفح المعدات حسب النوع" canGoBack={navigation.canGoBack()} />
+        <CustomHeader
+          title="المعدات"
+          subtitle="تصفح المعدات حسب النوع"
+          canGoBack={navigation.canGoBack()}
+        />
         {status === "failed" ? (
           <LoadErrorState
             message="تعذر تحميل المعدات. جرّب تاني."
@@ -154,7 +151,10 @@ export default function EquipmentsListScreen() {
             onRetry={() => void dispatch(fetchEquipment(null))}
           />
         ) : status === "succeeded" ? (
-          <LoadErrorState message="لا توجد معدات متاحة حاليًا." onRetry={() => void dispatch(fetchEquipment(null))} />
+          <LoadErrorState
+            message="لا توجد معدات متاحة حاليًا."
+            onRetry={() => void dispatch(fetchEquipment(null))}
+          />
         ) : (
           <SkeletonPlaceholder variant="grid" columns={4} rows={8} />
         )}
@@ -221,7 +221,12 @@ export default function EquipmentsListScreen() {
             {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
                 بـ«...» على طول. السطر التاني بيكمّل الاسم، والارتفاع ثابت
                 عشان الصفوف تفضل مستوية. */}
-            <Text style={styles.itemName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+            <Text
+              style={styles.itemName}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               {getArabicName(item.name)}
             </Text>
             {item.cost != null ? (
@@ -363,8 +368,19 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
-    sectionTitle: { ...SECTION_TYPE.title, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right" },
-    sectionSub: { ...SECTION_TYPE.subtitle, color: theme.sectionSubtitle, writingDirection: "rtl", textAlign: "right", marginTop: -1 },
+    sectionTitle: {
+      ...SECTION_TYPE.title,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    sectionSub: {
+      ...SECTION_TYPE.subtitle,
+      color: theme.sectionSubtitle,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: -1,
+    },
     countPill: {
       flexDirection: "row-reverse",
       alignItems: "center",

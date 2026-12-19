@@ -23,8 +23,15 @@ export default function PartnerDisclaimer({ compact }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <Ionicons name="information-circle-outline" size={compact ? 11 : 14} color={theme.textSecondary} />
-      <Text numberOfLines={compact ? 1 : undefined} style={[styles.text, compact && styles.textCompact]}>
+      <Ionicons
+        name="information-circle-outline"
+        size={compact ? 11 : 14}
+        color={theme.textSecondary}
+      />
+      <Text
+        numberOfLines={compact ? 1 : undefined}
+        style={[styles.text, compact && styles.textCompact]}
+      >
         {compact
           ? "الاتفاق على واتساب"
           : "التطبيق مش وسيط ومفيش أي دفع جواه — الاتفاق بيتم مع صاحب العرض على واتساب برّه التطبيق"}

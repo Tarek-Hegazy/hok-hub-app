@@ -32,13 +32,20 @@ export default function QuickAccessCard({
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
-      {imageSource ? <Image source={imageSource} style={styles.image} resizeMode="cover" /> : <ImageWithFallback uri={imageUri} style={styles.image} />}
-      <LinearGradient colors={theme.scrimStrong} locations={[0.35, 0.7, 1]} style={styles.overlay} />
+      {imageSource ? (
+        <Image source={imageSource} style={styles.image} resizeMode="cover" />
+      ) : (
+        <ImageWithFallback uri={imageUri} style={styles.image} />
+      )}
+      <LinearGradient
+        colors={theme.scrimStrong}
+        locations={[0.35, 0.7, 1]}
+        style={styles.overlay}
+      />
       <View style={styles.textWrap}>
         <Text style={styles.title}>{decodeUnicodeEscapes(title)}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
-
     </TouchableOpacity>
   );
 }
@@ -66,17 +73,25 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     image: {
       position: "absolute",
-      top: 0, left: 0, right: 0, bottom: 0,
-      width: "100%", height: "100%",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      width: "100%",
+      height: "100%",
     },
 
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      
     },
 
     textWrap: { padding: 12, alignItems: "flex-end" },
-    subtitle: { ...TYPOGRAPHY.bodySmall, color: theme.onImageBody, textAlign: "right", marginTop: 2 },
+    subtitle: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.onImageBody,
+      textAlign: "right",
+      marginTop: 2,
+    },
     title: {
       ...TYPOGRAPHY.h4,
 

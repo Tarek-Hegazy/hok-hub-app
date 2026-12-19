@@ -100,7 +100,8 @@ export async function getCachedImageUri(url: string | null | undefined): Promise
 
 /** بتحمّل الصورة كـ<img> عشان الـservice worker يحفظها. */
 function warmWebImage(url: string): Promise<boolean> {
-  if (typeof window === "undefined" || typeof window.Image === "undefined") return Promise.resolve(false);
+  if (typeof window === "undefined" || typeof window.Image === "undefined")
+    return Promise.resolve(false);
   return new Promise<boolean>((resolve) => {
     const image = new window.Image();
     image.onload = () => resolve(true);

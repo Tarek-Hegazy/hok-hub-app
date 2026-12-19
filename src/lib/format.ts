@@ -29,7 +29,10 @@ interface NumberOptions {
 }
 
 /** 1550 → "1,550" · 50.53 → "50.53" */
-export function formatNumber(value: number | null | undefined, options: NumberOptions = {}): string {
+export function formatNumber(
+  value: number | null | undefined,
+  options: NumberOptions = {},
+): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
   const number = Number(value);
   const text = number.toLocaleString("ar-EG", {
@@ -48,7 +51,10 @@ export function formatPercent(value: number | null | undefined, digits = 2): str
 }
 
 /** "3/5" */
-export function formatRatio(part: number | null | undefined, total: number | null | undefined): string {
+export function formatRatio(
+  part: number | null | undefined,
+  total: number | null | undefined,
+): string {
   return `${formatNumber(part ?? 0)}/${formatNumber(total ?? 0)}`;
 }
 

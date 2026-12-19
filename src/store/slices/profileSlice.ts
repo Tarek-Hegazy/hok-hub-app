@@ -88,9 +88,7 @@ export const fetchProfile = createAsyncThunk(
         .gt("updated_at", params.lastSync)
         .maybeSingle();
       if (error) throw error;
-      return data
-        ? wrap(data)
-        : { profile: null, syncTime: new Date().toISOString() };
+      return data ? wrap(data) : { profile: null, syncTime: new Date().toISOString() };
     }
 
     const existing = await selectProfile();
@@ -100,8 +98,7 @@ export const fetchProfile = createAsyncThunk(
     // the same moment, and the email prefix may already be taken as a
     // username, so recover from both instead of failing into guest mode.
     const baseUsername =
-      params.user.email?.split("@")[0]?.replace(/[^a-zA-Z0-9_]/g, "") ||
-      "player";
+      params.user.email?.split("@")[0]?.replace(/[^a-zA-Z0-9_]/g, "") || "player";
     const candidates = [
       baseUsername,
       `${baseUsername}_${params.user.id.slice(0, 6)}`,
@@ -128,7 +125,7 @@ export const fetchProfile = createAsyncThunk(
       : new Error(
           (lastError as { message?: string } | null)?.message ?? "Could not create profile",
         );
-  }
+  },
 );
 
 /** بيقرا البروفايل المتخزن محليًا (أوفلاين) قبل ما نحاول الشبكة. */

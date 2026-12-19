@@ -33,7 +33,11 @@ import { useAvatarUploader } from "../../hooks/useAvatarUploader";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { getCurrentAuthProvider } from "../../services/authService";
 import { getAccountTypeDisplayLabel } from "../../constants/communityRoles";
-import { USERNAME_ALLOWED_PATTERN, USERNAME_MAX_LENGTH, sanitizeUsernameInput } from "../../utils/username";
+import {
+  USERNAME_ALLOWED_PATTERN,
+  USERNAME_MAX_LENGTH,
+  sanitizeUsernameInput,
+} from "../../utils/username";
 import { Hero } from "../../store/slices/heroesSlice";
 
 type TabKey = "account" | "profile" | "privacy";
@@ -77,7 +81,9 @@ export default function AccountSettingsScreen() {
   const [imageViewer, setImageViewer] = useState({ visible: false, url: null as string | null });
 
   React.useEffect(() => {
-    getCurrentAuthProvider().then(setProvider).catch(() => setProvider(null));
+    getCurrentAuthProvider()
+      .then(setProvider)
+      .catch(() => setProvider(null));
   }, []);
 
   React.useEffect(() => {
@@ -89,7 +95,11 @@ export default function AccountSettingsScreen() {
   const handleChangeAvatar = useCallback(async () => {
     setAvatarModal(false);
     if (Platform.OS !== "web" && !isConnected) {
-      Toast.show({ type: "error", text1: "غير متصل", text2: "تغيير الصورة يتطلب اتصالاً بالإنترنت." });
+      Toast.show({
+        type: "error",
+        text1: "غير متصل",
+        text2: "تغيير الصورة يتطلب اتصالاً بالإنترنت.",
+      });
       return;
     }
     const result = await pickAndUploadAvatar();
@@ -105,7 +115,11 @@ export default function AccountSettingsScreen() {
     // تغيير الاسم بيتكتب على السيرفر: بنوقف قبل المحاولة لو مفيش نت.
     if (isConnected === false) {
       setConfirmUsername(false);
-      Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "تغيير الاسم مش هينفع من غير نت." });
+      Toast.show({
+        type: "error",
+        text1: "محتاج اتصال بالإنترنت",
+        text2: "تغيير الاسم مش هينفع من غير نت.",
+      });
       return;
     }
     const username = sanitizeUsernameInput(newUsername).trim().slice(0, USERNAME_MAX_LENGTH);
@@ -127,11 +141,19 @@ export default function AccountSettingsScreen() {
           return;
         }
         if (error.message?.includes("USERNAME_TAKEN")) {
-          Toast.show({ type: "error", text1: "الاسم مستخدم بالفعل", text2: "اختر اسم مستخدم آخر." });
+          Toast.show({
+            type: "error",
+            text1: "الاسم مستخدم بالفعل",
+            text2: "اختر اسم مستخدم آخر.",
+          });
           return;
         }
         if (error.message?.includes("USERNAME_INVALID")) {
-          Toast.show({ type: "error", text1: "اسم غير صالح", text2: "استخدم 3 إلى 14 حرفًا عربي أو إنجليزي." });
+          Toast.show({
+            type: "error",
+            text1: "اسم غير صالح",
+            text2: "استخدم 3 إلى 14 حرفًا عربي أو إنجليزي.",
+          });
           return;
         }
         throw error;
@@ -149,14 +171,16 @@ export default function AccountSettingsScreen() {
     async (data: { hero: Hero | null; roles: string[]; highestRankId: string | null }) => {
       if (!user || !profile) return;
       const heroId = data.hero
-        ? allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null
+        ? (allHeroes.find((hero) => String(hero.id) === String(data.hero?.id))?.id ?? null)
         : null;
       if (data.hero && !heroId) return;
       const roles = [...new Set(data.roles)]
         .filter((role) => GAMEPLAY_ROLE_OPTIONS.includes(role))
         .slice(0, 2);
       const rank = data.highestRankId
-        ? ranks.find((item) => item.id === data.highestRankId || item.rank_key === data.highestRankId)
+        ? ranks.find(
+            (item) => item.id === data.highestRankId || item.rank_key === data.highestRankId,
+          )
         : null;
       if (data.highestRankId && !rank) return;
       setGameplayModal(false);
@@ -176,12 +200,16 @@ export default function AccountSettingsScreen() {
         await dispatch(fetchProfile({ user, lastSync: null }));
         Toast.show({ type: "success", text1: "تم بنجاح", text2: "تم تحديث معلومات اللعب!" });
       } catch (err: any) {
-        Toast.show({ type: "error", text1: "حدث خطأ", text2: err?.message || "فشل تحديث المعلومات." });
+        Toast.show({
+          type: "error",
+          text1: "حدث خطأ",
+          text2: err?.message || "فشل تحديث المعلومات.",
+        });
       } finally {
         setLoading(false);
       }
     },
-    [allHeroes, dispatch, profile, ranks, user]
+    [allHeroes, dispatch, profile, ranks, user],
   );
 
   const heroName = (() => {
@@ -190,11 +218,12 @@ export default function AccountSettingsScreen() {
     const hero = allHeroes.find((item) => String(item.id) === String(heroId));
     const name = (hero as any)?.name;
     if (!name) return null;
-    return typeof name === "string" ? name : name.ar ?? name.en ?? null;
+    return typeof name === "string" ? name : (name.ar ?? name.en ?? null);
   })();
-  const roles = ((profile?.tags as Record<string, unknown> | null | undefined)?.roles ?? []) as string[];
+  const roles = ((profile?.tags as Record<string, unknown> | null | undefined)?.roles ??
+    []) as string[];
   const rankName = profile?.highest_rank_id
-    ? ranks.find((item) => item.id === profile.highest_rank_id)?.name_ar ?? null
+    ? (ranks.find((item) => item.id === profile.highest_rank_id)?.name_ar ?? null)
     : null;
 
   const renderTab = () => {
@@ -264,14 +293,22 @@ export default function AccountSettingsScreen() {
       return (
         <View style={styles.tabBody}>
           <SectionCard title="الصورة والخلفية">
-            <ActionRow icon="person-circle-outline" label="الصورة الشخصية" onPress={() => setAvatarModal(true)} />
+            <ActionRow
+              icon="person-circle-outline"
+              label="الصورة الشخصية"
+              onPress={() => setAvatarModal(true)}
+            />
             <ActionRow
               icon="image-outline"
               label="خلفية الملف"
               onPress={() => {
                 // اختيار الخلفية بيحفظ على السيرفر، فبنمنعه من غير نت.
                 if (isConnected === false) {
-                  Toast.show({ type: "error", text1: "محتاج اتصال بالإنترنت", text2: "تغيير الخلفية مش هينفع من غير نت." });
+                  Toast.show({
+                    type: "error",
+                    text1: "محتاج اتصال بالإنترنت",
+                    text2: "تغيير الخلفية مش هينفع من غير نت.",
+                  });
                   return;
                 }
                 setBackgroundModal(true);
@@ -283,14 +320,17 @@ export default function AccountSettingsScreen() {
             <Row label="البطل المفضل" value={heroName ?? "—"} />
             <Row label="الأدوار" value={roles.length ? roles.join(" · ") : "—"} />
             <Row label="الرانك" value={rankName ?? "—"} />
-            <ActionRow icon="create-outline" label="تعديل معلومات اللعب" onPress={() => setGameplayModal(true)} />
+            <ActionRow
+              icon="create-outline"
+              label="تعديل معلومات اللعب"
+              onPress={() => setGameplayModal(true)}
+            />
           </SectionCard>
 
           <SectionCard title="التاجات">
             <Row label="نوع الحساب" value={getAccountTypeDisplayLabel(profile?.account_type)} />
             <Row label="ID" value={profile?.short_id ?? "—"} ltr />
           </SectionCard>
-
         </View>
       );
     }
@@ -299,8 +339,20 @@ export default function AccountSettingsScreen() {
       <View style={styles.tabBody}>
         <SectionCard title="البيانات الشخصية">
           <Row label="الدولة" value={(profile as any)?.country ?? "—"} />
-          <Row label="العمر" value={(profile as any)?.age != null ? String((profile as any).age) : "—"} />
-          <Row label="الجنس" value={(profile as any)?.gender === "male" ? "ذكر" : (profile as any)?.gender === "female" ? "أنثى" : "—"} />
+          <Row
+            label="العمر"
+            value={(profile as any)?.age != null ? String((profile as any).age) : "—"}
+          />
+          <Row
+            label="الجنس"
+            value={
+              (profile as any)?.gender === "male"
+                ? "ذكر"
+                : (profile as any)?.gender === "female"
+                  ? "أنثى"
+                  : "—"
+            }
+          />
         </SectionCard>
         <View style={styles.noteRow}>
           <Ionicons name="information-circle-outline" size={18} color={theme.primary} />
@@ -346,7 +398,11 @@ export default function AccountSettingsScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
             >
-              <Ionicons name={item.icon} size={12} color={active ? theme.onPrimary : theme.textSecondary} />
+              <Ionicons
+                name={item.icon}
+                size={12}
+                color={active ? theme.onPrimary : theme.textSecondary}
+              />
               <Text numberOfLines={1} style={[styles.tabLabel, active && styles.tabLabelActive]}>
                 {item.label}
               </Text>
@@ -462,7 +518,12 @@ function ActionRow({
   const styles = createStyles(theme);
   const tone = danger ? theme.error : theme.primary;
   return (
-    <TouchableOpacity style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <TouchableOpacity
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <View style={styles.rowRight}>
         <Ionicons name={icon} size={18} color={tone} />
         <Text style={[styles.rowLabel, danger ? { color: theme.error } : null]}>{label}</Text>

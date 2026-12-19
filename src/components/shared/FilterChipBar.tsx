@@ -8,7 +8,15 @@
 // لزرار طريقة العرض عشان الشريط مايزقوش برّه الشاشة.
 
 import React, { useMemo } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView, I18nManager, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ScrollView,
+  I18nManager,
+  useWindowDimensions,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -25,7 +33,14 @@ interface Props {
   scrollable?: boolean;
 }
 
-export default function FilterChipBar({ options, value, onChange, trailing, accessibilityLabel, scrollable }: Props) {
+export default function FilterChipBar({
+  options,
+  value,
+  onChange,
+  trailing,
+  accessibilityLabel,
+  scrollable,
+}: Props) {
   const { theme } = useTheme();
   const { width } = useWindowDimensions();
   // كل المقاسات نسبة من عرض الشاشة: على شاشة كبيرة بيكبر، وعلى ٣٦٠px يصغر
@@ -140,7 +155,10 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
     },
     scrollFill: { flex: 1, minWidth: 0 },
     edgeFade: { position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(18, width / 24) },
-    chipDivider: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.goldHairline },
+    chipDivider: {
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderRightColor: theme.goldHairline,
+    },
     chipActive: { backgroundColor: theme.primaryFill },
     chipText: {
       fontFamily: APP_FONT.semibold,

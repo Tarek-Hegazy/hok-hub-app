@@ -44,10 +44,16 @@ const FIXED_CATEGORY_LABELS: Record<string, string> = {
   data_request: "طلب نسخة من بياناتي",
 };
 
-export default function FeedbackFormScreen({ category: initialCategory, description, submitLabel }: Props) {
+export default function FeedbackFormScreen({
+  category: initialCategory,
+  description,
+  submitLabel,
+}: Props) {
   const fixedLabel = initialCategory ? FIXED_CATEGORY_LABELS[initialCategory] : undefined;
   const [category, setCategory] = useState<string>(
-    initialCategory && (fixedLabel || initialCategory === "suggestion") ? initialCategory : "inquiry",
+    initialCategory && (fixedLabel || initialCategory === "suggestion")
+      ? initialCategory
+      : "inquiry",
   );
   const { theme } = useTheme();
   const isConnected = useNetworkStatus();
@@ -70,7 +76,11 @@ export default function FeedbackFormScreen({ category: initialCategory, descript
       return;
     }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      Toast.show({ type: "error", text1: "البريد غير صالح", text2: "راجع البريد الإلكتروني أو اتركه فارغاً." });
+      Toast.show({
+        type: "error",
+        text1: "البريد غير صالح",
+        text2: "راجع البريد الإلكتروني أو اتركه فارغاً.",
+      });
       return;
     }
 
@@ -121,7 +131,9 @@ export default function FeedbackFormScreen({ category: initialCategory, descript
               <Text style={styles.label}>الموضوع</Text>
               <View style={styles.categoryRow}>
                 <View style={[styles.categoryChip, styles.categoryChipActive]}>
-                  <Text style={[styles.categoryChipText, styles.categoryChipTextActive]}>{fixedLabel}</Text>
+                  <Text style={[styles.categoryChipText, styles.categoryChipTextActive]}>
+                    {fixedLabel}
+                  </Text>
                 </View>
               </View>
             </>
@@ -132,11 +144,19 @@ export default function FeedbackFormScreen({ category: initialCategory, descript
                 {CATEGORIES.map((item) => (
                   <TouchableOpacity
                     key={item.key}
-                    style={[styles.categoryChip, category === item.key && styles.categoryChipActive]}
+                    style={[
+                      styles.categoryChip,
+                      category === item.key && styles.categoryChipActive,
+                    ]}
                     onPress={() => setCategory(item.key)}
                     accessibilityRole="button"
                   >
-                    <Text style={[styles.categoryChipText, category === item.key && styles.categoryChipTextActive]}>
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        category === item.key && styles.categoryChipTextActive,
+                      ]}
+                    >
                       {item.label}
                     </Text>
                   </TouchableOpacity>
@@ -176,7 +196,18 @@ export default function FeedbackFormScreen({ category: initialCategory, descript
             disabled={submitting || !message.trim()}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={[styles.submitText, (submitting || !message.trim()) && styles.submitTextDisabled]}>{submitLabel}</Text>}
+            {submitting ? (
+              <ActivityIndicator color={theme.onPrimary} />
+            ) : (
+              <Text
+                style={[
+                  styles.submitText,
+                  (submitting || !message.trim()) && styles.submitTextDisabled,
+                ]}
+              >
+                {submitLabel}
+              </Text>
+            )}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -184,50 +215,66 @@ export default function FeedbackFormScreen({ category: initialCategory, descript
   );
 }
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
-  categoryChip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: theme.border,
-    backgroundColor: theme.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  categoryChipText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-  categoryChipTextActive: { color: theme.onPrimary },
-  flex: { flex: 1 },
-  content: { padding: 20, gap: 10 },
-  title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
-  description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", marginBottom: 8 },
-  label: { ...TYPOGRAPHY.h5, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  input: {
-    ...TYPOGRAPHY.body,
-    minHeight: 50,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: RADIUS.chip,
-    borderWidth: 1,
-    borderColor: theme.border,
-    backgroundColor: theme.surface,
-    color: theme.textPrimary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  messageInput: { minHeight: 160 },
-  submitButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-    paddingHorizontal: 20,
-    borderRadius: RADIUS.chip,
-    backgroundColor: theme.primary,
-  },
-  disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
-  submitTextDisabled: { color: theme.textMuted },
-  submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    categoryRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+    categoryChip: {
+      minHeight: 40,
+      paddingHorizontal: 14,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    categoryChipText: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.bold,
+    },
+    categoryChipTextActive: { color: theme.onPrimary },
+    flex: { flex: 1 },
+    content: { padding: 20, gap: 10 },
+    title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
+    description: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 8,
+    },
+    label: {
+      ...TYPOGRAPHY.h5,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    input: {
+      ...TYPOGRAPHY.body,
+      minHeight: 50,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: RADIUS.chip,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    messageInput: { minHeight: 160 },
+    submitButton: {
+      minHeight: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 8,
+      paddingHorizontal: 20,
+      borderRadius: RADIUS.chip,
+      backgroundColor: theme.primary,
+    },
+    disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
+    submitTextDisabled: { color: theme.textMuted },
+    submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+  });

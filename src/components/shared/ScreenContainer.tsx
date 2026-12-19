@@ -60,7 +60,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
     overlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor:
-        mode === "dark" ? "rgba(10, 16, 26, 0.8)" : "rgba(255, 255, 255, 0.3)",
+      backgroundColor: mode === "dark" ? "rgba(10, 16, 26, 0.8)" : "rgba(255, 255, 255, 0.3)",
     },
   });

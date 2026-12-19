@@ -39,7 +39,7 @@ export const fetchAllPaymentOptions = createAsyncThunk(
     }
 
     return data as PaymentOption[];
-  }
+  },
 );
 
 // 5. الـ Slice
@@ -57,7 +57,7 @@ const paymentOptionsSlice = createSlice({
         (state, action: PayloadAction<PaymentOption[]>) => {
           state.status = "succeeded";
           state.options = action.payload; // تحديث الداتا
-        }
+        },
       )
       .addCase(fetchAllPaymentOptions.rejected, (state, action) => {
         state.status = "failed";

@@ -27,9 +27,7 @@ interface SectionDef {
 }
 
 /** أي قسم جديد في شاشة التعديلات بيتضاف هنا. */
-const SECTIONS: SectionDef[] = [
-  { key: "account-colors", Component: AccountColorsSection },
-];
+const SECTIONS: SectionDef[] = [{ key: "account-colors", Component: AccountColorsSection }];
 
 export default function AdminCustomizationScreen() {
   const { theme } = useTheme();
@@ -41,9 +39,7 @@ export default function AdminCustomizationScreen() {
   const [pendingAction, setPendingAction] = useState<any>(null);
 
   const setSectionDirty = useCallback((key: string, dirty: boolean) => {
-    setDirtyKeys((current) =>
-      current[key] === dirty ? current : { ...current, [key]: dirty }
-    );
+    setDirtyKeys((current) => (current[key] === dirty ? current : { ...current, [key]: dirty }));
   }, []);
 
   const anyDirty = Object.values(dirtyKeys).some(Boolean);

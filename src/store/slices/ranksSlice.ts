@@ -21,9 +21,10 @@ interface RankRow {
 function normalizeRank(row: RankRow): HokRank {
   const sourceKey = row.rank_key ?? row.key ?? row.slug ?? row.name_en ?? row.english_name ?? "";
   const key = String(sourceKey).toLowerCase().replace(/\s+/g, "");
-  const fallback = FALLBACK_RANKS.find((rank) => rank.rank_key === key)
-    ?? FALLBACK_RANKS.find((rank) => String(row.id) === rank.id)
-    ?? FALLBACK_RANKS[0];
+  const fallback =
+    FALLBACK_RANKS.find((rank) => rank.rank_key === key) ??
+    FALLBACK_RANKS.find((rank) => String(row.id) === rank.id) ??
+    FALLBACK_RANKS[0];
 
   return {
     id: row.id == null ? String(sourceKey || fallback.id) : String(row.id),
@@ -53,7 +54,10 @@ export const fetchRanks = createAsyncThunk("ranks/fetchRanks", async () => {
 
 const ranksSlice = createSlice({
   name: "ranks",
-  initialState: { items: FALLBACK_RANKS as HokRank[], status: "idle" as "idle" | "loading" | "succeeded" },
+  initialState: {
+    items: FALLBACK_RANKS as HokRank[],
+    status: "idle" as "idle" | "loading" | "succeeded",
+  },
   reducers: {},
   extraReducers: (builder) => {
     builder

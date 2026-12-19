@@ -26,9 +26,8 @@ export default function UserAvatar({ avatarUri, border, size, showBorder = true 
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
 
   useEffect(() => setAvatarLoadFailed(false), [avatarUri]);
-  const avatarSource = !isInvalidAvatarUrl(avatarUri) && !avatarLoadFailed
-    ? { uri: avatarUri! }
-    : placeholderAvatar;
+  const avatarSource =
+    !isInvalidAvatarUrl(avatarUri) && !avatarLoadFailed ? { uri: avatarUri! } : placeholderAvatar;
 
   // الحالة الافتراضية (سليمة)
   if (!border || !border.image_url || !border.mask_url) {

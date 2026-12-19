@@ -30,7 +30,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     AsyncStorage.getItem(THEME_PREFERENCE_KEY)
       .then((stored) => {
         if (!active) return;
-        if (!preferenceChangedByUser.current && (stored === "light" || stored === "dark" || stored === "system")) {
+        if (
+          !preferenceChangedByUser.current &&
+          (stored === "light" || stored === "dark" || stored === "system")
+        ) {
           setPreference(stored);
         }
       })

@@ -133,10 +133,7 @@ export default function MultiImagePicker({
           return (
             <View style={styles.imageCard}>
               <Image source={{ uri: item }} style={styles.imagePreview} />
-              <TouchableOpacity
-                style={styles.removeButton}
-                onPress={() => removeImage(index)}
-              >
+              <TouchableOpacity style={styles.removeButton} onPress={() => removeImage(index)}>
                 <Ionicons name="close-circle" size={24} color={theme.error} />
               </TouchableOpacity>
             </View>

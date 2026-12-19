@@ -81,35 +81,35 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
         }
       };
       const renderNow = () => {
-      if (widgetIdRef.current) {
-        try {
-          turnstile.remove(widgetIdRef.current);
-        } catch {
-          // الويدجت اتشال خلاص
+        if (widgetIdRef.current) {
+          try {
+            turnstile.remove(widgetIdRef.current);
+          } catch {
+            // الويدجت اتشال خلاص
+          }
         }
-      }
-      widgetIdRef.current = turnstile.render(containerRef.current, {
-        // الحاوية بتتوسّع للويدجت كامل، والمقاس النهائي بيتقاس بعده.
+        widgetIdRef.current = turnstile.render(containerRef.current, {
+          // الحاوية بتتوسّع للويدجت كامل، والمقاس النهائي بيتقاس بعده.
 
-        sitekey: SITE_KEY,
-        // الويدجت العادي ٣٠٠×٦٥؛ بنحدده صريح عشان مايجيش compact مصغّر.
-        size: "normal",
-        appearance: "always",
-        theme: themeMode,
-        language: "ar",
-        callback: (token: string) => onToken(token),
-        "expired-callback": () => onToken(null),
-        "error-callback": () => onToken(null),
-      });
-      // قياس الويدجت الفعلي بعد ما يترندر (الـiframe جوه الحاوية).
-      const measure = (tries = 0) => {
-        const host = containerRef.current as HTMLElement | null;
-        const frame = host?.querySelector?.("iframe") as HTMLElement | null;
-        const w = Math.round(frame?.offsetWidth || host?.offsetWidth || 0);
-        if (w > 0) setBoxW(w);
-        else if (tries < 12) window.setTimeout(() => measure(tries + 1), 250);
-      };
-      window.requestAnimationFrame(() => measure());
+          sitekey: SITE_KEY,
+          // الويدجت العادي ٣٠٠×٦٥؛ بنحدده صريح عشان مايجيش compact مصغّر.
+          size: "normal",
+          appearance: "always",
+          theme: themeMode,
+          language: "ar",
+          callback: (token: string) => onToken(token),
+          "expired-callback": () => onToken(null),
+          "error-callback": () => onToken(null),
+        });
+        // قياس الويدجت الفعلي بعد ما يترندر (الـiframe جوه الحاوية).
+        const measure = (tries = 0) => {
+          const host = containerRef.current as HTMLElement | null;
+          const frame = host?.querySelector?.("iframe") as HTMLElement | null;
+          const w = Math.round(frame?.offsetWidth || host?.offsetWidth || 0);
+          if (w > 0) setBoxW(w);
+          else if (tries < 12) window.setTimeout(() => measure(tries + 1), 250);
+        };
+        window.requestAnimationFrame(() => measure());
       };
       waitForWidth();
     });
@@ -138,10 +138,7 @@ export default function TurnstileWidget({ onToken, themeMode = "dark", resetKey 
   // الصندوق اللي قبله. نفس المعالجة في التلات شاشات.
   return (
     <View style={styles.wrap}>
-      <View
-        ref={containerRef}
-        style={[styles.widget, boxW ? { width: boxW } : null]}
-      />
+      <View ref={containerRef} style={[styles.widget, boxW ? { width: boxW } : null]} />
     </View>
   );
 }

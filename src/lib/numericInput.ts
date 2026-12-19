@@ -7,7 +7,11 @@
 const INTEGER_TEXT = /^-?\d+$/;
 
 /** بيرجع رقم صحيح داخل [min, max]، أو null لو المدخل مش صالح. */
-export function parseIntegerInRange(raw: string | number | null | undefined, min: number, max: number): number | null {
+export function parseIntegerInRange(
+  raw: string | number | null | undefined,
+  min: number,
+  max: number,
+): number | null {
   const text = String(raw ?? "").trim();
   if (!INTEGER_TEXT.test(text)) return null;
   const value = Number(text);

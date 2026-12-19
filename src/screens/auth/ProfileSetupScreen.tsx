@@ -29,8 +29,8 @@ export default function ProfileSetupScreen({ message, retrying, onRetry, onSignO
         <Ionicons name="person-circle-outline" size={34} color={theme.primary} />
         <Text style={styles.title}>مش قادرين نجهّز حسابك</Text>
         <Text style={styles.body}>
-          سجلت دخول تمام، بس صف البروفايل بتاعك ماتعملش. جرّب تاني، ولو المشكلة كملت ابعت
-          الرسالة اللي تحت للإدارة.
+          سجلت دخول تمام، بس صف البروفايل بتاعك ماتعملش. جرّب تاني، ولو المشكلة كملت ابعت الرسالة
+          اللي تحت للإدارة.
         </Text>
         {!!message && <Text style={styles.detail}>{message}</Text>}
         <TouchableOpacity

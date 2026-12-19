@@ -24,9 +24,11 @@ export async function saveUiString(
   valueAr: string,
   scope: string,
 ): Promise<string | null> {
-  const { error } = await supabase.from("ui_strings").upsert(
-    { key, value_ar: valueAr.trim(), scope, updated_at: new Date().toISOString() },
-    { onConflict: "key" },
-  );
+  const { error } = await supabase
+    .from("ui_strings")
+    .upsert(
+      { key, value_ar: valueAr.trim(), scope, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
   return error ? error.message : null;
 }

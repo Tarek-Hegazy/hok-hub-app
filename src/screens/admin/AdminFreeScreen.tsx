@@ -69,7 +69,10 @@ export default function AdminFreeScreen() {
   const [savingBanner, setSavingBanner] = useState(false);
 
   const loadBannerText = useCallback(async () => {
-    const settings = await fetchAppSettings([FREE_SCREEN_BANNER_TITLE, FREE_SCREEN_BANNER_SUBTITLE]);
+    const settings = await fetchAppSettings([
+      FREE_SCREEN_BANNER_TITLE,
+      FREE_SCREEN_BANNER_SUBTITLE,
+    ]);
     setBannerTitle(settings[FREE_SCREEN_BANNER_TITLE] ?? "");
     setBannerSubtitle(settings[FREE_SCREEN_BANNER_SUBTITLE] ?? "");
   }, []);
@@ -166,7 +169,11 @@ export default function AdminFreeScreen() {
   if (draft) {
     return (
       <View style={styles.root}>
-        <CustomHeader title={draft.id ? "تعديل بلوك" : "بلوك جديد"} subtitle="الشاشة الحرّة" canGoBack />
+        <CustomHeader
+          title={draft.id ? "تعديل بلوك" : "بلوك جديد"}
+          subtitle="الشاشة الحرّة"
+          canGoBack
+        />
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
           keyboardShouldPersistTaps="handled"
@@ -227,7 +234,11 @@ export default function AdminFreeScreen() {
                 autoCapitalize="none"
               />
               {draft.image_url ? (
-                <ImageWithFallback uri={draft.image_url} style={styles.preview} contentFit="cover" />
+                <ImageWithFallback
+                  uri={draft.image_url}
+                  style={styles.preview}
+                  contentFit="cover"
+                />
               ) : null}
             </>
           )}
@@ -271,9 +282,17 @@ export default function AdminFreeScreen() {
             disabled={saving}
             accessibilityRole="button"
           >
-            {saving ? <ActivityIndicator color={theme.onPrimaryFill} /> : <Text style={styles.primaryText}>حفظ</Text>}
+            {saving ? (
+              <ActivityIndicator color={theme.onPrimaryFill} />
+            ) : (
+              <Text style={styles.primaryText}>حفظ</Text>
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.ghostButton} onPress={() => setDraft(null)} accessibilityRole="button">
+          <TouchableOpacity
+            style={styles.ghostButton}
+            onPress={() => setDraft(null)}
+            accessibilityRole="button"
+          >
             <Text style={styles.ghostText}>إلغاء</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -299,7 +318,8 @@ export default function AdminFreeScreen() {
           <View style={styles.bannerCard}>
             <Text style={styles.bannerHeading}>عنوان بانر الرئيسية</Text>
             <Text style={styles.bannerHint}>
-              البانر بيختفي من الرئيسية لو مفيش ولا بلوك ظاهر. لو سبت العنوان فاضي، بيظهر «الشاشة الحرّة».
+              البانر بيختفي من الرئيسية لو مفيش ولا بلوك ظاهر. لو سبت العنوان فاضي، بيظهر «الشاشة
+              الحرّة».
             </Text>
             <TextInput
               value={bannerTitle}
@@ -331,7 +351,11 @@ export default function AdminFreeScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.primaryButton} onPress={() => setDraft({ ...EMPTY })} accessibilityRole="button">
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => setDraft({ ...EMPTY })}
+            accessibilityRole="button"
+          >
             <Ionicons name="add" size={16} color={theme.onPrimaryFill} />
             <Text style={styles.primaryText}>بلوك جديد</Text>
           </TouchableOpacity>
@@ -352,7 +376,11 @@ export default function AdminFreeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="طلّع فوق"
                 >
-                  <Ionicons name="chevron-up" size={16} color={index === 0 ? theme.textMuted : theme.primary} />
+                  <Ionicons
+                    name="chevron-up"
+                    size={16}
+                    color={index === 0 ? theme.textMuted : theme.primary}
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.iconButton}
@@ -445,10 +473,23 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
     },
     kindChipSelected: { borderColor: theme.primary, backgroundColor: theme.primary },
-    kindChipText: { fontFamily: APP_FONT.medium, fontSize: TYPE.caption, color: theme.textSecondary },
+    kindChipText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+    },
     kindChipTextSelected: { color: theme.onPrimary },
-    preview: { width: "100%", aspectRatio: 1275 / 718, borderRadius: RADIUS.md, backgroundColor: theme.surfaceElevated },
-    switchRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+    preview: {
+      width: "100%",
+      aspectRatio: 1275 / 718,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.surfaceElevated,
+    },
+    switchRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
     primaryButton: {
       flexDirection: "row-reverse",
       alignItems: "center",

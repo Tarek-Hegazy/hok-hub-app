@@ -15,27 +15,16 @@ export type OnboardingStackParamList = {
 const Stack = createNativeStackNavigator<OnboardingStackParamList>();
 
 export default function OnboardingNavigator() {
-
   return (
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
       }}
     >
-      <Stack.Screen
-        name="Username"
-        component={UsernameScreen}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="Username" component={UsernameScreen} options={{ headerShown: false }} />
 
-      <Stack.Screen
-        name="PersonalQuestions"
-        component={PersonalQuestionsScreen}
-      />
-      <Stack.Screen
-        name="GameplayQuestions"
-        component={GameplayQuestionsScreen}
-      />
+      <Stack.Screen name="PersonalQuestions" component={PersonalQuestionsScreen} />
+      <Stack.Screen name="GameplayQuestions" component={GameplayQuestionsScreen} />
     </Stack.Navigator>
   );
 }

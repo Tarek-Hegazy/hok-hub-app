@@ -37,10 +37,7 @@ function BannedScreen() {
       <Text style={bannedStyles.text}>
         حسابك محظور من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.
       </Text>
-      <TouchableOpacity
-        style={bannedStyles.button}
-        onPress={() => void signOut()}
-      >
+      <TouchableOpacity style={bannedStyles.button} onPress={() => void signOut()}>
         <Text style={bannedStyles.buttonText}>تسجيل الخروج</Text>
       </TouchableOpacity>
     </View>
@@ -71,7 +68,10 @@ const createBannedStyles = (theme: ThemeColors) =>
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
-import { CommunityNotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import {
+  CommunityNotificationTap,
+  initializePushNotifications,
+} from "../services/pushNotifications";
 import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -96,9 +96,7 @@ const writeRecoveryFlag = (value: boolean) => {
 
 export default function RootNavigator() {
   const session = useSelector((state: RootState) => state.auth.session);
-  const isInitialized = useSelector(
-    (state: RootState) => state.auth.isInitialized
-  );
+  const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
   const profileError = useSelector((state: RootState) => state.profile.error);
@@ -113,10 +111,10 @@ export default function RootNavigator() {
   }, []);
   const profileComplete = Boolean(
     profile &&
-      profile.age != null &&
-      profile.tags &&
-      Array.isArray(profile.tags.roles) &&
-      profile.tags.roles.length > 0,
+    profile.age != null &&
+    profile.tags &&
+    Array.isArray(profile.tags.roles) &&
+    profile.tags.roles.length > 0,
   );
   const dispatch = useDispatch<AppDispatch>();
   // ٩٠ يوم خمول = خروج تلقائي (مفيش PIN/بصمة).
@@ -171,21 +169,31 @@ export default function RootNavigator() {
     return () => clearTimeout(timer);
   }, [session, profile, profileStatus, dispatch]);
 
-  const handleCommunityNotificationTap = useCallback((tap: CommunityNotificationTap) => {
-    if (tap.screen !== "Community") return;
-    navigationRef.navigate("MainApp", {
-      screen: "Tabs",
-      params: { screen: "Community", params: { eventId: tap.eventId } },
-    });
-  }, [navigationRef]);
+  const handleCommunityNotificationTap = useCallback(
+    (tap: CommunityNotificationTap) => {
+      if (tap.screen !== "Community") return;
+      navigationRef.navigate("MainApp", {
+        screen: "Tabs",
+        params: { screen: "Community", params: { eventId: tap.eventId } },
+      });
+    },
+    [navigationRef],
+  );
 
   useEffect(() => {
     if (!session?.user.id || !navigationReady) return;
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
-    void initializePushNotifications(session.user.id, handleCommunityNotificationTap)
-      .then((cleanup) => { if (cancelled) cleanup(); else unsubscribe = cleanup; });
-    return () => { cancelled = true; unsubscribe?.(); };
+    void initializePushNotifications(session.user.id, handleCommunityNotificationTap).then(
+      (cleanup) => {
+        if (cancelled) cleanup();
+        else unsubscribe = cleanup;
+      },
+    );
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
 
   useEffect(() => {
@@ -200,7 +208,9 @@ export default function RootNavigator() {
       .catch((error: unknown) => {
         console.warn("تعذر استعادة وجهة الأبطال بعد تسجيل الدخول:", error);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [session?.user.id, profileStatus, profileComplete, navigationReady, navigationRef]);
   return (
     <NavigationContainer
@@ -231,7 +241,9 @@ export default function RootNavigator() {
           </Stack.Screen>
         ) : null}
         {/* --- الحالة الأولى: التحميل --- */}
-        {recoveryMode ? null : !isInitialized || splashHold || (session && !profile && profileRetries.current < 5) ? (
+        {recoveryMode ? null : !isInitialized ||
+          splashHold ||
+          (session && !profile && profileRetries.current < 5) ? (
           <Stack.Screen name="Splash" component={SplashScreen} />
         ) : session && !profile ? (
           /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */
@@ -264,11 +276,7 @@ export default function RootNavigator() {
           // ✨ **التصحيح هنا: نضع MainApp أولاً ليكون الشاشة الافتراضية للزائر** ✨
           <>
             <Stack.Screen name="MainApp" component={StackNavigator} />
-            <Stack.Screen
-              name="Auth"
-              component={AuthScreen}
-              options={{ presentation: "modal" }}
-            />
+            <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: "modal" }} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
             <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />

@@ -90,7 +90,7 @@ export default function AdminUsersScreen() {
   useEffect(() => {
     const timer = setTimeout(() => {
       load(search).catch((e: any) =>
-        Toast.show({ type: "error", text1: "خطأ", text2: e?.message })
+        Toast.show({ type: "error", text1: "خطأ", text2: e?.message }),
       );
     }, 400);
     return () => clearTimeout(timer);
@@ -113,10 +113,8 @@ export default function AdminUsersScreen() {
     }
     setUsers((current) =>
       current.map((row) =>
-        row.id === user.id
-          ? { ...row, account_type: type, is_admin: type === "ADMIN" }
-          : row
-      )
+        row.id === user.id ? { ...row, account_type: type, is_admin: type === "ADMIN" } : row,
+      ),
     );
     Toast.show({ type: "success", text1: "تم تغيير الدور", text2: type });
   };
@@ -150,9 +148,7 @@ export default function AdminUsersScreen() {
       return;
     }
     setUsers((current) =>
-      current.map((row) =>
-        row.id === target.id ? { ...row, is_banned: !row.is_banned } : row
-      )
+      current.map((row) => (row.id === target.id ? { ...row, is_banned: !row.is_banned } : row)),
     );
     Toast.show({
       type: "success",
@@ -226,18 +222,14 @@ export default function AdminUsersScreen() {
                     {item.is_admin ? (
                       <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
                     ) : null}
-                    {item.is_banned ? (
-                      <Ionicons name="ban" size={14} color={theme.error} />
-                    ) : null}
+                    {item.is_banned ? <Ionicons name="ban" size={14} color={theme.error} /> : null}
                   </View>
                   <Text style={styles.meta} numberOfLines={1}>
                     {item.email ?? "-"}
                   </Text>
                   <Text style={styles.meta}>
                     {item.account_type ?? "USER"}
-                    {item.last_seen_at
-                      ? ` · آخر ظهور ${formatDateTime(item.last_seen_at)}`
-                      : ""}
+                    {item.last_seen_at ? ` · آخر ظهور ${formatDateTime(item.last_seen_at)}` : ""}
                   </Text>
                 </View>
                 {!item.is_admin ? (
@@ -262,9 +254,7 @@ export default function AdminUsersScreen() {
                       onPress={() => void setRole(item, type)}
                       style={[styles.chip, active && styles.chipActive]}
                     >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {type}
-                      </Text>
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{type}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -366,7 +356,12 @@ const createStyles = (theme: ThemeColors) =>
     unban: { backgroundColor: theme.success },
     banText: { ...TYPOGRAPHY.bodySmall, color: theme.onError },
     unbanText: { color: theme.onSuccess },
-    hint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center", marginTop: SPACING.xl },
+    hint: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: SPACING.xl,
+    },
     errorRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

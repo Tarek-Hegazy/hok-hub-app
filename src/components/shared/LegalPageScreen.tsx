@@ -43,7 +43,11 @@ export default function LegalPageScreen({ title, url }: Props) {
         <Text style={styles.body}>
           الصفحة منشورة على موقع التطبيق، وبتتفتح في المتصفح عشان تفضل نسخة واحدة محدّثة.
         </Text>
-        <TouchableOpacity style={styles.button} onPress={() => void open()} accessibilityRole="button">
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => void open()}
+          accessibilityRole="button"
+        >
           <Ionicons name="open-outline" size={15} color={theme.onPrimaryFill} />
           <Text style={styles.buttonText}>افتح الصفحة</Text>
         </TouchableOpacity>

@@ -23,7 +23,11 @@ export function LoadingBadge({ label }: { label: string }) {
       <View
         style={[
           styles.badge,
-          { backgroundColor: theme.card, borderColor: theme.goldHairline, shadowColor: theme.textPrimary },
+          {
+            backgroundColor: theme.card,
+            borderColor: theme.goldHairline,
+            shadowColor: theme.textPrimary,
+          },
         ]}
       >
         <Text style={[styles.badgeText, { color: theme.textSecondary }]}>{label}</Text>
@@ -72,7 +76,13 @@ export function TeamsSkeleton({ count = 3 }: { count?: number }) {
       <View style={{ paddingHorizontal: 15, paddingTop: 4, gap: 10 }}>
         {Array.from({ length: Math.max(1, count) }).map((_, i) => (
           // الارتفاع ١٤٤ = ارتفاع كارت الفريق الحقيقي بالظبط (٥٢ + ٨ + ٢٤ + ٨ + ٣٢ + ٢٠ بودنج).
-          <View key={i} style={[styles.teamCard, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
+          <View
+            key={i}
+            style={[
+              styles.teamCard,
+              { backgroundColor: theme.skeleton, borderColor: theme.border },
+            ]}
+          >
             <View style={styles.row}>
               <B style={{ width: 52, height: 52, borderRadius: 14 }} />
               <View style={{ flex: 1, gap: 8 }}>
@@ -105,12 +115,25 @@ export function EventsSkeleton({ count = 3 }: { count?: number }) {
     <View style={{ paddingHorizontal: 15 }}>
       {/* الكارت المميّز الحقيقي ٣٢١ = غلاف ١٥٠ + بودي ١٦٩. البودي مبني بنفس
           صفوفه: وصف سطرين (٣٦) + صف الهوية (٩+٣٠) + صف تحت (٦+١٨) + الأزرار (٩+٤٠) + بودنج ٢١. */}
-      <View style={[styles.featured, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
+      <View
+        style={[styles.featured, { backgroundColor: theme.skeleton, borderColor: theme.border }]}
+      >
         <B style={{ height: 150, borderRadius: 0 }} />
         <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 }}>
           <B style={{ width: "96%", height: 18 }} />
           <B style={{ width: "74%", height: 18 }} />
-          <View style={[styles.row, { marginTop: 9, height: 30, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 9 }]}>
+          <View
+            style={[
+              styles.row,
+              {
+                marginTop: 9,
+                height: 30,
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
+                paddingTop: 9,
+              },
+            ]}
+          >
             <B style={{ width: 20, height: 20, borderRadius: 10 }} />
             <B style={{ width: 96, height: 12 }} />
           </View>
@@ -128,7 +151,16 @@ export function EventsSkeleton({ count = 3 }: { count?: number }) {
       {/* رأس «أحداث أخرى»: ١٠٢px بالظبط زي الحقيقي (١٤ فوقه + ٨٠ + ٨ تحته)،
           عشان الكارت اللي بعده يقعد في نفس مكانه. */}
       {rest > 0 ? (
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 14, marginBottom: 8, height: 80 }}>
+        <View
+          style={{
+            flexDirection: "row-reverse",
+            alignItems: "center",
+            gap: 8,
+            marginTop: 14,
+            marginBottom: 8,
+            height: 80,
+          }}
+        >
           <B style={{ width: 3, height: 34, borderRadius: 2 }} />
           <View style={{ gap: 6 }}>
             <B style={{ width: 132, height: 22 }} />
@@ -137,7 +169,10 @@ export function EventsSkeleton({ count = 3 }: { count?: number }) {
         </View>
       ) : null}
       {Array.from({ length: rest }).map((_, i) => (
-        <View key={i} style={[styles.evRow, { backgroundColor: theme.skeleton, borderColor: theme.border }]}>
+        <View
+          key={i}
+          style={[styles.evRow, { backgroundColor: theme.skeleton, borderColor: theme.border }]}
+        >
           <B style={{ width: 62, height: 62, borderRadius: 12 }} />
           <View style={{ flex: 1, gap: 7 }}>
             <B style={{ width: "40%", height: 11 }} />
@@ -157,7 +192,13 @@ export function AccountsSkeleton() {
   return (
     <View style={styles.grid}>
       {Array.from({ length: 2 }).map((_, i) => (
-        <View key={i} style={[styles.accountCard, { backgroundColor: theme.skeleton, borderColor: theme.goldHairline }]}>
+        <View
+          key={i}
+          style={[
+            styles.accountCard,
+            { backgroundColor: theme.skeleton, borderColor: theme.goldHairline },
+          ]}
+        >
           <B style={{ height: 104, borderRadius: 0 }} />
           <View style={{ padding: 10, gap: 10 }}>
             <B style={{ width: "80%", height: 14 }} />
@@ -207,12 +248,40 @@ export function OffersSkeleton() {
 const styles = StyleSheet.create({
   row: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   card: { borderWidth: 1, borderRadius: 16, padding: 12, gap: 12 },
-  teamCard: { height: 144, borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
+  teamCard: {
+    height: 144,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
+  },
   featured: { borderWidth: 1, borderRadius: 18, overflow: "hidden" },
-  evRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, borderWidth: 1, borderRadius: 15, padding: 10, marginBottom: 10 },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 12 },
+  evRow: {
+    flexDirection: "row-reverse",
+    alignItems: "flex-start",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 10,
+    marginBottom: 10,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingTop: 12,
+  },
   // ٢٠٧ = ارتفاع كارت العرض الحقيقي في سوق الحسابات.
-  accountCard: { width: "48.5%", height: 207, borderWidth: 1, borderRadius: 14, overflow: "hidden", marginBottom: 10 },
+  accountCard: {
+    width: "48.5%",
+    height: 207,
+    borderWidth: 1,
+    borderRadius: 14,
+    overflow: "hidden",
+    marginBottom: 10,
+  },
   badgeLayer: {
     position: "absolute",
     top: 0,

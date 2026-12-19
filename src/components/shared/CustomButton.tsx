@@ -1,12 +1,7 @@
 // src/components/shared/CustomButton.tsx
 
 import React from "react";
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -42,11 +37,7 @@ export default function CustomButton({
   });
 
   return (
-    <TouchableOpacity
-      style={styles.button}
-      onPress={onPress}
-      disabled={disabled || loading}
-    >
+    <TouchableOpacity style={styles.button} onPress={onPress} disabled={disabled || loading}>
       {loading ? (
         <ActivityIndicator color={theme.onPrimaryFill} />
       ) : (

@@ -9,7 +9,15 @@
 // الـJWT وبتشيل بيانات المستخدم اللي صاحب التوكن بس (مفيش user id من العميل).
 
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  ActivityIndicator,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,7 +33,12 @@ import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { RootState } from "../../store/store";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
-import { getCurrentAuthProvider, signInWithGoogle, signOut, verifyCurrentPassword } from "../../services/authService";
+import {
+  getCurrentAuthProvider,
+  signInWithGoogle,
+  signOut,
+  verifyCurrentPassword,
+} from "../../services/authService";
 
 const DELETED_ITEMS = [
   "بيانات حسابك: الإيميل، الاسم، الصورة، ونبذة الحساب",
@@ -55,7 +68,9 @@ export default function DeleteAccountScreen() {
   const [step, setStep] = useState<"warn" | "confirm">("warn");
 
   React.useEffect(() => {
-    getCurrentAuthProvider().then(setProvider).catch(() => setProvider("email"));
+    getCurrentAuthProvider()
+      .then(setProvider)
+      .catch(() => setProvider("email"));
   }, []);
 
   const isOAuth = provider === "google";
@@ -102,9 +117,14 @@ export default function DeleteAccountScreen() {
             // الرد مش JSON (شبكة/بوابة) — بنكمل بالرسالة العامة
           }
         }
-        throw new Error(explain(code, /not found|404|Failed to send/i.test(error.message ?? "")
-          ? "خدمة الحذف غير متاحة حاليًا. راسل الدعم."
-          : "مش قادر أكمل الحذف دلوقتي. جرّب تاني أو راسل الدعم."));
+        throw new Error(
+          explain(
+            code,
+            /not found|404|Failed to send/i.test(error.message ?? "")
+              ? "خدمة الحذف غير متاحة حاليًا. راسل الدعم."
+              : "مش قادر أكمل الحذف دلوقتي. جرّب تاني أو راسل الدعم.",
+          ),
+        );
       }
       const failed = (data as { failed?: string[] } | null)?.failed;
       if (failed && failed.length > 0) {
@@ -138,7 +158,11 @@ export default function DeleteAccountScreen() {
       await runDelete();
     } catch (error) {
       setBusy(false);
-      Toast.show({ type: "error", text1: "مش قادر أتحقق", text2: error instanceof Error ? error.message : "جرّب تاني." });
+      Toast.show({
+        type: "error",
+        text1: "مش قادر أتحقق",
+        text2: error instanceof Error ? error.message : "جرّب تاني.",
+      });
     }
   };
 
@@ -150,7 +174,11 @@ export default function DeleteAccountScreen() {
       await runDelete();
     } catch (error) {
       setBusy(false);
-      Toast.show({ type: "error", text1: "تأكيد جوجل فشل", text2: error instanceof Error ? error.message : "جرّب تاني." });
+      Toast.show({
+        type: "error",
+        text1: "تأكيد جوجل فشل",
+        text2: error instanceof Error ? error.message : "جرّب تاني.",
+      });
     }
   };
 
@@ -167,7 +195,10 @@ export default function DeleteAccountScreen() {
     <View style={styles.container}>
       <CustomHeader title="حذف الحساب" subtitle="خطوة نهائية" canGoBack />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 40 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 40 },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {step === "warn" ? (
@@ -177,7 +208,9 @@ export default function DeleteAccountScreen() {
                 <Ionicons name="warning-outline" size={18} color={theme.error} />
                 <Text style={[styles.cardTitle, { color: theme.error }]}>الحذف نهائي</Text>
               </View>
-              <Text style={styles.body}>مفيش رجوع بعد الحذف، ومش هتقدر تسجّل بنفس الإيميل وتلاقي بياناتك القديمة.</Text>
+              <Text style={styles.body}>
+                مفيش رجوع بعد الحذف، ومش هتقدر تسجّل بنفس الإيميل وتلاقي بياناتك القديمة.
+              </Text>
             </View>
 
             <View style={styles.card}>
@@ -194,7 +227,11 @@ export default function DeleteAccountScreen() {
               <Text style={styles.cardTitle}>بيفضل وليه</Text>
               {KEPT_ITEMS.map((line) => (
                 <View key={line} style={styles.line}>
-                  <Ionicons name="information-circle-outline" size={14} color={theme.textSecondary} />
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={14}
+                    color={theme.textSecondary}
+                  />
                   <Text style={styles.lineText}>{line}</Text>
                 </View>
               ))}
@@ -223,7 +260,8 @@ export default function DeleteAccountScreen() {
               <Text style={styles.cardTitle}>{isOAuth ? "أكّد بحساب جوجل" : "أكّد بكلمة السر"}</Text>
               {isOAuth ? (
                 <Text style={styles.body}>
-                  حسابك مسجّل بجوجل وملهوش كلمة سر عندنا. دوس تحت واختار حسابك تاني — ده بيأكد إنك صاحب الحساب قبل الحذف.
+                  حسابك مسجّل بجوجل وملهوش كلمة سر عندنا. دوس تحت واختار حسابك تاني — ده بيأكد إنك
+                  صاحب الحساب قبل الحذف.
                 </Text>
               ) : (
                 <>
@@ -245,7 +283,11 @@ export default function DeleteAccountScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={showPassword ? "إخفاء كلمة السر" : "إظهار كلمة السر"}
                     >
-                      <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={18} color={theme.textSecondary} />
+                      <Ionicons
+                        name={showPassword ? "eye-off-outline" : "eye-outline"}
+                        size={18}
+                        color={theme.textSecondary}
+                      />
                     </TouchableOpacity>
                   </View>
                 </>
@@ -294,10 +336,26 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
-    cardTitle: { ...TYPOGRAPHY.h3, color: theme.textHighlight, writingDirection: "rtl", textAlign: "right" },
-    body: { ...TYPOGRAPHY.body, color: theme.textSecondary, writingDirection: "rtl", textAlign: "right" },
+    cardTitle: {
+      ...TYPOGRAPHY.h3,
+      color: theme.textHighlight,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    body: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
     line: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 6 },
-    lineText: { ...TYPOGRAPHY.body, color: theme.textPrimary, writingDirection: "rtl", textAlign: "right", flex: 1 },
+    lineText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      flex: 1,
+    },
     inputWrap: {
       flexDirection: "row-reverse",
       alignItems: "center",

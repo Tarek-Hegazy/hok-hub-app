@@ -5,7 +5,9 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 
-const SIZE = 168, C = SIZE / 2, R = 48;
+const SIZE = 168,
+  C = SIZE / 2,
+  R = 48;
 const TIER_SCORE: Record<string, number> = { S: 1, A: 0.8, B: 0.6, C: 0.4, D: 0.2 };
 
 function num(v: unknown): number {
@@ -29,10 +31,17 @@ function point(i: number, ratio: number): [number, number] {
 
 export default function HeroHexagon({ hero }: { hero: Hero }) {
   const { theme } = useTheme();
-  const stats: any = typeof hero.stats === "string" ? JSON.parse(hero.stats || "{}") : hero.stats || {};
+  const stats: any =
+    typeof hero.stats === "string" ? JSON.parse(hero.stats || "{}") : hero.stats || {};
   const axes = [
-    { label: "الفوز", value: Math.min(1, Math.max(0, (pct(stats.winRate ?? (hero as any).win_rate) - 0.4) / 0.2)) },
-    { label: "الاختيار", value: Math.min(1, pct(stats.showRate ?? (hero as any).pick_rate) / 0.05) },
+    {
+      label: "الفوز",
+      value: Math.min(1, Math.max(0, (pct(stats.winRate ?? (hero as any).win_rate) - 0.4) / 0.2)),
+    },
+    {
+      label: "الاختيار",
+      value: Math.min(1, pct(stats.showRate ?? (hero as any).pick_rate) / 0.05),
+    },
     { label: "الحظر", value: Math.min(1, pct(stats.banRate ?? (hero as any).ban_rate) / 0.1) },
     { label: "الصعوبة", value: Math.min(1, num(hero.difficulty) / 5) },
     { label: "التير", value: TIER_SCORE[(hero.tier || "C").toUpperCase()] ?? 0.4 },
@@ -43,19 +52,47 @@ export default function HeroHexagon({ hero }: { hero: Hero }) {
   return (
     <View style={styles.wrap}>
       <Svg width={SIZE} height={SIZE}>
-        {grid.map((pts, i) => <Polygon key={i} points={pts} fill="none" stroke={theme.border} strokeWidth={1} />)}
-        {axes.map((_, i) => { const [x, y] = point(i, 1); return <Line key={i} x1={C} y1={C} x2={x} y2={y} stroke={theme.border} strokeWidth={1} />; })}
-        <Polygon points={shape} fill={theme.primary} fillOpacity={0.35} stroke={theme.primary} strokeWidth={2} />
-        {axes.map((a, i) => { const [x, y] = point(i, Math.max(0.08, a.value)); return <Circle key={i} cx={x} cy={y} r={3} fill={theme.primary} />; })}
+        {grid.map((pts, i) => (
+          <Polygon key={i} points={pts} fill="none" stroke={theme.border} strokeWidth={1} />
+        ))}
+        {axes.map((_, i) => {
+          const [x, y] = point(i, 1);
+          return <Line key={i} x1={C} y1={C} x2={x} y2={y} stroke={theme.border} strokeWidth={1} />;
+        })}
+        <Polygon
+          points={shape}
+          fill={theme.primary}
+          fillOpacity={0.35}
+          stroke={theme.primary}
+          strokeWidth={2}
+        />
+        {axes.map((a, i) => {
+          const [x, y] = point(i, Math.max(0.08, a.value));
+          return <Circle key={i} cx={x} cy={y} r={3} fill={theme.primary} />;
+        })}
       </Svg>
       {axes.map((a, i) => {
         const [x, y] = point(i, 1.22);
-        return <Text key={a.label} style={[styles.label, { color: theme.textPrimary, left: x - 26, top: y - 7 }]}>{a.label}</Text>;
+        return (
+          <Text
+            key={a.label}
+            style={[styles.label, { color: theme.textPrimary, left: x - 26, top: y - 7 }]}
+          >
+            {a.label}
+          </Text>
+        );
       })}
     </View>
   );
 }
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE, alignSelf: "center", marginTop: 6, overflow: "visible" },
-  label: { position: "absolute", width: 52, textAlign: "center", fontSize: 9, lineHeight: 14, fontFamily: APP_FONT.bold },
+  label: {
+    position: "absolute",
+    width: 52,
+    textAlign: "center",
+    fontSize: 9,
+    lineHeight: 14,
+    fontFamily: APP_FONT.bold,
+  },
 });

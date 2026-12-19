@@ -3,7 +3,20 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
 const OLDER_PAGE_SIZE = 50;
-import { Pressable, ActivityIndicator, FlatList, I18nManager, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  Pressable,
+  ActivityIndicator,
+  FlatList,
+  I18nManager,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { subscribeReconnect } from "../lib/reconnectBus";
@@ -26,7 +39,17 @@ import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { notifyTeamBadgesChanged } from "../lib/teamBadges";
-import { fetchTeamMembers, normalizeTeamTag, roleLabel, TEAM_ROLES, TEAM_TAG_MAX, Team, TeamMember, updateTeamCountryAndTag, validateTeamTag } from "../services/teams";
+import {
+  fetchTeamMembers,
+  normalizeTeamTag,
+  roleLabel,
+  TEAM_ROLES,
+  TEAM_TAG_MAX,
+  Team,
+  TeamMember,
+  updateTeamCountryAndTag,
+  validateTeamTag,
+} from "../services/teams";
 import { countryLabel } from "../constants/countries";
 import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
@@ -86,7 +109,8 @@ export default function TeamDetailScreen() {
   useEffect(() => {
     let alive = true;
     void readCache<Message[]>(CACHE_KEYS.teamMessages(userId, teamId)).then((cached) => {
-      if (alive && cached && cached.length) setMessages((current) => (current.length ? current : cached));
+      if (alive && cached && cached.length)
+        setMessages((current) => (current.length ? current : cached));
     });
     return () => {
       alive = false;
@@ -134,7 +158,11 @@ export default function TeamDetailScreen() {
       fetchTeamMembers(teamId),
     ]);
     if (teamRow) {
-      setTeam({ ...teamRow, needed_roles: teamRow.needed_roles ?? [], member_count: memberRows.length });
+      setTeam({
+        ...teamRow,
+        needed_roles: teamRow.needed_roles ?? [],
+        member_count: memberRows.length,
+      });
     }
     setMembers(memberRows);
     setLoading(false);
@@ -142,54 +170,92 @@ export default function TeamDetailScreen() {
 
   const openEdit = () => {
     if (!team) return;
-    setEditName(team.name); setEditDesc(team.description ?? "");
-    setEditRoles(team.needed_roles ?? []); setEditQuestion(team.join_question ?? "");
-    setEditCountry(team.country ?? null); setEditTag(team.tag ?? "");
-    setEditImage(team.image_url); setEditOpen(true);
+    setEditName(team.name);
+    setEditDesc(team.description ?? "");
+    setEditRoles(team.needed_roles ?? []);
+    setEditQuestion(team.join_question ?? "");
+    setEditCountry(team.country ?? null);
+    setEditTag(team.tag ?? "");
+    setEditImage(team.image_url);
+    setEditOpen(true);
   };
   const pickEditImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return;
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
     if (!result.canceled) setEditImage(result.assets[0].uri);
   };
   const saveEdit = async () => {
     if (!team || !session) return;
-    if (editName.trim().length < 3) { Toast.show({ type: "error", text1: "اسم الفريق قصير" }); return; }
+    if (editName.trim().length < 3) {
+      Toast.show({ type: "error", text1: "اسم الفريق قصير" });
+      return;
+    }
     const tagValue = normalizeTeamTag(editTag);
     const tagError = tagValue ? validateTeamTag(tagValue) : null;
-    if (tagError) { Toast.show({ type: "error", text1: tagError }); return; }
+    if (tagError) {
+      Toast.show({ type: "error", text1: tagError });
+      return;
+    }
     setEditSaving(true);
     try {
       let imageUrl = team.image_url;
-      if (editImage && editImage !== team.image_url) imageUrl = await uploadImageAnywhere("account-images", editImage, session.user.id);
+      if (editImage && editImage !== team.image_url)
+        imageUrl = await uploadImageAnywhere("account-images", editImage, session.user.id);
       const { error } = await supabase.rpc("update_team", {
-        p_team_id: team.id, p_name: editName.trim(), p_description: editDesc.trim(),
-        p_image_url: imageUrl, p_required_rank_id: team.required_rank_id,
-        p_needed_roles: editRoles, p_join_question: editQuestion.trim(),
+        p_team_id: team.id,
+        p_name: editName.trim(),
+        p_description: editDesc.trim(),
+        p_image_url: imageUrl,
+        p_required_rank_id: team.required_rank_id,
+        p_needed_roles: editRoles,
+        p_join_question: editQuestion.trim(),
       });
       if (error) throw error;
       let extrasSaved = true;
       try {
-        await updateTeamCountryAndTag(team.id, { country: editCountry || null, tag: tagValue || null });
+        await updateTeamCountryAndTag(team.id, {
+          country: editCountry || null,
+          tag: tagValue || null,
+        });
         invalidateTeamTags();
       } catch {
         extrasSaved = false;
       }
-      Toast.show(extrasSaved
-        ? { type: "success", text1: "تم تحديث الفريق" }
-        : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" });
-      setEditOpen(false); await load();
+      Toast.show(
+        extrasSaved
+          ? { type: "success", text1: "تم تحديث الفريق" }
+          : { type: "error", text1: "الفريق اتحفظ، لكن الدولة والتاج لم يتم حفظهم" },
+      );
+      setEditOpen(false);
+      await load();
     } catch (e: any) {
-      Toast.show({ type: "error", text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN") ? "اسم الفريق مستخدم بالفعل" : "تعذر الحفظ" });
-    } finally { setEditSaving(false); }
+      Toast.show({
+        type: "error",
+        text1: String(e?.message ?? "").includes("TEAM_NAME_TAKEN")
+          ? "اسم الفريق مستخدم بالفعل"
+          : "تعذر الحفظ",
+      });
+    } finally {
+      setEditSaving(false);
+    }
   };
 
   const newestRequestAt = useMemo(
-    () => requests.reduce((max: string, r: any) => (!max || String(r.created_at) > max ? String(r.created_at) : max), ""),
+    () =>
+      requests.reduce(
+        (max: string, r: any) => (!max || String(r.created_at) > max ? String(r.created_at) : max),
+        "",
+      ),
     [requests],
   );
-  const hasUnseenRequests = isLeader && requests.length > 0 && (!requestsSeen || newestRequestAt > requestsSeen);
+  const hasUnseenRequests =
+    isLeader && requests.length > 0 && (!requestsSeen || newestRequestAt > requestsSeen);
 
   // Opening the requests screen clears the gear dot: the dot marks new
   // requests, and the pending list itself still shows every open request.
@@ -217,15 +283,26 @@ export default function TeamDetailScreen() {
     const rows = orderMessagesAscending(data);
     const ids = [...new Set(rows.map((m: any) => m.sender_id))];
     const { data: authors } = ids.length
-      ? await supabase.from("community_author_profiles").select("id, username, avatar_url, account_type").in("id", ids)
+      ? await supabase
+          .from("community_author_profiles")
+          .select("id, username, avatar_url, account_type")
+          .in("id", ids)
       : { data: [] as AuthorRow[] };
     const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
-    const hydrated = rows.map((m: any) => ({ ...m, username: byId.get(m.sender_id)?.username ?? null, avatar_url: byId.get(m.sender_id)?.avatar_url ?? null, account_type: byId.get(m.sender_id)?.account_type ?? null }));
+    const hydrated = rows.map((m: any) => ({
+      ...m,
+      username: byId.get(m.sender_id)?.username ?? null,
+      avatar_url: byId.get(m.sender_id)?.avatar_url ?? null,
+      account_type: byId.get(m.sender_id)?.account_type ?? null,
+    }));
     setMessages(hydrated);
     // لو رجع ٢٠٠ بالظبط يبقى غالبًا فيه أقدم منهم.
     setHasOlder(rows.length >= 200);
     // آخر ٥٠ رسالة بتتحفظ عشان الشات يفتح من غير نت.
-    void saveCache(CACHE_KEYS.teamMessages(userId, teamId), hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT));
+    void saveCache(
+      CACHE_KEYS.teamMessages(userId, teamId),
+      hydrated.slice(-TEAM_MESSAGES_CACHE_LIMIT),
+    );
     setMessagesLoading(false);
     // Mark as read up to the newest message the server returned. Using the
     // device clock here leaves the badge stuck whenever the phone clock runs
@@ -239,7 +316,14 @@ export default function TeamDetailScreen() {
   }, [teamId]);
 
   // رجوع النت = الشات والرسائل بيتحمّلوا تاني لوحدهم.
-  useEffect(() => subscribeReconnect(() => { void load(); void loadMessages(); }), [load, loadMessages]);
+  useEffect(
+    () =>
+      subscribeReconnect(() => {
+        void load();
+        void loadMessages();
+      }),
+    [load, loadMessages],
+  );
 
   const loadOlder = useCallback(async () => {
     if (olderLoading || !hasOlder || messages.length === 0) return;
@@ -280,41 +364,45 @@ export default function TeamDetailScreen() {
 
   const loadRequests = useCallback(async () => {
     try {
-    const { data, error } = await supabase
-      .from("team_join_requests")
-      .select("id, user_id, message, created_at")
-      .eq("team_id", teamId)
-      .eq("status", "pending")
-      .order("created_at", { ascending: true });
-    const ids = (data ?? []).map((r: any) => r.user_id);
-    const { data: authors } = ids.length
-      ? await supabase
-          .from("community_author_profiles")
-          .select("id, username, avatar_url, account_type")
-          .in("id", ids)
-      : { data: [] as AuthorRow[] };
-    const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
-    const { data: memberRows } = ids.length
-      ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
-      : { data: [] as { user_id: string; team_id: string }[] };
-    const inOther = new Set(
-      (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
-    );
-    if (error) throw error;
-    setRequests((data ?? []).map((r: any) => ({
-      ...r,
-      message: r.message ?? null,
-      in_other_team: inOther.has(r.user_id),
-      username: byId.get(r.user_id)?.username ?? null,
-      avatar_url: byId.get(r.user_id)?.avatar_url ?? null,
-      account_type: byId.get(r.user_id)?.account_type ?? null,
-    })));
+      const { data, error } = await supabase
+        .from("team_join_requests")
+        .select("id, user_id, message, created_at")
+        .eq("team_id", teamId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+      const ids = (data ?? []).map((r: any) => r.user_id);
+      const { data: authors } = ids.length
+        ? await supabase
+            .from("community_author_profiles")
+            .select("id, username, avatar_url, account_type")
+            .in("id", ids)
+        : { data: [] as AuthorRow[] };
+      const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
+      const { data: memberRows } = ids.length
+        ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
+        : { data: [] as { user_id: string; team_id: string }[] };
+      const inOther = new Set(
+        (memberRows ?? []).filter((m: any) => m.team_id !== teamId).map((m: any) => m.user_id),
+      );
+      if (error) throw error;
+      setRequests(
+        (data ?? []).map((r: any) => ({
+          ...r,
+          message: r.message ?? null,
+          in_other_team: inOther.has(r.user_id),
+          username: byId.get(r.user_id)?.username ?? null,
+          avatar_url: byId.get(r.user_id)?.avatar_url ?? null,
+          account_type: byId.get(r.user_id)?.account_type ?? null,
+        })),
+      );
     } catch (e: any) {
       Toast.show({ type: "error", text1: "تعذر تحميل الطلبات", text2: String(e?.message ?? "") });
     }
   }, [teamId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
   // The chat must open on the newest message. The list content grows after the
   // first layout (avatars, day dividers, late messages), so a single
   // scrollToEnd on content size lands short; retry once the layout settles.
@@ -334,7 +422,11 @@ export default function TeamDetailScreen() {
     // بيخلي الكتابة تتلخبط والقايمة تنط لفوق.
     const appendMessage = async (row: any) => {
       if (!row?.id) return;
-      let author: { username?: string | null; avatar_url?: string | null; account_type?: string | null } | null = null;
+      let author: {
+        username?: string | null;
+        avatar_url?: string | null;
+        account_type?: string | null;
+      } | null = null;
       try {
         const { data } = await supabase
           .from("community_author_profiles")
@@ -360,7 +452,10 @@ export default function TeamDetailScreen() {
           },
         ];
       });
-      void AsyncStorage.setItem(`team-last-read-${teamId}`, String(row.created_at ?? new Date().toISOString()));
+      void AsyncStorage.setItem(
+        `team-last-read-${teamId}`,
+        String(row.created_at ?? new Date().toISOString()),
+      );
       notifyTeamBadgesChanged();
     };
 
@@ -368,7 +463,12 @@ export default function TeamDetailScreen() {
       .channel(`team-chat-${teamId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "team_messages", filter: `team_id=eq.${teamId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "team_messages",
+          filter: `team_id=eq.${teamId}`,
+        },
         (payload: any) => void appendMessage(payload?.new),
       )
       .subscribe();
@@ -377,9 +477,14 @@ export default function TeamDetailScreen() {
     // قناة الشات بتحط الرسائل الجديدة فورًا؛ البول ده شبكة أمان بس لو
     // الـsocket قطع (كان ٦٠ ثانية = طلب كل دقيقة بلا داعي).
     const timer = setInterval(() => void loadMessages(), 300000);
-    return () => { void supabase.removeChannel(channel); clearInterval(timer); };
+    return () => {
+      void supabase.removeChannel(channel);
+      clearInterval(timer);
+    };
   }, [isMember, teamId, loadMessages]);
-  useEffect(() => { if (isLeader) void loadRequests(); }, [isLeader, loadRequests]);
+  useEffect(() => {
+    if (isLeader) void loadRequests();
+  }, [isLeader, loadRequests]);
 
   const send = async () => {
     const text = draft.trim();
@@ -402,10 +507,17 @@ export default function TeamDetailScreen() {
     await loadMessages();
     if (!isLeader) {
       setCooldown(5);
-      const t = setInterval(() => setCooldown((c) => {
-        if (c <= 1) { clearInterval(t); return 0; }
-        return c - 1;
-      }), 1000);
+      const t = setInterval(
+        () =>
+          setCooldown((c) => {
+            if (c <= 1) {
+              clearInterval(t);
+              return 0;
+            }
+            return c - 1;
+          }),
+        1000,
+      );
     }
   };
 
@@ -416,7 +528,11 @@ export default function TeamDetailScreen() {
       p_reason: "بلاغ من الشات",
     });
     setReportTarget(null);
-    Toast.show(error ? { type: "error", text1: "تعذر إرسال البلاغ", text2: error.message } : { type: "success", text1: "تم إرسال البلاغ للإدارة" });
+    Toast.show(
+      error
+        ? { type: "error", text1: "تعذر إرسال البلاغ", text2: error.message }
+        : { type: "success", text1: "تم إرسال البلاغ للإدارة" },
+    );
   };
 
   const respond = async (request: JoinRequest, approve: boolean) => {
@@ -491,105 +607,188 @@ export default function TeamDetailScreen() {
             <Ionicons name="chevron-forward" size={22} color={theme.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, alignItems: "flex-end" }}>
-            <Text numberOfLines={1} style={styles.teamName}>إعدادات الفريق</Text>
+            <Text numberOfLines={1} style={styles.teamName}>
+              إعدادات الفريق
+            </Text>
           </View>
           <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
         </View>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
-              <View style={styles.nameRow}>
-                <Text style={styles.teamName}>{team.name}</Text>
-                <TeamTagBadge tag={team.tag} />
-              </View>
-              {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
-              <Text style={styles.meta}>
-                {members.length} من 10 أعضاء
-                {(team.needed_roles ?? []).length ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}` : ""}
-              </Text>
-              {team.country ? <Text style={styles.countryChip}>{countryLabel(team.country)}</Text> : null}
-              {isLeader && !editOpen ? (
-                <TouchableOpacity style={styles.leaveRow} onPress={openEdit}>
-                  <Text style={[styles.kickText, { color: theme.primary }]}>إعدادات الفرقة — تعديل الاسم والصورة والرولات</Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.teamName}>{team.name}</Text>
+              <TeamTagBadge tag={team.tag} />
+            </View>
+            {team.description ? <Text style={styles.description}>{team.description}</Text> : null}
+            <Text style={styles.meta}>
+              {members.length} من 10 أعضاء
+              {(team.needed_roles ?? []).length
+                ? ` · محتاج: ${(team.needed_roles ?? []).map(roleLabel).join("، ")}`
+                : ""}
+            </Text>
+            {team.country ? (
+              <Text style={styles.countryChip}>{countryLabel(team.country)}</Text>
+            ) : null}
+            {isLeader && !editOpen ? (
+              <TouchableOpacity style={styles.leaveRow} onPress={openEdit}>
+                <Text style={[styles.kickText, { color: theme.primary }]}>
+                  إعدادات الفرقة — تعديل الاسم والصورة والرولات
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            {isLeader && editOpen ? (
+              <View style={{ gap: 10 }}>
+                <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
+                <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
+                  <ImageWithFallback
+                    uri={editImage}
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: RADIUS.card,
+                      backgroundColor: theme.surface,
+                    }}
+                    contentFit="cover"
+                  />
+                  <Text style={styles.hint}>تغيير صورة الفريق</Text>
                 </TouchableOpacity>
-              ) : null}
-              {isLeader && editOpen ? (
-                <View style={{ gap: 10 }}>
-                  <Text style={styles.sectionTitle}>إعدادات الفرقة</Text>
-                  <TouchableOpacity onPress={pickEditImage} style={{ alignSelf: "flex-end" }}>
-                    <ImageWithFallback uri={editImage} style={{ width: 72, height: 72, borderRadius: RADIUS.card, backgroundColor: theme.surface }} contentFit="cover" />
-                    <Text style={styles.hint}>تغيير صورة الفريق</Text>
-                  </TouchableOpacity>
-                  <TextInput value={editName} onChangeText={setEditName} style={styles.composerInput} placeholder="اسم الفريق" placeholderTextColor={theme.textMuted} />
-                  <TextInput value={editDesc} onChangeText={setEditDesc} style={styles.composerInput} placeholder="وصف الفريق" placeholderTextColor={theme.textMuted} multiline />
-                  <Text style={styles.hint}>تاج الفريق (من 2 إلى 4 حروف)</Text>
-                  <TextInput
-                    value={editTag}
-                    onChangeText={(value) => setEditTag(value.slice(0, TEAM_TAG_MAX))}
-                    style={styles.composerInput}
-                    maxLength={TEAM_TAG_MAX}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    placeholder="مثال: HOK"
-                    placeholderTextColor={theme.textMuted}
-                  />
-                  {editTag.trim() && validateTeamTag(editTag) ? (
-                    <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
-                  ) : null}
-                  <Text style={styles.hint}>دولة الفريق</Text>
-                  <TouchableOpacity style={styles.pickerField} onPress={() => setCountryPickerOpen(true)}>
-                    <Text style={[styles.pickerFieldText, !editCountry && { color: theme.textMuted }]}>
-                      {editCountry ? countryLabel(editCountry) : "اختر الدولة"}
-                    </Text>
-                    <Ionicons name="chevron-down" size={18} color={theme.primary} />
-                  </TouchableOpacity>
-                  <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
-                  <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
-                    {TEAM_ROLES.map((r) => (
-                      <TouchableOpacity key={r.key} onPress={() => setEditRoles((prev) => prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key])}
-                        style={{ minHeight: 36, paddingHorizontal: 11, paddingVertical: 4, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, backgroundColor: editRoles.includes(r.key) ? theme.primaryFill : theme.surface, alignItems: "center", justifyContent: "center" }}>
-                        <Text style={{ color: editRoles.includes(r.key) ? theme.onPrimaryFill : theme.textPrimary, fontFamily: APP_FONT.semibold, fontSize: 12.5 }}>{r.label}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  <TextInput value={editQuestion} onChangeText={setEditQuestion} style={styles.composerInput} placeholder="سؤال للمنضمين (اختياري)" placeholderTextColor={theme.textMuted} />
-                  <TouchableOpacity style={styles.leaveRow} disabled={editSaving} onPress={() => void saveEdit()}>
-                    <Text style={[styles.kickText, { color: theme.primary }]}>{editSaving ? "جاري الحفظ..." : "حفظ التعديل"}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.closeRow} onPress={() => setEditOpen(false)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
-                </View>
-              ) : null}
-              <Text style={styles.sectionTitle}>الأعضاء</Text>
-              {members.map((member) => (
-                <View key={member.user_id} style={styles.memberRow}>
-                  <OwnerIdentityRow
-                    ownerId={member.user_id}
-                    username={member.username}
-                    avatarUrl={member.avatar_url}
-                    accountType={member.account_type}
-                    size={32}
-                    showAdminFrame
-                    adminVariant="b"
-                  />
-                  <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
-                  {isLeader && member.role === "member" && kickTarget !== member.user_id ? (
-                    <TouchableOpacity onPress={() => setKickTarget(member.user_id)}>
-                      <Text style={styles.kickText}>حذف</Text>
+                <TextInput
+                  value={editName}
+                  onChangeText={setEditName}
+                  style={styles.composerInput}
+                  placeholder="اسم الفريق"
+                  placeholderTextColor={theme.textMuted}
+                />
+                <TextInput
+                  value={editDesc}
+                  onChangeText={setEditDesc}
+                  style={styles.composerInput}
+                  placeholder="وصف الفريق"
+                  placeholderTextColor={theme.textMuted}
+                  multiline
+                />
+                <Text style={styles.hint}>تاج الفريق (من 2 إلى 4 حروف)</Text>
+                <TextInput
+                  value={editTag}
+                  onChangeText={(value) => setEditTag(value.slice(0, TEAM_TAG_MAX))}
+                  style={styles.composerInput}
+                  maxLength={TEAM_TAG_MAX}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  placeholder="مثال: HOK"
+                  placeholderTextColor={theme.textMuted}
+                />
+                {editTag.trim() && validateTeamTag(editTag) ? (
+                  <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
+                ) : null}
+                <Text style={styles.hint}>دولة الفريق</Text>
+                <TouchableOpacity
+                  style={styles.pickerField}
+                  onPress={() => setCountryPickerOpen(true)}
+                >
+                  <Text
+                    style={[styles.pickerFieldText, !editCountry && { color: theme.textMuted }]}
+                  >
+                    {editCountry ? countryLabel(editCountry) : "اختر الدولة"}
+                  </Text>
+                  <Ionicons name="chevron-down" size={18} color={theme.primary} />
+                </TouchableOpacity>
+                <Text style={styles.hint}>الرولات اللي محتاجها الفريق:</Text>
+                <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6 }}>
+                  {TEAM_ROLES.map((r) => (
+                    <TouchableOpacity
+                      key={r.key}
+                      onPress={() =>
+                        setEditRoles((prev) =>
+                          prev.includes(r.key) ? prev.filter((x) => x !== r.key) : [...prev, r.key],
+                        )
+                      }
+                      style={{
+                        minHeight: 36,
+                        paddingHorizontal: 11,
+                        paddingVertical: 4,
+                        borderRadius: RADIUS.pill,
+                        borderWidth: BORDER.hairline,
+                        borderColor: theme.goldHairline,
+                        backgroundColor: editRoles.includes(r.key)
+                          ? theme.primaryFill
+                          : theme.surface,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: editRoles.includes(r.key)
+                            ? theme.onPrimaryFill
+                            : theme.textPrimary,
+                          fontFamily: APP_FONT.semibold,
+                          fontSize: 12.5,
+                        }}
+                      >
+                        {r.label}
+                      </Text>
                     </TouchableOpacity>
-                  ) : null}
-                  {isLeader && kickTarget === member.user_id ? (
-                    <View style={{ flexDirection: "row", gap: 10 }}>
-                      <TouchableOpacity onPress={() => void kick(member)}><Text style={styles.kickText}>تأكيد الحذف</Text></TouchableOpacity>
-                      <TouchableOpacity onPress={() => setKickTarget(null)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
-                    </View>
-                  ) : null}
+                  ))}
                 </View>
-              ))}
-              {isLeader ? (
-                <>
-                  <Text style={styles.sectionTitle}>طلبات الانضمام ({requests.length})</Text>
-                  {requests.length === 0 ? (
-                    <Text style={styles.hint}>لا توجد طلبات جديدة.</Text>
-                  ) : requests.map((request) => (
+                <TextInput
+                  value={editQuestion}
+                  onChangeText={setEditQuestion}
+                  style={styles.composerInput}
+                  placeholder="سؤال للمنضمين (اختياري)"
+                  placeholderTextColor={theme.textMuted}
+                />
+                <TouchableOpacity
+                  style={styles.leaveRow}
+                  disabled={editSaving}
+                  onPress={() => void saveEdit()}
+                >
+                  <Text style={[styles.kickText, { color: theme.primary }]}>
+                    {editSaving ? "جاري الحفظ..." : "حفظ التعديل"}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.closeRow} onPress={() => setEditOpen(false)}>
+                  <Text style={styles.meta}>إلغاء</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            <Text style={styles.sectionTitle}>الأعضاء</Text>
+            {members.map((member) => (
+              <View key={member.user_id} style={styles.memberRow}>
+                <OwnerIdentityRow
+                  ownerId={member.user_id}
+                  username={member.username}
+                  avatarUrl={member.avatar_url}
+                  accountType={member.account_type}
+                  size={32}
+                  showAdminFrame
+                  adminVariant="b"
+                />
+                <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
+                {isLeader && member.role === "member" && kickTarget !== member.user_id ? (
+                  <TouchableOpacity onPress={() => setKickTarget(member.user_id)}>
+                    <Text style={styles.kickText}>حذف</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {isLeader && kickTarget === member.user_id ? (
+                  <View style={{ flexDirection: "row", gap: 10 }}>
+                    <TouchableOpacity onPress={() => void kick(member)}>
+                      <Text style={styles.kickText}>تأكيد الحذف</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setKickTarget(null)}>
+                      <Text style={styles.meta}>إلغاء</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
+              </View>
+            ))}
+            {isLeader ? (
+              <>
+                <Text style={styles.sectionTitle}>طلبات الانضمام ({requests.length})</Text>
+                {requests.length === 0 ? (
+                  <Text style={styles.hint}>لا توجد طلبات جديدة.</Text>
+                ) : (
+                  requests.map((request) => (
                     <View key={request.id} style={styles.requestCard}>
                       <View style={styles.memberRow}>
                         <OwnerIdentityRow
@@ -602,7 +801,10 @@ export default function TeamDetailScreen() {
                         {request.in_other_team ? (
                           <Text style={styles.kickText}>انضم لفريق آخر بالفعل</Text>
                         ) : (
-                          <TouchableOpacity style={styles.approveButton} onPress={() => void respond(request, true)}>
+                          <TouchableOpacity
+                            style={styles.approveButton}
+                            onPress={() => void respond(request, true)}
+                          >
                             <Text style={styles.approveText}>قبول</Text>
                           </TouchableOpacity>
                         )}
@@ -611,28 +813,51 @@ export default function TeamDetailScreen() {
                         </TouchableOpacity>
                       </View>
                       {request.message ? (
-                        <Text selectable style={styles.requestMessage}>{String(request.message)}</Text>
+                        <Text selectable style={styles.requestMessage}>
+                          {String(request.message)}
+                        </Text>
                       ) : null}
                     </View>
-                  ))}
-                </>
-              ) : null}
-              {isMember && !confirmLeave ? (
-                <TouchableOpacity style={styles.leaveRow} onPress={() => setConfirmLeave(true)}>
-                  <Text style={styles.kickText}>{isLeader ? "إزالة الفريق" : "مغادرة الفريق"}</Text>
+                  ))
+                )}
+              </>
+            ) : null}
+            {isMember && !confirmLeave ? (
+              <TouchableOpacity style={styles.leaveRow} onPress={() => setConfirmLeave(true)}>
+                <Text style={styles.kickText}>{isLeader ? "إزالة الفريق" : "مغادرة الفريق"}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {isMember && confirmLeave ? (
+              <View style={{ gap: 8 }}>
+                <Text style={styles.hint}>
+                  {isLeader
+                    ? "هيتم حذف الفريق نهائيًا. اكتب كلمة مسح للتأكيد:"
+                    : "متأكد إنك عايز تغادر الفريق؟"}
+                </Text>
+                {isLeader ? (
+                  <TextInput
+                    value={deleteText}
+                    onChangeText={setDeleteText}
+                    style={styles.composerInput}
+                    placeholder="مسح"
+                    placeholderTextColor={theme.textMuted}
+                  />
+                ) : null}
+                <TouchableOpacity
+                  style={styles.leaveRow}
+                  disabled={isLeader && deleteText.trim() !== "مسح"}
+                  onPress={leave}
+                >
+                  <Text style={styles.kickText}>
+                    {isLeader ? "تأكيد إزالة الفريق" : "تأكيد المغادرة"}
+                  </Text>
                 </TouchableOpacity>
-              ) : null}
-              {isMember && confirmLeave ? (
-                <View style={{ gap: 8 }}>
-                  <Text style={styles.hint}>{isLeader ? "هيتم حذف الفريق نهائيًا. اكتب كلمة مسح للتأكيد:" : "متأكد إنك عايز تغادر الفريق؟"}</Text>
-                  {isLeader ? <TextInput value={deleteText} onChangeText={setDeleteText} style={styles.composerInput} placeholder="مسح" placeholderTextColor={theme.textMuted} /> : null}
-                  <TouchableOpacity style={styles.leaveRow} disabled={isLeader && deleteText.trim() !== "مسح"} onPress={leave}>
-                    <Text style={styles.kickText}>{isLeader ? "تأكيد إزالة الفريق" : "تأكيد المغادرة"}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.closeRow} onPress={() => setConfirmLeave(false)}><Text style={styles.meta}>إلغاء</Text></TouchableOpacity>
-                </View>
-              ) : null}
+                <TouchableOpacity style={styles.closeRow} onPress={() => setConfirmLeave(false)}>
+                  <Text style={styles.meta}>إلغاء</Text>
+                </TouchableOpacity>
               </View>
+            ) : null}
+          </View>
         </ScrollView>
         <CountryPicker
           visible={countryPickerOpen}
@@ -652,38 +877,50 @@ export default function TeamDetailScreen() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={0}
       >
-            <View style={{ gap: 8, marginBottom: 12 }}>
-              <View style={styles.chatHeader}>
-                <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="رجوع">
-                  <Ionicons name="chevron-forward" size={22} color={theme.primary} />
-                </TouchableOpacity>
-                <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
-                <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <View style={styles.nameRow}>
-                    <Text numberOfLines={1} style={styles.teamName}>{team.name}</Text>
-                    <TeamTagBadge tag={team.tag} />
-                  </View>
-                  <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
-                </View>
-                {isMember ? (
-                  <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })} accessibilityRole="button" accessibilityLabel="إعدادات الفريق">
-                    <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
-                    {hasUnseenRequests ? <View style={styles.redDot} /> : null}
-                  </TouchableOpacity>
-                ) : null}
+        <View style={{ gap: 8, marginBottom: 12 }}>
+          <View style={styles.chatHeader}>
+            <TouchableOpacity
+              style={styles.settingsButton}
+              onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+            >
+              <Ionicons name="chevron-forward" size={22} color={theme.primary} />
+            </TouchableOpacity>
+            <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
+            <View style={{ flex: 1, alignItems: "flex-end" }}>
+              <View style={styles.nameRow}>
+                <Text numberOfLines={1} style={styles.teamName}>
+                  {team.name}
+                </Text>
+                <TeamTagBadge tag={team.tag} />
               </View>
-
-              {isMember && messagesLoading ? (
-                <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
-                  <ActivityIndicator color={theme.primary} />
-                  <Text style={styles.hint}>جاري تحميل الرسائل...</Text>
-                </View>
-              ) : isMember ? (
-                <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
-              ) : (
-                <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
-              )}
+              <Text style={styles.meta}>{members.length}/10 أعضاء</Text>
             </View>
+            {isMember ? (
+              <TouchableOpacity
+                style={styles.settingsButton}
+                onPress={() => navigation.push("TeamDetail", { teamId, settingsOnly: true })}
+                accessibilityRole="button"
+                accessibilityLabel="إعدادات الفريق"
+              >
+                <Ionicons name="settings-outline" size={21} color={theme.textPrimary} />
+                {hasUnseenRequests ? <View style={styles.redDot} /> : null}
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          {isMember && messagesLoading ? (
+            <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
+              <ActivityIndicator color={theme.primary} />
+              <Text style={styles.hint}>جاري تحميل الرسائل...</Text>
+            </View>
+          ) : isMember ? (
+            <Text style={styles.hint}>ضغطة طويلة على أي رسالة للإبلاغ عنها.</Text>
+          ) : (
+            <Text style={styles.empty}>الشات متاح لأعضاء الفريق فقط.</Text>
+          )}
+        </View>
         <FlatList
           ref={listRef}
           style={{ flex: 1 }}
@@ -702,7 +939,10 @@ export default function TeamDetailScreen() {
           ListHeaderComponent={
             isMember && hasOlder ? (
               <TouchableOpacity
-                style={[styles.loadOlderButton, (olderLoading || isConnected === false) && { opacity: 0.6 }]}
+                style={[
+                  styles.loadOlderButton,
+                  (olderLoading || isConnected === false) && { opacity: 0.6 },
+                ]}
                 onPress={() => void loadOlder()}
                 disabled={olderLoading || isConnected === false}
                 accessibilityRole="button"
@@ -725,24 +965,45 @@ export default function TeamDetailScreen() {
               !isSameLocalDay(new Date(previous!.created_at), new Date(item.created_at));
             return (
               <>
-              {startsNewDay ? (
-                <View style={styles.dayDivider}>
-                  <View style={styles.dayDividerLine} />
-                  <Text style={styles.dayDividerText}>{formatChatDayLabel(item.created_at)}</Text>
-                  <View style={styles.dayDividerLine} />
-                </View>
-              ) : null}
-              <TouchableOpacity
-                activeOpacity={0.9}
-                onLongPress={() => setReportTarget(item)}
-                style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
-              >
-                {!mine && item.username ? (<View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginBottom: 2 }}><OwnerIdentityRow ownerId={item.sender_id} username={item.username} avatarUrl={item.avatar_url} accountType={item.account_type} size={28} interactive={false} avatarSide="end"  /></View>) : null}
-                <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>{item.message}</Text>
-                <Text style={[styles.messageTime, mine && styles.myMessageText]}>
-                  {formatTime(item.created_at)}
-                </Text>
-              </TouchableOpacity>
+                {startsNewDay ? (
+                  <View style={styles.dayDivider}>
+                    <View style={styles.dayDividerLine} />
+                    <Text style={styles.dayDividerText}>{formatChatDayLabel(item.created_at)}</Text>
+                    <View style={styles.dayDividerLine} />
+                  </View>
+                ) : null}
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  onLongPress={() => setReportTarget(item)}
+                  style={[styles.bubble, mine ? styles.myBubble : styles.otherBubble]}
+                >
+                  {!mine && item.username ? (
+                    <View
+                      style={{
+                        flexDirection: "row-reverse",
+                        alignItems: "center",
+                        gap: 6,
+                        marginBottom: 2,
+                      }}
+                    >
+                      <OwnerIdentityRow
+                        ownerId={item.sender_id}
+                        username={item.username}
+                        avatarUrl={item.avatar_url}
+                        accountType={item.account_type}
+                        size={28}
+                        interactive={false}
+                        avatarSide="end"
+                      />
+                    </View>
+                  ) : null}
+                  <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>
+                    {item.message}
+                  </Text>
+                  <Text style={[styles.messageTime, mine && styles.myMessageText]}>
+                    {formatTime(item.created_at)}
+                  </Text>
+                </TouchableOpacity>
               </>
             );
           }}
@@ -752,20 +1013,110 @@ export default function TeamDetailScreen() {
         ) : null}
         {isMember && emojiOpen && cooldown === 0 ? (
           <View style={styles.emojiPanel}>
-            <View style={{ flexDirection: "row", gap: 14, justifyContent: "center", paddingVertical: 6 }}>
-              {["😀 وجوه","🎮 لعب","❤️ قلوب"].map((t, i) => (
+            <View
+              style={{
+                flexDirection: "row",
+                gap: 14,
+                justifyContent: "center",
+                paddingVertical: 6,
+              }}
+            >
+              {["😀 وجوه", "🎮 لعب", "❤️ قلوب"].map((t, i) => (
                 <TouchableOpacity key={t} onPress={() => setEmojiTab(i)}>
-                  <Text style={{ color: emojiTab === i ? theme.primary : theme.textMuted, fontFamily: APP_FONT.semibold, fontSize: 13 }}>{t}</Text>
+                  <Text
+                    style={{
+                      color: emojiTab === i ? theme.primary : theme.textMuted,
+                      fontFamily: APP_FONT.semibold,
+                      fontSize: 13,
+                    }}
+                  >
+                    {t}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>
             <ScrollView style={{ maxHeight: 170 }}>
               <View style={styles.emojiRow}>
                 {(emojiTab === 0
-                  ? ["😀","😁","😂","🤣","😊","😍","😘","😎","🤔","😴","😭","😡","🥳","😇","🙃","😉","😋","🤩","😏","😬","🙄","😱","🥺","😤"]
+                  ? [
+                      "😀",
+                      "😁",
+                      "😂",
+                      "🤣",
+                      "😊",
+                      "😍",
+                      "😘",
+                      "😎",
+                      "🤔",
+                      "😴",
+                      "😭",
+                      "😡",
+                      "🥳",
+                      "😇",
+                      "🙃",
+                      "😉",
+                      "😋",
+                      "🤩",
+                      "😏",
+                      "😬",
+                      "🙄",
+                      "😱",
+                      "🥺",
+                      "😤",
+                    ]
                   : emojiTab === 1
-                  ? ["🎮","🏆","🥇","⚔️","🛡️","🔥","💥","⚡","🎯","👑","💎","🚀","🐉","🦸","🏹","🗡️","🔮","💪","👏","🙌","🤝","✌️","👍","👎"]
-                  : ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💖","💯","✨","⭐","🌟","🎉","🎊","🙏","🌹","🍀","☀️","🌙","⚡","🔥","💥"]
+                    ? [
+                        "🎮",
+                        "🏆",
+                        "🥇",
+                        "⚔️",
+                        "🛡️",
+                        "🔥",
+                        "💥",
+                        "⚡",
+                        "🎯",
+                        "👑",
+                        "💎",
+                        "🚀",
+                        "🐉",
+                        "🦸",
+                        "🏹",
+                        "🗡️",
+                        "🔮",
+                        "💪",
+                        "👏",
+                        "🙌",
+                        "🤝",
+                        "✌️",
+                        "👍",
+                        "👎",
+                      ]
+                    : [
+                        "❤️",
+                        "🧡",
+                        "💛",
+                        "💚",
+                        "💙",
+                        "💜",
+                        "🖤",
+                        "🤍",
+                        "💔",
+                        "💖",
+                        "💯",
+                        "✨",
+                        "⭐",
+                        "🌟",
+                        "🎉",
+                        "🎊",
+                        "🙏",
+                        "🌹",
+                        "🍀",
+                        "☀️",
+                        "🌙",
+                        "⚡",
+                        "🔥",
+                        "💥",
+                      ]
                 ).map((e) => (
                   <TouchableOpacity key={e} onPress={() => setDraft((d) => d + e)}>
                     <Text style={{ fontSize: 27 }}>{e}</Text>
@@ -777,7 +1128,11 @@ export default function TeamDetailScreen() {
         ) : null}
         {isMember ? (
           <View style={styles.composer}>
-            <TouchableOpacity style={[styles.leaveButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => setEmojiOpen((v) => !v)}>
+            <TouchableOpacity
+              style={[styles.leaveButton, cooldown > 0 && { opacity: 0.35 }]}
+              disabled={cooldown > 0}
+              onPress={() => setEmojiOpen((v) => !v)}
+            >
               <Ionicons name="happy-outline" size={22} color={theme.primary} />
             </TouchableOpacity>
             <TextInput
@@ -791,7 +1146,11 @@ export default function TeamDetailScreen() {
               editable={cooldown === 0}
               maxLength={2000}
             />
-            <TouchableOpacity style={[styles.sendButton, cooldown > 0 && { opacity: 0.35 }]} disabled={cooldown > 0} onPress={() => void send()}>
+            <TouchableOpacity
+              style={[styles.sendButton, cooldown > 0 && { opacity: 0.35 }]}
+              disabled={cooldown > 0}
+              onPress={() => void send()}
+            >
               <Ionicons name="send" size={19} color={theme.onPrimaryFill} />
             </TouchableOpacity>
           </View>
@@ -800,7 +1159,9 @@ export default function TeamDetailScreen() {
         {reportTarget ? (
           <View style={styles.reportSheet}>
             <Text style={styles.sectionTitle}>الإبلاغ عن الرسالة</Text>
-            <Text selectable style={styles.requestMessage}>{reportTarget.message}</Text>
+            <Text selectable style={styles.requestMessage}>
+              {reportTarget.message}
+            </Text>
             <TouchableOpacity style={styles.approveButton} onPress={() => void report()}>
               <Text style={styles.approveText}>إرسال البلاغ</Text>
             </TouchableOpacity>
@@ -838,113 +1199,265 @@ const formatChatDayLabel = (createdAt: string): string => {
     month: "long",
     year: "numeric",
   }).formatToParts(messageDay);
-  return parts.filter((part) => part.type !== "literal").map((part) => part.value).join(" ");
+  return parts
+    .filter((part) => part.type !== "literal")
+    .map((part) => part.value)
+    .join(" ");
 };
 
-const createStyles = (theme: ThemeColors) => StyleSheet.create({
-  list: { padding: 16, paddingBottom: 24 },
-  // زر «تحميل الأقدم» فوق أقدم رسالة — بيظهر بس لما يبقى فيه أقدم فعلًا.
-  loadOlderButton: {
-    alignSelf: "center",
-    minHeight: 36,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
-    borderWidth: BORDER.hairline,
-    borderColor: theme.goldHairline,
-    backgroundColor: theme.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  loadOlderText: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.semibold },
-  empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
-  teamName: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
-  description: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl" },
-  meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
-  sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
-  hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-  nameRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6, alignSelf: "flex-end", maxWidth: "100%" },
-  countryChip: { ...TYPOGRAPHY.caption, color: theme.textPrimary, backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.goldRim, borderRadius: RADIUS.sm, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden", alignSelf: "flex-end" },
-  pickerField: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", minHeight: 46, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.card, paddingHorizontal: 12, backgroundColor: theme.surface },
-  pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
-  fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
-  memberRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: theme.surface,
-    borderWidth: BORDER.hairline,
-    borderColor: theme.goldHairline,
-    borderRadius: RADIUS.card,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
-  kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontFamily: APP_FONT.bold },
-  approveButton: { backgroundColor: theme.primaryFill, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 36, alignItems: "center", justifyContent: "center" },
-  approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
-  bubble: { maxWidth: "82%", borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, gap: 2 },
-  myBubble: { alignSelf: "flex-start", backgroundColor: theme.primaryFill },
-  otherBubble: { alignSelf: "flex-end", backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline },
-  senderName: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold, textAlign: "right" },
-  messageText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right", writingDirection: "rtl" },
-  myMessageText: { color: theme.onPrimaryFill },
-  messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
-  dayDivider: {
-    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
-    alignItems: "center",
-    gap: SPACING.sm,
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.md,
-  },
-  dayDividerLine: { flex: 1, height: BORDER.hairline, backgroundColor: theme.goldHairline, borderRadius: RADIUS.xs },
-  dayDividerText: {
-    ...TYPOGRAPHY.caption,
-    color: theme.textSecondary,
-    textAlign: "center",
-    writingDirection: "rtl",
-    paddingHorizontal: SPACING.xs,
-  },
-  composer: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderTopWidth: BORDER.hairline,
-    borderTopColor: theme.goldHairline,
-    backgroundColor: theme.surface,
-  },
-  composerInput: {
-    flex: 1,
-    ...TYPOGRAPHY.body,
-    maxHeight: 110,
-    minHeight: 46,
-    borderWidth: BORDER.hairline,
-    borderColor: theme.goldHairline,
-    borderRadius: RADIUS.card,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    backgroundColor: theme.surface,
-    color: theme.textPrimary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  sendButton: { width: 46, height: 46, borderRadius: RADIUS.pill, backgroundColor: theme.primaryFill, alignItems: "center", justifyContent: "center" },
-  leaveButton: { width: 46, height: 46, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
-  chatHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 10 },
-  headerImage: { width: 44, height: 44, borderRadius: RADIUS.card, overflow: "hidden", backgroundColor: theme.surface },
-  settingsButton: { width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, alignItems: "center", justifyContent: "center" },
-  redDot: { position: "absolute", top: 6, left: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: theme.error },
-  modalBackdrop: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },
-  modalCard: { backgroundColor: theme.background, borderTopLeftRadius: RADIUS.xxl, borderTopRightRadius: RADIUS.xxl, maxHeight: "92%" },
-  requestCard: { gap: 6 },
-  requestMessage: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right", writingDirection: "rtl", paddingHorizontal: 6 },
-  leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
-  closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
-  reportSheet: { gap: 8, padding: 16, backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline },
-  emojiPanel: { backgroundColor: theme.surface, borderTopWidth: BORDER.hairline, borderColor: theme.goldHairline, paddingHorizontal: 10 },
-  emojiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
-  settingsPanel: { gap: 10, backgroundColor: theme.surface, borderWidth: BORDER.hairline, borderColor: theme.goldHairline, borderRadius: RADIUS.lg, padding: 14 },
-});
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    list: { padding: 16, paddingBottom: 24 },
+    // زر «تحميل الأقدم» فوق أقدم رسالة — بيظهر بس لما يبقى فيه أقدم فعلًا.
+    loadOlderButton: {
+      alignSelf: "center",
+      minHeight: 36,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 12,
+    },
+    loadOlderText: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.semibold },
+    empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 30 },
+    teamName: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right" },
+    description: {
+      ...TYPOGRAPHY.body,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    meta: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
+    sectionTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "right", marginTop: 6 },
+    hint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
+    nameRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      alignSelf: "flex-end",
+      maxWidth: "100%",
+    },
+    countryChip: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textPrimary,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldRim,
+      borderRadius: RADIUS.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      overflow: "hidden",
+      alignSelf: "flex-end",
+    },
+    pickerField: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 46,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      paddingHorizontal: 12,
+      backgroundColor: theme.surface,
+    },
+    pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
+    memberRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
+    kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontFamily: APP_FONT.bold },
+    approveButton: {
+      backgroundColor: theme.primaryFill,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 14,
+      minHeight: 36,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    approveText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
+    bubble: {
+      maxWidth: "82%",
+      borderRadius: RADIUS.lg,
+      paddingHorizontal: 13,
+      paddingVertical: 9,
+      marginBottom: 8,
+      gap: 2,
+    },
+    myBubble: { alignSelf: "flex-start", backgroundColor: theme.primaryFill },
+    otherBubble: {
+      alignSelf: "flex-end",
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    senderName: {
+      ...TYPOGRAPHY.caption,
+      color: theme.primary,
+      fontFamily: APP_FONT.bold,
+      textAlign: "right",
+    },
+    messageText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    myMessageText: { color: theme.onPrimaryFill },
+    messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
+    dayDivider: {
+      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginTop: SPACING.sm,
+      marginBottom: SPACING.md,
+    },
+    dayDividerLine: {
+      flex: 1,
+      height: BORDER.hairline,
+      backgroundColor: theme.goldHairline,
+      borderRadius: RADIUS.xs,
+    },
+    dayDividerText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textSecondary,
+      textAlign: "center",
+      writingDirection: "rtl",
+      paddingHorizontal: SPACING.xs,
+    },
+    composer: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    composerInput: {
+      flex: 1,
+      ...TYPOGRAPHY.body,
+      maxHeight: 110,
+      minHeight: 46,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      paddingHorizontal: 13,
+      paddingVertical: 10,
+      backgroundColor: theme.surface,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sendButton: {
+      width: 46,
+      height: 46,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    leaveButton: {
+      width: 46,
+      height: 46,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chatHeader: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.lg,
+      padding: 10,
+    },
+    headerImage: {
+      width: 44,
+      height: 44,
+      borderRadius: RADIUS.card,
+      overflow: "hidden",
+      backgroundColor: theme.surface,
+    },
+    settingsButton: {
+      width: 42,
+      height: 42,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    redDot: {
+      position: "absolute",
+      top: 6,
+      left: 6,
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: theme.error,
+    },
+    modalBackdrop: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },
+    modalCard: {
+      backgroundColor: theme.background,
+      borderTopLeftRadius: RADIUS.xxl,
+      borderTopRightRadius: RADIUS.xxl,
+      maxHeight: "92%",
+    },
+    requestCard: { gap: 6 },
+    requestMessage: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      paddingHorizontal: 6,
+    },
+    leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+    closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+    reportSheet: {
+      gap: 8,
+      padding: 16,
+      backgroundColor: theme.surface,
+      borderTopWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    emojiPanel: {
+      backgroundColor: theme.surface,
+      borderTopWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      paddingHorizontal: 10,
+    },
+    emojiRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      justifyContent: "center",
+    },
+    settingsPanel: {
+      gap: 10,
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.lg,
+      padding: 14,
+    },
+  });

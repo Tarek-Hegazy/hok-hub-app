@@ -6,9 +6,10 @@ import { supabase } from "../lib/supabaseClient";
 
 export default function RedeemCodesScreen() {
   useEffect(() => {
-    void supabase
-      .rpc("increment_section_view", { p_section_key: "redeem_codes" })
-      .then(() => undefined, () => undefined);
+    void supabase.rpc("increment_section_view", { p_section_key: "redeem_codes" }).then(
+      () => undefined,
+      () => undefined,
+    );
   }, []);
 
   return (

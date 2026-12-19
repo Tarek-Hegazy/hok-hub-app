@@ -20,16 +20,8 @@ export default function EmblemCard({ emblem, onPress }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      style={styles.container}
-      onPress={onPress}
-    >
-      <RoleIcon
-        name={localizedText(emblem.name, "")}
-        id={emblem.id}
-        style={styles.icon}
-      />
+    <TouchableOpacity activeOpacity={0.85} style={styles.container} onPress={onPress}>
+      <RoleIcon name={localizedText(emblem.name, "")} id={emblem.id} style={styles.icon} />
 
       <Text style={styles.name} numberOfLines={2}>
         {localizedText(emblem.name, "ميزة")}

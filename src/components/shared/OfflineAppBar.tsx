@@ -73,7 +73,11 @@ export default function OfflineAppBar() {
       >
         <Ionicons name="close" size={14} color={theme.onPrimary} />
       </TouchableOpacity>
-      <Ionicons name={offline ? "cloud-offline-outline" : "warning-outline"} size={13} color={theme.onPrimary} />
+      <Ionicons
+        name={offline ? "cloud-offline-outline" : "warning-outline"}
+        size={13}
+        color={theme.onPrimary}
+      />
       <Text style={styles.text}>
         {offline
           ? "لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث"

@@ -8,22 +8,22 @@ export type OnboardingStackParamList = {
   GameplayQuestions: undefined;
 };
 
-export type OnboardingNavigationProp =
-  NativeStackNavigationProp<OnboardingStackParamList>;
+export type OnboardingNavigationProp = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export type AppTabParamList = {
-  "الرئيسية": undefined;
+  الرئيسية: undefined;
   Community: { eventId?: string } | undefined;
-  "الشحن": undefined;
-  "الفرق": undefined;
-  "الحساب": undefined;
+  الشحن: undefined;
+  الفرق: undefined;
+  الحساب: undefined;
 };
 
 // 2. تم التعديل على الـ RootStackParamList الأصلي بتاعك
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Splash: undefined;
-  MainApp: { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
+  MainApp:
+    { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
 
   // --- 👇 الإضافات الجديدة هنا 👇 ---
   // شاشات تسجيل الدخول (بتظهر فوق التطبيق عند الحاجة)
@@ -83,7 +83,6 @@ export type RootStackParamList = {
 
   EditProfile: undefined; // ✅ أضف هذا السطر
 
-
   // الشاشات التي كانت في الدرج (زي ما كانت)
   About: undefined;
   Contact: undefined;
@@ -94,10 +93,7 @@ export type RootStackParamList = {
 };
 
 // نوع خاص بشاشة البداية (زي ما كان)
-export type SplashScreenNavigationProp = NativeStackNavigationProp<
-  RootStackParamList,
-  "Splash"
->;
+export type SplashScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, "Splash">;
 
 // نوع عام يمكن استخدامه في معظم الشاشات الداخلية (زي ما كان)
 export type AppNavigationProp = NativeStackNavigationProp<RootStackParamList>;

@@ -62,7 +62,7 @@ export default function AdminReportsScreen() {
   const runAction = async (
     report: AdminReport,
     action: () => Promise<{ error: { message: string } | null }>,
-    successText: string
+    successText: string,
   ) => {
     setBusyId(report.id);
     const { error: actionError } = await action();
@@ -107,13 +107,9 @@ export default function AdminReportsScreen() {
           renderItem={({ item }) => (
             <View style={[styles.card, !item.is_read && styles.cardUnread]}>
               <View style={styles.topRow}>
-                <Text style={styles.title}>
-                  المُبلَّغ عنه: {item.reported_username ?? "-"}
-                </Text>
+                <Text style={styles.title}>المُبلَّغ عنه: {item.reported_username ?? "-"}</Text>
                 {!item.is_read ? <View style={styles.dot} /> : null}
-                <Text style={styles.date}>
-                  {formatDateTime(item.created_at)}
-                </Text>
+                <Text style={styles.date}>{formatDateTime(item.created_at)}</Text>
               </View>
               <Text style={styles.meta}>
                 آيدي {item.reported_short_id ?? "-"} · بلاغ من {item.reporter_username ?? "-"}
@@ -137,7 +133,7 @@ export default function AdminReportsScreen() {
                           p_user_id: item.reported_user_id,
                           p_hours: 24,
                         }),
-                      "تم الميوت 24 ساعة"
+                      "تم الميوت 24 ساعة",
                     )
                   }
                 >
@@ -155,7 +151,7 @@ export default function AdminReportsScreen() {
                           p_user_id: item.reported_user_id,
                           p_banned: true,
                         }),
-                      "تم حظر الحساب"
+                      "تم حظر الحساب",
                     )
                   }
                 >
@@ -167,11 +163,7 @@ export default function AdminReportsScreen() {
                     disabled={busyId === item.id}
                     accessibilityRole="button"
                     onPress={() =>
-                      void runAction(
-                        item,
-                        async () => ({ error: null }),
-                        "تم تعليمه كمقروء"
-                      )
+                      void runAction(item, async () => ({ error: null }), "تم تعليمه كمقروء")
                     }
                   >
                     <Text style={styles.pillText}>تعليم كمقروء</Text>
@@ -226,7 +218,12 @@ const createStyles = (theme: ThemeColors) =>
     pillText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
     dangerPill: { backgroundColor: theme.errorWash, borderColor: theme.errorBorder },
     dangerText: { color: theme.error },
-    hint: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "center", marginTop: SPACING.xl },
+    hint: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      textAlign: "center",
+      marginTop: SPACING.xl,
+    },
     errorRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

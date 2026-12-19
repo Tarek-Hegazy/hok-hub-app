@@ -44,7 +44,12 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
     >
       <Pressable style={styles.overlay} onPress={onClose}>
         <Pressable style={styles.modal}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق"
+          >
             <Ionicons name="close" size={24} color={theme.textSecondary} />
           </TouchableOpacity>
 
@@ -90,13 +95,9 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
             <View style={styles.sectionCard}>
               <Text style={styles.sectionTitle}>معلومات إضافية</Text>
 
-              <Text style={styles.content}>
-                المستوى الأقصى: {arcana.max_level}
-              </Text>
+              <Text style={styles.content}>المستوى الأقصى: {arcana.max_level}</Text>
 
-              <Text style={styles.content}>
-                العدد المقترح: {arcana.quantity}
-              </Text>
+              <Text style={styles.content}>العدد المقترح: {arcana.quantity}</Text>
             </View>
           </ScrollView>
         </Pressable>

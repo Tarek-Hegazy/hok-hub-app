@@ -78,15 +78,24 @@ export default function AdminPostsScreen() {
     return posts.filter((post) => (post.title ?? "").includes(needle));
   }, [posts, search]);
 
-  const toggle = async (post: PostRow, key: "is_pinned" | "is_official" | "is_hidden" | "is_active") => {
+  const toggle = async (
+    post: PostRow,
+    key: "is_pinned" | "is_official" | "is_hidden" | "is_active",
+  ) => {
     if (busyId) return;
     setBusyId(post.id);
     const next = !(post[key] === true);
     try {
       await setCommunityEventFlag(post.id, { [key]: next });
-      setPosts((current) => current.map((row) => (row.id === post.id ? { ...row, [key]: next } : row)));
+      setPosts((current) =>
+        current.map((row) => (row.id === post.id ? { ...row, [key]: next } : row)),
+      );
     } catch (error) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: String((error as Error)?.message ?? "").slice(0, 80) });
+      Toast.show({
+        type: "error",
+        text1: "مش اتحفظ",
+        text2: String((error as Error)?.message ?? "").slice(0, 80),
+      });
     } finally {
       setBusyId(null);
     }
@@ -116,7 +125,9 @@ export default function AdminPostsScreen() {
         </View>
 
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={theme.primary} /></View>
+          <View style={styles.center}>
+            <ActivityIndicator color={theme.primary} />
+          </View>
         ) : error ? (
           <Text style={styles.warnText}>{error}</Text>
         ) : filtered.length === 0 ? (
@@ -125,13 +136,17 @@ export default function AdminPostsScreen() {
           filtered.map((post) => (
             <View key={post.id} style={[styles.card, post.is_hidden === true && styles.cardHidden]}>
               <View style={styles.cardHead}>
-                <Text style={styles.cardTitle} numberOfLines={2}>{post.title}</Text>
+                <Text style={styles.cardTitle} numberOfLines={2}>
+                  {post.title}
+                </Text>
                 <Text style={styles.cardDate}>{dateOf(post.created_at)}</Text>
               </View>
 
               <View style={styles.badges}>
                 {post.is_pinned === true ? <Text style={styles.badgePinned}>مثبّت</Text> : null}
-                {post.is_official === true ? <Text style={styles.badgeOfficial}>إعلان رسمي</Text> : null}
+                {post.is_official === true ? (
+                  <Text style={styles.badgeOfficial}>إعلان رسمي</Text>
+                ) : null}
                 {post.is_hidden === true ? <Text style={styles.badgeHidden}>مخفي</Text> : null}
                 {post.is_active === false ? <Text style={styles.badgeOff}>موقوف</Text> : null}
               </View>
@@ -143,7 +158,11 @@ export default function AdminPostsScreen() {
                   disabled={busyId === post.id}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="pin-outline" size={13} color={post.is_pinned === true ? theme.onPrimaryFill : theme.primary} />
+                  <Ionicons
+                    name="pin-outline"
+                    size={13}
+                    color={post.is_pinned === true ? theme.onPrimaryFill : theme.primary}
+                  />
                   <Text style={[styles.actionText, post.is_pinned === true && styles.actionTextOn]}>
                     {post.is_pinned === true ? "إلغاء التثبيت" : "تثبيت"}
                   </Text>
@@ -155,8 +174,14 @@ export default function AdminPostsScreen() {
                   disabled={busyId === post.id}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="megaphone-outline" size={13} color={post.is_official === true ? theme.onPrimaryFill : theme.primary} />
-                  <Text style={[styles.actionText, post.is_official === true && styles.actionTextOn]}>
+                  <Ionicons
+                    name="megaphone-outline"
+                    size={13}
+                    color={post.is_official === true ? theme.onPrimaryFill : theme.primary}
+                  />
+                  <Text
+                    style={[styles.actionText, post.is_official === true && styles.actionTextOn]}
+                  >
                     {post.is_official === true ? "إلغاء الإعلان" : "إعلان رسمي"}
                   </Text>
                 </TouchableOpacity>
@@ -167,7 +192,11 @@ export default function AdminPostsScreen() {
                   disabled={busyId === post.id}
                   accessibilityRole="button"
                 >
-                  <Ionicons name={post.is_hidden === true ? "eye-outline" : "eye-off-outline"} size={13} color={post.is_hidden === true ? theme.onPrimaryFill : theme.primary} />
+                  <Ionicons
+                    name={post.is_hidden === true ? "eye-outline" : "eye-off-outline"}
+                    size={13}
+                    color={post.is_hidden === true ? theme.onPrimaryFill : theme.primary}
+                  />
                   <Text style={[styles.actionText, post.is_hidden === true && styles.actionTextOn]}>
                     {post.is_hidden === true ? "إظهار" : "إخفاء"}
                   </Text>
@@ -179,8 +208,18 @@ export default function AdminPostsScreen() {
                   disabled={busyId === post.id}
                   accessibilityRole="button"
                 >
-                  <Ionicons name={post.is_active === false ? "refresh-outline" : "trash-outline"} size={13} color={post.is_active === false ? theme.onPrimaryFill : theme.error} />
-                  <Text style={[styles.actionText, post.is_active === false && styles.actionTextOn, post.is_active !== false && { color: theme.error }]}>
+                  <Ionicons
+                    name={post.is_active === false ? "refresh-outline" : "trash-outline"}
+                    size={13}
+                    color={post.is_active === false ? theme.onPrimaryFill : theme.error}
+                  />
+                  <Text
+                    style={[
+                      styles.actionText,
+                      post.is_active === false && styles.actionTextOn,
+                      post.is_active !== false && { color: theme.error },
+                    ]}
+                  >
                     {post.is_active === false ? "إرجاع" : "حذف"}
                   </Text>
                 </TouchableOpacity>
@@ -234,7 +273,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
     cardHidden: { opacity: 0.65 },
-    cardHead: { flexDirection: "row-reverse", alignItems: "flex-start", justifyContent: "space-between", gap: SPACING.sm },
+    cardHead: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      gap: SPACING.sm,
+    },
     cardTitle: {
       flex: 1,
       fontFamily: APP_FONT.semibold,

@@ -47,7 +47,11 @@ import { subscribeReconnect } from "../lib/reconnectBus";
 /** آخر قايمة أقسام ناجحة — الرئيسية بتقرا منها أوفلاين. */
 const HOME_SECTIONS_CACHE_KEY = "home:sections";
 import { fetchFreeBlocks } from "../services/freeScreen";
-import { FREE_SCREEN_BANNER_SUBTITLE, FREE_SCREEN_BANNER_TITLE, fetchAppSettings } from "../services/appSettings";
+import {
+  FREE_SCREEN_BANNER_SUBTITLE,
+  FREE_SCREEN_BANNER_TITLE,
+  fetchAppSettings,
+} from "../services/appSettings";
 import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
 import { LoadingBadge } from "../components/shared/ScreenSkeletons";
 import { subscribeContent } from "../lib/contentRefresh";
@@ -162,26 +166,16 @@ export default function HomeScreen() {
   }, [loadLiveTournament]);
 
   // سحب كل تواريخ المزامنة
-  const { lastSync: heroesLastSync } = useSelector(
-    (state: RootState) => state.heroes,
-  );
-  const { lastSync: emblemsLastSync } = useSelector(
-    (state: RootState) => state.emblems,
-  );
-  const { lastSync: equipmentLastSync } = useSelector(
-    (state: RootState) => state.equipment,
-  );
+  const { lastSync: heroesLastSync } = useSelector((state: RootState) => state.heroes);
+  const { lastSync: emblemsLastSync } = useSelector((state: RootState) => state.emblems);
+  const { lastSync: equipmentLastSync } = useSelector((state: RootState) => state.equipment);
 
   const { lastSync: recipeComponentsLastSync } = useSelector(
     (state: RootState) => state.recipeComponents,
   );
 
-  const { lastSync: spellsLastSync } = useSelector(
-    (state: RootState) => state.spells,
-  );
-  const { lastSync: talentsLastSync } = useSelector(
-    (state: RootState) => state.talents,
-  );
+  const { lastSync: spellsLastSync } = useSelector((state: RootState) => state.spells);
+  const { lastSync: talentsLastSync } = useSelector((state: RootState) => state.talents);
   // بانر «الشاشة الحرّة» بيظهر بس لما يبقى فيه بلوكات ظاهرة في الجدول،
   // وعنوانه وسطره من app_settings (الأدمن هو اللي بيكتبهم).
   const [freeBanner, setFreeBanner] = useState<{ title: string; subtitle: string } | null>(null);
@@ -196,7 +190,10 @@ export default function HomeScreen() {
           setFreeBanner(null);
           return;
         }
-        const settings = await fetchAppSettings([FREE_SCREEN_BANNER_TITLE, FREE_SCREEN_BANNER_SUBTITLE]);
+        const settings = await fetchAppSettings([
+          FREE_SCREEN_BANNER_TITLE,
+          FREE_SCREEN_BANNER_SUBTITLE,
+        ]);
         if (!alive) return;
         setFreeBanner({
           title: settings[FREE_SCREEN_BANNER_TITLE] || "الشاشة الحرّة",
@@ -211,15 +208,9 @@ export default function HomeScreen() {
     };
   }, []);
 
-  const { lastSync: carouselLastSync } = useSelector(
-    (state: RootState) => state.carousel,
-  );
-  const { lastSync: feedLastSync } = useSelector(
-    (state: RootState) => state.hokFeed,
-  );
-  const { status: sectionViewsStatus } = useSelector(
-    (state: RootState) => state.sectionViews,
-  );
+  const { lastSync: carouselLastSync } = useSelector((state: RootState) => state.carousel);
+  const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
+  const { status: sectionViewsStatus } = useSelector((state: RootState) => state.sectionViews);
 
   useEffect(() => {
     if (sectionViewsStatus === "idle" || sectionViewsStatus === "failed") {
@@ -266,7 +257,9 @@ export default function HomeScreen() {
 
   // صف الكروت الصغيرة تحت الشبكة: من home_sections (scope=home, row=tools).
   const toolSections = useMemo(() => {
-    const rows = homeSections.filter((section) => section.scope === "home" && section.row === "tools" && section.is_visible);
+    const rows = homeSections.filter(
+      (section) => section.scope === "home" && section.row === "tools" && section.is_visible,
+    );
     // مفيش خطة ب: لو الأدمن خبّى الصف كله، الصف مايظهرش. النسخة القديمة
     // اللي كانت في الكود كانت بترجّع أقسام مش موجودة في الأدمن خلاص.
     return rows.map((section) => ({
@@ -293,7 +286,10 @@ export default function HomeScreen() {
   // تحديثات الأدمن بتوصل فورًا: أقسام/كاروسيل اتغيروا → نعيد القراءة.
   useEffect(() => {
     const unsubscribeSections = subscribeContent("sections", () => void loadHomeSections());
-    const unsubscribeCarousel = subscribeContent("carousel", () => void dispatch(fetchCarousel(null)));
+    const unsubscribeCarousel = subscribeContent(
+      "carousel",
+      () => void dispatch(fetchCarousel(null)),
+    );
     return () => {
       unsubscribeSections();
       unsubscribeCarousel();
@@ -314,7 +310,14 @@ export default function HomeScreen() {
       homeCards: cards > 0 ? cards : skeletonCounts.homeCards,
       toolCards: tools > 0 ? tools : skeletonCounts.toolCards,
     });
-  }, [sectionsLoading, sectionsError, visibleSections.length, toolSections.length, skeletonCounts.homeCards, skeletonCounts.toolCards]);
+  }, [
+    sectionsLoading,
+    sectionsError,
+    visibleSections.length,
+    toolSections.length,
+    skeletonCounts.homeCards,
+    skeletonCounts.toolCards,
+  ]);
 
   // رأس «الأقسام» نصوصه من ui_strings (مش من الداتا)، فبيترسم زي ما هو في
   // حالة التحميل وحالة المحتوى — عشان الشبكة تقعد في نفس مكانها بالظبط.
@@ -348,15 +351,15 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[styles.container, { paddingBottom: 110 + insets.bottom }]}
       >
-          {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
+        {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
               بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}
-          <View style={{ marginTop: 10 }}>
-            {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
-          </View>
+        <View style={{ marginTop: 10 }}>
+          {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
+        </View>
 
-          {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
+        {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
               بيرتب محتواها من لوحة الإدارة. */}
-          {freeBanner ? (
+        {freeBanner ? (
           <Pressable
             onPress={() => navigation.navigate("FreeScreen")}
             accessibilityRole="button"
@@ -376,78 +379,83 @@ export default function HomeScreen() {
             </View>
             <Ionicons name="chevron-back" size={18} color={theme.primary} />
           </Pressable>
-          ) : null}
+        ) : null}
 
-          {liveTournament ? (
-            <View style={styles.liveCardRow}>
-              <LiveTournamentCard
-                tournament={liveTournament}
-                onPress={() => navigation.navigate("LiveTournament")}
+        {liveTournament ? (
+          <View style={styles.liveCardRow}>
+            <LiveTournamentCard
+              tournament={liveTournament}
+              onPress={() => navigation.navigate("LiveTournament")}
+            />
+          </View>
+        ) : null}
+        {/* العنوان على يمين السطر (بداية العربي) و«عرض المزيد» في الطرف المقابل.
+              ترتيب العناصر في الصف هو اللي بيحدد الناحية، فالعنوان آخر عنصر. */}
+        {sectionsHead}
+        <View style={styles.gridContainer}>
+          {/* بدج واحد للشاشة، عايم فوق الشبكة ومالوش أي مساحة في الـlayout. */}
+          {sectionsLoading ? <LoadingBadge label="جاري تحميل الأقسام..." /> : null}
+          {sectionsLoading ? (
+            // سكلتون للشبكة وهي بتتحمّل: نفس cardWrapper بتاع الكروت الحقيقية
+            // (٥٠٪ بودنج ٦) فالكروت بتطلع في نفس مكان البلوكات بالظبط.
+            Array.from({ length: skeletonCounts.homeCards }).map((_, index) => (
+              <View key={`sec-skeleton-${index}`} style={styles.cardWrapper}>
+                <View
+                  style={[
+                    styles.cardSkeleton,
+                    { backgroundColor: theme.skeleton, borderColor: theme.border },
+                  ]}
+                />
+              </View>
+            ))
+          ) : sectionsError ? (
+            <View style={styles.sectionsErrorWrap}>
+              <LoadErrorState
+                message="مشكلة في الإنترنت. تعذر تحميل الأقسام."
+                offline={!isConnected}
+                onRetry={retryAll}
               />
             </View>
+          ) : visibleSections.length === 0 ? (
+            <Text style={styles.sectionsEmpty}>{strings["home.sections_empty"]}</Text>
           ) : null}
-          {/* العنوان على يمين السطر (بداية العربي) و«عرض المزيد» في الطرف المقابل.
-              ترتيب العناصر في الصف هو اللي بيحدد الناحية، فالعنوان آخر عنصر. */}
-          {sectionsHead}
-          <View style={styles.gridContainer}>
-            {/* بدج واحد للشاشة، عايم فوق الشبكة ومالوش أي مساحة في الـlayout. */}
-            {sectionsLoading ? <LoadingBadge label="جاري تحميل الأقسام..." /> : null}
-            {sectionsLoading ? (
-              // سكلتون للشبكة وهي بتتحمّل: نفس cardWrapper بتاع الكروت الحقيقية
-              // (٥٠٪ بودنج ٦) فالكروت بتطلع في نفس مكان البلوكات بالظبط.
-              Array.from({ length: skeletonCounts.homeCards }).map((_, index) => (
-                <View key={`sec-skeleton-${index}`} style={styles.cardWrapper}>
-                  <View style={[styles.cardSkeleton, { backgroundColor: theme.skeleton, borderColor: theme.border }]} />
-                </View>
-              ))
-            ) : sectionsError ? (
-              <View style={styles.sectionsErrorWrap}>
-                <LoadErrorState
-                  message="مشكلة في الإنترنت. تعذر تحميل الأقسام."
-                  offline={!isConnected}
-                  onRetry={retryAll}
-                />
-              </View>
-            ) : visibleSections.length === 0 ? (
-              <Text style={styles.sectionsEmpty}>{strings["home.sections_empty"]}</Text>
-            ) : null}
-            {visibleSections.map((item) => (
-              <View key={item.key} style={styles.cardWrapper}>
-                <SectionTile
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  imageSource={SECTION_ART[item.key] ?? SECTION_ART.heroes}
-                  onPress={() => {
-                    if (["heroes", "items", "spells", "emblems"].includes(item.key)) {
-                      void supabase
-                        .rpc("increment_section_view", { p_section_key: item.key })
-                        .then(() => undefined, () => undefined);
-                    }
-                    navigation.navigate(item.route as any);
-                  }}
-                />
-              </View>
-            ))}
-          </View>
-          {toolSections.length > 0 || sectionsLoading ? <View style={styles.divider} /> : null}
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
-            {sectionsLoading
-              ? // سكلتون لصف الكروت الصغيرة: ٣ بلوكات بنفس مقاس كارت الأداة.
-                Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
-                  <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
-                ))
-              : null}
-            {toolSections.map((c) => (
-              <ToolCard
-                key={c.route}
-                title={c.title}
-                imageSource={c.img}
-                onPress={() => navigation.navigate(c.route as any)}
+          {visibleSections.map((item) => (
+            <View key={item.key} style={styles.cardWrapper}>
+              <SectionTile
+                title={item.title}
+                subtitle={item.subtitle}
+                imageSource={SECTION_ART[item.key] ?? SECTION_ART.heroes}
+                onPress={() => {
+                  if (["heroes", "items", "spells", "emblems"].includes(item.key)) {
+                    void supabase.rpc("increment_section_view", { p_section_key: item.key }).then(
+                      () => undefined,
+                      () => undefined,
+                    );
+                  }
+                  navigation.navigate(item.route as any);
+                }}
               />
-            ))}
-          </View>
+            </View>
+          ))}
+        </View>
+        {toolSections.length > 0 || sectionsLoading ? <View style={styles.divider} /> : null}
+        <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 12 }}>
+          {sectionsLoading
+            ? // سكلتون لصف الكروت الصغيرة: ٣ بلوكات بنفس مقاس كارت الأداة.
+              Array.from({ length: skeletonCounts.toolCards }).map((_, index) => (
+                <View key={`tool-skeleton-${index}`} style={styles.toolSkeleton} />
+              ))
+            : null}
+          {toolSections.map((c) => (
+            <ToolCard
+              key={c.route}
+              title={c.title}
+              imageSource={c.img}
+              onPress={() => navigation.navigate(c.route as any)}
+            />
+          ))}
+        </View>
       </ScrollView>
-
     </ScreenContainer>
   );
 }
@@ -592,7 +600,19 @@ const createStyles = (theme: ThemeColors) =>
       // الـwrapper الحقيقي عليه marginBottom SPACING.md.
       marginBottom: SPACING.md,
     },
-    tierCard: { backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.primary, padding: 16, marginTop: 5 },
+    tierCard: {
+      backgroundColor: theme.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      padding: 16,
+      marginTop: 5,
+    },
     tierCardTitle: { ...TYPOGRAPHY.h4, color: theme.primary, writingDirection: "rtl" },
-    tierCardSub: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, writingDirection: "rtl", marginTop: 4 },
+    tierCardSub: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      marginTop: 4,
+    },
   });

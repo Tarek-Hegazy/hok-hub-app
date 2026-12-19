@@ -30,10 +30,19 @@ function requiredOrbitRadius(count: number, spacing: number) {
 
 function createRingLayout(heroIds: string[], avatarSize: number, requestedRingCount: number) {
   const avatarBox = avatarSize + 12;
-  const minimumRadius = CENTER_SIZE / 2 + CENTER_CONNECTOR_GAP + ARROW_LENGTH + AVATAR_ARROW_GAP + MIN_CONNECTOR_LENGTH + avatarSize / 2;
+  const minimumRadius =
+    CENTER_SIZE / 2 +
+    CENTER_CONNECTOR_GAP +
+    ARROW_LENGTH +
+    AVATAR_ARROW_GAP +
+    MIN_CONNECTOR_LENGTH +
+    avatarSize / 2;
   const ringCount = Math.max(1, Math.min(requestedRingCount, heroIds.length));
   if (ringCount === 1) {
-    const radius = Math.max(minimumRadius, requiredOrbitRadius(heroIds.length, avatarSize + RING_AVATAR_GAP));
+    const radius = Math.max(
+      minimumRadius,
+      requiredOrbitRadius(heroIds.length, avatarSize + RING_AVATAR_GAP),
+    );
     return { avatarSize, avatarBox, rings: [{ ids: heroIds, radius, offset: 0 }] };
   }
 
@@ -73,9 +82,18 @@ function getRadialLayout(heroIds: string[], width: number) {
     }
 
     if (heroCount > 1) {
-      const minimumRadius = CENTER_SIZE / 2 + CENTER_CONNECTOR_GAP + ARROW_LENGTH + AVATAR_ARROW_GAP + MIN_CONNECTOR_LENGTH + avatarSize / 2;
+      const minimumRadius =
+        CENTER_SIZE / 2 +
+        CENTER_CONNECTOR_GAP +
+        ARROW_LENGTH +
+        AVATAR_ARROW_GAP +
+        MIN_CONNECTOR_LENGTH +
+        avatarSize / 2;
       const ringStep = avatarSize + RING_AVATAR_GAP;
-      const maxRings = Math.min(heroCount, Math.floor((availableRadius - minimumRadius) / ringStep) + 1);
+      const maxRings = Math.min(
+        heroCount,
+        Math.floor((availableRadius - minimumRadius) / ringStep) + 1,
+      );
       for (let ringCount = 2; ringCount <= maxRings; ringCount += 1) {
         const ringLayout = createRingLayout(heroIds, avatarSize, ringCount);
         const outerRadius = Math.max(...ringLayout.rings.map((ring) => ring.radius));
@@ -88,22 +106,28 @@ function getRadialLayout(heroIds: string[], width: number) {
 
   const minimumAvatarSize = 1;
   const availableRadius = Math.max(0, width / 2 - (minimumAvatarSize + 12) / 2 - 4);
-  const minimumRadius = CENTER_SIZE / 2 + CENTER_CONNECTOR_GAP + ARROW_LENGTH + AVATAR_ARROW_GAP + MIN_CONNECTOR_LENGTH + minimumAvatarSize / 2;
-  const maxRings = Math.max(1, Math.min(heroCount, Math.floor((availableRadius - minimumRadius) / (minimumAvatarSize + RING_AVATAR_GAP)) + 1));
+  const minimumRadius =
+    CENTER_SIZE / 2 +
+    CENTER_CONNECTOR_GAP +
+    ARROW_LENGTH +
+    AVATAR_ARROW_GAP +
+    MIN_CONNECTOR_LENGTH +
+    minimumAvatarSize / 2;
+  const maxRings = Math.max(
+    1,
+    Math.min(
+      heroCount,
+      Math.floor((availableRadius - minimumRadius) / (minimumAvatarSize + RING_AVATAR_GAP)) + 1,
+    ),
+  );
   return createRingLayout(heroIds, minimumAvatarSize, maxRings);
 }
 
-export default function EquipmentHeroRadialDiagram({
-  heroIds,
-  label,
-  color,
-  icon,
-}: Props) {
+export default function EquipmentHeroRadialDiagram({ heroIds, label, color, icon }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [width, setWidth] = useState(0);
-  const onLayout = (event: LayoutChangeEvent) =>
-    setWidth(event.nativeEvent.layout.width);
+  const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
   const fittedLayout = getRadialLayout(heroIds, width);
   const { avatarSize, avatarBox, rings } = fittedLayout;
   const radius = Math.max(...rings.map((ring) => ring.radius));
@@ -112,103 +136,100 @@ export default function EquipmentHeroRadialDiagram({
   const centerX = width / 2;
   const centerY = height / 2;
   const startRadius = CENTER_SIZE / 2 + CENTER_CONNECTOR_GAP;
-  const positions = width > 0 ? rings.flatMap(({ ids, radius: orbitRadius, offset }) => ids.map((heroId, index) => {
-    const angle = -Math.PI / 2 + offset + (Math.PI * 2 * index) / ids.length;
-    return {
-      heroId,
-      radius: orbitRadius,
-      x: centerX + Math.cos(angle) * orbitRadius,
-      y: centerY + Math.sin(angle) * orbitRadius,
-      angle,
-    };
-  })) : [];
+  const positions =
+    width > 0
+      ? rings.flatMap(({ ids, radius: orbitRadius, offset }) =>
+          ids.map((heroId, index) => {
+            const angle = -Math.PI / 2 + offset + (Math.PI * 2 * index) / ids.length;
+            return {
+              heroId,
+              radius: orbitRadius,
+              x: centerX + Math.cos(angle) * orbitRadius,
+              y: centerY + Math.sin(angle) * orbitRadius,
+              angle,
+            };
+          }),
+        )
+      : [];
 
   return (
-    <View
-      style={[styles.viewport, { height }]}
-      onLayout={onLayout}
-    >
+    <View style={[styles.viewport, { height }]} onLayout={onLayout}>
       {width > 0 && (
         <View style={[styles.diagram, { width: diagramWidth, height }]}>
-        <Svg
-          pointerEvents="none"
-          width={diagramWidth}
-          height={height}
-          style={StyleSheet.absoluteFill}
-        >
-          {positions.map(({ heroId, angle, radius: orbitRadius }) => {
-            const ux = Math.cos(angle);
-            const uy = Math.sin(angle);
-            const avatarEdgeRadius = orbitRadius - avatarSize / 2;
-            const tipRadius = avatarEdgeRadius - AVATAR_ARROW_GAP;
-            const baseRadius = tipRadius - ARROW_LENGTH;
-            const tipX = centerX + ux * tipRadius;
-            const tipY = centerY + uy * tipRadius;
-            const baseX = centerX + ux * baseRadius;
-            const baseY = centerY + uy * baseRadius;
-            const sideX = -uy * 4;
-            const sideY = ux * 4;
-            const startX = centerX + ux * startRadius;
-            const startY = centerY + uy * startRadius;
-            return (
-              <React.Fragment key={`line-${heroId}`}>
-                <Line
-                  x1={startX}
-                  y1={startY}
-                  x2={baseX}
-                  y2={baseY}
-                  stroke={color}
-                  strokeOpacity={0.78}
-                  strokeWidth={2.5}
-                />
-                <Path
-                  d={`M ${tipX} ${tipY} L ${baseX + sideX} ${baseY + sideY} L ${baseX - sideX} ${baseY - sideY} Z`}
-                  fill={color}
-                />
-              </React.Fragment>
-            );
-          })}
-        </Svg>
-      {positions.map(({ heroId, x, y }) => (
-        <View
-          key={heroId}
-          style={[
-            styles.avatarPosition,
-            {
-              width: avatarBox,
-              height: avatarBox,
-              left: x - avatarBox / 2,
-              top: y - avatarBox / 2,
-            },
-          ]}
-        >
-          <HeroAvatar
-            heroId={heroId}
-            showName={false}
-            borderColor={color}
-            size={avatarSize}
-          />
-        </View>
-      ))}
-      <View
-        style={[
-          styles.centerBadge,
-          {
-            width: CENTER_SIZE,
-            height: CENTER_SIZE,
-            left: centerX - CENTER_SIZE / 2,
-            top: centerY - CENTER_SIZE / 2,
-            borderColor: color,
-          },
-        ]}
-      >
-        <Ionicons name={icon} size={21} color={color} />
-        {label ? (
-          <Text style={styles.centerLabel} numberOfLines={2}>
-            {label}
-          </Text>
-        ) : null}
-      </View>
+          <Svg
+            pointerEvents="none"
+            width={diagramWidth}
+            height={height}
+            style={StyleSheet.absoluteFill}
+          >
+            {positions.map(({ heroId, angle, radius: orbitRadius }) => {
+              const ux = Math.cos(angle);
+              const uy = Math.sin(angle);
+              const avatarEdgeRadius = orbitRadius - avatarSize / 2;
+              const tipRadius = avatarEdgeRadius - AVATAR_ARROW_GAP;
+              const baseRadius = tipRadius - ARROW_LENGTH;
+              const tipX = centerX + ux * tipRadius;
+              const tipY = centerY + uy * tipRadius;
+              const baseX = centerX + ux * baseRadius;
+              const baseY = centerY + uy * baseRadius;
+              const sideX = -uy * 4;
+              const sideY = ux * 4;
+              const startX = centerX + ux * startRadius;
+              const startY = centerY + uy * startRadius;
+              return (
+                <React.Fragment key={`line-${heroId}`}>
+                  <Line
+                    x1={startX}
+                    y1={startY}
+                    x2={baseX}
+                    y2={baseY}
+                    stroke={color}
+                    strokeOpacity={0.78}
+                    strokeWidth={2.5}
+                  />
+                  <Path
+                    d={`M ${tipX} ${tipY} L ${baseX + sideX} ${baseY + sideY} L ${baseX - sideX} ${baseY - sideY} Z`}
+                    fill={color}
+                  />
+                </React.Fragment>
+              );
+            })}
+          </Svg>
+          {positions.map(({ heroId, x, y }) => (
+            <View
+              key={heroId}
+              style={[
+                styles.avatarPosition,
+                {
+                  width: avatarBox,
+                  height: avatarBox,
+                  left: x - avatarBox / 2,
+                  top: y - avatarBox / 2,
+                },
+              ]}
+            >
+              <HeroAvatar heroId={heroId} showName={false} borderColor={color} size={avatarSize} />
+            </View>
+          ))}
+          <View
+            style={[
+              styles.centerBadge,
+              {
+                width: CENTER_SIZE,
+                height: CENTER_SIZE,
+                left: centerX - CENTER_SIZE / 2,
+                top: centerY - CENTER_SIZE / 2,
+                borderColor: color,
+              },
+            ]}
+          >
+            <Ionicons name={icon} size={21} color={color} />
+            {label ? (
+              <Text style={styles.centerLabel} numberOfLines={2}>
+                {label}
+              </Text>
+            ) : null}
+          </View>
         </View>
       )}
     </View>

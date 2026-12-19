@@ -42,8 +42,7 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
       )}
 
       {attributes?.map((attr, index) => {
-        const iconName =
-          ATTRIBUTE_ICONS[attr.name?.en || ""] || "help-circle-outline";
+        const iconName = ATTRIBUTE_ICONS[attr.name?.en || ""] || "help-circle-outline";
 
         return (
           <View key={`${attr.name?.en}-${index}`} style={styles.attrChip}>

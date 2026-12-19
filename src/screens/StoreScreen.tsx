@@ -1,12 +1,5 @@
 import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -70,7 +63,12 @@ export default function StoreScreen() {
 
       <View style={styles.tiles}>
         {services.map((service) => (
-          <TouchableOpacity key={service.key} style={styles.tile} activeOpacity={0.9} onPress={service.onPress}>
+          <TouchableOpacity
+            key={service.key}
+            style={styles.tile}
+            activeOpacity={0.9}
+            onPress={service.onPress}
+          >
             <LinearGradient
               colors={[theme.primary + "24", theme.card + "00"]}
               start={{ x: 0.84, y: 0 }}
@@ -97,8 +95,8 @@ export default function StoreScreen() {
       {/* توضيح لجوجل بلاي وللمستخدم: التطبيق عرض بس، مفيش دفع جواه. */}
       {/* الملاحظة كانت بتقع تحت التاب بار العائم وزرّ الأحداث الداير فوقه. */}
       <Text style={[styles.note, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 44 }]}>
-        التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين
-        بيحصل على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
+        التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين بيحصل
+        على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
       </Text>
     </SafeAreaView>
   );
@@ -113,10 +111,22 @@ const createStyles = (theme: ThemeColors) =>
     },
     topbar: { paddingHorizontal: 20, paddingTop: 16 },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
-    subtitle: { ...PAGE_TYPE.subtitle, color: theme.sectionSubtitle, textAlign: "right", marginTop: 1 },
+    subtitle: {
+      ...PAGE_TYPE.subtitle,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+      marginTop: 1,
+    },
     // الكروت بتبدأ من تحت العنوان على طول. التوسيط الرأسي كان بيسيب ~٢٥٠px
     // فراغ فوق الكروت (مع paddingBottom 94) فالشاشة بتبان فاضية من فوق.
-    tiles: { flex: 1, justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 94 },
+    tiles: {
+      flex: 1,
+      justifyContent: "flex-start",
+      gap: 14,
+      paddingHorizontal: 16,
+      paddingTop: 8,
+      paddingBottom: 94,
+    },
     tile: {
       borderRadius: 18,
       padding: 16,
@@ -137,7 +147,13 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
     },
     tileInfo: { flex: 1, minWidth: 0, alignItems: "flex-end" },
-    tileTitle: { fontFamily: APP_FONT.bold, fontSize: 18, lineHeight: 26, color: theme.textPrimary, textAlign: "right" },
+    tileTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 18,
+      lineHeight: 26,
+      color: theme.textPrimary,
+      textAlign: "right",
+    },
     tileChevron: {
       width: 30,
       height: 30,

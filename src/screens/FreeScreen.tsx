@@ -87,7 +87,11 @@ export default function FreeScreen() {
                 return (
                   <View key={block.id} style={styles.imageCard}>
                     {!!block.image_url && (
-                      <ImageWithFallback uri={block.image_url} style={styles.image} contentFit="cover" />
+                      <ImageWithFallback
+                        uri={block.image_url}
+                        style={styles.image}
+                        contentFit="cover"
+                      />
                     )}
                     {!!block.title && <Text style={styles.imageTitle}>{block.title}</Text>}
                   </View>

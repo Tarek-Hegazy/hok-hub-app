@@ -42,7 +42,8 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   const normalizedBuilds = getHeroBuilds(builds);
   if (!normalizedBuilds.length) return null;
 
-  const selectedBuild: HeroBuild = normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
+  const selectedBuild: HeroBuild =
+    normalizedBuilds[Math.min(selectedBuildIndex, normalizedBuilds.length - 1)];
   // Boots are itemIds[0] in the data; keep source order so boots come first.
   const renderedItemIds = [...(selectedBuild.itemIds || [])];
 
@@ -69,7 +70,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
                   ellipsizeMode="tail"
                   style={[styles.tabText, isActive && styles.tabTextActive]}
                 >
-                    {localizedText(build.name)}
+                  {localizedText(build.name)}
                 </Text>
               </TouchableOpacity>
             );
@@ -91,17 +92,17 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
             <Text style={styles.sectionLabel}>الأركانا</Text>
 
             <View style={styles.arcanaList}>
-              {(selectedBuild.arcanas?.length ? selectedBuild.arcanas : arcanaRows.map((arcanaId) => ({ arcanaId: String(arcanaId), count: 1 }))).map((arcana) => {
+              {(selectedBuild.arcanas?.length
+                ? selectedBuild.arcanas
+                : arcanaRows.map((arcanaId) => ({ arcanaId: String(arcanaId), count: 1 }))
+              ).map((arcana) => {
                 const talent = allArcana.find((a) => String(a.id) === String(arcana.arcanaId));
 
                 if (!talent) return null;
 
                 return (
                   <View key={arcana.arcanaId} style={styles.arcanaCard}>
-                    <ImageWithFallback
-                      uri={talent.icon_url}
-                      style={styles.arcanaIcon}
-                    />
+                    <ImageWithFallback uri={talent.icon_url} style={styles.arcanaIcon} />
 
                     <Text style={styles.arcanaCount}>{`\u00D7${arcana.count}`}</Text>
 
@@ -119,12 +120,11 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
           <View style={styles.spellContainer}>
             <Text style={styles.sectionLabel}>التعويذة</Text>
             <View style={styles.spellCard}>
-              <ImageWithFallback
-                uri={spell.image_url}
-                style={styles.spellIcon}
-              />
+              <ImageWithFallback uri={spell.image_url} style={styles.spellIcon} />
 
-                    <Text style={styles.spellText} numberOfLines={1}>{spell.name?.ar}</Text>
+              <Text style={styles.spellText} numberOfLines={1}>
+                {spell.name?.ar}
+              </Text>
             </View>
           </View>
         )}
@@ -136,11 +136,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
         )}
       </View>
       {/* زر الذكاء الاصطناعي */}
-      <TouchableOpacity
-        style={styles.aiButton}
-        activeOpacity={0.8}
-        onPress={onOpenAIModal}
-      >
+      <TouchableOpacity style={styles.aiButton} activeOpacity={0.8} onPress={onOpenAIModal}>
         <Ionicons name="sparkles-outline" size={20} color={theme.accent} />
         <Text style={styles.aiButtonText}>اقترح لي بيلد بالذكاء الاصطناعي</Text>
       </TouchableOpacity>
@@ -155,35 +151,76 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
   return (
     <ToastAwareModal visible={!!item} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalBackdrop}>
-        <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="إغلاق" />
-        {item && <View style={styles.quickViewCard}>
-          <View style={styles.quickViewHeader}>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="إغلاق">
-              <Ionicons name="close" size={22} color={theme.textPrimary} />
-            </TouchableOpacity>
-            <Text style={styles.quickViewTitle} numberOfLines={1}>{localizedText(item.name, "تفاصيل المعدة")}</Text>
+        <TouchableOpacity
+          style={StyleSheet.absoluteFill}
+          activeOpacity={1}
+          onPress={onClose}
+          accessibilityLabel="إغلاق"
+        />
+        {item && (
+          <View style={styles.quickViewCard}>
+            <View style={styles.quickViewHeader}>
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.closeButton}
+                accessibilityLabel="إغلاق"
+              >
+                <Ionicons name="close" size={22} color={theme.textPrimary} />
+              </TouchableOpacity>
+              <Text style={styles.quickViewTitle} numberOfLines={1}>
+                {localizedText(item.name, "تفاصيل المعدة")}
+              </Text>
+            </View>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.quickViewContent}
+            >
+              <ImageWithFallback uri={item.image_url} style={styles.quickViewImage} />
+              {item.cost != null && (
+                <Text style={styles.quickViewCost}>{`التكلفة: ${item.cost}`}</Text>
+              )}
+              {!!item.attributes?.length && (
+                <View style={styles.quickViewGroup}>
+                  <Text style={styles.quickViewLabel}>الخصائص</Text>
+                  {item.attributes.map((attribute, index) => (
+                    <Text
+                      key={`${localizedText(attribute.name)}-${index}`}
+                      style={styles.quickViewText}
+                    >
+                      {`${localizedText(attribute.name)}${attribute.value != null ? ": " : ""}`}
+                      {attribute.value != null && (
+                        <Text
+                          style={styles.quickViewValue}
+                        >{`\u200E${String(attribute.value)}\u200E`}</Text>
+                      )}
+                    </Text>
+                  ))}
+                </View>
+              )}
+              {item.passives?.map((passive, index) => (
+                <View key={`${localizedText(passive.name)}-${index}`} style={styles.quickViewGroup}>
+                  {index === 0 && <Text style={styles.quickViewLabel}>التأثيرات</Text>}
+                  {!!localizedText(passive.name) && (
+                    <Text style={styles.quickViewLabel}>{localizedText(passive.name)}</Text>
+                  )}
+                  {!!localizedText(passive.description) && (
+                    <Text style={styles.quickViewText}>{localizedText(passive.description)}</Text>
+                  )}
+                </View>
+              ))}
+              {!!localizedText(item.active_skill?.description) && (
+                <View style={styles.quickViewGroup}>
+                  <Text style={styles.quickViewLabel}>
+                    {localizedText(item.active_skill?.name, "المهارة النشطة")}
+                  </Text>
+                  <Text style={styles.quickViewText}>
+                    {localizedText(item.active_skill?.description)}
+                  </Text>
+                </View>
+              )}
+            </ScrollView>
           </View>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.quickViewContent}>
-            <ImageWithFallback uri={item.image_url} style={styles.quickViewImage} />
-            {item.cost != null && <Text style={styles.quickViewCost}>{`التكلفة: ${item.cost}`}</Text>}
-            {!!item.attributes?.length && <View style={styles.quickViewGroup}>
-              <Text style={styles.quickViewLabel}>الخصائص</Text>
-              {item.attributes.map((attribute, index) => <Text key={`${localizedText(attribute.name)}-${index}`} style={styles.quickViewText}>
-                {`${localizedText(attribute.name)}${attribute.value != null ? ": " : ""}`}
-                {attribute.value != null && <Text style={styles.quickViewValue}>{`\u200E${String(attribute.value)}\u200E`}</Text>}
-              </Text>)}
-            </View>}
-            {item.passives?.map((passive, index) => <View key={`${localizedText(passive.name)}-${index}`} style={styles.quickViewGroup}>
-              {index === 0 && <Text style={styles.quickViewLabel}>التأثيرات</Text>}
-              {!!localizedText(passive.name) && <Text style={styles.quickViewLabel}>{localizedText(passive.name)}</Text>}
-              {!!localizedText(passive.description) && <Text style={styles.quickViewText}>{localizedText(passive.description)}</Text>}
-            </View>)}
-            {!!localizedText(item.active_skill?.description) && <View style={styles.quickViewGroup}>
-              <Text style={styles.quickViewLabel}>{localizedText(item.active_skill?.name, "المهارة النشطة")}</Text>
-              <Text style={styles.quickViewText}>{localizedText(item.active_skill?.description)}</Text>
-            </View>}
-          </ScrollView>
-        </View>}
+        )}
       </View>
     </ToastAwareModal>
   );
@@ -378,7 +415,13 @@ function createStyles(theme: ThemeColors) {
 
       marginTop: 4,
     },
-    modalBackdrop: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: theme.backdrop },
+    modalBackdrop: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+      backgroundColor: theme.backdrop,
+    },
     quickViewCard: {
       width: "100%",
       maxWidth: 440,
@@ -393,7 +436,14 @@ function createStyles(theme: ThemeColors) {
       shadowRadius: 20,
       shadowOffset: { width: 0, height: 18 },
     },
-    quickViewHeader: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: theme.separator },
+    quickViewHeader: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.separator,
+    },
     quickViewTitle: {
       fontFamily: APP_FONT.semibold,
       fontSize: 17,
@@ -404,11 +454,38 @@ function createStyles(theme: ThemeColors) {
       textAlign: "right",
       writingDirection: "rtl",
     },
-    closeButton: { width: 44, height: 44, borderRadius: RADIUS.pill, backgroundColor: theme.surfaceElevated, alignItems: "center", justifyContent: "center", marginStart: 12 },
+    closeButton: {
+      width: 44,
+      height: 44,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: "center",
+      justifyContent: "center",
+      marginStart: 12,
+    },
     quickViewContent: { alignItems: "center", padding: 15, gap: 10 },
-    quickViewImage: { width: 76, height: 76, borderRadius: RADIUS.pill, borderWidth: BORDER.hairline, borderColor: theme.goldHairline },
-    quickViewCost: { fontFamily: APP_FONT.semibold, fontSize: 12.5, lineHeight: 20, color: theme.primary },
-    quickViewGroup: { width: "100%", borderRadius: RADIUS.card, padding: 10, gap: 5, backgroundColor: theme.surfaceElevated, borderWidth: BORDER.hairline, borderColor: theme.separator },
+    quickViewImage: {
+      width: 76,
+      height: 76,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    quickViewCost: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.primary,
+    },
+    quickViewGroup: {
+      width: "100%",
+      borderRadius: RADIUS.card,
+      padding: 10,
+      gap: 5,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.separator,
+    },
     quickViewLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12,

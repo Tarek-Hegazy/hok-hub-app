@@ -104,7 +104,10 @@ export default function ContactScreen() {
 
   return (
     <ScreenContainer>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingBottom: bottomPadding + 20 }]}
@@ -186,7 +189,9 @@ export default function ContactScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
-                  <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{item.label}</Text>
+                  <Text style={[styles.categoryText, active && styles.categoryTextActive]}>
+                    {item.label}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
@@ -194,7 +199,9 @@ export default function ContactScreen() {
 
           <View style={styles.messageHead}>
             <Text style={styles.label}>محتوى الرسالة</Text>
-            <Text style={styles.counter}>{message.length}/{MESSAGE_MAX}</Text>
+            <Text style={styles.counter}>
+              {message.length}/{MESSAGE_MAX}
+            </Text>
           </View>
           <TextInput
             value={message}
@@ -241,7 +248,12 @@ export default function ContactScreen() {
             {submitting ? (
               <ActivityIndicator color={theme.onPrimaryFill} />
             ) : (
-              <Text style={[styles.submitText, (submitting || !message.trim()) && styles.submitTextDisabled]}>
+              <Text
+                style={[
+                  styles.submitText,
+                  (submitting || !message.trim()) && styles.submitTextDisabled,
+                ]}
+              >
                 إرسال الرسالة
               </Text>
             )}
@@ -251,7 +263,8 @@ export default function ContactScreen() {
             <View style={styles.sentBox}>
               <Ionicons name="checkmark-circle-outline" size={14} color={theme.primary} />
               <Text style={styles.sentText}>
-                وصلت، شكرًا{profile?.username ? ` يا ${profile.username}` : ""}. الرد هيكون على إيميلك.
+                وصلت، شكرًا{profile?.username ? ` يا ${profile.username}` : ""}. الرد هيكون على
+                إيميلك.
               </Text>
             </View>
           ) : null}
@@ -406,8 +419,17 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     categoryTextActive: { color: theme.onPrimary },
-    messageHead: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-    counter: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted, writingDirection: "ltr" },
+    messageHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    counter: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "ltr",
+    },
     messageInput: {
       minHeight: 190,
       paddingHorizontal: SPACING.md,
@@ -435,7 +457,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
     },
-    lockText: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted, writingDirection: "rtl" },
+    lockText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+    },
     input: {
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: SPACING.md,
