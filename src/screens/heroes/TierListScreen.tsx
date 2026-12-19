@@ -3,6 +3,9 @@ import { formatDate } from "../../lib/format";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../navigation/types";
+import type { Hero } from "../../store/slices/heroesSlice";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import LoadErrorState from "../../components/shared/LoadErrorState";
@@ -23,8 +26,8 @@ const TIERS = ["S", "A", "B", "C", "D"];
 export default function TierListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const navigation = useNavigation<any>();
-  const heroes = useSelector((s: RootState) => (s.heroes as any).data ?? []);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const heroes = useSelector((s: RootState) => s.heroes.data ?? []);
   // الشاشة كانت بتعرض فراغ تام لو تحميل الأبطال فشل — مفيش أي رسالة ولا زرار.
   const heroesStatus = useSelector((s: RootState) => s.heroes.status);
   const dispatch = useDispatch<AppDispatch>();
@@ -46,7 +49,7 @@ export default function TierListScreen() {
       .limit(1)
       .maybeSingle()
       .then(
-        ({ data }: any) => {
+        ({ data }: { data: { updated_at: string } | null }) => {
           if (!data?.updated_at) return;
           const date = new Date(data.updated_at);
           if (Number.isNaN(date.getTime())) return;
@@ -55,7 +58,7 @@ export default function TierListScreen() {
         () => undefined,
       );
   }, []);
-  const laneOf = (h: any) => {
+  const laneOf = (h: Hero) => {
     try {
       const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role;
       return (r?.all || [r?.ar]).join(" ");
@@ -99,7 +102,7 @@ export default function TierListScreen() {
         />
       ) : null}
       {TIERS.map((tier) => {
-        const list = (heroes as any[]).filter(
+        const list = heroes.filter(
           (h) =>
             (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)),
         );

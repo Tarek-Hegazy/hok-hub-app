@@ -135,7 +135,13 @@ export default function CommunityScreen({ route }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CommunityEvent | null>(null);
   const [activeAuthor, setActiveAuthor] = useState<CommunityAuthor | null>(null);
-  const navigation = useNavigation<any>();
+  // الشاشة بتتنقّل لتبويبات بالاسم العربي (زي «الحساب»)، والتبويبات مش جزء من
+  // RootStackParamList، فبنوصّف اللي بنستخدمه بس بدل any.
+  const navigation = useNavigation<{
+    navigate: (name: string, params?: object) => void;
+    push: (name: string, params?: object) => void;
+    goBack: () => void;
+  }>();
   const myId = useSelector(
     (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
   );
@@ -561,7 +567,7 @@ export default function CommunityScreen({ route }: Props) {
           {item.image_url ? (
             <ImageWithFallback
               uri={item.image_url}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
               contentFit="cover"
             />
           ) : (
@@ -569,13 +575,13 @@ export default function CommunityScreen({ route }: Props) {
               colors={[theme.primary + "4D", theme.card, theme.background]}
               start={{ x: 1, y: 0 }}
               end={{ x: 0.2, y: 1 }}
-              style={StyleSheet.absoluteFill as any}
+              style={StyleSheet.absoluteFillObject}
             />
           )}
           <LinearGradient
             colors={theme.scrim as unknown as [string, string, string]}
             locations={[0, 0.42, 1]}
-            style={StyleSheet.absoluteFill as any}
+            style={StyleSheet.absoluteFillObject}
           />
           <View style={styles.coverTop}>
             <View style={styles.badgeRow}>
@@ -653,7 +659,7 @@ export default function CommunityScreen({ route }: Props) {
             {item.image_url ? (
               <ImageWithFallback
                 uri={item.image_url}
-                style={StyleSheet.absoluteFill as any}
+                style={StyleSheet.absoluteFillObject}
                 contentFit="cover"
               />
             ) : (
@@ -661,7 +667,7 @@ export default function CommunityScreen({ route }: Props) {
                 colors={[theme.primary + "40", theme.card]}
                 start={{ x: 1, y: 0 }}
                 end={{ x: 0, y: 1 }}
-                style={StyleSheet.absoluteFill as any}
+                style={StyleSheet.absoluteFillObject}
               />
             )}
           </View>
