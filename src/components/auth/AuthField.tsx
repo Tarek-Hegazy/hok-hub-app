@@ -53,14 +53,13 @@ export default function AuthField({
 
   return (
     <View style={first ? null : styles.spaced}>
-      <Text style={styles.label}>{label}</Text>
       <View style={styles.field}>
         <TextInput
           style={[styles.input, secure && styles.inputPadded, !!error && styles.inputError]}
           value={value}
           onChangeText={onChangeText}
           onBlur={onBlur}
-          placeholder={placeholder}
+          placeholder={placeholder ?? label}
           placeholderTextColor={theme.placeholder}
           secureTextEntry={secure && !revealed}
           keyboardType={keyboardType}
@@ -91,6 +90,7 @@ export default function AuthField({
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     spaced: { marginTop: 14 },
+    fieldSpaced: { marginTop: 0 },
     label: {
       fontFamily: APP_FONT.bold,
       fontSize: 13,
@@ -112,14 +112,14 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.medium,
       fontSize: 13,
       lineHeight: 20,
-      textAlign: "right",
-      writingDirection: "rtl",
+      textAlign: "left",
+      writingDirection: "ltr",
     },
-    inputPadded: { paddingLeft: 46 },
+    inputPadded: { paddingRight: 46 },
     inputError: { borderColor: theme.error },
     eye: {
       position: "absolute",
-      left: 8,
+      right: 8,
       width: 32,
       height: 32,
       alignItems: "center",

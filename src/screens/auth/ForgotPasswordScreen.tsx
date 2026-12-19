@@ -11,8 +11,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { getCurrentAuthProvider, sendRecoveryLink } from "../../services/authService";
-import TurnstileWidget from "../../components/shared/TurnstileWidget";
-import { isDarkTheme } from "../../theme/theme";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
 
@@ -24,15 +22,6 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  // التوكن بيتستهلك مرة واحدة: بنولّد ويدجت جديد بعد أي فشل.
-  const [captchaResetKey, setCaptchaResetKey] = useState(0);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
-  const resetCaptcha = () => {
-    setCaptchaToken(null);
-    setCaptchaResetKey((key) => key + 1);
-  };
-
   const send = async () => {
     if (busy) return;
     const clean = email.trim();
@@ -48,14 +37,8 @@ export default function ForgotPasswordScreen() {
       setBusy(false);
       return;
     }
-    const { error: sendError } = await sendRecoveryLink(clean, captchaToken);
+    const { error: sendError } = await sendRecoveryLink(clean);
     if (sendError) {
-      resetCaptcha();
-      setCaptchaFailed(
-        String(sendError.message ?? "")
-          .toLowerCase()
-          .includes("captcha"),
-      );
       setError("تعذّر إرسال الكود. راجع البريد وجرّب تاني.");
       setBusy(false);
       return;
@@ -73,7 +56,6 @@ export default function ForgotPasswordScreen() {
       <AuthField
         first
         label="البريد الإلكتروني"
-        placeholder="name@example.com"
         keyboardType="email-address"
         value={email}
         onChangeText={(value) => {
@@ -82,18 +64,6 @@ export default function ForgotPasswordScreen() {
         }}
         error={error}
       />
-      {captchaFailed ? (
-        <Text style={styles.captchaRetryText} onPress={() => setCaptchaFailed(false)}>
-          إعادة المحاولة
-        </Text>
-      ) : null}
-
-      <TurnstileWidget
-        resetKey={captchaResetKey}
-        themeMode={isDarkTheme(theme) ? "dark" : "light"}
-        onToken={setCaptchaToken}
-      />
-
       <AuthPrimaryButton
         label="أرسل الكود"
         loading={busy}

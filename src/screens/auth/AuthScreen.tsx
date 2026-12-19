@@ -15,8 +15,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { signInWithGoogle, signInWithEmail } from "../../services/authService";
-import TurnstileWidget from "../../components/shared/TurnstileWidget";
-import { isDarkTheme } from "../../theme/theme";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
 
@@ -61,25 +59,15 @@ export default function AuthScreen() {
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
 
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  // نفس السبب: التوكن بيتستهلك مرة واحدة، فبنجدّده بعد أي فشل.
-  const [captchaResetKey, setCaptchaResetKey] = useState(0);
-  const resetCaptcha = () => {
-    setCaptchaToken(null);
-    setCaptchaResetKey((key) => key + 1);
-  };
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
 
   const formik = useFormik({
     initialValues: { email: "", password: "" },
     validationSchema: LoginSchema,
     onSubmit: async (values, { setFieldError }) => {
       setSubmitError(null);
-      const { error } = await signInWithEmail(values.email, values.password, captchaToken);
+      const { error } = await signInWithEmail(values.email, values.password);
       if (error) {
-        resetCaptcha();
-        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         const mapped = describeAuthError(error.message);
         if (mapped.field) setFieldError(mapped.field, mapped.text);
         else setSubmitError(mapped.text);
@@ -101,7 +89,6 @@ export default function AuthScreen() {
       <AuthField
         first
         label="البريد الإلكتروني"
-        placeholder="name@example.com"
         keyboardType="email-address"
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
@@ -110,7 +97,6 @@ export default function AuthScreen() {
       />
       <AuthField
         label="كلمة المرور"
-        placeholder="••••••••"
         secure
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
@@ -125,23 +111,6 @@ export default function AuthScreen() {
       >
         <Text style={styles.forgotText}>نسيت كلمة المرور؟</Text>
       </TouchableOpacity>
-
-      <TurnstileWidget
-        themeMode={isDarkTheme(theme) ? "dark" : "light"}
-        onToken={setCaptchaToken}
-        resetKey={captchaResetKey}
-      />
-
-      {captchaFailed ? (
-        <TouchableOpacity
-          style={styles.captchaRetry}
-          onPress={() => setCaptchaFailed(false)}
-          accessibilityRole="button"
-          accessibilityLabel="إعادة المحاولة"
-        >
-          <Text style={styles.captchaRetryText}>إعادة المحاولة</Text>
-        </TouchableOpacity>
-      ) : null}
 
       {submitError ? <Text style={styles.formError}>{submitError}</Text> : null}
 

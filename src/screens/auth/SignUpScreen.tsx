@@ -17,8 +17,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
 import { signUpWithEmail } from "../../services/authService";
-import TurnstileWidget from "../../components/shared/TurnstileWidget";
-import { isDarkTheme } from "../../theme/theme";
 import { AppDispatch } from "../../store/store";
 import { setSession } from "../../store/slices/authSlice";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
@@ -43,24 +41,12 @@ export default function SignUpScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
 
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  // توكن Turnstile بيتستهلك مرة واحدة: أي إرسال فاشل لازم يولّد ويدجت جديد،
-  // وإلا كل محاولة بعد كده بترجع captcha_failed.
-  const [captchaResetKey, setCaptchaResetKey] = useState(0);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
-  const resetCaptcha = () => {
-    setCaptchaToken(null);
-    setCaptchaResetKey((key) => key + 1);
-  };
-
   const formik = useFormik({
     initialValues: { email: "", password: "", confirmPassword: "" },
     validationSchema: SignUpSchema,
     onSubmit: async (values, { setFieldError }) => {
-      const { data, error } = await signUpWithEmail(values.email, values.password, captchaToken);
+      const { data, error } = await signUpWithEmail(values.email, values.password);
       if (error) {
-        resetCaptcha();
-        setCaptchaFailed(error.message.toLowerCase().includes("captcha"));
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
@@ -85,7 +71,6 @@ export default function SignUpScreen() {
       <AuthField
         first
         label="البريد الإلكتروني"
-        placeholder="name@example.com"
         keyboardType="email-address"
         value={formik.values.email}
         onChangeText={formik.handleChange("email")}
@@ -94,7 +79,6 @@ export default function SignUpScreen() {
       />
       <AuthField
         label="كلمة المرور"
-        placeholder="••••••••"
         secure
         hint="8 أحرف على الأقل، بحرف كبير وصغير ورقم"
         value={formik.values.password}
@@ -104,7 +88,6 @@ export default function SignUpScreen() {
       />
       <AuthField
         label="تأكيد كلمة المرور"
-        placeholder="••••••••"
         secure
         value={formik.values.confirmPassword}
         onChangeText={formik.handleChange("confirmPassword")}
@@ -123,18 +106,6 @@ export default function SignUpScreen() {
           اسم المستخدم بيتكوّن من أول جزء من بريدك، وتقدر تغيّره بعدين من البروفايل.
         </Text>
       </View>
-
-      <TurnstileWidget
-        themeMode={isDarkTheme(theme) ? "dark" : "light"}
-        onToken={setCaptchaToken}
-        resetKey={captchaResetKey}
-      />
-
-      {captchaFailed ? (
-        <Text style={styles.captchaRetryText} onPress={() => setCaptchaFailed(false)}>
-          إعادة المحاولة
-        </Text>
-      ) : null}
 
       <AuthPrimaryButton
         label="إنشاء حساب"

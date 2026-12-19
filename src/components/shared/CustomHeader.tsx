@@ -20,10 +20,8 @@ interface CustomHeaderProps {
   title?: string;
 
   /**
-   * Stack-screen header variant from the approved mockups: back chevron on the
-   * right, then the page title with its subtitle under it, packed right.
-   * Supplying it opts the screen into that shape; screens without it keep the
-   * centred title they have today.
+   * قديم: كان بيظهر سطر تحت العنوان. اتشال بقرار طارق — العنوان لوحده في كل
+   * الشاشات. البروب لسه موجود عشان الشاشات اللي بتبعته ماتكسرش.
    */
   subtitle?: string;
 
@@ -43,7 +41,6 @@ interface CustomHeaderProps {
 
 export default function CustomHeader({
   title,
-  subtitle,
 
   canGoBack = false,
 
@@ -68,7 +65,10 @@ export default function CustomHeader({
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  if (title && subtitle) {
+  // هيدر واحد لكل الشاشات اللي ليها عنوان: سهم الرجوع على أقصى اليمين،
+  // والعنوان جنبه على الشمال بمسافة صغيرة، من غير سطر تحت العنوان.
+  // أي subtitle بيتجاهل عن قصد — القرار إن العنوان يبقى لوحده في كل التطبيق.
+  if (title) {
     return (
       <View
         style={[
@@ -76,8 +76,7 @@ export default function CustomHeader({
           {
             backgroundColor: theme.navbar,
             paddingTop: insets.top,
-            height: HEADER.large + insets.top,
-            justifyContent: "flex-end",
+            height: HEADER.height + insets.top,
             borderBottomWidth: BORDER.hairline,
             borderBottomColor: theme.goldHairline,
           },
@@ -85,29 +84,32 @@ export default function CustomHeader({
       >
         <View
           style={{
-            flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+            flex: 1,
+            flexDirection: "row-reverse",
             alignItems: "center",
+            justifyContent: "flex-start",
             gap: 6,
-            paddingHorizontal: 15,
-            paddingBottom: 8,
+            paddingHorizontal: 12,
           }}
         >
-          <TouchableOpacity
-            style={{ width: 26, height: 34, alignItems: "center", justifyContent: "center" }}
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-          >
-            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
-          </TouchableOpacity>
-          <View style={{ flexShrink: 1 }}>
-            <Text style={styles.pageTitle} numberOfLines={1}>
-              {title}
-            </Text>
-            <Text style={styles.pageSub} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          </View>
+          {canGoBack ? (
+            <TouchableOpacity
+              style={{
+                width: MIN_TOUCH_TARGET,
+                height: MIN_TOUCH_TARGET,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+            >
+              <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+            </TouchableOpacity>
+          ) : null}
+          <Text style={styles.pageTitle} numberOfLines={1}>
+            {title}
+          </Text>
         </View>
       </View>
     );
@@ -236,9 +238,10 @@ export default function CustomHeader({
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     pageTitle: {
+      flexShrink: 1,
       fontFamily: APP_FONT.bold,
-      fontSize: 26,
-      lineHeight: 34,
+      fontSize: 20,
+      lineHeight: 28,
       color: theme.textPrimary,
       writingDirection: "rtl",
       textAlign: "right",
