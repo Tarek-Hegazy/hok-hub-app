@@ -42,7 +42,19 @@ export default function HeroSkillsSection({ skills }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoError, setVideoError] = useState(false);
-  const normalizedSkills = getHeroSkills(skills);
+  // الترتيب في الداتا بيبدأ بالمهارة الكامنة، فالصف كان بيعرضها أقصى اليمين
+  // والمهارة الأولى بعدها. القاعدة: مهارة ١ تبدأ من اليمين، وبعدها ٢ و٣
+  // فالقصوى، والكامنة آخر واحدة على الشمال.
+  const normalizedSkills = useMemo(() => {
+    const rank = (skill: ReturnType<typeof getHeroSkills>[number]) => {
+      if (skill.isPassive || skill.skillType === "passive") return 900;
+      if (skill.isUlt || skill.skillType === "ultimate") return 800;
+      return skill.skillIndex ?? 0;
+    };
+    return getHeroSkills(skills)
+      .slice()
+      .sort((a, b) => rank(a) - rank(b));
+  }, [skills]);
   const tabsScrollRef = useRef<ScrollView>(null);
   const skillListKey = normalizedSkills
     .map(
