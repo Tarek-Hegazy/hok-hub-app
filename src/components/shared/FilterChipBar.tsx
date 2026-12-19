@@ -33,6 +33,15 @@ export default function FilterChipBar({ options, value, onChange, trailing, acce
   const styles = useMemo(() => createStyles(theme, width, scrollable), [theme, width, scrollable]);
   const scrollRef = React.useRef<ScrollView | null>(null);
 
+  // الويب بيرصّ المحتوى من الشمال مهما كان RTL، فبنوقف الشريط على آخره عشان
+  // أول فلتر (الكل/أول فئة) يبقى على اليمين زي التصميم. بنعيد المحاولة بعد
+  // الرسم كمان لأن عرض المحتوى مش بيكون جاهز أول لحظة.
+  const parkAtEnd = React.useCallback(() => {
+    if (I18nManager.isRTL) return;
+    scrollRef.current?.scrollToEnd({ animated: false });
+    requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: false }));
+  }, []);
+
   const renderChips = () =>
     options.map((option, index) => {
       const active = option === value;
@@ -64,9 +73,8 @@ export default function FilterChipBar({ options, value, onChange, trailing, acce
               ref={scrollRef}
               // الويب بيرصّ المحتوى من الشمال مهما كان RTL، فبنوقف الشريط على
               // آخره عشان أول فلتر (الكل/أول فئة) يبقى على اليمين زي التصميم.
-              onContentSizeChange={() => {
-                if (!I18nManager.isRTL) scrollRef.current?.scrollToEnd({ animated: false });
-              }}
+              onContentSizeChange={() => parkAtEnd()}
+              onLayout={() => parkAtEnd()}
             >
               {renderChips()}
             </ScrollView>
@@ -92,7 +100,7 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
   // ٣٦٠px → ١١.٥ · ٤٣٠px → ١٣.٧ · ٧٦٨px (تابلت) → ١٤ (بحد أقصى)
   // في وضع السكرول الخط أصغر شوية عشان يبان أكبر عدد من الفلاتر قبل السحب.
   const baseFont = Math.min(14, Math.max(11, (width / 430) * 13.5));
-  const fontSize = scrollable ? Math.max(10, baseFont - 1.5) : baseFont;
+  const fontSize = scrollable ? Math.max(10, Math.min(11, baseFont - 1.5)) : baseFont;
   const padV = Math.min(9, Math.max(6, (width / 430) * 8));
   return StyleSheet.create({
     // البادينج من تحت بس (٢–٣px) عشان الشريط مايلزقش في الكارت اللي تحته.
@@ -119,9 +127,17 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: padV,
-      paddingHorizontal: scrollable ? Math.max(10, width / 32) : 2,
+      // في وضع السكرول الفلاتر بتاخد حشو أصغر عشان تبان كلها من غير ما
+      // آخر شريط يتقص على حرف الإطار.
+      paddingHorizontal: scrollable ? 4 : 2,
     },
-    scrollRow: { flexDirection: "row-reverse", alignItems: "stretch" },
+    // حشو صغير على طرفي المحتوى جوه السكرول، عشان أول وآخر شريط يبقوا
+    // كاملين مش مقصوصين على حرف الإطار.
+    scrollRow: {
+      flexDirection: "row-reverse",
+      alignItems: "stretch",
+      paddingHorizontal: scrollable ? 4 : 0,
+    },
     scrollFill: { flex: 1, minWidth: 0 },
     edgeFade: { position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(18, width / 24) },
     chipDivider: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: theme.goldHairline },
