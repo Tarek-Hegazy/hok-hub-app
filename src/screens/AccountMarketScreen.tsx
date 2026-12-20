@@ -131,17 +131,23 @@ const PendingOfferCard = ({ offer }: { offer: AccountOffer }) => {
         </View>
       </View>
       <View style={styles.cardBody}>
-        <Text style={styles.cardTitle} numberOfLines={2}>
+        <Text style={styles.cardTitle} numberOfLines={2} ellipsizeMode="tail">
           {offer.title}
         </Text>
         <View style={styles.priceRow}>
           <Text style={styles.cardPrice}>{formatPrice(offer.price, offer.currency)}</Text>
           {!!offer.negotiable && <Text style={styles.negotiableChip}>تفاوض</Text>}
         </View>
-        <Text style={styles.pendingMeta}>عرضك ظاهر لك بس · هيتنشر أول ما يتم قبوله</Text>
+        <Text style={styles.pendingMeta} numberOfLines={1} ellipsizeMode="tail">
+          عرضك ظاهر لك بس · هيتنشر أول ما يتم قبوله
+        </Text>
         <View style={styles.cardMetaRow}>
-          <Text style={styles.cardMeta}>{rankNameAr(offer.rank_key)}</Text>
-          <Text style={styles.cardMeta}>{offer.skins_count} سكين</Text>
+          <Text style={styles.cardMeta} numberOfLines={1}>
+            {rankNameAr(offer.rank_key)}
+          </Text>
+          <Text style={styles.cardMeta} numberOfLines={1}>
+            {offer.skins_count} سكين
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -803,9 +809,12 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onPrimary,
       writingDirection: "rtl",
     },
+    // السطر ده زيادة على كارت العرض العادي، فبقى سطر واحد صغير مقصوص بـellipsis
+    // علشان محتوى الكارت ما يلزقش في الحد السفلي ويسيب نفس المسافة تحت.
     pendingMeta: {
       fontFamily: APP_FONT.regular,
-      fontSize: 11,
+      fontSize: 10,
+      lineHeight: 14,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
