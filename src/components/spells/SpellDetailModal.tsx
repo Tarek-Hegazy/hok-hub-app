@@ -226,7 +226,8 @@ const createStyles = (theme: ThemeColors) =>
     cooldownRow: {
       flexDirection: "row-reverse",
       justifyContent: "center",
-      marginTop: 10,
+      // ٩ بدل ١٠: المسافة بين شارة التهدئة والهيدر أقصر ١٠٪.
+      marginTop: 9,
     },
     cooldownBadge: {
       flexDirection: "row-reverse",
@@ -250,10 +251,11 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       flexWrap: "wrap",
       gap: 6,
-      marginTop: 8,
+      marginTop: 4,
     },
     roleChip: {
-      height: 24,
+      // ٢٠ بدل ٢٤: حشو رأسي أقل للشرائح.
+      height: 20,
       justifyContent: "center",
       paddingHorizontal: 8,
       borderRadius: 999,
@@ -278,7 +280,7 @@ const createStyles = (theme: ThemeColors) =>
     sectionTitle: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12,
-      lineHeight: 20,
+      lineHeight: 18,
       color: theme.primary,
       marginBottom: 6,
       // العناوين كانت من غير محاذاة صريحة فبتقع على الشمال، والنص تحتها على
@@ -289,7 +291,8 @@ const createStyles = (theme: ThemeColors) =>
     sectionText: {
       fontFamily: APP_FONT.medium,
       fontSize: 12.5,
-      lineHeight: 21,
+      // ١٨ بدل ٢١: أقل مسافة بين السطور من غير تصغير الخط.
+      lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
@@ -311,7 +314,7 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       fontFamily: APP_FONT.medium,
       fontSize: 12.5,
-      lineHeight: 21,
+      lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
