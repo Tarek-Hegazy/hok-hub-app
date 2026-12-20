@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, I18nManager } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 
 import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
@@ -65,7 +65,7 @@ const createStyles = (theme: ThemeColors) =>
     stack: { paddingHorizontal: 14 },
 
     skillCard: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 9,
       backgroundColor: theme.card,
@@ -90,7 +90,7 @@ const createStyles = (theme: ThemeColors) =>
     info: { flex: 1, minWidth: 0 },
 
     nameRow: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       gap: 8,

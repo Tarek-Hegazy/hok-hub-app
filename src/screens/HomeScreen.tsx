@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  I18nManager,
   AppState,
   Pressable,
   ImageSourcePropType,
@@ -555,7 +554,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },

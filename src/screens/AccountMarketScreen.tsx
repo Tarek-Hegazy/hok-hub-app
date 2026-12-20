@@ -27,7 +27,6 @@ import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { isDarkTheme, ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
-import { I18nManager } from "react-native";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
@@ -717,7 +716,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 10,
       // The web build does not mirror `row` under RTL, so a lone card used to
       // land on the left edge. State the direction.
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
     },
     card: {
       flex: 1,
@@ -774,7 +773,7 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
     },
     priceRow: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
     },
@@ -792,7 +791,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.goldWash,
     },
     cardMetaRow: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       alignItems: "center",
       gap: 6,

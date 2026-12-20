@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { isAppActive } from "../lib/appLifecycle";
-import { View, Pressable, StyleSheet, Text, I18nManager } from "react-native";
+import { View, Pressable, StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../context/ThemeContext";
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     // Stated, not inherited: native flips `row` under RTL, the web build does
     // not, so الرئيسية sits on the right on both instead of mirroring between them.
-    flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+    flexDirection: "row-reverse",
     paddingTop: SPACING.xs,
   },
   tabButton: {

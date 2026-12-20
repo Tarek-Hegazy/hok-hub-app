@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, I18nManager } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
 import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
@@ -357,7 +357,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.barActive,
     },
     sectionHead: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 14,
@@ -365,7 +365,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 15,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },
@@ -420,7 +420,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabsScroll: { flexGrow: 0, marginHorizontal: 15 },
     tabsWrap: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       gap: 8,
       paddingHorizontal: 0,
       paddingTop: 11,

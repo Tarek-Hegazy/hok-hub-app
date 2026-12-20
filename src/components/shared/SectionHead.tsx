@@ -5,7 +5,7 @@
 // ornament, so the head stays quiet between cards.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, I18nManager } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -32,7 +32,7 @@ export default function SectionHead({ title, compact }: Props) {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     wrap: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       marginTop: 15,

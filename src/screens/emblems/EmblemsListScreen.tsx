@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, I18nManager } from "react-native";
+import { View, Text, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
@@ -221,12 +221,12 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      justifyContent: "flex-start",
       marginTop: SPACING.sm,
       marginBottom: SPACING.sm,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },

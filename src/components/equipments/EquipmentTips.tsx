@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, I18nManager } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { APP_FONT } from "../../theme/typography";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
@@ -37,7 +37,7 @@ const createStyles = (theme: ThemeColors) =>
     container: { marginBottom: 2 },
 
     tips: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       gap: 9,
       marginHorizontal: 14,
       padding: 11,

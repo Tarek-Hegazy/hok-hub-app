@@ -1,7 +1,7 @@
 // src/screens/ProfileScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
-import { View, Text, ScrollView, StyleSheet, Platform, I18nManager } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
@@ -453,12 +453,12 @@ const createStyles = (theme: ThemeColors) =>
     sectionHead: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: I18nManager.isRTL ? "flex-start" : "flex-end",
+      justifyContent: "flex-start",
       marginTop: 10,
       marginBottom: 6,
     },
     sectionHeadRight: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
     },

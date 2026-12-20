@@ -8,7 +8,6 @@ import {
   Pressable,
   ActivityIndicator,
   FlatList,
-  I18nManager,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -1334,7 +1333,7 @@ const createStyles = (theme: ThemeColors) =>
     myMessageText: { color: theme.onPrimaryFill },
     messageTime: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "left" },
     dayDivider: {
-      flexDirection: I18nManager.isRTL ? "row" : "row-reverse",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
       marginTop: SPACING.sm,
