@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible } from "../../lib/offlineBarState";
+import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -29,7 +29,11 @@ export default function PageHeader({ title, subtitle, leading, right }: Props) {
   const statusBar = Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0;
   // شريط «لا يوجد اتصال» بياخد مساحة شريط الحالة فوقنا، فلو ظاهر بنحجز ٣٠٪
   // بس بدل ما نحسبها مرتين (وكان بيطلع فراغ كبير فوق الهيدر).
-  const ratio = isOfflineBarVisible() ? OFFLINE_HEADER_INSET_RATIO : 1;
+  // لازم تكون reactive: قراءة العلم مرة واحدة عند الرسم مش كفاية، لأن الشريط
+  // بيظهر بعد كده والهيدر مابيعيدش الرسم لوحده.
+  const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());
+  React.useEffect(() => subscribeOfflineBar(setOfflineBar), []);
+  const ratio = offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1;
   const topInset = Math.round(Math.max(insets.top, statusBar) * ratio);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);

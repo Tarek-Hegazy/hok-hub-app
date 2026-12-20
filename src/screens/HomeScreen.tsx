@@ -398,7 +398,7 @@ export default function HomeScreen() {
       >
         {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
               بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}
-        <View style={{ marginTop: 10 }}>
+        <View style={{ marginTop: 5 }}>
           {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
         </View>
 

@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AppLogo from "./AppLogo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible } from "../../lib/offlineBarState";
+import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -56,7 +56,9 @@ export default function CustomHeader({
   const insets = useSafeAreaInsets();
   // لما شريط «لا يوجد اتصال» يظهر، هو بيحجز مساحة شريط الحالة — فالهيدر بياخد
   // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
-  const topPad = Math.round(insets.top * (isOfflineBarVisible() ? OFFLINE_HEADER_INSET_RATIO : 1));
+  const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());
+  React.useEffect(() => subscribeOfflineBar(setOfflineBar), []);
+  const topPad = Math.round(insets.top * (offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1));
 
   const { theme } = useTheme();
 
@@ -92,15 +94,18 @@ export default function CustomHeader({
             flexDirection: "row-reverse",
             alignItems: "center",
             justifyContent: "flex-start",
-            gap: 6,
+            // المسافة بين سهم الرجوع والعنوان كانت واسعة؛ بقت صفر والسهم نفسه
+            // أضيق شوية (اللمس لسه ٣٦+ بالـhitSlop).
+            gap: 0,
             paddingHorizontal: 12,
           }}
         >
           {canGoBack ? (
             <TouchableOpacity
               style={{
-                width: MIN_TOUCH_TARGET,
+                width: 30,
                 height: MIN_TOUCH_TARGET,
+                marginRight: 2,
                 alignItems: "center",
                 justifyContent: "center",
               }}
