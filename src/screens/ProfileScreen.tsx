@@ -452,7 +452,10 @@ const createStyles = (theme: ThemeColors) =>
     // مسافة واضحة بين صف الاسم وصف البادجات التلاتة.
     profileTopBlock: { paddingHorizontal: 15, paddingTop: 14 },
     sectionHead: {
-      flexDirection: "row",
+      // row-reverse مش row: التطبيق LTR على مستوى النظام (I18nManager مقفول)،
+      // فـ"row" بتبدأ من الشمال وكانت بتخلي عنوان «إعدادات الحساب» وتحته
+      // ملتصقين بالشمال. أول عنصر تحت row-reverse بيقعد على اليمين.
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "flex-start",
       marginTop: 10,
