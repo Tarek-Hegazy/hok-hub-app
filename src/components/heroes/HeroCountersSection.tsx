@@ -50,7 +50,9 @@ export default function HeroCountersSection({
   }
 
   return (
-    <CollapsibleSection title="التوافق والمواجهات">
+    // مفتوح افتراضيًا: ده الأكورديون الوحيد في تاب «المواجهات»، فكان التاب
+    // بيفتح على شاشة فاضية فيها عنوان مقفول بس.
+    <CollapsibleSection title="التوافق والمواجهات" defaultExpanded>
       <View style={styles.container}>
         {hasPartners && (
           <View
