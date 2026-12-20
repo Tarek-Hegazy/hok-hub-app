@@ -40,6 +40,8 @@ Deno.serve(async (req) => {
     deeplink?: string;
     imageUrl?: string;
     kind?: string;
+    /** لما تتبعت: الإشعار يروح للمستخدمين دول بس (رد على بوست، إلخ). */
+    recipients?: string[];
   };
   try {
     payload = await req.json();
@@ -73,10 +75,32 @@ Deno.serve(async (req) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(url, service, { auth: { persistSession: false } });
 
-  const { data: tokens } = await admin.from("device_tokens").select("user_id,token").limit(10000);
+  // إشعار موجّه لناس بعينهم (زي صاحب البوست واللي ردوا قبله). لو القايمة
+  // فاضية بعد استبعاد كاتب الرد، مفيش حد يتبعتله أصلًا.
+  const recipientIds = Array.isArray(payload.recipients)
+    ? [
+        ...new Set(
+          payload.recipients
+            .map((id) => String(id ?? "").trim())
+            .filter(Boolean),
+        ),
+      ]
+    : null;
+  if (recipientIds && recipientIds.length === 0) {
+    return json({ ok: true, skipped: "no_targets", kind });
+  }
+  const recipientSet = recipientIds ? new Set(recipientIds) : null;
+
+  const { data: allTokens } = await admin
+    .from("device_tokens")
+    .select("user_id,token")
+    .limit(10000);
+  const tokens = (allTokens ?? []).filter(
+    (row: Record<string, unknown>) => !recipientSet || recipientSet.has(String(row.user_id)),
+  );
 
   // فلترة التفضيلات على السيرفر قبل الإرسال: اللي قافل النوع مش هيوصله.
-  const userIds = [...new Set((tokens ?? []).map((row: Record<string, unknown>) => String(row.user_id)))];
+  const userIds = [...new Set(tokens.map((row: Record<string, unknown>) => String(row.user_id)))];
   const muted = new Set<string>();
   const column = KIND_TO_COLUMN[kind];
   const CHUNK_USERS = 200;
@@ -91,7 +115,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const valid = (tokens ?? [])
+  const valid = tokens
     .filter((row: Record<string, unknown>) => !muted.has(String(row.user_id)))
     .map((row: Record<string, unknown>) => String(row.token ?? ""))
     .filter(isExpoToken);
