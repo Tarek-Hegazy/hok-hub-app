@@ -418,11 +418,10 @@ function createStyles(theme: ThemeColors) {
       color: theme.textPrimary,
 
       marginTop: 4,
-      // اسم التعويذة («وميض») كان في نص الكارت: الكارت alignItems center
-      // فالنص بيتوسّط. stretch + textAlign right بيخليه يلزق على يمين الكارت
-      // تحت الأيقونة.
+      // اسم التعويذة («وميض») في نص الكارت تحت الأيقونة مباشرة — الأيقونة
+      // والاسم الاتنين متوسّطين.
       alignSelf: "stretch",
-      textAlign: "right",
+      textAlign: "center",
       writingDirection: "rtl",
     },
     modalBackdrop: {
