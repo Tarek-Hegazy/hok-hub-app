@@ -90,15 +90,19 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
   // أو «بطل 507». لازم نتشيك قبل تقسيم المقاطع، لأن التقسيم بياخد آخر جزء بس
   // واللي ساعتها هيبقى الرقم لوحده.
   const withId =
-    /^(hero|heroes|herodetail|بطل|الأبطال|ابطال|item|items|equipment|equipmentdetail|معدة|معدات|المعدات)[\s/:-]+(\d+)$/i.exec(
+    /^(hero|heroes|herodetail|بطل|الأبطال|ابطال|item|items|equipment|equipmentdetail|معدة|معدات|المعدات|team|teams|teamdetail|فريق|الفرق)[\s/:-]+([0-9a-f-]{1,40})$/i.exec(
       value,
     );
   if (withId) {
     const id = withId[2];
-    const isHero = /hero|بطل|ابطال|الأبطال/i.test(withId[1]);
-    return isHero
-      ? { kind: "stack", route: "HeroDetail", params: { heroId: id } }
-      : { kind: "stack", route: "EquipmentDetail", params: { itemId: id } };
+    const name = withId[1];
+    if (/team|فريق|الفرق/i.test(name)) {
+      return { kind: "stack", route: "TeamDetail", params: { teamId: id } };
+    }
+    if (/hero|بطل|ابطال|الأبطال/i.test(name)) {
+      return { kind: "stack", route: "HeroDetail", params: { heroId: id } };
+    }
+    return { kind: "stack", route: "EquipmentDetail", params: { itemId: id } };
   }
   // "mainapp/itemslist" → "itemslist"
   const segments = value.split("/").filter(Boolean);
