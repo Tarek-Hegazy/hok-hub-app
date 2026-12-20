@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useLayoutEffect, useEffect, useCallback } from "react";
-import { View, StyleSheet, FlatList, Text, TouchableOpacity, ScrollView } from "react-native";
+import { View, StyleSheet, FlatList, Text, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";

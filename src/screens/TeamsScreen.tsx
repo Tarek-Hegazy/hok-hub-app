@@ -82,11 +82,6 @@ export default function TeamsScreen() {
   const [myTeamId, setMyTeamId] = useState<string | null>(null);
   // فريقي وقائده — عشان زرار «إدارة» يظهر للمدير بس.
   const userId = session?.user?.id ?? "";
-  const myTeam = useMemo(
-    () => teams.find((team) => team.id === myTeamId) ?? null,
-    [teams, myTeamId],
-  );
-  const isMyTeamLeader = !!myTeam && !!session?.user?.id && myTeam.leader_id === session.user.id;
   const [teamUnread, setTeamUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   // عدد سكلتون الفرق = آخر عدد فرق حقيقي.

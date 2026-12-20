@@ -200,8 +200,6 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
       unsubscribe();
     };
   }, [session?.user.id, state.index]);
-
-  const isDark = mode === "dark";
   const barColors: [string, string] = theme.barGradient;
 
   return (

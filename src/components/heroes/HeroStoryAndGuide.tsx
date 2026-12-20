@@ -3,7 +3,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -133,36 +132,6 @@ function getVideoTarget(value: unknown, depth = 0, inheritedExpiry?: unknown): s
   return null;
 }
 
-function mediaEntries(value: unknown) {
-  const parsed = parseRecord(value);
-  const items = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === "object"
-      ? (["items", "images", "skins", "wallpapers", "data"]
-          .map((key) => (parsed as RecordValue)[key])
-          .find(Array.isArray) as unknown[] | undefined) || []
-      : [];
-  return items.flatMap((raw, index) => {
-    const entry = parseRecord(raw);
-    if (typeof entry === "string" && /^https?:\/\//i.test(entry))
-      return [{ key: String(index), uri: entry, title: "" }];
-    if (!entry || typeof entry !== "object") return [];
-    const record = entry as RecordValue;
-    const uri = [
-      record.full_image_url,
-      record.image_url,
-      record.imageUrl,
-      record.url,
-      record.image,
-      record.src,
-    ].find((item) => typeof item === "string" && /^https?:\/\//i.test(item));
-    if (typeof uri !== "string") return [];
-    return [
-      { key: String(record.id ?? index), uri, title: cleanText(record.name ?? record.title) },
-    ];
-  });
-}
-
 function mediaUri(value: unknown): string | null {
   const parsed = parseRecord(value);
   if (!parsed || typeof parsed !== "object") return null;
@@ -195,15 +164,6 @@ function mediaUri(value: unknown): string | null {
   });
   const uri = candidates.find((item) => typeof item === "string" && /^https?:\/\//i.test(item));
   return typeof uri === "string" ? uri : null;
-}
-
-function combinedMedia(skins: unknown, wallpapers: unknown) {
-  const byUri = new Map<string, ReturnType<typeof mediaEntries>[number]>();
-  [...mediaEntries(skins), ...mediaEntries(wallpapers)].forEach((entry) => {
-    const previous = byUri.get(entry.uri);
-    byUri.set(entry.uri, previous ? { ...previous, title: previous.title || entry.title } : entry);
-  });
-  return Array.from(byUri.values());
 }
 
 function videoEntries(value: unknown) {
