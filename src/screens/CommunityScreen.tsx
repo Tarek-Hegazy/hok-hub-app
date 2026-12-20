@@ -45,7 +45,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import PageHeader from "../components/shared/PageHeader";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
+import { TYPOGRAPHY, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import {
   CommunityAuthor,
   ACCOUNT_TYPE_LABELS,
