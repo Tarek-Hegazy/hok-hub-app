@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 import { FALLBACK_RANKS, HokRank } from "../../constants/ranks";
 
 interface RankRow {
@@ -37,26 +37,40 @@ function normalizeRank(row: RankRow): HokRank {
   };
 }
 
-export const fetchRanks = createAsyncThunk("ranks/fetchRanks", async () => {
-  try {
-    const { data, error } = await supabase
-      .from("hok_ranks")
-      .select("*")
-      .eq("is_active", true)
-      .order("tier_order", { ascending: true });
-
-    if (error || !data?.length) return FALLBACK_RANKS;
-    return (data as RankRow[]).map(normalizeRank).sort((a, b) => a.tier_order - b.tier_order);
-  } catch {
-    return FALLBACK_RANKS;
-  }
-});
+export const fetchRanks = createAsyncThunk(
+  "ranks/fetchRanks",
+  // بإصدار: بصمة الرتب الأول، وتنزيل بس لو اتغيّرت، واستبدال كامل — الرتبة
+  // اللي تتقفل أو تتشال بتختفي من الجهاز. لو الشبكة فشلت بنرجع للقايمة
+  // الاحتياطية بدل ما نمسح اللي معانا.
+  async (_: void, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; items: unknown[] }>)[
+      "ranks"
+    ];
+    try {
+      const load = await loadVersionedDataset<HokRank>({
+        table: "hok_ranks",
+        select: "*",
+        filters: [{ column: "is_active", value: true }],
+        order: { column: "tier_order", ascending: true },
+        knownVersion: current?.datasetVersion ?? null,
+        knownRows: current?.items.length ?? 0,
+        normalize: (rows) =>
+          (rows as unknown as RankRow[]).map(normalizeRank).sort((a, b) => a.tier_order - b.tier_order),
+      });
+      return { items: load.rows, version: load.version, unchanged: load.unchanged };
+    } catch {
+      return { items: FALLBACK_RANKS as HokRank[], version: null, unchanged: false };
+    }
+  },
+);
 
 const ranksSlice = createSlice({
   name: "ranks",
   initialState: {
     items: FALLBACK_RANKS as HokRank[],
     status: "idle" as "idle" | "loading" | "succeeded",
+    /** بصمة إصدار الرتب على السيرفر (عدد الصفوف:آخر updated_at). */
+    datasetVersion: null as string | null,
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -65,8 +79,10 @@ const ranksSlice = createSlice({
         state.status = "loading";
       })
       .addCase(fetchRanks.fulfilled, (state, action) => {
-        state.items = action.payload;
         state.status = "succeeded";
+        if (action.payload.unchanged) return;
+        state.items = action.payload.items;
+        state.datasetVersion = action.payload.version;
       });
   },
 });

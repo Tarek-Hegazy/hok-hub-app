@@ -1,7 +1,7 @@
 // src/store/slices/paymentOptionsSlice.ts
 
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 
 // 1. تعريف شكل الداتا
 export interface PaymentOption {
@@ -13,6 +13,8 @@ export interface PaymentOption {
 // 2. تعريف شكل الحالة (State)
 interface PaymentOptionsState {
   options: PaymentOption[];
+  /** بصمة إصدار طرق الدفع على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
 }
@@ -20,6 +22,7 @@ interface PaymentOptionsState {
 // 3. الحالة الابتدائية
 const initialState: PaymentOptionsState = {
   options: [],
+  datasetVersion: null,
   status: "idle",
   error: null,
 };
@@ -27,18 +30,23 @@ const initialState: PaymentOptionsState = {
 // 4. الـ Thunk (لجلب الداتا من سوبا بيز)
 export const fetchAllPaymentOptions = createAsyncThunk(
   "paymentOptions/fetchAll",
-  async (_, { rejectWithValue }) => {
-    const { data, error } = await supabase
-      .from("payment_options")
-      .select("id, name, icon_url")
-      .order("name", { ascending: true }); // نرتبهم أبجديًا
-
-    if (error) {
-      console.error("Error fetching payment options:", error.message);
-      return rejectWithValue(error.message);
+  async (_, { rejectWithValue, getState }) => {
+    // بإصدار: بصمة الطرق الأول، وتنزيل بس لو اتغيّرت، واستبدال كامل.
+    const current = (getState() as Record<string, { datasetVersion: string | null; options: unknown[] }>)[
+      "paymentOptions"
+    ];
+    try {
+      const load = await loadVersionedDataset<PaymentOption>({
+        table: "payment_options",
+        select: "id, name, icon_url",
+        order: { column: "name", ascending: true },
+        knownVersion: current?.datasetVersion ?? null,
+        knownRows: current?.options.length ?? 0,
+      });
+      return { options: load.rows, version: load.version, unchanged: load.unchanged };
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
-
-    return data as PaymentOption[];
   },
 );
 
@@ -52,13 +60,13 @@ const paymentOptionsSlice = createSlice({
       .addCase(fetchAllPaymentOptions.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(
-        fetchAllPaymentOptions.fulfilled,
-        (state, action: PayloadAction<PaymentOption[]>) => {
-          state.status = "succeeded";
-          state.options = action.payload; // تحديث الداتا
-        },
-      )
+      .addCase(fetchAllPaymentOptions.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الطريقة اللي تتشال من السيرفر بتختفي من الجهاز.
+        state.options = action.payload.options;
+        state.datasetVersion = action.payload.version;
+      })
       .addCase(fetchAllPaymentOptions.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;

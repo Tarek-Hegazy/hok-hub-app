@@ -11,6 +11,7 @@ import {
   AppState,
   Pressable,
   ImageSourcePropType,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -432,10 +433,17 @@ export default function HomeScreen() {
         // أخف على الأجهزة الصغيرة.
         removeClippedSubviews
       >
-        {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
-              بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}
+        {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل. طول ما مفيش شرائح
+              (الكاروسيل مش مدمج في الباكدج) بنعرض لودر في النص جوه كونتينر
+              بنفس ارتفاع الكاروسيل بالظبط — فمفيش قفزة لما الشرائح تنزل. */}
         <View style={{ marginTop: 0 }}>
-          {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
+          {carouselReady ? (
+            <FeaturedCarousel />
+          ) : (
+            <View style={[styles.skeletonCarousel, styles.carouselLoader]}>
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          )}
         </View>
 
         {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
@@ -672,6 +680,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
+    carouselLoader: { alignItems: "center", justifyContent: "center" },
     skeletonCarousel: {
       width: "100%",
       // نفس ارتفاع الكاروسيل الحقيقي بالظبط (نفس الثابت) عشان مفيش أي إزاحة.

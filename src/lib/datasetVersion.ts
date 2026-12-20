@@ -6,6 +6,12 @@
 // فاللي اتحذف من السيرفر بيختفي من الجهاز، ومفيش نسخة قديمة بتفضل معروضة بعد
 // ما الأحدث وصل.
 //
+// حد النظام (مقصود، بدون أي تغيير على قاعدة البيانات): البصمة بتعتمد على
+// updated_at اللي بيكتبه التطبيق نفسه مع أي تعديل. لو حد عدّل صف من لوحة
+// Supabase مباشرة والجدول مفيهوش trigger بيحدّث updated_at، العدّاد والبصمة
+// مايتحركوش والتغيير مايتحسّش لحد ما يحصل تغيير تاني في نفس الجدول. القرار:
+// مفيش SQL على قاعدة البيانات، والنظام يقبل الحد ده.
+//
 // الكاش المحلي بيبقى مغلّف بصيغة { v, rows }: الإصدار جنب الداتا نفسها، عشان
 // أي قراءة تعرف النسخة اللي معاها وتقارنها بالسيرفر. الصيغة القديمة (قايمة من
 // غير بصمة) بتتحوّل في مكانها لـ{ v: null, rows } — نفس المفتاح، فمفيش نسخة
@@ -26,9 +32,24 @@ export interface DatasetVersion {
  * بصمة إصدار داتاسة من غير ما ننزّل الداتا: طلب واحد بيرجّع صف واحد + عدّاد.
  * بترجع null لو الطلب فشل (أوفلاين مثلًا) — يعني «مش عارفين»، مش «مفيش تغيير».
  */
+export type DatasetFilter = { column: string; value: string | number | boolean };
+
+function applyFilters<T extends { eq: (column: string, value: never) => T }>(
+  query: T,
+  filters: DatasetFilter[] | undefined,
+  visibleOnly: boolean | undefined,
+): T {
+  let next = query;
+  if (visibleOnly) next = next.eq("is_visible", true as never);
+  for (const filter of filters ?? []) {
+    next = next.eq(filter.column, filter.value as never);
+  }
+  return next;
+}
+
 export async function probeDatasetVersion(
   table: string,
-  options: { visibleOnly?: boolean } = {},
+  options: { visibleOnly?: boolean; filters?: DatasetFilter[] } = {},
 ): Promise<DatasetVersion | null> {
   // لازم نختار updated_at نفسه: select("id") بيرجّع الصف من غير العمود،
   // والبصمة تبقى العدّاد لوحده — يعني تعديل صف موجود مايتحسّش.
@@ -37,7 +58,7 @@ export async function probeDatasetVersion(
     .select("updated_at", { count: "exact" })
     .order("updated_at", { ascending: false })
     .limit(1);
-  if (options.visibleOnly) query = query.eq("is_visible", true);
+  query = applyFilters(query, options.filters, options.visibleOnly);
   const { data, error, count } = await query;
   if (error) return null;
   const latestRaw = (data?.[0] as unknown as Record<string, unknown> | undefined)?.updated_at;
@@ -52,11 +73,11 @@ export async function probeDatasetVersion(
  * تعديلات النصوص)، فأي تغيير في أي واحد منهم لازم يحرّك الإصدار.
  */
 export async function probeCompositeVersion(
-  tables: { table: string; visibleOnly?: boolean }[],
+  tables: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[],
 ): Promise<string | null> {
   const parts = await Promise.all(
-    tables.map(async ({ table, visibleOnly }) => {
-      const probe = await probeDatasetVersion(table, { visibleOnly });
+    tables.map(async ({ table, visibleOnly, filters }) => {
+      const probe = await probeDatasetVersion(table, { visibleOnly, filters });
       return probe ? probe.version : null;
     }),
   );
@@ -80,11 +101,12 @@ export interface VersionedLoad<T> {
 export async function loadVersionedDataset<T>(options: {
   table: string;
   /** جداول إضافية بتدخل في بصمة الإصدار (زي جدول تعديلات النصوص). */
-  versionTables?: { table: string; visibleOnly?: boolean }[];
+  versionTables?: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[];
   select: string;
   knownVersion: string | null;
   knownRows: number;
   visibleOnly?: boolean;
+  filters?: DatasetFilter[];
   order?: { column: string; ascending?: boolean };
   normalize?: (rows: Record<string, unknown>[]) => T[];
 }): Promise<VersionedLoad<T>> {
@@ -92,7 +114,10 @@ export async function loadVersionedDataset<T>(options: {
     ? await probeCompositeVersion(options.versionTables).then((version) =>
         version ? { version, count: -1, latest: null } : null,
       )
-    : await probeDatasetVersion(options.table, { visibleOnly: options.visibleOnly });
+    : await probeDatasetVersion(options.table, {
+        visibleOnly: options.visibleOnly,
+        filters: options.filters,
+      });
   if (
     probe &&
     options.knownVersion &&
@@ -102,7 +127,7 @@ export async function loadVersionedDataset<T>(options: {
     return { rows: [], version: probe.version, unchanged: true };
   }
   let query = supabase.from(options.table).select(options.select);
-  if (options.visibleOnly) query = query.eq("is_visible", true);
+  query = applyFilters(query, options.filters, options.visibleOnly);
   if (options.order) {
     query = query.order(options.order.column, { ascending: options.order.ascending ?? true });
   }
@@ -154,9 +179,14 @@ export async function saveVersionedCache<T>(
 export async function refreshVersionedCache<T>(options: {
   key: string;
   table: string;
+  visibleOnly?: boolean;
+  filters?: DatasetFilter[];
   fetchRows: () => Promise<T[]>;
 }): Promise<{ rows: T[]; changed: boolean }> {
-  const probe = await probeDatasetVersion(options.table);
+  const probe = await probeDatasetVersion(options.table, {
+    visibleOnly: options.visibleOnly,
+    filters: options.filters,
+  });
   const cached = await readVersionedCache<T>(options.key);
   if (probe && cached?.v && probe.version === cached.v) {
     return { rows: cached.rows, changed: false };

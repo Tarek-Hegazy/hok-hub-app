@@ -1,7 +1,7 @@
 // src/store/slices/eventsSlice.ts
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 
 // 1. تعريف شكل بيانات الحدث
 export interface AppEvent {
@@ -16,20 +16,34 @@ export interface AppEvent {
 interface EventsState {
   activeEvents: AppEvent[];
   status: "idle" | "loading" | "succeeded" | "failed";
+  /** بصمة إصدار الأحداث على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
 }
 
 const initialState: EventsState = {
   activeEvents: [],
   status: "idle",
+  datasetVersion: null,
 };
 
 // 3. دالة لجلب الأحداث النشطة فقط
-export const fetchActiveEvents = createAsyncThunk("events/fetchActive", async () => {
-  const { data, error } = await supabase.from("app_promotions").select("*").eq("is_active", true); // جلب الأحداث المفعلة فقط
-
-  if (error) throw error;
-  return data as AppEvent[];
-});
+export const fetchActiveEvents = createAsyncThunk(
+  "events/fetchActive",
+  // بإصدار: بصمة الأحداث المفعلة، وتنزيل بس لو اتغيّرت، واستبدال كامل.
+  async (_: void, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; activeEvents: unknown[] }>)[
+      "events"
+    ];
+    const load = await loadVersionedDataset<AppEvent>({
+      table: "app_promotions",
+      select: "*",
+      filters: [{ column: "is_active", value: true }],
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.activeEvents.length ?? 0,
+    });
+    return { events: load.rows, version: load.version, unchanged: load.unchanged };
+  },
+);
 
 const eventsSlice = createSlice({
   name: "events",
@@ -42,7 +56,10 @@ const eventsSlice = createSlice({
       })
       .addCase(fetchActiveEvents.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.activeEvents = action.payload;
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الحدث اللي بيتقفل أو يتشال بيختفي من الجهاز.
+        state.activeEvents = action.payload.events;
+        state.datasetVersion = action.payload.version;
       })
       .addCase(fetchActiveEvents.rejected, (state) => {
         state.status = "failed";

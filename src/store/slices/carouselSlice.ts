@@ -1,6 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
-import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
+import { CACHE_KEYS } from "../../lib/offlineCache";
+import {
+  loadVersionedDataset,
+  readVersionedCache,
+  saveVersionedCache,
+} from "../../lib/datasetVersion";
 import { cacheImageOnView } from "../../lib/imageCache";
 
 export interface CarouselItem {
@@ -42,6 +46,8 @@ interface CarouselState {
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   lastSync: string | null;
+  /** بصمة إصدار الشرائح على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
 }
 
 const initialState: CarouselState = {
@@ -49,51 +55,38 @@ const initialState: CarouselState = {
   status: "idle",
   error: null,
   lastSync: null,
+  datasetVersion: null,
 };
 export const fetchCarousel = createAsyncThunk(
   "carousel/fetchCarousel",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase
-      .from("carousel_items")
-      .select("*")
-      .eq("is_active", true)
-      .order("priority", { ascending: false });
+  // بإصدار: بنسأل عن بصمة الشرائح الأول، وبننزّل بس لو اتغيّرت. الاستبدال
+  // كامل، فالشريحة اللي الأدمن قفلها أو شالها بتختفي من الجهاز.
+  async (_lastSync: string | null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "carousel"
+    ];
+    const load = await loadVersionedDataset<CarouselItem>({
+      table: "carousel_items",
+      select: "*",
+      filters: [{ column: "is_active", value: true }],
+      order: { column: "priority", ascending: false },
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+    });
 
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    const carousel = (data ?? []) as CarouselItem[];
-
-    // الكاش: قراءة كاملة بتحل محل المحفوظ، والتحديث الجزئي بيتدمج معاه بنفس
-    // منطق الـreducer (بالـid) — عشان الكاش مايفضلش فاضي على الأجهزة اللي
-    // عدّت خطوة التحميل الأول خلاص ومابتقراش قراءة كاملة تاني.
-    // وبننزّل صور كل الشرائح مش الشريحة الظاهرة بس: الكاروسيل بيرسم شريحة أو
+    // بننزّل صور كل الشرائح مش الشريحة الظاهرة بس: الكاروسيل بيرسم شريحة أو
     // اتنين، فالباقي كان بيفضل من غير صورة محلية.
-    if (carousel.length > 0) {
+    if (!load.unchanged && load.rows.length) {
       void (async () => {
-        let merged = carousel;
-        if (lastSyncTimestamp) {
-          const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
-          if (cached && cached.length > 0) {
-            const byId = new Map(cached.map((item) => [item.id, item]));
-            carousel.forEach((item) => byId.set(item.id, item));
-            merged = Array.from(byId.values());
-          }
-        }
-        await saveCache(CACHE_KEYS.carousel, merged);
-        merged.forEach((item) => cacheImageOnView(item.image_url));
+        await saveVersionedCache(CACHE_KEYS.carousel, load.version, load.rows);
+        load.rows.forEach((item) => cacheImageOnView(item.image_url));
       })();
     }
 
     return {
-      carousel,
+      carousel: load.rows,
+      version: load.version,
+      unchanged: load.unchanged,
       syncTime: new Date().toISOString(),
     };
   },
@@ -114,10 +107,10 @@ export const fetchCarousel = createAsyncThunk(
 export const hydrateCarouselCacheOnly = createAsyncThunk(
   "carousel/hydrateCache",
   async (_: void) => {
-    const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
-    if (cached && cached.length > 0) {
-      cached.forEach((item) => cacheImageOnView(item.image_url));
-      return cached;
+    const cached = await readVersionedCache<CarouselItem>(CACHE_KEYS.carousel);
+    if (cached?.rows.length) {
+      cached.rows.forEach((item) => cacheImageOnView(item.image_url));
+      return cached.rows;
     }
     return [] as CarouselItem[];
   },
@@ -126,10 +119,10 @@ export const hydrateCarouselCacheOnly = createAsyncThunk(
 export const hydrateCarouselFromCache = createAsyncThunk(
   "carousel/hydrate",
   async (_: void, { dispatch }) => {
-    const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
-    if (cached && cached.length > 0) {
-      cached.forEach((item) => cacheImageOnView(item.image_url));
-      return cached;
+    const cached = await readVersionedCache<CarouselItem>(CACHE_KEYS.carousel);
+    if (cached?.rows.length) {
+      cached.rows.forEach((item) => cacheImageOnView(item.image_url));
+      return cached.rows;
     }
     try {
       const fresh = await dispatch(fetchCarousel(null)).unwrap();
@@ -154,17 +147,13 @@ const carouselSlice = createSlice({
 
       .addCase(fetchCarousel.fulfilled, (state, action) => {
         state.status = "succeeded";
-
-        const carouselMap = new Map(state.data.map((item) => [item.id, item]));
-
-        action.payload.carousel.forEach((item) => {
-          carouselMap.set(item.id, item);
-        });
-
-        state.data = Array.from(carouselMap.values());
-
-        state.lastSync = action.payload.syncTime;
         state.error = null;
+        // نفس البصمة: مفيش تنزيل ومفيش تغيير.
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الشريحة اللي اتشالت من السيرفر بتختفي من الجهاز.
+        state.data = action.payload.carousel;
+        state.datasetVersion = action.payload.version;
+        state.lastSync = action.payload.syncTime;
       })
 
       .addCase(fetchCarousel.rejected, (state, action) => {

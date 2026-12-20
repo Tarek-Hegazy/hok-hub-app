@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 
 export type HokFeedPayload = Record<string, unknown> | string;
 
@@ -15,6 +15,8 @@ export interface HokFeedItem {
 
 interface HokFeedState {
   data: HokFeedItem[];
+  /** بصمة إصدار التحديثات على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   lastSync: string | null;
@@ -29,6 +31,7 @@ interface HokFeedState {
 
 const initialState: HokFeedState = {
   data: [],
+  datasetVersion: null,
   status: "idle",
   error: null,
   lastSync: null,
@@ -121,15 +124,25 @@ function normalizeSeenIds(value: unknown): string[] {
 
 export const fetchHokFeed = createAsyncThunk(
   "hokFeed/fetchHokFeed",
-  async (lastSyncTimestamp: string | null = null) => {
-    let query = supabase.from("hok_feed").select("*");
-    if (lastSyncTimestamp) query = query.gte("updated_at", lastSyncTimestamp);
-
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
-
-    const items = normalizeHokFeedItems(data);
-    return { items, syncCursor: getLatestUpdatedAt(items) };
+  // بإصدار: بصمة الجدول الأول، وتنزيل بس لو اتغيّر، واستبدال كامل — التحديث
+  // اللي الأدمن يشيله مايفضلش على الجهاز.
+  async (_lastSync: string | null = null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "hokFeed"
+    ];
+    const load = await loadVersionedDataset<HokFeedItem>({
+      table: "hok_feed",
+      select: "*",
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+      normalize: (rows) => normalizeHokFeedItems(rows),
+    });
+    return {
+      items: load.rows,
+      version: load.version,
+      unchanged: load.unchanged,
+      syncCursor: getLatestUpdatedAt(load.rows),
+    };
   },
 );
 
@@ -184,11 +197,16 @@ const hokFeedSlice = createSlice({
         state.data = normalizeHokFeedItems(state.data);
         state.seenIds = normalizeSeenIds(state.seenIds);
         state.hasUnread = state.hasUnread === true;
-        const byId = new Map(state.data.map((item) => [item.id, item]));
-        normalizeHokFeedItems(action.payload?.items).forEach((item) => byId.set(item.id, item));
-        state.data = Array.from(byId.values()).sort((a, b) =>
+        if (action.payload?.unchanged) {
+          state.status = "succeeded";
+          state.error = null;
+          return;
+        }
+        // استبدال كامل بدل الدمج: التحديث المحذوف بيختفي من الجهاز.
+        state.data = normalizeHokFeedItems(action.payload?.items).sort((a, b) =>
           b.updated_at.localeCompare(a.updated_at),
         );
+        state.datasetVersion = action.payload?.version ?? null;
         state.status = "succeeded";
         if (typeof action.payload?.syncCursor === "string" && action.payload.syncCursor) {
           state.lastSync = action.payload.syncCursor;

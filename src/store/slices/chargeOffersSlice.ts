@@ -3,6 +3,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { deleteImage } from "../../lib/storage"; // (بنستخدم دالة المسح من التطبيق)
 import { supabase } from "../../lib/supabaseClient";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 import { RootState } from "../store";
 
 export type UpsertChargeOffer = Omit<ChargeOffer, "id" | "created_at" | "updated_at">;
@@ -33,6 +34,8 @@ export interface ChargeOffer {
 
 // 2. تعريف شكل الحالة (State)
 interface ChargeOffersState {
+  /** بصمة إصدار عروض الشحن على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   offers: ChargeOffer[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
@@ -41,6 +44,7 @@ interface ChargeOffersState {
 // 3. الحالة الابتدائية
 const initialState: ChargeOffersState = {
   offers: [],
+  datasetVersion: null,
   status: "idle",
   error: null,
 };
@@ -48,17 +52,29 @@ const initialState: ChargeOffersState = {
 // 4. الـ Thunk (لجلب الداتا من سوبا بيز)
 export const fetchAllChargeOffers = createAsyncThunk(
   "chargeOffers/fetchAll",
-  async (_, { rejectWithValue }) => {
-    const { data, error } = await supabase
-      .from("charge_offers")
-      .select("*")
-      .order("created_at", { ascending: false }); // (الأقدم فوق، زي ما طلبت)
-
-    if (error) {
-      return rejectWithValue(error.message);
+  async (_, { rejectWithValue, getState }) => {
+    // بإصدار: بصمة العروض الأول، وتنزيل بس لو اتغيّرت، واستبدال كامل — العرض
+    // اللي يتشال مايفضلش على الجهاز.
+    const current = (getState() as Record<string, { datasetVersion: string | null; offers: unknown[] }>)[
+      "chargeOffers"
+    ];
+    let loaded;
+    try {
+      loaded = await loadVersionedDataset<ChargeOffer>({
+        table: "charge_offers",
+        select: "*",
+        order: { column: "created_at", ascending: false },
+        knownVersion: current?.datasetVersion ?? null,
+        knownRows: current?.offers.length ?? 0,
+      });
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
+    }
+    if (loaded.unchanged) {
+      return { offers: [] as ChargeOffer[], version: loaded.version, unchanged: true };
     }
 
-    const offers = (data ?? []) as ChargeOffer[];
+    const offers = loaded.rows;
     const ownerIds = [...new Set(offers.map((o) => o.owner_id))];
     if (ownerIds.length > 0) {
       const { data: owners } = await supabase
@@ -81,7 +97,7 @@ export const fetchAllChargeOffers = createAsyncThunk(
         }
       }
     }
-    return offers;
+    return { offers, version: loaded.version, unchanged: false };
   },
 );
 
@@ -207,9 +223,11 @@ const chargeOffersSlice = createSlice({
       .addCase(fetchAllChargeOffers.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(fetchAllChargeOffers.fulfilled, (state, action: PayloadAction<ChargeOffer[]>) => {
+      .addCase(fetchAllChargeOffers.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.offers = action.payload;
+        if (action.payload.unchanged) return;
+        state.offers = action.payload.offers;
+        state.datasetVersion = action.payload.version;
       })
       .addCase(fetchAllChargeOffers.rejected, (state, action) => {
         state.status = "failed";
