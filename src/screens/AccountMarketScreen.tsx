@@ -2,7 +2,7 @@
 // سوق الحسابات: قائمة عروض الحسابات مع فلترة وInfinite Scroll.
 // الفلترة صف واحد زي شاشة الأبطال: كل فلتر زرار يفتح Bottom Sheet.
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -26,7 +26,6 @@ import { AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSk
 import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { isDarkTheme, ThemeColors } from "../theme/theme";
-import { RADIUS, SPACING } from "../theme/layout";
 import useBottomActionOffset from "../hooks/useBottomActionOffset";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
@@ -107,36 +106,45 @@ const PendingOfferCard = ({ offer }: { offer: AccountOffer }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const navigation = useNavigation<AppNavigationProp>();
+  // نفس كارت العرض العادي بالظبط (نفس المقاس والشكل وهو في الشبكة مع باقي
+  // العروض). الفرق بس: بلور خفيف على الصورة، شيب «قيد المراجعة»، وسطر بيوضّح
+  // إن العرض ظاهر لصاحبه لوحده لحد ما يتم قبوله.
   return (
-    <View style={styles.pendingWrap}>
-      <TouchableOpacity
-        style={styles.pendingCard}
-        activeOpacity={0.9}
-        onPress={() => navigation.navigate("AccountOfferDetail", { offerId: offer.id })}
-      >
-        <View style={styles.pendingImageWrap}>
-          <ImageWithFallback uri={offer.cover_image_url} style={styles.pendingImage} />
-          <BlurView
-            intensity={14}
-            tint={isDarkTheme(theme) ? "dark" : "light"}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-          <View style={styles.pendingOverlay} pointerEvents="none">
-            <View style={styles.pendingChip}>
-              <Ionicons name="time-outline" size={13} color={theme.onPrimary} />
-              <Text style={styles.pendingChipText}>قيد المراجعة</Text>
-            </View>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.85}
+      onPress={() => navigation.navigate("AccountOfferDetail", { offerId: offer.id })}
+    >
+      <View>
+        <ImageWithFallback uri={offer.cover_image_url} style={styles.cardImage} />
+        <BlurView
+          intensity={14}
+          tint={isDarkTheme(theme) ? "dark" : "light"}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <View style={styles.pendingOverlay} pointerEvents="none">
+          <View style={styles.pendingChip}>
+            <Ionicons name="time-outline" size={13} color={theme.onPrimary} />
+            <Text style={styles.pendingChipText}>قيد المراجعة</Text>
           </View>
         </View>
-        <View style={styles.pendingInfo}>
-          <Text style={styles.pendingTitle} numberOfLines={1}>
-            {offer.title}
-          </Text>
-          <Text style={styles.pendingMeta}>عرضك ظاهر لك بس · هيتنشر أول ما يتم قبوله</Text>
+      </View>
+      <View style={styles.cardBody}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {offer.title}
+        </Text>
+        <View style={styles.priceRow}>
+          <Text style={styles.cardPrice}>{formatPrice(offer.price, offer.currency)}</Text>
+          {!!offer.negotiable && <Text style={styles.negotiableChip}>تفاوض</Text>}
         </View>
-      </TouchableOpacity>
-    </View>
+        <Text style={styles.pendingMeta}>عرضك ظاهر لك بس · هيتنشر أول ما يتم قبوله</Text>
+        <View style={styles.cardMetaRow}>
+          <Text style={styles.cardMeta}>{rankNameAr(offer.rank_key)}</Text>
+          <Text style={styles.cardMeta}>{offer.skins_count} سكين</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 };
 
@@ -329,6 +337,13 @@ export default function AccountMarketScreen() {
   const [myOffer, setMyOffer] = useState<AccountOffer | null>(null);
   const [loginModal, setLoginModal] = useState(false);
 
+  // عرض صاحب الحساب دايمًا أول واحد في الشبكة — مستني المراجعة أو منشور —
+  // وفي نفس الصف مع باقي العروض، مهما كان ترتيب السورت ومهما نزل بعده عروض.
+  const gridOffers = useMemo(
+    () => (myOffer ? [myOffer, ...offers.filter((row) => row.id !== myOffer.id)] : offers),
+    [myOffer, offers],
+  );
+
   const [currencies, setCurrencies] = useState<string[]>([]);
   // فشل قائمة العملات كان بيتبلع بـ catch فاضي، فالفلتر بيرجع لاختيار افتراضي
   // من غير ما حد يعرف إن حاجة فشلت. بنسجّله وندخّله في نفس حالة الخطأ.
@@ -509,16 +524,21 @@ export default function AccountMarketScreen() {
       ) : (
         <>
           <PartnerDisclaimer />
-          {myOffer && !myOffer.is_active ? <PendingOfferCard offer={myOffer} /> : null}
           <FlatList
             automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
-            data={offers}
+            data={gridOffers}
             keyExtractor={(item) => item.id}
             numColumns={2}
             columnWrapperStyle={styles.columnWrapper}
             contentContainerStyle={styles.listContent}
-            renderItem={({ item }) => <OfferCard offer={item} isMine={item.id === myOfferId} />}
+            renderItem={({ item }) =>
+              item.id === myOfferId && !item.is_active ? (
+                <PendingOfferCard offer={item} />
+              ) : (
+                <OfferCard offer={item} isMine={item.id === myOfferId} />
+              )
+            }
             onEndReached={onEndReached}
             onEndReachedThreshold={0.4}
             refreshControl={
@@ -763,16 +783,6 @@ const createStyles = (theme: ThemeColors) =>
       // land on the left edge. State the direction.
       flexDirection: "row-reverse",
     },
-    pendingWrap: { paddingHorizontal: SPACING.md, paddingBottom: 10 },
-    pendingCard: {
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: RADIUS.md ?? 12,
-      backgroundColor: theme.surface,
-      overflow: "hidden",
-    },
-    pendingImageWrap: { height: 104, backgroundColor: theme.surfaceElevated },
-    pendingImage: { width: "100%", height: "100%" },
     pendingOverlay: {
       ...StyleSheet.absoluteFillObject,
       alignItems: "center",
@@ -791,14 +801,6 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: 12,
       color: theme.onPrimary,
-      writingDirection: "rtl",
-    },
-    pendingInfo: { padding: 10, gap: 3 },
-    pendingTitle: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 14,
-      color: theme.textPrimary,
-      textAlign: "right",
       writingDirection: "rtl",
     },
     pendingMeta: {
