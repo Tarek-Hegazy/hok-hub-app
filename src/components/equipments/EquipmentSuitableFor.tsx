@@ -31,7 +31,7 @@ export default function EquipmentSuitableFor({ suitableFor, withBox = true }: Pr
 
   const content = (
     <>
-      <SectionHead title="\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0640" />
+      <SectionHead title="مناسبة لـ" />
       <EquipmentHeroRadialDiagram
         heroIds={heroIds}
         color={theme.primary}

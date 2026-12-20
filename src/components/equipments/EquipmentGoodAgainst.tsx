@@ -31,7 +31,7 @@ export default function EquipmentGoodAgainst({ goodAgainst, withBox = true }: Pr
 
   const content = (
     <>
-      <SectionHead title="\u062c\u064a\u062f \u0636\u062f" />
+      <SectionHead title="جيد ضد" />
       <EquipmentHeroRadialDiagram heroIds={heroIds} color={theme.error} icon="skull-outline" />
     </>
   );

@@ -228,14 +228,14 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                   {video.unavailableMessage
                     ? unavailableMessage
                     : displayText(
-                        "\\u062a\\u0639\\u0630\\u0631 \\u062a\\u0634\\u063a\\u064a\\u0644 \\u0627\\u0644\\u0641\\u064a\\u062f\\u064a\\u0648 \\u062f\\u0627\\u062e\\u0644 \\u0627\\u0644\\u062a\\u0637\\u0628\\u064a\\u0642.",
+                        "تعذر تشغيل الفيديو داخل التطبيق.",
                       )}
                 </Text>
                 {!!fallbackUrl && !video.unavailableMessage && (
                   <TouchableOpacity onPress={() => void Linking.openURL(fallbackUrl)}>
                     <Text style={styles.fallbackLink}>
                       {displayText(
-                        "\\u0641\\u062a\\u062d \\u0627\\u0644\\u0641\\u064a\\u062f\\u064a\\u0648",
+                        "فتح الفيديو",
                       )}
                     </Text>
                   </TouchableOpacity>
@@ -249,7 +249,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
               {video.unavailableMessage
                 ? unavailableMessage
                 : displayText(
-                    "\\u0644\\u0627 \\u064a\\u0648\\u062c\\u062f \\u0627\\u062a\\u0635\\u0627\\u0644 \\u0628\\u0627\\u0644\\u0625\\u0646\\u062a\\u0631\\u0646\\u062a \\u0644\\u062a\\u0634\\u063a\\u064a\\u0644 \\u0627\\u0644\\u0641\\u064a\\u062f\\u064a\\u0648.",
+                    "لا يوجد اتصال بالإنترنت لتشغيل الفيديو.",
                   )}
             </Text>
           </View>
@@ -275,7 +275,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                 <Text style={styles.statsText}>
                   {viewCount !== null
                     ? displayText(
-                        ` ${formatNumber(viewCount)} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`,
+                        ` ${formatNumber(viewCount)} مشاهدة`,
                       )
                     : "..."}
                 </Text>
@@ -288,7 +288,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
           <Ionicons name="eye-outline" size={20} color={theme.textHighlight} />
           <Text style={styles.statsText}>
             {viewCount !== null
-              ? displayText(` ${formatNumber(viewCount)} \\u0645\\u0634\\u0627\\u0647\\u062f\\u0629`)
+              ? displayText(` ${formatNumber(viewCount)} مشاهدة`)
               : "..."}
           </Text>
         </View> */}
