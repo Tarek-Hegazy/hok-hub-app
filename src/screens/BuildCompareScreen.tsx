@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import PageHeader from "../components/shared/PageHeader";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { supabase } from "../lib/supabaseClient";
-import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
-import { bundledEquipment } from "../assets/data";
+import { CACHE_KEYS } from "../lib/offlineCache";
+import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion";
 import { useTheme } from "../context/ThemeContext";
 import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS } from "../theme/layout";
@@ -23,30 +24,39 @@ const ar = (v: LocalizedName | undefined) => (typeof v === "string" ? v : (v?.ar
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
-  // السنابشوت المدمج: الشاشة مليانة من أول فتحة حتى من غير نت. الكاش
-  // المحلي (الأحدث) بياخد الأولوية عليه، والسيرفر بياخد الأولوية على الاتنين.
-  const [items, setItems] = useState<Item[]>(bundledEquipment as unknown as Item[]);
+  // مفيش داتا مدمجة: الكاش المحلي (بإصداره) بيعرض فورًا، والسيرفر بيحدّثه لو
+  // الإصدار اتغيّر.
+  const [items, setItems] = useState<Item[]>([]);
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
 
   useEffect(() => {
-    // آخر قايمة معدات ناجحة بتتحفظ، عشان المقارنة تفتح من غير نت.
-    void readCache<Item[]>(CACHE_KEYS.buildCompareItems).then((cached) => {
-      if (cached && cached.length) setItems((current) => (current.length ? current : cached));
-    });
-    supabase
-      .from("equipment")
-      .select("id,name,image_url,cost,attributes")
-      .then(({ data }) => {
-        const rows = (data as Item[]) || [];
-        // أوفلاين بيرجع [] — وماكنش مسموح يمسح اللي جاي من الكاش. كان
-        // setItems([]) بيفضّي القايمة فالشاشة تقول «مفيش اتصال» والكاش مليان.
-        if (rows.length) {
-          setItems(rows);
-          void saveCache(CACHE_KEYS.buildCompareItems, rows);
-        }
+    // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
+    // البصمة — لو نفسها مابننزّلش حاجة، ولو اتغيّرت بننزّل النسخة الجديدة
+    // كاملة وبنستبدل القديمة (مش بنلمّ عليها).
+    let alive = true;
+    void (async () => {
+      const cached = await readVersionedCache<Item>(CACHE_KEYS.buildCompareItems);
+      if (!alive) return;
+      if (cached?.rows.length) setItems(cached.rows);
+      const result = await refreshVersionedCache<Item>({
+        key: CACHE_KEYS.buildCompareItems,
+        table: "equipment",
+        fetchRows: async () => {
+          const { data } = await supabase
+            .from("equipment")
+            .select("id,name,image_url,cost,attributes");
+          // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
+          return (data as Item[]) || [];
+        },
       });
+      if (!alive || !result.changed) return;
+      setItems(result.rows);
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const totals = (build: (Item | null)[]) => {
@@ -69,9 +79,8 @@ export default function BuildCompareScreen() {
   const ta = useMemo(() => totals(a), [a]);
   const tb = useMemo(() => totals(b), [b]);
 
-  // مفيش حالة «البيانات لسه بتتحمل» ولا «محتاج نت» على الشاشة دي: السنابشوت
-  // المدمج معناه الخانات دايمًا جاهزة، وكل خانة فاضية بتعرض «+» كإجراء
-  // (تفتح بيكر المعدات) بدل أي رسالة انتظار.
+  // مفيش حالة «البيانات لسه بتتحمل» ولا «محتاج نت» على الشاشة دي: كل خانة
+  // فاضية بتعرض «+» كإجراء (تفتح بيكر المعدات) بدل أي رسالة انتظار.
 
   const statNames = [...new Set([...ta.map.keys(), ...tb.map.keys()])];
 
@@ -216,19 +225,24 @@ export default function BuildCompareScreen() {
         </View>
       </ScrollView>
       <Modal visible={!!pick} animationType="slide" onRequestClose={() => setPick(null)}>
-        <View style={{ flex: 1, backgroundColor: theme.background, padding: 15 }}>
-          <Text
-            style={{
-              color: theme.textPrimary,
-              fontFamily: APP_FONT.bold,
-              fontSize: 17,
-              textAlign: "right",
-              marginBottom: 12,
-            }}
-          >
-            اختر معدة
-          </Text>
+        <View style={{ flex: 1, backgroundColor: theme.background }}>
+          {/* نفس هيدر التطبيق الموحّد (PageHeader): سهم رجوع، عنوان بنفس مقاس
+              باقي الشاشات، والخط الذهبي الرفيع — بدل عنوان ملزوق فوق. */}
+          <PageHeader
+            title="اختر معدة"
+            leading={
+              <TouchableOpacity
+                onPress={() => setPick(null)}
+                accessibilityRole="button"
+                accessibilityLabel="رجوع"
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+              </TouchableOpacity>
+            }
+          />
           <FlatList
+            contentContainerStyle={{ padding: 15, paddingBottom: 24 }}
             data={items}
             keyExtractor={(i) => String(i.id)}
             numColumns={4}

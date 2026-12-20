@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient"; // تأكد من أن المسار صحيح
-import { bundledSpells } from "../../assets/data";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
 type LocalizedText = { [languageCode: string]: string };
@@ -21,6 +20,8 @@ export interface Spell {
 }
 
 interface SpellsState {
+  /** بصمة إصدار الداتاسة على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   data: Spell[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
@@ -29,28 +30,34 @@ interface SpellsState {
 
 // --- 2. تحديد الحالة الأولية (Initial State) ---
 const initialState: SpellsState = {
-  data: bundledSpells as unknown as Spell[],
-  status: "succeeded",
+  data: [],
+  status: "idle",
   error: null,
   lastSync: null,
+  datasetVersion: null,
 };
 
 // --- 3. إنشاء الـ Thunk الذكي لجلب البيانات ---
 export const fetchSpells = createAsyncThunk(
   "spells/fetchSpells",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("spells").select("*").eq("is_visible", true);
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return { spells: data as Spell[], syncTime: new Date().toISOString() };
+  // الإصدار: بنسأل عن بصمة الداتاسة الأول، وبننزّل بس لو اتغيّرت.
+  async (_lastSyncTimestamp: string | null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "spells"
+    ];
+    const load = await loadVersionedDataset<Spell>({
+      table: "spells",
+      select: "*",
+      visibleOnly: true,
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+    });
+    return {
+      rows: load.rows,
+      version: load.version,
+      unchanged: load.unchanged,
+      syncTime: new Date().toISOString(),
+    };
   },
 );
 
@@ -68,15 +75,13 @@ const spellsSlice = createSlice({
       })
       .addCase(fetchSpells.fulfilled, (state, action) => {
         state.status = "succeeded";
-
-        const existingSpellsMap = new Map(state.data.map((spell) => [spell.id, spell]));
-        action.payload.spells.forEach((newSpell) => {
-          existingSpellsMap.set(newSpell.id, newSpell);
-        });
-        state.data = Array.from(existingSpellsMap.values());
-
-        state.lastSync = action.payload.syncTime;
         state.error = null;
+        // نفس البصمة: اللي على الجهاز هو الأحدث، مفيش تنزيل ومفيش تغيير.
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الصفوف اللي اتشالت من السيرفر بتختفي من الجهاز.
+        state.data = action.payload.rows;
+        state.datasetVersion = action.payload.version;
+        state.lastSync = action.payload.syncTime;
       })
       .addCase(fetchSpells.rejected, (state, action) => {
         state.status = "failed";

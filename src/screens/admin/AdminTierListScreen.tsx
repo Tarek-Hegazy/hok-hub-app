@@ -112,7 +112,14 @@ export default function AdminTierListScreen() {
     );
     const { error: updateError } = await supabase
       .from("heroes")
-      .update({ tier: nextTier, tier_locked: true, tier_locked_at: new Date().toISOString() })
+      .update({
+        tier: nextTier,
+        tier_locked: true,
+        tier_locked_at: new Date().toISOString(),
+        // الإصدار بيقارن بـupdated_at: من غيره التعديل مايتحسّش على الأجهزة
+        // التانية وبتفضل شايفة التير القديم.
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", hero.id);
     if (updateError) {
       setHeroes((current) => current.map((row) => (row.id === hero.id ? previous : row)));
@@ -132,7 +139,11 @@ export default function AdminTierListScreen() {
     );
     const { error: updateError } = await supabase
       .from("heroes")
-      .update({ tier_locked: false, tier_locked_at: null })
+      .update({
+        tier_locked: false,
+        tier_locked_at: null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", hero.id);
     if (updateError) {
       setHeroes((current) => current.map((row) => (row.id === hero.id ? previous : row)));

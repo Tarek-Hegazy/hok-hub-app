@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient";
-import { bundledEquipment } from "../../assets/data";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 
 type LocalizedText = { [languageCode: string]: string };
 
@@ -97,6 +96,8 @@ export interface Equipment {
 // --- 👆 نهاية التصحيح 👆 ---
 
 interface EquipmentState {
+  /** بصمة إصدار الداتاسة على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   data: Equipment[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
@@ -104,24 +105,32 @@ interface EquipmentState {
 }
 
 const initialState: EquipmentState = {
-  data: bundledEquipment as unknown as Equipment[],
-  // الداتا المدمجة جاهزة، فمفيش حالة «لسه بيحمّل» في أول فتحة.
-  status: "succeeded",
+  // مفيش سنابشوت مدمج: السيرفر هو المصدر، والكاش على الجهاز بيغطي أوفلاين.
+  data: [],
+  status: "idle",
   error: null,
   lastSync: null,
+  datasetVersion: null,
 };
 
 export const fetchEquipment = createAsyncThunk(
   "equipment/fetchEquipment",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("equipment").select("*").eq("is_visible", true);
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
+  // الإصدار: بنسأل عن بصمة الداتاسة الأول، وبننزّل بس لو اتغيّرت.
+  async (_lastSyncTimestamp: string | null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "equipment"
+    ];
+    const load = await loadVersionedDataset<Equipment>({
+      table: "equipment",
+      select: "*",
+      visibleOnly: true,
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+    });
     return {
-      equipment: data as Equipment[],
+      rows: load.rows,
+      version: load.version,
+      unchanged: load.unchanged,
       syncTime: new Date().toISOString(),
     };
   },
@@ -138,11 +147,13 @@ const equipmentSlice = createSlice({
       })
       .addCase(fetchEquipment.fulfilled, (state, action) => {
         state.status = "succeeded";
-        const map = new Map(state.data.map((item) => [item.id, item]));
-        action.payload.equipment.forEach((item) => map.set(item.id, item));
-        state.data = Array.from(map.values());
-        state.lastSync = action.payload.syncTime;
         state.error = null;
+        // نفس البصمة: اللي على الجهاز هو الأحدث، مفيش تنزيل ومفيش تغيير.
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الصفوف اللي اتشالت من السيرفر بتختفي من الجهاز.
+        state.data = action.payload.rows;
+        state.datasetVersion = action.payload.version;
+        state.lastSync = action.payload.syncTime;
       })
       .addCase(fetchEquipment.rejected, (state, action) => {
         state.status = "failed";

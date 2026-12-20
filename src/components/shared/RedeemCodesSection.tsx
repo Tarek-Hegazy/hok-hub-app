@@ -3,7 +3,8 @@ import { ActivityIndicator, View, Text, TouchableOpacity } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
-import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
+import { CACHE_KEYS } from "../../lib/offlineCache";
+import { readVersionedCache, refreshVersionedCache } from "../../lib/datasetVersion";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -18,28 +19,34 @@ export default function RedeemCodesSection() {
   // كاش-فيرست: آخر قايمة ناجحة بتتعرض فورًا والسبينر بيقف أول ما الكاش يوصل،
   // والشبكة بتحدّث في الخلفية. أوفلاين من غير كاش بتبان رسالة واضحة، مش شاشة
   // فاضية ولا سبينر مالوش آخر.
+  // كاش-فيرست بإصدار: الكاش بيتعرض فورًا، وبنضرب على السيرفر بس عشان نسأل
+  // عن البصمة. لو الأكواد اتغيّرت (كود جديد، كود انتهى، تعديل) بننزّل القايمة
+  // الجديدة كاملة وبنستبدل القديمة — عشان مانعرضش كود ميت بعد ما اتشال.
   useEffect(() => {
-    void readCache<Code[]>(CACHE_KEYS.redeemCodes)
-      .then((cached) => {
-        if (cached && cached.length) setCodes((current) => (current.length ? current : cached));
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    supabase
-      .from("redeem_codes")
-      .select("code,reward,expires_at")
-      .order("expires_at", { ascending: true, nullsFirst: false })
-      .then(({ data }) => {
-        const rows = (data as Code[]) || [];
-        // فشل الشبكة بيرجّع [] — مش بنمسح بيه اللي جاي من الكاش.
-        if (rows.length) {
-          setCodes(rows);
-          void saveCache(CACHE_KEYS.redeemCodes, rows);
-        }
-        setLoading(false);
+    let alive = true;
+    void (async () => {
+      const cached = await readVersionedCache<Code>(CACHE_KEYS.redeemCodes);
+      if (!alive) return;
+      if (cached?.rows.length) setCodes(cached.rows);
+      setLoading(false);
+      const result = await refreshVersionedCache<Code>({
+        key: CACHE_KEYS.redeemCodes,
+        table: "redeem_codes",
+        fetchRows: async () => {
+          const { data } = await supabase
+            .from("redeem_codes")
+            .select("code,reward,expires_at")
+            .order("expires_at", { ascending: true, nullsFirst: false });
+          // فشل الشبكة بيرجّع [] — مش بنمسح بيه اللي جاي من الكاش.
+          return (data as Code[]) || [];
+        },
       });
+      if (!alive || !result.changed) return;
+      setCodes(result.rows);
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
   if (loading) {
     return (

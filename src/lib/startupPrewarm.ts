@@ -20,7 +20,8 @@ import { fetchSpells } from "../store/slices/spellsSlice";
 import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchActiveEvents } from "../store/slices/eventsSlice";
-import { CACHE_KEYS, saveCache } from "./offlineCache";
+import { CACHE_KEYS } from "./offlineCache";
+import { refreshVersionedCache } from "./datasetVersion";
 import { supabase } from "./supabaseClient";
 
 const KEY_PREFIX = "hok-cache:prewarm:";
@@ -32,18 +33,33 @@ function runKey(): string {
 }
 
 async function fetchRedeemCodes(): Promise<void> {
-  const { data, error } = await supabase
-    .from("redeem_codes")
-    .select("code,reward,expires_at")
-    .order("expires_at", { ascending: true, nullsFirst: false });
-  if (error) throw error;
-  if (data && data.length) await saveCache(CACHE_KEYS.redeemCodes, data);
+  // بإصدار: لو الأكواد ماتغيّرتش مابننزّلهاش تاني، ولو اتغيّرت بنستبدل القديمة.
+  await refreshVersionedCache({
+    key: CACHE_KEYS.redeemCodes,
+    table: "redeem_codes",
+    fetchRows: async () => {
+      const { data, error } = await supabase
+        .from("redeem_codes")
+        .select("code,reward,expires_at")
+        .order("expires_at", { ascending: true, nullsFirst: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 }
 
 async function fetchBuildCompareItems(): Promise<void> {
-  const { data, error } = await supabase.from("equipment").select("id,name,image_url,cost,attributes");
-  if (error) throw error;
-  if (data && data.length) await saveCache(CACHE_KEYS.buildCompareItems, data);
+  await refreshVersionedCache({
+    key: CACHE_KEYS.buildCompareItems,
+    table: "equipment",
+    fetchRows: async () => {
+      const { data, error } = await supabase
+        .from("equipment")
+        .select("id,name,image_url,cost,attributes");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 }
 
 /**

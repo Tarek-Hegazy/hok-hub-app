@@ -1,0 +1,169 @@
+// src/lib/datasetVersion.ts
+//
+// إصدار لكل داتاسة بدل ما ننزّلها كل مرة: بنسأل السيرفر سؤال صغير (عدد الصفوف
+// + آخر updated_at)، ولو البصمة دي نفس اللي على الجهاز مابننزّلش حاجة. لو
+// مختلفة، بننزّل النسخة الجديدة كاملة وبنستبدل القديمة — استبدال مش دمج —
+// فاللي اتحذف من السيرفر بيختفي من الجهاز، ومفيش نسخة قديمة بتفضل معروضة بعد
+// ما الأحدث وصل.
+//
+// الكاش المحلي بيبقى مغلّف بصيغة { v, rows }: الإصدار جنب الداتا نفسها، عشان
+// أي قراءة تعرف النسخة اللي معاها وتقارنها بالسيرفر. الصيغة القديمة (قايمة من
+// غير بصمة) بتتحوّل في مكانها لـ{ v: null, rows } — نفس المفتاح، فمفيش نسخة
+// يتيمة بتفضل على الجهاز.
+
+import { supabase } from "./supabaseClient";
+import { readCache, saveCache } from "./offlineCache";
+
+export interface DatasetVersion {
+  /** بصمة الإصدار: "<عدد الصفوف>:<آخر updated_at>" */
+  version: string;
+  /** عدد الصفوف على السيرفر (بالفلتر نفسه اللي بنقرا بيه)، أو -1 لو مش معروف. */
+  count: number;
+  latest: string | null;
+}
+
+/**
+ * بصمة إصدار داتاسة من غير ما ننزّل الداتا: طلب واحد بيرجّع صف واحد + عدّاد.
+ * بترجع null لو الطلب فشل (أوفلاين مثلًا) — يعني «مش عارفين»، مش «مفيش تغيير».
+ */
+export async function probeDatasetVersion(
+  table: string,
+  options: { visibleOnly?: boolean } = {},
+): Promise<DatasetVersion | null> {
+  // لازم نختار updated_at نفسه: select("id") بيرجّع الصف من غير العمود،
+  // والبصمة تبقى العدّاد لوحده — يعني تعديل صف موجود مايتحسّش.
+  let query = supabase
+    .from(table)
+    .select("updated_at", { count: "exact" })
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  if (options.visibleOnly) query = query.eq("is_visible", true);
+  const { data, error, count } = await query;
+  if (error) return null;
+  const latestRaw = (data?.[0] as unknown as Record<string, unknown> | undefined)?.updated_at;
+  const latest = latestRaw == null ? null : String(latestRaw);
+  const total = typeof count === "number" ? count : null;
+  if (total === null && latest === null) return null;
+  return { version: `${total ?? "?"}:${latest ?? "none"}`, count: total ?? -1, latest };
+}
+
+/**
+ * بصمة مركّبة من أكتر من جدول: بعض الشاشات بتقرا من جدولين (زي الأبطال +
+ * تعديلات النصوص)، فأي تغيير في أي واحد منهم لازم يحرّك الإصدار.
+ */
+export async function probeCompositeVersion(
+  tables: { table: string; visibleOnly?: boolean }[],
+): Promise<string | null> {
+  const parts = await Promise.all(
+    tables.map(async ({ table, visibleOnly }) => {
+      const probe = await probeDatasetVersion(table, { visibleOnly });
+      return probe ? probe.version : null;
+    }),
+  );
+  if (parts.some((part) => part === null)) return null;
+  return parts.join("|");
+}
+
+export interface VersionedLoad<T> {
+  /** الصفوف الجديدة، أو [] لما تكون unchanged. */
+  rows: T[];
+  version: string | null;
+  /** true = البصمة مطابقة للي على الجهاز، مفيش تنزيل ومفيش تغيير. */
+  unchanged: boolean;
+}
+
+/**
+ * بتحمّل داتاسة بإصدار: بتسأل عن البصمة الأول، وبتنزّل بس لو اتغيّرت (أو لو
+ * مفيش نسخة محلية أصلًا). بترمي لو التنزيل فشل، عشان الشاشة تفضل على اللي
+ * معاها بدل ما تتمسح.
+ */
+export async function loadVersionedDataset<T>(options: {
+  table: string;
+  /** جداول إضافية بتدخل في بصمة الإصدار (زي جدول تعديلات النصوص). */
+  versionTables?: { table: string; visibleOnly?: boolean }[];
+  select: string;
+  knownVersion: string | null;
+  knownRows: number;
+  visibleOnly?: boolean;
+  order?: { column: string; ascending?: boolean };
+  normalize?: (rows: Record<string, unknown>[]) => T[];
+}): Promise<VersionedLoad<T>> {
+  const probe = options.versionTables?.length
+    ? await probeCompositeVersion(options.versionTables).then((version) =>
+        version ? { version, count: -1, latest: null } : null,
+      )
+    : await probeDatasetVersion(options.table, { visibleOnly: options.visibleOnly });
+  if (
+    probe &&
+    options.knownVersion &&
+    probe.version === options.knownVersion &&
+    options.knownRows > 0
+  ) {
+    return { rows: [], version: probe.version, unchanged: true };
+  }
+  let query = supabase.from(options.table).select(options.select);
+  if (options.visibleOnly) query = query.eq("is_visible", true);
+  if (options.order) {
+    query = query.order(options.order.column, { ascending: options.order.ascending ?? true });
+  }
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  const raw = (data ?? []) as unknown as Record<string, unknown>[];
+  // رد فاضي من غير ما نعرف إن الجدول فاضي فعلًا = فشل، مش «الداتا اتفرّغت».
+  // بنمسح اللي على الجهاز بس لما العدّاد يقول صفر.
+  if (!raw.length && !(probe && probe.count === 0)) throw new Error("empty payload");
+  const rows = options.normalize ? options.normalize(raw) : (raw as unknown as T[]);
+  return { rows, version: probe?.version ?? null, unchanged: false };
+}
+
+export interface VersionedCache<T> {
+  /** بصمة الإصدار اللي اتخزن معاها الداتا، أو null لو مش معروفة. */
+  v: string | null;
+  rows: T[];
+}
+
+/** بيقرا كاش مغلّف بالإصدار، وبيحوّل الصيغة القديمة في مكانها. */
+export async function readVersionedCache<T>(key: string): Promise<VersionedCache<T> | null> {
+  const stored = await readCache<VersionedCache<T> | T[]>(key);
+  if (!stored) return null;
+  if (Array.isArray(stored)) {
+    // صيغة قديمة من غير بصمة: بنلفّها في مكانها بنفس المفتاح — مش بنمسحها
+    // (أوفلاين أحسن من لا شيء) بس v = null يعني «مش عارفين إصدارها»، فأول
+    // سؤال للسيرفر بينزّل النسخة الأحدث.
+    const migrated: VersionedCache<T> = { v: null, rows: stored as T[] };
+    await saveCache(key, migrated);
+    return migrated;
+  }
+  const envelope = stored as VersionedCache<T>;
+  if (!Array.isArray(envelope.rows)) return null;
+  return { v: envelope.v ?? null, rows: envelope.rows };
+}
+
+export async function saveVersionedCache<T>(
+  key: string,
+  version: string | null,
+  rows: T[],
+): Promise<void> {
+  await saveCache<VersionedCache<T>>(key, { v: version, rows });
+}
+
+/**
+ * تحديث كاش مغلّف بالإصدار: بيسأل عن البصمة، ولو مطابقة للكاش مابننزّلش حاجة،
+ * وإلا بينزّل النسخة الجديدة وبيستبدل القديمة في مكانها.
+ */
+export async function refreshVersionedCache<T>(options: {
+  key: string;
+  table: string;
+  fetchRows: () => Promise<T[]>;
+}): Promise<{ rows: T[]; changed: boolean }> {
+  const probe = await probeDatasetVersion(options.table);
+  const cached = await readVersionedCache<T>(options.key);
+  if (probe && cached?.v && probe.version === cached.v) {
+    return { rows: cached.rows, changed: false };
+  }
+  const rows = await options.fetchRows();
+  // فشل أو رد فاضي: مش بنمسح اللي على الجهاز.
+  if (!rows.length) return { rows: cached?.rows ?? [], changed: false };
+  await saveVersionedCache(options.key, probe?.version ?? null, rows);
+  return { rows, changed: true };
+}

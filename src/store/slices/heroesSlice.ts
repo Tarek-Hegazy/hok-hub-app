@@ -1,8 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
 import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
-import { bundledHeroes } from "../../assets/data";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide {
@@ -114,15 +114,19 @@ interface HeroesState {
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   lastSync: string | null;
+  /** بصمة إصدار قايمة الأبطال على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
 }
 const initialState: HeroesState = {
-  // السنابشوت المدمج: الأبطال موجودين من أول فتحة حتى من غير نت.
-  data: bundledHeroes as unknown as Hero[],
+  // مفيش سنابشوت مدمج: الداتا بتيجي من السيرفر وبتتحفظ على الجهاز، فالفتحة
+  // الأولى من غير نت بتفضل فاضية لحد أول فتحة أونلاين.
+  data: [],
   details: {},
   detailStatus: {},
   status: "idle",
   error: null,
   lastSync: null,
+  datasetVersion: null,
 };
 
 /**
@@ -196,15 +200,32 @@ function normalizeHero(value: unknown): Hero | null {
 
 export const fetchHeroes = createAsyncThunk(
   "heroes/fetchHeroes",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("heroes").select(HERO_LIST_COLUMNS);
-    if (lastSyncTimestamp) query = query.gt("updated_at", lastSyncTimestamp);
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
-    const heroes = (data ?? []).map(normalizeHero).filter((hero): hero is Hero => hero !== null);
+  // الإصدار: بنسأل عن بصمة القايمة الأول، وبننزّلها بس لو اتغيّرت. المزامنة
+  // القديمة كانت بتجيب الجديد بس (gt updated_at) فاللي بيتحذف كان بيفضل على
+  // الجهاز للأبد — الاستبدال الكامل بيقفل الباب ده.
+  async (_lastSyncTimestamp: string | null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "heroes"
+    ];
+    const load = await loadVersionedDataset<Hero>({
+      table: "heroes",
+      // تعديلات النصوص في جدول تاني: أي تعديل فيه لازم يحرّك الإصدار كمان،
+      // وإلا التعديل ماكانش هيوصل للجهاز لأن قايمة الأبطال نفسها ماتغيّرتش.
+      versionTables: [{ table: "heroes" }, { table: "hero_content_overrides" }],
+      select: HERO_LIST_COLUMNS,
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+      normalize: (rows) => rows.map(normalizeHero).filter((hero): hero is Hero => hero !== null),
+    });
     // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.
-    const overrides = await fetchHeroOverrides();
-    return { heroes, overrides, syncTime: new Date().toISOString() };
+    const overrides = load.unchanged ? null : await fetchHeroOverrides();
+    return {
+      heroes: load.rows,
+      overrides,
+      version: load.version,
+      unchanged: load.unchanged,
+      syncTime: new Date().toISOString(),
+    };
   },
 );
 
@@ -278,17 +299,19 @@ const heroesSlice = createSlice({
       })
       .addCase(fetchHeroes.fulfilled, (state, action) => {
         state.status = "succeeded";
-        const existingHeroesMap = new Map(state.data.map((hero) => [String(hero.id), hero]));
-        action.payload.heroes.forEach((hero) => {
-          const id = String(hero.id);
-          const existing = existingHeroesMap.get(id);
-          existingHeroesMap.set(id, existing ? mergeHero(existing, hero) : hero);
-        });
-        state.data = Array.from(existingHeroesMap.values()).map((hero) =>
-          applyHeroOverrides(hero, action.payload.overrides?.[String(hero.id)]),
-        );
-        state.lastSync = action.payload.syncTime;
         state.error = null;
+        // نفس البصمة: مفيش تنزيل ومفيش تغيير.
+        if (action.payload.unchanged) return;
+        // استبدال كامل للقايمة: البطل اللي اتشال من السيرفر بيختفي من الجهاز.
+        // الحقول الأغنى اللي اتنزّلت قبل كده بتتحفظ للأبطال اللي لسه موجودين.
+        const previous = new Map(state.data.map((hero) => [String(hero.id), hero]));
+        state.data = action.payload.heroes.map((hero) => {
+          const existing = previous.get(String(hero.id));
+          const merged = existing ? mergeHero(existing, hero) : hero;
+          return applyHeroOverrides(merged, action.payload.overrides?.[String(hero.id)]);
+        });
+        state.datasetVersion = action.payload.version;
+        state.lastSync = action.payload.syncTime;
         // كاش خفيف للقايمة: الشاشة بتعرض منه أوفلاين بدل ما تطلب نت.
         void saveCache(
           CACHE_KEYS.heroesList,

@@ -22,7 +22,8 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
-import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
+import { CACHE_KEYS } from "../../lib/offlineCache";
+import { refreshVersionedCache } from "../../lib/datasetVersion";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import type { AppDispatch } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
@@ -63,11 +64,17 @@ const PRELOAD_STEPS: PreloadStep[] = [
       void dispatch(fetchHokFeed(null))
         .unwrap()
         .catch(() => undefined);
-      const { data, error } = await supabase
-        .from("equipment")
-        .select("id,name,image_url,cost,attributes");
-      if (error) throw error;
-      if (data && data.length) await saveCache(CACHE_KEYS.buildCompareItems, data);
+      await refreshVersionedCache({
+        key: CACHE_KEYS.buildCompareItems,
+        table: "equipment",
+        fetchRows: async () => {
+          const { data, error } = await supabase
+            .from("equipment")
+            .select("id,name,image_url,cost,attributes");
+          if (error) throw error;
+          return data ?? [];
+        },
+      });
     },
   },
   {
@@ -98,12 +105,18 @@ const PRELOAD_STEPS: PreloadStep[] = [
     id: "codes",
     label: "الأكواد",
     run: async () => {
-      const { data, error } = await supabase
-        .from("redeem_codes")
-        .select("code,reward,expires_at")
-        .order("expires_at", { ascending: true, nullsFirst: false });
-      if (error) throw error;
-      if (data && data.length) await saveCache(CACHE_KEYS.redeemCodes, data);
+      await refreshVersionedCache({
+        key: CACHE_KEYS.redeemCodes,
+        table: "redeem_codes",
+        fetchRows: async () => {
+          const { data, error } = await supabase
+            .from("redeem_codes")
+            .select("code,reward,expires_at")
+            .order("expires_at", { ascending: true, nullsFirst: false });
+          if (error) throw error;
+          return data ?? [];
+        },
+      });
     },
   },
 ];

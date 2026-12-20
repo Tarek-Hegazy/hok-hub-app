@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { supabase } from "../../lib/supabaseClient"; // تأكد من أن المسار صحيح
+import { loadVersionedDataset } from "../../lib/datasetVersion";
 import { EmblemAttribute } from "../../data/dummyData";
-import { bundledEmblems } from "../../assets/data";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
 type LocalizedText = {
@@ -39,6 +38,8 @@ export interface Emblem {
 }
 
 interface EmblemsState {
+  /** بصمة إصدار الداتاسة على السيرفر (عدد الصفوف:آخر updated_at). */
+  datasetVersion: string | null;
   data: Emblem[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
@@ -47,29 +48,34 @@ interface EmblemsState {
 
 // --- 2. تحديد الحالة الأولية (Initial State) ---
 const initialState: EmblemsState = {
-  data: bundledEmblems as unknown as Emblem[],
-  status: "succeeded",
+  data: [],
+  status: "idle",
   error: null,
   lastSync: null,
+  datasetVersion: null,
 };
 
 // --- 3. إنشاء الـ Thunk الذكي لجلب البيانات ---
 export const fetchEmblems = createAsyncThunk(
   "emblems/fetchEmblems",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("emblems").select("*").eq("is_visible", true);
-
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return { emblems: data as Emblem[], syncTime: new Date().toISOString() };
+  // الإصدار: بنسأل عن بصمة الداتاسة الأول، وبننزّل بس لو اتغيّرت.
+  async (_lastSyncTimestamp: string | null, { getState }) => {
+    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
+      "emblems"
+    ];
+    const load = await loadVersionedDataset<Emblem>({
+      table: "emblems",
+      select: "*",
+      visibleOnly: true,
+      knownVersion: current?.datasetVersion ?? null,
+      knownRows: current?.data.length ?? 0,
+    });
+    return {
+      rows: load.rows,
+      version: load.version,
+      unchanged: load.unchanged,
+      syncTime: new Date().toISOString(),
+    };
   },
 );
 
@@ -87,15 +93,13 @@ const emblemsSlice = createSlice({
       })
       .addCase(fetchEmblems.fulfilled, (state, action) => {
         state.status = "succeeded";
-
-        const existingEmblemsMap = new Map(state.data.map((emblem) => [emblem.id, emblem]));
-        action.payload.emblems.forEach((newEmblem) => {
-          existingEmblemsMap.set(newEmblem.id, newEmblem);
-        });
-        state.data = Array.from(existingEmblemsMap.values());
-
-        state.lastSync = action.payload.syncTime;
         state.error = null;
+        // نفس البصمة: اللي على الجهاز هو الأحدث، مفيش تنزيل ومفيش تغيير.
+        if (action.payload.unchanged) return;
+        // استبدال كامل: الصفوف اللي اتشالت من السيرفر بتختفي من الجهاز.
+        state.data = action.payload.rows;
+        state.datasetVersion = action.payload.version;
+        state.lastSync = action.payload.syncTime;
       })
       .addCase(fetchEmblems.rejected, (state, action) => {
         state.status = "failed";
