@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import AppLogo from "./AppLogo";
 
 /**
@@ -49,8 +49,11 @@ const createStyles = (theme: ThemeColors) =>
     },
     dhikr: {
       ...TYPOGRAPHY.bodySmall,
-      fontSize: 15,
-      lineHeight: 22,
+      // الخط صريح: السطر ده كان بيطلع بخط النظام مش Cairo.
+      fontFamily: APP_FONT.medium,
+      // درجتين أكبر (15 → 17) مع lineHeight مناسب.
+      fontSize: 17,
+      lineHeight: 26,
       color: theme.primary,
       marginTop: 10,
       opacity: 0.92,
