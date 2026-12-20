@@ -102,15 +102,26 @@ export const fetchCarousel = createAsyncThunk(
 /**
  * بتحمّل آخر شرائح محفوظة قبل أي شبكة. بتتنادى مرة عند بداية التطبيق، فالفتح
  * البارد أو من غير نت بيعرض نفس الشرائح اللي شافها المستخدم آخر مرة.
+ *
+ * ولو الكاش فاضي (جهاز لسه ماعملش قراءة كاملة — الأجهزة القديمة بتقرا قراءة
+ * جزئية بس) بتعمل قراءة كاملة مرة واحدة عشان الكاش يتملا.
  */
-export const hydrateCarouselFromCache = createAsyncThunk("carousel/hydrate", async () => {
-  const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
-  if (cached && cached.length > 0) {
-    cached.forEach((item) => cacheImageOnView(item.image_url));
-    return cached;
-  }
-  return [] as CarouselItem[];
-});
+export const hydrateCarouselFromCache = createAsyncThunk(
+  "carousel/hydrate",
+  async (_: void, { dispatch }) => {
+    const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
+    if (cached && cached.length > 0) {
+      cached.forEach((item) => cacheImageOnView(item.image_url));
+      return cached;
+    }
+    try {
+      const fresh = await dispatch(fetchCarousel(null)).unwrap();
+      return fresh.carousel;
+    } catch {
+      return [] as CarouselItem[];
+    }
+  },
+);
 
 const carouselSlice = createSlice({
   name: "carousel",
