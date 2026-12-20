@@ -199,8 +199,9 @@ const createStyles = (theme: ThemeColors) =>
     },
     closeButton: {
       position: "absolute",
+      // الإغلاق على الشمال (طلب طارق): كان على اليمين فوق أيقونة الشعار.
       top: 0,
-      right: 0,
+      left: 0,
       zIndex: 10,
       width: 44,
       height: 44,
