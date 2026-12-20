@@ -229,7 +229,10 @@ function createStyles(theme: ThemeColors) {
     },
 
     stepsContainer: {
-      flexDirection: "row-reverse",
+      // row (مش row-reverse): السهم بين الخطوات شيفرون لقدام (→)، فالتتابع
+      // لازم يقرأ من الشمال لليمين — مهارة ١ على الشمال. الشيبس فوق (اختيار
+      // التركيبة) زي ما هي، لأنها منتقي مش تتابع.
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       flexWrap: "nowrap",

@@ -270,7 +270,9 @@ function createStyles(theme: ThemeColors) {
     },
 
     itemsGrid: {
-      flexDirection: "row-reverse",
+      // row (مش row-reverse): ترتيب عناصر البيلد بقى يقرأ من الشمال لليمين،
+      // فأول عنصر (الحذية) على الشمال زي تتابع الكومبو. باقي السكشن مالمتوس.
+      flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",
@@ -325,7 +327,9 @@ function createStyles(theme: ThemeColors) {
 
       color: theme.textHighlight,
 
-      // textAlign: "right",
+      // «الأركانا» و«التعويذة» على اليمين زي باقي عناوين الأقسام.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     arcanaContainer: {
@@ -414,6 +418,12 @@ function createStyles(theme: ThemeColors) {
       color: theme.textPrimary,
 
       marginTop: 4,
+      // اسم التعويذة («وميض») كان في نص الكارت: الكارت alignItems center
+      // فالنص بيتوسّط. stretch + textAlign right بيخليه يلزق على يمين الكارت
+      // تحت الأيقونة.
+      alignSelf: "stretch",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     modalBackdrop: {
       flex: 1,
