@@ -18,12 +18,14 @@ import { APP_FONT } from "../../theme/typography";
 import { MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { NOTIFICATION_KINDS, NotificationKind } from "../../lib/notificationPrefs";
+import { logAppError } from "../../lib/errorLog";
 
 interface SendResult {
   sent: number;
   failed: number;
   targeted: number;
   skipped?: number;
+  adminDevices?: number;
 }
 
 export default function AdminPushScreen() {
@@ -50,14 +52,49 @@ export default function AdminPushScreen() {
       });
       if (error) throw error;
       if (data?.error) throw new Error(String(data.error));
+      const sent = Number(data?.sent ?? 0);
+      const failed = Number(data?.failed ?? 0);
+      const targeted = Number(data?.targeted ?? 0);
+      const adminDevices = Number(data?.adminDevices ?? 0);
       setResult({
-        sent: Number(data?.sent ?? 0),
-        failed: Number(data?.failed ?? 0),
-        targeted: Number(data?.targeted ?? 0),
+        sent,
+        failed,
+        targeted,
         skipped: Number(data?.skipped ?? 0),
+        adminDevices,
       });
+      // أي إرسال مش سليم بيتسجل في سجل الأخطاء عشان يظهر في لوحة الأخطاء
+      // ويتصورها الأدمن بدل ما يفضل يخمّن الإشعار وصل ولا لأ.
+      if (targeted === 0) {
+        void logAppError({
+          errorType: "push_send",
+          message: "إشعار جماعي: مفيش أجهزة مسجلة — الإشعار مابعتش لأي حد",
+          screen: "AdminPush",
+        });
+      } else if (failed > 0) {
+        void logAppError({
+          errorType: "push_send",
+          message: `إشعار جماعي: ${failed} من ${targeted} فشلوا`,
+          screen: "AdminPush",
+        });
+      }
+      if (adminDevices === 0) {
+        void logAppError({
+          errorType: "push_send",
+          message: "إشعار جماعي: جهاز الأدمن نفسه مش مسجل للإشعارات — الإشعار مش هيوصلك للتأكيد",
+          screen: "AdminPush",
+        });
+      }
       Toast.show({ type: "success", text1: "تم الإرسال" });
     } catch (error) {
+      void logAppError({
+        errorType: "push_send",
+        message: `فشل إرسال إشعار جماعي: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        stack: error instanceof Error ? error.stack ?? null : null,
+        screen: "AdminPush",
+      });
       Toast.show({
         type: "error",
         text1: "فشل الإرسال",

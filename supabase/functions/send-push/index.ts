@@ -115,9 +115,20 @@ Deno.serve(async (req) => {
     return prefs[column] !== false;
   });
 
-  const validTokens = targets
-    .map((row: Record<string, unknown>) => String(row.token))
-    .filter(isExpoToken);
+  // الأدمن بيستقبل إشعاره بنفسه كمان، عشان يتأكد بنفسه إن الإرسال وصل.
+  // بنضيف أجهزته مهما كانت تفضيلاته — ده جهاز الإرسال نفسه مش مستخدم عادي.
+  const { data: callerTokens } = await admin
+    .from("device_tokens")
+    .select("token")
+    .eq("user_id", caller.id);
+  const adminDevices = (callerTokens ?? []).length;
+
+  const validTokens = [
+    ...new Set([
+      ...targets.map((row: Record<string, unknown>) => String(row.token)),
+      ...(callerTokens ?? []).map((row: Record<string, unknown>) => String(row.token)),
+    ]),
+  ].filter(isExpoToken);
 
   if (validTokens.length === 0) {
     const { data: record } = await admin
@@ -125,7 +136,14 @@ Deno.serve(async (req) => {
       .insert({ title, body, deeplink, kind, created_by: caller.id, sent_count: 0, failed_count: 0 })
       .select("id")
       .maybeSingle();
-    return json({ ok: true, sent: 0, failed: 0, targeted: 0, broadcastId: record?.id ?? null });
+    return json({
+      ok: true,
+      sent: 0,
+      failed: 0,
+      targeted: 0,
+      adminDevices,
+      broadcastId: record?.id ?? null,
+    });
   }
 
   // 2) الإرسال على دفعات. Expo Push API بيرجع حالة كل رسالة.
@@ -181,6 +199,7 @@ Deno.serve(async (req) => {
     failed,
     targeted: validTokens.length,
     skipped: (tokenRows ?? []).length - validTokens.length,
+    adminDevices,
     broadcastId: record?.id ?? null,
   });
 });

@@ -6,6 +6,8 @@ import {
   markNotificationPermissionAsked,
 } from "../lib/notificationPrefs";
 import { registerDeviceToken } from "../lib/pushRegistration";
+import Constants from "expo-constants";
+import { notificationsModule } from "../lib/notificationsModule";
 
 export interface CommunityNotificationTap {
   screen: "Community";
@@ -36,7 +38,9 @@ interface NotificationsModuleLike {
 
 function getEasProjectId(): string | undefined {
   try {
-    const constants = eval("require('expo-constants')") as {
+    // استيراد ثابت: نفس سبب notificationsModule — الـeval بيخرج من رسم
+    // الاعتماديات، فكان بيرمي ويرجّع undefined والتوكن ماكانش بيتسجل.
+    const constants = Constants as unknown as {
       easConfig?: { projectId?: string };
       expoConfig?: { extra?: { eas?: { projectId?: string } } };
     };
@@ -48,8 +52,8 @@ function getEasProjectId(): string | undefined {
 
 function loadOptionalNotifications(): NotificationsModuleLike | null {
   try {
-    // Keep the package name out of the static dependency graph until expo-notifications is installed.
-    return eval("require('expo-notifications')") as NotificationsModuleLike;
+    // استيراد ثابت من notificationsModule (على الويب بيرجّع null).
+    return notificationsModule as unknown as NotificationsModuleLike | null;
   } catch {
     return null;
   }

@@ -11,6 +11,7 @@ import { SPACING } from "../theme/layout";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { syncNotificationPrefs } from "../lib/pushRegistration";
+import { notificationsModule } from "../lib/notificationsModule";
 import {
   DEFAULT_NOTIFICATION_PREFS,
   NOTIFICATION_KINDS,
@@ -25,10 +26,10 @@ interface NotificationsModuleLike {
   requestPermissionsAsync: () => Promise<{ status: string }>;
 }
 
-// بنحمّل الحزمة بالطريقة دي عشان الشاشة تشتغل حتى لو الحزمة مش موجودة.
+// بنحمّل الحزمة من notificationsModule (استيراد ثابت على الموبايل، null على الويب).
 function loadNotifications(): NotificationsModuleLike | null {
   try {
-    return eval("require('expo-notifications')") as NotificationsModuleLike;
+    return notificationsModule as unknown as NotificationsModuleLike | null;
   } catch {
     return null;
   }
