@@ -4,8 +4,9 @@
 // ولون من الثيم (مش ألوان ثابتة)، ونفس النصوص القانونية اللي كانت قبل كده
 // بالنص — التغيير في الشكل بس.
 
-import React, { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import * as Updates from "expo-updates";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -71,6 +72,42 @@ const SECTIONS: Section[] = [
 
 export default function AboutScreen() {
   const { theme } = useTheme();
+  // فحص التحديث الهوائي من جوّه التطبيق: من غير الزرار ده المستخدم لازم يقفل
+  // ويفتح مرتين وينتظر تنزيل في الخلفية. هنا بيسأل، ينزّل، ويعيد التشغيل.
+  const [updateState, setUpdateState] = useState<
+    "idle" | "checking" | "downloading" | "uptodate" | "error"
+  >("idle");
+
+  const checkForUpdate = async () => {
+    if (Platform.OS === "web" || !Updates.isEnabled) {
+      setUpdateState("error");
+      return;
+    }
+    try {
+      setUpdateState("checking");
+      const result = await Updates.checkForUpdateAsync();
+      if (!result.isAvailable) {
+        setUpdateState("uptodate");
+        return;
+      }
+      setUpdateState("downloading");
+      await Updates.fetchUpdateAsync();
+      await Updates.reloadAsync();
+    } catch {
+      setUpdateState("error");
+    }
+  };
+
+  const updateLabel =
+    updateState === "checking"
+      ? "بيدوّر على تحديث…"
+      : updateState === "downloading"
+        ? "بينزّل التحديث…"
+        : updateState === "uptodate"
+          ? "التطبيق محدّث بالفعل"
+          : updateState === "error"
+            ? "تعذّر التحقق — جرّب تاني"
+            : "تحقق من التحديث";
   const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
@@ -95,6 +132,16 @@ export default function AboutScreen() {
             <View style={styles.trialPill}>
               <Text style={styles.trialText}>نسخة التجربة — تحديث ١</Text>
             </View>
+            <TouchableOpacity
+              style={styles.updateButton}
+              onPress={() => void checkForUpdate()}
+              accessibilityRole="button"
+              accessibilityLabel={updateLabel}
+              disabled={updateState === "checking" || updateState === "downloading"}
+            >
+              <Ionicons name="refresh-outline" size={13} color={theme.primary} />
+              <Text style={styles.updateText}>{updateLabel}</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -202,6 +249,25 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption,
       color: theme.goldBright,
+      writingDirection: "rtl",
+    },
+    updateButton: {
+      alignSelf: "flex-start",
+      marginTop: 6,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      minHeight: 30,
+    },
+    updateText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.primary,
       writingDirection: "rtl",
     },
     disclaimerCard: {
