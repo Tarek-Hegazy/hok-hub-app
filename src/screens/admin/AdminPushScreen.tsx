@@ -45,6 +45,18 @@ const DESTINATIONS: DestinationOption[] = [
   { key: "accounts", label: "عروض الحسابات", deeplink: "AccountMarket" },
 ];
 
+/** اسم عربي من عمود jsonb متعدد اللغات ({ ar, en }) أو من نص عادي. */
+function displayName(value: unknown): string {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const candidate = record.ar ?? record.arabic ?? record.en;
+    if (typeof candidate === "string") return candidate;
+  }
+  return "";
+}
+
 interface SendResult {
   sent: number;
   failed: number;
@@ -105,11 +117,13 @@ export default function AdminPushScreen() {
       setPickerLoading(false);
       if (error || !data) return;
       setPickerRows(
-        (data as { id: string | number; name?: string; role?: string; image_url?: string }[]).map(
+        (data as { id: string | number; name?: unknown; role?: unknown; image_url?: string }[]).map(
           (row) => ({
             id: String(row.id),
-            name: row.name ?? "",
-            hint: row.role ?? undefined,
+            // الأسماء في الداتابيز jsonb ({ar,en}) — لازم تتحوّل لنص قبل الرسم،
+            // وإلا React بيرمي "Objects are not valid as a React child".
+            name: displayName(row.name),
+            hint: displayName(row.role) || undefined,
             image: row.image_url ?? undefined,
           }),
         ),
