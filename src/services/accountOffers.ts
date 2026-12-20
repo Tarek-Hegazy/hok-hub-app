@@ -30,6 +30,8 @@ export interface AccountOffer {
   facebook_url: string | null;
   views_count: number;
   is_active: boolean;
+  /** pending = مستني مراجعة، approved = اتنشر. */
+  review_status: string;
   created_at: string;
   updated_at: string;
   owner_username?: string;
@@ -181,7 +183,7 @@ export async function saveMyOffer(
     .from("account_offers")
     // أي عرض جديد بيتحفظ مخفي (is_active = false) لحد ما حد بصلاحية
     // shop.accounts.review يوافق عليه من شاشة المراجعة.
-    .insert({ ...input, owner_id: userId, is_active: false })
+    .insert({ ...input, owner_id: userId, is_active: false, review_status: "pending" })
     .select("*")
     .single();
   if (error) throw error;
@@ -200,6 +202,54 @@ export async function deleteMyOffer(offer: AccountOffer): Promise<void> {
   await Promise.allSettled(
     Array.from(new Set(urls)).map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u)),
   );
+}
+
+// ─── مراجعة العروض ──────────────────────────────────────────────────────────
+// القراءة والكتابة هنا محكومة بسياسات RLS: صاحب الصلاحية shop.accounts.review
+// بيشوف كل العروض ويغيّر حالة المراجعة أو يمسح، وغيره بيشوف المنشور بس.
+
+export async function fetchOffersForReview(
+  which: "pending" | "published",
+): Promise<AccountOffer[]> {
+  const { data, error } = await supabase
+    .from("account_offers")
+    .select("*")
+    .eq("review_status", which === "pending" ? "pending" : "approved")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []).map(normalize);
+}
+
+/** قبول العرض: بيتنشر في السوق على طول. */
+export async function approveOffer(offerId: string): Promise<void> {
+  const { error } = await supabase
+    .from("account_offers")
+    .update({ is_active: true, review_status: "approved" })
+    .eq("id", offerId);
+  if (error) throw error;
+}
+
+/** حذف العرض نهائيًا: بيتشال من عند صاحبه ومن الشاشة ومن السوق. */
+export async function removeOfferAsReviewer(offer: AccountOffer): Promise<void> {
+  const { error } = await supabase.from("account_offers").delete().eq("id", offer.id);
+  if (error) throw error;
+  const urls = [offer.cover_image_url, ...offer.gallery_images].filter((u): u is string => !!u);
+  await Promise.allSettled(
+    Array.from(new Set(urls)).map((u) => deleteImage(ACCOUNT_IMAGES_BUCKET, u)),
+  );
+}
+
+/** عدد الطلبات الجديدة اللي صاحب الصلاحية ده ماشفهاش (عدّاد لكل مستخدم). */
+export async function fetchPendingOfferCount(): Promise<number> {
+  const { data, error } = await supabase.rpc("offer_review_pending_count");
+  if (error) throw error;
+  return Number(data ?? 0);
+}
+
+/** بيتنادى لما شاشة المراجعة تتفتح: بيصفّر عدّاد صاحب الصلاحية ده لوحده. */
+export async function markOfferReviewSeen(): Promise<void> {
+  await supabase.rpc("offer_review_mark_seen");
 }
 
 export async function incrementOfferViews(offerId: string): Promise<number> {

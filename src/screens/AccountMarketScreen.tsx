@@ -26,9 +26,11 @@ import { AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSk
 import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { isDarkTheme, ThemeColors } from "../theme/theme";
+import { RADIUS, SPACING } from "../theme/layout";
 import useBottomActionOffset from "../hooks/useBottomActionOffset";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
+import { BlurView } from "expo-blur";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
@@ -95,6 +97,46 @@ const OfferCard = ({ offer, isMine }: { offer: AccountOffer; isMine: boolean }) 
         </View>
       </View>
     </TouchableOpacity>
+  );
+};
+
+// عرضي اللي لسه مستني المراجعة: صورة العرض ببلور خفيف + شيب «قيد المراجعة».
+// ظاهر لصاحبه بس (RLS بتسمح له يقرأ عرضه حتى لو مش منشور)، وبيتنشر على طول
+// أول ما المراجع يقبله.
+const PendingOfferCard = ({ offer }: { offer: AccountOffer }) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  const navigation = useNavigation<AppNavigationProp>();
+  return (
+    <View style={styles.pendingWrap}>
+      <TouchableOpacity
+        style={styles.pendingCard}
+        activeOpacity={0.9}
+        onPress={() => navigation.navigate("AccountOfferDetail", { offerId: offer.id })}
+      >
+        <View style={styles.pendingImageWrap}>
+          <ImageWithFallback uri={offer.cover_image_url} style={styles.pendingImage} />
+          <BlurView
+            intensity={14}
+            tint={isDarkTheme(theme) ? "dark" : "light"}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <View style={styles.pendingOverlay} pointerEvents="none">
+            <View style={styles.pendingChip}>
+              <Ionicons name="time-outline" size={13} color={theme.onPrimary} />
+              <Text style={styles.pendingChipText}>قيد المراجعة</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.pendingInfo}>
+          <Text style={styles.pendingTitle} numberOfLines={1}>
+            {offer.title}
+          </Text>
+          <Text style={styles.pendingMeta}>عرضك ظاهر لك بس · هيتنشر أول ما يتم قبوله</Text>
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 };
 
@@ -283,6 +325,8 @@ export default function AccountMarketScreen() {
   const isConnected = useNetworkStatus();
   const [refreshing, setRefreshing] = useState(false);
   const [myOfferId, setMyOfferId] = useState<string | null>(null);
+  // عرضي أنا: لو لسه مستني مراجعة بيظهر فوق الشبكة ببلور و«قيد المراجعة».
+  const [myOffer, setMyOffer] = useState<AccountOffer | null>(null);
   const [loginModal, setLoginModal] = useState(false);
 
   const [currencies, setCurrencies] = useState<string[]>([]);
@@ -347,9 +391,13 @@ export default function AccountMarketScreen() {
         .catch(() => setCurrenciesFailed(true));
       if (userId) {
         fetchMyOffer(userId)
-          .then((mine) => setMyOfferId(mine?.id ?? null))
+          .then((mine) => {
+            setMyOffer(mine);
+            setMyOfferId(mine?.id ?? null);
+          })
           .catch(() => {});
       } else {
+        setMyOffer(null);
         setMyOfferId(null);
       }
     }, [reload, userId]),
@@ -461,6 +509,7 @@ export default function AccountMarketScreen() {
       ) : (
         <>
           <PartnerDisclaimer />
+          {myOffer && !myOffer.is_active ? <PendingOfferCard offer={myOffer} /> : null}
           <FlatList
             automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
@@ -713,6 +762,51 @@ const createStyles = (theme: ThemeColors) =>
       // The web build does not mirror `row` under RTL, so a lone card used to
       // land on the left edge. State the direction.
       flexDirection: "row-reverse",
+    },
+    pendingWrap: { paddingHorizontal: SPACING.md, paddingBottom: 10 },
+    pendingCard: {
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.md ?? 12,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+    },
+    pendingImageWrap: { height: 104, backgroundColor: theme.surfaceElevated },
+    pendingImage: { width: "100%", height: "100%" },
+    pendingOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pendingChip: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 5,
+      backgroundColor: theme.primary,
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    pendingChipText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12,
+      color: theme.onPrimary,
+      writingDirection: "rtl",
+    },
+    pendingInfo: { padding: 10, gap: 3 },
+    pendingTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 14,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    pendingMeta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     card: {
       flex: 1,

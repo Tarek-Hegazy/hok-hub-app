@@ -13,6 +13,7 @@ import { AppNavigationProp } from "../navigation/types";
 import CustomHeader from "../components/shared/CustomHeader";
 import AdminCard from "../components/admin/AdminCard";
 import usePermissionMap from "../hooks/usePermissionMap";
+import { fetchPendingOfferCount } from "../services/accountOffers";
 
 // كل كارت في اللوحة محكوم بمفتاحه: القسم بيظهر بس لو المفتاح مفعّل للحساب
 // (شخصي أو من نوع الحساب عبر effective_permission). المفتاح اللي مش موجود في
@@ -26,6 +27,8 @@ export default function AdminDashboardScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadReports, setUnreadReports] = useState(0);
+  // عدّاد طلبات عروض الحسابات: لكل مستخدم لوحده وبيتصفّر أول ما يفتح الشاشة.
+  const [pendingOffers, setPendingOffers] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const accountType = useSelector(
     (state: RootState) => state.profile.profile?.account_type ?? null,
@@ -35,6 +38,14 @@ export default function AdminDashboardScreen() {
   const visibleCount = CARD_KEYS.filter((key) => allowed[key] === true).length;
 
   const loadCounts = useCallback(async () => {
+    // عدّاد العروض المستنية: بيتقرأ من السيرفر لصاحب الصلاحية بس.
+    if (allowed["shop.accounts.review"] === true) {
+      fetchPendingOfferCount()
+        .then((count) => setPendingOffers(count))
+        .catch(() => setPendingOffers(0));
+    } else {
+      setPendingOffers(0);
+    }
     // من غير الصلاحية منندهش الدالة أصلًا — السيرفر هيرفضها والعدّاد يفضل صفر.
     if (allowed["messages.manage"] !== true && allowed["reports.manage"] !== true) return;
     const [feedback, reports] = await Promise.all([
@@ -196,9 +207,10 @@ export default function AdminDashboardScreen() {
               يدّيها لمشرف من غير ما يدّيه باقي الأدوات. */}
           {show("shop.accounts.review") ? (
             <AdminCard
-              title="مراجعة عروض الحسابات"
-              subtitle="موافقة أو رفض العروض قبل ما تظهر"
+              title="عروض الحسابات"
+              subtitle="طلبات جديدة محتاجة فحص وقبول"
               icon="shield-checkmark-outline"
+              badge={pendingOffers}
               onPress={() => navigation.navigate("AdminAccountOffers")}
             />
           ) : null}
