@@ -156,6 +156,8 @@ export default function OfferDetailScreen() {
                     <Text style={{ color: theme.textPrimary }}> {match[2]}</Text>
                   ) : null}
                 </Text>
+                {/* فاصل بيسحب الفراغ لآخر السطر بدل ما يتوزّع بين النصوص */}
+                <View style={{ flex: 1 }} />
               </View>
             );
           })}
@@ -265,21 +267,27 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 27,
       marginBottom: 12,
       color: theme.textPrimary,
-      // textAlign: "right",
+      // عنوان العرض («خصم على كل العروض») على اليمين زي باقي الشاشة.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     description: {
       ...TYPOGRAPHY.body,
       fontSize: 16,
       lineHeight: 24,
       fontFamily: APP_FONT.bold,
-      // textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
       marginBottom: 14,
     },
     pricingBox: { marginBottom: 14 },
     pricingRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 8,
+      // السطر بقى متلم على اليمين: كان العنوان flex:1 فالسعر بيتزق لآخر
+      // الشمال والفراغ بين نص الجوهرة والسعر يبقى بعرض الشاشة تقريبًا.
+      justifyContent: "flex-start",
+      gap: 6,
       paddingVertical: 7,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.border,
@@ -289,8 +297,9 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 15,
       lineHeight: 22,
       fontFamily: APP_FONT.bold,
-      flex: 1,
+      flexShrink: 1,
       textAlign: "right",
+      writingDirection: "rtl",
     },
     pricingFor: { ...TYPOGRAPHY.caption, fontSize: 13 },
     pricingPrice: { ...TYPOGRAPHY.body, fontSize: 15, lineHeight: 22 },
@@ -299,7 +308,9 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 15,
       lineHeight: 22,
       marginBottom: 10,
-      // textAlign: "right",
+      // «أسعار الشحن» و«طرق الدفع المتاحة» و«تواصل مع البائع» على اليمين.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     imagesContainer: {
       flexDirection: "row-reverse",
