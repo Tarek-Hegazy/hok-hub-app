@@ -294,7 +294,15 @@ const createStyles = (theme: ThemeColors) =>
     imageCounterText: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.onImage },
     body: { padding: 14, gap: 8 },
     bylineRow: { flexDirection: "row-reverse", width: "100%" },
-    title: { ...TYPOGRAPHY.h3, fontSize: 18, lineHeight: 26, color: theme.textPrimary },
+    title: {
+      ...TYPOGRAPHY.h3,
+      fontSize: 18,
+      lineHeight: 26,
+      color: theme.textPrimary,
+      // عنوان العرض على اليمين زي باقي الشاشة.
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     price: {
       ...TYPOGRAPHY.h4,
       fontSize: 15,
@@ -323,8 +331,21 @@ const createStyles = (theme: ThemeColors) =>
       padding: 12,
       gap: 5,
     },
-    sectionTitle: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
-    sectionBody: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
+    sectionTitle: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.bold,
+      // «وصف الحساب» (عنوان بلوك من الداتا) على اليمين.
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sectionBody: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textSecondary,
+      // نص الوصف على اليمين.
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     contactBox: { gap: 8, marginTop: 4 },
     whatsappButton: {
       flexDirection: "row-reverse",
