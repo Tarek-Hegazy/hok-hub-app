@@ -57,6 +57,14 @@ const initialState: CarouselState = {
   lastSync: null,
   datasetVersion: null,
 };
+/** بصمة محتوى الشرائح: بنقارن بيها اللي جاي من السيرفر باللي معروض، عشان
+ *  ما نستبدلش نفس المحتوى ونعمل وميض/إعادة رسم من غير داعي. */
+function carouselSignature(items: CarouselItem[]): string {
+  return items
+    .map((item) => `${item.id}:${item.image_url ?? ""}:${item.title ?? ""}:${item.priority ?? ""}`)
+    .join("|");
+}
+
 export const fetchCarousel = createAsyncThunk(
   "carousel/fetchCarousel",
   // بإصدار: بنسأل عن بصمة الشرائح الأول، وبننزّل بس لو اتغيّرت. الاستبدال
@@ -87,6 +95,7 @@ export const fetchCarousel = createAsyncThunk(
       carousel: load.rows,
       version: load.version,
       unchanged: load.unchanged,
+      signature: carouselSignature(load.rows),
       syncTime: new Date().toISOString(),
     };
   },
@@ -150,8 +159,11 @@ const carouselSlice = createSlice({
         state.error = null;
         // نفس البصمة: مفيش تنزيل ومفيش تغيير.
         if (action.payload.unchanged) return;
-        // استبدال كامل: الشريحة اللي اتشالت من السيرفر بتختفي من الجهاز.
-        state.data = action.payload.carousel;
+        // نفس المحتوى المعروض؟ بنحدّث الإصدار بس من غير ما نلمس المصفوفة —
+        // الاستبدال بنفس القيم كان بيعمل إعادة رسم/وميض في الكاروسيل أول فتحة.
+        const sameContent =
+          action.payload.signature === carouselSignature(state.data) && state.data.length > 0;
+        if (!sameContent) state.data = action.payload.carousel;
         state.datasetVersion = action.payload.version;
         state.lastSync = action.payload.syncTime;
       })

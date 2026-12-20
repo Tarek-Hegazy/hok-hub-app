@@ -192,7 +192,9 @@ function createStyles(theme: ThemeColors) {
 
       color: theme.textPrimary,
 
-      // textAlign: "right",
+      // نصوص نصائح اللعب: عربي في تطبيق RTL، فلازم يمين.
+      textAlign: "right",
+      writingDirection: "rtl",
 
       lineHeight: 22,
     },
@@ -202,7 +204,9 @@ function createStyles(theme: ThemeColors) {
 
       color: theme.textPrimary,
 
-      // textAlign: "right",
+      // نقاط «اختر البطل عندما / تجنب / ذروة القوة / أخطاء شائعة».
+      textAlign: "right",
+      writingDirection: "rtl",
 
       lineHeight: 22,
 

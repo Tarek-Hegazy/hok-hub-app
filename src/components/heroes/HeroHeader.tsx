@@ -273,6 +273,9 @@ function createStyles(theme: ThemeColors) {
       marginTop: 0,
       fontSize: 12,
       lineHeight: 18,
+      // كان بلا textAlign فبيقع على الشمال (نص عربي في تطبيق RTL).
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     roleContainer: {

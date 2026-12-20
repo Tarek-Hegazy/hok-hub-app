@@ -307,6 +307,8 @@ export default function HomeScreen() {
   // «جاهز» = عندنا شرائح، أو الطلب خلص (نجح أو فشل). السكلتون مايفضلش شغال
   // للأبد لو الشبكة رجعت صفر شرائح أو فشلت — كان بيحصل إن lastSync بيفضل
   // null في الحالتين، فالكاروسيل يقعد «بيحمّل» على طول.
+  // الطلب خلص (نجح أو فشل) — يعني مفيش داعي للودر لو مفيش شرائح.
+  const carouselResolved = carouselStatus === "succeeded" || carouselStatus === "failed";
   const carouselReady =
     carouselSlides.length > 0 ||
     Boolean(carouselLastSync) ||
@@ -426,7 +428,9 @@ export default function HomeScreen() {
   );
 
   return (
-    <ScreenContainer withImage>
+    // من غير "top": الهيدر بيحجز مساحة شريط الحالة، فكانت بتتحجز تاني وبتعمل
+    // فراغ كبير بين الهيدر والكاروسيل.
+    <ScreenContainer withImage edges={["left", "right", "bottom"]}>
       <ScrollView
         contentContainerStyle={[styles.container, { paddingBottom: 110 + insets.bottom }]}
         // مش بنرسم الأقسام اللي برّه الشاشة قبل ما تتحاج، فالرام والتمرير
@@ -436,10 +440,14 @@ export default function HomeScreen() {
         {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل. طول ما مفيش شرائح
               (الكاروسيل مش مدمج في الباكدج) بنعرض لودر في النص جوه كونتينر
               بنفس ارتفاع الكاروسيل بالظبط — فمفيش قفزة لما الشرائح تنزل. */}
-        <View style={{ marginTop: 0 }}>
-          {carouselReady ? (
+        <View style={{ marginTop: SPACING.sm }}>
+          {/* الرسم بيعتمد على وجود شرائح فعلية، مش على «جاهز»: قبل كده كان
+              ممكن يطلع الكاروسيل فاضي لحظة (الطلب خلص والشرائح لسه) فيبان
+              كأنه ظهر واختفى ورجع. دلوقتي: لودر ثابت لحد ما أول شريحة توصل،
+              وبعدها الكاروسيل مرة واحدة من غير إعادة تركيب. */}
+          {carouselSlides.length > 0 ? (
             <FeaturedCarousel />
-          ) : (
+          ) : carouselResolved ? null : (
             <View style={[styles.skeletonCarousel, styles.carouselLoader]}>
               <ActivityIndicator color={theme.primary} />
             </View>

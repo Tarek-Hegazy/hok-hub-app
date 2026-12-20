@@ -450,6 +450,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       fontSize: 11,
       lineHeight: 19,
+      // كان فيه writingDirection من غير textAlign، فالفقرات كانت بتقع على
+      // الشمال (أسلوب اللعب والقصة وتفاصيل القصة).
+      textAlign: "right",
       writingDirection: "rtl",
     },
     storyDetails: { gap: 4 },
