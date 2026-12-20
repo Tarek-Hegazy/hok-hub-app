@@ -14,7 +14,11 @@ export default function RedeemCodesScreen() {
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: 40 }}>
+      {/* paddingTop ٦ بدل ١٥: الفراغ بين الهيدر وأول كارت كان كبير. المسافة دي
+          خاصة بالشاشة دي (مش من ThemedScreenLayout المشترك). */}
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 6, paddingBottom: 40 }}
+      >
         <RedeemCodesSection />
       </ScrollView>
     </ScreenContainer>
