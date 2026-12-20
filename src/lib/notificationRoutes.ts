@@ -1,0 +1,76 @@
+// src/lib/notificationRoutes.ts
+//
+// تحويل وجهة الإشعار (اللي الأدمن بيكتبها في لوحة الإرسال) لشاشة حقيقية في
+// التطبيق. السبب: الحقل نص حر، فمرة يتكتب "hokhub://ItemsList" ومرة "المعدات"
+// ومرة "ItemsList" — والإشعار اللي مالوش وجهة معروفة كان بيضغط عليه المستخدم
+// ومفيش حاجة بتحصل. هنا بنقبل كل الأشكال دي، واللي مش معروف بيرجع null.
+
+export type NotificationTarget = { kind: "stack"; route: string } | { kind: "tab"; route: string };
+
+type Entry = { target: NotificationTarget; aliases: string[] };
+
+const ENTRIES: Entry[] = [
+  // شاشات الـStack
+  { target: { kind: "stack", route: "HeroesList" }, aliases: ["heroes", "heroeslist", "الأبطال", "الابطال"] },
+  {
+    target: { kind: "stack", route: "ItemsList" },
+    aliases: ["items", "itemslist", "equipment", "المعدات", "معدات"],
+  },
+  {
+    target: { kind: "stack", route: "SpellsList" },
+    aliases: ["spells", "spellslist", "التعويذات", "تعويذات"],
+  },
+  {
+    target: { kind: "stack", route: "EmblemsList" },
+    aliases: ["emblems", "emblemslist", "arcana", "الأركانا", "الاركانا", "اركانا"],
+  },
+  {
+    target: { kind: "stack", route: "TierList" },
+    aliases: ["tier", "tierlist", "تير", "تيرليست", "تير ليست"],
+  },
+  {
+    target: { kind: "stack", route: "RedeemCodes" },
+    aliases: ["codes", "redeemcodes", "redeem", "الأكواد", "الاكواد", "أكواد", "اكواد", "أكواد الاسترداد"],
+  },
+  {
+    target: { kind: "stack", route: "BuildCompare" },
+    aliases: ["compare", "buildcompare", "مقارنة البيلد", "مقارنة البيلدات", "قارن البيلد"],
+  },
+  { target: { kind: "stack", route: "Updates" }, aliases: ["updates", "feed", "التحديثات"] },
+  { target: { kind: "stack", route: "About" }, aliases: ["about", "عن التطبيق"] },
+  { target: { kind: "stack", route: "Contact" }, aliases: ["contact", "تواصل", "تواصل معنا"] },
+  { target: { kind: "stack", route: "Suggestions" }, aliases: ["suggestions", "الاقتراحات"] },
+  {
+    target: { kind: "stack", route: "NotificationsSettings" },
+    aliases: ["notifications", "notificationssettings", "الإشعارات", "الاشعارات"],
+  },
+  { target: { kind: "stack", route: "HeroRanking" }, aliases: ["ranking", "heroranking", "ترتيب الأبطال"] },
+  // تابات
+  { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
+  { target: { kind: "tab", route: "Teams" }, aliases: ["teams", "الفرق"] },
+  { target: { kind: "tab", route: "Partners" }, aliases: ["partners", "الشركاء"] },
+  { target: { kind: "tab", route: "Home" }, aliases: ["home", "tabs", "الرئيسية"] },
+];
+
+/** بياخد القيمة زي ما جت من الإشعار ويرجّع الوجهة، أو null لو مش معروفة. */
+export function resolveNotificationTarget(raw: unknown): NotificationTarget | null {
+  if (typeof raw !== "string") return null;
+  let value = raw.trim();
+  if (!value) return null;
+  // hokhub://ItemsList?x=1#y  →  itemslist
+  value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
+  value = value.split("?")[0].split("#")[0];
+  value = value.replace(/^\/+/, "").replace(/\/+$/, "");
+  // "mainapp/itemslist" → "itemslist"
+  const segments = value.split("/").filter(Boolean);
+  if (segments.length) value = segments[segments.length - 1];
+  const key = value.toLowerCase().replace(/[\s_-]+/g, "");
+  const keyWithSpaces = value.toLowerCase();
+  for (const entry of ENTRIES) {
+    for (const alias of entry.aliases) {
+      if (alias.toLowerCase().replace(/[\s_-]+/g, "") === key) return entry.target;
+      if (alias.toLowerCase() === keyWithSpaces) return entry.target;
+    }
+  }
+  return null;
+}

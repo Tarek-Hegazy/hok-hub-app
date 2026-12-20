@@ -79,10 +79,7 @@ const createBannedStyles = (theme: ThemeColors) =>
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
-import {
-  CommunityNotificationTap,
-  initializePushNotifications,
-} from "../services/pushNotifications";
+import { NotificationTap, initializePushNotifications } from "../services/pushNotifications";
 import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -232,13 +229,23 @@ export default function RootNavigator() {
     return () => clearTimeout(timer);
   }, [session, profile, profileStatus, dispatch]);
 
-  const handleCommunityNotificationTap = useCallback(
-    (tap: CommunityNotificationTap) => {
-      if (tap.screen !== "Community") return;
+  // ضغطة على الإشعار: بنفتح الوجهة اللي الإشعار حددها — تاب كانت أو شاشة في
+  // الـStack. قبل كده كان بيقبل «Community» بس، وأي وجهة تانية (زي المعدات)
+  // كانت بتضيع في صمت.
+  const handleNotificationTap = useCallback(
+    (tap: NotificationTap) => {
+      if (!tap.target) return;
+      if (tap.target.kind === "tab") {
+        navigationRef.navigate("MainApp", {
+          screen: "Tabs",
+          params: { screen: tap.target.route, params: tap.params },
+        } as never);
+        return;
+      }
       navigationRef.navigate("MainApp", {
-        screen: "Tabs",
-        params: { screen: "Community", params: { eventId: tap.eventId } },
-      });
+        screen: tap.target.route,
+        params: tap.params,
+      } as never);
     },
     [navigationRef],
   );
@@ -247,7 +254,7 @@ export default function RootNavigator() {
     if (!session?.user.id || !navigationReady) return;
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
-    void initializePushNotifications(session.user.id, handleCommunityNotificationTap).then(
+    void initializePushNotifications(session.user.id, handleNotificationTap).then(
       (cleanup) => {
         if (cancelled) cleanup();
         else unsubscribe = cleanup;
@@ -257,7 +264,7 @@ export default function RootNavigator() {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [session?.user.id, navigationReady, handleCommunityNotificationTap]);
+  }, [session?.user.id, navigationReady, handleNotificationTap]);
 
   // زرار رجوع النظام (أندرويد الفيزيائي / رجوع المتصفح): خطوة لورا، ولو إحنا
   // على الهوم بيطلع كونفيرم الخروج.

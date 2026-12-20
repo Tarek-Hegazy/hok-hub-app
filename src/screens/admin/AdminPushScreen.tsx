@@ -164,7 +164,7 @@ export default function AdminPushScreen() {
         style={styles.input}
         value={deeplink}
         onChangeText={setDeeplink}
-        placeholder="hokhub://HeroesList"
+        placeholder="ItemsList أو المعدات أو hokhub://ItemsList"
         placeholderTextColor={theme.textMuted}
         autoCapitalize="none"
         textAlign="right"

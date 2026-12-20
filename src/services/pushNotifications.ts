@@ -8,10 +8,14 @@ import {
 import { registerDeviceToken } from "../lib/pushRegistration";
 import Constants from "expo-constants";
 import { notificationsModule } from "../lib/notificationsModule";
+import { NotificationTarget, resolveNotificationTarget } from "../lib/notificationRoutes";
 
-export interface CommunityNotificationTap {
-  screen: "Community";
-  eventId?: string;
+export interface NotificationTap {
+  /** الوجهة اللي هنفتحها، أو null لو الإشعار مالوش وجهة معروفة. */
+  target: NotificationTarget | null;
+  params?: Record<string, unknown>;
+  /** القيمة الخام اللي جت في الإشعار — بتتسجل في اللوج لو الوجهة مش معروفة. */
+  raw?: string;
 }
 
 interface NotificationResponseLike {
@@ -59,27 +63,40 @@ function loadOptionalNotifications(): NotificationsModuleLike | null {
   }
 }
 
-function readCommunityTap(
+/**
+ * بيقرا وجهة الإشعار من الحقول اللي بتوصل فعلًا. دالة الإرسال
+ * (`supabase/functions/send-push`) بتبعت `deeplink`، وفيه إشعارات قديمة/يدوية
+ * بتبعت `screen` أو `route` — والقيمة بتتحوّل لشاشة معروفة في
+ * `notificationRoutes`. قبل كده الشرط كان `data.screen === "Community"` بس،
+ * وأي إشعار تاني كان بيضغط عليه المستخدم ومفيش حاجة بتحصل.
+ */
+function readNotificationTap(
   response: NotificationResponseLike | null | undefined,
-): CommunityNotificationTap | null {
+): NotificationTap | null {
   const data = response?.notification?.request?.content?.data;
-  if (!data || data.screen !== "Community") return null;
-  return {
-    screen: "Community",
-    eventId: typeof data.eventId === "string" ? data.eventId : undefined,
-  };
+  if (!data) return null;
+  const rawCandidate = data.deeplink ?? data.route ?? data.target ?? data.screen;
+  const raw = typeof rawCandidate === "string" ? rawCandidate : undefined;
+  const target = resolveNotificationTarget(rawCandidate);
+  if (!target) {
+    if (raw) console.info("[push] unknown notification target:", raw);
+    return null;
+  }
+  const params: Record<string, unknown> = {};
+  if (typeof data.eventId === "string") params.eventId = data.eventId;
+  return { target, params: Object.keys(params).length ? params : undefined, raw };
 }
 
 export async function initializePushNotifications(
   userId: string,
-  onCommunityTap: (tap: CommunityNotificationTap) => void,
+  onNotificationTap: (tap: NotificationTap) => void,
 ): Promise<() => void> {
   const notifications = loadOptionalNotifications();
   if (!notifications) return () => undefined;
 
   const subscription = notifications.addNotificationResponseReceivedListener((response) => {
-    const tap = readCommunityTap(response);
-    if (tap) onCommunityTap(tap);
+    const tap = readNotificationTap(response);
+    if (tap) onNotificationTap(tap);
   });
 
   // إشعار بيوصل والتطبيق مفتوح: بنعرضه بس لو نوعه مفعّل في التفضيلات.
@@ -128,8 +145,8 @@ export async function initializePushNotifications(
 
   try {
     const lastResponse = await notifications.getLastNotificationResponseAsync?.();
-    const tap = readCommunityTap(lastResponse);
-    if (tap) onCommunityTap(tap);
+    const tap = readNotificationTap(lastResponse);
+    if (tap) onNotificationTap(tap);
   } catch (error) {
     console.info(
       "Could not read the last notification response:",

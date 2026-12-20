@@ -85,6 +85,9 @@
       ],
       [
         "./plugins/withArmOnlyAbis"
+      ],
+      [
+        "./plugins/withDarkWindowBackground"
       ]
     ],
     "runtimeVersion": "1.0.2",
