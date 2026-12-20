@@ -73,7 +73,13 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 12,
       flex: 1,
     },
-    textBlock: { flexShrink: 1 },
+    // flex: 1 (مش flexShrink) — الصف space-between: من غير ده، شاشة عندها
+    // سهم + عنوان بس (من غير right) كانت بتزق العنوان لآخر الشمال بعيد عن
+    // السهم. مع flex: 1 الكتلة بتاخد المساحة والنص (textAlign right) بيلزق
+    // جنب السهم، والشاشات اللي عندها right شكلها ما بيتغيّرش.
+    // marginRight السالب بيقرّب العنوان من السهم شوية (المسافة دي كانت واسعة
+    // في كل الشاشات لأن الأيقونة نفسها ليها حشو جوه بوكسها).
+    textBlock: { flex: 1, marginRight: -4 },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 20,

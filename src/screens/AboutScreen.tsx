@@ -134,10 +134,6 @@ export default function AboutScreen() {
             <Ionicons name="chevron-forward" size={26} color={theme.primary} />
           </TouchableOpacity>
         }
-        // فاصل بيسحب الفراغ لآخر الشمال. صف الهيدر `space-between`: بسهم
-        // وعنوان ومفيش عنصر تالت، العنوان كان بيتزق لآخر الشمال بعيد عن السهم.
-        // ده إصلاح محلي للشاشة دي — مش بلمس الهيدر المشترك.
-        right={<View style={{ flex: 1 }} />}
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}

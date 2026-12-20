@@ -103,9 +103,9 @@ export default function CustomHeader({
           {canGoBack ? (
             <TouchableOpacity
               style={{
-                width: 30,
+                width: 28,
                 height: MIN_TOUCH_TARGET,
-                marginRight: 2,
+                marginRight: 0,
                 alignItems: "center",
                 justifyContent: "center",
               }}
