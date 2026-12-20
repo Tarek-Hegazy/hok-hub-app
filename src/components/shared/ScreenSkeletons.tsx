@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
-import { RADIUS, HEADER } from "../../theme/layout";
+import { RADIUS } from "../../theme/layout";
 
 function B({ style }: { style: object }) {
   const { theme } = useTheme();
@@ -16,10 +16,10 @@ function B({ style }: { style: object }) {
  *
  * التباين مقيس على theme.card: النص theme.textSecondary.
  */
-export function LoadingBadge({ label }: { label: string }) {
+export function LoadingBadge({ label, topOffset = 10 }: { label: string; topOffset?: number }) {
   const { theme } = useTheme();
   return (
-    <View pointerEvents="none" style={styles.badgeLayer}>
+    <View pointerEvents="none" style={[styles.badgeLayer, { paddingTop: topOffset }]}>
       <View
         style={[
           styles.badge,
@@ -40,11 +40,20 @@ export function LoadingBadge({ label }: { label: string }) {
  * السكلتون + بدج التحميل العايم. الأطفال بياخدوا نفس مساحة المحتوى النهائي،
  * والبدج بيتحط فوقهم absolute فما بيدفعش حاجة لتحت.
  */
-export function LoadingSkeleton({ label, children }: { label: string; children: React.ReactNode }) {
+export function LoadingSkeleton({
+  label,
+  children,
+  badgeTopOffset,
+}: {
+  label: string;
+  children: React.ReactNode;
+  /** مسافة البادج من فوق — بتتظبط لما الشاشة مش بتحسب منطقة الأمان. */
+  badgeTopOffset?: number;
+}) {
   return (
     <View style={{ flex: 1 }}>
       {children}
-      <LoadingBadge label={label} />
+      <LoadingBadge label={label} topOffset={badgeTopOffset} />
     </View>
   );
 }
@@ -58,11 +67,9 @@ export function TeamsSkeleton({ count = 3 }: { count?: number }) {
   const { theme } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      {/* بلوك العنوان بنفس مقاسات PageHeader بالحرف: ٥٢px فوق منطقة الأمان
-          وارتفاع سطر ٢٨، فأول ما البيانات توصل العنوان مش بيتزحزح. */}
-      <View style={{ height: HEADER.height, justifyContent: "center", paddingHorizontal: 12 }}>
-        <B style={{ width: 96, height: 28, borderRadius: 8 }} />
-      </View>
+      {/* العنوان الحقيقي (PageHeader) بقى بيتـرسم من الشاشة نفسها جوه السكلتون،
+          فمفيش بلوك عنوان مزيّف هنا — كده السكلتون والمحتوى على نفس الهندسة
+          بالظبط من أول بكسل. */}
       <View style={{ paddingHorizontal: 15, paddingTop: 11 }}>
         <B style={{ height: 40, borderRadius: 12 }} />
       </View>

@@ -7,7 +7,7 @@
 // pushing the rest of the home page off the screen, so the height is fixed
 // instead of following the artwork's aspect ratio.
 
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
@@ -22,7 +22,7 @@ interface Props {
   onPress: () => void;
 }
 
-export default function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
+function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -34,7 +34,18 @@ export default function SectionTile({ title, subtitle, imageSource, onPress }: P
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title} — ${subtitle}` : title}
     >
-      <Image source={imageSource} style={styles.image} resizeMode="cover" />
+      {/* resizeMethod="resize": أندرويد كان بيفكّ الصورة بمقاسها الأصلي
+          (1275×718 ≈ 3.6MB في الرام للكارت الواحد، ٦ كروت = ~22MB) وبعدين
+          يصغّرها للعرض. مع "resize" بيتصغّر لمساحة العرض قبل الفك، وده اللي
+          كان بيخلي «استكشف المزيد» تقيلة وتقفل التطبيق على الأجهزة الصغيرة.
+          fadeDuration={0}: مفيش تلاشي عند كل رجوع للشاشة. */}
+      <Image
+        source={imageSource}
+        style={styles.image}
+        resizeMode="cover"
+        resizeMethod="resize"
+        fadeDuration={0}
+      />
       <LinearGradient
         colors={theme.scrimStrong}
         locations={[0.3, 0.7, 1]}
@@ -120,3 +131,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onImage,
     },
   });
+
+// الكارت مش بيتغيّر غير لو العنوان/الصورة/الضغطة اتغيّروا، فأي re-render
+// من الشاشة الأم (شبكة، ثيم، عدّاد) مابيعيدش رسم الصور والجريدينت.
+export default memo(SectionTile);

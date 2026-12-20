@@ -1,7 +1,12 @@
 // src/navigation/RootNavigator.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { NavigationContainer, useNavigationContainerRef } from "@react-navigation/native";
+import {
+  DarkTheme as NavDarkTheme,
+  DefaultTheme as NavDefaultTheme,
+  NavigationContainer,
+  useNavigationContainerRef,
+} from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
@@ -28,6 +33,7 @@ import { setCurrentScreen } from "../lib/errorLog";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
+import { useThemedScreenLayout } from "../components/shared/ThemedScreenLayout";
 import { ThemeColors } from "../theme/theme";
 import { RADIUS } from "../theme/layout";
 import { signOut } from "../services/authService";
@@ -102,6 +108,22 @@ const writeRecoveryFlag = (value: boolean) => {
 export default function RootNavigator() {
   const session = useSelector((state: RootState) => state.auth.session);
   const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
+  const { theme, mode } = useTheme();
+  const screenLayout = useThemedScreenLayout();
+  const navigationTheme = useMemo(() => {
+    const base = mode === "dark" ? NavDarkTheme : NavDefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: theme.background,
+        card: theme.navbar,
+        text: theme.textPrimary,
+        primary: theme.primary,
+        border: theme.goldHairline,
+      },
+    };
+  }, [mode, theme]);
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
   const profileError = useSelector((state: RootState) => state.profile.error);
@@ -276,6 +298,10 @@ export default function RootNavigator() {
   return (
     <>
       <NavigationContainer
+        // ثيم التنقل بلون خلفية التطبيق: react-native-screens بيرسم خلفية
+        // الحاوية من الثيم ده، وبما إن edge-to-edge بيسيب شريط النظام شفاف،
+        // ده اللون اللي بيبان وراه — بدل الأبيض الافتراضي بتاع react-navigation.
+        theme={navigationTheme}
         ref={navigationRef}
         onReady={() => setNavigationReady(true)}
         // سجل الأخطاء بياخد اسم الشاشة من هنا عشان البصمة تفرّق بين نفس
@@ -287,6 +313,10 @@ export default function RootNavigator() {
       >
         <Stack.Navigator
           key={session ? "app-stack" : "auth-stack"}
+          // نفس الشريط الأرضي المشترك: شاشات الدخول/التسجيل/الأونبوردنج
+          // مالهاش تاب بار، فمن غير الطبقة دي المحتوى كان بيبان ورا أزرار
+          // النظام فيها كمان.
+          screenLayout={screenLayout}
           screenOptions={{ headerShown: false }}
         >
           {/* --- استعادة كلمة المرور: شاشة واحدة بس --- */}

@@ -56,6 +56,8 @@ import { invalidateTeamTags } from "../hooks/useTeamTags";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HEADER } from "../theme/layout";
 import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 const rankLabel = (key: string | null) =>
@@ -89,6 +91,9 @@ export default function TeamsScreen() {
   const [loading, setLoading] = useState(true);
   // عدد سكلتون الفرق = آخر عدد فرق حقيقي.
   const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
+  // نفس الـinset اللي PageHeader بيحسبه، عشان بادج التحميل يقعد تحت الهيدر
+  // بدل ما يبقى جوه شريط الحالة.
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     void readSkeletonCounts().then(setSkeletonCounts);
@@ -407,9 +412,13 @@ export default function TeamsScreen() {
   if (loading) {
     return (
       <ScreenContainer edges={["left", "right", "bottom"]}>
-        {/* نص واحد بس: LoadingSkeleton بيرسم العنوان بنفس ستايل باقي الشاشات،
-            وكان قبله <Text> زيادة بنفس الكلام فالعنوان كان بيطلع مرتين. */}
-        <LoadingSkeleton label="جاري تحميل الفرق...">
+        {/* الهيدر الحقيقي مش بلوك مزيّف: كان السكلتون بيبدأ من أول الشاشة
+            (تحت شريط الحالة على طول) لأن الحاوية دي مش بتاخد الـtop inset،
+            فكان بيقفز لما المحتوى يوصل. PageHeader بيحسب الـinset بنفسه،
+            فالسكلتون بقى على هندسة الشاشة النهائية بالظبط.
+            البادج العايم نزل تحت الهيدر بدل ما يبقى جوه شريط الحالة. */}
+        <PageHeader title="الفرق" />
+        <LoadingSkeleton label="جاري تحميل الفرق..." badgeTopOffset={insets.top + HEADER.height + 8}>
           <TeamsSkeleton count={skeletonCounts.teams} />
         </LoadingSkeleton>
       </ScreenContainer>
