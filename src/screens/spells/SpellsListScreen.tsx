@@ -86,7 +86,8 @@ export default function SpellsListScreen() {
               style={styles.spellRow}
               onPress={() => setSelectedItem(item)}
             >
-              <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
+              {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
+                  اليمين، فالنص على اليمين والصورة على الشمال (عكس اللي كان). */}
               <View style={styles.spellInfo}>
                 <Text style={styles.spellName} numberOfLines={2}>
                   {item.name?.ar || item.name?.en || "تعويذة"}
@@ -96,6 +97,7 @@ export default function SpellsListScreen() {
                 </Text>
                 <Text style={styles.spellHint}>اضغط لعرض التفاصيل</Text>
               </View>
+              <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
             </TouchableOpacity>
           ))}
         </View>
@@ -150,8 +152,26 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.focus,
       borderColor: theme.primary,
     },
-    spellInfo: { flex: 1, minWidth: 0, marginRight: 12 },
-    spellName: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary },
-    spellDescription: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 2 },
-    spellHint: { ...TYPOGRAPHY.chip, color: theme.primary, marginTop: 4 },
+    // marginLeft (مش يمين): النص بقى على اليمين والصورة على شماله.
+    spellInfo: { flex: 1, minWidth: 0, marginLeft: 12 },
+    spellName: {
+      ...TYPOGRAPHY.bigCaption,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    spellDescription: {
+      ...TYPOGRAPHY.chip,
+      color: theme.textSecondary,
+      marginTop: 2,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    spellHint: {
+      ...TYPOGRAPHY.chip,
+      color: theme.primary,
+      marginTop: 4,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
   });
