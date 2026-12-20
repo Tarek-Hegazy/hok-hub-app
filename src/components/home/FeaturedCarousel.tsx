@@ -30,13 +30,18 @@ import { resolveDestination } from "../../services/destinations";
 
 const { width } = Dimensions.get("window");
 
-const CAROUSEL_WIDTH = width - 30;
+/** مقاس افتراضي للفريم الأول / لما القياس مش متاح (عرض الشاشة ناقص حشو ١٥×٢). */
+const FALLBACK_WIDTH = width - 30;
+
+/** ارتفاع الكاروسيل لعرض معيّن: نسبة الأرت نفسه، فالارتفاع بيتحسب من العرض. */
+export const carouselHeightFor = (boxWidth: number) => Math.round(boxWidth / CAROUSEL_ART_RATIO);
 // الأرت مقاسه 1074×444 (نسبة 2.4189:1). أي ارتفاع مش بنسبة الأرت بيقصّ منه:
 // 148 كان بيقص 10% من الطول (وبيقطع آخر سطر)، و180 كان بيقص من العرض ويطلّع
 // الكاركتر بره الإطار. فالارتفاع بيتحسب من نسبة الأرت نفسه — الصورة تبان كاملة
 // زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
 export const CAROUSEL_ART_RATIO = 1074 / 444;
-export const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / CAROUSEL_ART_RATIO);
+/** القيمة الافتراضية (شاشة الموبايل) — بتستخدمها السكلتونات قبل القياس. */
+export const CAROUSEL_HEIGHT = Math.round(FALLBACK_WIDTH / CAROUSEL_ART_RATIO);
 
 // The three designed slides ship as finished artwork: the hero art and the
 // Arabic headline are baked into the image, so the card only draws the badge,
@@ -98,7 +103,15 @@ export default function FeaturedCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<ICarouselInstance | null>(null);
 
-  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
+  // بنقيس عرض الحاوية اللي الكاروسيل جواها بدل عرض النافذة: على الموبايل
+  // الاتنين واحد، وعلى الويب التطبيق بيرسم في عمود أضيق من النافذة — فالقياس
+  // من النافذة كان بيطلّع كاروسيل أضخم من العمود بمرات (وباين مقطوع).
+  const [boxWidth, setBoxWidth] = useState(FALLBACK_WIDTH);
+  const boxHeight = useMemo(() => carouselHeightFor(boxWidth), [boxWidth]);
+  const styles = useMemo(
+    () => createStyles(theme, mode, boxWidth, boxHeight),
+    [theme, mode, boxWidth, boxHeight],
+  );
 
   const carouselItems = useSelector((state: RootState) => state.carousel.data);
 
@@ -335,15 +348,21 @@ export default function FeaturedCarousel() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      onLayout={(event) => {
+        const next = Math.round(event.nativeEvent.layout.width);
+        if (next > 0 && Math.abs(next - boxWidth) > 1) setBoxWidth(next);
+      }}
+    >
       <Carousel
         ref={carouselRef}
         loop
         autoPlay
         autoPlayInterval={5000}
         scrollAnimationDuration={900}
-        width={CAROUSEL_WIDTH}
-        height={CAROUSEL_HEIGHT}
+        width={boxWidth}
+        height={boxHeight}
         data={slides}
         pagingEnabled
         snapEnabled
@@ -375,16 +394,23 @@ export default function FeaturedCarousel() {
   );
 }
 
-const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
+const createStyles = (
+  theme: ThemeColors,
+  mode: "light" | "dark",
+  boxWidth: number,
+  boxHeight: number,
+) =>
   StyleSheet.create({
     wrapper: {
       alignItems: "center",
       marginBottom: SPACING.md,
+      // الحاوية بتاخد عرض الأب كامل عشان القياس يبقى صح على الويب كمان.
+      width: "100%",
     },
 
     card: {
-      width: CAROUSEL_WIDTH,
-      height: CAROUSEL_HEIGHT,
+      width: boxWidth,
+      height: boxHeight,
       overflow: "hidden",
       borderRadius: RADIUS.lg,
       borderWidth: 1,
@@ -401,8 +427,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       left: 0,
       // بالظبط قد الكارت (مش ناقص 2 للبوردر): لو نقصنا، نسبة الصورة تتغير
       // وcover يبدأ يقص منها حاجة. البوردر بيترسم فوق الحافة.
-      width: CAROUSEL_WIDTH,
-      height: CAROUSEL_HEIGHT,
+      width: boxWidth,
+      height: boxHeight,
     },
 
     // --- designed slides: badge, CTA and pagination only ---
