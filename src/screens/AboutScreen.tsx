@@ -130,7 +130,7 @@ export default function AboutScreen() {
               <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
             </View>
             <View style={styles.trialPill}>
-              <Text style={styles.trialText}>نسخة التجربة — تحديث ١</Text>
+              <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
             </View>
             <TouchableOpacity
               style={styles.updateButton}
