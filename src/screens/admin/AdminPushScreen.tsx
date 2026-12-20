@@ -1,6 +1,6 @@
 // src/screens/admin/AdminPushScreen.tsx
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -23,6 +23,28 @@ import PageHeader from "../../components/shared/PageHeader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 
+interface DestinationOption {
+  key: string;
+  label: string;
+  /** قيمة الديب لينك اللي بتتبعت. null معناها إن الوجهة محتاجة اختيار بطل/معدة. */
+  deeplink: string | null;
+  /** نوع الاختيار المطلوب: hero أو item. */
+  needsPick?: "hero" | "item";
+}
+
+// الوجهات اللي الأدمن بيختار منها بدل ما يكتب نص حر ويكتبه غلط.
+const DESTINATIONS: DestinationOption[] = [
+  { key: "home", label: "الرئيسية", deeplink: "" },
+  { key: "heroes", label: "الأبطال", deeplink: "HeroesList" },
+  { key: "hero", label: "بطل معيّن", deeplink: null, needsPick: "hero" },
+  { key: "items", label: "المعدات", deeplink: "ItemsList" },
+  { key: "item", label: "معدة معيّنة", deeplink: null, needsPick: "item" },
+  { key: "emblems", label: "أركانا", deeplink: "EmblemsList" },
+  { key: "spells", label: "تعويذة", deeplink: "SpellsList" },
+  { key: "teams", label: "الفرق", deeplink: "Teams" },
+  { key: "accounts", label: "عروض الحسابات", deeplink: "AccountMarket" },
+];
+
 interface SendResult {
   sent: number;
   failed: number;
@@ -38,10 +60,67 @@ export default function AdminPushScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [deeplink, setDeeplink] = useState("");
+  const [destination, setDestination] = useState("home");
+  const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [pickerRows, setPickerRows] = useState<{ id: string; name: string; hint?: string }[]>([]);
+  const [pickerLoading, setPickerLoading] = useState(false);
   const [kind, setKind] = useState<NotificationKind>("events");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SendResult | null>(null);
+
+  const activeDestination = useMemo(
+    () => DESTINATIONS.find((item) => item.key === destination) ?? DESTINATIONS[0],
+    [destination],
+  );
+
+  // القيمة اللي بتتبعت فعلًا: إما اسم شاشة جاهز، أو معرّف البطل/المعدة اللي
+  // اتاختار من البيكر (hero/507 أو item/39) — والكلاينت بيفهم الشكلين.
+  const deeplinkValue = useMemo(() => {
+    if (!activeDestination) return "";
+    if (activeDestination.needsPick) {
+      return picked ? `${activeDestination.needsPick}/${picked.id}` : "";
+    }
+    return activeDestination.deeplink ?? "";
+  }, [activeDestination, picked]);
+
+  // تحميل قايمة الأبطال/المعدات لما الأدمن يفتح البيكر بس.
+  useEffect(() => {
+    const kind = activeDestination?.needsPick;
+    setPicked(null);
+    setPickerQuery("");
+    if (!kind) {
+      setPickerRows([]);
+      return;
+    }
+    let cancelled = false;
+    setPickerLoading(true);
+    const query =
+      kind === "hero"
+        ? supabase.from("heroes").select("id,name,role").order("name").limit(400)
+        : supabase.from("equipment").select("id,name").order("name").limit(400);
+    void query.then(({ data, error }) => {
+      if (cancelled) return;
+      setPickerLoading(false);
+      if (error || !data) return;
+      setPickerRows(
+        (data as { id: string | number; name?: string; role?: string }[]).map((row) => ({
+          id: String(row.id),
+          name: row.name ?? "",
+          hint: row.role ?? undefined,
+        })),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDestination]);
+
+  const visiblePickerRows = useMemo(() => {
+    const q = pickerQuery.trim();
+    if (!q) return pickerRows.slice(0, 40);
+    return pickerRows.filter((row) => row.name.includes(q)).slice(0, 40);
+  }, [pickerQuery, pickerRows]);
 
   const send = useCallback(async () => {
     if (sending) return;
@@ -49,11 +128,18 @@ export default function AdminPushScreen() {
       Toast.show({ type: "error", text1: "العنوان والوصف مطلوبين" });
       return;
     }
+    if (activeDestination?.needsPick && !picked) {
+      Toast.show({
+        type: "error",
+        text1: activeDestination.needsPick === "hero" ? "اختار البطل الأول" : "اختار المعدة الأول",
+      });
+      return;
+    }
     setSending(true);
     setResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("send-push", {
-        body: { title: title.trim(), body: body.trim(), deeplink: deeplink.trim(), kind },
+        body: { title: title.trim(), body: body.trim(), deeplink: deeplinkValue, kind },
       });
       if (error) throw error;
       if (data?.error) throw new Error(String(data.error));
@@ -106,7 +192,7 @@ export default function AdminPushScreen() {
     } finally {
       setSending(false);
     }
-  }, [body, deeplink, kind, sending, title]);
+  }, [activeDestination, body, deeplinkValue, kind, picked, sending, title]);
 
   return (
     // الشاشة كانت بتبدأ بـScrollView على طول من غير خلفية ولا هيدر، فالنص
@@ -157,16 +243,84 @@ export default function AdminPushScreen() {
           textAlign="right"
         />
 
-        <Text style={styles.label}>ديب لينك (اختياري)</Text>
-        <TextInput
-          style={styles.input}
-          value={deeplink}
-          onChangeText={setDeeplink}
-          placeholder="ItemsList أو المعدات أو hokhub://ItemsList"
-          placeholderTextColor={theme.textMuted}
-          autoCapitalize="none"
-          textAlign="right"
-        />
+        <Text style={styles.label}>الإشعار يفتح فين؟</Text>
+        <Text style={styles.hint}>
+          اختار الشاشة اللي هتفتح لما حد يدوس على الإشعار. لو اخترت «بطل معيّن» أو «معدة معيّنة»
+          هتختار البطل أو المعدة من القايمة، والإشعار هيفتح صفحته على طول.
+        </Text>
+        <View style={styles.chips}>
+          {DESTINATIONS.map((item) => {
+            const selected = item.key === destination;
+            return (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.chip, selected && styles.chipSelected]}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => setDestination(item.key)}
+              >
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {activeDestination?.needsPick && (
+          <View style={styles.pickerBox}>
+            {picked ? (
+              <View style={styles.pickedRow}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="إلغاء الاختيار"
+                  onPress={() => setPicked(null)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close-circle" size={20} color={theme.textMuted} />
+                </TouchableOpacity>
+                <Text style={styles.pickedText} numberOfLines={1}>
+                  {picked.name}
+                </Text>
+              </View>
+            ) : (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={pickerQuery}
+                  onChangeText={setPickerQuery}
+                  placeholder={
+                    activeDestination.needsPick === "hero" ? "دوّر على بطل" : "دوّر على معدة"
+                  }
+                  placeholderTextColor={theme.textMuted}
+                  textAlign="right"
+                />
+                {pickerLoading ? (
+                  <ActivityIndicator style={styles.pickerSpinner} color={theme.primary} />
+                ) : (
+                  <ScrollView style={styles.pickerList} nestedScrollEnabled>
+                    {visiblePickerRows.map((row) => (
+                      <TouchableOpacity
+                        key={row.id}
+                        style={styles.pickerRow}
+                        accessibilityRole="button"
+                        onPress={() => setPicked({ id: row.id, name: row.name })}
+                      >
+                        <Text style={styles.pickerRowName} numberOfLines={1}>
+                          {row.name}
+                        </Text>
+                        {row.hint ? <Text style={styles.pickerRowHint}>{row.hint}</Text> : null}
+                      </TouchableOpacity>
+                    ))}
+                    {visiblePickerRows.length === 0 && (
+                      <Text style={styles.pickerEmpty}>مفيش نتايج</Text>
+                    )}
+                  </ScrollView>
+                )}
+              </>
+            )}
+          </View>
+        )}
 
         <Text style={styles.label}>نوع الإشعار</Text>
         <View style={styles.chips}>
@@ -283,6 +437,67 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     inputMultiline: { minHeight: 92, textAlignVertical: "top" },
+    hint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      lineHeight: 17,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 8,
+    },
+    pickerBox: { marginTop: 8 },
+    pickerSpinner: { marginTop: 12 },
+    pickerList: { maxHeight: 220, marginTop: 8 },
+    pickerRow: {
+      minHeight: MIN_TOUCH_TARGET,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingHorizontal: 10,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
+    },
+    pickerRowName: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    pickerRowHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textMuted,
+    },
+    pickerEmpty: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 12,
+      color: theme.textMuted,
+      textAlign: "center",
+      paddingVertical: 12,
+    },
+    pickedRow: {
+      minHeight: MIN_TOUCH_TARGET,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 10,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      borderRadius: RADIUS.sm ?? 10,
+      backgroundColor: theme.surface,
+    },
+    pickedText: {
+      flex: 1,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 13,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     chips: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",

@@ -82,7 +82,8 @@ function readNotificationTap(
     if (raw) console.info("[push] unknown notification target:", raw);
     return null;
   }
-  const params: Record<string, unknown> = {};
+  // الوجهة ممكن تكون جاية بمعرّف (بطل/معدة) من بيكر الوجهة في لوحة الأدمن.
+  const params: Record<string, unknown> = { ...(target.params ?? {}) };
   if (typeof data.eventId === "string") params.eventId = data.eventId;
   return { target, params: Object.keys(params).length ? params : undefined, raw };
 }

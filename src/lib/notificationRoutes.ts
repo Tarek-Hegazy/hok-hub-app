@@ -5,24 +5,29 @@
 // ومرة "ItemsList" — والإشعار اللي مالوش وجهة معروفة كان بيضغط عليه المستخدم
 // ومفيش حاجة بتحصل. هنا بنقبل كل الأشكال دي، واللي مش معروف بيرجع null.
 
-export type NotificationTarget = { kind: "stack"; route: string } | { kind: "tab"; route: string };
+export type NotificationTarget =
+  | { kind: "stack"; route: string; params?: Record<string, string> }
+  | { kind: "tab"; route: string; params?: Record<string, string> };
 
 type Entry = { target: NotificationTarget; aliases: string[] };
 
 const ENTRIES: Entry[] = [
   // شاشات الـStack
-  { target: { kind: "stack", route: "HeroesList" }, aliases: ["heroes", "heroeslist", "الأبطال", "الابطال"] },
+  {
+    target: { kind: "stack", route: "HeroesList" },
+    aliases: ["heroes", "heroeslist", "الأبطال", "الابطال"],
+  },
   {
     target: { kind: "stack", route: "ItemsList" },
     aliases: ["items", "itemslist", "equipment", "المعدات", "معدات"],
   },
   {
     target: { kind: "stack", route: "SpellsList" },
-    aliases: ["spells", "spellslist", "التعويذات", "تعويذات"],
+    aliases: ["spells", "spellslist", "التعويذات", "تعويذات", "تعويذة", "التعويذة"],
   },
   {
     target: { kind: "stack", route: "EmblemsList" },
-    aliases: ["emblems", "emblemslist", "arcana", "الأركانا", "الاركانا", "اركانا"],
+    aliases: ["emblems", "emblemslist", "arcana", "الأركانا", "الاركانا", "اركانا", "أركانا"],
   },
   {
     target: { kind: "stack", route: "TierList" },
@@ -30,7 +35,16 @@ const ENTRIES: Entry[] = [
   },
   {
     target: { kind: "stack", route: "RedeemCodes" },
-    aliases: ["codes", "redeemcodes", "redeem", "الأكواد", "الاكواد", "أكواد", "اكواد", "أكواد الاسترداد"],
+    aliases: [
+      "codes",
+      "redeemcodes",
+      "redeem",
+      "الأكواد",
+      "الاكواد",
+      "أكواد",
+      "اكواد",
+      "أكواد الاسترداد",
+    ],
   },
   {
     target: { kind: "stack", route: "BuildCompare" },
@@ -44,12 +58,23 @@ const ENTRIES: Entry[] = [
     target: { kind: "stack", route: "NotificationsSettings" },
     aliases: ["notifications", "notificationssettings", "الإشعارات", "الاشعارات"],
   },
-  { target: { kind: "stack", route: "HeroRanking" }, aliases: ["ranking", "heroranking", "ترتيب الأبطال"] },
+  {
+    target: { kind: "stack", route: "HeroRanking" },
+    aliases: ["ranking", "heroranking", "ترتيب الأبطال"],
+  },
   // تابات
   { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
   { target: { kind: "tab", route: "Teams" }, aliases: ["teams", "الفرق"] },
   { target: { kind: "tab", route: "Partners" }, aliases: ["partners", "الشركاء"] },
   { target: { kind: "tab", route: "Home" }, aliases: ["home", "tabs", "الرئيسية"] },
+  {
+    target: { kind: "stack", route: "AccountMarket" },
+    aliases: ["accountmarket", "accounts", "عروض الحسابات", "سوق الحسابات"],
+  },
+  {
+    target: { kind: "stack", route: "OffersList" },
+    aliases: ["offers", "offerslist", "عروض الشركاء"],
+  },
 ];
 
 /** بياخد القيمة زي ما جت من الإشعار ويرجّع الوجهة، أو null لو مش معروفة. */
@@ -61,6 +86,20 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
   value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
   value = value.split("?")[0].split("#")[0];
   value = value.replace(/^\/+/, "").replace(/\/+$/, "");
+  // «بطل معيّن» / «معدة معيّنة»: الوجهة بتيجي مع معرّف — hero/507 أو item/39
+  // أو «بطل 507». لازم نتشيك قبل تقسيم المقاطع، لأن التقسيم بياخد آخر جزء بس
+  // واللي ساعتها هيبقى الرقم لوحده.
+  const withId =
+    /^(hero|heroes|herodetail|بطل|الأبطال|ابطال|item|items|equipment|equipmentdetail|معدة|معدات|المعدات)[\s/:-]+(\d+)$/i.exec(
+      value,
+    );
+  if (withId) {
+    const id = withId[2];
+    const isHero = /hero|بطل|ابطال|الأبطال/i.test(withId[1]);
+    return isHero
+      ? { kind: "stack", route: "HeroDetail", params: { heroId: id } }
+      : { kind: "stack", route: "EquipmentDetail", params: { itemId: id } };
+  }
   // "mainapp/itemslist" → "itemslist"
   const segments = value.split("/").filter(Boolean);
   if (segments.length) value = segments[segments.length - 1];
