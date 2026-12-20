@@ -519,7 +519,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     collapsedBadgeText: { ...TYPOGRAPHY.caption, color: theme.textSecondary, fontSize: 11 },
     collapsedContent: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
     },
 
@@ -529,7 +529,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     collapsedTitleRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm,
     },

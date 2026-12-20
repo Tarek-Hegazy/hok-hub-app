@@ -229,7 +229,7 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     tabsContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
 
       gap: 8,
@@ -270,7 +270,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     itemsGrid: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",

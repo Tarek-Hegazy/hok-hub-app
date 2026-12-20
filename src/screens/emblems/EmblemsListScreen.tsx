@@ -345,7 +345,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     tabsContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       gap: SPACING.sm,
 
@@ -354,7 +354,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     tabChip: {
       flex: 1,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

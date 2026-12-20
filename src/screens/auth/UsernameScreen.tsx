@@ -224,9 +224,7 @@ export default function UsernameScreen() {
       setLoading(false);
       const message = (err as { message?: string })?.message ?? "";
       setValidationError(
-        message
-          ? `تعذر حفظ الاسم: ${message.slice(0, 80)}`
-          : "حدث خطأ أثناء تحديث البيانات.",
+        message ? `تعذر حفظ الاسم: ${message.slice(0, 80)}` : "حدث خطأ أثناء تحديث البيانات.",
       );
       Toast.show({
         type: "error",

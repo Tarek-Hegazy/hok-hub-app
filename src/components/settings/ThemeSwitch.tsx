@@ -57,7 +57,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       borderWidth: 1,
       borderColor: theme.border,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },

@@ -1461,7 +1461,7 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 10,
     },
     emojiRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       gap: 10,
       paddingHorizontal: 16,

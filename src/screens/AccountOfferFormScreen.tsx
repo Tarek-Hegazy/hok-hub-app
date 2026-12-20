@@ -444,7 +444,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       ...TYPOGRAPHY.body,
     },
-    imagesGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    imagesGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 10 },
     thumbBox: { width: 96, height: 96, borderRadius: 12, overflow: "hidden" },
     thumb: { width: "100%", height: "100%" },
     coverBadge: {
@@ -491,11 +491,11 @@ const createStyles = (theme: ThemeColors) =>
       gap: 4,
     },
     addImageText: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
-    priceRow: { flexDirection: "row", gap: 10, alignItems: "center" },
+    priceRow: { flexDirection: "row-reverse", gap: 10, alignItems: "center" },
     priceInput: { flex: 1 },
-    negotiableBox: { flexDirection: "row", alignItems: "center", gap: 6 },
+    negotiableBox: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     negotiableText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
-    chipsRow: { flexDirection: "row", gap: 8, paddingEnd: 8 },
+    chipsRow: { flexDirection: "row-reverse", gap: 8, paddingEnd: 8 },
     chip: {
       minHeight: 38,
       justifyContent: "center",
@@ -509,7 +509,7 @@ const createStyles = (theme: ThemeColors) =>
     chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
     chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
     sectionEditor: { gap: 6, marginTop: 6 },
-    sectionHeaderRow: { flexDirection: "row", gap: 8, alignItems: "center" },
+    sectionHeaderRow: { flexDirection: "row-reverse", gap: 8, alignItems: "center" },
     sectionTitleInput: { flex: 1 },
     sectionRemove: {
       width: 44,
@@ -523,7 +523,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     sectionBodyInput: { minHeight: 110 },
     addSectionButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,

@@ -190,7 +190,7 @@ export default function CustomPicker({
 const createStyles = (theme: ThemeColors, compact: boolean) =>
   StyleSheet.create({
     pickerButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       backgroundColor: theme.background,
@@ -256,7 +256,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     },
 
     gridContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       flexWrap: "wrap",
       justifyContent: "space-between",
     },
@@ -264,7 +264,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     fullWidthChip: {
       width: "100%",
 
-      flexDirection: "row",
+      flexDirection: "row-reverse",
 
       alignItems: "center",
 

@@ -1049,7 +1049,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     list: { paddingHorizontal: 15, paddingBottom: bottom + 90 },
     empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
     emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
-    managerActions: { flexDirection: "row", gap: 12 },
+    managerActions: { flexDirection: "row-reverse", gap: 12 },
     authorRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

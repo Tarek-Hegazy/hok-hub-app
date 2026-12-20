@@ -434,7 +434,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     bakedBulletRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "flex-end",
     },
@@ -512,7 +512,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     // الخلفية الغامقة الشفافة: pill حوالين الدوتس بس.
     dotsPill: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 8,
@@ -525,7 +525,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     // (النسخة القديمة: الدوتس تحت الكارت) — مسيبة عشان الرجوع بسطر واحد.
     dotsRow: {
       marginTop: 8,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       alignSelf: "center",

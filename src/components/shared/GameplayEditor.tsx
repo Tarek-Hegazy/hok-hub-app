@@ -280,7 +280,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     heroListItem: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 10,
       paddingVertical: 10,

@@ -216,12 +216,12 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "ltr",
     },
     cooldownRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       justifyContent: "center",
       marginTop: 10,
     },
     cooldownBadge: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       height: 26,
@@ -238,7 +238,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
     },
     rolesContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       justifyContent: "center",
       flexWrap: "wrap",
       gap: 6,

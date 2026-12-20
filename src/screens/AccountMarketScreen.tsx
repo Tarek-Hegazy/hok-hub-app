@@ -586,7 +586,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
     filterRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       paddingHorizontal: 12,
@@ -608,7 +608,7 @@ const createStyles = (theme: ThemeColors) =>
     clearButtonIdle: { borderColor: theme.border },
     filterSlot: { flex: 1 },
     filterButton: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
       backgroundColor: theme.background,
@@ -640,7 +640,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 16,
     },
     sheetHeader: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
     },
@@ -651,7 +651,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    rangeRow: { flexDirection: "row", gap: 12 },
+    rangeRow: { flexDirection: "row-reverse", gap: 12 },
     rangeField: { flex: 1, gap: 6 },
     rangeLabel: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
     rangeInput: {
@@ -665,7 +665,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
       ...TYPOGRAPHY.body,
     },
-    sheetButtons: { flexDirection: "row", gap: 10 },
+    sheetButtons: { flexDirection: "row-reverse", gap: 10 },
     sheetClearButton: {
       flex: 1,
       minHeight: 50,
@@ -685,9 +685,9 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     sheetApplyText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
-    listGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    listGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 10 },
     listItem: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
@@ -787,7 +787,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 6,
     },
     cardMeta: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.textMuted },
-    viewsRow: { flexDirection: "row", alignItems: "center", gap: 3 },
+    viewsRow: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
     emptyText: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textMuted,
@@ -799,7 +799,7 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       bottom: 20,
       end: 16,
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       minHeight: 48,

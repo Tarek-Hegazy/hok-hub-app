@@ -215,7 +215,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     row: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "flex-start",
       marginBottom: 12,
       backgroundColor: theme.surface,

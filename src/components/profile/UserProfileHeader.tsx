@@ -343,7 +343,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       flexShrink: 1,
     },
     idContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 6,
       backgroundColor: "rgba(0,0,0,0.62)",

@@ -34,7 +34,9 @@ export default function ResumeBanner({ visible }: { visible: boolean }) {
           backgroundColor: theme.surface,
           borderBottomColor: theme.primary,
           opacity: anim,
-          transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }],
+          transform: [
+            { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) },
+          ],
         },
       ]}
     >

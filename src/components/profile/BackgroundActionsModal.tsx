@@ -117,7 +117,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
 const createStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
   StyleSheet.create({
     title: { ...TYPOGRAPHY.h3, fontFamily: APP_FONT.bold, textAlign: "center", marginBottom: 16 },
-    grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
+    grid: { flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "center", gap: 10 },
     option: {
       width: 100,
       height: 78,

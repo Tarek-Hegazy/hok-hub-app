@@ -315,7 +315,7 @@ const createStyles = (theme: ThemeColors) =>
       textShadowRadius: 4,
     },
     idContainer: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
       flexShrink: 0,

@@ -144,7 +144,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     metaRow: {
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       marginTop: 6,

@@ -267,94 +267,98 @@ export default function RootNavigator() {
   }, [sessionUserId, profileStatus, profileComplete, navigationReady, navigationRef]);
   return (
     <>
-    <NavigationContainer
-      ref={navigationRef}
-      onReady={() => setNavigationReady(true)}
-      // سجل الأخطاء بياخد اسم الشاشة من هنا عشان البصمة تفرّق بين نفس
-      // الخطأ في شاشة وشاشة تانية.
-      onStateChange={() => {
-        const route = navigationRef.getCurrentRoute?.();
-        setCurrentScreen(route?.name ?? null);
-      }}
-    >
-      <Stack.Navigator
-        key={session ? "app-stack" : "auth-stack"}
-        screenOptions={{ headerShown: false }}
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={() => setNavigationReady(true)}
+        // سجل الأخطاء بياخد اسم الشاشة من هنا عشان البصمة تفرّق بين نفس
+        // الخطأ في شاشة وشاشة تانية.
+        onStateChange={() => {
+          const route = navigationRef.getCurrentRoute?.();
+          setCurrentScreen(route?.name ?? null);
+        }}
       >
-        {/* --- استعادة كلمة المرور: شاشة واحدة بس --- */}
-        {recoveryMode ? (
-          <Stack.Screen name="ResetPassword">
-            {() => (
-              <ResetPasswordScreen
-                onDone={() => {
-                  writeRecoveryFlag(false);
-                  setRecoveryMode(false);
-                }}
-              />
-            )}
-          </Stack.Screen>
-        ) : null}
-        {/* --- الحالة الأولى: التحميل --- */}
-        {recoveryMode ? null : !isInitialized ||
-          splashHold ||
-          (session && !profile && profileRetries.current < 5) ? (
-          <Stack.Screen name="Splash" component={SplashScreen} />
-        ) : session && !profile ? (
-          /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */
-          <Stack.Screen name="ProfileSetup">
-            {() => (
-              <ProfileSetupScreen
-                message={profileError}
-                retrying={profileStatus === "loading"}
-                onRetry={() => {
-                  profileRetries.current = 0;
-                  dispatch(fetchProfile({ user: session.user, lastSync: null }));
-                }}
-                onSignOut={() => {
-                  void supabase.auth.signOut();
-                }}
-              />
-            )}
-          </Stack.Screen>
-        ) : /* --- الحالة الثانية: مسجل الدخول --- */
-        session && profile ? (
-          profile.is_banned ? (
-            <Stack.Screen name="Splash" component={BannedScreen} />
-          ) : profileComplete ? (
-            <Stack.Screen name="MainApp" component={StackNavigator} />
+        <Stack.Navigator
+          key={session ? "app-stack" : "auth-stack"}
+          screenOptions={{ headerShown: false }}
+        >
+          {/* --- استعادة كلمة المرور: شاشة واحدة بس --- */}
+          {recoveryMode ? (
+            <Stack.Screen name="ResetPassword">
+              {() => (
+                <ResetPasswordScreen
+                  onDone={() => {
+                    writeRecoveryFlag(false);
+                    setRecoveryMode(false);
+                  }}
+                />
+              )}
+            </Stack.Screen>
+          ) : null}
+          {/* --- الحالة الأولى: التحميل --- */}
+          {recoveryMode ? null : !isInitialized ||
+            splashHold ||
+            (session && !profile && profileRetries.current < 5) ? (
+            <Stack.Screen name="Splash" component={SplashScreen} />
+          ) : session && !profile ? (
+            /* --- مسجل دخول بس صف البروفايل مااتعملش: نقول السبب بدل ما يبقى زائر --- */
+            <Stack.Screen name="ProfileSetup">
+              {() => (
+                <ProfileSetupScreen
+                  message={profileError}
+                  retrying={profileStatus === "loading"}
+                  onRetry={() => {
+                    profileRetries.current = 0;
+                    dispatch(fetchProfile({ user: session.user, lastSync: null }));
+                  }}
+                  onSignOut={() => {
+                    void supabase.auth.signOut();
+                  }}
+                />
+              )}
+            </Stack.Screen>
+          ) : /* --- الحالة الثانية: مسجل الدخول --- */
+          session && profile ? (
+            profile.is_banned ? (
+              <Stack.Screen name="Splash" component={BannedScreen} />
+            ) : profileComplete ? (
+              <Stack.Screen name="MainApp" component={StackNavigator} />
+            ) : (
+              <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
+            )
           ) : (
-            <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
-          )
-        ) : (
-          /* --- الحالة الثالثة: زائر --- */
-          // ✨ **التصحيح هنا: نضع MainApp أولاً ليكون الشاشة الافتراضية للزائر** ✨
-          <>
-            <Stack.Screen name="GuestApp" component={StackNavigator} />
-            <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: "modal" }} />
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-            <Stack.Screen name="RecoveryCode" component={RecoveryCodeScreen} />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
-    {/* كونفيرم الخروج من التطبيق: بيطلع بس لما زرار رجوع النظام يوصل للهوم. */}
-    <ConfirmationModal
-      visible={confirmVisible}
-      title="الخروج من التطبيق"
-      message="هل أنت متأكد إنك عايز تخرج من التطبيق؟"
-      confirmText="خروج"
-      cancelText="إلغاء"
-      destructive
-      onConfirm={() => {
-        setConfirmVisible(false);
-        exitApp();
-      }}
-      onCancel={() => setConfirmVisible(false)}
-    />
-    {/* بانر الرجوع من الخلفية. */}
-    <ResumeBanner visible={resuming} />
+            /* --- الحالة الثالثة: زائر --- */
+            // ✨ **التصحيح هنا: نضع MainApp أولاً ليكون الشاشة الافتراضية للزائر** ✨
+            <>
+              <Stack.Screen name="GuestApp" component={StackNavigator} />
+              <Stack.Screen
+                name="Auth"
+                component={AuthScreen}
+                options={{ presentation: "modal" }}
+              />
+              <Stack.Screen name="Login" component={LoginScreen} />
+              <Stack.Screen name="SignUp" component={SignUpScreen} />
+              <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+              <Stack.Screen name="RecoveryCode" component={RecoveryCodeScreen} />
+            </>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+      {/* كونفيرم الخروج من التطبيق: بيطلع بس لما زرار رجوع النظام يوصل للهوم. */}
+      <ConfirmationModal
+        visible={confirmVisible}
+        title="الخروج من التطبيق"
+        message="هل أنت متأكد إنك عايز تخرج من التطبيق؟"
+        confirmText="خروج"
+        cancelText="إلغاء"
+        destructive
+        onConfirm={() => {
+          setConfirmVisible(false);
+          exitApp();
+        }}
+        onCancel={() => setConfirmVisible(false)}
+      />
+      {/* بانر الرجوع من الخلفية. */}
+      <ResumeBanner visible={resuming} />
     </>
   );
 }

@@ -61,7 +61,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       zIndex: 5,
 
-      flexDirection: "row",
+      flexDirection: "row-reverse",
       alignItems: "center",
 
       paddingHorizontal: SPACING.sm,
