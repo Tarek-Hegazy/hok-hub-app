@@ -193,6 +193,11 @@ const createStyles = (theme: ThemeColors) =>
 
       marginTop: SPACING.lg,
       marginBottom: SPACING.sm,
+
+      // العناوين كانت من غير محاذاة صريحة فبتقع على الشمال والمحتوى تحتها
+      // على اليمين؛ بقت فوق محتواها.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     content: {
