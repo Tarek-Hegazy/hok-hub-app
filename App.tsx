@@ -79,6 +79,8 @@ import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError, markLaunchStage } from "./src/lib/errorLog";
 import { hydrateCarouselFromCache } from "./src/store/slices/carouselSlice";
+import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
+import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
@@ -393,6 +395,21 @@ function AppShell() {
     markLaunchStage(ready ? "content" : "splash");
   }, [ready]);
 
+  // دورة التحديث الهوائي: بتتحرك بعد ما المحتوى يظهر (مش في الـboot عشان
+  // ماتأخرش أول رسم)، وبتعيد المحاولة لو تنزيل اتقطع، وبتطبّق التحديث لما
+  // التطبيق يرجع للواجهة بدل ما نقول للمستخدم اقفل وافتح.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      void runUpdateCycle();
+    }, 2500);
+    const unbind = bindAutoApply();
+    return () => {
+      clearTimeout(timer);
+      unbind();
+    };
+  }, [ready]);
+
   if (!ready) return <StartupSplash />;
 
   return (
@@ -403,6 +420,7 @@ function AppShell() {
       <ImageConfirmProvider>
         <AppContent />
       </ImageConfirmProvider>
+      <UpdatePill />
     </SafeAreaProvider>
   );
 }
