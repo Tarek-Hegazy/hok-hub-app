@@ -10,6 +10,8 @@ import { BORDER, HEADER } from "../../theme/layout";
 interface Props {
   title: string;
   subtitle?: string;
+  /** زرار في أول الصف — في RTL بيقع على أقصى اليمين (زرار الرجوع). */
+  leading?: React.ReactNode;
   right?: React.ReactNode;
 }
 
@@ -19,7 +21,7 @@ interface Props {
  * الأمان، عنوان ٢٠/٢٨ بولد، خط ذهبي رفيع تحت، و١٢px حشو أفقي — فالتبديل بين
  * الشاشات مش بيزحزح العنوان ولا بغيّر لون الشريط.
  */
-export default function PageHeader({ title, subtitle, right }: Props) {
+export default function PageHeader({ title, subtitle, leading, right }: Props) {
   const insets = useSafeAreaInsets();
   // أرضية لارتفاع شريط الحالة: لو الجهاز رجّع inset = ٠ الهيدر بيلزق في
   // علامات الشبكة والواي فاي. الحساب بياخد الأكبر من الـinset وارتفاع الشريط.
@@ -31,6 +33,7 @@ export default function PageHeader({ title, subtitle, right }: Props) {
   return (
     <View style={[styles.bar, { paddingTop: topInset, height: HEADER.height + topInset }]}>
       <View style={styles.row}>
+        {leading ? <View style={styles.leading}>{leading}</View> : null}
         <View style={styles.textBlock}>
           <Text numberOfLines={1} style={styles.title}>
             {title}
@@ -79,5 +82,6 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
+    leading: { flexDirection: "row-reverse", alignItems: "center" },
     right: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   });

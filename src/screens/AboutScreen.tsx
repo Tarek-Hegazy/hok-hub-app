@@ -111,7 +111,10 @@ export default function AboutScreen() {
           : updateState === "error"
             ? "تعذّر التحقق — جرّب تاني"
             : "تحقق من التحديث";
-  const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
+  const navigation = useNavigation<{
+    navigate: (name: string, params?: object) => void;
+    goBack: () => void;
+  }>();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
@@ -119,7 +122,19 @@ export default function AboutScreen() {
     <View style={styles.root}>
       {/* هيدر موحّد زي باقي الشاشات — قبل كده كانت بتاخد هيدر الـnavigator
           وكان شكله مختلف عن التطبيق كله. */}
-      <PageHeader title="عن التطبيق" />
+      <PageHeader
+        title="عن التطبيق"
+        leading={
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+          </TouchableOpacity>
+        }
+      />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}

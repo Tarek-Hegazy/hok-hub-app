@@ -21,6 +21,7 @@ import { NOTIFICATION_KINDS, NotificationKind } from "../../lib/notificationPref
 import { logAppError } from "../../lib/errorLog";
 import PageHeader from "../../components/shared/PageHeader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
 
 interface SendResult {
   sent: number;
@@ -34,6 +35,7 @@ export default function AdminPushScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<{ goBack: () => void }>();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [deeplink, setDeeplink] = useState("");
@@ -113,7 +115,19 @@ export default function AdminPushScreen() {
     // الأبيض كان بيقع على أبيض في الدارك، والمساحة تحت أزرار النظام كانت
     // من غير خلفية. الخلفية بقت من الثيم والهيدر موحّد.
     <View style={styles.root}>
-      <PageHeader title="إشعار جماعي" />
+      <PageHeader
+        title="إشعار جماعي"
+        leading={
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+          </TouchableOpacity>
+        }
+      />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
         showsVerticalScrollIndicator={false}
