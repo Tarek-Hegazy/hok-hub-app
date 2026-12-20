@@ -275,12 +275,6 @@ export default function BuildCompareScreen() {
               </TouchableOpacity>
             )}
           />
-          <TouchableOpacity
-            onPress={() => setPick(null)}
-            style={{ padding: 14, alignItems: "center" }}
-          >
-            <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold }}>إلغاء</Text>
-          </TouchableOpacity>
         </View>
       </Modal>
     </ScreenContainer>

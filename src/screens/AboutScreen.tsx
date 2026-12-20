@@ -1,8 +1,8 @@
 // src/screens/AboutScreen.tsx
 //
-// «عن التطبيق» كدليل ملوّن: كارت تعريفي فوق، وبعده أقسام كل واحد بأيقونة
-// ولون من الثيم (مش ألوان ثابتة)، ونفس النصوص القانونية اللي كانت قبل كده
-// بالنص — التغيير في الشكل بس.
+// «عن التطبيق» كشرح للتطبيق للي بيستخدمه — مش دليل تشغيل. كارت تعريفي فوق،
+// وبعده أقسام مطوية (CollapsibleSection) كل واحد سؤال بيفهمه المستخدم: إيه
+// اللي بيتنزّل على جهازه، إيه اللي محتاج نت، وإزاي يبلّغ عن حاجة غلط.
 
 import React, { useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -16,6 +16,7 @@ import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
 import PageHeader from "../components/shared/PageHeader";
+import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
@@ -44,32 +45,96 @@ const LINKS: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap;
 type Section = {
   key: string;
   title: string;
-  body: string;
   icon: keyof typeof Ionicons.glyphMap;
   tint: (theme: ThemeColors) => string;
+  lines: string[];
 };
 
+// كل قسم سؤال واحد بيفهمه المستخدم، وجوابه سطور قصيرة — مش فقرات.
 const SECTIONS: Section[] = [
   {
-    key: "independent",
-    title: "تطبيق مستقل",
-    body: "HOK Hub غير تابع لشركة Tencent أو Level Infinite أو معتمد منهما. أسماء اللعبة وشعاراتها وعلاماتها التجارية مملوكة لأصحابها.",
-    icon: "shield-checkmark-outline",
+    key: "offline",
+    title: "إيه اللي بيتنزّل على جهازك؟",
+    icon: "cloud-download-outline",
     tint: (theme) => theme.primary,
+    lines: [
+      "الأبطال: الأسماء والأدوار والمسارات والتير.",
+      "المعدات والتعويذات والأركانا والشعارات.",
+      "أكواد الاسترداد، وكروت أقسام الرئيسية.",
+      "بيتنزّل مرة، ولو اتغيّر على السيرفر بينزل الجديد ويتشال القديم لوحده.",
+    ],
   },
   {
-    key: "content",
-    title: "المحتوى والميزات",
-    body: "قد يعرض التطبيق معلومات عن الأبطال والتجهيزات والتعويذات والتصويت المجتمعي. قد تتغير بيانات اللعبة، لذلك لا نضمن أن كل معلومة تعكس أحدث تحديث رسمي.",
-    icon: "albums-outline",
+    key: "online",
+    title: "إيه اللي محتاج نت كل مرة؟",
+    icon: "wifi-outline",
     tint: (theme) => theme.info,
+    lines: [
+      "شات الفرق: الرسايل لحظية بطبعها.",
+      "الردود والتعليقات على البوستات.",
+      "الأزياء (الاسكنات) وصور الأبطال الكبيرة.",
+      "مش بيتخزّنوا عن قصد: لو اتخزّنوا هيكلوا مساحة الجهاز.",
+    ],
+  },
+  {
+    key: "heroes",
+    title: "صفحة البطل",
+    icon: "people-outline",
+    tint: (theme) => theme.primary,
+    lines: [
+      "مهاراته وقصته وبيلداته وتيرّه.",
+      "التفاصيل بتتنزّل أول ما تفتح البطل، وبعدها بتفضل على جهازك.",
+    ],
+  },
+  {
+    key: "compare",
+    title: "مقارنة البيلد",
+    icon: "git-compare-outline",
+    tint: (theme) => theme.success,
+    lines: [
+      "اختار ٦ معدات لكل بيلد، وشوف الفرق في الخصائص والتكلفة الكلية.",
+      "الخانة الفاضية فيها «+» بتفتح قايمة المعدات على طول.",
+    ],
+  },
+  {
+    key: "tier",
+    title: "تير ليست",
+    icon: "podium-outline",
+    tint: (theme) => theme.goldBright,
+    lines: [
+      "ترتيب الأبطال في الموسم الحالي.",
+      "بيتحدّث مع كل تعديل من غير ما تعمل حاجة.",
+    ],
+  },
+  {
+    key: "codes",
+    title: "أكواد الاسترداد",
+    icon: "gift-outline",
+    tint: (theme) => theme.primary,
+    lines: [
+      "الأكواد اللي لسه شغالة بس.",
+      "الكود اللي بينتهي بيتشال من القايمة لوحده.",
+    ],
   },
   {
     key: "account",
-    title: "الحساب والبيانات",
-    body: "تُستخدم بيانات الحساب والملف الشخصي والاختيارات التي تحفظها لتشغيل ميزات التطبيق ومزامنتها. تواصل معنا من صفحة التواصل للاستفسار عن بياناتك أو طلب المساعدة.",
+    title: "حسابك وبياناتك",
     icon: "person-circle-outline",
-    tint: (theme) => theme.success,
+    tint: (theme) => theme.info,
+    lines: [
+      "الملف والفريق والمفضلة بتتحفظ على حسابك وبتتزامن.",
+      "تقدر تطلب نسخة من بياناتك أو تحذف حسابك من «تواصل معنا».",
+    ],
+  },
+  {
+    key: "unofficial",
+    title: "تطبيق غير رسمي",
+    icon: "shield-checkmark-outline",
+    tint: (theme) => theme.textMuted,
+    lines: [
+      "HOK Hub من صنع المعجبين، ومش تابع لـ Tencent أو TiMi أو Level Infinite.",
+      "أسماء اللعبة وشعاراتها وعلاماتها التجارية ملك أصحابها.",
+    ],
   },
 ];
 
@@ -140,18 +205,19 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.heroCard}>
-          <AppLogo size={62} />
+          <AppLogo size={54} />
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
-              تطبيق عربي مستقل لمرافقة لاعبي Honor of Kings، ويوفر أدوات ومعلومات تساعد على استكشاف
-              محتوى اللعبة.
+              كل حاجة عن Honor of Kings في مكان واحد: أبطال، معدات، بيلدات، وترتيب.
             </Text>
-            <View style={styles.versionPill}>
-              <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
-            </View>
-            <View style={styles.trialPill}>
-              <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
+            <View style={styles.pillRow}>
+              <View style={styles.versionPill}>
+                <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
+              </View>
+              <View style={styles.trialPill}>
+                <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
+              </View>
             </View>
             <TouchableOpacity
               style={styles.updateButton}
@@ -166,11 +232,46 @@ export default function AboutScreen() {
           </View>
         </View>
 
-        <View style={styles.disclaimerCard}>
-          <Text style={styles.disclaimerText}>
-            هوك هب تطبيق غير رسمي من صنع المعجبين. غير تابع أو معتمد من Tencent أو TiMi أو Level
-            Infinite. أسماء اللعبة والعلامات التجارية ملك أصحابها.
+        {SECTIONS.map((section) => {
+          const tint = section.tint(theme);
+          return (
+            <CollapsibleSection key={section.key} title={section.title}>
+              <View style={styles.sectionBody}>
+                {section.lines.map((line) => (
+                  // RTL: النقطة على اليمين والنص جنبها.
+                  <View key={line} style={styles.lineRow}>
+                    <View style={[styles.dot, { backgroundColor: tint }]} />
+                    <Text style={styles.lineText}>{line}</Text>
+                  </View>
+                ))}
+              </View>
+            </CollapsibleSection>
+          );
+        })}
+
+        {/* آخر الشاشة: الدعوة الوحيدة المباشرة — أي حاجة غلط أو فكرة جديدة. */}
+        <View style={styles.feedbackCard}>
+          <View style={styles.feedbackHead}>
+            <View style={styles.feedbackIcon}>
+              <Ionicons name="chatbubble-ellipses-outline" size={17} color={theme.goldBright} />
+            </View>
+            <Text style={styles.feedbackTitle}>فيه حاجة غلط؟ قولنا</Text>
+          </View>
+          <Text style={styles.feedbackBody}>
+            باج، كلمة غلط، ترجمة مش مظبوطة، أو فكرة جديدة — ابعتهم من «تواصل معنا».
           </Text>
+          <Text style={styles.feedbackBody}>
+            الأفكار اللي تتنفّذ بنكتب اسم صاحبها في التطبيق.
+          </Text>
+          <TouchableOpacity
+            style={styles.feedbackButton}
+            onPress={() => navigation.navigate("Contact")}
+            accessibilityRole="button"
+            accessibilityLabel="تواصل معنا"
+          >
+            <Ionicons name="paper-plane-outline" size={15} color={theme.background} />
+            <Text style={styles.feedbackButtonText}>تواصل معنا</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.linksCard}>
@@ -188,26 +289,6 @@ export default function AboutScreen() {
             </TouchableOpacity>
           ))}
         </View>
-
-        {SECTIONS.map((section) => {
-          const tint = section.tint(theme);
-          return (
-            <View key={section.key} style={styles.card}>
-              <View style={styles.cardHead}>
-                <View
-                  style={[
-                    styles.iconDisc,
-                    { backgroundColor: tint + "1A", borderColor: tint + "33" },
-                  ]}
-                >
-                  <Ionicons name={section.icon} size={16} color={tint} />
-                </View>
-                <Text style={styles.cardTitle}>{section.title}</Text>
-              </View>
-              <Text style={styles.cardBody}>{section.body}</Text>
-            </View>
-          );
-        })}
       </ScrollView>
     </View>
   );
@@ -238,14 +319,13 @@ const createStyles = (theme: ThemeColors) =>
     heroSub: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,
-      lineHeight: 21,
+      lineHeight: 20,
       color: theme.textSecondary,
       writingDirection: "rtl",
       textAlign: "right",
     },
+    pillRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginTop: 2 },
     versionPill: {
-      alignSelf: "flex-start",
-      marginTop: 2,
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: RADIUS.pill,
@@ -258,8 +338,6 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
     },
     trialPill: {
-      alignSelf: "flex-start",
-      marginTop: 2,
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: RADIUS.pill,
@@ -292,20 +370,67 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
-    disclaimerCard: {
+    sectionBody: { gap: 7 },
+    lineRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 8 },
+    dot: { width: 5, height: 5, borderRadius: 3, marginTop: 7 },
+    lineText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    feedbackCard: {
+      gap: SPACING.sm,
       padding: SPACING.md,
       borderRadius: RADIUS.md,
       borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
+      borderColor: theme.goldBorder,
       backgroundColor: theme.card,
     },
-    disclaimerText: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.caption,
-      lineHeight: 19,
-      color: theme.textMuted,
+    feedbackHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    feedbackIcon: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldRim,
+      backgroundColor: theme.goldWash,
+    },
+    feedbackTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
       writingDirection: "rtl",
       textAlign: "right",
+    },
+    feedbackBody: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    feedbackButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 7,
+      minHeight: 40,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primary,
+      paddingHorizontal: SPACING.lg,
+    },
+    feedbackButtonText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label,
+      color: theme.background,
+      writingDirection: "rtl",
     },
     linksCard: {
       borderRadius: RADIUS.md,
@@ -332,37 +457,5 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
-    },
-    card: {
-      gap: SPACING.sm,
-      padding: SPACING.md,
-      borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.card,
-    },
-    cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
-    iconDisc: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: BORDER.hairline,
-    },
-    cardTitle: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.sub,
-      color: theme.textPrimary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    cardBody: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.label,
-      lineHeight: 21,
-      color: theme.textSecondary,
-      writingDirection: "rtl",
-      textAlign: "right",
     },
   });
