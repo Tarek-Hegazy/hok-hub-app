@@ -90,7 +90,7 @@
     "runtimeVersion": "1.0.1",
     "updates": {
       "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5",
-      "checkAutomatically": "ALWAYS",
+      "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 5000
     },
     "extra": {
