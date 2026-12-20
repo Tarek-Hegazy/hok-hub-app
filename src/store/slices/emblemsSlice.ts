@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient"; // تأكد من أن المسار صحيح
 import { EmblemAttribute } from "../../data/dummyData";
+import { bundledEmblems } from "../../assets/data";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
 type LocalizedText = {
@@ -46,8 +47,8 @@ interface EmblemsState {
 
 // --- 2. تحديد الحالة الأولية (Initial State) ---
 const initialState: EmblemsState = {
-  data: [],
-  status: "idle",
+  data: bundledEmblems as unknown as Emblem[],
+  status: "succeeded",
   error: null,
   lastSync: null,
 };

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { bundledEquipment } from "../../assets/data";
 
 type LocalizedText = { [languageCode: string]: string };
 
@@ -103,8 +104,9 @@ interface EquipmentState {
 }
 
 const initialState: EquipmentState = {
-  data: [],
-  status: "idle",
+  data: bundledEquipment as unknown as Equipment[],
+  // الداتا المدمجة جاهزة، فمفيش حالة «لسه بيحمّل» في أول فتحة.
+  status: "succeeded",
   error: null,
   lastSync: null,
 };

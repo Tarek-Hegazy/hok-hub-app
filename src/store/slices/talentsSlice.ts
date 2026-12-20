@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { bundledTalents } from "../../assets/data";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
 type LocalizedText = { [languageCode: string]: string };
@@ -35,8 +36,8 @@ interface TalentsState {
 
 // --- 2. تحديد الحالة الأولية (Initial State) ---
 const initialState: TalentsState = {
-  data: [],
-  status: "idle",
+  data: bundledTalents as unknown as Talent[],
+  status: "succeeded",
   error: null,
   lastSync: null,
 };

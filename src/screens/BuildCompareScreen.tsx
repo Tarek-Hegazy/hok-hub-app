@@ -5,6 +5,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { supabase } from "../lib/supabaseClient";
 import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
+import { bundledEquipment } from "../assets/data";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useTheme } from "../context/ThemeContext";
@@ -23,7 +24,9 @@ const ar = (v: LocalizedName | undefined) => (typeof v === "string" ? v : (v?.ar
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
-  const [items, setItems] = useState<Item[]>([]);
+  // السنابشوت المدمج: الشاشة مليانة من أول فتحة حتى من غير نت. الكاش
+  // المحلي (الأحدث) بياخد الأولوية عليه، والسيرفر بياخد الأولوية على الاتنين.
+  const [items, setItems] = useState<Item[]>(bundledEquipment as unknown as Item[]);
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);

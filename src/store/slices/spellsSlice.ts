@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient"; // تأكد من أن المسار صحيح
+import { bundledSpells } from "../../assets/data";
 
 // --- 1. تعريف شكل البيانات (Interfaces) ---
 type LocalizedText = { [languageCode: string]: string };
@@ -28,8 +29,8 @@ interface SpellsState {
 
 // --- 2. تحديد الحالة الأولية (Initial State) ---
 const initialState: SpellsState = {
-  data: [],
-  status: "idle",
+  data: bundledSpells as unknown as Spell[],
+  status: "succeeded",
   error: null,
   lastSync: null,
 };

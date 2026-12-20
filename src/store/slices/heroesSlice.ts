@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
 import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
+import { bundledHeroes } from "../../assets/data";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide {
@@ -115,7 +116,8 @@ interface HeroesState {
   lastSync: string | null;
 }
 const initialState: HeroesState = {
-  data: [],
+  // السنابشوت المدمج: الأبطال موجودين من أول فتحة حتى من غير نت.
+  data: bundledHeroes as unknown as Hero[],
   details: {},
   detailStatus: {},
   status: "idle",
