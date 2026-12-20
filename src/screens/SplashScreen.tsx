@@ -1,45 +1,12 @@
-import React, { useMemo } from "react";
-import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
-import { useTheme } from "../context/ThemeContext";
-import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
-import AppLogo from "../components/shared/AppLogo";
+import React from "react";
 
+import StartupSplash from "../components/shared/StartupSplash";
+
+/**
+ * شاشة «التحميل» اللي بيستخدمها الراوتر. بترسم نفس شاشة الافتتاح الموحّدة
+ * (لوجو + لودينج + ذكر) عشان المسار من الافتتاح للتطبيق يبقى شاشة واحدة
+ * بألوان الثيم، من غير شاشة فاضية في النص.
+ */
 export default function SplashScreen() {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-    <View style={styles.container}>
-      <AppLogo size={160} />
-      <ActivityIndicator color={theme.primary} size="small" style={styles.spinner} />
-      <Text style={styles.text}>جاري التحميل...</Text>
-      {/* جملة الذكر تحت سطر التحميل، بألوان الثيم في الوضعين. */}
-      <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
-    </View>
-  );
+  return <StartupSplash />;
 }
-
-const createStyles = (theme: ThemeColors) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.background,
-    },
-    logo: { width: 160, height: 160, resizeMode: "contain", borderRadius: 80 },
-    spinner: { marginTop: 24 },
-    // سطر التحميل يفضل أوضح من جملة الذكر، فبيبقى أكبر واحد بالخط العريض.
-    text: { ...TYPOGRAPHY.body, fontSize: 16, color: theme.textSecondary, marginTop: 12 },
-    dhikr: {
-      ...TYPOGRAPHY.bodySmall,
-      // كانت ~11.5 وطلعت صغيرة على الشاشة؛ 15 مع الحفاظ على الترتيب.
-      fontSize: 15,
-      lineHeight: 22,
-      color: theme.primary,
-      marginTop: 10,
-      opacity: 0.92,
-      textAlign: "center",
-      writingDirection: "rtl",
-    },
-  });

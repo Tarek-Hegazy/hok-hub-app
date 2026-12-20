@@ -125,6 +125,16 @@ export default function RootNavigator() {
   // ٩٠ يوم خمول = خروج تلقائي (مفيش PIN/بصمة).
   useSessionPolicy(Boolean(session?.user));
   const profileRetries = React.useRef(0);
+  // سقف لفحص الجلسة: قراءة الجلسة من التخزين ممكن تعلق (تزامن مع تخزين
+  // redux-persist)، وكان التطبيق يفضل على شاشة الافتتاح للأبد. بعد ٨ ثواني
+  // بنكمّل كزائر — والشاشات بتعيد الفحص من الشبكة أصلًا.
+  useEffect(() => {
+    if (isInitialized) return;
+    const timer = setTimeout(() => {
+      dispatch(setSession(null));
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [isInitialized, dispatch]);
   // (لينك استعادة كلمة المرور بيرجع بجلسة استعادة، فبنعرض شاشة كلمة مرور جديدة)
   const [recoveryMode, setRecoveryMode] = useState(readRecoveryFlag);
 

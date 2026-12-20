@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useRef, useState, useContext, ReactNode } from "react";
-import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
@@ -13,6 +13,8 @@ interface ThemeContextType {
   theme: ThemeColors;
   mode: ResolvedThemeMode;
   preference: ThemeModePreference;
+  /** اتقرأ وضع الثيم من التخزين؟ (أول فريم بيستخدم وضع النظام لحد ما يتقرأ) */
+  themeReady: boolean;
   setThemeMode: (mode: ThemeModePreference) => void;
   toggleTheme: () => void;
 }
@@ -22,13 +24,19 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const systemMode = useColorScheme();
-  // Dark is the app default. "system" and "light" are opt-ins from settings.
-  const [preference, setPreference] = useState<ThemeModePreference>("dark");
+  // وضع النظام هو أول تقدير لحد ما الوضع المحفوظ يتقرأ من التخزين: أول فريم
+  // بيطلع بلون الجهاز بدل ما يطلع غامق دايمًا، فمفيش فريم غامق لمستخدم اللايت.
+  const [preference, setPreference] = useState<ThemeModePreference>("system");
   const [preferenceLoaded, setPreferenceLoaded] = useState(false);
   const preferenceChangedByUser = useRef(false);
 
   useEffect(() => {
     let active = true;
+    // سقف انتظار: قراءة التخزين لو علّقت (مش المفروض، لكن حصل) مش تعلّق
+    // التطبيق على شاشة الافتتاح — بعد ثانية بنكمل بوضع النظام.
+    const fallback = setTimeout(() => {
+      if (active) setPreferenceLoaded(true);
+    }, 1000);
     AsyncStorage.getItem(THEME_PREFERENCE_KEY)
       .then((stored) => {
         if (!active) return;
@@ -45,6 +53,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       });
     return () => {
       active = false;
+      clearTimeout(fallback);
     };
   }, []);
 
@@ -79,19 +88,14 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       () => undefined,
     );
   }, [theme.background, mode]);
-  const value = { theme, mode, preference, setThemeMode, toggleTheme };
-
-  // الثيم بيتقرأ من التخزين بشكل async، وأول فريم كان بيترسم بالدارك دايمًا
-  // (الافتراضي) وبعدين يقلب للايت — فاللايت كان بيبان فيه سكلتون غامق لحظة
-  // التحميل. بنحجب الشجرة كلها لحد ما الثيم يتعرف، فأي شاشة بترسم صح من أول
-  // فريم. الشاشة اللي بتظهر مكانها نفس شاشة تحميل الخطوط (خلفية غامقة + سبينر).
-  if (!preferenceLoaded) {
-    return (
-      <View style={gateStyles.loading}>
-        <ActivityIndicator color={darkColors.primary} size="large" />
-      </View>
-    );
-  }
+  const value = {
+    theme,
+    mode,
+    preference,
+    themeReady: preferenceLoaded,
+    setThemeMode,
+    toggleTheme,
+  };
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
@@ -105,12 +109,3 @@ export const useTheme = () => {
 
   return context;
 };
-
-const gateStyles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: darkColors.background,
-  },
-});

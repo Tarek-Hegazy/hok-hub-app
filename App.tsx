@@ -62,24 +62,24 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
-import React, { Component, ErrorInfo, ReactNode, useEffect } from "react";
+import React, { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
 import OfflineAppBar from "./src/components/shared/OfflineAppBar";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
-import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
-import { darkColors, lightColors } from "./src/theme/theme";
+import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError } from "./src/lib/errorLog";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
+import StartupSplash from "./src/components/shared/StartupSplash";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
 import ReconnectToast from "./src/components/shared/ReconnectToast";
 import ContentRealtime from "./src/components/shared/ContentRealtime";
@@ -326,6 +326,24 @@ I18nManager.allowRTL(false);
 I18nManager.forceRTL(false);
 
 export default function App() {
+  return (
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <ThemeProvider>
+          <AppShell />
+        </ThemeProvider>
+      </Provider>
+    </AppErrorBoundary>
+  );
+}
+
+/**
+ * بوابة التشغيل: شاشة افتتاح واحدة (بألوان الثيم) لحد ما كل حاجة تبقى جاهزة —
+ * الخطوط، استرجاع التخزين، ووضع الثيم. كل شرط له سقف انتظار، فمفيش حالة
+ * يقدر التطبيق يعلّق فيها على شاشة فاضية للأبد (ده كان بيحصله ويحتاج ريستارت).
+ */
+function AppShell() {
+  const { themeReady } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
     [APP_FONT.regular]: APP_FONT_ASSETS.regular,
     [APP_FONT.medium]: APP_FONT_ASSETS.medium,
@@ -333,35 +351,43 @@ export default function App() {
     [APP_FONT.bold]: APP_FONT_ASSETS.bold,
     ...APP_FONT_ALIASES,
   });
+  const [fontTimeout, setFontTimeout] = useState(false);
+  const [rehydrated, setRehydrated] = useState(() => persistor.getState().bootstrapped);
 
-  if (!fontsLoaded && !fontError) {
-    return (
-      <View style={startupStyles.loading}>
-        <ActivityIndicator color={darkColors.primary} size="large" />
-      </View>
-    );
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => setFontTimeout(true), 6000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (persistor.getState().bootstrapped) {
+      setRehydrated(true);
+      return;
+    }
+    const unsubscribe = persistor.subscribe(() => {
+      if (persistor.getState().bootstrapped) setRehydrated(true);
+    });
+    // التخزين لو ماستجابش (قراءة علّقت أو الملف اتخرب) بنكمل من غير الكاش
+    // بدل ما نفضل على شاشة فاضية — الشاشات بتجيب داتا من الشبكة أصلًا.
+    const timer = setTimeout(() => setRehydrated(true), 4000);
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  const ready = (fontsLoaded || Boolean(fontError) || fontTimeout) && rehydrated && themeReady;
+  if (!ready) return <StartupSplash />;
 
   return (
-    <AppErrorBoundary>
-      <Provider store={store}>
-        <PersistGate
-          loading={<View style={{ flex: 1, backgroundColor: darkColors.background }} />}
-          persistor={persistor}
-        >
-          <ThemeProvider>
-            <SafeAreaProvider>
-              {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
-              <HeroPrefetch />
-              <ContentRealtime />
-              <ImageConfirmProvider>
-                <AppContent />
-              </ImageConfirmProvider>
-            </SafeAreaProvider>
-          </ThemeProvider>
-        </PersistGate>
-      </Provider>
-    </AppErrorBoundary>
+    <SafeAreaProvider>
+      {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
+      <HeroPrefetch />
+      <ContentRealtime />
+      <ImageConfirmProvider>
+        <AppContent />
+      </ImageConfirmProvider>
+    </SafeAreaProvider>
   );
 }
 
@@ -411,22 +437,6 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, AppErrorBounda
 }
 
 const startupStyles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: darkColors.background,
-    gap: 24,
-  },
-  loadingLogo: {
-    width: 120,
-    height: 120,
-  },
-  loadingText: {
-    color: lightColors.textPrimary,
-    fontFamily: APP_FONT.regular,
-    fontSize: 16,
-  },
   error: {
     flex: 1,
     alignItems: "center",
