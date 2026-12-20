@@ -15,9 +15,12 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
+import PageHeader from "../components/shared/PageHeader";
+import Constants from "expo-constants";
 
-// نفس رقم الإصدار اللي في app.json — بيتحدث معاه في نفس الكوميت.
-const APP_VERSION = "1.0.1";
+// الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
+// 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.
+const APP_VERSION = Constants.expoConfig?.version ?? "—";
 
 // الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
 // بقت المدخل الطبيعي لها.
@@ -114,6 +117,9 @@ export default function AboutScreen() {
 
   return (
     <View style={styles.root}>
+      {/* هيدر موحّد زي باقي الشاشات — قبل كده كانت بتاخد هيدر الـnavigator
+          وكان شكله مختلف عن التطبيق كله. */}
+      <PageHeader title="عن التطبيق" />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}

@@ -29,6 +29,11 @@ const json = (body: unknown, status = 200) =>
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 
+// صورة الإشعار الكبيرة: Expo Push بيدعم richContent.image، والملف ده متاح
+// على دومين التطبيق نفسه (public/logo.png بيتنشر مع نسخة الويب)، فمفيش رابط
+// مؤقت ولا محتاج نرفع الصورة على أي مكان تاني.
+const NOTIFICATION_IMAGE_URL = "https://hok-hub-app.vercel.app/logo.png";
+
 // نفس مفاتيح التفضيلات اللي في التطبيق (src/lib/notificationPrefs.ts).
 const KIND_TO_COLUMN: Record<string, string> = {
   teamMessages: "team_messages",
@@ -157,6 +162,8 @@ Deno.serve(async (req) => {
       body,
       sound: "default",
       data: { type: kind, deeplink: deeplink ?? undefined },
+      // الصورة الكبيرة جنب نص الإشعار.
+      richContent: { image: NOTIFICATION_IMAGE_URL },
     }));
     try {
       const response = await fetch(EXPO_PUSH_URL, {

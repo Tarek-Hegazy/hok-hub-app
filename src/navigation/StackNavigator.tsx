@@ -101,7 +101,7 @@ export default function StackNavigator() {
         />
 
         {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
-        <Stack.Screen name="About" component={AboutScreen} options={{ title: "عن التطبيق" }} />
+        <Stack.Screen name="About" component={AboutScreen} options={{ headerShown: false }} />
         <Stack.Screen
           name="NotificationsSettings"
           component={NotificationsSettingsScreen}

@@ -19,6 +19,8 @@ import { MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { NOTIFICATION_KINDS, NotificationKind } from "../../lib/notificationPrefs";
 import { logAppError } from "../../lib/errorLog";
+import PageHeader from "../../components/shared/PageHeader";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface SendResult {
   sent: number;
@@ -31,6 +33,7 @@ interface SendResult {
 export default function AdminPushScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const insets = useSafeAreaInsets();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [deeplink, setDeeplink] = useState("");
@@ -106,8 +109,15 @@ export default function AdminPushScreen() {
   }, [body, deeplink, kind, sending, title]);
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.title}>إشعار جماعي</Text>
+    // الشاشة كانت بتبدأ بـScrollView على طول من غير خلفية ولا هيدر، فالنص
+    // الأبيض كان بيقع على أبيض في الدارك، والمساحة تحت أزرار النظام كانت
+    // من غير خلفية. الخلفية بقت من الثيم والهيدر موحّد.
+    <View style={styles.root}>
+      <PageHeader title="إشعار جماعي" />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
+        showsVerticalScrollIndicator={false}
+      >
       <Text style={styles.subtitle}>
         بيتبعت لكل الأجهزة المسجلة اللي مفعّلة نوع الإشعار المختار. اللي قافل النوع مش هيوصله.
       </Text>
@@ -206,11 +216,13 @@ export default function AdminPushScreen() {
         </View>
       )}
     </ScrollView>
+    </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    root: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.md, paddingBottom: 48 },
     title: {
       fontFamily: APP_FONT.bold,
