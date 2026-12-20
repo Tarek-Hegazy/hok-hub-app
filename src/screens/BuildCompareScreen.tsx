@@ -44,8 +44,12 @@ export default function BuildCompareScreen() {
       .select("id,name,image_url,cost,attributes")
       .then(({ data }) => {
         const rows = (data as Item[]) || [];
-        setItems(rows);
-        if (rows.length) void saveCache(CACHE_KEYS.buildCompareItems, rows);
+        // أوفلاين بيرجع [] — وماكنش مسموح يمسح اللي جاي من الكاش. كان
+        // setItems([]) بيفضّي القايمة فالشاشة تقول «مفيش اتصال» والكاش مليان.
+        if (rows.length) {
+          setItems(rows);
+          void saveCache(CACHE_KEYS.buildCompareItems, rows);
+        }
       });
   }, []);
 
