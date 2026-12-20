@@ -13,11 +13,17 @@ interface Props {
   text?: string;
 }
 
-const LOADER_SIZE = 60;
-const LOGO_SIZE = LOADER_SIZE * 0.6;
+const LOADER_SIZE = 64;
+// اللوجو كان 36 جوه حلقة 60 (فراغ 10px حوالينه) — بقى 46 فالحلقة بقت حواليه
+// فعلاً (فراغ ~7px).
+const LOGO_SIZE = LOADER_SIZE * 0.72;
 const STROKE_WIDTH = 4;
 const RADIUS = (LOADER_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+// معرّف فريد لكل نسخة: كان ثابت "grad" — ولما أكتر من لودر بيتحطوا في نفس
+// الشجرة، مرجع الـgradient بيضيع وبيترسم رمادي مكانه.
+let loaderGradientSeq = 0;
 
 const Spinner = ({
   theme,
@@ -27,6 +33,7 @@ const Spinner = ({
   styles: ReturnType<typeof createStyles>;
 }) => {
   const spinValue = useRef(new Animated.Value(0)).current;
+  const gradientId = useRef(`loaderGrad${++loaderGradientSeq}`).current;
 
   useEffect(() => {
     Animated.loop(
@@ -55,10 +62,10 @@ const Spinner = ({
       >
         <Svg width={LOADER_SIZE} height={LOADER_SIZE} viewBox={`0 0 ${LOADER_SIZE} ${LOADER_SIZE}`}>
           <Defs>
-            <LinearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
               <Stop offset="0%" stopColor={theme.accent} stopOpacity="1" />
-              <Stop offset="70%" stopColor={theme.primary} stopOpacity="0.8" />
-              <Stop offset="100%" stopColor={theme.primary} stopOpacity="0" />
+              <Stop offset="55%" stopColor={theme.primary} stopOpacity="1" />
+              <Stop offset="100%" stopColor={theme.primary} stopOpacity="0.15" />
             </LinearGradient>
           </Defs>
           <Circle
@@ -68,13 +75,13 @@ const Spinner = ({
             stroke={theme.separator}
             strokeWidth={STROKE_WIDTH - 1}
             fill="transparent"
-            opacity={0.3}
+            opacity={0.22}
           />
           <Circle
             cx={LOADER_SIZE / 2}
             cy={LOADER_SIZE / 2}
             r={RADIUS}
-            stroke="url(#grad)"
+            stroke={`url(#${gradientId})`}
             strokeWidth={STROKE_WIDTH}
             fill="transparent"
             strokeDasharray={`${CIRCUMFERENCE * 0.4} ${CIRCUMFERENCE * 0.6}`}
