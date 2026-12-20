@@ -48,7 +48,6 @@ export default function ProfileMenuList({ theme }: Props) {
   const isAdmin = useSelector(
     (state: RootState) => state.profile.profile?.account_type === "ADMIN",
   );
-  const isLoggedIn = useSelector((state: RootState) => !!state.auth.session);
   const strings = useUiStrings(PROFILE_STRINGS);
   const styles = createStyles(theme);
 
@@ -72,16 +71,6 @@ export default function ProfileMenuList({ theme }: Props) {
         >
           <Ionicons name="stats-chart-outline" size={19} color={theme.primary} />
           <Text style={styles.menuItemText}>لوحة الأدمن</Text>
-        </TouchableOpacity>
-      )}
-      {isLoggedIn && (
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => navigation.navigate("ChangePassword")}
-          accessibilityRole="button"
-        >
-          <Ionicons name="lock-closed-outline" size={19} color={theme.primary} />
-          <Text style={styles.menuItemText}>تغيير كلمة المرور</Text>
         </TouchableOpacity>
       )}
       {LINKS.map(({ route, label, labelKey, icon }) => (
