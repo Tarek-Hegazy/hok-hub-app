@@ -1,147 +1,171 @@
 // src/components/shared/OfflineAppBar.tsx
 //
-// شريط «لا يوجد اتصال» على مستوى التطبيق كله: بيظهر فوق كل الشاشات مرة واحدة.
-// قبل كده الرسالة كانت موجودة في ٧ شاشات بس من ٦٠.
+// «لا يوجد اتصال» كبيل عائم فوق التاب بار — على مستوى التطبيق كله مرة واحدة.
 //
-// ملاحظة: ده مش بديل لـOfflineBanner الأصلي (الشريط المتحرك اللي بيطلع من تحت
-// في مشغل الفيديو) — ده مكون تاني جانب، والاتنين شغالين.
-//
-// شريط رفيع أعلى الشاشة بيظهر بس لما الجهاز يبقى مش متصل. قبل كده رسالة
-// «لا يوجد اتصال» كانت متغطية في ٧ شاشات من ٦٠، والباقي بيبان كأنه فاضي أو
-// معلّق. الشريط ده بيلزم كل الشاشات مرة واحدة من غير ما نلمس ستين ملف.
+// قبل كده كان شريط في التدفق أعلى الشاشة: بيزحزح المحتوى، وبياخد مساحة شريط
+// الحالة، والهيدرين كانوا بيحسبوا نفس المساحة مرتين. دلوقتي بقى عائم:
+// - مابياخدش أي مساحة ومابيزحزش حاجة، ومفيش قفزة لما يظهر أو يختفي.
+// - نفس مكانUpdatePill (فوق التاب بار)، ولما الاتنين يظهروا بيتستاك فوق بعض
+//   بفاصل صغير بدل ما يتغطّوا.
+// - نص قصير + «جرّب تاني» + «✕» يقفله. القفل بيفضل شغال لحد ما الاتصال يرجع
+//   فعلًا، وبعدها بيتصفّر عشان انقطاع جديد يظهر تاني.
 
-import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, PanResponder } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { isServerDegraded, runRetry, subscribeNetworkHealth } from "../../lib/networkHealth";
-import { setOfflineBarVisible } from "../../lib/offlineBarState";
+import { getOtaStatus, subscribeOtaStatus, type OtaStatus } from "../../lib/otaUpdate";
+
+/** ارتفاع البيل التاني (تحديث التطبيق) + الفاصل بينهم. */
+const STACK_GAP = 8;
+const UPDATE_PILL_HEIGHT = 32;
 
 export default function OfflineAppBar() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const isConnected = useNetworkStatus();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [serverDown, setServerDown] = React.useState(isServerDegraded());
+  const [serverDown, setServerDown] = useState(isServerDegraded());
 
-  React.useEffect(() => subscribeNetworkHealth(setServerDown), []);
+  useEffect(() => subscribeNetworkHealth(setServerDown), []);
 
-  // الشريط بيظهر في حالتين مختلفتين: النت مقطوع عند الجهاز، أو النت واصل
-  // والطلبات بترجع فشل (سيرفر واقع) — والتانية كان المستخدم بيفضل من غير أي
-  // إشارة خالص.
+  // بيل التحديث لو ظاهر، بنستاك فوقه.
+  const [otaStatus, setOtaStatus] = useState<OtaStatus>(getOtaStatus());
+  useEffect(() => subscribeOtaStatus(setOtaStatus), []);
+  const updatePillVisible = otaStatus === "downloading" || otaStatus === "ready";
+
+  // الشريط بيظهر في حالتين: النت مقطوع عند الجهاز، أو النت واصل والطلبات
+  // بترجع فشل (سيرفر واقع).
   const offline = isConnected === false;
-  // المستخدم يقدر يقفل الشريط (بالضغط عليه أو بالسحب لفوق) عشان مايفضلش واخد
-  // جزء من الشاشة للأبد. الإغلاق بيترجع يتصفّر أول ما حالة الاتصال تتغيّر،
-  // فأي انقطاع جديد بيظهر الشريط من تاني.
-  const [dismissed, setDismissed] = React.useState(false);
-  const stateKey = offline ? "offline" : serverDown ? "server" : "ok";
-  React.useEffect(() => {
-    setDismissed(false);
-  }, [stateKey]);
+  const active = isConnected !== null && (offline || serverDown);
 
-  // سحب لفوق = إغلاق.
-  const swipeUp = React.useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_e, g) => g.dy < -6 && Math.abs(g.dy) > Math.abs(g.dx),
-        onPanResponderRelease: (_e, g) => {
-          if (g.dy < -18) setDismissed(true);
-        },
-      }),
-    [],
-  );
+  // القفل: بيفضل مخفي لحد ما الاتصال يرجع فعلًا (مش مجرد تغيير في الحالة).
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    if (isConnected === true && !serverDown) setDismissed(false);
+  }, [isConnected, serverDown]);
 
-  const shown = isConnected !== null && (offline || serverDown) && !dismissed;
+  const shown = active && !dismissed;
 
-  // الهيدرين بيقروا الحالة دي عشان مايحسبوش مساحة شريط الحالة مرتين.
-  React.useEffect(() => {
-    setOfflineBarVisible(shown);
-    return () => setOfflineBarVisible(false);
-  }, [shown]);
+  // الظهور والاختفاء بحركة ناعمة: بنسيب المكون مركّب لحد ما حركة الخروج تخلص.
+  const [mounted, setMounted] = useState(shown);
+  const anim = useRef(new Animated.Value(shown ? 1 : 0)).current;
+  useEffect(() => {
+    if (shown) {
+      setMounted(true);
+      Animated.timing(anim, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+      return;
+    }
+    Animated.timing(anim, { toValue: 0, duration: 180, useNativeDriver: true }).start(
+      ({ finished }) => {
+        if (finished) setMounted(false);
+      },
+    );
+  }, [shown, anim]);
 
-  // null = لسه بيتحقق؛ بنسكت في الحالة دي عشان مايظهرش شريط كاذب عند الفتح.
-  if (!shown) return null;
+  if (!mounted) return null;
+
+  const bottom =
+    insets.bottom +
+    TAB_BAR_HEIGHT +
+    SPACING.md +
+    (updatePillVisible ? UPDATE_PILL_HEIGHT + STACK_GAP : 0);
 
   return (
-    <View
-      // الخلفية بتغطي شريط الحالة (زي ما هو عاجبه)، والمحتوى بيبدأ تحته:
-      // كان paddingTop = ٣٠٪ من الـinset فالنص والزرار كانوا ورا شريط الحالة.
-      style={[styles.bar, { paddingTop: insets.top + 4 }]}
-      {...swipeUp.panHandlers}
-      accessibilityRole="button"
-      accessibilityLabel="إغلاق شريط عدم الاتصال"
+    <Animated.View
+      pointerEvents="box-none"
+      style={[
+        styles.wrap,
+        {
+          bottom,
+          opacity: anim,
+          transform: [
+            { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
+          ],
+        },
+      ]}
     >
-      <TouchableOpacity
-        onPress={() => setDismissed(true)}
-        accessibilityRole="button"
-        accessibilityLabel="إغلاق"
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={styles.close}
-      >
-        <Ionicons name="close" size={14} color={theme.onPrimary} />
-      </TouchableOpacity>
-      <Ionicons
-        name={offline ? "cloud-offline-outline" : "warning-outline"}
-        size={13}
-        color={theme.onPrimary}
-      />
-      <Text style={styles.text}>
-        {offline
-          ? "لا يوجد اتصال بالإنترنت — بعض البيانات مش هتتحدّث"
-          : "السيرفر مش بيرد دلوقتي — جرّب تحديث الصفحة بعد شوية"}
-      </Text>
-      <TouchableOpacity
-        onPress={runRetry}
-        style={styles.retry}
-        accessibilityRole="button"
-        accessibilityLabel="جرّب تاني"
-      >
-        <Text style={styles.retryText}>جرّب تاني</Text>
-      </TouchableOpacity>
-    </View>
+      <View style={styles.pill}>
+        <Ionicons
+          name={offline ? "cloud-offline-outline" : "warning-outline"}
+          size={14}
+          color={theme.onError}
+        />
+        <Text style={styles.text}>{offline ? "لا يوجد اتصال" : "السيرفر مش بيرد"}</Text>
+        <TouchableOpacity
+          onPress={runRetry}
+          style={styles.retry}
+          accessibilityRole="button"
+          accessibilityLabel="جرّب تاني"
+        >
+          <Text style={styles.retryText}>جرّب تاني</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setDismissed(true)}
+          accessibilityRole="button"
+          accessibilityLabel="إغلاق"
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.close}
+        >
+          <Ionicons name="close" size={13} color={theme.onError} />
+        </TouchableOpacity>
+      </View>
+    </Animated.View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    bar: {
-      // شريط في التدفق مش overlay: لو كان absolute كان هيغطي هيدر الشاشة
-      // وزرار الرجوع تحته.
+    wrap: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      alignItems: "center",
+      zIndex: 30,
+    },
+    pill: {
+      // RTL: الأيقونة على اليمين، وبعدها النص، والزرار، وآخر حاجة «✕».
       flexDirection: "row-reverse",
       alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingBottom: 5,
-      paddingHorizontal: 10,
+      gap: 8,
+      maxWidth: "92%",
+      paddingHorizontal: SPACING.md,
+      paddingVertical: 7,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.error,
       backgroundColor: theme.error,
-    },
-    retry: {
-      marginHorizontal: 6,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 6,
-      borderWidth: 1,
-      borderColor: theme.onPrimary,
-    },
-    retryText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 10.5,
-      color: theme.onPrimary,
-    },
-    close: {
-      marginHorizontal: 4,
-      paddingHorizontal: 4,
-      paddingVertical: 2,
+      shadowColor: theme.error,
+      shadowOpacity: 0.28,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 8,
     },
     text: {
       fontFamily: APP_FONT.semibold,
-      fontSize: 11,
-      color: theme.onPrimary,
+      fontSize: 12,
+      color: theme.onError,
       writingDirection: "rtl",
-      textAlign: "center",
+      textAlign: "right",
     },
+    retry: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.onError,
+    },
+    retryText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11,
+      color: theme.onError,
+      writingDirection: "rtl",
+    },
+    close: { paddingHorizontal: 2 },
   });
