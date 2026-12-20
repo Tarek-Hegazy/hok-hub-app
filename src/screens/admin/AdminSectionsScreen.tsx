@@ -52,7 +52,7 @@ interface SectionDef {
 const SECTIONS: SectionDef[] = [
   {
     permissionKey: "ui.edit_carousel",
-    editKey: "carousel.edit",
+    editKey: "ui.edit_carousel",
     editorRoute: "AdminCarousel",
     title: "كاروسيل الرئيسية",
     description: "الصور والباندجات اللي بتتحرك فوق في الرئيسية",
@@ -60,7 +60,7 @@ const SECTIONS: SectionDef[] = [
   },
   {
     permissionKey: "ui.edit_tierlist",
-    editKey: "tierlist.edit",
+    editKey: "ui.edit_tierlist",
     editorRoute: "AdminTierList",
     title: "تير ليست",
     description: "ترتيب الأبطال في تير ليست الموسم",
@@ -68,7 +68,7 @@ const SECTIONS: SectionDef[] = [
   },
   {
     permissionKey: "ui.edit_heroes",
-    editKey: "heroes.edit",
+    editKey: "ui.edit_heroes",
     editorRoute: "AdminHeroContent",
     title: "محتوى الأبطال",
     description: "بيانات الأبطال والمهارات والبيلدات",
@@ -76,7 +76,7 @@ const SECTIONS: SectionDef[] = [
   },
   {
     permissionKey: "ui.edit_sections",
-    editKey: "sections.edit",
+    editKey: "ui.edit_sections",
     title: "الأقسام",
     description: "كروت «استكشف الأقسام» اللي في الرئيسية",
     icon: "grid-outline",

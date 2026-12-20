@@ -1,6 +1,6 @@
 // src/screens/admin/AdminHeroContentScreen.tsx
 //
-// «تعديل محتوى الأبطال»: الأدمن والمشرف (بمفتاح heroes.edit) يعدّلوا أي نص
+// «تعديل محتوى الأبطال»: الأدمن والمشرف (بمفتاح ui.edit_heroes) يعدّلوا أي نص
 // ظاهر في صفحة البطل — الاسم واللقب والوصف وأسلوب اللعب، المهارات ووصفها،
 // فيديوهات الشرح، الأدوار والمسارات والصعوبة، والتلميحات (لحظات القوة،
 // الأخطاء الشائعة، امتى تختاره/تتجنبه، القوة والضعف).
@@ -191,7 +191,7 @@ export default function AdminHeroContentScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
-  const canEdit = useHasPermission("heroes.edit");
+  const canEdit = useHasPermission("ui.edit_heroes");
   const route = useRoute<RouteProp<Record<string, { heroId?: string } | undefined>, string>>();
   const requestedHeroId: string | undefined = route?.params?.heroId
     ? String(route.params.heroId)
@@ -235,7 +235,7 @@ export default function AdminHeroContentScreen() {
       const userId = data?.session?.user?.id;
       if (!userId) return;
       const grants = await fetchProfilePermissionGrants(userId);
-      if (alive) setPersonalGrant(grants["heroes.edit"] === true);
+      if (alive) setPersonalGrant(grants["ui.edit_heroes"] === true);
     })();
     return () => {
       alive = false;
@@ -494,7 +494,7 @@ export default function AdminHeroContentScreen() {
         <View style={styles.lockedBox}>
           <Ionicons name="lock-closed-outline" size={22} color={theme.textMuted} />
           <Text style={styles.lockedText}>
-            نوع حسابك مش عنده صلاحية heroes.edit. الإدارة تقدر تفتحها من «تعديل الصلاحيات».
+            نوع حسابك مش عنده صلاحية ui.edit_heroes. الإدارة تقدر تفتحها من «تعديل الصلاحيات».
           </Text>
         </View>
       </View>
