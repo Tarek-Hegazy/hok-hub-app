@@ -78,6 +78,7 @@ import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError, markLaunchStage } from "./src/lib/errorLog";
+import { hydrateCarouselFromCache } from "./src/store/slices/carouselSlice";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
@@ -344,6 +345,14 @@ export default function App() {
  */
 function AppShell() {
   const { themeReady } = useTheme();
+  const dispatch = useDispatch<AppDispatch>();
+
+  // شرائح الكاروسيل من الكاش قبل أي شبكة: أول فتح أو من غير نت بيعرض آخر
+  // شرائح معروفة بدل مكان فاضي.
+  useEffect(() => {
+    void dispatch(hydrateCarouselFromCache());
+  }, [dispatch]);
+
   const [fontsLoaded, fontError] = useFonts({
     [APP_FONT.regular]: APP_FONT_ASSETS.regular,
     [APP_FONT.medium]: APP_FONT_ASSETS.medium,

@@ -48,6 +48,9 @@ export const CACHE_KEYS = {
   communityEvents: "community-events",
   buildCompareItems: "build-compare-items",
   redeemCodes: "redeem-codes",
+  // شرائح كاروسيل الرئيسية: نص خفيف (روابط + عناوين) عشان أول فتح أوفلاين
+  // يعرض آخر شرائح معروفة بدل ما يرجع للشرائح المدمجة أو مكان فاضي.
+  carousel: "carousel-items",
 } as const;
 
 /** آخر ٥٠ رسالة لكل فريق (الأحدث)، والكاش بيتمسح الأقدم لوحده. */

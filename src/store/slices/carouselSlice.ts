@@ -1,5 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
+import { cacheImageOnView } from "../../lib/imageCache";
 
 export interface CarouselItem {
   id: string;
@@ -67,12 +69,35 @@ export const fetchCarousel = createAsyncThunk(
       throw new Error(error.message);
     }
 
+    const carousel = (data ?? []) as CarouselItem[];
+
+    // الكاش: بنحفظ القايمة الكاملة بس (مش التحديث الجزئي) عشان ما نمسحش
+    // شرائح مش موجودة في الرد. وبننزّل صور كل الشرائح مش الشريحة الظاهرة بس —
+    // الكاروسيل بيرسم شريحة أو اتنين، فالباقي كان بيفضل من غير صورة على الجهاز.
+    if (!lastSyncTimestamp && carousel.length > 0) {
+      void saveCache(CACHE_KEYS.carousel, carousel);
+      carousel.forEach((item) => cacheImageOnView(item.image_url));
+    }
+
     return {
-      carousel: data as CarouselItem[],
+      carousel,
       syncTime: new Date().toISOString(),
     };
   },
 );
+
+/**
+ * بتحمّل آخر شرائح محفوظة قبل أي شبكة. بتتنادى مرة عند بداية التطبيق، فالفتح
+ * البارد أو من غير نت بيعرض نفس الشرائح اللي شافها المستخدم آخر مرة.
+ */
+export const hydrateCarouselFromCache = createAsyncThunk("carousel/hydrate", async () => {
+  const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
+  if (cached && cached.length > 0) {
+    cached.forEach((item) => cacheImageOnView(item.image_url));
+    return cached;
+  }
+  return [] as CarouselItem[];
+});
 
 const carouselSlice = createSlice({
   name: "carousel",
@@ -104,6 +129,14 @@ const carouselSlice = createSlice({
       .addCase(fetchCarousel.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message || "Unknown Error";
+      })
+
+      // الكاش بيملا الفراغ بس: لو الشبكة رجّعت شرائح خلاص، اللي في الذاكرة
+      // هو الأحدث ومش بنستبدله بحاجة أقدم.
+      .addCase(hydrateCarouselFromCache.fulfilled, (state, action) => {
+        if (state.data.length > 0 || action.payload.length === 0) return;
+        state.data = action.payload;
+        if (state.status === "idle") state.status = "succeeded";
       });
   },
 });
