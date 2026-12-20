@@ -7,12 +7,16 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import { RADIUS, BORDER } from "../../theme/layout";
 import type { Hero } from "../../store/slices/heroesSlice";
+import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
 type Skin = { name_en?: string; name_ar?: string; url?: string };
 type Wallpaper = { url?: string; title?: string };
 
 export default function HeroSkinsSection({ hero }: { hero: Hero }) {
   const { theme } = useTheme();
+  // الأزياء والخلفيات أونلاين فقط: مفيش تحميل ولا كاش (مئات الميجابايت).
+  // أوفلاين بنعرض حالة واحدة بدل جاليري صور بديلة.
+  const isConnected = useNetworkStatus();
   const [tab, setTab] = useState<"skins" | "wallpapers">("skins");
   const [selected, setSelected] = useState<{ url: string; name: string } | null>(null);
   const skins: Skin[] = Array.isArray(hero?.hero_skins) ? hero.hero_skins : [];
@@ -23,6 +27,34 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
       ? skins.map((s) => ({ url: s.url || "", name: s.name_ar || s.name_en || "" }))
       : wallpapers.map((w) => ({ url: w.url || "", name: w.title || "" }))
   ).filter((i) => i.url);
+  if (isConnected === false) {
+    return (
+      <CollapsibleSection title="الأزياء والخلفيات">
+        <View
+          style={{
+            paddingVertical: 22,
+            paddingHorizontal: 16,
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <Ionicons name="cloud-offline-outline" size={22} color={theme.textSecondary} />
+          <Text
+            style={{
+              color: theme.textSecondary,
+              fontFamily: APP_FONT.semibold,
+              fontSize: 13,
+              textAlign: "center",
+              writingDirection: "rtl",
+            }}
+          >
+            حاول مرة أخرى بالاتصال بالإنترنت
+          </Text>
+        </View>
+      </CollapsibleSection>
+    );
+  }
+
   return (
     <CollapsibleSection title="الأزياء والخلفيات">
       <View>
