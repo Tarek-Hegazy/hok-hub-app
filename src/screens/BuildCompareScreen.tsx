@@ -27,13 +27,18 @@ export default function BuildCompareScreen() {
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
+  // قراءة الكاش لسه شغالة: من غير العلم ده الشاشة كانت بتطلع «مفيش نت» في أول
+  // لحظة أوفلاين قبل ما الكاش يوصل، مع إن الداتا موجودة على الجهاز.
+  const [cacheLoaded, setCacheLoaded] = useState(false);
   const isConnected = useNetworkStatus();
 
   useEffect(() => {
     // آخر قايمة معدات ناجحة بتتحفظ، عشان المقارنة تفتح من غير نت.
-    void readCache<Item[]>(CACHE_KEYS.buildCompareItems).then((cached) => {
-      if (cached && cached.length) setItems((current) => (current.length ? current : cached));
-    });
+    void readCache<Item[]>(CACHE_KEYS.buildCompareItems)
+      .then((cached) => {
+        if (cached && cached.length) setItems((current) => (current.length ? current : cached));
+      })
+      .finally(() => setCacheLoaded(true));
     supabase
       .from("equipment")
       .select("id,name,image_url,cost,attributes")
@@ -64,8 +69,9 @@ export default function BuildCompareScreen() {
   const ta = useMemo(() => totals(a), [a]);
   const tb = useMemo(() => totals(b), [b]);
 
-  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي.
-  if (isConnected === false && items.length === 0) {
+  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي — بس بعد ما
+  // نتأكد إن الكاش اتقرا فعلاً وفاضي، مش قبل كده.
+  if (cacheLoaded && isConnected === false && items.length === 0) {
     return (
       <ScreenContainer>
         <NoInternetState onRetry={() => undefined} />

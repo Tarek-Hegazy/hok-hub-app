@@ -15,11 +15,15 @@ export default function RedeemCodesSection() {
   const { theme } = useTheme();
   const [codes, setCodes] = useState<Code[]>([]);
   const [loading, setLoading] = useState(true);
-  // آخر قايمة أكواد ناجحة بتتحفظ، عشان الشاشة تفتح من غير نت.
+  // كاش-فيرست: آخر قايمة ناجحة بتتعرض فورًا والسبينر بيقف أول ما الكاش يوصل،
+  // والشبكة بتحدّث في الخلفية. أوفلاين من غير كاش بتبان رسالة واضحة، مش شاشة
+  // فاضية ولا سبينر مالوش آخر.
   useEffect(() => {
-    void readCache<Code[]>(CACHE_KEYS.redeemCodes).then((cached) => {
-      if (cached && cached.length) setCodes((current) => (current.length ? current : cached));
-    });
+    void readCache<Code[]>(CACHE_KEYS.redeemCodes)
+      .then((cached) => {
+        if (cached && cached.length) setCodes((current) => (current.length ? current : cached));
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -29,8 +33,11 @@ export default function RedeemCodesSection() {
       .order("expires_at", { ascending: true, nullsFirst: false })
       .then(({ data }) => {
         const rows = (data as Code[]) || [];
-        setCodes(rows);
-        if (rows.length) void saveCache(CACHE_KEYS.redeemCodes, rows);
+        // فشل الشبكة بيرجّع [] — مش بنمسح بيه اللي جاي من الكاش.
+        if (rows.length) {
+          setCodes(rows);
+          void saveCache(CACHE_KEYS.redeemCodes, rows);
+        }
         setLoading(false);
       });
   }, []);
