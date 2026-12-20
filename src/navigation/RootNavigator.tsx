@@ -305,8 +305,11 @@ export default function RootNavigator() {
             </Stack.Screen>
           ) : null}
           {/* --- الحالة الأولى: التحميل --- */}
-          {recoveryMode ? null : !isInitialized ||
-            splashHold ||
+          {/* فحص الجلسة مش بوابة: الشجرة بتترسم أول ما التخزين المحلي يقرأ
+              (بوابة AppShell)، والجلسة بتتأكد في الخلفية وبتودّي على
+              MainApp/الأونبوردنج أول ما توصل. اللي فاضل هنا حاجتين محليتين:
+              مهلة الافتتاح (ثانيتين) وحالة «مسجل دخول وصفّه ماوصلش». */}
+          {recoveryMode ? null : splashHold ||
             (session && !profile && profileRetries.current < 5) ? (
             <Stack.Screen name="Splash" component={SplashScreen} />
           ) : session && !profile ? (
