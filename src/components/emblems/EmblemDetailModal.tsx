@@ -97,10 +97,12 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
             <ScrollView
               showsVerticalScrollIndicator={false}
               bounces={false}
+              nestedScrollEnabled
+              style={{ flexGrow: 0, flexShrink: 1 }}
               contentContainerStyle={{
                 paddingTop: HEADER_HEIGHT,
                 paddingHorizontal: 14,
-                paddingBottom: 32,
+                paddingBottom: 40,
                 flexGrow: 1,
               }}
             >

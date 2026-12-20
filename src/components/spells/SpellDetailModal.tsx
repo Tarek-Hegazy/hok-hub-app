@@ -66,6 +66,8 @@ export default function SpellDetailModal({ item, onClose }: Props) {
 
             <ScrollView
               showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+              bounces={false}
               style={styles.scroll}
               contentContainerStyle={styles.scrollContent}
             >
@@ -148,6 +150,11 @@ const createStyles = (theme: ThemeColors) =>
     },
     modalSafeArea: {
       width: "100%",
+      // flex: 1 ضروري: من غيره ارتفاع الحاوية بيبقى على قد المحتوى، فـ
+      // maxHeight: "88%" على الكارت مش بيتحسب أصلًا (نسبة من ارتفاع غير
+      // محدد) → الكارت بيطلع أطول من الشاشة وبيتقص بـoverflow، فالمحتوى
+      // اللي تحت مستحيل توصله بالسكرول.
+      flex: 1,
       justifyContent: "center",
       alignItems: "center",
     },
@@ -180,8 +187,9 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.goldHairline,
     },
-    scroll: { flexShrink: 1 },
-    scrollContent: { paddingHorizontal: 14, paddingBottom: 32 },
+    scroll: { flexGrow: 0, flexShrink: 1 },
+    // paddingBottom أكبر عشان آخر كارت مايلزقش في حد المودال.
+    scrollContent: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 40 },
     header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
     heroRow: {
       flexDirection: "row-reverse",

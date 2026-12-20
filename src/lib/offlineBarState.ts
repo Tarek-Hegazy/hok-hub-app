@@ -36,4 +36,6 @@ export function subscribeOfflineBar(listener: Listener): () => void {
 }
 
 /** نسبة مساحة شريط الحالة اللي الهيدر بيحجزها لما شريط الانقطاع ظاهر. */
-export const OFFLINE_HEADER_INSET_RATIO = 0.3;
+// الشريط بقى بياخد ارتفاع شريط الحالة كامل (insets.top)، فالهيدر تحته مش
+// محتاج يحجز أي جزء منه تاني — كان 0.3 وده كان بيضيف فراغ مكرر.
+export const OFFLINE_HEADER_INSET_RATIO = 0;

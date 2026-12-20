@@ -73,7 +73,7 @@ export default function SpellsListScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           // ٧ بدل ١٤: الفراغ بين الهيدر وأول كارت (مسافة خاصة بالشاشة دي).
-          { paddingTop: 7, paddingBottom: bottomPadding },
+          { paddingTop: 3, paddingBottom: bottomPadding },
         ]}
       >
         {status === "failed" ? (

@@ -23,8 +23,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const PENDING_KEY = "hok-cache:ota-pending-download:v1";
 const LAST_CHECK_KEY = "hok-cache:ota-last-check:v1";
-/** مش بنفحص أكتر من مرة كل ١٠ دقايق في نفس اليوم عشان ما نضربش السيرفر. */
-const CHECK_COOLDOWN_MS = 10 * 60 * 1000;
+/** مش بنفحص أكتر من مرة كل دقيقتين عشان ما نضربش السيرفر، لكن الفتحة الجديدة
+ *  بعد نشرة بدقايق لازم تلاقيها — ١٠ دقايق كانت بتخلي «افتح التطبيق» مايفحصش. */
+const CHECK_COOLDOWN_MS = 2 * 60 * 1000;
 
 export type OtaStatus = "idle" | "checking" | "downloading" | "ready" | "error";
 
@@ -175,7 +176,10 @@ export function bindAutoApply(): () => void {
   if (appStateBound) return () => undefined;
   appStateBound = true;
   const subscription = AppState.addEventListener("change", (next) => {
-    if (next === "active" && status === "ready") void applyUpdateNow();
+    // بنطبّق في الحالتين: لما يرجع للواجهة (لو التنزيل خلص وهو جوّه)، وكمان
+    // لما يخرج — فالفتحة اللي بعدها تبقى النسخة الجديدة على طول. قبل كده
+    // كان بيرجع للواجهة بس، فاللي بيفضل جوّه التطبيق مابيشوفش التحديث.
+    if ((next === "active" || next === "background") && status === "ready") void applyUpdateNow();
   });
   return () => {
     appStateBound = false;

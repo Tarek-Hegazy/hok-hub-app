@@ -55,7 +55,11 @@ export default function ArcanaDetailModal({ arcana, onClose }: Props) {
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 28 }}
+            // flexShrink عشان الكارت (maxHeight 80%) يقيّد السكرول بدل ما
+            // المحتوى يفيض بره الكارت ومايتوصلوش.
+            style={{ flexGrow: 0, flexShrink: 1 }}
+            nestedScrollEnabled
+            contentContainerStyle={{ paddingBottom: 40 }}
           >
             <View style={styles.header}>
               <ImageWithFallback uri={arcana.icon_url} style={styles.image} />

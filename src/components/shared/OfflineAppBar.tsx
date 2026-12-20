@@ -68,7 +68,9 @@ export default function OfflineAppBar() {
 
   return (
     <View
-      style={[styles.bar, { paddingTop: Math.round(insets.top * 0.3) + 4 }]}
+      // الخلفية بتغطي شريط الحالة (زي ما هو عاجبه)، والمحتوى بيبدأ تحته:
+      // كان paddingTop = ٣٠٪ من الـinset فالنص والزرار كانوا ورا شريط الحالة.
+      style={[styles.bar, { paddingTop: insets.top + 4 }]}
       {...swipeUp.panHandlers}
       accessibilityRole="button"
       accessibilityLabel="إغلاق شريط عدم الاتصال"
