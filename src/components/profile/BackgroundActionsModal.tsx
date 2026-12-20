@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { userErrorMessage } from "../../lib/userMessages";
 import { Pressable, ImageBackground, StyleSheet, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "../../context/ThemeContext";
@@ -75,7 +76,7 @@ export default function BackgroundActionsModal({ visible, onClose }: Props) {
         Toast.show({
           type: "error",
           text1: "تعذر حفظ الخلفية",
-          text2: getSaveErrorMessage(error),
+          text2: userErrorMessage(error),
         });
       }
     }

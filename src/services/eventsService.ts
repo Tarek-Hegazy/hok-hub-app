@@ -54,26 +54,24 @@ export interface CommunityEventInput {
 
 const VIEWER_KEY_STORAGE = "hokhub:community-event-viewer-key";
 
+import { userErrorMessage } from "../lib/userMessages";
+
 export function formatCommunityError(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  // التفاصيل التقنية (كود Postgres، الرسالة الأصلية، الـdetails) بتتكتب في
+  // الكونسول وسجل الأخطاء — اللي المستخدم بيشوفه جملة عربية بس.
   const value = error && typeof error === "object" ? (error as Record<string, unknown>) : {};
   const code = typeof value.code === "string" ? value.code : "";
-  const message =
-    typeof value.message === "string" ? value.message : String(error ?? "خطأ غير معروف");
-  const details = typeof value.details === "string" ? value.details : "";
-  const hint = typeof value.hint === "string" ? value.hint : "";
-  const prefix =
-    code === "42501"
-      ? "لا تملك صلاحية المشاركة، أو أن الحدث مغلق/منتهي."
-      : code === "42P10"
-        ? "قاعدة البيانات لا تحتوي قيد الرد الواحد (event_id, user_id). طبّق ترحيلات الأحداث ثم أعد المحاولة."
-        : code === "23502"
-          ? "هناك حقل مطلوب غير موجود في جدول المشاركات."
-          : code === "PGRST204" || code === "42703"
-            ? "مخطط جدول المشاركات غير محدث. طبّق ترحيلات الأحداث ثم أعد المحاولة."
-            : "تعذر إكمال طلب قاعدة البيانات.";
-  const diagnostic = [code && `(${code})`, message, details, hint].filter(Boolean).join(" — ");
-  return `${prefix}${diagnostic ? ` ${diagnostic}` : ""}`;
+  const message = rawMessageOf(error);
+  if (message || code) {
+    console.warn("[community] request failed:", code || "-", message || "-");
+  }
+  return userErrorMessage(error, "تعذر تحميل الأحداث — حاول مرة أخرى");
+}
+
+function rawMessageOf(error: unknown): string {
+  if (error instanceof Error) return error.message ?? "";
+  const value = error && typeof error === "object" ? (error as Record<string, unknown>) : {};
+  return typeof value.message === "string" ? value.message : "";
 }
 
 async function getViewerKey(): Promise<string> {

@@ -1,7 +1,7 @@
 import React, { ComponentProps, useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { BaseToastProps } from "react-native-toast-message";
+import Toast, { BaseToastProps } from "react-native-toast-message";
 
 import { useTheme } from "../../context/ThemeContext";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -39,12 +39,21 @@ export const ToastCard = (props: ToastCardProps) => {
 
   return (
     <View pointerEvents="box-none" style={[styles.card, { borderColor: color }]}>
-      <Ionicons
-        name={icon as ComponentProps<typeof Ionicons>["name"]}
-        size={ICON_SIZE.lg}
-        color={color}
+      {/* الأيقونة بقت زرار إغلاق حقيقي: قبل كده كانت شكل بس، فالتوست كان
+          بيقعد لحد ما الوقت يخلص مهما ضغطت عليه. */}
+      <Pressable
+        onPress={() => Toast.hide()}
+        accessibilityRole="button"
+        accessibilityLabel="إغلاق"
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         style={styles.icon}
-      />
+      >
+        <Ionicons
+          name={icon as ComponentProps<typeof Ionicons>["name"]}
+          size={ICON_SIZE.lg}
+          color={color}
+        />
+      </Pressable>
 
       <View style={styles.textContainer}>
         <Text numberOfLines={1} style={styles.title}>

@@ -5,6 +5,7 @@
 // جدول public.account_type_styles. التحقق من hex والتباين بيحصل قبل الحفظ.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { userErrorMessage } from "../../../lib/userMessages";
 import {
   View,
   Text,
@@ -209,7 +210,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
     setSaving(false);
     if (error) {
       setSaveError(error.message);
-      Toast.show({ type: "error", text1: "الحفظ فشل", text2: error.message });
+      Toast.show({ type: "error", text1: "الحفظ فشل", text2: userErrorMessage(error) });
       return;
     }
     const normalized = rows.map((row) => ({

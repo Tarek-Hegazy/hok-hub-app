@@ -1,6 +1,7 @@
 // src/screens/ProfileScreen.tsx
 
 import React, { useState, useMemo, useEffect } from "react";
+import { userErrorMessage } from "../lib/userMessages";
 import { View, Text, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -144,7 +145,7 @@ export default function ProfileScreen() {
       Toast.show({
         type: "error",
         text1: "خطأ",
-        text2: result.error,
+        text2: userErrorMessage(result.error),
       });
     }
   };
@@ -253,7 +254,7 @@ export default function ProfileScreen() {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: (err as { message?: string })?.message || "فشل تغيير الاسم.",
+        text2: userErrorMessage(err, "فشل تغيير الاسم."),
       });
     } finally {
       setLoading(false);
@@ -302,7 +303,7 @@ export default function ProfileScreen() {
       Toast.show({
         type: "error",
         text1: "حدث خطأ",
-        text2: (err as { message?: string })?.message || "فشل تحدث معلومات اللعب.",
+        text2: userErrorMessage(err, "فشل تحدث معلومات اللعب."),
       });
     } finally {
       setLoading(false);

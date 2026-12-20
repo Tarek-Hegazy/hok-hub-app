@@ -1,4 +1,5 @@
 import { orderMessagesAscending } from "../lib/chat";
+import { userErrorMessage } from "../lib/userMessages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAppActive } from "../lib/appLifecycle";
 
@@ -545,7 +546,7 @@ export default function TeamDetailScreen() {
     setReportTarget(null);
     Toast.show(
       error
-        ? { type: "error", text1: "تعذر إرسال البلاغ", text2: error.message }
+        ? { type: "error", text1: "تعذر إرسال البلاغ", text2: userErrorMessage(error) }
         : { type: "success", text1: "تم إرسال البلاغ للإدارة" },
     );
   };
@@ -586,7 +587,7 @@ export default function TeamDetailScreen() {
   const kick = async (member: TeamMember) => {
     const { error } = await supabase.rpc("kick_team_member", { p_user_id: member.user_id });
     setKickTarget(null);
-    if (error) Toast.show({ type: "error", text1: "تعذر حذف العضو", text2: error.message });
+    if (error) Toast.show({ type: "error", text1: "تعذر حذف العضو", text2: userErrorMessage(error) });
     else Toast.show({ type: "success", text1: "تم حذف العضو" });
     await load();
   };

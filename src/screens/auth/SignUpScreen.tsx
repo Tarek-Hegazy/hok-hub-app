@@ -5,6 +5,7 @@
 // mismatch shows inline, the note about the username, and the terms line.
 
 import React, { useState } from "react";
+import { userErrorMessage } from "../../lib/userMessages";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useFormik } from "formik";
@@ -50,7 +51,7 @@ export default function SignUpScreen() {
         if (error.message.includes("User already registered")) {
           setFieldError("email", "هذا البريد مسجل بالفعل.");
         } else {
-          Toast.show({ type: "error", text1: "خطأ", text2: error.message });
+          Toast.show({ type: "error", text1: "خطأ", text2: userErrorMessage(error) });
         }
       } else if (data.session) {
         dispatch(setSession(data.session));

@@ -1,6 +1,7 @@
 // src/screens/ShopManagementScreen.tsx
 
 import React, { useState, useEffect } from "react";
+import { userErrorMessage } from "../lib/userMessages";
 import {
   View,
   Text,
@@ -250,7 +251,7 @@ export default function ShopManagementScreen() {
       Toast.show({
         type: "error",
         text1: "حدث خطأ فادح",
-        text2: (error as { message?: string })?.message || "فشل حفظ العرض أو رفع الصور",
+        text2: userErrorMessage(error, "فشل حفظ العرض أو رفع الصور"),
       });
     } finally {
       setIsSaving(false);

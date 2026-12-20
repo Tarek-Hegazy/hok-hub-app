@@ -15,7 +15,16 @@ export default function ToastHost() {
 
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.layer]}>
-      <Toast config={toastConfig} topOffset={insets.top + 12} visibilityTime={2500} />
+      {/* ٣ ثواني وبيمشي لوحده، والضغط على التوست نفسه بيقفله فورًا،
+          وزرار الإغلاق (X) بينده Toast.hide() — كله من مكان واحد لكل
+          التوستات في التطبيق. */}
+      <Toast
+        config={toastConfig}
+        topOffset={insets.top + 12}
+        visibilityTime={3000}
+        onPress={() => Toast.hide()}
+        autoHide
+      />
     </View>
   );
 }

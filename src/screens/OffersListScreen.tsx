@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"; // 🔹 1. إضافة useState
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from "react-native";
+import { userErrorMessage } from "../lib/userMessages";
 // 🔹 2. إضافة (useDispatch, AppDispatch, Thunk المسح)
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
@@ -76,7 +77,7 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
       Toast.show({
         type: "error",
         text1: "فشل الحذف",
-        text2: (error as { message?: string })?.message || "حدث خطأ ما",
+        text2: userErrorMessage(error),
       });
     }
   };
