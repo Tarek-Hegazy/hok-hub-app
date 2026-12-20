@@ -306,7 +306,10 @@ const createStyles = (theme: ThemeColors) =>
       gap: 8,
     },
     sendButtonBusy: { opacity: 0.6 },
-    sendButtonText: { fontFamily: APP_FONT.bold, fontSize: 15, color: theme.onPrimaryFill },
+    // لون النص لازم يطابق خلفية الزرار: الخلفية `primary` فاللون `onPrimary`.
+    // كان `onPrimaryFill` (اللون اللي ييجي فوق `primaryFill`) — في اللايت
+    // الأسود على البني = مش مقروء، وفي الدارك كان بالصدفة صح.
+    sendButtonText: { fontFamily: APP_FONT.bold, fontSize: 15, color: theme.onPrimary },
     resultCard: {
       marginTop: SPACING.md,
       borderWidth: 1,
