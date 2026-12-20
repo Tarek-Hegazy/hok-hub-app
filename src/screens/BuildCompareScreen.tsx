@@ -6,10 +6,9 @@ import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { supabase } from "../lib/supabaseClient";
 import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
 import { bundledEquipment } from "../assets/data";
-import NoInternetState from "../components/shared/NoInternetState";
-import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useTheme } from "../context/ThemeContext";
 import { APP_FONT } from "../theme/typography";
+import { BORDER, RADIUS } from "../theme/layout";
 
 type LocalizedName = string | { ar?: string; en?: string } | null;
 type ItemAttribute = { name?: LocalizedName; value?: string | number | null };
@@ -30,18 +29,12 @@ export default function BuildCompareScreen() {
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
-  // قراءة الكاش لسه شغالة: من غير العلم ده الشاشة كانت بتطلع «مفيش نت» في أول
-  // لحظة أوفلاين قبل ما الكاش يوصل، مع إن الداتا موجودة على الجهاز.
-  const [cacheLoaded, setCacheLoaded] = useState(false);
-  const isConnected = useNetworkStatus();
 
   useEffect(() => {
     // آخر قايمة معدات ناجحة بتتحفظ، عشان المقارنة تفتح من غير نت.
-    void readCache<Item[]>(CACHE_KEYS.buildCompareItems)
-      .then((cached) => {
-        if (cached && cached.length) setItems((current) => (current.length ? current : cached));
-      })
-      .finally(() => setCacheLoaded(true));
+    void readCache<Item[]>(CACHE_KEYS.buildCompareItems).then((cached) => {
+      if (cached && cached.length) setItems((current) => (current.length ? current : cached));
+    });
     supabase
       .from("equipment")
       .select("id,name,image_url,cost,attributes")
@@ -76,15 +69,9 @@ export default function BuildCompareScreen() {
   const ta = useMemo(() => totals(a), [a]);
   const tb = useMemo(() => totals(b), [b]);
 
-  // من غير نت ومن غير كاش: شاشة «مفيش اتصال» بدل اختيار فاضي — بس بعد ما
-  // نتأكد إن الكاش اتقرا فعلاً وفاضي، مش قبل كده.
-  if (cacheLoaded && isConnected === false && items.length === 0) {
-    return (
-      <ScreenContainer>
-        <NoInternetState onRetry={() => undefined} />
-      </ScreenContainer>
-    );
-  }
+  // مفيش حالة «البيانات لسه بتتحمل» ولا «محتاج نت» على الشاشة دي: السنابشوت
+  // المدمج معناه الخانات دايمًا جاهزة، وكل خانة فاضية بتعرض «+» كإجراء
+  // (تفتح بيكر المعدات) بدل أي رسالة انتظار.
 
   const statNames = [...new Set([...ta.map.keys(), ...tb.map.keys()])];
 
@@ -103,18 +90,20 @@ export default function BuildCompareScreen() {
       </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
         {build.map((item, i) => (
+          // خانة فاضية = إجراء مش رسالة: «+» واضحة بتفتح بيكر المعدات.
           <TouchableOpacity
             key={i}
             onPress={() => setPick({ side, index: i })}
             accessibilityRole="button"
-            accessibilityLabel="اختيار عنصر"
+            accessibilityLabel={item ? "تغيير المعدة" : "إضافة معدة"}
             style={{
               width: 48,
               height: 48,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: theme.primary,
-              backgroundColor: theme.surface,
+              borderRadius: RADIUS.md,
+              borderWidth: item ? BORDER.hairline : BORDER.control,
+              borderStyle: item ? "solid" : "dashed",
+              borderColor: item ? theme.primary : theme.primary + "A6",
+              backgroundColor: item ? theme.surface : theme.primary + "14",
               alignItems: "center",
               justifyContent: "center",
               overflow: "hidden",
@@ -123,7 +112,7 @@ export default function BuildCompareScreen() {
             {item ? (
               <ImageWithFallback uri={item.image_url} style={{ width: 48, height: 48 }} />
             ) : (
-              <Ionicons name="add" size={20} color={theme.primary} />
+              <Ionicons name="add" size={24} color={theme.primary} />
             )}
           </TouchableOpacity>
         ))}
