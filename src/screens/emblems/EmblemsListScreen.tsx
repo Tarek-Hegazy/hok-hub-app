@@ -59,12 +59,12 @@ export default function EmblemsListScreen() {
 
   const sectionHead = (title: string, sub: string) => (
     <View style={styles.sectionHead}>
-      <View style={styles.sectionHeadRight}>
-        <View style={styles.sectionRule} />
-        <View>
-          <Text style={styles.sectionTitle}>{title}</Text>
-          <Text style={styles.sectionSub}>{sub}</Text>
-        </View>
+      <View style={styles.sectionRule} />
+      {/* كتلة النص متحاذية على اليمين جوّاها (alignItems flex-end) عشان
+          العنوان والوصف يبتدوا من نفس الحرف؛ الوصف كان بيقع على الشمال. */}
+      <View style={styles.sectionTextBlock}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={styles.sectionSub}>{sub}</Text>
       </View>
     </View>
   );
@@ -219,17 +219,15 @@ export default function EmblemsListScreen() {
 const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
   StyleSheet.create({
     sectionHead: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "flex-start",
-      marginTop: SPACING.sm,
-      marginBottom: SPACING.sm,
-    },
-    sectionHeadRight: {
+      // row-reverse: الشرطة الذهبية على أقصى اليمين والنص جنبها، زي باقي
+      // عناوين الأقسام في التطبيق.
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
+      marginTop: SPACING.sm,
+      marginBottom: SPACING.sm,
     },
+    sectionTextBlock: { flexShrink: 1, alignItems: "flex-end" },
     sectionRule: { ...SECTION_TYPE.rule, backgroundColor: theme.primary },
     sectionTitle: {
       ...SECTION_TYPE.title,
