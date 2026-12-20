@@ -145,13 +145,22 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "red" && [
                     styles.tabChipActive,
-                    { borderColor: theme.error, backgroundColor: theme.errorWash },
+                    { borderColor: theme.error, backgroundColor: theme.error },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("red")}
               >
-                <View style={[styles.tabDot, { backgroundColor: theme.error }]} />
-                <Text style={[styles.tabText, selectedArcanaTab === "red" && styles.tabTextActive]}>
+                <View
+                  style={[
+                    styles.tabDot,
+                    {
+                      backgroundColor: selectedArcanaTab === "red" ? theme.onError : theme.error,
+                    },
+                  ]}
+                />
+                <Text
+                  style={[styles.tabText, selectedArcanaTab === "red" && { color: theme.onError }]}
+                >
                   أحمر
                 </Text>
               </TouchableOpacity>
@@ -160,14 +169,26 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "blue" && [
                     styles.tabChipActive,
-                    { borderColor: theme.info, backgroundColor: theme.infoWash },
+                    { borderColor: theme.info, backgroundColor: theme.info },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("blue")}
               >
-                <View style={[styles.tabDot, { backgroundColor: theme.info }]} />
+                <View
+                  style={[
+                    styles.tabDot,
+                    {
+                      // على تعبئة زرقا: نفس منطق onError/onSuccess — غامق في
+                      // اللايت وأبيض في الدارك، عشان التباين يفضل مقروء.
+                      backgroundColor: selectedArcanaTab === "blue" ? theme.onPrimary : theme.info,
+                    },
+                  ]}
+                />
                 <Text
-                  style={[styles.tabText, selectedArcanaTab === "blue" && styles.tabTextActive]}
+                  style={[
+                    styles.tabText,
+                    selectedArcanaTab === "blue" && { color: theme.onPrimary },
+                  ]}
                 >
                   أزرق
                 </Text>
@@ -177,14 +198,25 @@ export default function EmblemsListScreen() {
                   styles.tabChip,
                   selectedArcanaTab === "green" && [
                     styles.tabChipActive,
-                    { borderColor: theme.success, backgroundColor: theme.successWash },
+                    { borderColor: theme.success, backgroundColor: theme.success },
                   ],
                 ]}
                 onPress={() => setSelectedArcanaTab("green")}
               >
-                <View style={[styles.tabDot, { backgroundColor: theme.success }]} />
+                <View
+                  style={[
+                    styles.tabDot,
+                    {
+                      backgroundColor:
+                        selectedArcanaTab === "green" ? theme.onSuccess : theme.success,
+                    },
+                  ]}
+                />
                 <Text
-                  style={[styles.tabText, selectedArcanaTab === "green" && styles.tabTextActive]}
+                  style={[
+                    styles.tabText,
+                    selectedArcanaTab === "green" && { color: theme.onSuccess },
+                  ]}
                 >
                   أخضر
                 </Text>
