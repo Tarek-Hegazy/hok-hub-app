@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { getOtaStatus, subscribeOtaStatus, type OtaStatus } from "../../lib/otaUpdate";
 
 export default function UpdatePill() {
@@ -27,7 +27,12 @@ export default function UpdatePill() {
   const label = status === "downloading" ? "بيتم تنزيل تحديث…" : "التحديث جاهز — هيتطبق أول ما ترجع للتطبيق";
 
   return (
-    <View pointerEvents="none" style={[styles.wrap, { bottom: insets.bottom + SPACING.md }]}>
+    // فوق التاب بار: كان bottom = insets.bottom + 12 فكان بيغطي «الحساب»
+    // و«الرئيسية». دلوقتي بيرتفع بقيمة التاب بار كمان.
+    <View
+      pointerEvents="none"
+      style={[styles.wrap, { bottom: insets.bottom + TAB_BAR_HEIGHT + SPACING.md }]}
+    >
       <View style={styles.pill}>
         <Text style={styles.text}>{label}</Text>
       </View>
