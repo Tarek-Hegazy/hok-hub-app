@@ -503,11 +503,10 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     // الطبقة اللي بتثبت الدوتس على الحد السفلي جوه الكارت، في نص العرض.
     dotsOverlay: {
       position: "absolute",
-      // الدوتس في نص الكارت تحت (مش على طرف): left/right 0 + alignItems center.
-      left: 0,
-      right: 0,
+      // رجعوا على اليمين زي الأصل (كان اتظبط إنهم في النص وده مش المطلوب).
+      right: 12,
       bottom: 8,
-      alignItems: "center",
+      alignItems: "flex-end",
       justifyContent: "flex-end",
     },
 
@@ -516,6 +515,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
+      // مسافة موحّدة بين الدوتس — gap بتشتغل مع تغيّر عرض الدوت النشط،
+      // بعكس الـmargin اللي كان بيخلي النشط لازق في اللي جنبه.
+      gap: 7,
       // ١٢ حوالين الدوتس (كان ٨): مساحة كويسة على الجنبتين.
       paddingHorizontal: 12,
       // بادينج رأسي ٣ بدل ٥: الـ pill يفضل رفيع فما يوصلش لآخر سطر في الفن.
@@ -537,15 +539,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: 5,
       height: 5,
       borderRadius: 3,
-      // ٧ بدل ٤: الدوتس كانت لازقة في بعض.
-      marginRight: 7,
       backgroundColor: theme.paperVeil,
     },
 
-    // آخر دوت من غير الهامش بتاعه عشان الدوتس تفضل متوسطة بالظبط في الـ pill.
-    dotLast: {
-      marginRight: 0,
-    },
+    // مفيش هامش على آخر دوت خلاص — المسافة بقت من gap على الـpill.
+    dotLast: {},
 
     dotActive: {
       width: 14,

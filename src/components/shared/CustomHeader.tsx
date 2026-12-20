@@ -133,7 +133,9 @@ export default function CustomHeader({
           // مفيش شريط ولا ظل ولا فاصل بينه وبين المحتوى في الوضعين.
           backgroundColor: title ? theme.navbar : theme.background,
           paddingTop: topPad,
-          height: (title ? HEADER.height : HEADER.height + 18) + topPad,
+          // الهيدر من غير عنوان (الرئيسية) كان +18 فوق ارتفاع المحتوى،
+          // فالفراغ تحته كان كبير؛ بقى +9 (نصه).
+          height: (title ? HEADER.height : HEADER.height + 9) + topPad,
         },
         title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}
