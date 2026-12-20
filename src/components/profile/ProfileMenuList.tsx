@@ -9,6 +9,8 @@ import ThemeSwitch from "../settings/ThemeSwitch";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import useUiStrings from "../../hooks/useUiStrings";
+import usePermissionMap from "../../hooks/usePermissionMap";
+import { ADMIN_CARD_KEYS, adminPanelLabel, hasAnyAdminCard } from "../../lib/adminPanel";
 
 interface Props {
   theme: ThemeColors;
@@ -45,9 +47,12 @@ const PROFILE_STRINGS: Record<string, string> = {
 
 export default function ProfileMenuList({ theme }: Props) {
   const navigation = useNavigation<AppNavigationProp>();
-  const isAdmin = useSelector(
-    (state: RootState) => state.profile.profile?.account_type === "ADMIN",
+  const accountType = useSelector(
+    (state: RootState) => state.profile.profile?.account_type ?? null,
   );
+  // اللوحة بتظهر بس لو فيه صلاحية واحدة على الأقل بتفتح كارت. صفر = مخفية.
+  const permissionMap = usePermissionMap([...ADMIN_CARD_KEYS]);
+  const showAdminPanel = hasAnyAdminCard(permissionMap);
   const strings = useUiStrings(PROFILE_STRINGS);
   const styles = createStyles(theme);
 
@@ -63,14 +68,15 @@ export default function ProfileMenuList({ theme }: Props) {
         <Ionicons name="notifications-outline" size={19} color={theme.primary} />
         <Text style={styles.menuItemText}>الإشعارات</Text>
       </TouchableOpacity>
-      {isAdmin && (
+      {showAdminPanel && (
         <TouchableOpacity
           style={styles.menuItem}
           onPress={() => navigation.navigate("AdminDashboard")}
           accessibilityRole="button"
+          accessibilityLabel={adminPanelLabel(accountType)}
         >
           <Ionicons name="stats-chart-outline" size={19} color={theme.primary} />
-          <Text style={styles.menuItemText}>لوحة الأدمن</Text>
+          <Text style={styles.menuItemText}>{adminPanelLabel(accountType)}</Text>
         </TouchableOpacity>
       )}
       {LINKS.map(({ route, label, labelKey, icon }) => (

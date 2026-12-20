@@ -198,15 +198,64 @@ export default function AdminPermissionsScreen() {
     }
   };
 
+  // «تحديد الكل» لمجموعة: بيمشي على كل مفتاح فيها ويحفظه واحد واحد.
+  const [bulkCategory, setBulkCategory] = useState<string | null>(null);
+  const toggleCategory = useCallback(
+    async (group: Group, next: boolean) => {
+      if (isAdmin || bulkCategory) return;
+      setBulkCategory(group.category);
+      try {
+        for (const row of group.rows) {
+          if ((values[row.key] === true) === next) continue;
+          setValues((current) => ({ ...current, [row.key]: next }));
+          await setAccountTypePermission(accountType, row.key, next);
+        }
+      } catch (error) {
+        Toast.show({
+          type: "error",
+          text1: "تعذّر تحديد المجموعة",
+          text2: error instanceof Error ? error.message : undefined,
+        });
+        await load(accountType);
+      } finally {
+        setBulkCategory(null);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [accountType, bulkCategory, isAdmin, values],
+  );
+
   const renderSwitchList = (
     onToggle: (row: PermissionRow, next: boolean) => void,
     isOn: (row: PermissionRow) => boolean,
     busyKey: string | null,
     note?: (row: PermissionRow) => string | null,
+    bulkEnabled?: boolean,
+    onToggleGroup?: (group: Group, next: boolean) => void,
   ) =>
     groups.map((group) => (
       <View key={group.category} style={styles.group}>
-        <Text style={styles.groupTitle}>{permissionCategoryLabel(group.category)}</Text>
+        <View style={styles.groupHead}>
+          <Text style={styles.groupTitle}>{permissionCategoryLabel(group.category)}</Text>
+          {bulkEnabled ? (
+            <View style={styles.groupBulk}>
+              <Text style={styles.groupBulkText}>تحديد الكل</Text>
+              {bulkCategory === group.category ? (
+                <ActivityIndicator size="small" color={theme.primary} />
+              ) : (
+                <Switch
+                  value={group.rows.every((row) => isOn(row))}
+                  onValueChange={(next) => void onToggleGroup?.(group, next)}
+                  disabled={isAdmin || !!bulkCategory}
+                  trackColor={{ false: theme.surfaceElevated, true: theme.primary }}
+                  thumbColor={theme.textPrimary}
+                  ios_backgroundColor={theme.surfaceElevated}
+                  accessibilityLabel={`تحديد كل ${permissionCategoryLabel(group.category)}`}
+                />
+              )}
+            </View>
+          ) : null}
+        </View>
         <View style={styles.groupCard}>
           {group.rows.map((row, index) => {
             const noteText = note?.(row) ?? null;
@@ -327,6 +376,9 @@ export default function AdminPermissionsScreen() {
                 (row, next) => void toggle(row, next),
                 (row) => (isAdmin ? true : values[row.key] === true),
                 savingKey,
+                undefined,
+                true,
+                (group, next) => void toggleCategory(group, next),
               )
             )}
           </>
@@ -598,6 +650,20 @@ const createStyles = (theme: ThemeColors) =>
     },
     retryText: { fontFamily: APP_FONT.bold, fontSize: TYPE.body, color: theme.primary },
     group: { gap: SPACING.sm },
+    groupHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      marginBottom: 6,
+    },
+    groupBulk: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    groupBulkText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+    },
     groupTitle: {
       ...TYPOGRAPHY.h3,
       fontFamily: APP_FONT.bold,

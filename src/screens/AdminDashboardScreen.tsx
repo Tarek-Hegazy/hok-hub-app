@@ -2,7 +2,10 @@ import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSelector } from "react-redux";
 import { useTheme } from "../context/ThemeContext";
+import { ADMIN_CARD_KEYS, adminPanelLabel } from "../lib/adminPanel";
+import { RootState } from "../store/store";
 import { ThemeColors } from "../theme/theme";
 import { SPACING } from "../theme/layout";
 import { supabase } from "../lib/supabaseClient";
@@ -14,23 +17,7 @@ import usePermissionMap from "../hooks/usePermissionMap";
 // كل كارت في اللوحة محكوم بمفتاحه: القسم بيظهر بس لو المفتاح مفعّل للحساب
 // (شخصي أو من نوع الحساب عبر effective_permission). المفتاح اللي مش موجود في
 // الكتالوج بيسيب كوكبه ظاهر بدل ما يخفيه غلط.
-const CARD_KEYS = [
-  "stats.view",
-  "sections.view",
-  "messages.manage",
-  "notifications.send",
-  "reports.manage",
-  "customization.edit",
-  "posts.moderate",
-  "ui.edit_heroes",
-  "ui.edit_carousel",
-  "ui.edit_free_screen",
-  "ui.edit_tierlist",
-  "permissions.manage",
-  "ui.edit_sections",
-  "ui.edit_strings",
-  "users.manage",
-];
+const CARD_KEYS: string[] = [...ADMIN_CARD_KEYS];
 
 export default function AdminDashboardScreen() {
   const { theme } = useTheme();
@@ -40,11 +27,16 @@ export default function AdminDashboardScreen() {
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadReports, setUnreadReports] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const accountType = useSelector(
+    (state: RootState) => state.profile.profile?.account_type ?? null,
+  );
   const allowed = usePermissionMap(CARD_KEYS);
   const show = (key: string) => allowed[key] === true;
   const visibleCount = CARD_KEYS.filter((key) => allowed[key] === true).length;
 
   const loadCounts = useCallback(async () => {
+    // من غير الصلاحية منندهش الدالة أصلًا — السيرفر هيرفضها والعدّاد يفضل صفر.
+    if (!show("messages.manage") && !show("reports.manage")) return;
     const [feedback, reports] = await Promise.all([
       supabase.rpc("admin_list_feedback", { p_limit: 100 }),
       supabase.rpc("admin_list_reports", { p_limit: 100 }),
@@ -71,7 +63,8 @@ export default function AdminDashboardScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="لوحة الأدمن" subtitle="إدارة التطبيق" canGoBack />
+      {/* اسم اللوحة بيتغير حسب نوع الحساب: مشرف/صانع محتوى/ستريمر/صاحب متجر. */}
+      <CustomHeader title={adminPanelLabel(accountType)} subtitle="إدارة التطبيق" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
