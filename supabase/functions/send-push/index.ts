@@ -96,7 +96,19 @@ Deno.serve(async (req) => {
     .eq("id", caller.id)
     .maybeSingle();
   if (profileError) return json({ error: "profile_lookup_failed" }, 500);
-  if (profile?.account_type !== "ADMIN") return json({ error: "not_admin" }, 403);
+  // الصلاحية مش «أدمن بس»: أي حساب نوعه عنده صلاحية notifications.send
+  // (أو منحة فردية) يقدر يبعت. الأدمن بيعدّي دايمًا.
+  let allowed = profile?.account_type === "ADMIN";
+  if (!allowed) {
+    for (const args of [{ p_key: "notifications.send" }, { key: "notifications.send" }]) {
+      const { data, error } = await asUser.rpc("effective_permission", args as never);
+      if (!error && data === true) {
+        allowed = true;
+        break;
+      }
+    }
+  }
+  if (!allowed) return json({ error: "not_permitted" }, 403);
 
   let payload: { title?: string; body?: string; deeplink?: string; kind?: string; imageUrl?: string };
   try {

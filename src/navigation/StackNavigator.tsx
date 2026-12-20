@@ -265,7 +265,7 @@ export default function StackNavigator() {
         </Stack.Screen>
         <Stack.Screen name="AdminPush" options={{ headerShown: false }}>
           {() => (
-            <AdminRouteGuard permissionKey="messages.manage">
+            <AdminRouteGuard permissionKey="notifications.send">
               <AdminPushScreen />
             </AdminRouteGuard>
           )}

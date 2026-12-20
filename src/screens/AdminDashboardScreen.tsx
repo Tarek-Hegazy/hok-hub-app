@@ -18,6 +18,7 @@ const CARD_KEYS = [
   "stats.view",
   "sections.view",
   "messages.manage",
+  "notifications.send",
   "reports.manage",
   "customization.edit",
   "posts.moderate",
@@ -198,7 +199,9 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminSections")}
             />
           ) : null}
-          {show("messages.manage") ? (
+          {/* الإشعارات ليها صلاحية مستقلة عن «رسائل التواصل»: الأدمن يقدر
+              يدّيها لمشرف من غير ما يدّيه باقي الأدوات. */}
+          {show("notifications.send") ? (
             <AdminCard
               title="الإشعارات"
               subtitle="إرسال إشعار جماعي لكل الأجهزة"
