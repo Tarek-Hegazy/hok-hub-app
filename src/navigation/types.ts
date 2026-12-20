@@ -48,6 +48,7 @@ export type RootStackParamList = {
   RedeemCodes: undefined;
   NotificationsSettings: undefined;
   AdminPush: undefined;
+  AdminAccountOffers: undefined;
   BuildCompare: undefined;
   ItemsList: undefined;
   SpellsList: undefined;

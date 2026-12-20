@@ -51,6 +51,9 @@ export function useHeroImagePrefetch() {
   const carouselRef = useRef(carousel);
   carouselRef.current = carousel;
   const sectionImagesRef = useRef<{ url: string; updatedAt: string | null }[]>([]);
+  // عدد الأبطال اللي تفاصيلهم وصلت — رقم بسيط يقدر يتحط في مصفوفة الاعتماديات
+  // (التعبير المباشر كان بيخلي eslint مش قادر يتحقق منه).
+  const heroDetailsCount = Object.keys(heroDetails).length;
   const heroDetailsRef = useRef(heroDetails);
   heroDetailsRef.current = heroDetails;
   const rawSectionImages: { url: string | null; updatedAt: string | null }[] = [
@@ -168,7 +171,7 @@ export function useHeroImagePrefetch() {
       cancelled = true;
       running.current = false;
     };
-  }, [isConnected, heroes.length, carousel.length, Object.keys(heroDetails).length]);
+  }, [isConnected, heroes.length, carousel.length, heroDetailsCount]);
 
   // صور المعدات والأركان والتعويذات والشعارات: مسار مستقل، عشان بياناتها
   // بتوصل بعد الأبطال فمايتوهش دورها لو اللفة بدأت من غيرها.

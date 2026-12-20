@@ -168,7 +168,8 @@ export async function saveMyOffer(
   if (existingId) {
     const { data, error } = await supabase
       .from("account_offers")
-      .update({ ...input, is_active: true })
+      // التعديل مابينشرش العرض تلقائيًا: النشر قرار المراجع مش صاحب العرض.
+      .update({ ...input })
       .eq("id", existingId)
       .eq("owner_id", userId)
       .select("*")
@@ -178,7 +179,9 @@ export async function saveMyOffer(
   }
   const { data, error } = await supabase
     .from("account_offers")
-    .insert({ ...input, owner_id: userId })
+    // أي عرض جديد بيتحفظ مخفي (is_active = false) لحد ما حد بصلاحية
+    // shop.accounts.review يوافق عليه من شاشة المراجعة.
+    .insert({ ...input, owner_id: userId, is_active: false })
     .select("*")
     .single();
   if (error) throw error;

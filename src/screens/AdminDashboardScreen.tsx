@@ -36,7 +36,7 @@ export default function AdminDashboardScreen() {
 
   const loadCounts = useCallback(async () => {
     // من غير الصلاحية منندهش الدالة أصلًا — السيرفر هيرفضها والعدّاد يفضل صفر.
-    if (!show("messages.manage") && !show("reports.manage")) return;
+    if (allowed["messages.manage"] !== true && allowed["reports.manage"] !== true) return;
     const [feedback, reports] = await Promise.all([
       supabase.rpc("admin_list_feedback", { p_limit: 100 }),
       supabase.rpc("admin_list_reports", { p_limit: 100 }),
@@ -47,7 +47,7 @@ export default function AdminDashboardScreen() {
     if (!reports.error && Array.isArray(reports.data)) {
       setUnreadReports(reports.data.filter((item: { is_read: boolean }) => !item.is_read).length);
     }
-  }, []);
+  }, [allowed]);
 
   useFocusEffect(
     useCallback(() => {
@@ -194,6 +194,14 @@ export default function AdminDashboardScreen() {
           ) : null}
           {/* الإشعارات ليها صلاحية مستقلة عن «رسائل التواصل»: الأدمن يقدر
               يدّيها لمشرف من غير ما يدّيه باقي الأدوات. */}
+          {show("shop.accounts.review") ? (
+            <AdminCard
+              title="مراجعة عروض الحسابات"
+              subtitle="موافقة أو رفض العروض قبل ما تظهر"
+              icon="shield-checkmark-outline"
+              onPress={() => navigation.navigate("AdminAccountOffers")}
+            />
+          ) : null}
           {show("notifications.send") ? (
             <AdminCard
               title="الإشعارات"

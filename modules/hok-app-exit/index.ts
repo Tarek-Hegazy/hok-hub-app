@@ -11,7 +11,6 @@ type HokAppExitModule = {
 let native: HokAppExitModule | null = null;
 if (Platform.OS === "android") {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { requireNativeModule } = require("expo-modules-core");
     native = requireNativeModule("HokAppExit") as HokAppExitModule;
   } catch {

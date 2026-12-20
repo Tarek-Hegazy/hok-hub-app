@@ -78,7 +78,10 @@ import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError, markLaunchStage } from "./src/lib/errorLog";
-import { hydrateCarouselCacheOnly, hydrateCarouselFromCache } from "./src/store/slices/carouselSlice";
+import {
+  hydrateCarouselCacheOnly,
+  hydrateCarouselFromCache,
+} from "./src/store/slices/carouselSlice";
 import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
 import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
@@ -307,7 +310,8 @@ function AppContent() {
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());
-  }, [dispatch]); // الاعتماد على dispatch يضمن أنها تعمل مرة واحدة فقط
+    // isConnected جزء من المنطق (الـprewarm بيستنى الاتصال)، فبيتسجّل هنا.
+  }, [dispatch, isConnected]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, useWindowDimensions } from "react-native";
+import { Platform } from "react-native";
 import {
   View,
   Text,
@@ -125,8 +125,8 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // من النافذة كان بيطلّع كاروسيل أضخم من العمود بمرات (وباين مقطوع).
   // العرض: من الأب لو بعته، وإلا بنقيسه من عرض الشاشة/العمود. قياس الحاوية
   // نفسها كان بيرجع عرض الكاروسيل (الحاوية بتتمدّد للولد) فمابيصلحش.
-  const dims = useWindowDimensions();
-  const measuredWidth = useMemo(() => measureCarouselWidth(), [dims.width]);
+  // القياس بيقرا النافذة بنفسه، فمفيش اعتماد على dims.width هنا.
+  const measuredWidth = useMemo(() => measureCarouselWidth(), []);
   const boxWidth = width && width > 0 ? width : measuredWidth;
   const boxHeight = useMemo(() => carouselHeightFor(boxWidth), [boxWidth]);
   const styles = useMemo(

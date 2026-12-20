@@ -21,11 +21,16 @@ export const ADMIN_CARD_KEYS = [
   "ui.edit_sections",
   "ui.edit_strings",
   "users.manage",
+  "shop.accounts.review",
 ] as const;
 
 /** اسم اللوحة حسب نوع الحساب — مش «لوحة الأدمن» للكل. */
 export function adminPanelLabel(accountType: string | null | undefined): string {
-  switch (String(accountType ?? "").trim().toUpperCase()) {
+  switch (
+    String(accountType ?? "")
+      .trim()
+      .toUpperCase()
+  ) {
     case "ADMIN":
       return "لوحة الأدمن";
     case "MODERATOR":
