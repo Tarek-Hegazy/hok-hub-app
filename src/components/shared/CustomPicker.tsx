@@ -234,6 +234,9 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       padding: 20,
+      // عنوان الشيت على اليمين زي باقي التطبيق (كان من غير محاذاة → شمال).
+      textAlign: "right",
+      writingDirection: "rtl",
       borderBottomWidth: BORDER.hairline,
       borderBottomColor: theme.separator,
     },
