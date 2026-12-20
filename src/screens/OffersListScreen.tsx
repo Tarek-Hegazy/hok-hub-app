@@ -20,6 +20,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { subscribeReconnect } from "../lib/reconnectBus";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
+import useBottomActionOffset from "../hooks/useBottomActionOffset";
 import { AppNavigationProp } from "../navigation/types";
 import Toast from "react-native-toast-message"; // 🔹 3. إضافة التوست
 import ConfirmationModal from "../components/shared/ConfirmationModal"; // 🔹 4. استيراد المودل بتاعك
@@ -154,6 +155,7 @@ const OfferCard = ({ offer, isMyOffer }: { offer: ChargeOffer; isMyOffer: boolea
 // --- نهاية مكون الكارت ---
 
 export default function OffersListScreen() {
+  const fabOffset = useBottomActionOffset(24);
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
   const dispatch = useDispatch<AppDispatch>(); // 🔹 5. تعريف الـ dispatch هنا
@@ -285,7 +287,7 @@ export default function OffersListScreen() {
       {/* 4. زرار "إضافة عرض" */}
       {showAddButton && (
         <TouchableOpacity
-          style={[styles.addButton, { backgroundColor: theme.primaryFill }]}
+          style={[styles.addButton, { backgroundColor: theme.primaryFill, bottom: fabOffset }]}
           onPress={() => navigation.navigate("ShopManagement")}
         >
           <Text style={[styles.addButtonText, { color: theme.onPrimaryFill }]}>+</Text>

@@ -26,6 +26,7 @@ import { AccountsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSk
 import LoadErrorState from "../components/shared/LoadErrorState";
 import PartnerDisclaimer from "../components/shared/PartnerDisclaimer";
 import { isDarkTheme, ThemeColors } from "../theme/theme";
+import useBottomActionOffset from "../hooks/useBottomActionOffset";
 import { APP_FONT, TYPOGRAPHY } from "../theme/typography";
 import { AppNavigationProp } from "../navigation/types";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
@@ -268,6 +269,8 @@ const rangeLabel = (name: string, min: string, max: string): string => {
 export default function AccountMarketScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
+  // الزر العايم فوق شريط التابات وبار الجيستشر مع بعض.
+  const fabOffset = useBottomActionOffset(20);
   const navigation = useNavigation<AppNavigationProp>();
   const userId = useSelector((s: RootState) => s.auth.session?.user?.id ?? null);
 
@@ -510,7 +513,11 @@ export default function AccountMarketScreen() {
         </>
       )}
 
-      <TouchableOpacity style={styles.fab} onPress={onFabPress} activeOpacity={0.9}>
+      <TouchableOpacity
+        style={[styles.fab, { bottom: fabOffset }]}
+        onPress={onFabPress}
+        activeOpacity={0.9}
+      >
         <Ionicons name={myOfferId ? "create-outline" : "add"} size={22} color={theme.onPrimary} />
         <Text style={styles.fabText}>{myOfferId ? "تعديل عرضي" : "إضافة حسابي"}</Text>
       </TouchableOpacity>
@@ -796,7 +803,6 @@ const createStyles = (theme: ThemeColors) =>
     },
     fab: {
       position: "absolute",
-      bottom: 20,
       end: 16,
       flexDirection: "row-reverse",
       alignItems: "center",

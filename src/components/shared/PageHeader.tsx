@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -21,11 +21,15 @@ interface Props {
  */
 export default function PageHeader({ title, subtitle, right }: Props) {
   const insets = useSafeAreaInsets();
+  // أرضية لارتفاع شريط الحالة: لو الجهاز رجّع inset = ٠ الهيدر بيلزق في
+  // علامات الشبكة والواي فاي. الحساب بياخد الأكبر من الـinset وارتفاع الشريط.
+  const statusBar = Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0;
+  const topInset = Math.max(insets.top, statusBar);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <View style={[styles.bar, { paddingTop: insets.top, height: HEADER.height + insets.top }]}>
+    <View style={[styles.bar, { paddingTop: topInset, height: HEADER.height + topInset }]}>
       <View style={styles.row}>
         <View style={styles.textBlock}>
           <Text numberOfLines={1} style={styles.title}>
