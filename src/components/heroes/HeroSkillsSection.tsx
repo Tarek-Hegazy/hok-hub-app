@@ -416,7 +416,10 @@ const createStyles = (theme: ThemeColors) =>
 
     skillDetails: {
       width: "100%",
-      alignItems: "flex-start",
+      // stretch مش flex-start: الـflex-start كان بيزق اسم المهارة والبادج
+      // لأقصى الشمال (التطبيق LTR)، بينما الوصف بيبان على اليمين لأنه طويل.
+      // مع stretch الكل بياخد عرض الكارت والنصوص بتحاذي يمين.
+      alignItems: "stretch",
       paddingHorizontal: 5,
       paddingVertical: 8,
       borderRadius: 0,
@@ -445,7 +448,8 @@ const createStyles = (theme: ThemeColors) =>
     tagsContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      justifyContent: "center",
+      // أول العناصر على اليمين (كان center فالبادج كان في النص/الشمال).
+      justifyContent: "flex-start",
 
       gap: 6,
 
@@ -483,6 +487,8 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       gap: 7,
       marginTop: 12,
+      // زرار «فيديو المهارة» يفضل على الشمال وبعرض محتواه زي ما هو.
+      alignSelf: "flex-start",
       backgroundColor: theme.primary,
       borderRadius: RADIUS.chip,
       paddingHorizontal: 14,
