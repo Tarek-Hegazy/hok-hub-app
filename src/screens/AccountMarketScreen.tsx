@@ -432,17 +432,6 @@ export default function AccountMarketScreen() {
           {rangeButton(rankKey ? rankNameAr(rankKey) : "الرانك", rankKey !== null, () =>
             setOpenSheet("rank"),
           )}
-          <TouchableOpacity
-            style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
-            onPress={clearFilters}
-            accessibilityLabel="إلغاء الفلترة"
-          >
-            <Ionicons
-              name="close"
-              size={20}
-              color={hasActiveFilters ? theme.error : theme.textMuted}
-            />
-          </TouchableOpacity>
         </View>
         <TouchableOpacity
           style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
