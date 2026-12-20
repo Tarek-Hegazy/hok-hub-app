@@ -71,12 +71,25 @@ export const fetchCarousel = createAsyncThunk(
 
     const carousel = (data ?? []) as CarouselItem[];
 
-    // الكاش: بنحفظ القايمة الكاملة بس (مش التحديث الجزئي) عشان ما نمسحش
-    // شرائح مش موجودة في الرد. وبننزّل صور كل الشرائح مش الشريحة الظاهرة بس —
-    // الكاروسيل بيرسم شريحة أو اتنين، فالباقي كان بيفضل من غير صورة على الجهاز.
-    if (!lastSyncTimestamp && carousel.length > 0) {
-      void saveCache(CACHE_KEYS.carousel, carousel);
-      carousel.forEach((item) => cacheImageOnView(item.image_url));
+    // الكاش: قراءة كاملة بتحل محل المحفوظ، والتحديث الجزئي بيتدمج معاه بنفس
+    // منطق الـreducer (بالـid) — عشان الكاش مايفضلش فاضي على الأجهزة اللي
+    // عدّت خطوة التحميل الأول خلاص ومابتقراش قراءة كاملة تاني.
+    // وبننزّل صور كل الشرائح مش الشريحة الظاهرة بس: الكاروسيل بيرسم شريحة أو
+    // اتنين، فالباقي كان بيفضل من غير صورة محلية.
+    if (carousel.length > 0) {
+      void (async () => {
+        let merged = carousel;
+        if (lastSyncTimestamp) {
+          const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
+          if (cached && cached.length > 0) {
+            const byId = new Map(cached.map((item) => [item.id, item]));
+            carousel.forEach((item) => byId.set(item.id, item));
+            merged = Array.from(byId.values());
+          }
+        }
+        await saveCache(CACHE_KEYS.carousel, merged);
+        merged.forEach((item) => cacheImageOnView(item.image_url));
+      })();
     }
 
     return {
