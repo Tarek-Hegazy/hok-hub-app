@@ -119,17 +119,6 @@ export default function FilterControls({
           <View style={styles.separator} />
 
           <View style={styles.filterRow}>
-            {showClearButton && onClear && (
-              <TouchableOpacity
-                onPress={onClear}
-                style={styles.mainClearButton}
-                accessibilityRole="button"
-                accessibilityLabel="مسح الفلاتر"
-              >
-                <Ionicons name="close-circle-outline" size={20} color={theme.textSecondary} />
-              </TouchableOpacity>
-            )}
-
             {filters.map((filter, index) => (
               <View key={index} style={styles.pickerContainer}>
                 <CustomPicker
@@ -142,6 +131,17 @@ export default function FilterControls({
                 />
               </View>
             ))}
+            {/* RTL: زر مسح الفلاتر على أقصى شمال الصف، والشرائح بتبدأ من اليمين. */}
+            {showClearButton && onClear && (
+              <TouchableOpacity
+                onPress={onClear}
+                style={styles.mainClearButton}
+                accessibilityRole="button"
+                accessibilityLabel="مسح الفلاتر"
+              >
+                <Ionicons name="close-circle-outline" size={20} color={theme.textSecondary} />
+              </TouchableOpacity>
+            )}
           </View>
         </>
       )}

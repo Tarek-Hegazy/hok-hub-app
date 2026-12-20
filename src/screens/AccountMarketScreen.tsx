@@ -408,17 +408,6 @@ export default function AccountMarketScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.filterRow}>
-        <TouchableOpacity
-          style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
-          onPress={clearFilters}
-          accessibilityLabel="إلغاء الفلترة"
-        >
-          <Ionicons
-            name="close"
-            size={20}
-            color={hasActiveFilters ? theme.error : theme.textMuted}
-          />
-        </TouchableOpacity>
         <View style={styles.filterSlot}>
           {rangeButton(
             currency ? currencyByCode(currency).nameAr : "العملة",
@@ -444,7 +433,29 @@ export default function AccountMarketScreen() {
           {rangeButton(rankKey ? rankNameAr(rankKey) : "الرانك", rankKey !== null, () =>
             setOpenSheet("rank"),
           )}
+          <TouchableOpacity
+            style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
+            onPress={clearFilters}
+            accessibilityLabel="إلغاء الفلترة"
+          >
+            <Ionicons
+              name="close"
+              size={20}
+              color={hasActiveFilters ? theme.error : theme.textMuted}
+            />
+          </TouchableOpacity>
         </View>
+        <TouchableOpacity
+          style={[styles.clearButton, !hasActiveFilters && styles.clearButtonIdle]}
+          onPress={clearFilters}
+          accessibilityLabel="إلغاء الفلترة"
+        >
+          <Ionicons
+            name="close"
+            size={20}
+            color={hasActiveFilters ? theme.error : theme.textMuted}
+          />
+        </TouchableOpacity>
       </View>
 
       {loading ? (
