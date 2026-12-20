@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
+import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide {
@@ -260,6 +261,13 @@ const heroesSlice = createSlice({
         if (!state.details[id]) state.details[id] = hero;
       }
     },
+    /** قايمة الأبطال الخفيفة من الكاش: بتتعرض أوفلاين بدل ما الشاشة تطلب نت. */
+    seedHeroesFromCache(state, action: { payload: Hero[] }) {
+      if (state.data.length > 0) return;
+      if (!action.payload?.length) return;
+      state.data = action.payload;
+      if (state.status === "idle" || state.status === "failed") state.status = "succeeded";
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -279,6 +287,18 @@ const heroesSlice = createSlice({
         );
         state.lastSync = action.payload.syncTime;
         state.error = null;
+        // كاش خفيف للقايمة: الشاشة بتعرض منه أوفلاين بدل ما تطلب نت.
+        void saveCache(
+          CACHE_KEYS.heroesList,
+          state.data.map((hero) => ({
+            id: hero.id,
+            name: hero.name,
+            image_url: hero.image_url,
+            role: hero.role,
+            lane: hero.lane,
+            tier: hero.tier,
+          })),
+        );
       })
       .addCase(fetchHeroes.rejected, (state, action) => {
         state.status = "failed";
@@ -311,5 +331,5 @@ const heroesSlice = createSlice({
       });
   },
 });
-export const { hydrateHeroDetails } = heroesSlice.actions;
+export const { hydrateHeroDetails, seedHeroesFromCache } = heroesSlice.actions;
 export default heroesSlice.reducer;

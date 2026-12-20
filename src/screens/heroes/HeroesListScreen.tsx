@@ -4,7 +4,8 @@ import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppDispatch, RootState } from "../../store/store";
-import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
+import { Hero, fetchHeroes, seedHeroesFromCache } from "../../store/slices/heroesSlice";
+import { CACHE_KEYS, readCache } from "../../lib/offlineCache";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls, { FilterConfig } from "../../components/shared/FilterControls";
@@ -141,6 +142,20 @@ export default function HeroesListScreen() {
   const dispatch = useDispatch<AppDispatch>();
 
   const { data: allHeroes, status } = useSelector((state: RootState) => state.heroes);
+
+  // كاش-فيرست: لو الستور فاضي (redux-persist ماكتبش أو لسه بيقرا) بنقرا
+  // القايمة الخفيفة من الكاش المحلي — الأبطال حاجة أوفلاين، فمينفعش الشاشة
+  // تقول «اتصل بالإنترنت» وفيه داتا محفوظة.
+  useEffect(() => {
+    if (allHeroes.length > 0) return;
+    let alive = true;
+    void readCache<Hero[]>(CACHE_KEYS.heroesList).then((cached) => {
+      if (alive && cached?.length) dispatch(seedHeroesFromCache(cached));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [allHeroes.length, dispatch]);
   const session = useSelector((state: RootState) => state.auth.session);
 
   useEffect(() => {
