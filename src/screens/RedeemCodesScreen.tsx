@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { ScrollView } from "react-native";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import { SPACING } from "../theme/layout";
 import RedeemCodesSection from "../components/shared/RedeemCodesSection";
 import { supabase } from "../lib/supabaseClient";
 
@@ -13,11 +14,11 @@ export default function RedeemCodesScreen() {
   }, []);
 
   return (
-    <ScreenContainer>
-      {/* paddingTop ٦ بدل ١٥: الفراغ بين الهيدر وأول كارت كان كبير. المسافة دي
-          خاصة بالشاشة دي (مش من ThemedScreenLayout المشترك). */}
+    // من غير "top": الهيدر الأصلي حجز مساحة شريط الحالة، فكانت بتتحجز تاني.
+    <ScreenContainer edges={["left", "right", "bottom"]}>
+      {/* نفس فراغ «عن التطبيق» تحت الهيدر: ٨. */}
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 3, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
       >
         <RedeemCodesSection />
       </ScrollView>

@@ -12,7 +12,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { fetchSpells, Spell } from "../../store/slices/spellsSlice";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, BORDER } from "../../theme/layout";
+import { RADIUS, BORDER, SPACING } from "../../theme/layout";
 
 const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -67,13 +67,15 @@ export default function SpellsListScreen() {
   }
 
   return (
-    <ScreenContainer>
+    // من غير "top": الهيدر الأصلي حجز مساحة شريط الحالة، فكانت بتتحجز تاني
+    // وبتعمل فراغ كبير. نفس اللي بتعمله شاشة «عن التطبيق».
+    <ScreenContainer edges={["left", "right", "bottom"]}>
       <SpellDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          // ٧ بدل ١٤: الفراغ بين الهيدر وأول كارت (مسافة خاصة بالشاشة دي).
-          { paddingTop: 3, paddingBottom: bottomPadding },
+          // ٨ بالظبط زي فراغ «عن التطبيق» تحت الهيدر.
+          { paddingTop: SPACING.sm, paddingBottom: bottomPadding },
         ]}
       >
         {status === "failed" ? (

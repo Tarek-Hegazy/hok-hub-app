@@ -193,7 +193,10 @@ export default function HeroRankingScreen() {
   };
 
   return (
-    <ScreenContainer withImage>
+    // من غير "top": الهيدر الأصلي بتاع الـnavigator حجز مساحة شريط الحالة
+    // خلاص، فكانت بتتحجز تاني وبتعمل فراغ كبير تحت الهيدر. نفس اللي بتعمله
+    // HeroesListScreen وHeroDetailScreen.
+    <ScreenContainer withImage edges={["left", "right", "bottom"]}>
       <ScrollView contentContainerStyle={styles.content}>
         {/* العنوان موجود أصلاً في هيدر الراوت (StackNavigator: title «ترتيب الأبطال»)،
             فكتير كان بيظهر مرتين فوق بعض. بنسيب السطر التوضيحي بس. */}
@@ -336,7 +339,13 @@ export default function HeroRankingScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    content: { padding: SPACING.lg, paddingBottom: SPACING.xxl, gap: SPACING.md },
+    // نفس فراغ «عن التطبيق» تحت الهيدر: ٨ فوق بدل ١٦.
+    content: {
+      paddingHorizontal: SPACING.lg,
+      paddingTop: SPACING.sm,
+      paddingBottom: SPACING.xxl,
+      gap: SPACING.md,
+    },
     heading: { alignItems: "center", marginBottom: SPACING.sm },
     title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "center" },
     subtitle: {

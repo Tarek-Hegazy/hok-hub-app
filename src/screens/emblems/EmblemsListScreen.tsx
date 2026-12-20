@@ -90,7 +90,9 @@ export default function EmblemsListScreen() {
 
   if (emblems.length === 0) {
     return (
-      <ScreenContainer withImage>
+      // من غير "top": CustomHeader بيحجز مساحة شريط الحالة بنفسه، فكانت
+      // بتتحجز مرتين وبتعمل فراغ كبير فوق الهيدر.
+      <ScreenContainer withImage edges={["left", "right", "bottom"]}>
         <CustomHeader
           title="الأركانا"
           subtitle="الشعارات وأحجار الأركانا"
@@ -115,7 +117,7 @@ export default function EmblemsListScreen() {
   }
 
   return (
-    <ScreenContainer withImage={false}>
+    <ScreenContainer withImage={false} edges={["left", "right", "bottom"]}>
       <CustomHeader
         title="الأركانا"
         subtitle="الشعارات وأحجار الأركانا"
@@ -247,8 +249,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     tabDot: { width: 7, height: 7, borderRadius: 4 },
 
     scrollContent: {
-      // ٣ = نفس قيمة التعويذات وأكواد الاسترداد بالظبط.
-      paddingTop: 3,
+      // ٨ = نفس فراغ «عن التطبيق» تحت الهيدر بالظبط (sectionHead مالوش
+      // marginTop خلاص، فمفيش حاجة بتتضاف).
+      paddingTop: SPACING.sm,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.lg,
       flexGrow: 1,
