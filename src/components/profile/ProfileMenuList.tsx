@@ -61,8 +61,8 @@ export default function ProfileMenuList({ theme }: Props) {
         accessibilityRole="button"
         accessibilityLabel="الإشعارات"
       >
-        <Text style={styles.menuItemText}>الإشعارات</Text>
         <Ionicons name="notifications-outline" size={19} color={theme.primary} />
+        <Text style={styles.menuItemText}>الإشعارات</Text>
       </TouchableOpacity>
       {isAdmin && (
         <TouchableOpacity
@@ -70,8 +70,8 @@ export default function ProfileMenuList({ theme }: Props) {
           onPress={() => navigation.navigate("AdminDashboard")}
           accessibilityRole="button"
         >
-          <Text style={styles.menuItemText}>لوحة الأدمن</Text>
           <Ionicons name="stats-chart-outline" size={19} color={theme.primary} />
+          <Text style={styles.menuItemText}>لوحة الأدمن</Text>
         </TouchableOpacity>
       )}
       {isLoggedIn && (
@@ -80,8 +80,8 @@ export default function ProfileMenuList({ theme }: Props) {
           onPress={() => navigation.navigate("ChangePassword")}
           accessibilityRole="button"
         >
-          <Text style={styles.menuItemText}>تغيير كلمة المرور</Text>
           <Ionicons name="lock-closed-outline" size={19} color={theme.primary} />
+          <Text style={styles.menuItemText}>تغيير كلمة المرور</Text>
         </TouchableOpacity>
       )}
       {LINKS.map(({ route, label, labelKey, icon }) => (
@@ -91,8 +91,8 @@ export default function ProfileMenuList({ theme }: Props) {
           onPress={() => navigation.navigate(route)}
           accessibilityRole="button"
         >
-          <Text style={styles.menuItemText}>{strings[labelKey] ?? label}</Text>
           <Ionicons name={icon} size={19} color={theme.primary} />
+          <Text style={styles.menuItemText}>{strings[labelKey] ?? label}</Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -109,7 +109,9 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 12,
       borderRadius: 12,
       flexDirection: "row-reverse",
-      justifyContent: "space-between",
+      // RTL: الأيقونة على اليمين والنص جنبها، مش على الطرفين.
+      justifyContent: "flex-start",
+      gap: 8,
       alignItems: "center",
       borderWidth: 1,
       borderColor: theme.goldHairline,

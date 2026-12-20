@@ -256,14 +256,15 @@ export default function ContactScreen() {
               accessibilityRole="link"
               accessibilityLabel="صفحة HOK Hub على فيسبوك"
             >
-              <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
+              {/* RTL: الأيقونة على اليمين، النص جنبها، والسهم على أقصى الشمال. */}
+              <View style={styles.linkIcon}>
+                <Ionicons name="logo-facebook" size={16} color={theme.primary} />
+              </View>
               <View style={styles.linkText}>
                 <Text style={styles.linkTitle}>صفحة هوك هب على فيسبوك</Text>
                 <Text style={styles.linkSub}>HOKHubArab@</Text>
               </View>
-              <View style={styles.linkIcon}>
-                <Ionicons name="logo-facebook" size={16} color={theme.primary} />
-              </View>
+              <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
             </TouchableOpacity>
           ) : null}
 

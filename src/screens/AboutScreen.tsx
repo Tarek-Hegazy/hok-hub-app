@@ -160,9 +160,10 @@ export default function AboutScreen() {
               accessibilityRole="button"
               style={[styles.linkRow, index > 0 && styles.linkRowDivider]}
             >
-              <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
-              <Text style={styles.linkLabel}>{link.label}</Text>
+              {/* RTL: الأيقونة على اليمين، النص جنبها، والسهم على أقصى الشمال. */}
               <Ionicons name={link.icon} size={16} color={theme.primary} />
+              <Text style={styles.linkLabel}>{link.label}</Text>
+              <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
             </TouchableOpacity>
           ))}
         </View>
