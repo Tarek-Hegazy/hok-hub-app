@@ -113,6 +113,10 @@ export default function HeroDetailScreen() {
   }>({ visible: false, video: null });
   const [hiddenStoryVideoHeroId, setHiddenStoryVideoHeroId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "playstyle" | "matchups">("overview");
+  // الهيدر المتحرك (اللي بيختفي مع السكرول) بيفضل موجود في الشجرة بشفافية ٠،
+  // وكان بيسحب اللمسة من زرار الرجوع اللي بيظهر بعد السكرول — فالزرار كان
+  // بيبان ومش بيعمل حاجة. بنقفل اللمس على الطبقة المخفية، والعكس بالعكس.
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
   const handleVideoPress = (videoId: string) => {
     const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
@@ -209,6 +213,7 @@ export default function HeroDetailScreen() {
         }
       />
       <Animated.View
+        pointerEvents={headerCollapsed ? "none" : "auto"}
         style={[
           styles.header,
           {
@@ -227,7 +232,10 @@ export default function HeroDetailScreen() {
         </TouchableOpacity>
       </Animated.View>
 
-      <Animated.View style={[styles.collapsedHeader, animatedHeaderStyle]}>
+      <Animated.View
+        pointerEvents={headerCollapsed ? "auto" : "none"}
+        style={[styles.collapsedHeader, animatedHeaderStyle]}
+      >
         <View style={styles.collapsedContent}>
           <TouchableOpacity
             style={styles.iconButton}
@@ -274,7 +282,10 @@ export default function HeroDetailScreen() {
 
       <Animated.ScrollView
         onScroll={(event) => {
-          scrollY.value = event.nativeEvent.contentOffset.y;
+          const offsetY = event.nativeEvent.contentOffset.y;
+          scrollY.value = offsetY;
+          const nextCollapsed = offsetY > 90;
+          if (nextCollapsed !== headerCollapsed) setHeaderCollapsed(nextCollapsed);
         }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -489,11 +500,11 @@ const createStyles = (theme: ThemeColors) =>
       left: 0,
       right: 0,
 
-      zIndex: 999,
+      zIndex: 1001,
 
       paddingTop: 36,
 
-      paddingHorizontal: SPACING.lg,
+      paddingHorizontal: SPACING.sm,
       paddingBottom: 8,
 
       backgroundColor: theme.navbar,

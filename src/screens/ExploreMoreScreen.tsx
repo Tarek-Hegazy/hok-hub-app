@@ -17,6 +17,7 @@ import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
+import { getItem, setItem } from "../lib/offlineStore";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import useUiStrings from "../hooks/useUiStrings";
 import LoadErrorState from "../components/shared/LoadErrorState";
@@ -77,6 +78,8 @@ const EXPLORE_ART: Record<string, ImageSourcePropType> = {
   vote: require("../assets/images/cards/tier.jpg"),
 };
 
+const HOME_SECTIONS_CACHE_KEY = "home:sections";
+
 const EXPLORE_STRINGS: Record<string, string> = {
   "explore.title": "استكشف المزيد",
   "explore.sub": "كل حاجة في التطبيق",
@@ -93,10 +96,20 @@ export default function ExploreMoreScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const isConnected = useNetworkStatus();
 
+  // كاش-فيرست: نفس كاش أقسام الرئيسية. الشاشة عندها قايمة افتراضية مدمجة
+  // أصلًا، فمفيش سبب تعرض «تعذر التحميل» أوفلاين — بتعرض المحفوظ أو الافتراضي.
   const load = useCallback(async () => {
+    const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
+    if (cached && cached.length > 0) setRows((current) => (current.length ? current : cached));
     const result = await fetchHomeSections();
-    setRows(result.data);
-    setLoadError(result.error);
+    if (!result.error) {
+      setRows(result.data);
+      setLoadError(null);
+      if (result.data.length > 0) void setItem(HOME_SECTIONS_CACHE_KEY, result.data);
+      return;
+    }
+    // فشل الشبكة: بنسيب المحفوظ/الافتراضي زي ما هو، ومفيش شاشة خطأ.
+    setLoadError(null);
   }, []);
 
   useEffect(() => {

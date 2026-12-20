@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useRef, useState, useContext, ReactNode } from "react";
-import { Platform, useColorScheme } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
@@ -81,6 +81,18 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   }, [theme.background, mode]);
   const value = { theme, mode, preference, setThemeMode, toggleTheme };
 
+  // الثيم بيتقرأ من التخزين بشكل async، وأول فريم كان بيترسم بالدارك دايمًا
+  // (الافتراضي) وبعدين يقلب للايت — فاللايت كان بيبان فيه سكلتون غامق لحظة
+  // التحميل. بنحجب الشجرة كلها لحد ما الثيم يتعرف، فأي شاشة بترسم صح من أول
+  // فريم. الشاشة اللي بتظهر مكانها نفس شاشة تحميل الخطوط (خلفية غامقة + سبينر).
+  if (!preferenceLoaded) {
+    return (
+      <View style={gateStyles.loading}>
+        <ActivityIndicator color={darkColors.primary} size="large" />
+      </View>
+    );
+  }
+
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
@@ -93,3 +105,12 @@ export const useTheme = () => {
 
   return context;
 };
+
+const gateStyles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: darkColors.background,
+  },
+});

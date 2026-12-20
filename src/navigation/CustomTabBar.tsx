@@ -213,12 +213,6 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         end={{ x: 1, y: 0 }}
         style={styles.topRule}
       />
-      {isDark ? (
-        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}1C` }]} />
-      ) : (
-        <View style={[styles.centerGlow, { backgroundColor: `${theme.primary}14` }]} />
-      )}
-
       <View style={[styles.buttonsContainer, { paddingBottom: insets.bottom }]}>
         <TabBarButton
           label={tabStrings["tab.home"]}
@@ -282,14 +276,6 @@ const styles = StyleSheet.create({
     height: 1.5,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
-  },
-  centerGlow: {
-    position: "absolute",
-    alignSelf: "center",
-    bottom: -34,
-    width: 160,
-    height: 110,
-    borderRadius: 80,
   },
   buttonsContainer: {
     ...StyleSheet.absoluteFillObject,

@@ -26,6 +26,7 @@ import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import PageHeader from "../components/shared/PageHeader";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { CACHE_KEYS, readCache, saveCache } from "../lib/offlineCache";
@@ -405,7 +406,7 @@ export default function TeamsScreen() {
   }
   if (loading) {
     return (
-      <ScreenContainer>
+      <ScreenContainer edges={["left", "right", "bottom"]}>
         {/* نص واحد بس: LoadingSkeleton بيرسم العنوان بنفس ستايل باقي الشاشات،
             وكان قبله <Text> زيادة بنفس الكلام فالعنوان كان بيطلع مرتين. */}
         <LoadingSkeleton label="جاري تحميل الفرق...">
@@ -416,36 +417,27 @@ export default function TeamsScreen() {
   }
 
   return (
-    <ScreenContainer>
-      <View style={styles.header}>
-        <Text style={styles.title}>الفرق</Text>
-        <View style={{ flexDirection: "row-reverse", gap: 8 }}>
-          {isMyTeamLeader ? (
-            <TouchableOpacity
-              style={styles.manageButton}
-              onPress={() => openForm(myTeam ?? undefined)}
-              accessibilityRole="button"
-              accessibilityLabel="إدارة الفريق"
-            >
-              <Ionicons name="settings-outline" size={15} color={theme.primary} />
-              <Text style={styles.manageText}>إدارة</Text>
-            </TouchableOpacity>
-          ) : null}
-          {session && !myTeamId ? (
-            <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
-              <Text style={styles.requestsText}>
-                الطلبات ({myRequests.filter((r) => r.status === "pending").length}/5)
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-          {!myTeamId ? (
-            <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
-              <Ionicons name="add" size={16} color={theme.onPrimary} />
-              <Text style={styles.createText}>إنشاء فريق</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      </View>
+    <ScreenContainer edges={["left", "right", "bottom"]}>
+      <PageHeader
+        title="الفرق"
+        right={
+          <>
+            {session && !myTeamId ? (
+              <TouchableOpacity style={styles.requestsButton} onPress={() => setRequestsOpen(true)}>
+                <Text style={styles.requestsText}>
+                  الطلبات ({myRequests.filter((r) => r.status === "pending").length}/5)
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            {!myTeamId ? (
+              <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
+                <Ionicons name="add" size={16} color={theme.onPrimary} />
+                <Text style={styles.createText}>إنشاء فريق</Text>
+              </TouchableOpacity>
+            ) : null}
+          </>
+        }
+      />
       {/* نفس كومبوننت البحث بتاع الأبطال والمعدات بالحرف — مش شكل شبيه. */}
       <FilterControls
         searchQuery={search}
@@ -880,13 +872,6 @@ export default function TeamsScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    header: {
-      flexDirection: "row-reverse",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-      paddingHorizontal: 15,
-      paddingTop: 16,
-    },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary },
     createButton: {
       flexDirection: "row-reverse",

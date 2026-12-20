@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
-import { RADIUS } from "../../theme/layout";
+import { RADIUS, HEADER } from "../../theme/layout";
 
 function B({ style }: { style: object }) {
   const { theme } = useTheme();
@@ -58,8 +58,10 @@ export function TeamsSkeleton({ count = 3 }: { count?: number }) {
   const { theme } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 15, paddingTop: 16 }}>
-        <B style={{ width: 132, height: 34, borderRadius: 10 }} />
+      {/* بلوك العنوان بنفس مقاسات PageHeader بالحرف: ٥٢px فوق منطقة الأمان
+          وارتفاع سطر ٢٨، فأول ما البيانات توصل العنوان مش بيتزحزح. */}
+      <View style={{ height: HEADER.height, justifyContent: "center", paddingHorizontal: 12 }}>
+        <B style={{ width: 96, height: 28, borderRadius: 8 }} />
       </View>
       <View style={{ paddingHorizontal: 15, paddingTop: 11 }}>
         <B style={{ height: 40, borderRadius: 12 }} />

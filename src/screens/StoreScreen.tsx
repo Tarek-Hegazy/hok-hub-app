@@ -1,13 +1,14 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AppNavigationProp } from "../navigation/types";
 import { PAGE_TYPE, APP_FONT } from "../theme/typography";
 import { TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
+import PageHeader from "../components/shared/PageHeader";
 import useUiStrings from "../hooks/useUiStrings";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -55,10 +56,8 @@ export default function StoreScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.topbar}>
-        <Text style={styles.title}>{strings["store.title"]}</Text>
-      </View>
+    <View style={styles.safeArea}>
+      <PageHeader title={strings["store.title"]} />
 
       <View style={styles.tiles}>
         {services.map((service) => (
@@ -97,7 +96,7 @@ export default function StoreScreen() {
         التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين بيحصل
         على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
       </Text>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -106,9 +105,7 @@ const createStyles = (theme: ThemeColors) =>
     safeArea: {
       flex: 1,
       backgroundColor: theme.background,
-      paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
     },
-    topbar: { paddingHorizontal: 20, paddingTop: 16 },
     title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
     subtitle: {
       ...PAGE_TYPE.subtitle,

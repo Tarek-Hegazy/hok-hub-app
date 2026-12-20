@@ -43,6 +43,7 @@ import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkel
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
+import PageHeader from "../components/shared/PageHeader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, PAGE_TYPE, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import {
@@ -718,18 +719,18 @@ export default function CommunityScreen({ route }: Props) {
 
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <Text style={styles.heading}>الأحداث</Text>
-          <Text style={styles.subheading}>أخبار ومشاركات مجتمع HOK Hub</Text>
-        </View>
-        {isManager && (
-          <Pressable style={styles.createButton} onPress={() => openComposer()}>
-            <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
-            <Text style={styles.createText}>إنشاء حدث</Text>
-          </Pressable>
-        )}
-      </View>
+      <PageHeader
+        title="الأحداث"
+        subtitle="أخبار ومشاركات مجتمع HOK Hub"
+        right={
+          isManager ? (
+            <Pressable style={styles.createButton} onPress={() => openComposer()}>
+              <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
+              <Text style={styles.createText}>إنشاء حدث</Text>
+            </Pressable>
+          ) : null
+        }
+      />
       {isManager && (
         <View style={styles.archiveFilters}>
           <Pressable
@@ -1000,21 +1001,6 @@ export default function CommunityScreen({ route }: Props) {
 const createStyles = (theme: ThemeColors, bottom: number) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    header: {
-      flexDirection: "row-reverse",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-      paddingHorizontal: 15,
-      paddingTop: 16,
-      paddingBottom: 6,
-    },
-    heading: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
-    subheading: {
-      ...PAGE_TYPE.subtitle,
-      color: theme.sectionSubtitle,
-      textAlign: "right",
-      marginTop: 1,
-    },
     createButton: {
       flexDirection: "row-reverse",
       alignItems: "center",

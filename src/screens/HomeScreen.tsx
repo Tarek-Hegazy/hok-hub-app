@@ -92,6 +92,28 @@ const TOOL_ART: Record<string, ImageSourcePropType> = {
 // كل قد إيه بنسأل عن صف البطولة المباشرة طول ما الشاشة مفتوحة.
 const LIVE_TOURNAMENT_POLL_MS = 60_000;
 
+// نسخة مدمجة مطابقة لصفوف home_sections الحالية (نفس المفاتيح والعناوين
+// والمسارات). بتترسم من أول فريم عشان الرئيسية تطلع كاملة مرة واحدة — من غير
+// ما الكروت تظهر متأخرة — والداتا من الجدول بتستبدلها أول ما توصل.
+const DEFAULT_TOOL_SECTIONS = [
+  { key: "tier", title: "تير ليست", route: "TierList", img: TOOL_ART.tier },
+  { key: "codes", title: "أكواد الاسترداد", route: "RedeemCodes", img: TOOL_ART.codes },
+  { key: "compare", title: "قارن البيلد", route: "BuildCompare", img: TOOL_ART.compare },
+];
+
+const DEFAULT_VISIBLE_SECTIONS = [
+  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList" },
+  { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList" },
+  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList" },
+  { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList" },
+];
+
+// ذاكرة داخل الجلسة للرئيسية: أول ما الأقسام والكاروسيل يترسموا مرة، أي رجوع
+// للرئيسية بيعرض نفس المحتوى فورًا — من غير لودينج ولا وميض، أونلاين وأوفلاين.
+// اللودينج مسموح بس في أول فتحة خالص والتطبيق لسه مامعاهوش داتا.
+let homeSectionsMemory: HomeSection[] | null = null;
+let homeCarouselReadyMemory = false;
+
 export default function HomeScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -105,19 +127,20 @@ export default function HomeScreen() {
   // is_live ترجع false من غير ما نعمل أي حاجة.
   const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
   // أقسام الرئيسية: الظهور والترتيب من الداتا، والافتراضي هو اللي في الكود.
-  const [homeSections, setHomeSections] = useState<HomeSection[]>([]);
+  const [homeSections, setHomeSections] = useState<HomeSection[]>(homeSectionsMemory ?? []);
   const [sectionsError, setSectionsError] = useState<string | null>(null);
   // «بيتحمّل» ≠ «مفيش أقسام»: لازم نعرف القراءة لسه شغالة عشان نعرض سكلتون
   // بدل ما نقول للمستخدم إن الأدمن شايل الأقسام وهو لسه بيستنى الرد.
   // عدد بلوكات السكلتون = آخر عدد كروت حقيقي شافه المستخدم (مش رقم ثابت).
   const [skeletonCounts, setSkeletonCounts] = useState(SKELETON_DEFAULTS);
-  const [sectionsLoading, setSectionsLoading] = useState(true);
+  const [sectionsLoading, setSectionsLoading] = useState(homeSectionsMemory === null);
   // cache-first: الكاش بيتعرض فورًا واللودينج مايظهرش غير لما مفيش كاش خالص.
   // الشبكة بتحدّث في الخلفية (stale-while-revalidate) من غير أي فلاش.
   const loadHomeSections = useCallback(async () => {
     const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
     if (cached && cached.length > 0) {
       setHomeSections(cached);
+      homeSectionsMemory = cached;
       setSectionsError(null);
       setSectionsLoading(false);
     } else {
@@ -136,6 +159,7 @@ export default function HomeScreen() {
       return;
     }
     setHomeSections(result.data);
+    homeSectionsMemory = result.data;
     setSectionsError(null);
     if (result.data.length > 0) void setItem(HOME_SECTIONS_CACHE_KEY, result.data);
     setSectionsLoading(false);
@@ -252,7 +276,10 @@ export default function HomeScreen() {
   // سبع شرائح أغلبها مش مستخدم في الرئيسية أصلًا (الأبطال/المعدات/التعويذات…
   // دي بيانات شاشات تانية)، فأي واحدة بطيئة كانت بتمنع الكاروسيل والأقسام
   // من الظهور. `lastSync` بقى معناه «فيه داتا محفوظة» مش «استنى الكل».
-  const carouselReady = Boolean(carouselLastSync);
+  const carouselReady = Boolean(carouselLastSync) || homeCarouselReadyMemory;
+  useEffect(() => {
+    if (carouselReady) homeCarouselReadyMemory = true;
+  }, [carouselReady]);
 
   const retryAll = useCallback(() => {
     dispatch(fetchHeroes(null));
@@ -276,6 +303,7 @@ export default function HomeScreen() {
     );
     // مفيش خطة ب: لو الأدمن خبّى الصف كله، الصف مايظهرش. النسخة القديمة
     // اللي كانت في الكود كانت بترجّع أقسام مش موجودة في الأدمن خلاص.
+    if (rows.length === 0) return DEFAULT_TOOL_SECTIONS;
     return rows.map((section) => ({
       key: section.key,
       title: section.title_ar,
@@ -289,6 +317,7 @@ export default function HomeScreen() {
     const rows = homeSections.filter(
       (section) => section.is_visible && section.scope === "home" && section.row === "tiles",
     );
+    if (rows.length === 0) return DEFAULT_VISIBLE_SECTIONS;
     return rows.map((section) => ({
       key: section.key,
       title: section.title_ar,
