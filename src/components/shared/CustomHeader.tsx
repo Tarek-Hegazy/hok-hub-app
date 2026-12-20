@@ -4,6 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AppLogo from "./AppLogo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible } from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -53,6 +54,9 @@ export default function CustomHeader({
 }: CustomHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  // لما شريط «لا يوجد اتصال» يظهر، هو بيحجز مساحة شريط الحالة — فالهيدر بياخد
+  // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
+  const topPad = Math.round(insets.top * (isOfflineBarVisible() ? OFFLINE_HEADER_INSET_RATIO : 1));
 
   const { theme } = useTheme();
 
@@ -75,8 +79,8 @@ export default function CustomHeader({
           styles.container,
           {
             backgroundColor: theme.navbar,
-            paddingTop: insets.top,
-            height: HEADER.height + insets.top,
+            paddingTop: topPad,
+            height: HEADER.height + topPad,
             borderBottomWidth: BORDER.hairline,
             borderBottomColor: theme.goldHairline,
           },
@@ -123,8 +127,8 @@ export default function CustomHeader({
           // هيدر الرئيسية (من غير عنوان) بيلبس لون خلفية الشاشة بالظبط:
           // مفيش شريط ولا ظل ولا فاصل بينه وبين المحتوى في الوضعين.
           backgroundColor: title ? theme.navbar : theme.background,
-          paddingTop: insets.top,
-          height: (title ? HEADER.height : HEADER.height + 18) + insets.top,
+          paddingTop: topPad,
+          height: (title ? HEADER.height : HEADER.height + 18) + topPad,
         },
         title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}

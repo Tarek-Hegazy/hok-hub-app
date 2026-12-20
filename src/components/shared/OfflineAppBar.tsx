@@ -19,6 +19,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { isServerDegraded, runRetry, subscribeNetworkHealth } from "../../lib/networkHealth";
+import { setOfflineBarVisible } from "../../lib/offlineBarState";
 
 export default function OfflineAppBar() {
   const { theme } = useTheme();
@@ -54,12 +55,20 @@ export default function OfflineAppBar() {
     [],
   );
 
+  const shown = isConnected !== null && (offline || serverDown) && !dismissed;
+
+  // الهيدرين بيقروا الحالة دي عشان مايحسبوش مساحة شريط الحالة مرتين.
+  React.useEffect(() => {
+    setOfflineBarVisible(shown);
+    return () => setOfflineBarVisible(false);
+  }, [shown]);
+
   // null = لسه بيتحقق؛ بنسكت في الحالة دي عشان مايظهرش شريط كاذب عند الفتح.
-  if (isConnected === null || (!offline && !serverDown) || dismissed) return null;
+  if (!shown) return null;
 
   return (
     <View
-      style={[styles.bar, { paddingTop: insets.top + 4 }]}
+      style={[styles.bar, { paddingTop: Math.round(insets.top * 0.3) + 4 }]}
       {...swipeUp.panHandlers}
       accessibilityRole="button"
       accessibilityLabel="إغلاق شريط عدم الاتصال"

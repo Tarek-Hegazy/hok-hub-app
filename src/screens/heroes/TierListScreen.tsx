@@ -215,7 +215,8 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     row: {
-      flexDirection: "row-reverse",
+      // البادج (S/A/B) على الشمال والصور على يمينه — عكس اللي كان.
+      flexDirection: "row",
       alignItems: "flex-start",
       marginBottom: 12,
       backgroundColor: theme.surface,
@@ -237,7 +238,8 @@ const createStyles = (theme: ThemeColors) =>
     badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
     badgeTextCompact: { fontSize: 13 },
     stripScroll: { flex: 1 },
-    strip: { flexDirection: "row-reverse", gap: 8, alignItems: "center", paddingHorizontal: 4 },
+    // الشريط الأفقي بيتسحب ناحية الشمال (اتجاه طبيعي) بدل ما يتسحب بالعكس.
+    strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 4 },
     heroStrip: { width: 46, alignItems: "center" },
     imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
     nameStrip: {
