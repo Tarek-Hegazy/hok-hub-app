@@ -96,7 +96,7 @@ type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 
 type Slide = BakedSlide | RemoteSlide;
 
-export default function FeaturedCarousel() {
+export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // الوجهات جاية من الداتا كنص (action_value)، فبنوصّف اللي بنستخدمه بس.
   const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
   const { theme, mode } = useTheme();
@@ -106,7 +106,12 @@ export default function FeaturedCarousel() {
   // بنقيس عرض الحاوية اللي الكاروسيل جواها بدل عرض النافذة: على الموبايل
   // الاتنين واحد، وعلى الويب التطبيق بيرسم في عمود أضيق من النافذة — فالقياس
   // من النافذة كان بيطلّع كاروسيل أضخم من العمود بمرات (وباين مقطوع).
-  const [boxWidth, setBoxWidth] = useState(FALLBACK_WIDTH);
+  // القياس جاي من الأب (عرض الـScrollView ناقص الحشو) لأنه أدق من قياس
+  // الحاوية نفسها: الحاوية بتتمدّد لعرض الكاروسيل فبتقيس نفسها غلط على الويب.
+  const [boxWidth, setBoxWidth] = useState(width && width > 0 ? width : FALLBACK_WIDTH);
+  useEffect(() => {
+    if (width && width > 0 && Math.abs(width - boxWidth) > 1) setBoxWidth(width);
+  }, [width, boxWidth]);
   const boxHeight = useMemo(() => carouselHeightFor(boxWidth), [boxWidth]);
   const styles = useMemo(
     () => createStyles(theme, mode, boxWidth, boxHeight),

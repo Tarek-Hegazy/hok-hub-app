@@ -142,6 +142,9 @@ export default function HomeScreen() {
   // البطولة المباشرة: بتتقرأ كل مرة الشاشة تظهر، فالكارت بيختفي لوحده أول ما
   // is_live ترجع false من غير ما نعمل أي حاجة.
   const [liveTournament, setLiveTournament] = useState<LiveTournament | null>(null);
+  // عرض الـScrollView نفسه: الكاروسيل بياخد منه ارتفاعه (نسبة الأرت)، وقياس
+  // الحاوية جوه المحتوى كان بيطلع عرض الكاروسيل نفسه مش العمود.
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
   // أقسام الرئيسية: الظهور والترتيب من الداتا، والافتراضي هو اللي في الكود.
   const [homeSections, setHomeSections] = useState<HomeSection[]>(homeSectionsMemory ?? []);
   const [sectionsError, setSectionsError] = useState<string | null>(null);
@@ -432,6 +435,10 @@ export default function HomeScreen() {
     // فراغ كبير بين الهيدر والكاروسيل.
     <ScreenContainer withImage edges={["left", "right", "bottom"]}>
       <ScrollView
+        onLayout={(event) => {
+          const next = Math.round(event.nativeEvent.layout.width);
+          if (next > 0) setViewportWidth((current) => (current === next ? current : next));
+        }}
         contentContainerStyle={[styles.container, { paddingBottom: 110 + insets.bottom }]}
         // مش بنرسم الأقسام اللي برّه الشاشة قبل ما تتحاج، فالرام والتمرير
         // أخف على الأجهزة الصغيرة.
@@ -446,7 +453,7 @@ export default function HomeScreen() {
               كأنه ظهر واختفى ورجع. دلوقتي: لودر ثابت لحد ما أول شريحة توصل،
               وبعدها الكاروسيل مرة واحدة من غير إعادة تركيب. */}
           {carouselSlides.length > 0 ? (
-            <FeaturedCarousel />
+            <FeaturedCarousel width={viewportWidth ? viewportWidth - 30 : undefined} />
           ) : carouselResolved ? null : (
             <View style={[styles.skeletonCarousel, styles.carouselLoader]}>
               <ActivityIndicator color={theme.primary} />
