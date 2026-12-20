@@ -224,7 +224,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
-      marginTop: SPACING.sm,
+      // الفراغ اللي كان بيبان أكبر من باقي الشاشات جاي من هنا: كان
+      // SPACING.sm فوق عنوان القسم، فبيتضاف على paddingTop بتاع السكرول.
+      marginTop: 0,
       marginBottom: SPACING.sm,
     },
     sectionTextBlock: { flexShrink: 1, alignItems: "flex-end" },
@@ -245,7 +247,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     tabDot: { width: 7, height: 7, borderRadius: 4 },
 
     scrollContent: {
-      paddingTop: 2,
+      // ٣ = نفس قيمة التعويذات وأكواد الاسترداد بالظبط.
+      paddingTop: 3,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.lg,
       flexGrow: 1,
