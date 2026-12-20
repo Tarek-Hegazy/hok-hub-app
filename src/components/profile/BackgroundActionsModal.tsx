@@ -18,19 +18,6 @@ interface Props {
   onClose: () => void;
 }
 
-function getSaveErrorMessage(error: unknown): string {
-  if (error && typeof error === "object") {
-    const value = error as { code?: unknown; message?: unknown; details?: unknown; hint?: unknown };
-    const code = typeof value.code === "string" ? `رمز الخطأ ${value.code} — ` : "";
-    const message = typeof value.message === "string" ? value.message : "خطأ غير معروف";
-    const details = typeof value.details === "string" ? ` — ${value.details}` : "";
-    const hint = typeof value.hint === "string" ? ` — ${value.hint}` : "";
-    return `${code}${message}${details}${hint}`;
-  }
-  const message = error instanceof Error ? error.message : String(error ?? "خطأ غير معروف");
-  return `رسالة الخطأ: ${message}`;
-}
-
 export default function BackgroundActionsModal({ visible, onClose }: Props) {
   const { theme } = useTheme();
   const styles = createStyles(theme);

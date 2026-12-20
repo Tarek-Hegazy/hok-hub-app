@@ -107,13 +107,11 @@ export default function RootNavigator() {
   const profileError = useSelector((state: RootState) => state.profile.error);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [navigationReady, setNavigationReady] = useState(false);
-  // شاشة الافتتاح تفضل حوالي ثانيتين قبل ما تدخل الهوم، عشان سطر «جاري
-  // التحميل» وجملة الذكر يبانوا (كانت بتعدي في لمحة لما التطبيق يجهز بسرعة).
-  const [splashHold, setSplashHold] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setSplashHold(false), 2000);
-    return () => clearTimeout(timer);
-  }, []);
+  // الافتتاح بقى ملك بوابة AppShell وحدها: بتفضل شاشة واحدة من أول التشغيل
+  // لحد الهوم. المدة (ثانيتين) والانتظار اتنقلوا هناك، فمفيش شاشة افتتاح
+  // تانية بتتركّب هنا وتعمل «وميض» في النص. الشرط اللي فاضل هنا بس هو حالة
+  // حقيقية: مسجل دخول وصفّه لسه ماوصلش.
+  const splashHold = false;
   const profileComplete = Boolean(
     profile &&
     profile.age != null &&

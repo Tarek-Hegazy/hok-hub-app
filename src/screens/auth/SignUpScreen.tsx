@@ -4,7 +4,7 @@
 // hex mark and field treatment as the login screen, a confirm field whose
 // mismatch shows inline, the note about the username, and the terms line.
 
-import React, { useState } from "react";
+import React from "react";
 import { userErrorMessage } from "../../lib/userMessages";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";

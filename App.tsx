@@ -78,11 +78,12 @@ import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
 import { logAppError, markLaunchStage } from "./src/lib/errorLog";
-import { hydrateCarouselFromCache } from "./src/store/slices/carouselSlice";
+import { hydrateCarouselCacheOnly, hydrateCarouselFromCache } from "./src/store/slices/carouselSlice";
 import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
 import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
+import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
 import ReconnectToast from "./src/components/shared/ReconnectToast";
 import ContentRealtime from "./src/components/shared/ContentRealtime";
@@ -349,11 +350,39 @@ function AppShell() {
   const { themeReady } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
 
-  // شرائح الكاروسيل من الكاش قبل أي شبكة: أول فتح أو من غير نت بيعرض آخر
-  // شرائح معروفة بدل مكان فاضي.
+  // ⬇️ تجهيز الكاش قبل ما أي شاشة تتركّب. الكاروسيل وأقسام الرئيسية بيتقروا
+  // من التخزين هنا (كاش فقط، من غير شبكة) وبعدين الشاشات بتلاقيهم جاهزين في
+  // أول رسم. قبل كده كانت الرئيسية بتتركّب وهي فاضية، فتطلع «جاري تحميل
+  // الأقسام...» والسكلتون لحظة الفتح رغم إن الكاش مليان.
+  const [cacheHydrated, setCacheHydrated] = useState(false);
   useEffect(() => {
-    void dispatch(hydrateCarouselFromCache());
+    let alive = true;
+    const done = () => {
+      if (alive) setCacheHydrated(true);
+    };
+    void (async () => {
+      try {
+        await Promise.all([dispatch(hydrateCarouselCacheOnly()), hydrateHomeSectionsCache()]);
+      } catch {
+        // كاش اتخرب أو قراءة فشلت: منكمل عادي والشبكة بتملا الشاشة.
+      }
+      done();
+    })();
+    // سقف: قراءة كاش معلّقة ماينفعش تعطّل فتح التطبيق.
+    const timer = setTimeout(done, 1500);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [dispatch]);
+
+  // بعد ما المحتوى يظهر: تحديث الكاروسيل من الشبكة لو الكاش كان فاضي (جهاز
+  // جديد). بيتنفّذ بعد البوابة عشان مايعطّلهاش.
+  const [booted, setBooted] = useState(false);
+  useEffect(() => {
+    if (!booted) return;
+    void dispatch(hydrateCarouselFromCache());
+  }, [booted, dispatch]);
 
   const [fontsLoaded, fontError] = useFonts({
     [APP_FONT.regular]: APP_FONT_ASSETS.regular,
@@ -387,12 +416,44 @@ function AppShell() {
     };
   }, []);
 
-  const ready = (fontsLoaded || Boolean(fontError) || fontTimeout) && rehydrated && themeReady;
+  // ⬇️ قرار الافتتاح: جلسة مقروءة + (زائر، أو بروفايل موجود). الشاشة الافتتاحية
+  // تفضل هي هي لحد ما القرار يتّخذ، فالانتقال للهوم بيحصل مرة واحدة من غير
+  // شاشة افتتاح تانية في النص (كان ده سبب «الافتتاح بيظهر مرتين»).
+  const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
+  const session = useSelector((state: RootState) => state.auth.session);
+  const profile = useSelector((state: RootState) => state.profile.profile);
+  const [authDecision, setAuthDecision] = useState(false);
+  useEffect(() => {
+    if (authDecision) return;
+    if (isInitialized && (!session || profile)) {
+      setAuthDecision(true);
+      return;
+    }
+    const timer = setTimeout(() => setAuthDecision(true), 3000);
+    return () => clearTimeout(timer);
+  }, [authDecision, isInitialized, session, profile]);
+
+  // نفس مدة الثانيتين اللي كانت في الراوتر، بس من مكان واحد: شاشة الافتتاح
+  // بقت بتترسم مرة واحدة، ومدتها بتتكفّل هنا بدل ما تتكرر في شجرة تانية.
+  const [minHoldDone, setMinHoldDone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setMinHoldDone(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const ready =
+    (fontsLoaded || Boolean(fontError) || fontTimeout) &&
+    rehydrated &&
+    themeReady &&
+    cacheHydrated &&
+    authDecision &&
+    minHoldDone;
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
   // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن.
   useEffect(() => {
     markLaunchStage(ready ? "content" : "splash");
+    if (ready) setBooted(true);
   }, [ready]);
 
   // دورة التحديث الهوائي: بتتحرك بعد ما المحتوى يظهر (مش في الـboot عشان

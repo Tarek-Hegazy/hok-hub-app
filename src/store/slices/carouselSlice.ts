@@ -106,6 +106,23 @@ export const fetchCarousel = createAsyncThunk(
  * ولو الكاش فاضي (جهاز لسه ماعملش قراءة كاملة — الأجهزة القديمة بتقرا قراءة
  * جزئية بس) بتعمل قراءة كاملة مرة واحدة عشان الكاش يتملا.
  */
+/**
+ * نفس اللي تحت بالظبط بس **كاش فقط** ومن غير أي شبكة. دي اللي بتستنى عند
+ * بوابة التشغيل: الشاشة الرئيسية لازم تلاقي الشرائح موجودة في الستور أول ما
+ * تتفتح، وإلا بترسم سكلتون لحظة الفتح رغم إن الكاش مليان.
+ */
+export const hydrateCarouselCacheOnly = createAsyncThunk(
+  "carousel/hydrateCache",
+  async (_: void) => {
+    const cached = await readCache<CarouselItem[]>(CACHE_KEYS.carousel);
+    if (cached && cached.length > 0) {
+      cached.forEach((item) => cacheImageOnView(item.image_url));
+      return cached;
+    }
+    return [] as CarouselItem[];
+  },
+);
+
 export const hydrateCarouselFromCache = createAsyncThunk(
   "carousel/hydrate",
   async (_: void, { dispatch }) => {
@@ -157,6 +174,11 @@ const carouselSlice = createSlice({
 
       // الكاش بيملا الفراغ بس: لو الشبكة رجّعت شرائح خلاص، اللي في الذاكرة
       // هو الأحدث ومش بنستبدله بحاجة أقدم.
+      .addCase(hydrateCarouselCacheOnly.fulfilled, (state, action) => {
+        if (state.data.length > 0 || action.payload.length === 0) return;
+        state.data = action.payload;
+        if (state.status === "idle") state.status = "succeeded";
+      })
       .addCase(hydrateCarouselFromCache.fulfilled, (state, action) => {
         if (state.data.length > 0 || action.payload.length === 0) return;
         state.data = action.payload;

@@ -111,6 +111,22 @@ const DEFAULT_VISIBLE_SECTIONS = [
 // للرئيسية بيعرض نفس المحتوى فورًا — من غير لودينج ولا وميض، أونلاين وأوفلاين.
 // اللودينج مسموح بس في أول فتحة خالص والتطبيق لسه مامعاهوش داتا.
 let homeSectionsMemory: HomeSection[] | null = null;
+
+/**
+ * بتقرا كاش الأقسام من التخزين **قبل** ما الشاشة تتركّب (من بوابة التشغيل في
+ * App.tsx). من غيرها الشاشة كانت بتتركّب بـ`homeSectionsMemory = null`،
+ * و`sectionsLoading` بتبقى true، فيظهر «جاري تحميل الأقسام...» وسكلتون لحظة
+ * الفتح رغم إن الكاش موجود — ده اللي كان بيحصل في الفتح البارد.
+ */
+export async function hydrateHomeSectionsCache(): Promise<void> {
+  if (homeSectionsMemory && homeSectionsMemory.length > 0) return;
+  try {
+    const cached = await getItem<HomeSection[]>(HOME_SECTIONS_CACHE_KEY);
+    if (cached && cached.length > 0) homeSectionsMemory = cached;
+  } catch {
+    // فشل قراءة الكاش مش خطأ قاتل: الشاشة هتقرا الشبكة زي العادي.
+  }
+}
 let homeCarouselReadyMemory = false;
 
 export default function HomeScreen() {
@@ -142,8 +158,12 @@ export default function HomeScreen() {
       homeSectionsMemory = cached;
       setSectionsError(null);
       setSectionsLoading(false);
-    } else {
+    } else if (!homeSectionsMemory || homeSectionsMemory.length === 0) {
+      // مفيش كاش خالص — دي الحالة الوحيدة اللي السكلتون فيها مسموح.
       setSectionsLoading(true);
+    } else {
+      // عندنا داتا معروضة أصلًا: التحديث بيمشي في الخلفية من غير فلاش.
+      setSectionsLoading(false);
     }
     const result = await fetchHomeSections();
     if (result.error) {
