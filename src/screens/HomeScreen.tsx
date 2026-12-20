@@ -262,7 +262,9 @@ export default function HomeScreen() {
     };
   }, []);
 
-  const { lastSync: carouselLastSync } = useSelector((state: RootState) => state.carousel);
+  const { lastSync: carouselLastSync, data: carouselSlides } = useSelector(
+    (state: RootState) => state.carousel,
+  );
   const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
   const { status: sectionViewsStatus } = useSelector((state: RootState) => state.sectionViews);
 
@@ -295,7 +297,12 @@ export default function HomeScreen() {
   // سبع شرائح أغلبها مش مستخدم في الرئيسية أصلًا (الأبطال/المعدات/التعويذات…
   // دي بيانات شاشات تانية)، فأي واحدة بطيئة كانت بتمنع الكاروسيل والأقسام
   // من الظهور. `lastSync` بقى معناه «فيه داتا محفوظة» مش «استنى الكل».
-  const carouselReady = Boolean(carouselLastSync) || homeCarouselReadyMemory;
+  // «جاهز» = عندنا شرائح نعرضها، مش «فيه lastSync من الشبكة». الكاش بيتحمّل
+  // قبل ما الشاشة تتركّب (App.tsx)، فالداتا موجودة من أول رسم — لكن lastSync
+  // بيفضل null لحد أول رد شبكة، فالكاروسيل كان بيعرض سكلتون والأقسام ظاهرة
+  // (الشاشة كانت بتمتلا بالترتيب الغلط).
+  const carouselReady =
+    carouselSlides.length > 0 || Boolean(carouselLastSync) || homeCarouselReadyMemory;
   useEffect(() => {
     if (carouselReady) homeCarouselReadyMemory = true;
   }, [carouselReady]);
@@ -418,7 +425,7 @@ export default function HomeScreen() {
       >
         {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل، ولو لسه بيحمّل
               بيسيب سكلتون بنفس مقاسه بالظبط (مش بيستنى باقي الشرائح). */}
-        <View style={{ marginTop: 5 }}>
+        <View style={{ marginTop: 0 }}>
           {carouselReady ? <FeaturedCarousel /> : <View style={styles.skeletonCarousel} />}
         </View>
 

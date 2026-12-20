@@ -503,10 +503,11 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     // الطبقة اللي بتثبت الدوتس على الحد السفلي جوه الكارت، في نص العرض.
     dotsOverlay: {
       position: "absolute",
-      // يمين تحت جوه الكارت: اليمين في التلات سلايدات فيه فن مش نص.
-      right: 12,
+      // الدوتس في نص الكارت تحت (مش على طرف): left/right 0 + alignItems center.
+      left: 0,
+      right: 0,
       bottom: 8,
-      alignItems: "flex-end",
+      alignItems: "center",
       justifyContent: "flex-end",
     },
 
@@ -515,7 +516,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: 8,
+      // ١٢ حوالين الدوتس (كان ٨): مساحة كويسة على الجنبتين.
+      paddingHorizontal: 12,
       // بادينج رأسي ٣ بدل ٥: الـ pill يفضل رفيع فما يوصلش لآخر سطر في الفن.
       paddingVertical: 3,
       borderRadius: RADIUS.pill,
@@ -535,7 +537,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       width: 5,
       height: 5,
       borderRadius: 3,
-      marginRight: 4,
+      // ٧ بدل ٤: الدوتس كانت لازقة في بعض.
+      marginRight: 7,
       backgroundColor: theme.paperVeil,
     },
 
