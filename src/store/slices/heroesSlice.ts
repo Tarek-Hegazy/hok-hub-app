@@ -238,8 +238,9 @@ export const prefetchHeroDetails = createAsyncThunk(
 );
 
 function mergeHero(existing: Hero, incoming: Hero): Hero {
-  const merged: Record<string, unknown> = { ...existing };
-  for (const [key, value] of Object.entries(incoming)) {
+  const merged: Record<string, unknown> = { ...(existing ?? {}) };
+  // الرد الجزئي ممكن يجي من غير كائن (أو null) — Object.entries(null) بترمي.
+  for (const [key, value] of Object.entries(incoming ?? {})) {
     // Null/missing values in partial sync payloads do not erase offline data;
     // empty arrays/objects and other concrete values remain explicit updates.
     if (value !== null && value !== undefined) merged[key] = value;

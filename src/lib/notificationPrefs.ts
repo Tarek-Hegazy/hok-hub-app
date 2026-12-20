@@ -61,7 +61,12 @@ export async function loadNotificationPrefs(): Promise<NotificationPrefs> {
   try {
     const raw = await AsyncStorage.getItem(PREFS_KEY);
     if (!raw) return { ...DEFAULT_NOTIFICATION_PREFS };
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const parsedRaw = JSON.parse(raw) as unknown;
+    // ملف محفوظ تالف (null/مصفوفة/نص) ميكسرش التطبيق — بنتجاهله ونرجع الافتراضي.
+    const parsed: Record<string, unknown> =
+      parsedRaw && typeof parsedRaw === "object" && !Array.isArray(parsedRaw)
+        ? (parsedRaw as Record<string, unknown>)
+        : {};
     const result = { ...DEFAULT_NOTIFICATION_PREFS };
     Object.keys(parsed).forEach((key) => {
       if (isKind(key) && typeof parsed[key] === "boolean") {

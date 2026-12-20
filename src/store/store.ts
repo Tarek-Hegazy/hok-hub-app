@@ -121,11 +121,13 @@ export const store = configureStore({
 
 // --- 5.b كاش تفاصيل الأبطال خارج redux-persist ---
 // كل بطل بيتكتب في مفتاح لوحده، فأي دفعة جديدة بتضيف من غير ما نعيد كتابة الكل.
-let lastDetails = (store.getState() as unknown as RootState).heroes.details;
+// `?? {}` مقصودة: الحالة المحفوظة ممكن ترجع من غير الحقل ده (كاش قديم)،
+// وObject.entries(undefined) بترمي وتقتل التطبيق عند أول تغيير في الستور.
+let lastDetails = (store.getState() as unknown as RootState).heroes.details ?? {};
 store.subscribe(() => {
-  const next = (store.getState() as unknown as RootState).heroes.details;
+  const next = (store.getState() as unknown as RootState).heroes.details ?? {};
   if (next === lastDetails) return;
-  const previous = lastDetails;
+  const previous = lastDetails ?? {};
   lastDetails = next;
   for (const [id, hero] of Object.entries(next)) {
     if (previous[id] !== hero) void setItem(heroDetailKey(id), hero);

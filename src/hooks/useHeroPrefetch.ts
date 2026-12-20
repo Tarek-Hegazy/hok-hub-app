@@ -28,9 +28,13 @@ const RETRY_DELAY_MS = 2000;
 export function useHeroPrefetch() {
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
-  const heroes = useSelector((state: RootState) => state.heroes.data);
-  const details = useSelector((state: RootState) => state.heroes.details);
-  const detailStatus = useSelector((state: RootState) => state.heroes.detailStatus);
+  // الحماية دي مش تجميل: الحالة المحفوظة ممكن توصل ناقصة (كاش قديم من نسخة
+  // قبل ما الحقول دي تتولد)، ووقتها Object.values(undefined) بترمي
+  // "Cannot convert undefined or null to object" في أول رسم — وده اللي كان
+  // بيقتل التطبيق عند أول فتح لتحديث OTA قبل ما أي شاشة تظهر.
+  const heroes = useSelector((state: RootState) => state.heroes.data) ?? [];
+  const details = useSelector((state: RootState) => state.heroes.details) ?? {};
+  const detailStatus = useSelector((state: RootState) => state.heroes.detailStatus) ?? {};
 
   const running = useRef(false);
   const connectedRef = useRef(isConnected);
