@@ -85,10 +85,13 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       marginHorizontal: "4%",
       marginTop: SPACING.md,
 
-      flexDirection: "row-reverse",
+      // row (مش row-reverse): أول عنصر (زرار الإغلاق X) على الشمال والنص على
+      // اليمين — كان معكوس.
+      flexDirection: "row",
       alignItems: "center",
 
-      borderLeftWidth: 4,
+      // الشريط اللوني على اليمين مع النص (كان borderLeftWidth = على الشمال).
+      borderRightWidth: 4,
 
       ...getSchemeShadows(mode).card,
       zIndex: 999999,
@@ -101,13 +104,16 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
     textContainer: {
       flex: 1,
-      alignItems: "flex-start",
+      // النص يبدأ من اليمين جوه الصندوق.
+      alignItems: "flex-end",
     },
 
     title: {
       ...TYPOGRAPHY.h4,
 
       color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     message: {
@@ -118,5 +124,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       marginTop: SPACING.xs,
 
       lineHeight: 18,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
   });

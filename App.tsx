@@ -84,6 +84,8 @@ import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
 import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
+import { runStartupPrewarm } from "./src/lib/startupPrewarm";
+import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
 import ReconnectToast from "./src/components/shared/ReconnectToast";
 import ContentRealtime from "./src/components/shared/ContentRealtime";
@@ -294,11 +296,15 @@ function RealtimeManager() {
 function AppContent() {
   const { mode } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useNetworkStatus();
 
   useEffect(() => {
     // ألوان أنواع الحسابات (الاسم والبادج) بتتحمل من الكاش فورًا وبعدين من
     // الجدول. من غير النداء ده الشاشات كانت بتفضل على ألوان الثيم.
     void initAccountTypeStyles();
+    // تسخين كاش الأوفلاين مرة واحدة لكل تحديث: عشان أول فتحة أونلاين بعد أي
+    // OTA تملّي الكاش من غير ما المستخدم يفتح الشاشات بنفسه.
+    void runStartupPrewarm(dispatch, isConnected);
     dispatch(fetchActiveEvents()); // ✨ إضافة
     dispatch(fetchAllPaymentOptions());
     dispatch(fetchAllChargeOffers());

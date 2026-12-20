@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
-import { CACHE_KEYS, readCache, saveCache } from "../../lib/offlineCache";
+import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
 
 export type LocalizedText = { ar?: string; en?: string };
 export interface PlaystyleGuide {
