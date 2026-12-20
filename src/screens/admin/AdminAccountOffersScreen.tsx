@@ -20,6 +20,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
@@ -27,6 +28,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
+import { AppNavigationProp } from "../../navigation/types";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { formatDateTime } from "../../lib/format";
 import { formatPrice } from "../../constants/currencies";
@@ -44,6 +46,7 @@ export default function AdminAccountOffersScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<AppNavigationProp>();
 
   const [tab, setTab] = useState<TabKey>("pending");
   const [rows, setRows] = useState<AccountOffer[]>([]);
@@ -67,9 +70,13 @@ export default function AdminAccountOffersScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    void load(tab);
-  }, [load, tab]);
+  // بنعيد التحميل كل ما الشاشة ترجع للتركيز: لو رجعت من صفحة التفاصيل بعد
+  // قبول أو حذف، العرض بيتشال من اللستة على طول.
+  useFocusEffect(
+    useCallback(() => {
+      void load(tab);
+    }, [load, tab]),
+  );
 
   // أول ما الشاشة تتفتح: عدّاد «طلبات جديدة» بيتصفّر لصاحب الصلاحية ده لوحده.
   useEffect(() => {
@@ -166,8 +173,16 @@ export default function AdminAccountOffersScreen() {
             </Text>
           }
           renderItem={({ item }) => (
-            <View style={styles.card}>
+            <TouchableOpacity
+              style={styles.card}
+              activeOpacity={0.9}
+              accessibilityRole="button"
+              onPress={() =>
+                navigation.navigate("AccountOfferDetail", { offerId: item.id, reviewMode: true })
+              }
+            >
               <View style={styles.cardHead}>
+                <Ionicons name="chevron-back" size={18} color={theme.textMuted} />
                 <ImageWithFallback uri={item.cover_image_url} style={styles.cover} />
                 <View style={styles.cardText}>
                   <Text style={styles.title} numberOfLines={2}>
@@ -225,7 +240,7 @@ export default function AdminAccountOffersScreen() {
                   </TouchableOpacity>
                 </View>
               )}
-            </View>
+            </TouchableOpacity>
           )}
         />
       )}

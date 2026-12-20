@@ -28,11 +28,14 @@ import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
 import ImageGalleryModal from "../components/shared/ImageGalleryModal";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
 import { formatPrice } from "../constants/currencies";
+import useHasPermission from "../hooks/useHasPermission";
 import {
   AccountOffer,
+  approveOffer,
   deleteMyOffer,
   fetchOfferById,
   incrementOfferViews,
+  removeOfferAsReviewer,
 } from "../services/accountOffers";
 import { rankNameAr } from "./AccountMarketScreen";
 
@@ -44,12 +47,17 @@ export default function AccountOfferDetailScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, "AccountOfferDetail">>();
   const userId = useSelector((s: RootState) => s.auth.session?.user?.id ?? null);
+  // وضع المراجعة: نفس الصفحة بالظبط، بس الأزرار بتبقى «قبول ونشر» و«حذف»
+  // بدل أزرار صاحب العرض/التواصل. بيتبعت من شاشة عروض الحسابات في لوحة الإدارة.
+  const reviewMode = route.params.reviewMode === true;
+  const canReview = useHasPermission(reviewMode ? "shop.accounts.review" : null);
 
   const [offer, setOffer] = useState<AccountOffer | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [approving, setApproving] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const isConnected = useNetworkStatus();
   const countedRef = useRef(false);
@@ -61,7 +69,7 @@ export default function AccountOfferDetailScreen() {
         const row = await fetchOfferById(route.params.offerId);
         if (cancelled) return;
         setOffer(row);
-        if (row && !countedRef.current && row.owner_id !== userId) {
+        if (row && !countedRef.current && row.owner_id !== userId && !reviewMode) {
           countedRef.current = true;
           incrementOfferViews(row.id)
             .then((count) => setOffer((prev) => (prev ? { ...prev, views_count: count } : prev)))
@@ -76,7 +84,7 @@ export default function AccountOfferDetailScreen() {
     return () => {
       cancelled = true;
     };
-  }, [route.params.offerId, userId, reloadKey]);
+  }, [route.params.offerId, userId, reloadKey, reviewMode]);
 
   const images = useMemo(() => {
     if (!offer) return [];
@@ -113,6 +121,7 @@ export default function AccountOfferDetailScreen() {
   }
 
   const isMine = offer.owner_id === userId;
+  const isPendingReview = offer.review_status !== "approved";
 
   const openWhatsApp = () => {
     if (!offer.whatsapp_number) return;
@@ -139,12 +148,28 @@ export default function AccountOfferDetailScreen() {
     setDeleteModal(false);
     setDeleting(true);
     try {
-      await deleteMyOffer(offer);
+      if (reviewMode) {
+        await removeOfferAsReviewer(offer);
+      } else {
+        await deleteMyOffer(offer);
+      }
       Toast.show({ type: "success", text1: "تم حذف العرض" });
       navigation.goBack();
     } catch {
       Toast.show({ type: "error", text1: "فشل الحذف، حاول مرة أخرى" });
       setDeleting(false);
+    }
+  };
+
+  const confirmApprove = async () => {
+    setApproving(true);
+    try {
+      await approveOffer(offer.id);
+      Toast.show({ type: "success", text1: "اتنشر العرض" });
+      navigation.goBack();
+    } catch {
+      Toast.show({ type: "error", text1: "الموافقة فشلت، حاول مرة أخرى" });
+      setApproving(false);
     }
   };
 
@@ -207,6 +232,22 @@ export default function AccountOfferDetailScreen() {
               <Ionicons name="eye-outline" size={15} color={theme.primary} />
               <Text style={styles.metaText}>{offer.views_count} مشاهدة</Text>
             </View>
+            {reviewMode && (
+              <View style={[styles.metaChip, styles.statusChip]}>
+                <Ionicons
+                  name={isPendingReview ? "time-outline" : "checkmark-circle-outline"}
+                  size={15}
+                  color={
+                    isPendingReview
+                      ? (theme.warning ?? theme.primary)
+                      : (theme.success ?? theme.primary)
+                  }
+                />
+                <Text style={[styles.metaText, styles.statusChipText]}>
+                  {isPendingReview ? "قيد المراجعة" : "منشور"}
+                </Text>
+              </View>
+            )}
           </View>
 
           {offer.sections.map((section, index) => (
@@ -216,7 +257,50 @@ export default function AccountOfferDetailScreen() {
             </View>
           ))}
 
-          {isMine ? (
+          {reviewMode ? (
+            canReview ? (
+              <View style={styles.ownerRow}>
+                <TouchableOpacity
+                  style={[styles.actionButton, styles.deleteButton]}
+                  accessibilityRole="button"
+                  disabled={deleting || approving}
+                  onPress={() => setDeleteModal(true)}
+                >
+                  {deleting ? (
+                    <ActivityIndicator size="small" color={theme.onError} />
+                  ) : (
+                    <>
+                      <Ionicons name="trash-outline" size={18} color={theme.onError} />
+                      <Text style={[styles.actionButtonText, { color: theme.onError }]}>
+                        حذف العرض
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+                {isPendingReview && (
+                  <TouchableOpacity
+                    style={[styles.actionButton, styles.editButton]}
+                    accessibilityRole="button"
+                    disabled={deleting || approving}
+                    onPress={() => void confirmApprove()}
+                  >
+                    {approving ? (
+                      <ActivityIndicator size="small" color={theme.onPrimary} />
+                    ) : (
+                      <>
+                        <Ionicons name="checkmark" size={18} color={theme.onPrimary} />
+                        <Text style={styles.actionButtonText}>قبول ونشر</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : (
+              <Text style={styles.safetyNote}>
+                محتاج صلاحية مراجعة عروض الحسابات عشان تنشر أو تحذف.
+              </Text>
+            )
+          ) : isMine ? (
             <View style={styles.ownerRow}>
               <TouchableOpacity
                 style={[styles.actionButton, styles.editButton]}
@@ -265,7 +349,11 @@ export default function AccountOfferDetailScreen() {
       <ConfirmationModal
         visible={deleteModal}
         title="حذف العرض"
-        message="سيتم حذف عرضك وصوره نهائيًا. هل أنت متأكد؟"
+        message={
+          reviewMode
+            ? "العرض هيتمسح من عند صاحبه خالص ومش هيشوفه تاني. متأكد؟"
+            : "سيتم حذف عرضك وصوره نهائيًا. هل أنت متأكد؟"
+        }
         confirmText="حذف"
         cancelText="إلغاء"
         onCancel={() => setDeleteModal(false)}
@@ -323,6 +411,8 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 30,
     },
     metaText: { ...TYPOGRAPHY.caption, fontSize: 12.5, color: theme.textSecondary },
+    statusChip: { borderColor: theme.primary },
+    statusChipText: { color: theme.primary, fontFamily: APP_FONT.semibold },
     sectionBox: {
       borderWidth: 1,
       borderColor: theme.border,
