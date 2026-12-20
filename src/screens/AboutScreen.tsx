@@ -101,20 +101,14 @@ const SECTIONS: Section[] = [
     title: "تير ليست",
     icon: "podium-outline",
     tint: (theme) => theme.goldBright,
-    lines: [
-      "ترتيب الأبطال في الموسم الحالي.",
-      "بيتحدّث مع كل تعديل من غير ما تعمل حاجة.",
-    ],
+    lines: ["ترتيب الأبطال في الموسم الحالي.", "بيتحدّث مع كل تعديل من غير ما تعمل حاجة."],
   },
   {
     key: "codes",
     title: "أكواد الاسترداد",
     icon: "gift-outline",
     tint: (theme) => theme.primary,
-    lines: [
-      "الأكواد اللي لسه شغالة بس.",
-      "الكود اللي بينتهي بيتشال من القايمة لوحده.",
-    ],
+    lines: ["الأكواد اللي لسه شغالة بس.", "الكود اللي بينتهي بيتشال من القايمة لوحده."],
   },
   {
     key: "account",
@@ -263,16 +257,19 @@ export default function AboutScreen() {
           <Text style={styles.feedbackBody}>
             باج، كلمة غلط، ترجمة مش مظبوطة، أو فكرة جديدة — ابعتهم من «تواصل معنا».
           </Text>
-          <Text style={styles.feedbackBody}>
-            الأفكار اللي تتنفّذ بنكتب اسم صاحبها في التطبيق.
-          </Text>
+          <Text style={styles.feedbackBody}>الأفكار اللي تتنفّذ بنكتب اسم صاحبها في التطبيق.</Text>
           <TouchableOpacity
             style={styles.feedbackButton}
             onPress={() => navigation.navigate("Contact")}
             accessibilityRole="button"
             accessibilityLabel="تواصل معنا"
           >
-            <Ionicons name="paper-plane-outline" size={15} color={theme.background} />
+            <Ionicons
+              name="paper-plane-outline"
+              size={15}
+              color={theme.background}
+              style={{ transform: [{ scaleX: -1 }] }}
+            />
             <Text style={styles.feedbackButtonText}>تواصل معنا</Text>
           </TouchableOpacity>
         </View>

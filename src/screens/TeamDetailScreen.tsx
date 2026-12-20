@@ -587,7 +587,8 @@ export default function TeamDetailScreen() {
   const kick = async (member: TeamMember) => {
     const { error } = await supabase.rpc("kick_team_member", { p_user_id: member.user_id });
     setKickTarget(null);
-    if (error) Toast.show({ type: "error", text1: "تعذر حذف العضو", text2: userErrorMessage(error) });
+    if (error)
+      Toast.show({ type: "error", text1: "تعذر حذف العضو", text2: userErrorMessage(error) });
     else Toast.show({ type: "success", text1: "تم حذف العضو" });
     await load();
   };
@@ -1167,7 +1168,12 @@ export default function TeamDetailScreen() {
               disabled={cooldown > 0}
               onPress={() => void send()}
             >
-              <Ionicons name="send" size={19} color={theme.onPrimaryFill} />
+              <Ionicons
+                name="send"
+                size={19}
+                color={theme.onPrimaryFill}
+                style={{ transform: [{ scaleX: -1 }] }}
+              />
             </TouchableOpacity>
           </View>
         ) : null}

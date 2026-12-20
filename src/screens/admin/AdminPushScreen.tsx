@@ -94,10 +94,8 @@ export default function AdminPushScreen() {
     } catch (error) {
       void logAppError({
         errorType: "push_send",
-        message: `فشل إرسال إشعار جماعي: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        stack: error instanceof Error ? error.stack ?? null : null,
+        message: `فشل إرسال إشعار جماعي: ${error instanceof Error ? error.message : String(error)}`,
+        stack: error instanceof Error ? (error.stack ?? null) : null,
         screen: "AdminPush",
       });
       Toast.show({
@@ -132,104 +130,111 @@ export default function AdminPushScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 48 }]}
         showsVerticalScrollIndicator={false}
       >
-      <Text style={styles.subtitle}>
-        بيتبعت لكل الأجهزة المسجلة اللي مفعّلة نوع الإشعار المختار. اللي قافل النوع مش هيوصله.
-      </Text>
+        <Text style={styles.subtitle}>
+          بيتبعت لكل الأجهزة المسجلة اللي مفعّلة نوع الإشعار المختار. اللي قافل النوع مش هيوصله.
+        </Text>
 
-      <Text style={styles.label}>العنوان</Text>
-      <TextInput
-        style={styles.input}
-        value={title}
-        onChangeText={setTitle}
-        placeholder="مثال: تحديث جديد في هوك هب"
-        placeholderTextColor={theme.textMuted}
-        maxLength={80}
-        textAlign="right"
-      />
+        <Text style={styles.label}>العنوان</Text>
+        <TextInput
+          style={styles.input}
+          value={title}
+          onChangeText={setTitle}
+          placeholder="مثال: تحديث جديد في هوك هب"
+          placeholderTextColor={theme.textMuted}
+          maxLength={80}
+          textAlign="right"
+        />
 
-      <Text style={styles.label}>الوصف</Text>
-      <TextInput
-        style={[styles.input, styles.inputMultiline]}
-        value={body}
-        onChangeText={setBody}
-        placeholder="اكتب نص الإشعار"
-        placeholderTextColor={theme.textMuted}
-        multiline
-        maxLength={240}
-        textAlign="right"
-      />
+        <Text style={styles.label}>الوصف</Text>
+        <TextInput
+          style={[styles.input, styles.inputMultiline]}
+          value={body}
+          onChangeText={setBody}
+          placeholder="اكتب نص الإشعار"
+          placeholderTextColor={theme.textMuted}
+          multiline
+          maxLength={240}
+          textAlign="right"
+        />
 
-      <Text style={styles.label}>ديب لينك (اختياري)</Text>
-      <TextInput
-        style={styles.input}
-        value={deeplink}
-        onChangeText={setDeeplink}
-        placeholder="ItemsList أو المعدات أو hokhub://ItemsList"
-        placeholderTextColor={theme.textMuted}
-        autoCapitalize="none"
-        textAlign="right"
-      />
+        <Text style={styles.label}>ديب لينك (اختياري)</Text>
+        <TextInput
+          style={styles.input}
+          value={deeplink}
+          onChangeText={setDeeplink}
+          placeholder="ItemsList أو المعدات أو hokhub://ItemsList"
+          placeholderTextColor={theme.textMuted}
+          autoCapitalize="none"
+          textAlign="right"
+        />
 
-      <Text style={styles.label}>نوع الإشعار</Text>
-      <View style={styles.chips}>
-        {NOTIFICATION_KINDS.map((item) => {
-          const selected = item.key === kind;
-          return (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.chip, selected && styles.chipSelected]}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => setKind(item.key)}
-            >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      <TouchableOpacity
-        style={[styles.sendButton, sending && styles.sendButtonBusy]}
-        accessibilityRole="button"
-        onPress={() => void send()}
-        disabled={sending}
-      >
-        {sending ? (
-          <ActivityIndicator color={theme.onPrimaryFill} />
-        ) : (
-          <>
-            <Ionicons name="send" size={17} color={theme.onPrimaryFill} />
-            <Text style={styles.sendButtonText}>إرسال</Text>
-          </>
-        )}
-      </TouchableOpacity>
-
-      {result && (
-        <View style={styles.resultCard}>
-          <Text style={styles.resultTitle}>نتيجة الإرسال</Text>
-          <View style={styles.resultRow}>
-            <Text style={styles.resultValue}>{result.sent}</Text>
-            <Text style={styles.resultLabel}>تم إرسالها</Text>
-          </View>
-          <View style={styles.resultRow}>
-            <Text style={styles.resultValue}>{result.failed}</Text>
-            <Text style={styles.resultLabel}>فشلت</Text>
-          </View>
-          <View style={styles.resultRow}>
-            <Text style={styles.resultValue}>{result.targeted}</Text>
-            <Text style={styles.resultLabel}>أجهزة مستهدفة</Text>
-          </View>
-          {typeof result.skipped === "number" && (
-            <View style={styles.resultRow}>
-              <Text style={styles.resultValue}>{result.skipped}</Text>
-              <Text style={styles.resultLabel}>اتخطّت (نوع مقفول أو توكن غير صالح)</Text>
-            </View>
-          )}
+        <Text style={styles.label}>نوع الإشعار</Text>
+        <View style={styles.chips}>
+          {NOTIFICATION_KINDS.map((item) => {
+            const selected = item.key === kind;
+            return (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.chip, selected && styles.chipSelected]}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => setKind(item.key)}
+              >
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
-      )}
-    </ScrollView>
+
+        <TouchableOpacity
+          style={[styles.sendButton, sending && styles.sendButtonBusy]}
+          accessibilityRole="button"
+          onPress={() => void send()}
+          disabled={sending}
+        >
+          {sending ? (
+            <ActivityIndicator color={theme.onPrimaryFill} />
+          ) : (
+            <>
+              {/* RTL: أيقونة الإرسال بتشاور ناحية الشمال (اتجاه القراءة)، فمعكوسة
+              أفقيًا. الترتيب أصلاً صح (الأيقونة في بداية الصف على اليمين). */}
+              <Ionicons
+                name="send"
+                size={17}
+                color={theme.onPrimaryFill}
+                style={{ transform: [{ scaleX: -1 }] }}
+              />
+              <Text style={styles.sendButtonText}>إرسال</Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        {result && (
+          <View style={styles.resultCard}>
+            <Text style={styles.resultTitle}>نتيجة الإرسال</Text>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultValue}>{result.sent}</Text>
+              <Text style={styles.resultLabel}>تم إرسالها</Text>
+            </View>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultValue}>{result.failed}</Text>
+              <Text style={styles.resultLabel}>فشلت</Text>
+            </View>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultValue}>{result.targeted}</Text>
+              <Text style={styles.resultLabel}>أجهزة مستهدفة</Text>
+            </View>
+            {typeof result.skipped === "number" && (
+              <View style={styles.resultRow}>
+                <Text style={styles.resultValue}>{result.skipped}</Text>
+                <Text style={styles.resultLabel}>اتخطّت (نوع مقفول أو توكن غير صالح)</Text>
+              </View>
+            )}
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
