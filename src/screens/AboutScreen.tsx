@@ -132,7 +132,10 @@ const SECTIONS: Section[] = [
     icon: "shield-checkmark-outline",
     tint: (theme) => theme.textMuted,
     lines: [
-      "HOK Hub من صنع المعجبين، ومش تابع لـ Tencent أو TiMi أو Level Infinite.",
+      // بيبدأ بعربي مش بـ«HOK Hub»: السطر اللي بيبدأ بحروف لاتينية بياخد
+      // اتجاه LTR في الـbidi فيتقلب معناه. والأسماء اللاتينية معزولة بـU+2066/2069
+      // (LTR isolate) عشان تفضل في مكانها جوه الجملة العربية.
+      "التطبيق من صنع المعجبين، ومش تابع لـ \u2066Tencent\u2069 ولا \u2066TiMi\u2069 ولا \u2066Level Infinite\u2069.",
       "أسماء اللعبة وشعاراتها وعلاماتها التجارية ملك أصحابها.",
     ],
   },
