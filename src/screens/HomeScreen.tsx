@@ -262,9 +262,11 @@ export default function HomeScreen() {
     };
   }, []);
 
-  const { lastSync: carouselLastSync, data: carouselSlides } = useSelector(
-    (state: RootState) => state.carousel,
-  );
+  const {
+    lastSync: carouselLastSync,
+    data: carouselSlides,
+    status: carouselStatus,
+  } = useSelector((state: RootState) => state.carousel);
   const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
   const { status: sectionViewsStatus } = useSelector((state: RootState) => state.sectionViews);
 
@@ -301,8 +303,15 @@ export default function HomeScreen() {
   // قبل ما الشاشة تتركّب (App.tsx)، فالداتا موجودة من أول رسم — لكن lastSync
   // بيفضل null لحد أول رد شبكة، فالكاروسيل كان بيعرض سكلتون والأقسام ظاهرة
   // (الشاشة كانت بتمتلا بالترتيب الغلط).
+  // «جاهز» = عندنا شرائح، أو الطلب خلص (نجح أو فشل). السكلتون مايفضلش شغال
+  // للأبد لو الشبكة رجعت صفر شرائح أو فشلت — كان بيحصل إن lastSync بيفضل
+  // null في الحالتين، فالكاروسيل يقعد «بيحمّل» على طول.
   const carouselReady =
-    carouselSlides.length > 0 || Boolean(carouselLastSync) || homeCarouselReadyMemory;
+    carouselSlides.length > 0 ||
+    Boolean(carouselLastSync) ||
+    carouselStatus === "succeeded" ||
+    carouselStatus === "failed" ||
+    homeCarouselReadyMemory;
   useEffect(() => {
     if (carouselReady) homeCarouselReadyMemory = true;
   }, [carouselReady]);
