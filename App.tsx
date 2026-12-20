@@ -77,7 +77,7 @@ import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 import { lightColors } from "./src/theme/theme";
 import { supabase } from "./src/lib/supabaseClient";
-import { logAppError } from "./src/lib/errorLog";
+import { logAppError, markLaunchStage } from "./src/lib/errorLog";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
@@ -377,6 +377,13 @@ function AppShell() {
   }, []);
 
   const ready = (fontsLoaded || Boolean(fontError) || fontTimeout) && rehydrated && themeReady;
+
+  // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
+  // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن.
+  useEffect(() => {
+    markLaunchStage(ready ? "content" : "splash");
+  }, [ready]);
+
   if (!ready) return <StartupSplash />;
 
   return (

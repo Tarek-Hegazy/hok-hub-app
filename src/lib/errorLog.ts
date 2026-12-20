@@ -1,30 +1,34 @@
 // src/lib/errorLog.ts
 //
-// سجل الأخطاء التلقائي: بيكتب صف واحد في جدول app_errors في سوبابيز لكل خطأ
-// حقيقي في التطبيق (كراش رندر أو خطأ JS غير معالج). الهدف إن أي مشكلة تحصل
-// لمستخدم تبقى ظاهرة في لوحة الأدمن بدل ما تضيع في الكونسول.
+// سجل الأخطاء التلقائي: صف واحد في app_errors لكل خطأ حقيقي في التطبيق.
 //
-// قواعد مهمة:
-// - التسجيل fire-and-forget: عمره ما يرمي استثناء ولا يوقف التطبيق.
-// - فشل الشبكة مش خطأ تطبيق، فمش بيتسجل. غير كده كل مستخدم بدون نت هيعمل
-//   صفوف بتخفي الأعطال الحقيقية.
-// - الصفوف مكرّرة في نفس اليوم بتترفض من قاعدة البيانات (unique على
-//   client_key + fingerprint + day)، والرفض ده يعتبر نجاح مش خطأ.
+// قاعدة الكراش: المعالج العام لازم يبني الصف ويبعته **من غير أي await**، لأن
+// expo-updates بيقتل العملية بعد الخطأ القاتل على طول. عشان كده السياق كله
+// (مفتاح الجهاز، الجلسة، حالة الشبكة) بيتقرا مرة واحدة في primeErrorContext
+// عند بداية التشغيل. الصف بيتحفظ محليًا الأول وبعدين بيتبعت، فلو العملية ماتت
+// قبل ما الطلب يخرج، التشغيل اللي بعده بيبعته.
+//
+// - fire-and-forget: عمره ما يرمي استثناء.
+// - فشل الشبكة مش خطأ تطبيق (ما عدا الأخطاء القاتلة، بنسجلها مهما كانت).
+// - التكرار في نفس اليوم مرفوض من القاعدة (unique) والرفض ده نجاح.
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
-import { supabase } from "./supabaseClient";
+import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from "./supabaseClient";
 import { md5 } from "./md5";
 
-/** مفتاح معرّف الجهاز: ثابت على الجهاز عشان التكرار اليومي يتعرف عليه. */
 const CLIENT_KEY_STORAGE = "hok-cache:error-client-key:v1";
-
-/** أول كام حرف من الرسالة بيدخلوا في البصمة. */
+const OUTBOX_STORAGE = "hok-cache:error-outbox:v1";
+const OUTBOX_LIMIT = 20;
+const LAUNCH_MARKER_STORAGE = "hok-cache:launch-marker:v1";
+const LAUNCH_MARKER_MAX_AGE_MS = 10 * 60 * 1000;
 const FINGERPRINT_MESSAGE_LIMIT = 200;
+/** قد إيه بنستنى قبل تسليم الخطأ القاتل للمعالج القديم اللي بيقتل العملية. */
+const FATAL_HANDOFF_DELAY_MS = 2500;
+const INSERT_TIMEOUT_MS = 10000;
 
-/** رسائل فشل الشبكة: مش بنسجّلها كأخطاء تطبيق. */
 const NETWORK_ERROR_PATTERNS = [
   "network request failed",
   "failed to fetch",
@@ -46,20 +50,44 @@ const NETWORK_ERROR_PATTERNS = [
 ];
 
 export interface AppErrorInput {
-  /** نوع الخطأ: react للكراش، js لخطأ غير معالج، unhandled لـpromise مرفوض. */
   errorType: string;
   message: string;
   stack?: string | null;
   componentStack?: string | null;
-  /** الشاشة اللي حصل فيها الخطأ لو معروفة. */
   screen?: string | null;
 }
 
-let clientKeyPromise: Promise<string | null> | null = null;
-/** بصمات اتبعت في الجلسة دي، عشان ما نكررش نفس الطلب كل ثانية. */
+type AppErrorRow = Record<string, unknown>;
+
+interface OutboxEntry {
+  id: string;
+  row: AppErrorRow;
+}
+
+/** السياق المجهّز مرة واحدة عند بداية التشغيل — كله قراءة من الذاكرة بعد كده. */
+const primed = {
+  clientKey: null as string | null,
+  userId: null as string | null,
+  accessToken: null as string | null,
+  connection: "unknown",
+};
+
+let primedStarted = false;
+let launchId = "";
+let launchStage = "boot";
+
+/** بصمات اتبعت في الجلسة دي. */
 const sentThisSession = new Set<string>();
-/** آخر شاشة معروفة، بيحدّثها الـnavigator. */
 let currentScreen: string | null = null;
+
+/** سلسلة كتابة على التخزين: كل عملية بتستنى اللي قبلها. */
+let storageChain: Promise<unknown> = Promise.resolve();
+
+function onStorage<T>(work: () => Promise<T>): Promise<T | null> {
+  const next = storageChain.then(work).catch(() => null);
+  storageChain = next.catch(() => undefined);
+  return next;
+}
 
 export function setCurrentScreen(screen: string | null): void {
   currentScreen = screen;
@@ -71,38 +99,83 @@ function createClientKey(): string {
   return `${stamp}-${random}`;
 }
 
+function createLaunchId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 /**
- * بيرجّع معرّف الجهاز المحفوظ، أو null لو ماقدرناش نقراه/نحفظه.
- * مهم: لو التخزين فشل منسجّلش الخطأ خالص بدل ما نولّد هوية جديدة — هوية
- * تانية معناها صفوف مكررة في نفس اليوم وكسر الـdedupe.
- * الحالة الوحيدة اللي بنولّد فيها مفتاح هي أول مرة (مفيش مفتاح محفوظ)
- * وبنجح نحفظه.
+ * علامة التشغيل: بنسجل آخر مرحلة وصلها التطبيق. لو العملية ماتت قبل "content"
+ * (كراش نيتف أو قتل من النظام، يعني معالج الأخطاء ماشافهوش)، التشغيل اللي بعده
+ * بيسجل صف process_death. من غيره الموت ده كان بيضيع من غير أثر.
  */
-async function readClientKey(): Promise<string | null> {
-  let stored: string | null = null;
-  try {
-    stored = await AsyncStorage.getItem(CLIENT_KEY_STORAGE);
-  } catch {
-    return null;
-  }
-  if (stored && stored.length >= 8 && stored.length <= 100) return stored;
-
-  const fresh = createClientKey();
-  try {
-    await AsyncStorage.setItem(CLIENT_KEY_STORAGE, fresh);
-  } catch {
-    // ماقدرناش نحفظه: مش بنستخدمه عشان مايبقاش مفتاح مؤقت بيتغيّر كل مرة.
-    return null;
-  }
-  return fresh;
+export function markLaunchStage(stage: string): void {
+  launchStage = stage;
+  if (!launchId) launchId = createLaunchId();
+  const marker = JSON.stringify({ launchId, stage, ts: Date.now() });
+  void onStorage(() => AsyncStorage.setItem(LAUNCH_MARKER_STORAGE, marker));
 }
 
-function getClientKey(): Promise<string | null> {
-  if (!clientKeyPromise) clientKeyPromise = readClientKey();
-  return clientKeyPromise;
+export function primeErrorContext(): void {
+  if (primedStarted) return;
+  primedStarted = true;
+  launchId = createLaunchId();
+  // مفتاح في الذاكرة من أول لحظة، عشان أي كراش قبل قراءة التخزين يتسجل.
+  primed.clientKey = createClientKey();
+
+  void onStorage(async () => {
+    const stored = await AsyncStorage.getItem(CLIENT_KEY_STORAGE);
+    if (stored && stored.length >= 8 && stored.length <= 100) {
+      primed.clientKey = stored;
+      return;
+    }
+    await AsyncStorage.setItem(CLIENT_KEY_STORAGE, primed.clientKey ?? createClientKey());
+  });
+
+  void (async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      primed.userId = data.session?.user?.id ?? null;
+      primed.accessToken = data.session?.access_token ?? null;
+    } catch {
+      // من غير جلسة بنبعت كـanon بـuser_id فاضي (مسموح في سياسة الإدخال).
+    }
+  })();
+
+  void (async () => {
+    try {
+      const state = await NetInfo.fetch();
+      primed.connection =
+        state.isConnected === false ? "offline" : state.isConnected === true ? "online" : "unknown";
+    } catch {
+      primed.connection = "unknown";
+    }
+  })();
+
+  void reportPreviousLaunchIfCrashed();
+  void flushErrorOutbox();
 }
 
-/** بصمة الخطأ: نفس الخطأ في نفس الشاشة بنفس أول ٢٠٠ حرف = صف واحد في اليوم. */
+async function reportPreviousLaunchIfCrashed(): Promise<void> {
+  try {
+    // القراءة من نفس سلسلة التخزين: لازم تسبق كتابة علامة التشغيل الحالي،
+    // وإلا بنقرا علامتنا إحنا ومش بنشوف موت التشغيل اللي فات.
+    const raw = await onStorage(() => AsyncStorage.getItem(LAUNCH_MARKER_STORAGE));
+    if (!raw) return;
+    const marker = JSON.parse(raw) as { launchId?: string; stage?: string; ts?: number };
+    if (!marker?.ts || !marker?.stage) return;
+    if (marker.launchId === launchId) return;
+    if (Date.now() - marker.ts > LAUNCH_MARKER_MAX_AGE_MS) return;
+    if (marker.stage === "content") return;
+    logAppError({
+      errorType: "process_death",
+      message: `التطبيق قفل قبل ما يوصل للمحتوى — آخر مرحلة: ${marker.stage}`,
+      screen: marker.stage,
+    });
+  } catch {
+    // العلامة مش موجودة أو بايظة.
+  }
+}
+
 export function buildFingerprint(
   errorType: string,
   screen: string | null | undefined,
@@ -118,16 +191,24 @@ export function isNetworkErrorMessage(message: string | null | undefined): boole
 }
 
 function appVersion(): string {
-  const version = (Constants.expoConfig as { version?: string } | null)?.version;
-  return version ?? "";
+  try {
+    return (Constants.expoConfig as { version?: string } | null)?.version ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function deviceInfo(): string {
-  return JSON.stringify({
-    os: Platform.OS,
-    os_version: String(Platform.Version ?? ""),
-    is_web: Platform.OS === "web",
-  });
+  try {
+    return JSON.stringify({
+      os: Platform.OS,
+      os_version: String(Platform.Version ?? ""),
+      is_web: Platform.OS === "web",
+      launch_stage: launchStage,
+    });
+  } catch {
+    return "";
+  }
 }
 
 function todayStamp(): string {
@@ -137,82 +218,172 @@ function todayStamp(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-async function connectionState(): Promise<string> {
-  try {
-    const state = await NetInfo.fetch();
-    if (state.isConnected === false) return "offline";
-    if (state.isConnected === true) return "online";
-    return "unknown";
-  } catch {
-    return "unknown";
-  }
+/** الأخطاء القاتلة بتتسجل مهما كانت رسالتها: إحنا عايزين سبب الموت. */
+function isAlwaysLogged(errorType: string): boolean {
+  return errorType === "js_fatal" || errorType === "react" || errorType === "process_death";
+}
+/** بيبني الصف من غير أي await — كل حاجة جاهزة من primeErrorContext. */
+function buildRow(input: AppErrorInput): AppErrorRow | null {
+  const message = String(input.message ?? "").slice(0, 2000);
+  if (!message) return null;
+  if (!isAlwaysLogged(input.errorType) && isNetworkErrorMessage(message)) return null;
+
+  const screen = input.screen ?? currentScreen;
+  const fingerprint = buildFingerprint(input.errorType, screen, message);
+  const dedupeKey = `${fingerprint}|${todayStamp()}`;
+  if (sentThisSession.has(dedupeKey)) return null;
+  sentThisSession.add(dedupeKey);
+
+  return {
+    user_id: primed.userId,
+    source: "auto",
+    client_key: primed.clientKey,
+    fingerprint,
+    day: todayStamp(),
+    error_type: input.errorType,
+    error_message: message,
+    error_stack: (input.stack ?? "").slice(0, 8000) || null,
+    component_stack: (input.componentStack ?? "").slice(0, 8000) || null,
+    screen,
+    app_version: appVersion(),
+    platform: Platform.OS,
+    device_info: deviceInfo(),
+    connection_state: primed.connection,
+    screenshot_path: null,
+  };
 }
 
-async function currentUserId(): Promise<string | null> {
-  try {
-    const { data } = await supabase.auth.getSession();
-    return data.session?.user?.id ?? null;
-  } catch {
-    return null;
-  }
-}
+type PostOutcome = "ok" | "retry" | "drop";
 
 /**
- * بيسجّل خطأ واحد. بيرجع بعد ما الطلب يخلص، لكن اللي بينادي عليه في
- * معالجات الأخطاء بيناديه من غير await (fire-and-forget).
+ * إرسال مباشر لـPostgREST بدل supabase-js: مفيش await قبل الطلب نفسه، فالطلب
+ * بيخرج في أول لحظة ممكنة.
  */
-export async function logAppError(input: AppErrorInput): Promise<void> {
+async function postRow(row: AppErrorRow): Promise<PostOutcome> {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => {
+        try {
+          controller.abort();
+        } catch {
+          // مفيش حاجة.
+        }
+      }, INSERT_TIMEOUT_MS)
+    : null;
   try {
-    const message = String(input.message ?? "").slice(0, 2000);
-    if (!message) return;
-    // فشل الشبكة مش عطل تطبيق.
-    if (isNetworkErrorMessage(message)) return;
-
-    const screen = input.screen ?? currentScreen;
-    const fingerprint = buildFingerprint(input.errorType, screen, message);
-    const dedupeKey = `${fingerprint}|${todayStamp()}`;
-    if (sentThisSession.has(dedupeKey)) return;
-    sentThisSession.add(dedupeKey);
-
-    const [clientKey, userId, connection] = await Promise.all([
-      getClientKey(),
-      currentUserId(),
-      connectionState(),
-    ]);
-    // مفيش معرّف جهاز ثابت → منسجّلش. صف بهوية مؤقتة بيكسر الـdedupe.
-    if (!clientKey) return;
-
-    const { error } = await supabase.from("app_errors").insert({
-      user_id: userId,
-      source: "auto",
-      client_key: clientKey,
-      fingerprint,
-      day: todayStamp(),
-      error_type: input.errorType,
-      error_message: message,
-      error_stack: (input.stack ?? "").slice(0, 8000) || null,
-      component_stack: (input.componentStack ?? "").slice(0, 8000) || null,
-      screen,
-      app_version: appVersion(),
-      platform: Platform.OS,
-      device_info: deviceInfo(),
-      connection_state: connection,
-      screenshot_path: null,
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/app_errors`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${primed.accessToken ?? SUPABASE_ANON_KEY}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(row),
+      signal: controller?.signal,
     });
+    // 201 نجاح، و409 معناه الصف موجود بالفعل (نفس الخطأ النهاردة).
+    if (response.ok || response.status === 409) return "ok";
+    // جلسة مش صالحة أو سيرفر واقع: بنحتفظ بالصف ونبعته بعدين.
+    if (response.status === 401 || response.status === 403) return "retry";
+    if (response.status >= 500) return "retry";
+    // 400/422: الصف نفسه مرفوض، إعادة الإرسال مش هتنفع.
+    return "drop";
+  } catch {
+    return "retry";
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
-    // التكرار في نفس اليوم مرفوض من القاعدة، وده مش خطأ: الصف موجود بالفعل.
-    if (error && error.code !== "23505" && !/duplicate key/i.test(error.message ?? "")) {
-      console.warn("[errorLog] insert failed:", error.message);
+async function readOutbox(): Promise<OutboxEntry[]> {
+  try {
+    const raw = await AsyncStorage.getItem(OUTBOX_STORAGE);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as OutboxEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeOutbox(list: OutboxEntry[]): Promise<void> {
+  if (list.length) await AsyncStorage.setItem(OUTBOX_STORAGE, JSON.stringify(list));
+  else await AsyncStorage.removeItem(OUTBOX_STORAGE);
+}
+
+function enqueueEntry(entry: OutboxEntry): Promise<void> {
+  return onStorage(async () => {
+    const list = await readOutbox();
+    const next = list.filter((item) => item && item.id !== entry.id).slice(-(OUTBOX_LIMIT - 1));
+    next.push(entry);
+    await writeOutbox(next);
+  }).then(() => undefined);
+}
+
+function dequeueEntry(id: string): Promise<void> {
+  return onStorage(async () => {
+    const list = await readOutbox();
+    await writeOutbox(list.filter((item) => item && item.id !== id));
+  }).then(() => undefined);
+}
+
+/** بيحفظ الصف محليًا الأول، وبعدين بيبعته. نجح أو مرفوض نهائيًا → بيتشال. */
+function deliver(row: AppErrorRow): void {
+  const entry: OutboxEntry = {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+    row,
+  };
+  // الاتنين بيبدأوا مع بعض: الكتابة المحلية (عشان الصف ما يضيعش لو العملية
+  // اتقتلت) والإرسال على الشبكة (عشان الطلب يخرج بأسرع وقت).
+  void enqueueEntry(entry).catch(() => undefined);
+  void postRow(entry.row)
+    .then((outcome) => {
+      if (outcome === "ok" || outcome === "drop") return dequeueEntry(entry.id);
+      return undefined;
+    })
+    .catch(() => undefined);
+}
+
+/** بيبعت أي أخطاء محفوظة من تشغيل سابق. بيتنادى مرة عند بداية التشغيل. */
+export async function flushErrorOutbox(): Promise<void> {
+  try {
+    const list = (await onStorage(readOutbox)) ?? [];
+    for (const entry of list) {
+      if (!entry?.row) {
+        await dequeueEntry(entry?.id ?? "");
+        continue;
+      }
+      const outcome = await postRow(entry.row);
+      if (outcome === "ok" || outcome === "drop") await dequeueEntry(entry.id);
+      else break;
     }
-  } catch (thrown) {
-    // عمره ما يرمي: أي فشل في التسجيل نفسه بيتكتب في الكونسول بس.
-    console.warn("[errorLog] failed:", thrown instanceof Error ? thrown.message : String(thrown));
+  } catch {
+    // المحفوظ بيفضل مكانه ويتبعت التشغيل الجاي.
   }
 }
 
 /**
- * بتركّب معالج الأخطاء العام: أخطاء JS غير المعالجة + الـpromises المرفوضة
- * اللي محدش استقبلها. بيتنادى مرة واحدة عند بداية التطبيق.
+ * بيسجّل خطأ واحد. مش async في جوهره: الصف بيتبني ويتبعت على طول، والدالة
+ * بترجع Promise خلاص اتعملت (للتوافق مع النداءات القديمة).
+ */
+export function logAppError(input: AppErrorInput): Promise<void> {
+  try {
+    const row = buildRow(input);
+    if (row) deliver(row);
+  } catch {
+    // عمره ما يرمي.
+  }
+  return Promise.resolve();
+}
+
+/**
+ * بتركّب معالج الأخطاء العام: أخطاء JS غير المعالجة + الـpromises المرفوضة.
+ * بيتنادى مرة واحدة عند بداية التطبيق (index.ts).
+ *
+ * الفرق المهم عن قبل: الخطأ القاتل بيتسجل بالكامل قبل تسليمه للمعالج القديم،
+ * والتسليم نفسه بيتأخر FATAL_HANDOFF_DELAY_MS عشان الطلب يخرج فعلاً على
+ * الشبكة قبل ما expo-updates يقتل العملية.
  */
 export function installGlobalErrorHandlers(): void {
   const globalScope = globalThis as unknown as {
@@ -223,17 +394,32 @@ export function installGlobalErrorHandlers(): void {
     addEventListener?: (type: string, listener: (event: unknown) => void) => void;
   };
 
-  // رياكت نيتف: المعالج العام بيمسك الأخطاء غير المعالجة (بما فيها الـfatal).
   const errorUtils = globalScope.ErrorUtils;
   if (errorUtils?.setGlobalHandler) {
     const previous = errorUtils.getGlobalHandler?.();
     errorUtils.setGlobalHandler((error: Error, isFatal?: boolean) => {
-      void logAppError({
-        errorType: isFatal ? "js_fatal" : "js",
-        message: error?.message ?? String(error),
-        stack: error?.stack ?? null,
-      });
-      if (previous) previous(error, isFatal);
+      try {
+        logAppError({
+          errorType: isFatal ? "js_fatal" : "js",
+          message: error?.message ?? String(error),
+          stack: error?.stack ?? null,
+        });
+      } catch {
+        // مفيش حاجة تمنع التسليم للمعالج القديم.
+      }
+      if (!previous) return;
+      if (isFatal) {
+        // بنسلّم متأخر: العملية بتتقفل بعد التسليم على طول.
+        setTimeout(() => {
+          try {
+            previous(error, isFatal);
+          } catch {
+            // مفيش حاجة.
+          }
+        }, FATAL_HANDOFF_DELAY_MS);
+        return;
+      }
+      previous(error, isFatal);
     });
   }
 
@@ -241,7 +427,7 @@ export function installGlobalErrorHandlers(): void {
   if (Platform.OS === "web" && typeof globalScope.addEventListener === "function") {
     globalScope.addEventListener("error", (event: unknown) => {
       const asErrorEvent = event as { message?: string; error?: Error };
-      void logAppError({
+      logAppError({
         errorType: "window_error",
         message: asErrorEvent?.message ?? asErrorEvent?.error?.message ?? "window error",
         stack: asErrorEvent?.error?.stack ?? null,
@@ -250,7 +436,7 @@ export function installGlobalErrorHandlers(): void {
     globalScope.addEventListener("unhandledrejection", (event: unknown) => {
       const reason = (event as { reason?: unknown })?.reason;
       const asError = reason instanceof Error ? reason : null;
-      void logAppError({
+      logAppError({
         errorType: "unhandled_rejection",
         message: asError?.message ?? String(reason ?? "unhandled rejection"),
         stack: asError?.stack ?? null,
