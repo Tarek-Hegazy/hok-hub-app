@@ -51,6 +51,8 @@ import ExploreMoreScreen from "../screens/ExploreMoreScreen";
 import LiveTournamentScreen from "../screens/LiveTournamentScreen";
 import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "../context/ThemeContext";
 import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
 import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
@@ -66,11 +68,18 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function StackNavigator() {
   const hasUnreadUpdates = useSelector((state: RootState) => state?.hokFeed?.hasUnread === true);
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={{ flex: 1 }}>
+    // خلفية الحاوية بلون الثيم: دي الطبقة اللي بتظهر ورا أي شاشة في الـStack
+    // (كانت من غير خلفية خالص، فأي مساحة ما اترسمش فيها حاجة كانت شفافة).
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
       <Stack.Navigator
         screenOptions={{
+          // كل شاشة في الـStack بقت بخلفية من الثيم — فالمنطقة اللي تحت
+          // المحتوى (فوق شريط النظام) مش هتبان شفافة في أي شاشة فرعية.
+          contentStyle: { backgroundColor: theme.background },
           header: (props: NativeStackHeaderProps) => {
             const title = props.options.title;
             const canGoBack = props.navigation.canGoBack();
@@ -359,6 +368,23 @@ export default function StackNavigator() {
           options={{ title: "إدارة عرضي" }}
         />
       </Stack.Navigator>
+      {/* شريط أرضي بلون الثيم ورا أزرار النظام (رجوع/هوم/الجيستشر).
+          edge-to-edge بيسيب الشريط شفاف، فالمحتوى كان بيبان من وراه في
+          الشاشات الفرعية اللي مالهاش تاب بار. الطبقة دي بتغطي المساحة دي في
+          **كل** شاشات الـStack مرة واحدة، مش شاشة بشاشة. */}
+      {insets.bottom > 0 ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: insets.bottom,
+            backgroundColor: theme.background,
+          }}
+        />
+      ) : null}
       <LiveTournamentNotice />
     </View>
   );
