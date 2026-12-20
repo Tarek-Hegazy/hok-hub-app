@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform, useWindowDimensions } from "react-native";
 import {
   View,
   Text,
@@ -30,7 +31,23 @@ import { resolveDestination } from "../../services/destinations";
 
 const { width } = Dimensions.get("window");
 
-/** مقاس افتراضي للفريم الأول / لما القياس مش متاح (عرض الشاشة ناقص حشو ١٥×٢). */
+/**
+ * عرض الكاروسيل: عرض الشاشة ناقص حشو الرئيسية (١٥×٢).
+ * على الويب التطبيق بيرسم في عمود أضيق من نافذة المتصفح، فبناخد الأصغر بين
+ * عرض النافذة وعرض العمود (#root). على الموبايل الاتنين واحد، فالنتيجة
+ * مطابقة تمامًا للي كانت.
+ */
+function measureCarouselWidth(): number {
+  const win = Dimensions.get("window").width;
+  let column = win;
+  if (Platform.OS === "web" && typeof document !== "undefined") {
+    const root = document.getElementById("root");
+    if (root && root.clientWidth > 0) column = root.clientWidth;
+  }
+  return Math.max(0, Math.min(win, column) - 30);
+}
+
+/** مقاس افتراضي للفريم الأول / لما القياس مش متاح. */
 const FALLBACK_WIDTH = width - 30;
 
 /** ارتفاع الكاروسيل لعرض معيّن: نسبة الأرت نفسه، فالارتفاع بيتحسب من العرض. */
@@ -106,12 +123,11 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // بنقيس عرض الحاوية اللي الكاروسيل جواها بدل عرض النافذة: على الموبايل
   // الاتنين واحد، وعلى الويب التطبيق بيرسم في عمود أضيق من النافذة — فالقياس
   // من النافذة كان بيطلّع كاروسيل أضخم من العمود بمرات (وباين مقطوع).
-  // القياس جاي من الأب (عرض الـScrollView ناقص الحشو) لأنه أدق من قياس
-  // الحاوية نفسها: الحاوية بتتمدّد لعرض الكاروسيل فبتقيس نفسها غلط على الويب.
-  const [boxWidth, setBoxWidth] = useState(width && width > 0 ? width : FALLBACK_WIDTH);
-  useEffect(() => {
-    if (width && width > 0 && Math.abs(width - boxWidth) > 1) setBoxWidth(width);
-  }, [width, boxWidth]);
+  // العرض: من الأب لو بعته، وإلا بنقيسه من عرض الشاشة/العمود. قياس الحاوية
+  // نفسها كان بيرجع عرض الكاروسيل (الحاوية بتتمدّد للولد) فمابيصلحش.
+  const dims = useWindowDimensions();
+  const measuredWidth = useMemo(() => measureCarouselWidth(), [dims.width]);
+  const boxWidth = width && width > 0 ? width : measuredWidth;
   const boxHeight = useMemo(() => carouselHeightFor(boxWidth), [boxWidth]);
   const styles = useMemo(
     () => createStyles(theme, mode, boxWidth, boxHeight),
@@ -353,13 +369,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   };
 
   return (
-    <View
-      style={styles.wrapper}
-      onLayout={(event) => {
-        const next = Math.round(event.nativeEvent.layout.width);
-        if (next > 0 && Math.abs(next - boxWidth) > 1) setBoxWidth(next);
-      }}
-    >
+    <View style={styles.wrapper}>
       <Carousel
         ref={carouselRef}
         loop
