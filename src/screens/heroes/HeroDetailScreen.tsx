@@ -33,7 +33,7 @@ import HeroHeader from "../../components/heroes/HeroHeader";
 import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
-import { getHeroVideos, getHeroTextList, localizedText } from "../../components/heroes/heroData";
+import { getHeroVideos, localizedText } from "../../components/heroes/heroData";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -344,10 +344,16 @@ export default function HeroDetailScreen() {
                 hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)}
                 onPlayVideo={handleStoryVideoPress}
               />
+              {/* قسم «نصائح متقدمة» الوحيد في التطبيق: بيجمع نصائح اللعب
+                  وذروة القوة والأخطاء الشائعة (اللي كانوا هنا) مع «اختر/تجنب
+                  البطل» (اللي كانوا في تاب المواجهات) — عنوان واحد، بدون
+                  تكرار. */}
               <HeroAdvancedTipsSection
                 playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
                 powerSpikes={hero.power_spikes || undefined}
                 commonMistakes={hero.common_mistakes || undefined}
+                pickWhen={hero.pick_when || undefined}
+                avoidWhen={hero.avoid_when || undefined}
               />
               <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
             </>
@@ -355,22 +361,12 @@ export default function HeroDetailScreen() {
 
           {activeTab === "matchups" && (
             <>
-              <HeroAdvancedTipsSection
-                pickWhen={hero.pick_when || undefined}
-                avoidWhen={hero.avoid_when || undefined}
-              />
-              <HeroTextGroup
-                title="نقاط القوة"
-                items={hero.strengths}
-                styles={styles}
-                tone="good"
-              />
-              <HeroTextGroup
-                title="نقاط الضعف"
-                items={hero.weaknesses}
-                styles={styles}
-                tone="bad"
-              />
+              {/* تاب المواجهات: المضادات بس (شركاء الفريق / جيد ضد / ضعيف
+                  ضد). نصائح متقدمة ونقاط القوة/الضعف اتنقلوا/اتشالوا من هنا. */}
+              {/* «نقاط القوة» و«نقاط الضعف» اتشالوا من هنا: نفس الداتا
+                  (hero.strengths / hero.weaknesses) بتتعرض في تاب «أسلوب
+                  اللعب» جوه HeroStoryAndGuide، فكانوا مكررين. المضادات
+                  وملاحظات المواجهة فضلوا زي ما هم. */}
               <HeroCountersSection
                 goodAgainst={hero.goodAgainstHeroIds}
                 weakAgainst={hero.weakAgainstHeroIds}
@@ -394,42 +390,6 @@ export default function HeroDetailScreen() {
         video={videoModal.video}
       />
     </ScreenContainer>
-  );
-}
-
-function HeroTextGroup({
-  title,
-  items,
-  styles,
-  tone = "neutral",
-}: {
-  title: string;
-  items: unknown;
-  styles: ReturnType<typeof createStyles>;
-  /** لون النقط والسطور: أخضر للقوة، أحمر للضعف — عشان تفرق بنظرة. */
-  tone?: "good" | "bad" | "neutral";
-}) {
-  const lines = getHeroTextList(items);
-  if (!lines.length) return null;
-  const dot = tone === "good" ? "✓" : tone === "bad" ? "✕" : "•";
-  return (
-    <View style={styles.heroTextGroup}>
-      <Text style={styles.heroTextGroupTitle}>{title}</Text>
-      {lines.map((line, index) => (
-        <View key={`${index}-${line}`} style={styles.heroTextGroupRow}>
-          <Text
-            style={[
-              styles.heroTextGroupDot,
-              tone === "good" && styles.heroTextGroupDotGood,
-              tone === "bad" && styles.heroTextGroupDotBad,
-            ]}
-          >
-            {dot}
-          </Text>
-          <Text style={styles.heroTextGroupLine}>{line}</Text>
-        </View>
-      ))}
-    </View>
   );
 }
 

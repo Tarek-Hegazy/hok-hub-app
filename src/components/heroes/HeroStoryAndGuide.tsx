@@ -481,6 +481,8 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.bigCaption,
       color: theme.textHighlight,
       writingDirection: "rtl",
+      // العناوين كانت بتقع على الشمال (مفيش textAlign) والفقرات بس على اليمين.
+      textAlign: "right",
       marginTop: 4,
     },
     descriptionText: {
@@ -491,7 +493,11 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     storyDetails: { gap: 4 },
-    detailLabel: { color: theme.textHighlight },
+    detailLabel: {
+      color: theme.textHighlight,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     videoAction: {
       alignSelf: "flex-start",
       borderRadius: RADIUS.chip,
@@ -501,8 +507,18 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 12,
       paddingVertical: 8,
     },
-    videoActionText: { ...TYPOGRAPHY.caption, color: theme.textHighlight },
-    videoNotice: { ...TYPOGRAPHY.chip, color: theme.warning },
+    videoActionText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textHighlight,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    videoNotice: {
+      ...TYPOGRAPHY.chip,
+      color: theme.warning,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     storyVideoCard: {
       alignSelf: "flex-start",
       gap: 6,
@@ -569,8 +585,24 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 12,
     },
     downloadText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontFamily: APP_FONT.bold },
-    galleryTitle: { ...TYPOGRAPHY.chip, color: theme.textSecondary, marginTop: 4 },
+    galleryTitle: {
+      ...TYPOGRAPHY.chip,
+      color: theme.textSecondary,
+      marginTop: 4,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     tagsContainer: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
-    strengthText: { ...TYPOGRAPHY.chip, color: theme.success },
-    weaknessText: { ...TYPOGRAPHY.chip, color: theme.warning },
+    strengthText: {
+      ...TYPOGRAPHY.chip,
+      color: theme.success,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    weaknessText: {
+      ...TYPOGRAPHY.chip,
+      color: theme.warning,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
   });

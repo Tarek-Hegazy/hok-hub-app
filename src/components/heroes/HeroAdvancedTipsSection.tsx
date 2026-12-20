@@ -49,7 +49,8 @@ function TipsCard({
         activeOpacity={0.8}
         onPress={() => setExpanded(!expanded)}
         style={{
-          flexDirection: "row",
+          // row-reverse: عنوان الكارت على اليمين (مع نصه) وعلامة +/− على الشمال.
+          flexDirection: "row-reverse",
           alignItems: "center",
           justifyContent: "space-between",
           paddingHorizontal: 12,
@@ -60,6 +61,9 @@ function TipsCard({
           style={{
             ...TYPOGRAPHY.bigCaption,
             color,
+            textAlign: "right",
+            writingDirection: "rtl",
+            flexShrink: 1,
           }}
         >
           {title}
@@ -103,11 +107,22 @@ export default function HeroAdvancedTipsSection({
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const tips = getHeroTextList(playstyleTips);
-  const picks = getHeroTextList(pickWhen);
-  const avoids = getHeroTextList(avoidWhen);
-  const spikes = getHeroTextList(powerSpikes);
-  const mistakes = getHeroTextList(commonMistakes);
+  // نصائح متقدمة بقت قسم واحد في تاب «أسلوب اللعب» بس، وبتجمع الخمس
+  // مجموعات. السطور المتكررة بينهم بتتشال مرة واحدة (نفس النص بعد تنظيف
+  // المسافات) — اتحاد مش تقاطع، فمفيش محتوى بيضيع.
+  const seen = new Set<string>();
+  const dedupe = (lines: string[]) =>
+    lines.filter((line) => {
+      const key = line.replace(/\s+/g, " ").trim();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  const tips = dedupe(getHeroTextList(playstyleTips));
+  const picks = dedupe(getHeroTextList(pickWhen));
+  const avoids = dedupe(getHeroTextList(avoidWhen));
+  const spikes = dedupe(getHeroTextList(powerSpikes));
+  const mistakes = dedupe(getHeroTextList(commonMistakes));
   const hasContent =
     tips.length || picks.length || avoids.length || spikes.length || mistakes.length;
 

@@ -216,6 +216,9 @@ function createStyles(theme: ThemeColors) {
       ...TYPOGRAPHY.bigCaption,
 
       marginBottom: 12,
+      // «شركاء الفريق» و«جيد ضد» و«ضعيف ضد» على اليمين فوق الأفاتارات.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     heroesContainer: {
