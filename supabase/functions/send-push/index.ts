@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
   if (profileError) return json({ error: "profile_lookup_failed" }, 500);
   if (profile?.account_type !== "ADMIN") return json({ error: "not_admin" }, 403);
 
-  let payload: { title?: string; body?: string; deeplink?: string; kind?: string };
+  let payload: { title?: string; body?: string; deeplink?: string; kind?: string; imageUrl?: string };
   try {
     payload = await req.json();
   } catch {
@@ -84,6 +84,10 @@ Deno.serve(async (req) => {
   const title = (payload.title ?? "").trim();
   const body = (payload.body ?? "").trim();
   const deeplink = (payload.deeplink ?? "").trim() || null;
+  // صورة الإشعار: بتيجي من الشاشة (صورة البطل/المعدة اللي اتاختارت)، ولو
+  // مش موجودة بنرجع لصورة التطبيق.
+  const rawImage = (payload.imageUrl ?? "").trim();
+  const imageUrl = /^https?:\/\//i.test(rawImage) ? rawImage : NOTIFICATION_IMAGE_URL;
   const kind = payload.kind && KIND_TO_COLUMN[payload.kind] ? payload.kind : "events";
 
   if (!title || !body) return json({ error: "title_and_body_required" }, 400);
@@ -163,7 +167,7 @@ Deno.serve(async (req) => {
       sound: "default",
       data: { type: kind, deeplink: deeplink ?? undefined },
       // الصورة الكبيرة جنب نص الإشعار.
-      richContent: { image: NOTIFICATION_IMAGE_URL },
+      richContent: { image: imageUrl },
     }));
     try {
       const response = await fetch(EXPO_PUSH_URL, {

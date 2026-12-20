@@ -8,6 +8,7 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  Image,
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -61,9 +62,11 @@ export default function AdminPushScreen() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [destination, setDestination] = useState("home");
-  const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
+  const [picked, setPicked] = useState<{ id: string; name: string; image?: string } | null>(null);
   const [pickerQuery, setPickerQuery] = useState("");
-  const [pickerRows, setPickerRows] = useState<{ id: string; name: string; hint?: string }[]>([]);
+  const [pickerRows, setPickerRows] = useState<
+    { id: string; name: string; hint?: string; image?: string }[]
+  >([]);
   const [pickerLoading, setPickerLoading] = useState(false);
   const [kind, setKind] = useState<NotificationKind>("events");
   const [sending, setSending] = useState(false);
@@ -97,18 +100,21 @@ export default function AdminPushScreen() {
     setPickerLoading(true);
     const query =
       kind === "hero"
-        ? supabase.from("heroes").select("id,name,role").order("name").limit(400)
-        : supabase.from("equipment").select("id,name").order("name").limit(400);
+        ? supabase.from("heroes").select("id,name,role,image_url").order("name").limit(400)
+        : supabase.from("equipment").select("id,name,image_url").order("name").limit(400);
     void query.then(({ data, error }) => {
       if (cancelled) return;
       setPickerLoading(false);
       if (error || !data) return;
       setPickerRows(
-        (data as { id: string | number; name?: string; role?: string }[]).map((row) => ({
-          id: String(row.id),
-          name: row.name ?? "",
-          hint: row.role ?? undefined,
-        })),
+        (data as { id: string | number; name?: string; role?: string; image_url?: string }[]).map(
+          (row) => ({
+            id: String(row.id),
+            name: row.name ?? "",
+            hint: row.role ?? undefined,
+            image: row.image_url ?? undefined,
+          }),
+        ),
       );
     });
     return () => {
@@ -139,7 +145,14 @@ export default function AdminPushScreen() {
     setResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("send-push", {
-        body: { title: title.trim(), body: body.trim(), deeplink: deeplinkValue, kind },
+        body: {
+          title: title.trim(),
+          body: body.trim(),
+          deeplink: deeplinkValue,
+          kind,
+          // صورة الإشعار بتاخد صورة البطل/المعدة اللي اتاختارت.
+          imageUrl: picked?.image,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(String(data.error));
@@ -279,6 +292,9 @@ export default function AdminPushScreen() {
                 >
                   <Ionicons name="close-circle" size={20} color={theme.textMuted} />
                 </TouchableOpacity>
+                {picked.image ? (
+                  <Image source={{ uri: picked.image }} style={styles.pickedImage} />
+                ) : null}
                 <Text style={styles.pickedText} numberOfLines={1}>
                   {picked.name}
                 </Text>
@@ -304,7 +320,7 @@ export default function AdminPushScreen() {
                         key={row.id}
                         style={styles.pickerRow}
                         accessibilityRole="button"
-                        onPress={() => setPicked({ id: row.id, name: row.name })}
+                        onPress={() => setPicked({ id: row.id, name: row.name, image: row.image })}
                       >
                         <Text style={styles.pickerRowName} numberOfLines={1}>
                           {row.name}
@@ -490,6 +506,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.sm ?? 10,
       backgroundColor: theme.surface,
     },
+    pickedImage: { width: 32, height: 32, borderRadius: 8 },
     pickedText: {
       flex: 1,
       fontFamily: APP_FONT.semibold,
