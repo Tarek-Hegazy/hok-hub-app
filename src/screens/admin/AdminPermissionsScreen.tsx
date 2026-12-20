@@ -31,8 +31,11 @@ import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import {
+  AccountTypeOption,
   PERMISSION_ACCOUNT_TYPES,
   PermissionRow,
+  createAccountType,
+  fetchAccountTypes,
   fetchAccountTypePermissions,
   fetchPermissionsCatalog,
   fetchProfilePermissionGrants,
@@ -52,20 +55,22 @@ interface GrantedUser {
   account_type: string | null;
 }
 
-const accountTypeLabel = (value: string | null): string => {
-  const key = String(value ?? "USER")
-    .trim()
-    .toUpperCase();
-  return PERMISSION_ACCOUNT_TYPES.find((option) => option.value === key)?.label ?? key;
-};
-
 export default function AdminPermissionsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
   const [mode, setMode] = useState<"type" | "user">("type");
+  // أنواع الحسابات من الداتابيز (account_type_styles). القايمة الثابتة احتياطي
+  // لحد ما القراءة ترجع.
+  const [types, setTypes] = useState<AccountTypeOption[]>(() =>
+    PERMISSION_ACCOUNT_TYPES.map((option) => ({ ...option, labelEn: null })),
+  );
   const [accountType, setAccountType] = useState("USER");
+  const [showNewType, setShowNewType] = useState(false);
+  const [newTypeAr, setNewTypeAr] = useState("");
+  const [newTypeEn, setNewTypeEn] = useState("");
+  const [savingType, setSavingType] = useState(false);
   const [catalog, setCatalog] = useState<PermissionRow[]>([]);
   const [values, setValues] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -106,6 +111,50 @@ export default function AdminPermissionsScreen() {
   useEffect(() => {
     void load(accountType);
   }, [accountType, load]);
+
+  useEffect(() => {
+    fetchAccountTypes()
+      .then(setTypes)
+      .catch(() => undefined);
+  }, []);
+
+  const typeLabel = useCallback(
+    (value: string | null): string => {
+      const key = String(value ?? "USER")
+        .trim()
+        .toUpperCase();
+      return types.find((option) => option.value === key)?.label ?? key;
+    },
+    [types],
+  );
+
+  // المفتاح اللي هيتخزن في الداتابيز بيتعمل من الاسم الإنجليزي.
+  const newTypeKey = newTypeEn
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+
+  const saveNewType = useCallback(async () => {
+    setSavingType(true);
+    try {
+      const key = await createAccountType({ labelAr: newTypeAr, labelEn: newTypeEn });
+      const next = await fetchAccountTypes();
+      setTypes(next);
+      setAccountType(key);
+      setShowNewType(false);
+      setNewTypeAr("");
+      setNewTypeEn("");
+      Toast.show({ type: "success", text1: "اتضاف نوع الحساب", text2: key });
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: "مقدرتش أضيف النوع",
+        text2: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setSavingType(false);
+    }
+  }, [newTypeAr, newTypeEn]);
 
   // بحث المستخدمين — بيستخدم نفس RPC شاشة المستخدمين.
   useEffect(() => {
@@ -329,7 +378,7 @@ export default function AdminPermissionsScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.chips}
             >
-              {PERMISSION_ACCOUNT_TYPES.map((option) => {
+              {types.map((option) => {
                 const active = option.value === accountType;
                 return (
                   <TouchableOpacity
@@ -345,7 +394,63 @@ export default function AdminPermissionsScreen() {
                   </TouchableOpacity>
                 );
               })}
+              <TouchableOpacity
+                onPress={() => setShowNewType((open) => !open)}
+                style={[styles.chip, styles.addChip]}
+                accessibilityRole="button"
+                accessibilityLabel="إضافة نوع حساب جديد"
+              >
+                <Ionicons name="add" size={14} color={theme.textSecondary} />
+                <Text style={styles.chipText}>نوع جديد</Text>
+              </TouchableOpacity>
             </ScrollView>
+
+            {showNewType ? (
+              <View style={styles.typeForm}>
+                <Text style={styles.sectionLabel}>نوع حساب جديد</Text>
+                <TextInput
+                  style={styles.typeInput}
+                  value={newTypeAr}
+                  onChangeText={setNewTypeAr}
+                  placeholder="الاسم بالعربي (بيظهر كبادج)"
+                  placeholderTextColor={theme.textMuted}
+                  accessibilityLabel="اسم النوع بالعربي"
+                />
+                <TextInput
+                  style={styles.typeInput}
+                  value={newTypeEn}
+                  onChangeText={setNewTypeEn}
+                  placeholder="Name in English"
+                  placeholderTextColor={theme.textMuted}
+                  autoCapitalize="words"
+                  accessibilityLabel="اسم النوع بالإنجليزي"
+                />
+                <Text style={styles.typeHint}>
+                  {newTypeKey ? `هيتخزن باسم ${newTypeKey}` : "اكتب الاسم الإنجليزي"}
+                </Text>
+                <View style={styles.typeFormActions}>
+                  <TouchableOpacity
+                    style={styles.typeCancel}
+                    onPress={() => setShowNewType(false)}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.typeCancelText}>إلغاء</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.typeSave}
+                    disabled={savingType}
+                    onPress={() => void saveNewType()}
+                    accessibilityRole="button"
+                  >
+                    {savingType ? (
+                      <ActivityIndicator size="small" color={theme.onPrimary} />
+                    ) : (
+                      <Text style={styles.typeSaveText}>إضافة النوع</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : null}
 
             {isAdmin ? (
               <View style={styles.noteBanner}>
@@ -416,7 +521,7 @@ export default function AdminPermissionsScreen() {
                     >
                       <View style={styles.userText}>
                         <Text style={styles.userName}>{user.username || "بدون اسم"}</Text>
-                        <Text style={styles.userType}>{accountTypeLabel(user.account_type)}</Text>
+                        <Text style={styles.userType}>{typeLabel(user.account_type)}</Text>
                       </View>
                       <Ionicons name="chevron-back" size={15} color={theme.textMuted} />
                     </TouchableOpacity>
@@ -429,7 +534,7 @@ export default function AdminPermissionsScreen() {
                   <View style={styles.userText}>
                     <Text style={styles.userName}>{selectedUser.username || "بدون اسم"}</Text>
                     <Text style={styles.userType}>
-                      نوع حسابه: {accountTypeLabel(selectedUser.account_type)}
+                      نوع حسابه: {typeLabel(selectedUser.account_type)}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -506,6 +611,57 @@ const createStyles = (theme: ThemeColors) =>
     },
     // الويب مش بيقلب ترتيب الصف مع RTL زي الموبايل، فبنكتب الاتجاه صريح عشان
     // أول نوع حساب (لاعب/عضو) يفضل على اليمين في الاتنين.
+    addChip: { flexDirection: "row-reverse", gap: 4, borderStyle: "dashed" },
+    typeForm: {
+      marginHorizontal: SPACING.md,
+      marginTop: SPACING.sm,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.md ?? 12,
+      backgroundColor: theme.surface,
+      padding: 12,
+      gap: 8,
+    },
+    typeInput: {
+      minHeight: MIN_TOUCH_TARGET,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.sm ?? 10,
+      backgroundColor: theme.background,
+      paddingHorizontal: 10,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    typeHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    typeFormActions: { flexDirection: "row-reverse", gap: 8 },
+    typeSave: {
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.sm ?? 10,
+      backgroundColor: theme.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    typeSaveText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimary },
+    typeCancel: {
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.sm ?? 10,
+      borderWidth: 1,
+      borderColor: theme.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    typeCancelText: { fontFamily: APP_FONT.semibold, fontSize: 13, color: theme.textSecondary },
     chips: { flexDirection: "row-reverse", gap: SPACING.sm, paddingVertical: 2 },
     chip: {
       minHeight: MIN_TOUCH_TARGET,

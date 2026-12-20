@@ -27,9 +27,11 @@ import UserAvatar from "./UserAvatar";
 import RankBadge from "../shared/RankBadge";
 import {
   ACCOUNT_TYPE_LABELS,
+  getAccountTypeDisplayLabel,
   getAccountTypeNameColors,
   getCommunityAccountType,
 } from "../../constants/communityRoles";
+import { getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
@@ -73,6 +75,20 @@ export default function UserProfileHeader({
 
   const backgroundSource = getProfileBackground(profile.active_background_id);
   const communityAccountType = getCommunityAccountType(profile.account_type);
+  // بادج نوع الحساب: الاسم العربي من الداتابيز (label_ar) لأي نوع، بما فيهم أي
+  // نوع جديد بيتضاف من لوحة الصلاحيات. «عادي» مابياخدش بادج زي الأول.
+  const accountTypeBadge = (() => {
+    const raw = String(profile.account_type ?? "")
+      .trim()
+      .toUpperCase();
+    if (!raw || raw === "USER") return null;
+    return (
+      getAccountTypeLabelFromStyles(raw) ??
+      (communityAccountType
+        ? ACCOUNT_TYPE_LABELS[communityAccountType]
+        : getAccountTypeDisplayLabel(raw))
+    );
+  })();
   const adminIdentity = isAdminAccount(profile.account_type);
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, darkMode)
@@ -166,10 +182,8 @@ export default function UserProfileHeader({
                     adjustsFontSizeToFit
                     minimumFontScale={0.65}
                   />
-                  {communityAccountType && (
-                    <Text style={styles.communityRoleBadge}>
-                      {ACCOUNT_TYPE_LABELS[communityAccountType]}
-                    </Text>
+                  {accountTypeBadge && (
+                    <Text style={styles.communityRoleBadge}>{accountTypeBadge}</Text>
                   )}
                   {onSignIn ? (
                     <TouchableOpacity

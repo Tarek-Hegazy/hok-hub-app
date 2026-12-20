@@ -25,6 +25,70 @@ export const PERMISSION_ACCOUNT_TYPES: { value: string; label: string }[] = [
   { value: "ADMIN", label: "إدارة" },
 ];
 
+export interface AccountTypeOption {
+  value: string;
+  label: string;
+  labelEn: string | null;
+}
+
+/**
+ * أنواع الحسابات من السيرفر (account_type_styles): العربي والإنجليزي والترتيب
+ * كله من الداتابيز، فأي نوع جديد بيتضاف من الشاشة بيظهر هنا على طول.
+ * القايمة اللي فوق احتياطي بس لو القراءة فشلت.
+ */
+export async function fetchAccountTypes(): Promise<AccountTypeOption[]> {
+  const fallback = PERMISSION_ACCOUNT_TYPES.map((option) => ({ ...option, labelEn: null }));
+  try {
+    const { data, error } = await supabase
+      .from("account_type_styles")
+      .select("account_type,label_ar,label_en,sort_order")
+      .order("sort_order", { ascending: true });
+    if (error) throw error;
+    const seen = new Set<string>();
+    const rows: AccountTypeOption[] = [];
+    for (const row of (data ?? []) as {
+      account_type: string;
+      label_ar: string | null;
+      label_en: string | null;
+    }[]) {
+      const value = String(row.account_type ?? "")
+        .trim()
+        .toUpperCase();
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      rows.push({ value, label: row.label_ar?.trim() || value, labelEn: row.label_en ?? null });
+    }
+    return rows.length ? rows : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** إنشاء نوع حساب جديد: الإنجليزي بيتحوّل لمفتاح، والعربي بيظهر كبادج جنب الاسم. */
+export async function createAccountType(input: {
+  labelAr: string;
+  labelEn: string;
+}): Promise<string> {
+  const labelAr = input.labelAr.trim();
+  const labelEn = input.labelEn.trim();
+  if (!labelAr || !labelEn) throw new Error("اكتب الاسم بالعربي والإنجليزي");
+  const key = labelEn
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  if (!/^[A-Z][A-Z0-9_]{1,29}$/.test(key)) {
+    throw new Error("الاسم الإنجليزي لازم يبدأ بحرف، وحروف وأرقام ومسافات بس");
+  }
+  const { data, error } = await supabase.rpc("admin_create_account_type", {
+    p_key: key,
+    p_label_ar: labelAr,
+    p_label_en: labelEn,
+  });
+  if (error) throw error;
+  clearPermissionCache();
+  return String(data ?? key);
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   ui: "التحكم في الواجهة",
   content: "المحتوى",

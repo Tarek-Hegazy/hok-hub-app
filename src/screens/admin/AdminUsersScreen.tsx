@@ -20,6 +20,7 @@ import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";
 import UserName from "../../components/shared/UserName";
+import { AccountTypeOption, fetchAccountTypes } from "../../services/permissions";
 
 interface AdminUser {
   id: string;
@@ -63,6 +64,8 @@ export default function AdminUsersScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
+  // أنواع الحسابات من الداتابيز، فأي نوع جديد بيتضاف من شاشة الصلاحيات بيبان هنا.
+  const [accountTypes, setAccountTypes] = useState<AccountTypeOption[]>([]);
   const requestId = useRef(0);
 
   const load = useCallback(async (query: string) => {
@@ -86,6 +89,12 @@ export default function AdminUsersScreen() {
   useEffect(() => {
     load("").finally(() => setLoading(false));
   }, [load]);
+
+  useEffect(() => {
+    fetchAccountTypes()
+      .then(setAccountTypes)
+      .catch(() => setAccountTypes([]));
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -243,16 +252,21 @@ export default function AdminUsersScreen() {
                 ) : null}
               </View>
               <View style={styles.chipRow}>
-                {ACCOUNT_TYPES.map((type) => {
-                  const active = (item.account_type ?? "USER") === type;
+                {(accountTypes.length
+                  ? accountTypes
+                  : ACCOUNT_TYPES.map((value) => ({ value, label: value, labelEn: null }))
+                ).map((type) => {
+                  const active = (item.account_type ?? "USER") === type.value;
                   return (
                     <TouchableOpacity
-                      key={type}
+                      key={type.value}
                       accessibilityRole="button"
-                      onPress={() => void setRole(item, type)}
+                      onPress={() => void setRole(item, type.value)}
                       style={[styles.chip, active && styles.chipActive]}
                     >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{type}</Text>
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                        {type.label}
+                      </Text>
                     </TouchableOpacity>
                   );
                 })}

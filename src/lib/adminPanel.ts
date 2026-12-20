@@ -4,6 +4,8 @@
 // قاعدة طارق: اللوحة تظهر في البروفايل بس لو الحساب عنده صلاحية واحدة على
 // الأقل بتفتح كارت/شاشة فعلية. صفر صلاحيات = التاب تختفي خالص.
 
+import { getAccountTypeLabelFromStyles } from "../services/accountTypeStyles";
+
 /** كل المفاتيح اللي ليها كارت في لوحة الإدارة. */
 export const ADMIN_CARD_KEYS = [
   "stats.view",
@@ -26,11 +28,15 @@ export const ADMIN_CARD_KEYS = [
 
 /** اسم اللوحة حسب نوع الحساب — مش «لوحة الأدمن» للكل. */
 export function adminPanelLabel(accountType: string | null | undefined): string {
-  switch (
-    String(accountType ?? "")
-      .trim()
-      .toUpperCase()
-  ) {
+  const key = String(accountType ?? "")
+    .trim()
+    .toUpperCase();
+  if (key && key !== "ADMIN") {
+    // النوع الجديد اللي بيتضاف من الشاشة اسمه جاي من الداتابيز.
+    const fromDb = getAccountTypeLabelFromStyles(key);
+    if (fromDb) return `لوحة ${fromDb}`;
+  }
+  switch (key) {
     case "ADMIN":
       return "لوحة الأدمن";
     case "MODERATOR":
