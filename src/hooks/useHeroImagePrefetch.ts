@@ -32,6 +32,9 @@ const KNOWN_URLS_KEY = "imgknown:heroes";
 
 export function useHeroImagePrefetch() {
   const heroes = useSelector((state: RootState) => state.heroes.data);
+  // تفاصيل الأبطال (فيها المهارات وصورها) — بتتجاب من الـprefetch وبتتحفظ
+  // محليًا، ودي مصدر صور المهارات.
+  const heroDetails = useSelector((state: RootState) => state.heroes.details);
   const carousel = useSelector((state: RootState) => state.carousel.data);
   // صور باقي الأقسام: بتتنزّل في الخلفية برضه عشان تبقى أوفلاين.
   const equipment = useSelector((state: RootState) => state.equipment.data);
@@ -48,6 +51,8 @@ export function useHeroImagePrefetch() {
   const carouselRef = useRef(carousel);
   carouselRef.current = carousel;
   const sectionImagesRef = useRef<{ url: string; updatedAt: string | null }[]>([]);
+  const heroDetailsRef = useRef(heroDetails);
+  heroDetailsRef.current = heroDetails;
   const rawSectionImages: { url: string | null; updatedAt: string | null }[] = [
     ...equipment.map((item) => ({ url: item.image_url, updatedAt: item.updated_at ?? null })),
     ...talents.map((item) => ({ url: item.icon_url, updatedAt: item.updated_at ?? null })),
@@ -115,6 +120,31 @@ export function useHeroImagePrefetch() {
           await new Promise((resolve) => setTimeout(resolve, GAP_MS));
         }
 
+        // المرحلة ٤: صور المهارات من تفاصيل الأبطال. دي اللي كانت ناقصة
+        // أوفلاين (المهارات كانت بتطلع الصورة الافتراضية).
+        const skillImages: { url: string; updatedAt: string | null }[] = [];
+        for (const detail of Object.values(heroDetailsRef.current)) {
+          for (const skill of detail?.skills ?? []) {
+            if (skill.image_url) {
+              skillImages.push({
+                url: skill.image_url,
+                updatedAt: (detail.updated_at as string | null) ?? null,
+              });
+            }
+          }
+        }
+        for (let index = 0; index < skillImages.length; index += BATCH) {
+          if (cancelled || !online() || used >= MAX_TOTAL_BYTES) break;
+          for (const item of skillImages.slice(index, index + BATCH)) {
+            if (cancelled || !online()) break;
+            if (await isImageCached(item.url, item.updatedAt)) continue;
+            if (await cacheImage(item.url, { updatedAt: item.updatedAt, bytesAlreadyUsed: used })) {
+              used = await getImageCacheBytes();
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+        }
+
         // تنضيف: أي صورة كنا نزّلناها وبقت مش مستخدمة (الرابط اتغيّر أو
         // البطل اتشال) بتتشال من الكاش.
         const referenced = new Set<string>([
@@ -122,6 +152,7 @@ export function useHeroImagePrefetch() {
           ...heroesRef.current.map((hero) => hero.image_url).filter(Boolean),
           ...fullImages.map((item) => item.url),
           ...sectionImagesRef.current.map((item) => item.url),
+          ...skillImages.map((item) => item.url),
         ] as string[]);
         const previous = (await getItem<string[]>(KNOWN_URLS_KEY)) ?? [];
         for (const oldUrl of previous) {
@@ -137,7 +168,7 @@ export function useHeroImagePrefetch() {
       cancelled = true;
       running.current = false;
     };
-  }, [isConnected, heroes.length, carousel.length]);
+  }, [isConnected, heroes.length, carousel.length, Object.keys(heroDetails).length]);
 
   // صور المعدات والأركان والتعويذات والشعارات: مسار مستقل، عشان بياناتها
   // بتوصل بعد الأبطال فمايتوهش دورها لو اللفة بدأت من غيرها.

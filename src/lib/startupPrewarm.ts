@@ -11,7 +11,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Updates from "expo-updates";
 
 import type { AppDispatch } from "../store/store";
-import { fetchHeroes, type Hero } from "../store/slices/heroesSlice";
+import { fetchHeroes } from "../store/slices/heroesSlice";
 import { fetchSections } from "../store/slices/sectionsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -21,7 +21,6 @@ import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchActiveEvents } from "../store/slices/eventsSlice";
 import { CACHE_KEYS, saveCache } from "./offlineCache";
-import { cacheImage } from "./imageCache";
 import { supabase } from "./supabaseClient";
 
 const KEY_PREFIX = "hok-cache:prewarm:";
@@ -86,36 +85,11 @@ export async function runStartupPrewarm(
     }
   }
 
-  // الأبطال آخر خطوة (وأهمها للأوفلاين)، وبعدها صورهم.
+  // الأبطال آخر خطوة (وأهمها للأوفلاين). صور المهارات بتتنزّل من
+  // useHeroImagePrefetch بعد ما التفاصيل توصل (مصدر واحد للصور).
   try {
-    const result = (await dispatch(fetchHeroes(null)).unwrap()) as { heroes?: Hero[] };
-    const heroes = result?.heroes ?? [];
-    // صور المهارات + صورة كل بطل: دي **بتتحفظ** (عكس الأزياء) عشان تفاصيل
-    // البطل تشتغل أوفلاين كاملة. بتمشي في الخلفية واحدة ورا التانية.
-    void prewarmHeroImages(heroes);
+    await dispatch(fetchHeroes(null)).unwrap();
   } catch {
     // الأبطال هيتحاولوا تاني مع النشرة الجاية.
-  }
-}
-
-/**
- * بيكاش صور الأبطال (صورة البطل + صور مهاراته). بيتنادى بعد ما الأبطال
- * تتحمّل، وبيمشي ورا بعضه بهدوء.
- */
-export async function prewarmHeroImages(heroes: Hero[]): Promise<void> {
-  const urls: string[] = [];
-  for (const hero of heroes) {
-    if (hero.image_url) urls.push(hero.image_url);
-    if (hero.full_image_url) urls.push(hero.full_image_url);
-    for (const skill of hero.skills ?? []) {
-      if (skill.image_url) urls.push(skill.image_url);
-    }
-  }
-  for (const url of urls) {
-    try {
-      await cacheImage(url);
-    } catch {
-      // صورة فشلت: الباقي بيكمل.
-    }
   }
 }
