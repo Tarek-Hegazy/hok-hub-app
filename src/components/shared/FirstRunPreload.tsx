@@ -30,6 +30,10 @@ import { fetchSections } from "../../store/slices/sectionsSlice";
 import { fetchCarousel } from "../../store/slices/carouselSlice";
 import { fetchActiveEvents } from "../../store/slices/eventsSlice";
 import { fetchHokFeed } from "../../store/slices/hokFeedSlice";
+import { fetchEquipment } from "../../store/slices/equipmentSlice";
+import { fetchSpells } from "../../store/slices/spellsSlice";
+import { fetchEmblems } from "../../store/slices/emblemsSlice";
+import { fetchTalents } from "../../store/slices/talentsSlice";
 
 /** المفتاح اللي معناه «التحميل الأول خلص بالكامل». */
 export const FIRST_RUN_DONE_KEY = "hok-cache:first-run-done:v1";
@@ -70,6 +74,20 @@ const PRELOAD_STEPS: PreloadStep[] = [
     id: "heroes",
     label: "أسماء الأبطال",
     run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()),
+  },
+  {
+    // بيانات المراجع كاملة: المعدات والتعويذات والأركانا والتعويدات — كلها
+    // بتتحفظ في redux-persist، فبعد أول فتح التطبيق بيفتح أوفلاين بكل حاجة.
+    id: "reference",
+    label: "المعدات والتعويذات والأركانا",
+    run: async (dispatch) => {
+      await dispatch(fetchEquipment(null)).unwrap();
+      await dispatch(fetchSpells(null)).unwrap();
+      await dispatch(fetchEmblems(null)).unwrap();
+      void dispatch(fetchTalents(null))
+        .unwrap()
+        .catch(() => undefined);
+    },
   },
   {
     id: "events",
