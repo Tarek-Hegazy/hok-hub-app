@@ -72,7 +72,8 @@ export default function SpellsListScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: 14, paddingBottom: bottomPadding },
+          // ٧ بدل ١٤: الفراغ بين الهيدر وأول كارت (مسافة خاصة بالشاشة دي).
+          { paddingTop: 7, paddingBottom: bottomPadding },
         ]}
       >
         {status === "failed" ? (
