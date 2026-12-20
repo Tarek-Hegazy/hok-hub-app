@@ -18,7 +18,6 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
-import { NOTIFICATION_KINDS, NotificationKind } from "../../lib/notificationPrefs";
 import { logAppError } from "../../lib/errorLog";
 import PageHeader from "../../components/shared/PageHeader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -68,7 +67,6 @@ export default function AdminPushScreen() {
     { id: string; name: string; hint?: string; image?: string }[]
   >([]);
   const [pickerLoading, setPickerLoading] = useState(false);
-  const [kind, setKind] = useState<NotificationKind>("events");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SendResult | null>(null);
 
@@ -149,7 +147,8 @@ export default function AdminPushScreen() {
           title: title.trim(),
           body: body.trim(),
           deeplink: deeplinkValue,
-          kind,
+          // كل إشعار من الشاشة دي «إداري»: بيوصل للكل مهما كانت تفضيلاتهم.
+          kind: "admin",
           // صورة الإشعار بتاخد صورة البطل/المعدة اللي اتاختارت.
           imageUrl: picked?.image,
         },
@@ -205,7 +204,7 @@ export default function AdminPushScreen() {
     } finally {
       setSending(false);
     }
-  }, [activeDestination, body, deeplinkValue, kind, picked, sending, title]);
+  }, [activeDestination, body, deeplinkValue, picked, sending, title]);
 
   return (
     // الشاشة كانت بتبدأ بـScrollView على طول من غير خلفية ولا هيدر، فالنص
@@ -230,7 +229,7 @@ export default function AdminPushScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.subtitle}>
-          بيتبعت لكل الأجهزة المسجلة اللي مفعّلة نوع الإشعار المختار. اللي قافل النوع مش هيوصله.
+          بيتبعت لكل الأجهزة المسجلة — إشعار إداري بيوصل حتى للي قافل الإشعارات.
         </Text>
 
         <Text style={styles.label}>العنوان</Text>
@@ -337,26 +336,6 @@ export default function AdminPushScreen() {
             )}
           </View>
         )}
-
-        <Text style={styles.label}>نوع الإشعار</Text>
-        <View style={styles.chips}>
-          {NOTIFICATION_KINDS.map((item) => {
-            const selected = item.key === kind;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.chip, selected && styles.chipSelected]}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setKind(item.key)}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
 
         <TouchableOpacity
           style={[styles.sendButton, sending && styles.sendButtonBusy]}

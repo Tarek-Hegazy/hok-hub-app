@@ -88,7 +88,14 @@ Deno.serve(async (req) => {
   // مش موجودة بنرجع لصورة التطبيق.
   const rawImage = (payload.imageUrl ?? "").trim();
   const imageUrl = /^https?:\/\//i.test(rawImage) ? rawImage : NOTIFICATION_IMAGE_URL;
-  const kind = payload.kind && KIND_TO_COLUMN[payload.kind] ? payload.kind : "events";
+  // «إشعارات إدارية»: نوع بيوصل للكل ومابيتبعش تفضيلات المستخدم — حتى لو قافل
+  // كل الإشعارات. باقي الأنواع زي ما هي.
+  const kind =
+    payload.kind === "admin"
+      ? "admin"
+      : payload.kind && KIND_TO_COLUMN[payload.kind]
+        ? payload.kind
+        : "events";
 
   if (!title || !body) return json({ error: "title_and_body_required" }, 400);
 
@@ -118,11 +125,14 @@ Deno.serve(async (req) => {
 
   const column = KIND_TO_COLUMN[kind];
   // اللي ملهوش صف تفضيلات بيبقى مفعّل (نفس الافتراضي في التطبيق).
-  const targets = (tokenRows ?? []).filter((row: Record<string, unknown>) => {
-    const prefs = prefsByUser.get(String(row.user_id));
-    if (!prefs) return true;
-    return prefs[column] !== false;
-  });
+  const targets =
+    kind === "admin"
+      ? (tokenRows ?? [])
+      : (tokenRows ?? []).filter((row: Record<string, unknown>) => {
+          const prefs = prefsByUser.get(String(row.user_id));
+          if (!prefs) return true;
+          return prefs[column] !== false;
+        });
 
   // الأدمن بيستقبل إشعاره بنفسه كمان، عشان يتأكد بنفسه إن الإرسال وصل.
   // بنضيف أجهزته مهما كانت تفضيلاته — ده جهاز الإرسال نفسه مش مستخدم عادي.

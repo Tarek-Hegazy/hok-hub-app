@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import * as Font from "expo-font";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -15,12 +16,43 @@ import AppLogo from "./AppLogo";
 export default function StartupSplash() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  // شاشة الافتتاح بتترسم **قبل** ما خط Cairo يتحمّل (هي نفسها اللي بتغطي
+  // وقت التحميل)، فأي نص فيها كان بيطلع بخط النظام. بنستنى تحميل الخط
+  // (أو ثانية ونص كحد أقصى لو التحميل فشل) وبعدها بنعرض السطرين.
+  const [fontReady, setFontReady] = useState(() => {
+    try {
+      return Font.isLoaded(APP_FONT.regular);
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (fontReady) return;
+    const started = Date.now();
+    const timer = setInterval(() => {
+      let loaded = false;
+      try {
+        loaded = Font.isLoaded(APP_FONT.regular);
+      } catch {
+        loaded = false;
+      }
+      if (loaded || Date.now() - started > 1500) {
+        setFontReady(true);
+        clearInterval(timer);
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [fontReady]);
   return (
     <View style={styles.container}>
       <AppLogo size={160} />
       <ActivityIndicator color={theme.primary} size="small" style={styles.spinner} />
-      <Text style={styles.text}>جاري التحميل...</Text>
-      <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
+      {fontReady && (
+        <>
+          <Text style={styles.text}>جاري التحميل...</Text>
+          <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
+        </>
+      )}
     </View>
   );
 }
@@ -39,6 +71,9 @@ const createStyles = (theme: ThemeColors) =>
     // alignSelf:stretch + textAlign:center بيدّي الصندوق عرض الشاشة كله.
     text: {
       ...TYPOGRAPHY.body,
+      // الخط صريح هنا كمان: كان بيعتمد على TYPOGRAPHY.body اللي مش بيحدد
+      // عائلة، فكان بيطلع بخط النظام.
+      fontFamily: APP_FONT.regular,
       fontSize: 16,
       color: theme.textSecondary,
       marginTop: 12,
