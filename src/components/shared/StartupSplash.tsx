@@ -34,7 +34,19 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
     },
     spinner: { marginTop: 24 },
-    text: { ...TYPOGRAPHY.body, fontSize: 16, color: theme.textSecondary, marginTop: 12 },
+    // السطر كان بيتقص عند «جاري» على الجهاز: النص مالوش عرض محدد، والخط
+    // المخصص لسه بيتحمّل وقت الشاشة دي، فالقياس بيطلع أصغر من الرسم فيتقص.
+    // alignSelf:stretch + textAlign:center بيدّي الصندوق عرض الشاشة كله.
+    text: {
+      ...TYPOGRAPHY.body,
+      fontSize: 16,
+      color: theme.textSecondary,
+      marginTop: 12,
+      alignSelf: "stretch",
+      textAlign: "center",
+      paddingHorizontal: 24,
+      writingDirection: "rtl",
+    },
     dhikr: {
       ...TYPOGRAPHY.bodySmall,
       fontSize: 15,
@@ -42,7 +54,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       marginTop: 10,
       opacity: 0.92,
+      alignSelf: "stretch",
       textAlign: "center",
+      paddingHorizontal: 24,
       writingDirection: "rtl",
     },
   });
