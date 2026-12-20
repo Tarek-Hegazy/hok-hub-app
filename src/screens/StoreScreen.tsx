@@ -67,10 +67,12 @@ export default function StoreScreen() {
             activeOpacity={0.9}
             onPress={service.onPress}
           >
+            {/* تدرّج ذهبي واضح في الوضعين: الطرف التاني لون الكارت **معتم**
+                (مش شفاف) عشان الكارت يبان صلب مش شفاف، خصوصًا في اللايت. */}
             <LinearGradient
-              colors={[theme.primary + "24", theme.card + "00"]}
-              start={{ x: 0.84, y: 0 }}
-              end={{ x: 0.2, y: 1 }}
+              colors={[theme.primary + "3D", theme.card]}
+              start={{ x: 0.9, y: 0 }}
+              end={{ x: 0.15, y: 1 }}
               style={StyleSheet.absoluteFillObject}
               pointerEvents="none"
             />
@@ -128,7 +130,8 @@ const createStyles = (theme: ThemeColors) =>
       padding: 16,
       backgroundColor: theme.card,
       borderWidth: 1,
-      borderColor: theme.primary + "33",
+      // حدود أوضح من 0x33: الكارت في اللايت كان بيبان شبه شفاف.
+      borderColor: theme.primary + "66",
       overflow: "hidden",
     },
     tileHead: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
