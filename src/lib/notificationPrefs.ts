@@ -10,7 +10,6 @@ export type NotificationKind =
   | "teamRequests"
   | "events"
   | "codes"
-  | "dailyPoints"
   | "partners"
   | "tournaments"
   | "heroes"
@@ -44,11 +43,6 @@ export const NOTIFICATION_KINDS: NotificationKindMeta[] = [
     key: "codes",
     label: "الأكواد والتحديثات",
     description: "أكواد استرداد جديدة وتحديثات التطبيق",
-  },
-  {
-    key: "dailyPoints",
-    label: "تذكير النقاط اليومية",
-    description: "تذكير إنك تجمع نقاطك اليومية",
   },
   // الأنواع دي بتتحدد من مصدر الإشعار نفسه على السيرفر: عرض حساب جديد من
   // صفحة الشركاء، بطولة أو بث مباشر، أو إشعار الأدمن عن بطل/معدة/أركانا/تعويذة.
@@ -96,8 +90,8 @@ export const NOTIFICATION_GROUPS: NotificationKindGroup[] = [
   {
     key: "game",
     label: "اللعبة",
-    description: "أبطال ومعدات وأركانا وتعويذات وأكواد ونقاط",
-    kinds: ["heroes", "items", "emblems", "spells", "codes", "dailyPoints"],
+    description: "أبطال ومعدات وأركانا وتعويذات وأكواد",
+    kinds: ["heroes", "items", "emblems", "spells", "codes"],
   },
   {
     key: "community",
@@ -127,7 +121,6 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   teamRequests: true,
   events: true,
   codes: true,
-  dailyPoints: true,
   partners: true,
   tournaments: true,
   heroes: true,
@@ -142,7 +135,6 @@ const KIND_TO_COLUMN: Record<NotificationKind, string> = {
   teamRequests: "team_requests",
   events: "events",
   codes: "codes",
-  dailyPoints: "daily_points",
   partners: "partners",
   tournaments: "tournaments",
   heroes: "heroes",

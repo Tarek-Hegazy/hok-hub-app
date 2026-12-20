@@ -65,7 +65,6 @@ Deno.serve(async (req) => {
     teamMessages: "team_messages",
     teamRequests: "team_requests",
     codes: "codes",
-    dailyPoints: "daily_points",
   };
   const requestedKind = (payload.kind ?? "").trim();
   const kind = KIND_TO_COLUMN[requestedKind] ? requestedKind : "events";

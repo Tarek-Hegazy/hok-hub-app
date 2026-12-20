@@ -11,7 +11,6 @@ const KIND_TO_COLUMN: Record<keyof NotificationPrefs, string> = {
   teamRequests: "team_requests",
   events: "events",
   codes: "codes",
-  dailyPoints: "daily_points",
   partners: "partners",
   tournaments: "tournaments",
   heroes: "heroes",

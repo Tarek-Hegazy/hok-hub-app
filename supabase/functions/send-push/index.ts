@@ -40,7 +40,6 @@ const KIND_TO_COLUMN: Record<string, string> = {
   teamRequests: "team_requests",
   events: "events",
   codes: "codes",
-  dailyPoints: "daily_points",
   partners: "partners",
   tournaments: "tournaments",
   heroes: "heroes",
@@ -141,7 +140,7 @@ Deno.serve(async (req) => {
     const chunk = userIds.slice(i, i + PREF_CHUNK);
     const { data: prefRows, error: prefsError } = await admin
       .from("notification_prefs")
-      .select("user_id, team_messages, team_requests, events, codes, daily_points")
+      .select("user_id, team_messages, team_requests, events, codes")
       .in("user_id", chunk);
     if (prefsError) return json({ error: "prefs_lookup_failed", detail: prefsError.message }, 500);
     (prefRows ?? []).forEach((row: Record<string, unknown>) => {
