@@ -273,6 +273,10 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       color: theme.primary,
       marginBottom: 6,
+      // العناوين كانت من غير محاذاة صريحة فبتقع على الشمال، والنص تحتها على
+      // اليمين — بقوا على اليمين فوق المحتوى بتاعهم.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     sectionText: {
       fontFamily: APP_FONT.medium,
