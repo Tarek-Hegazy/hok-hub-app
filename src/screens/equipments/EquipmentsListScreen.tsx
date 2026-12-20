@@ -398,7 +398,8 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       color: theme.goldBright,
     },
-    chipBarWrap: { paddingHorizontal: 15 },
+    // 2px بين خانة البحث وصف فلتر النوع — كانوا لازقين في بعض.
+    chipBarWrap: { paddingHorizontal: 15, marginTop: 2 },
     stickySection: {
       backgroundColor: theme.navbar,
 
