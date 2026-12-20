@@ -133,6 +133,9 @@ export const fetchHokFeed = createAsyncThunk(
     const load = await loadVersionedDataset<HokFeedItem>({
       table: "hok_feed",
       select: "*",
+      // hok_feed مالوش trigger لـupdated_at: بننزّل كل مرة ونستبدل، عشان أي
+      // تعديل من اللوحة يوصل. الجدول صغير.
+      fingerprint: "none",
       knownVersion: current?.datasetVersion ?? null,
       knownRows: current?.data.length ?? 0,
       normalize: (rows) => normalizeHokFeedItems(rows),

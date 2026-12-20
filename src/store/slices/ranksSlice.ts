@@ -50,6 +50,8 @@ export const fetchRanks = createAsyncThunk(
       const load = await loadVersionedDataset<HokRank>({
         table: "hok_ranks",
         select: "*",
+        // hok_ranks مالوش trigger لـupdated_at: نزّل كل مرة واستبدل.
+        fingerprint: "none",
         filters: [{ column: "is_active", value: true }],
         order: { column: "tier_order", ascending: true },
         knownVersion: current?.datasetVersion ?? null,

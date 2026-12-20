@@ -6,11 +6,15 @@
 // فاللي اتحذف من السيرفر بيختفي من الجهاز، ومفيش نسخة قديمة بتفضل معروضة بعد
 // ما الأحدث وصل.
 //
-// حد النظام (مقصود، بدون أي تغيير على قاعدة البيانات): البصمة بتعتمد على
-// updated_at اللي بيكتبه التطبيق نفسه مع أي تعديل. لو حد عدّل صف من لوحة
-// Supabase مباشرة والجدول مفيهوش trigger بيحدّث updated_at، العدّاد والبصمة
-// مايتحركوش والتغيير مايتحسّش لحد ما يحصل تغيير تاني في نفس الجدول. القرار:
-// مفيش SQL على قاعدة البيانات، والنظام يقبل الحد ده.
+// حالة قاعدة البيانات (اتأكدت من `supabase/schema/0008_triggers.sql`، وهو
+// تصدير حقيقي لتعريفات pg_get_triggerdef من القاعدة، ومن بيانات حقيقية):
+// - فيه trigger بيحدّث updated_at على UPDATE في: equipment · spells · talents ·
+//   emblems · heroes · sections · carousel_items · charge_offers. يعني أي تعديل
+//   من لوحة Supabase على الجداول دي بيحرّك البصمة، والتغيير بيوصل.
+// - مفيش trigger على: hok_feed · hok_ranks · redeem_codes · home_sections ·
+//   hero_content_overrides، وapp_promotions وpayment_options مفيهمش عمود
+//   updated_at أصلًا. الجداول دي بتتنزّل كل مرة وتتستبدل (fingerprint: "none")
+//   عشان أي تغيير يوصل حتى من غير trigger.
 //
 // الكاش المحلي بيبقى مغلّف بصيغة { v, rows }: الإصدار جنب الداتا نفسها، عشان
 // أي قراءة تعرف النسخة اللي معاها وتقارنها بالسيرفر. الصيغة القديمة (قايمة من
@@ -105,11 +109,23 @@ export async function loadVersionedDataset<T>(options: {
   select: string;
   knownVersion: string | null;
   knownRows: number;
+  /**
+   * "updated_at" (الافتراضي): بصمة = عدد الصفوف + آخر updated_at — بتحتاج
+   * trigger بيحدّث updated_at على كل UPDATE (موجود على المعدات/التعويذات/
+   * الأركانا/الشعارات/الأبطال/الشرائح/عروض الشحن).
+   * "none": مفيش بصمة موثوقة (الجدول مفيهوش updated_at أو مفيهوش trigger)،
+   * فبننزّل كل مرة ونستبدل — الجداول دي صغيرة وأحدث نسخة أهم من توفير طلب.
+   */
+  fingerprint?: "updated_at" | "none";
   visibleOnly?: boolean;
   filters?: DatasetFilter[];
   order?: { column: string; ascending?: boolean };
   normalize?: (rows: Record<string, unknown>[]) => T[];
 }): Promise<VersionedLoad<T>> {
+  if (options.fingerprint === "none") {
+    const rows = await fetchFullRows<T>(options);
+    return { rows, version: null, unchanged: false };
+  }
   const probe = options.versionTables?.length
     ? await probeCompositeVersion(options.versionTables).then((version) =>
         version ? { version, count: -1, latest: null } : null,
@@ -126,6 +142,21 @@ export async function loadVersionedDataset<T>(options: {
   ) {
     return { rows: [], version: probe.version, unchanged: true };
   }
+  const rows = await fetchFullRows<T>(options, probe?.count ?? -1);
+  return { rows, version: probe?.version ?? null, unchanged: false };
+}
+
+async function fetchFullRows<T>(
+  options: {
+    table: string;
+    select: string;
+    visibleOnly?: boolean;
+    filters?: DatasetFilter[];
+    order?: { column: string; ascending?: boolean };
+    normalize?: (rows: Record<string, unknown>[]) => T[];
+  },
+  knownCount = -1,
+): Promise<T[]> {
   let query = supabase.from(options.table).select(options.select);
   query = applyFilters(query, options.filters, options.visibleOnly);
   if (options.order) {
@@ -136,9 +167,8 @@ export async function loadVersionedDataset<T>(options: {
   const raw = (data ?? []) as unknown as Record<string, unknown>[];
   // رد فاضي من غير ما نعرف إن الجدول فاضي فعلًا = فشل، مش «الداتا اتفرّغت».
   // بنمسح اللي على الجهاز بس لما العدّاد يقول صفر.
-  if (!raw.length && !(probe && probe.count === 0)) throw new Error("empty payload");
-  const rows = options.normalize ? options.normalize(raw) : (raw as unknown as T[]);
-  return { rows, version: probe?.version ?? null, unchanged: false };
+  if (!raw.length && knownCount !== 0) throw new Error("empty payload");
+  return options.normalize ? options.normalize(raw) : (raw as unknown as T[]);
 }
 
 export interface VersionedCache<T> {

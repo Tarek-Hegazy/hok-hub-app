@@ -39,6 +39,8 @@ export const fetchAllPaymentOptions = createAsyncThunk(
       const load = await loadVersionedDataset<PaymentOption>({
         table: "payment_options",
         select: "id, name, icon_url",
+        // payment_options مفيهوش updated_at: نزّل كل مرة واستبدل.
+        fingerprint: "none",
         order: { column: "name", ascending: true },
         knownVersion: current?.datasetVersion ?? null,
         knownRows: current?.options.length ?? 0,

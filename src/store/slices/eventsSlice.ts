@@ -37,6 +37,8 @@ export const fetchActiveEvents = createAsyncThunk(
     const load = await loadVersionedDataset<AppEvent>({
       table: "app_promotions",
       select: "*",
+      // app_promotions مفيهوش عمود updated_at أصلًا: نزّل كل مرة واستبدل.
+      fingerprint: "none",
       filters: [{ column: "is_active", value: true }],
       knownVersion: current?.datasetVersion ?? null,
       knownRows: current?.activeEvents.length ?? 0,
