@@ -15,7 +15,6 @@ import { setSession } from "../store/slices/authSlice";
 import { useSystemBack } from "../hooks/useSystemBack";
 import { useAppResume } from "../hooks/useAppResume";
 import ConfirmationModal from "../components/shared/ConfirmationModal";
-import ResumeBanner from "../components/shared/ResumeBanner";
 import ProfileSetupScreen from "../screens/auth/ProfileSetupScreen";
 import { RootStackParamList } from "./types";
 
@@ -80,6 +79,7 @@ const createBannedStyles = (theme: ThemeColors) =>
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
 import { NotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import { setResuming } from "../lib/connectionPillState";
 import { APP_FONT } from "../theme/typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -282,6 +282,12 @@ export default function RootNavigator() {
     });
   }, [navigationRef, session]);
   const { resuming } = useAppResume(handleLongAway);
+  // البيل هو اللي بيرسم «جاري إعادة الاتصال…»، فبنبلّغه بالحالة بدل ما الشاشة
+  // ترسم شريط لوحدها.
+  useEffect(() => {
+    setResuming(resuming);
+    return () => setResuming(false);
+  }, [resuming]);
 
   // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
   const sessionUserId = session?.user?.id;
@@ -406,7 +412,6 @@ export default function RootNavigator() {
         onCancel={() => setConfirmVisible(false)}
       />
       {/* بانر الرجوع من الخلفية. */}
-      <ResumeBanner visible={resuming} />
     </>
   );
 }

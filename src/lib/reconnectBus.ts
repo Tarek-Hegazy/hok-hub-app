@@ -5,7 +5,7 @@
 //
 // الشاشات بتسجّل دالة إعادة التحميل بتاعتها هنا، والـbus بيناديها كلها مرة
 // واحدة عند الرجوع. اللي مش مسجّل بياخد نسخة جديدة من الداتا عن طريق الستور
-// (fetchHeroes/fetchProfile/…) اللي بتتنادى في ReconnectToast.
+// (fetchHeroes/fetchProfile/…) اللي بتتنادى في ConnectionPill.
 
 type Listener = () => void;
 

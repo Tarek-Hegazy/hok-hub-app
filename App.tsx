@@ -66,7 +66,7 @@ import React, { Component, ErrorInfo, ReactNode, useEffect, useState } from "rea
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref
 import RootNavigator from "./src/navigation/RootNavigator";
-import OfflineAppBar from "./src/components/shared/OfflineAppBar";
+import ConnectionPill from "./src/components/shared/ConnectionPill";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
@@ -87,7 +87,6 @@ import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import { runStartupPrewarm } from "./src/lib/startupPrewarm";
 import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
-import ReconnectToast from "./src/components/shared/ReconnectToast";
 import ContentRealtime from "./src/components/shared/ContentRealtime";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
@@ -312,9 +311,9 @@ function AppContent() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <OfflineAppBar />
-      {/* شريط «تم الاتصال بالشبكة مرة أخرى» في نفس مكان شريط الانقطاع. */}
-      <ReconnectToast />
+      {/* بيل واحد لحالة الاتصال: لا يوجد اتصال → جاري إعادة الاتصال →
+          تم الاتصال. مابياخدش مساحة ومابيظهرش أكتر من واحد في نفس الوقت. */}
+      <ConnectionPill />
       <RootNavigator />
       <AuthManager />
       <PresenceManager />
