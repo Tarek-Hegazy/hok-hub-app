@@ -14,10 +14,12 @@ import { syncNotificationPrefs } from "../lib/pushRegistration";
 import { notificationsModule } from "../lib/notificationsModule";
 import {
   DEFAULT_NOTIFICATION_PREFS,
+  NOTIFICATION_GROUPS,
   NOTIFICATION_KINDS,
   NotificationKind,
   NotificationPrefs,
   loadNotificationPrefs,
+  loadNotificationPrefsFromServer,
   saveNotificationPrefs,
 } from "../lib/notificationPrefs";
 
@@ -41,6 +43,21 @@ export default function NotificationsSettingsScreen() {
   const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_NOTIFICATION_PREFS);
   const [permissionGranted, setPermissionGranted] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // المفتاح الرئيسي للمجموعة بيفتح/بيقفل كل أنواعها مرة واحدة.
+  const toggleGroup = useCallback(
+    (kinds: NotificationKind[], value: boolean) => {
+      setPrefs((current) => {
+        const next = { ...current };
+        kinds.forEach((kind) => {
+          next[kind] = value;
+        });
+        void saveNotificationPrefs(next);
+        return next;
+      });
+    },
+    [setPrefs],
+  );
   const userId = useSelector((state: RootState) => state.auth.session?.user.id ?? null);
 
   const refreshPermission = useCallback(async () => {
@@ -59,7 +76,9 @@ export default function NotificationsSettingsScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    void loadNotificationPrefs().then((loaded) => {
+    // السيرفر هو اللي بيفلتر قبل الإرسال، فبنقرا منه الأول ونحدّث المحلي.
+    void loadNotificationPrefsFromServer().then(async (serverPrefs) => {
+      const loaded = serverPrefs ?? (await loadNotificationPrefs());
       if (!cancelled) setPrefs(loaded);
     });
     void refreshPermission();
@@ -115,29 +134,63 @@ export default function NotificationsSettingsScreen() {
           </View>
         )}
 
-        <View style={styles.list}>
-          {NOTIFICATION_KINDS.map(({ key, label, description }, index) => (
-            <View
-              key={key}
-              style={[styles.row, index === NOTIFICATION_KINDS.length - 1 && styles.rowLast]}
-            >
-              <View style={styles.rowTextWrap}>
-                <Text style={styles.rowLabel}>{label}</Text>
-                <Text style={styles.rowDescription}>{description}</Text>
+        {NOTIFICATION_GROUPS.map((group) => {
+          const groupOn = group.kinds.every((kind) => prefs[kind] !== false);
+          return (
+            <View key={group.key} style={styles.group}>
+              <View style={styles.groupHeader}>
+                <View style={styles.rowTextWrap}>
+                  <Text style={styles.groupLabel}>{group.label}</Text>
+                  <Text style={styles.groupDescription}>{group.description}</Text>
+                </View>
+                {/* مفتاح رئيسي للمجموعة: بيقفل أو بيفتح كل أنواعها مع بعض. */}
+                <Switch
+                  value={groupOn}
+                  onValueChange={(value) => toggleGroup(group.kinds, value)}
+                  trackColor={{ false: theme.border, true: `${theme.primary}80` }}
+                  thumbColor={groupOn ? theme.primary : theme.surfaceElevated}
+                  ios_backgroundColor={theme.border}
+                  accessibilityRole="switch"
+                  accessibilityLabel={`كل ${group.label}`}
+                  accessibilityState={{ checked: groupOn }}
+                />
               </View>
-              <Switch
-                value={prefs[key]}
-                onValueChange={(value) => toggle(key, value)}
-                trackColor={{ false: theme.border, true: `${theme.primary}80` }}
-                thumbColor={prefs[key] ? theme.primary : theme.surfaceElevated}
-                ios_backgroundColor={theme.border}
-                accessibilityRole="switch"
-                accessibilityLabel={label}
-                accessibilityState={{ checked: prefs[key] }}
-              />
+              <View style={styles.list}>
+                {group.kinds.map((kind) => {
+                  const meta = NOTIFICATION_KINDS.find((item) => item.key === kind);
+                  if (!meta) return null;
+                  const isLast = kind === group.kinds[group.kinds.length - 1];
+                  return (
+                    <View
+                      key={kind}
+                      style={[styles.row, isLast && styles.rowLast]}
+                      accessibilityState={{ checked: prefs[kind] }}
+                    >
+                      <View style={styles.rowTextWrap}>
+                        <Text style={styles.rowLabel}>{meta.label}</Text>
+                        <Text style={styles.rowDescription}>
+                          {prefs[kind] === false
+                            ? `مش هيوصلك: ${meta.description}`
+                            : meta.description}
+                        </Text>
+                      </View>
+                      <Switch
+                        value={prefs[kind]}
+                        onValueChange={(value) => toggle(kind, value)}
+                        trackColor={{ false: theme.border, true: `${theme.primary}80` }}
+                        thumbColor={prefs[kind] ? theme.primary : theme.surfaceElevated}
+                        ios_backgroundColor={theme.border}
+                        accessibilityRole="switch"
+                        accessibilityLabel={meta.label}
+                        accessibilityState={{ checked: prefs[kind] }}
+                      />
+                    </View>
+                  );
+                })}
+              </View>
             </View>
-          ))}
-        </View>
+          );
+        })}
 
         <View style={styles.noteRow}>
           <Ionicons name="information-circle-outline" size={16} color={theme.textMuted} />
@@ -257,6 +310,35 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "flex-start",
       gap: 6,
       marginTop: SPACING.md,
+    },
+    group: { marginBottom: SPACING.md },
+    groupHeader: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.primary + "44",
+      backgroundColor: theme.primary + "0F",
+      marginBottom: 8,
+    },
+    groupLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 14,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    groupDescription: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textSecondary,
+      marginTop: 2,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     note: {
       flex: 1,

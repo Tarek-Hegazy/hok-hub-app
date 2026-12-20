@@ -4,6 +4,7 @@ import {
   isNotificationKindEnabled,
   loadNotificationPrefs,
   markNotificationPermissionAsked,
+  syncNotificationPrefsToServer,
 } from "../lib/notificationPrefs";
 import { registerDeviceToken } from "../lib/pushRegistration";
 import Constants from "expo-constants";
@@ -94,6 +95,10 @@ export async function initializePushNotifications(
 ): Promise<() => void> {
   const notifications = loadOptionalNotifications();
   if (!notifications) return () => undefined;
+
+  // الفلترة بتحصل على السيرفر قبل الإرسال، فلازم تفضيلات المستخدم تكون
+  // موجودة في الداتابيز مش على الجهاز بس.
+  void loadNotificationPrefs().then((prefs) => syncNotificationPrefsToServer(prefs));
 
   const subscription = notifications.addNotificationResponseReceivedListener((response) => {
     const tap = readNotificationTap(response);

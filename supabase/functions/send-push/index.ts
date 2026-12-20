@@ -41,7 +41,32 @@ const KIND_TO_COLUMN: Record<string, string> = {
   events: "events",
   codes: "codes",
   dailyPoints: "daily_points",
+  partners: "partners",
+  tournaments: "tournaments",
+  heroes: "heroes",
+  items: "items",
+  emblems: "emblems",
+  spells: "spells",
 };
+
+/**
+ * تصنيف الإشعار من الوجهة اللي بيفتحها — مش من اختيار الأدمن. الأدمن بيختار
+ * القسم (بطل/معدة/أركانا/تعويذة/شركاء/فرق...) والنوع بيطلع من الاختيار ده.
+ */
+function kindFromDeeplink(deeplink: string | null): string | null {
+  if (!deeplink) return null;
+  const value = deeplink.toLowerCase();
+  if (value.startsWith("hero/") || value.includes("herolist") || value.includes("heroeslist"))
+    return "heroes";
+  if (value.startsWith("item/") || value.includes("itemslist") || value.includes("equipment"))
+    return "items";
+  if (value.includes("emblem") || value.includes("arcana")) return "emblems";
+  if (value.includes("spell")) return "spells";
+  if (value.includes("accountmarket") || value.includes("offers")) return "partners";
+  if (value.includes("team")) return "teamMessages";
+  if (value.includes("updates") || value.includes("event")) return "events";
+  return null;
+}
 
 const isExpoToken = (token: string) =>
   /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token) || /^[A-Za-z0-9_-]{20,}$/.test(token);
@@ -90,12 +115,13 @@ Deno.serve(async (req) => {
   const imageUrl = /^https?:\/\//i.test(rawImage) ? rawImage : NOTIFICATION_IMAGE_URL;
   // «إشعارات إدارية»: نوع بيوصل للكل ومابيتبعش تفضيلات المستخدم — حتى لو قافل
   // كل الإشعارات. باقي الأنواع زي ما هي.
+  // «إدارية» هي الوحيدة اللي بتعدّي على التفضيلات. أي إشعار تاني نوعه بيتحدد
+  // من وجهته على السيرفر (مش من العميل)، ولو مفيش وجهة يبقى «أحداث».
+  const derivedKind = kindFromDeeplink(deeplink);
   const kind =
-    payload.kind === "admin"
+    payload.kind === "admin" && !derivedKind
       ? "admin"
-      : payload.kind && KIND_TO_COLUMN[payload.kind]
-        ? payload.kind
-        : "events";
+      : derivedKind ?? (payload.kind && KIND_TO_COLUMN[payload.kind] ? payload.kind : "events");
 
   if (!title || !body) return json({ error: "title_and_body_required" }, 400);
 

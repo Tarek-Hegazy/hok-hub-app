@@ -12,6 +12,12 @@ const KIND_TO_COLUMN: Record<keyof NotificationPrefs, string> = {
   events: "events",
   codes: "codes",
   dailyPoints: "daily_points",
+  partners: "partners",
+  tournaments: "tournaments",
+  heroes: "heroes",
+  items: "items",
+  emblems: "emblems",
+  spells: "spells",
 };
 
 export async function registerDeviceToken(
@@ -21,17 +27,15 @@ export async function registerDeviceToken(
 ): Promise<void> {
   if (!userId || !token) return;
   try {
-    await supabase
-      .from("device_tokens")
-      .upsert(
-        {
-          user_id: userId,
-          token,
-          platform: platform ?? null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,token" },
-      );
+    await supabase.from("device_tokens").upsert(
+      {
+        user_id: userId,
+        token,
+        platform: platform ?? null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,token" },
+    );
   } catch {
     // الجدول مش موجود أو الشبكة وقعت — التوكن لسه محفوظ على profiles.
   }

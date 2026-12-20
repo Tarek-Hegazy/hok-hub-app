@@ -34,7 +34,13 @@ Deno.serve(async (req) => {
     return json({ error: "forbidden" }, 403);
   }
 
-  let payload: { title?: string; body?: string; deeplink?: string; imageUrl?: string };
+  let payload: {
+    title?: string;
+    body?: string;
+    deeplink?: string;
+    imageUrl?: string;
+    kind?: string;
+  };
   try {
     payload = await req.json();
   } catch {
@@ -48,15 +54,49 @@ Deno.serve(async (req) => {
   const rawImage = (payload.imageUrl ?? "").trim();
   const imageUrl = /^https?:\/\//i.test(rawImage) ? rawImage : LOGO_URL;
 
+  const KIND_TO_COLUMN: Record<string, string> = {
+    events: "events",
+    tournaments: "tournaments",
+    partners: "partners",
+    heroes: "heroes",
+    items: "items",
+    emblems: "emblems",
+    spells: "spells",
+    teamMessages: "team_messages",
+    teamRequests: "team_requests",
+    codes: "codes",
+    dailyPoints: "daily_points",
+  };
+  const requestedKind = (payload.kind ?? "").trim();
+  const kind = KIND_TO_COLUMN[requestedKind] ? requestedKind : "events";
+
   const url = Deno.env.get("SUPABASE_URL")!;
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(url, service, { auth: { persistSession: false } });
 
-  const { data: tokens } = await admin.from("device_tokens").select("token").limit(10000);
+  const { data: tokens } = await admin.from("device_tokens").select("user_id,token").limit(10000);
+
+  // فلترة التفضيلات على السيرفر قبل الإرسال: اللي قافل النوع مش هيوصله.
+  const userIds = [...new Set((tokens ?? []).map((row: Record<string, unknown>) => String(row.user_id)))];
+  const muted = new Set<string>();
+  const column = KIND_TO_COLUMN[kind];
+  const CHUNK_USERS = 200;
+  for (let i = 0; i < userIds.length; i += CHUNK_USERS) {
+    const chunk = userIds.slice(i, i + CHUNK_USERS);
+    const { data: prefRows } = await admin
+      .from("notification_prefs")
+      .select(`user_id, ${column}`)
+      .in("user_id", chunk);
+    (prefRows ?? []).forEach((row: Record<string, unknown>) => {
+      if (row[column] === false) muted.add(String(row.user_id));
+    });
+  }
+
   const valid = (tokens ?? [])
+    .filter((row: Record<string, unknown>) => !muted.has(String(row.user_id)))
     .map((row: Record<string, unknown>) => String(row.token ?? ""))
     .filter(isExpoToken);
-  if (!valid.length) return json({ ok: true, skipped: "no_tokens" });
+  if (!valid.length) return json({ ok: true, skipped: "no_targets", kind });
 
   let sent = 0;
   let failed = 0;
@@ -67,7 +107,7 @@ Deno.serve(async (req) => {
       title,
       body,
       sound: "default",
-      data: { type: "admin", deeplink: deeplink ?? undefined },
+      data: { type: kind, deeplink: deeplink ?? undefined },
       richContent: { image: imageUrl },
     }));
     try {
@@ -91,5 +131,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json({ ok: true, sent, failed, targeted: valid.length });
+  return json({ ok: true, kind, sent, failed, targeted: valid.length });
 });

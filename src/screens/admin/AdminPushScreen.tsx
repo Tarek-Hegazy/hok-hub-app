@@ -30,19 +30,21 @@ interface DestinationOption {
   deeplink: string | null;
   /** نوع الاختيار المطلوب: hero أو item. */
   needsPick?: "hero" | "item";
+  /** نوع الإشعار اللي بيتحدد من القسم — مفيش اختيار يدوي للأدمن. */
+  kind: string;
 }
 
 // الوجهات اللي الأدمن بيختار منها بدل ما يكتب نص حر ويكتبه غلط.
 const DESTINATIONS: DestinationOption[] = [
-  { key: "home", label: "الرئيسية", deeplink: "" },
-  { key: "heroes", label: "الأبطال", deeplink: "HeroesList" },
-  { key: "hero", label: "بطل معيّن", deeplink: null, needsPick: "hero" },
-  { key: "items", label: "المعدات", deeplink: "ItemsList" },
-  { key: "item", label: "معدة معيّنة", deeplink: null, needsPick: "item" },
-  { key: "emblems", label: "أركانا", deeplink: "EmblemsList" },
-  { key: "spells", label: "تعويذة", deeplink: "SpellsList" },
-  { key: "teams", label: "الفرق", deeplink: "Teams" },
-  { key: "accounts", label: "عروض الحسابات", deeplink: "AccountMarket" },
+  { key: "home", label: "الرئيسية", deeplink: "", kind: "admin" },
+  { key: "heroes", label: "الأبطال", deeplink: "HeroesList", kind: "heroes" },
+  { key: "hero", label: "بطل معيّن", deeplink: null, needsPick: "hero", kind: "heroes" },
+  { key: "items", label: "المعدات", deeplink: "ItemsList", kind: "items" },
+  { key: "item", label: "معدة معيّنة", deeplink: null, needsPick: "item", kind: "items" },
+  { key: "emblems", label: "أركانا", deeplink: "EmblemsList", kind: "emblems" },
+  { key: "spells", label: "تعويذة", deeplink: "SpellsList", kind: "spells" },
+  { key: "teams", label: "الفرق", deeplink: "Teams", kind: "teamMessages" },
+  { key: "accounts", label: "عروض الحسابات", deeplink: "AccountMarket", kind: "partners" },
 ];
 
 /** اسم عربي من عمود jsonb متعدد اللغات ({ ar, en }) أو من نص عادي. */
@@ -161,8 +163,9 @@ export default function AdminPushScreen() {
           title: title.trim(),
           body: body.trim(),
           deeplink: deeplinkValue,
-          // كل إشعار من الشاشة دي «إداري»: بيوصل للكل مهما كانت تفضيلاتهم.
-          kind: "admin",
+          // النوع بيتحدد من القسم اللي الإشعار بيفتحه — مفيش اختيار يدوي.
+          // «الرئيسية» بس هي اللي بتتبعت كإشعار إداري بيعدّي على التفضيلات.
+          kind: activeDestination?.kind ?? "admin",
           // صورة الإشعار بتاخد صورة البطل/المعدة اللي اتاختارت.
           imageUrl: picked?.image,
         },

@@ -166,8 +166,11 @@ Deno.serve(async (req) => {
   let deeplink = "";
   let imageUrl = LOGO_URL;
   let refId: string | null = null;
+  // نوع الإشعار = القسم اللي التذكير بيتكلم عنه. اللي قافل النوع ده مش هيوصله.
+  let kind = "events";
 
   if (type === "hero") {
+    kind = "heroes";
     const { data } = await admin
       .from("heroes")
       .select("id,name,image_url,role")
@@ -183,6 +186,7 @@ Deno.serve(async (req) => {
       if (typeof row.image_url === "string" && row.image_url) imageUrl = row.image_url;
     }
   } else if (type === "item") {
+    kind = "items";
     const { data } = await admin.from("equipment").select("id,name,image_url").limit(200);
     const row = pick(data ?? []) as Record<string, unknown> | null;
     if (row) {
@@ -194,6 +198,7 @@ Deno.serve(async (req) => {
       if (typeof row.image_url === "string" && row.image_url) imageUrl = row.image_url;
     }
   } else if (type === "arcana") {
+    kind = "emblems";
     const { data } = await admin
       .from("emblems")
       .select("id,name,icon_url")
@@ -208,6 +213,7 @@ Deno.serve(async (req) => {
       if (typeof row.icon_url === "string" && row.icon_url) imageUrl = row.icon_url;
     }
   } else if (type === "spell") {
+    kind = "spells";
     const { data } = await admin
       .from("spells")
       .select("id,name,image_url")
@@ -222,26 +228,52 @@ Deno.serve(async (req) => {
       if (typeof row.image_url === "string" && row.image_url) imageUrl = row.image_url;
     }
   } else if (type === "teams") {
+    kind = "teamMessages";
     title = "متنساش تفحص الفرق 👥";
     body = "في فرق وطلبات انضمام جديدة مستنياك";
     deeplink = "Teams";
   } else if (type === "events") {
+    kind = "events";
     title = "في أحداث جديدة 🎯";
     body = "شوف الأحداث الجارية وشارك فيها";
     deeplink = "Updates";
   } else if (type === "accountMarket") {
+    kind = "partners";
     title = "عروض حسابات جديدة 💼";
     body = "شوف أحدث عروض الحسابات المعروضة";
     deeplink = "AccountMarket";
   } else if (type === "chargeOffers") {
+    kind = "partners";
     title = "عروض شحن جديدة 💳";
     body = "شوف عروض الشحن المتاحة دلوقتي";
     deeplink = "OffersList";
   }
 
   // 3) الإرسال لكل الأجهزة المسجلة.
-  const { data: tokens } = await admin.from("device_tokens").select("token").limit(10000);
+  const KIND_TO_COLUMN: Record<string, string> = {
+    heroes: "heroes",
+    items: "items",
+    emblems: "emblems",
+    spells: "spells",
+    teamMessages: "team_messages",
+    events: "events",
+    partners: "partners",
+  };
+  const column = KIND_TO_COLUMN[kind];
+  const { data: tokens } = await admin.from("device_tokens").select("user_id,token").limit(10000);
+  const userIds = [...new Set((tokens ?? []).map((row: Record<string, unknown>) => String(row.user_id)))];
+  const muted = new Set<string>();
+  for (let i = 0; i < userIds.length; i += 200) {
+    const { data: prefRows } = await admin
+      .from("notification_prefs")
+      .select(`user_id, ${column}`)
+      .in("user_id", userIds.slice(i, i + 200));
+    (prefRows ?? []).forEach((row: Record<string, unknown>) => {
+      if (row[column] === false) muted.add(String(row.user_id));
+    });
+  }
   const valid = (tokens ?? [])
+    .filter((row: Record<string, unknown>) => !muted.has(String(row.user_id)))
     .map((row: Record<string, unknown>) => String(row.token ?? ""))
     .filter((token) => /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token) || /^[A-Za-z0-9_-]{20,}$/.test(token));
 
@@ -254,7 +286,7 @@ Deno.serve(async (req) => {
       title,
       body,
       sound: "default",
-      data: { type: "dailyPoints", deeplink: deeplink || undefined },
+      data: { type: kind, deeplink: deeplink || undefined },
       richContent: { image: imageUrl },
     }));
     try {
@@ -292,5 +324,5 @@ Deno.serve(async (req) => {
     })
     .eq("day", day);
 
-  return json({ ok: true, day, type, sent, failed, targeted: valid.length });
+  return json({ ok: true, day, type, kind, sent, failed, targeted: valid.length });
 });
