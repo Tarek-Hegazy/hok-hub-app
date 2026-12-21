@@ -334,11 +334,27 @@ export default function HeroesListScreen() {
 
   // صفوف العرض المربّع (٤ في الصف) — محسوبة مرة واحدة عشان الـFlatList
   // يرسم اللي على الشاشة بس.
+  // القايمة بتتحمّل على دفعات: أول ٢٤، وكل ما تنزل بتزيد ٢٤ — بدل رسم كل
+  // الأبطال مرة واحدة على أول رسم.
+  const [visibleCount, setVisibleCount] = useState(24);
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [filteredHeroes.length]);
+  const shownHeroes = useMemo(
+    () => filteredHeroes.slice(0, visibleCount),
+    [filteredHeroes, visibleCount],
+  );
+  const loadMore = () => {
+    setVisibleCount((count) =>
+      count >= filteredHeroes.length ? count : Math.min(count + 24, filteredHeroes.length),
+    );
+  };
+
   const heroRows = useMemo(() => {
     const rows: Hero[][] = [];
-    for (let i = 0; i < filteredHeroes.length; i += 4) rows.push(filteredHeroes.slice(i, i + 4));
+    for (let i = 0; i < shownHeroes.length; i += 4) rows.push(shownHeroes.slice(i, i + 4));
     return rows;
-  }, [filteredHeroes]);
+  }, [shownHeroes]);
 
   const filterConfigs: FilterConfig[] = [
     {
@@ -458,6 +474,8 @@ export default function HeroesListScreen() {
             style={{ flex: 1, minHeight: 0 }}
             data={heroRows}
             keyExtractor={(_, index) => `row-${index}`}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.4}
             contentContainerStyle={styles.gridContent}
             keyboardShouldPersistTaps="handled"
             // العرض المربّع: صفوف من ٤. كان ScrollView بيرسم كل الأبطال مرة
@@ -513,8 +531,10 @@ export default function HeroesListScreen() {
         ) : (
           <FlatList
             style={{ flex: 1, minHeight: 0 }}
-            data={filteredHeroes}
+            data={shownHeroes}
             keyExtractor={(item) => item.id}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.4}
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => (

@@ -119,6 +119,19 @@ export default function EquipmentsListScreen() {
     return items;
   }, [allItems, selectedCategory, searchQuery]);
 
+  // دفعات: أول ٢٤ معدة، وبعدها ٢٤ كل ما تنزل.
+  const [visibleCount, setVisibleCount] = useState(24);
+  const shownItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount],
+  );
+  const loadMore = () => {
+    setVisibleCount((count) =>
+      count >= filteredItems.length ? count : Math.min(count + 24, filteredItems.length),
+    );
+  };
+
+
   // const displayedGroupedItems = useMemo(
   //   () => groupItemsByCategory(filteredItems),
   //   [filteredItems],
@@ -194,7 +207,9 @@ export default function EquipmentsListScreen() {
     <ScreenContainer withImage edges={["left", "right", "bottom"]}>
       {/* {filtersVisible && ( */}
       <FlatList
-        data={filteredItems}
+        data={shownItems}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
         numColumns={4}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
