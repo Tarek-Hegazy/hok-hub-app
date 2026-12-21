@@ -609,7 +609,9 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 6,
+      // نفس المسافة اللي بين الهيدر والكاروسيل (٢٢px) — كانت ٦ فالفرق كان
+      // باين بين المسافتين.
+      marginTop: 11,
       marginBottom: 8,
     },
     sectionHeadRight: {

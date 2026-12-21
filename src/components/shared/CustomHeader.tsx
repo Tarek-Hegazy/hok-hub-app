@@ -40,6 +40,9 @@ interface CustomHeaderProps {
   onRightIconPress?: () => void;
 }
 
+/** مسافة زيادة فوق هيدر الرئيسية فقط (مش على باقي الشاشات). */
+const HOME_HEADER_TOP_SPACE = 10;
+
 export default function CustomHeader({
   title,
 
@@ -132,10 +135,12 @@ export default function CustomHeader({
           // هيدر الرئيسية (من غير عنوان) بيلبس لون خلفية الشاشة بالظبط:
           // مفيش شريط ولا ظل ولا فاصل بينه وبين المحتوى في الوضعين.
           backgroundColor: title ? theme.navbar : theme.background,
-          paddingTop: topPad,
+          // الرئيسية: مسافة زيادة فوق الهيدر (على ويب مفيش شريط حالة، فكان
+          // لازق في الحد) — بتحرّك الهيدر وكل المحتوى اللي تحته لتحت.
+          paddingTop: topPad + (title ? 0 : HOME_HEADER_TOP_SPACE),
           // الهيدر من غير عنوان (الرئيسية) كان +18 فوق ارتفاع المحتوى،
           // فالفراغ تحته كان كبير؛ بقى +9 (نصه).
-          height: (title ? HEADER.height : HEADER.height + 9) + topPad,
+          height: (title ? HEADER.height : HEADER.height + 9) + topPad + (title ? 0 : HOME_HEADER_TOP_SPACE),
         },
         title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}

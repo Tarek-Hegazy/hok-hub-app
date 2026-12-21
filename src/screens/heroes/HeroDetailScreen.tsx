@@ -228,7 +228,7 @@ export default function HeroDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="رجوع"
         >
-          <Ionicons name="chevron-forward-outline" size={28} color={theme.primary} />
+          <Ionicons name="chevron-forward-outline" size={28} color="#FFFFFF" />
         </TouchableOpacity>
       </Animated.View>
 
@@ -243,7 +243,7 @@ export default function HeroDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            <Ionicons name="chevron-forward-outline" size={24} color={theme.primary} />
+            <Ionicons name="chevron-forward-outline" size={24} color="#FFFFFF" />
           </TouchableOpacity>
 
           <ImageWithFallback
@@ -440,7 +440,9 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: RADIUS.pill,
 
-      backgroundColor: theme.inkPill,
+      // سكريم داكن شبه شفاف ثابت في الوضعين: سهم أبيض فوق أي صورة بطل،
+      // بدل ما كان gold على دايرة داكنة في اللايت (كان مش باين خالص).
+      backgroundColor: "rgba(0,0,0,0.45)",
 
       justifyContent: "center",
       alignItems: "center",
