@@ -206,7 +206,7 @@ export default function AboutScreen() {
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
-              كل حاجة عن Honor of Kings في مكان واحد: أبطال، معدات، بيلدات، وترتيب.
+              كل حاجة عن هوك في مكان واحد: أبطال، معدات، بيلدات، وترتيب.
             </Text>
             <View style={styles.pillRow}>
               <View style={styles.versionPill}>

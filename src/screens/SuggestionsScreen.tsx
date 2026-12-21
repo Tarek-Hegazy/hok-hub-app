@@ -6,7 +6,7 @@ export default function SuggestionsScreen() {
     <FeedbackFormScreen
       category="suggestion"
       title="الاقتراحات"
-      description="شاركنا فكرة تساعد على تطوير تجربة HOK Hub للاعبي Honor of Kings."
+      description="شاركنا فكرة تساعد على تطوير تجربة HOK Hub للاعبي هوك."
       submitLabel="إرسال الاقتراح"
     />
   );

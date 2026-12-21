@@ -219,7 +219,7 @@ export default function CustomHeader({
                   fontFamily: APP_FONT.semibold,
                 }}
               >
-                أول مجتمع عربي لـ Honor of Kings
+                أول مجتمع عربي لـ هوك
               </Text>
             ) : null}
           </View>
