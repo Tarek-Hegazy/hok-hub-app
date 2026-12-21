@@ -264,7 +264,7 @@ export default function HeroSkillsSection({ skills }: Props) {
                 source={
                   videoUri.toLowerCase().includes(".mp4")
                     ? {
-                        html: `<html><body style="margin:0;background:#000"><video src="${videoUri.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>`,
+                        html: `<html><body style="margin:0;background:${theme.mediaBackdrop}"><video src="${videoUri.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('video-error')" style="width:100vw;height:100vh"></video></body></html>`,
                       }
                     : { uri: videoUri }
                 }
