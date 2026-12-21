@@ -246,6 +246,8 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     scrollContent: {
       // paddingHorizontal: 15,
+      // 8px تحت خط الهيدر — نفس المسافة في كل شاشات القوايم.
+      paddingTop: 8,
       paddingBottom: 20,
       flexGrow: 1,
     },

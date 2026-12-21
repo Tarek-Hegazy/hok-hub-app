@@ -174,7 +174,13 @@ export default function TierListScreen() {
 }
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    container: { padding: 15, paddingBottom: 40, backgroundColor: theme.background, flexGrow: 1 },
+    container: {
+      paddingHorizontal: 15,
+      paddingTop: 8,
+      paddingBottom: 40,
+      backgroundColor: theme.background,
+      flexGrow: 1,
+    },
     filters: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, paddingBottom: 14 },
     chipActiveLane: {},
     chip: {

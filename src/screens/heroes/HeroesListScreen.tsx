@@ -670,7 +670,10 @@ const createStyles = (theme: ThemeColors) =>
       marginHorizontal: 12,
       marginTop: 8,
       marginBottom: 4,
-      padding: 12,
+      // بادينج رأسي أصغر (كان ١٢ فوق وتحت) — المساحة اللي النص بياخدها كانت
+      // أكبر من اللازم؛ الأفقي فضل ١٢.
+      paddingVertical: 8,
+      paddingHorizontal: 12,
       borderRadius: 12,
       backgroundColor: theme.surfaceElevated,
       borderWidth: 1,

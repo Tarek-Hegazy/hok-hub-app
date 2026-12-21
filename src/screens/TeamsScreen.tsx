@@ -951,7 +951,7 @@ const createStyles = (theme: ThemeColors) =>
     chipActive: { backgroundColor: theme.primary + "21", borderColor: theme.primary + "6B" },
     chipText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     chipTextActive: { color: theme.primary },
-    list: { paddingHorizontal: 15, paddingTop: 4, gap: 10, paddingBottom: 110 },
+    list: { paddingHorizontal: 15, paddingTop: 8, gap: 10, paddingBottom: 110 },
     empty: { ...TYPOGRAPHY.body, color: theme.textSecondary, textAlign: "center", marginTop: 40 },
     loadingGate: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
     card: {
