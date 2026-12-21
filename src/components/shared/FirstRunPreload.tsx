@@ -35,6 +35,7 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice";
 import { fetchSpells } from "../../store/slices/spellsSlice";
 import { fetchEmblems } from "../../store/slices/emblemsSlice";
 import { fetchTalents } from "../../store/slices/talentsSlice";
+import { prefetchFirstRunImages } from "../../lib/firstRunImages";
 
 /** المفتاح اللي معناه «التحميل الأول خلص بالكامل». */
 export const FIRST_RUN_DONE_KEY = "hok-cache:first-run-done:v1";
@@ -94,6 +95,15 @@ const PRELOAD_STEPS: PreloadStep[] = [
       void dispatch(fetchTalents(null))
         .unwrap()
         .catch(() => undefined);
+    },
+  },
+  {
+    // صور القوايم الأساسية ورا شاشة التحميل، عشان التطبيق يبقى كامل أوفلاين
+    // بعد أول فتحة. صور التفاصيل الكبيرة بتكمّل في الخلفية بعد كده.
+    id: "images",
+    label: "صور الأبطال والمعدات",
+    run: async () => {
+      await prefetchFirstRunImages();
     },
   },
   {

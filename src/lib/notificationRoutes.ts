@@ -68,9 +68,28 @@ const ENTRIES: Entry[] = [
   { target: { kind: "tab", route: "الفرق" }, aliases: ["teams", "الفرق"] },
   { target: { kind: "tab", route: "Partners" }, aliases: ["partners", "الشركاء"] },
     { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
+  // تاب «الحساب» في الشريط السفلي (ProfileScreen) — الاسم الحقيقي في TabNavigator.
+  {
+    target: { kind: "tab", route: "الحساب" },
+    aliases: ["account", "profile", "myaccount", "الحساب", "حسابي", "الملف الشخصي"],
+  },
   {
     target: { kind: "stack", route: "AccountMarket" },
-    aliases: ["accountmarket", "accounts", "عروض الحسابات", "سوق الحسابات"],
+    aliases: [
+      "accountmarket",
+      "accounts",
+      "عروض الحسابات",
+      "سوق الحسابات",
+      // إشعار «عرض حساب جديد»: الأدمن بيكتبه نص حر، وقبل كده كان بيرجع null
+      // فمفيش أي حاجة بتحصل لما المستخدم يدوس عليه.
+      "عرض حساب جديد",
+      "عرض حساب",
+      "حساب جديد",
+      "newaccount",
+      "newaccountoffer",
+      "accountoffer",
+      "accountoffers",
+    ],
   },
   {
     target: { kind: "stack", route: "OffersList" },
