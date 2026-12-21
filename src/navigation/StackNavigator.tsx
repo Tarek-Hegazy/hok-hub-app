@@ -55,6 +55,8 @@ const AdminCarouselScreen = React.lazy(() => import("../screens/admin/AdminCarou
 const AdminFreeScreen = React.lazy(() => import("../screens/admin/AdminFreeScreen"));
 const AdminHeroContentScreen = React.lazy(() => import("../screens/admin/AdminHeroContentScreen"));
 const AdminPostsScreen = React.lazy(() => import("../screens/admin/AdminPostsScreen"));
+const AdminAppUpdateScreen = React.lazy(() => import("../screens/admin/AdminAppUpdateScreen"));
+
 const AdminAccountOffersScreen = React.lazy(
   () => import("../screens/admin/AdminAccountOffersScreen"),
 );
@@ -370,6 +372,13 @@ export default function StackNavigator() {
             {() => (
               <AdminRouteGuard permissionKey="ui.edit_sections">
                 <AdminSectionsScreen />
+              </AdminRouteGuard>
+            )}
+          </Stack.Screen>
+          <Stack.Screen name="AdminAppUpdate" options={{ headerShown: false }}>
+            {() => (
+              <AdminRouteGuard permissionKey="customization.edit">
+                <AdminAppUpdateScreen />
               </AdminRouteGuard>
             )}
           </Stack.Screen>

@@ -139,6 +139,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminCustomization")}
             />
           ) : null}
+          {show("customization.edit") ? (
+            <AdminCard
+              title="تحديث التطبيق"
+              subtitle="أحدث إصدار وإجباري أو اختياري"
+              icon="cloud-download-outline"
+              onPress={() => navigation.navigate("AdminAppUpdate")}
+            />
+          ) : null}
           {show("posts.moderate") ? (
             <AdminCard
               title="إدارة البوستات"

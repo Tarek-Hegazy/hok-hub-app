@@ -75,6 +75,7 @@ export type RootStackParamList = {
   LiveTournament: undefined;
   AdminSections: undefined;
   AdminUiStrings: undefined;
+  AdminAppUpdate: undefined;
   AdminTierList: undefined;
   AdminCarousel: undefined;
   AdminFreeScreen: undefined;

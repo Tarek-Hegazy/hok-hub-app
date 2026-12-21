@@ -48,39 +48,75 @@ export default function UpdateAvailableModal() {
 
   if (!release) return null;
 
-  const openStore = () => {
-    const url = release.storeUrl || PLAY_STORE_URL;
-    void Linking.openURL(url).catch(() => undefined);
+  const storeUrl = release.storeUrl;
+  // الإجباري بيمنع الإغلاق بس لو فيه لينك فعلاً يقدر يحدّث منه.
+  const canClose = !release.forced || !storeUrl;
+
+  const close = () => {
+    if (!canClose) return;
     setVisible(false);
   };
 
+  const openStore = () => {
+    void Linking.openURL(storeUrl || PLAY_STORE_URL).catch(() => undefined);
+    if (canClose) setVisible(false);
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
+          {canClose ? (
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={close}
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق"
+              hitSlop={10}
+            >
+              <Ionicons name="close" size={20} color={theme.textSecondary} />
+            </TouchableOpacity>
+          ) : null}
+
           <View style={styles.iconWrap}>
             <Ionicons name="cloud-download-outline" size={26} color={theme.primary} />
           </View>
           <Text style={styles.title}>فيه تحديث جديد</Text>
-          <Text style={styles.body}>
-            حدّث التطبيق عشان يوصلك الجديد.
+          <Text style={styles.body}>حدّث التطبيق عشان يوصلك الجديد.</Text>
+          <Text style={styles.version}>
+            إصدارك {APP_VERSION} — المتاح {release.version}
           </Text>
-          <Text style={styles.version}>إصدارك {APP_VERSION} — المتاح {release.version}</Text>
 
-          {release.storeUrl ? (
-            <TouchableOpacity style={styles.primaryButton} activeOpacity={0.9} onPress={openStore} accessibilityRole="button">
-              <Text style={styles.primaryText}>تحديث</Text>
-            </TouchableOpacity>
-          ) : null}
-          {release.storeUrl ? (
-            <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.9} onPress={() => setVisible(false)} accessibilityRole="button">
-              <Text style={styles.secondaryText}>لاحقًا</Text>
+          {storeUrl ? (
+            <TouchableOpacity
+              style={styles.primaryButton}
+              activeOpacity={0.9}
+              onPress={openStore}
+              accessibilityRole="button"
+            >
+              <Text style={styles.primaryText}>تنزيل</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.primaryButton} activeOpacity={0.9} onPress={() => setVisible(false)} accessibilityRole="button">
+            <TouchableOpacity
+              style={styles.primaryButton}
+              activeOpacity={0.9}
+              onPress={close}
+              accessibilityRole="button"
+            >
               <Text style={styles.primaryText}>تمام</Text>
             </TouchableOpacity>
           )}
+
+          {storeUrl && canClose ? (
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              activeOpacity={0.9}
+              onPress={close}
+              accessibilityRole="button"
+            >
+              <Text style={styles.secondaryText}>لاحقًا</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
     </Modal>
@@ -106,6 +142,16 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.lg,
       alignItems: "center",
       gap: SPACING.sm,
+    },
+    closeButton: {
+      position: "absolute",
+      top: 10,
+      left: 10,
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
     },
     iconWrap: {
       width: 52,
