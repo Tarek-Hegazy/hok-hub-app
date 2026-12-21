@@ -19,6 +19,7 @@ import PageHeader from "../components/shared/PageHeader";
 import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
+import { LAST_UPDATE_NAME } from "../lib/releaseNotes";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
 // 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.
@@ -217,6 +218,9 @@ export default function AboutScreen() {
               </View>
               <View style={styles.trialPill}>
                 <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
+              </View>
+              <View style={styles.versionPill}>
+                <Text style={styles.versionText}>آخر تحديث: {LAST_UPDATE_NAME}</Text>
               </View>
             </View>
             <TouchableOpacity
