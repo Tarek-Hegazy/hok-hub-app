@@ -359,7 +359,7 @@ export default function FirstRunPreload() {
 
   const total = PRELOAD_STEPS.length;
   const progress = Math.min(1, (completed + (phase === "running" ? stepFraction : 0)) / total);
-  const currentIndex = Math.min(total, completed + 1);
+
 
   return (
     <Animated.View style={[styles.overlay, { opacity: fade }]} pointerEvents="auto">
@@ -378,7 +378,7 @@ export default function FirstRunPreload() {
         </View>
         {phase === "partial" ? null : (
           <Text style={styles.counter}>
-            {`بند ${arabicNumber(currentIndex)} من ${arabicNumber(total)} · ${arabicNumber(
+            {`خلص ${arabicNumber(completed)} من ${arabicNumber(total)} · ${arabicNumber(
               Math.round(progress * 100),
             )}٪`}
           </Text>
