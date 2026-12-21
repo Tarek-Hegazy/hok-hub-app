@@ -107,7 +107,7 @@ export const NOTIFICATION_GROUPS: NotificationKindGroup[] = [
   },
   {
     key: "store",
-    label: "الشحن",
+    label: "المتجر",
     description: "تذكير بطرق الشحن الرسمية الموثقة",
     kinds: ["partners"],
   },
