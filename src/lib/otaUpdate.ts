@@ -159,9 +159,11 @@ export async function runUpdateCycle(force = false): Promise<void> {
       return;
     }
     setStatus("ready");
-    // لو التطبيق في الخلفية دلوقتي، نطبّق على طول. لو المستخدم جوّه، نستنى
-    // لحد ما يخرج ويرجع — عشان ما نقفلش الشاشة في وشه وهو بيعمل حاجة.
-    if (AppState.currentState !== "active") await applyUpdateNow();
+    // مابنعملش reload والتطبيق في الخلفية. قبل كده كنا بنعمل كده، وده اللي
+    // كان بيخلي المستخدم يلاقي شاشة سودة: reloadAsync وقت الخروج بيعيد تشغيل
+    // الـJS والعملية في الخلفية، فلما يرجع التطبيق للواجهة بيلاقي نافذة ميتة
+    // ويقفلها ويفتحها تاني — قفلتين ورا بعض بشاشة سودة. دلوقتي التطبيق بيطبّق
+    // بس لما يرجع للواجهة (bindAutoApply)، أو لما المستخدم يدوس «رستر الآن».
   } catch {
     // فشل الشبكة مش مشكلة: هنجرب تاني في الفتحة الجاية.
     setStatus("error");
@@ -169,6 +171,9 @@ export async function runUpdateCycle(force = false): Promise<void> {
 }
 
 let appStateBound = false;
+/** لحظة تشغيل الـJS — بنمنع الـreload في أول ثواني الفتحة. */
+const BOOT_AT = Date.now();
+const MIN_UPTIME_BEFORE_APPLY_MS = 20_000;
 
 /** بيراقب رجوع التطبيق للواجهة ويطبّق التحديث الجاهز وقتها. */
 export function bindAutoApply(): () => void {
@@ -176,10 +181,13 @@ export function bindAutoApply(): () => void {
   if (appStateBound) return () => undefined;
   appStateBound = true;
   const subscription = AppState.addEventListener("change", (next) => {
-    // بنطبّق في الحالتين: لما يرجع للواجهة (لو التنزيل خلص وهو جوّه)، وكمان
-    // لما يخرج — فالفتحة اللي بعدها تبقى النسخة الجديدة على طول. قبل كده
-    // كان بيرجع للواجهة بس، فاللي بيفضل جوّه التطبيق مابيشوفش التحديث.
-    if ((next === "active" || next === "background") && status === "ready") void applyUpdateNow();
+    // بنطبّق بس عند الرجوع للواجهة (next === "active"): التطبيق ساعتها في
+    // المقدمة، فالـreload بيفتح على شاشة الافتتاح عادي. وقت الخروج (background)
+    // مابنعملش حاجة — ده كان سبب «قفل مرتين بشاشة سودة».
+    if (next !== "active" || status !== "ready") return;
+    // ومابنعملش reload في أول ثواني الفتحة نفسها (المستخدم لسه بيدخل).
+    if (Date.now() - BOOT_AT < MIN_UPTIME_BEFORE_APPLY_MS) return;
+    void applyUpdateNow();
   });
   return () => {
     appStateBound = false;

@@ -66,7 +66,7 @@ import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 const SECTION_ART: Record<string, ImageSourcePropType> = {
   heroes: require("../assets/images/cards/heroes.webp"),
   items: require("../assets/images/cards/items.webp"),
-  spells: require("../assets/images/cards/spells.webp"),
+  spells: require("../assets/images/cards/spells.jpg"),
   emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),

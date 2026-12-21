@@ -7,13 +7,14 @@
 // pushing the rest of the home page off the screen, so the height is fixed
 // instead of following the artwork's aspect ratio.
 
-import React, { memo, useMemo } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
+import { logAppError } from "../../lib/errorLog";
 
 interface Props {
   title: string;
@@ -26,9 +27,21 @@ function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
+  // كارت فاضي من غير تفسير مش مقبول: لو الصورة فشلت في الجهاز بنسجّل الخطأ
+  // مرة واحدة عشان يبان في لوحة الأخطاء، وبنعرض خلفية متدرجة بدل الفراغ.
+  const [imageFailed, setImageFailed] = useState(false);
+  const onImageError = useCallback(() => {
+    setImageFailed(true);
+    void logAppError({
+      errorType: "image",
+      message: `section art failed: ${title}`,
+      screen: "Home",
+    });
+  }, [title]);
+
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, imageFailed && styles.cardFallback]}
       activeOpacity={0.9}
       onPress={onPress}
       accessibilityRole="button"
@@ -45,6 +58,7 @@ function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
         resizeMode="cover"
         resizeMethod="resize"
         fadeDuration={0}
+        onError={onImageError}
       />
       <LinearGradient
         colors={theme.scrimStrong}
@@ -85,6 +99,9 @@ const createStyles = (theme: ThemeColors) =>
       left: 0,
       width: "100%",
       height: "100%",
+    },
+    cardFallback: {
+      backgroundColor: theme.surfaceElevated,
     },
     textWrap: {
       paddingLeft: 30,
