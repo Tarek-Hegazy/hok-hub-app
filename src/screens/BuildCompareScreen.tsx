@@ -60,7 +60,7 @@ export default function BuildCompareScreen() {
   }, []);
 
   const totals = (build: (Item | null)[]) => {
-    const map = new Map<string, { value: number; pct: boolean }>();
+    const map = new Map<string, { value: number; pct: boolean; per5s: boolean }>();
     let cost = 0;
     build.forEach((item) => {
       if (!item) return;
@@ -68,9 +68,16 @@ export default function BuildCompareScreen() {
       (item.attributes || []).forEach((attr) => {
         const name = ar(attr.name);
         const raw = String(attr.value || "");
-        const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
-        const cur = map.get(name) || { value: 0, pct: raw.includes("%") };
+        // «+100/5s» كانت بتتحول 1005 لأننا كنا بنشيل كل حاجة غير الأرقام.
+        // بناخد أول رقم بس، وبنعلّم إن القيمة لكل 5 ثواني عشان تتعرض «/5s».
+        const match = raw.match(/-?\d+(?:\.\d+)?/);
+        const num = match ? parseFloat(match[0]) : 0;
+        const pct = raw.includes("%");
+        const per5s = /\/\s*5\s*s/i.test(raw);
+        const cur = map.get(name) || { value: 0, pct, per5s };
         cur.value += num;
+        cur.pct = cur.pct || pct;
+        cur.per5s = cur.per5s || per5s;
         map.set(name, cur);
       });
     });
@@ -176,8 +183,8 @@ export default function BuildCompareScreen() {
           {statNames.map((name) => {
             const va = ta.map.get(name);
             const vb = tb.map.get(name);
-            const fmt = (v?: { value: number; pct: boolean }) =>
-              v ? `${v.value}${v.pct ? "%" : ""}` : "0";
+            const fmt = (v?: { value: number; pct: boolean; per5s: boolean }) =>
+              v ? `${v.value}${v.pct ? "%" : ""}${v.per5s ? "/5s" : ""}` : "0";
             return (
               <View
                 key={name}
@@ -191,7 +198,7 @@ export default function BuildCompareScreen() {
               >
                 <Text
                   style={{
-                    color: (va?.value || 0) >= (vb?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    color: (va?.value || 0) >= (vb?.value || 0) ? theme.success : theme.textSecondary,
                     fontFamily: APP_FONT.bold,
                   }}
                 >
@@ -202,7 +209,7 @@ export default function BuildCompareScreen() {
                 </Text>
                 <Text
                   style={{
-                    color: (vb?.value || 0) >= (va?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    color: (vb?.value || 0) >= (va?.value || 0) ? theme.success : theme.textSecondary,
                     fontFamily: APP_FONT.bold,
                   }}
                 >
