@@ -35,9 +35,7 @@ type PushType =
   | "arcana"
   | "spell"
   | "teams"
-  | "events"
-  | "accountMarket"
-  | "chargeOffers";
+  | "events";
 
 const ALL_TYPES: PushType[] = [
   "hero",
@@ -46,8 +44,6 @@ const ALL_TYPES: PushType[] = [
   "spell",
   "teams",
   "events",
-  "accountMarket",
-  "chargeOffers",
 ];
 
 // فترات الإرسال (بتوقيت القاهرة): صبح، بعد الضهر، مغرب، ليل.
@@ -100,6 +96,9 @@ function arabicName(value: unknown): string {
   }
   return "";
 }
+
+const isPushToken = (token: string) =>
+  /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token) || /^[A-Za-z0-9_-]{20,}$/.test(token);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -229,24 +228,14 @@ Deno.serve(async (req) => {
     }
   } else if (type === "teams") {
     kind = "teamMessages";
-    title = "متنساش تفحص الفرق 👥";
-    body = "في فرق وطلبات انضمام جديدة مستنياك";
+    title = "دور على فريق؟ 👥";
+    body = "في فرق بتدور على لاعبين — شوف المتاح وابعت طلب";
     deeplink = "Teams";
   } else if (type === "events") {
     kind = "events";
     title = "في أحداث جديدة 🎯";
     body = "شوف الأحداث الجارية وشارك فيها";
     deeplink = "Updates";
-  } else if (type === "accountMarket") {
-    kind = "partners";
-    title = "عروض حسابات جديدة 💼";
-    body = "شوف أحدث عروض الحسابات المعروضة";
-    deeplink = "AccountMarket";
-  } else if (type === "chargeOffers") {
-    kind = "partners";
-    title = "عروض شحن جديدة 💳";
-    body = "شوف عروض الشحن المتاحة دلوقتي";
-    deeplink = "OffersList";
   }
 
   // 3) الإرسال لكل الأجهزة المسجلة.
@@ -272,43 +261,105 @@ Deno.serve(async (req) => {
       if (row[column] === false) muted.add(String(row.user_id));
     });
   }
-  const valid = (tokens ?? [])
+  const pairs = (tokens ?? [])
     .filter((row: Record<string, unknown>) => !muted.has(String(row.user_id)))
-    .map((row: Record<string, unknown>) => String(row.token ?? ""))
-    .filter((token) => /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token) || /^[A-Za-z0-9_-]{20,}$/.test(token));
+    .map((row: Record<string, unknown>) => ({
+      userId: String(row.user_id ?? ""),
+      token: String(row.token ?? ""),
+    }))
+    .filter((p) => isPushToken(p.token));
+
+  // نوع «الأحداث»: لو مفيش حدث شغال فعلاً، الإشعار مايتبعتش.
+  if (type === "events") {
+    const { data: activeEvents } = await admin
+      .from("community_events")
+      .select("id")
+      .eq("is_active", true)
+      .limit(1);
+    if (!(activeEvents ?? []).length) {
+      return json({ ok: true, day, skipped: "no_active_event" });
+    }
+  }
+
+  // نوع «الفرق»: مين فعلاً عنده طلبات انضمام معلقة على فريقه؟
+  const leadersWithRequests = new Set<string>();
+  if (type === "teams") {
+    const { data: pending } = await admin
+      .from("team_join_requests")
+      .select("team_id")
+      .eq("status", "pending")
+      .limit(2000);
+    const teamIds = [...new Set((pending ?? []).map((row: Record<string, unknown>) => String(row.team_id ?? "")))].filter(Boolean);
+    if (teamIds.length) {
+      const { data: teamRows } = await admin.from("teams").select("leader_id").in("id", teamIds);
+      (teamRows ?? []).forEach((row: Record<string, unknown>) => {
+        const leader = String(row.leader_id ?? "");
+        if (leader) leadersWithRequests.add(leader);
+      });
+    }
+  }
+
+  // تقسيم المستلمين: صاحب فريق عنده طلبات ياخد نص الطلبات، والباقي ياخد النص المحايد.
+  const groups: Array<{ tokens: string[]; title: string; body: string; deeplink: string }> = [];
+  if (type === "teams") {
+    const withRequests = pairs.filter((p) => leadersWithRequests.has(p.userId));
+    const others = pairs.filter((p) => !leadersWithRequests.has(p.userId));
+    if (withRequests.length) {
+      groups.push({
+        tokens: withRequests.map((p) => p.token),
+        title: "عندك طلبات انضمام 👥",
+        body: "فيه ناس عايزة تنضم لفريقك — راجع الطلبات",
+        deeplink: "Teams",
+      });
+    }
+    if (others.length) {
+      groups.push({
+        tokens: others.map((p) => p.token),
+        title: "دور على فريق؟ 👥",
+        body: "في فرق بتدور على لاعبين — شوف المتاح وابعت طلب",
+        deeplink: "Teams",
+      });
+    }
+  } else if (pairs.length) {
+    groups.push({ tokens: pairs.map((p) => p.token), title, body, deeplink });
+  }
 
   let sent = 0;
   let failed = 0;
   const CHUNK = 100;
-  for (let i = 0; i < valid.length; i += CHUNK) {
-    const batch = valid.slice(i, i + CHUNK).map((to) => ({
-      to,
-      title,
-      body,
-      sound: "default",
-      data: { type: kind, deeplink: deeplink || undefined },
-      richContent: { image: imageUrl },
-    }));
-    try {
-      const response = await fetch(EXPO_PUSH_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(batch),
-      });
-      const result = await response.json().catch(() => null);
-      const tickets: Array<{ status?: string }> = result?.data ?? [];
-      if (!response.ok || tickets.length === 0) {
+  for (const group of groups) {
+    for (let i = 0; i < group.tokens.length; i += CHUNK) {
+      const batch = group.tokens.slice(i, i + CHUNK).map((to) => ({
+        to,
+        title: group.title,
+        body: group.body,
+        sound: "default",
+        data: { type: kind, deeplink: group.deeplink || undefined },
+        richContent: { image: imageUrl },
+      }));
+      try {
+        const response = await fetch(EXPO_PUSH_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(batch),
+        });
+        const result = await response.json().catch(() => null);
+        const tickets: Array<{ status?: string }> = result?.data ?? [];
+        if (!response.ok || tickets.length === 0) {
+          failed += batch.length;
+          continue;
+        }
+        tickets.forEach((ticket) => {
+          if (ticket?.status === "ok") sent += 1;
+          else failed += 1;
+        });
+      } catch {
         failed += batch.length;
-        continue;
       }
-      tickets.forEach((ticket) => {
-        if (ticket?.status === "ok") sent += 1;
-        else failed += 1;
-      });
-    } catch {
-      failed += batch.length;
     }
   }
+
+  const valid = { length: pairs.length };
 
   await admin
     .from("daily_push_state")
