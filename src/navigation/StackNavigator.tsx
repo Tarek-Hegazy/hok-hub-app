@@ -73,6 +73,7 @@ import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
 import DataRequestScreen from "../screens/DataRequestScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
 import OffersListScreen from "../screens/OffersListScreen";
+import TopUpSitesScreen from "../screens/TopUpSitesScreen";
 import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
 import { RootState } from "../store/store";
@@ -210,6 +211,11 @@ export default function StackNavigator() {
           <Stack.Screen
             name="OffersList"
             component={OffersListScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="TopUpSites"
+            component={TopUpSitesScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen

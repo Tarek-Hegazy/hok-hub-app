@@ -1,136 +1,148 @@
+// src/screens/StoreScreen.tsx
+//
+// تاب «الشحن»: شاشة دخول بكروت — مواقع معتمدة، وموزعين معتمدين.
+// مفيش أي حاجة عن بيع أو عرض الحسابات هنا، ومفيش أي دفع جوه التطبيق:
+// الزرار بيفتح الموقع الرسمي في المتصفح الخارجي.
+
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+
 import { AppNavigationProp } from "../navigation/types";
-import { PAGE_TYPE, APP_FONT } from "../theme/typography";
-import { TAB_BAR_HEIGHT } from "../theme/layout";
+import { APP_FONT } from "../theme/typography";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import PageHeader from "../components/shared/PageHeader";
-import useUiStrings from "../hooks/useUiStrings";
-import { Ionicons } from "@expo/vector-icons";
-
-interface ServiceCard {
-  key: string;
-  icon: React.ComponentProps<typeof Ionicons>["name"];
-  title: string;
-  description: string;
-  onPress: () => void;
-}
-
-// نصوص الشاشة بقت من ui_strings: الأدمن يعدّلها من اللوحة من غير كود.
-// اللي هنا هو الافتراضي اللي بيظهر لو الجدول لسه مفيهوش الصف.
-const STORE_STRINGS: Record<string, string> = {
-  "store.title": "المتجر",
-  "store.subtitle": "اختر الخدمة التي تريدها",
-  "store.offers.title": "عروض شركاء",
-  "store.offers.desc": "عروض من شركاء — التواصل والدفع برّه التطبيق.",
-  "store.accounts.title": "عروض شركاء — حسابات",
-  "store.accounts.desc": "عروض حسابات من مستخدمين — الاتفاق والدفع برّه التطبيق.",
-};
+import { TENcent_DISCLAIMER, TOP_UP_SITES } from "../lib/topUpLinks";
 
 export default function StoreScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const strings = useUiStrings(STORE_STRINGS);
-
-  const services: ServiceCard[] = [
-    {
-      key: "offers",
-      icon: "diamond-outline",
-      title: strings["store.offers.title"],
-      description: strings["store.offers.desc"],
-      onPress: () => navigation.navigate("OffersList"),
-    },
-    {
-      key: "accounts",
-      icon: "people-outline",
-      title: strings["store.accounts.title"],
-      description: strings["store.accounts.desc"],
-      onPress: () => navigation.navigate("AccountMarket"),
-    },
-  ];
 
   return (
     <View style={styles.safeArea}>
-      <PageHeader title={strings["store.title"]} />
+      <PageHeader title="الشحن" />
 
-      <View style={styles.tiles}>
-        {services.map((service) => (
-          <TouchableOpacity
-            key={service.key}
-            style={styles.tile}
-            activeOpacity={0.9}
-            onPress={service.onPress}
-          >
-            {/* تدرّج ذهبي واضح في الوضعين: الطرف التاني لون الكارت **معتم**
-                (مش شفاف) عشان الكارت يبان صلب مش شفاف، خصوصًا في اللايت. */}
-            <LinearGradient
-              colors={[theme.primary + "3D", theme.card]}
-              start={{ x: 0.9, y: 0 }}
-              end={{ x: 0.15, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-              pointerEvents="none"
-            />
-            <View style={styles.tileHead}>
-              <View style={styles.ring}>
-                <Ionicons name={service.icon} size={24} color={theme.primary} />
-              </View>
-              <View style={styles.tileInfo}>
-                <Text style={styles.tileTitle}>{service.title}</Text>
-              </View>
-              <View style={styles.tileChevron}>
-                <Ionicons name="chevron-back" size={15} color={theme.primary} />
-              </View>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 28 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.lead}>اشحن شداتك من مصادر معتمدة، من غير ما تسيب التطبيق.</Text>
+
+        <TouchableOpacity
+          style={styles.tile}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate("TopUpSites")}
+        >
+          <LinearGradient
+            colors={[theme.primary + "3D", theme.card]}
+            start={{ x: 0.9, y: 0 }}
+            end={{ x: 0.15, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+            pointerEvents="none"
+          />
+          <View style={styles.tileHead}>
+            <View style={styles.ring}>
+              <Ionicons name="globe-outline" size={23} color={theme.primary} />
             </View>
-            <Text style={styles.tileDesc}>{service.description}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+            <View style={styles.tileInfo}>
+              <Text style={styles.tileTitle}>عروض الشحن من المواقع المعتمدة</Text>
+            </View>
+            <Ionicons name="chevron-back" size={15} color={theme.primary} />
+          </View>
+          <Text style={styles.tileDesc}>مواقع رسمية موثوقة — بتتفتح في المتصفح بره التطبيق</Text>
+          <View style={styles.badges}>
+            {TOP_UP_SITES.map((site) => (
+              <View key={site.id} style={styles.badge}>
+                <Text style={styles.badgeText}>{site.name}</Text>
+              </View>
+            ))}
+          </View>
+        </TouchableOpacity>
 
-      {/* توضيح لجوجل بلاي وللمستخدم: التطبيق عرض بس، مفيش دفع جواه. */}
-      {/* الملاحظة كانت بتقع تحت التاب بار العائم وزرّ الأحداث الداير فوقه. */}
-      <Text style={[styles.note, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 44 }]}>
-        التطبيق عرض ومرجع فقط: مفيش أي بيع أو شراء أو دفع جوه التطبيق. أي اتفاق بين المستخدمين بيحصل
-        على واتساب برّه التطبيق، والتطبيق مش طرف فيه.
-      </Text>
+        <TouchableOpacity
+          style={styles.tile}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate("TopUpSites", { initialTab: "distributors" })}
+        >
+          <View style={styles.tileHead}>
+            <View style={styles.ring}>
+              <Ionicons name="bag-handle-outline" size={23} color={theme.primary} />
+            </View>
+            <View style={styles.tileInfo}>
+              <Text style={styles.tileTitle}>عروض الشحن من الموزعين المعتمدين</Text>
+            </View>
+            <Ionicons name="chevron-back" size={15} color={theme.primary} />
+          </View>
+          <Text style={styles.tileDesc}>موزعين عرب بنراجعهم واحد واحد قبل ما يظهروا هنا</Text>
+          <View style={styles.rowNote}>
+            <View style={styles.dot} />
+            <Text style={styles.rowNoteText}>فاضية دلوقتي — بنستقبل طلبات الاعتماد</Text>
+          </View>
+        </TouchableOpacity>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>إزاي بتشحن؟</Text>
+          <View style={styles.stepRow}>
+            <View style={styles.stepNumber}>
+              <Text style={styles.stepNumberText}>١</Text>
+            </View>
+            <Text style={styles.stepText}>اختار الموقع المعتمد اللي يناسبك.</Text>
+          </View>
+          <View style={styles.stepRow}>
+            <View style={styles.stepNumber}>
+              <Text style={styles.stepNumberText}>٢</Text>
+            </View>
+            <Text style={styles.stepText}>بتتفتح صفحة الموقع في المتصفح بره التطبيق.</Text>
+          </View>
+          <View style={styles.stepRow}>
+            <View style={styles.stepNumber}>
+              <Text style={styles.stepNumberText}>٣</Text>
+            </View>
+            <Text style={styles.stepText}>
+              بتدخل ID بتاعك وتشحن من عندهم — مفيش أي دفع جوه التطبيق.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.info}>
+          <Text style={styles.infoTitle}>إزاي بنختار المواقع؟</Text>
+          <Text style={styles.infoLine}>
+            موقع رسمي أو موزّع معتمد بس، وبنراجع أي موزّع قبل ما يظهر هنا.
+          </Text>
+        </View>
+
+        <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
+      </ScrollView>
     </View>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: theme.background,
-    },
-    title: { ...PAGE_TYPE.title, color: theme.textPrimary, textAlign: "right" },
-    subtitle: {
-      ...PAGE_TYPE.subtitle,
+    safeArea: { flex: 1, backgroundColor: theme.background },
+    content: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: 12 },
+    lead: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      lineHeight: 22,
       color: theme.sectionSubtitle,
       textAlign: "right",
-      marginTop: 1,
-    },
-    // الكروت بتبدأ من تحت العنوان على طول. التوسيط الرأسي كان بيسيب ~٢٥٠px
-    // فراغ فوق الكروت (مع paddingBottom 94) فالشاشة بتبان فاضية من فوق.
-    tiles: {
-      flex: 1,
-      justifyContent: "flex-start",
-      gap: 14,
-      paddingHorizontal: 16,
-      paddingTop: 8,
-      paddingBottom: 94,
     },
     tile: {
       borderRadius: 18,
       padding: 16,
       backgroundColor: theme.card,
       borderWidth: 1,
-      // حدود أوضح من 0x33: الكارت في اللايت كان بيبان شبه شفاف.
       borderColor: theme.primary + "66",
       overflow: "hidden",
     },
@@ -145,41 +157,90 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary + "38",
       backgroundColor: theme.surfaceElevated,
     },
-    tileInfo: { flex: 1, minWidth: 0, alignItems: "flex-end" },
+    tileInfo: { flex: 1, minWidth: 0 },
     tileTitle: {
       fontFamily: APP_FONT.bold,
-      fontSize: 18,
-      lineHeight: 26,
+      fontSize: 14.5,
       color: theme.textPrimary,
       textAlign: "right",
     },
-    tileChevron: {
-      width: 30,
-      height: 30,
-      borderRadius: 15,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: theme.primary + "24",
-      backgroundColor: theme.primary + "14",
-    },
-    note: {
-      paddingHorizontal: 22,
-      // تحت الكروت وفوق التاب بار.
-      paddingBottom: 78,
+    tileDesc: {
       fontFamily: APP_FONT.regular,
       fontSize: 11.5,
-      lineHeight: 18,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+      marginTop: 8,
+    },
+    badges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginTop: 10 },
+    badge: {
+      paddingHorizontal: 9,
+      paddingVertical: 3,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.surfaceElevated,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    badgeText: { fontFamily: APP_FONT.regular, fontSize: 10.5, color: theme.sectionSubtitle },
+    rowNote: { flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 10 },
+    rowNoteText: { fontFamily: APP_FONT.regular, fontSize: 11, color: theme.textMuted },
+    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.primary },
+    card: {
+      borderRadius: 16,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      padding: 14,
+      gap: 8,
+    },
+    cardTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13.5,
+      color: theme.textPrimary,
+      textAlign: "right",
+      marginBottom: 2,
+    },
+    stepRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 8 },
+    stepNumber: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.primary + "1A",
+      marginTop: 2,
+    },
+    stepNumberText: { fontFamily: APP_FONT.bold, fontSize: 10.5, color: theme.primary },
+    stepText: {
+      fontFamily: APP_FONT.regular,
+      flex: 1,
+      fontSize: 11.5,
+      lineHeight: 20,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+    },
+    info: {
+      borderRadius: 14,
+      borderWidth: BORDER.hairline,
+      borderStyle: "dashed",
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surfaceElevated,
+      padding: 12,
+      gap: 4,
+    },
+    infoTitle: { fontFamily: APP_FONT.bold, fontSize: 12.5, color: theme.textPrimary, textAlign: "right" },
+    infoLine: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 19,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+    },
+    disclaimer: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10,
       color: theme.textMuted,
       textAlign: "center",
-      writingDirection: "rtl",
-    },
-    tileDesc: {
-      marginTop: 10,
-      fontFamily: APP_FONT.medium,
-      fontSize: 12.5,
-      lineHeight: 20,
-      color: theme.textSecondary,
-      textAlign: "right",
+      marginTop: 4,
     },
   });

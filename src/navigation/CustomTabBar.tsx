@@ -120,7 +120,7 @@ const TAB_STRINGS: Record<string, string> = {
   "tab.home": "الرئيسية",
   "tab.events": "الأحداث",
   "tab.teams": "الفرق",
-  "tab.charge": "الشركاء",
+  "tab.charge": "الشحن",
   "tab.profile": "الحساب",
 };
 
