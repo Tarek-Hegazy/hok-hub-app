@@ -459,7 +459,17 @@ function AppShell() {
     minHoldDone;
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
-  // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن.
+  // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن. المراحل الفرعية دي
+  // بتقول بالظبط فين مات: تحميل الخط ولا قراءة التخزين ولا قرار الجلسة.
+  useEffect(() => {
+    if (fontsLoaded || fontError || fontTimeout) markLaunchStage("splash:fonts");
+  }, [fontsLoaded, fontError, fontTimeout]);
+  useEffect(() => {
+    if (rehydrated) markLaunchStage("splash:storage");
+  }, [rehydrated]);
+  useEffect(() => {
+    if (authDecision) markLaunchStage("splash:auth");
+  }, [authDecision]);
   useEffect(() => {
     markLaunchStage(ready ? "content" : "splash");
     if (ready) setBooted(true);

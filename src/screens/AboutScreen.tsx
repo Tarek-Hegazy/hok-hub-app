@@ -219,10 +219,13 @@ export default function AboutScreen() {
               <View style={styles.trialPill}>
                 <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
               </View>
-              <View style={styles.versionPill}>
-                <Text style={styles.versionText}>آخر تحديث: {LAST_UPDATE_NAME}</Text>
-              </View>
             </View>
+            {/* آخر تحديث في سطر لوحده تحت البادجات: على أندرويد البادج التالت
+                في صف بيلف كان بيطلع بره الكارت ومش بيتشاف. السطر ده ظاهر دايمًا
+                وهو المطلوب: اسم وصفي بدل رقم. */}
+            <Text style={styles.lastUpdate} numberOfLines={2}>
+              آخر تحديث: {LAST_UPDATE_NAME}
+            </Text>
             <TouchableOpacity
               style={styles.updateButton}
               onPress={() => void checkForUpdate()}
@@ -359,6 +362,15 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption,
       color: theme.textMuted,
+    },
+    lastUpdate: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      lineHeight: 18,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 2,
     },
     trialPill: {
       paddingHorizontal: 8,
