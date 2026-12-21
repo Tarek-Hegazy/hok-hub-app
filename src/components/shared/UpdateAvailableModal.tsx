@@ -63,7 +63,7 @@ export default function UpdateAvailableModal() {
           </View>
           <Text style={styles.title}>فيه تحديث جديد</Text>
           <Text style={styles.body}>
-            نزّلنا نسخة أحدث من HOK Hub فيها إضافات وتصليحات. حدّث التطبيق عشان تلاقيها.
+            حدّث التطبيق عشان يوصلك الجديد.
           </Text>
           <Text style={styles.version}>إصدارك {APP_VERSION} — المتاح {release.version}</Text>
 
