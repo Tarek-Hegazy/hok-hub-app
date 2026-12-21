@@ -38,6 +38,7 @@ export default function TierListScreen() {
   // وباقي التييرات بتتضاف مع التمرير - نفس الشكل، تحميل أخف.
   const [visibleTiers, setVisibleTiers] = useState(1);
   const [viewportH, setViewportH] = useState(0);
+  const [contentH, setContentH] = useState(0);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   useEffect(() => {
@@ -85,18 +86,20 @@ export default function TierListScreen() {
   );
   const shownTiers = tiersWithHeroes.slice(0, visibleTiers);
 
+  // لو المحتوى المعروض أصغر من الشاشة (تير واحد أو فلتر ضيق) مفيش تمرير،
+  // فبنعرض باقي التييرات على طول بدل ما الشاشة تفضل نصها فاضي.
+  useEffect(() => {
+    if (viewportH > 0 && contentH > 0 && contentH <= viewportH + 40) {
+      setVisibleTiers((count) => (count < tiersWithHeroes.length ? tiersWithHeroes.length : count));
+    }
+  }, [viewportH, contentH, tiersWithHeroes.length]);
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
       scrollEventThrottle={32}
       onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
-      // لو المحتوى كله على الشاشة من غير تمرير (تير واحد أو فلتر ضيق) بنعرض
-      // الباقي فورًا - من غير ده كان هيفضل تير واحد للأبد.
-      onContentSizeChange={(_width, height) => {
-        if (viewportH > 0 && height <= viewportH + 40) {
-          setVisibleTiers(tiersWithHeroes.length);
-        }
-      }}
+      onContentSizeChange={(_width, height) => setContentH(height)}
       onScroll={(event) => {
         const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
         const nearBottom =
