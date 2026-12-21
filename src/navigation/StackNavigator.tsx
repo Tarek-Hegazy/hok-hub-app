@@ -39,6 +39,7 @@ const AdminSectionViewsScreen = React.lazy(
 const AdminMessagesScreen = React.lazy(() => import("../screens/admin/AdminMessagesScreen"));
 const AdminReportsScreen = React.lazy(() => import("../screens/admin/AdminReportsScreen"));
 const AdminAppErrorsScreen = React.lazy(() => import("../screens/admin/AdminAppErrorsScreen"));
+const AdminActivityLogScreen = React.lazy(() => import("../screens/admin/AdminActivityLogScreen"));
 const AdminUsersScreen = React.lazy(() => import("../screens/admin/AdminUsersScreen"));
 const AdminCustomizationScreen = React.lazy(
   () => import("../screens/admin/AdminCustomizationScreen"),
@@ -251,6 +252,13 @@ export default function StackNavigator() {
               // ومفيش مفتاح صلاحية مستقل ليه في الكتالوج دلوقتي.
               <AdminRouteGuard permissionKey="reports.manage">
                 <AdminAppErrorsScreen />
+              </AdminRouteGuard>
+            )}
+          </Stack.Screen>
+          <Stack.Screen name="AdminActivityLog" options={{ headerShown: false }}>
+            {() => (
+              <AdminRouteGuard permissionKey="reports.manage">
+                <AdminActivityLogScreen />
               </AdminRouteGuard>
             )}
           </Stack.Screen>

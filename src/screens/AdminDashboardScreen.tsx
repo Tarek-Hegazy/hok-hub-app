@@ -120,6 +120,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminAppErrors")}
             />
           ) : null}
+          {show("reports.manage") ? (
+            <AdminCard
+              title="سجل النشاط"
+              subtitle="مين عمل إيه وإمتى"
+              icon="time-outline"
+              onPress={() => navigation.navigate("AdminActivityLog")}
+            />
+          ) : null}
           {show("customization.edit") ? (
             <AdminCard
               title="التعديلات"
