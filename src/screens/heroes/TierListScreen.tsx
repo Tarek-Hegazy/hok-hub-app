@@ -34,6 +34,10 @@ export default function TierListScreen() {
   const isConnected = useNetworkStatus();
   const [lane, setLane] = useState("الكل");
   const [compact, setCompact] = useState(false);
+  // الشاشة كانت بترسم كل الأبطال (١٣١ صورة) مرة واحدة. بنرسم تير واحد الأول
+  // وباقي التييرات بتتضاف مع التمرير - نفس الشكل، تحميل أخف.
+  const [visibleTiers, setVisibleTiers] = useState(1);
+  const [viewportH, setViewportH] = useState(0);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   useEffect(() => {
@@ -66,8 +70,44 @@ export default function TierListScreen() {
       return "";
     }
   };
+  // التييرات اللي فيها أبطال فعلًا بعد فلتر المسار.
+  const tiersWithHeroes = useMemo(
+    () =>
+      TIERS.map((tier) => ({
+        tier,
+        list: heroes.filter(
+          (h) =>
+            (h.tier || "").toUpperCase() === tier &&
+            (lane === "الكل" || laneOf(h).includes(lane)),
+        ),
+      })).filter((entry) => entry.list.length > 0),
+    [heroes, lane],
+  );
+  const shownTiers = tiersWithHeroes.slice(0, visibleTiers);
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      scrollEventThrottle={32}
+      onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
+      // لو المحتوى كله على الشاشة من غير تمرير (تير واحد أو فلتر ضيق) بنعرض
+      // الباقي فورًا - من غير ده كان هيفضل تير واحد للأبد.
+      onContentSizeChange={(_width, height) => {
+        if (viewportH > 0 && height <= viewportH + 40) {
+          setVisibleTiers(tiersWithHeroes.length);
+        }
+      }}
+      onScroll={(event) => {
+        const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+        const nearBottom =
+          contentOffset.y + layoutMeasurement.height >= contentSize.height - 400;
+        if (nearBottom) {
+          setVisibleTiers((count) =>
+            count < tiersWithHeroes.length ? count + 1 : count,
+          );
+        }
+      }}
+    >
       <View style={styles.headRow}>
         <Text style={styles.subtitle}>
           ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.
@@ -101,12 +141,7 @@ export default function TierListScreen() {
           onRetry={() => void dispatch(fetchHeroes(null))}
         />
       ) : null}
-      {TIERS.map((tier) => {
-        const list = heroes.filter(
-          (h) =>
-            (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)),
-        );
-        if (!list.length) return null;
+      {shownTiers.map(({ tier, list }) => {
         return (
           <View key={tier} style={[styles.row, compact && styles.rowCompact]}>
             <View
