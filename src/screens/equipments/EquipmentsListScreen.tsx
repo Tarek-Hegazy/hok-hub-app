@@ -93,7 +93,7 @@ export default function EquipmentsListScreen() {
         ],
         selectedValue: selectedCategory,
         onValueChange: (value: string | null) => setSelectedCategory(value),
-        modalTitle: "تصفية المعدات حسب النوع",
+        modalTitle: "تصفية",
       },
     ],
     [categories, selectedCategory],
