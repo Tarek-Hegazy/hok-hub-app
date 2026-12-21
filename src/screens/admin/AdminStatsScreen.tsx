@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { userErrorMessage } from "../../lib/userMessages";
 import {
   View,
   Text,
@@ -46,7 +47,7 @@ export default function AdminStatsScreen() {
   const load = useCallback(async () => {
     const { data, error: rpcError } = await supabase.rpc("admin_stats");
     if (rpcError) {
-      setError(rpcError.message);
+      setError(userErrorMessage(rpcError, "تعذر تحميل الإحصائيات"));
       return;
     }
     setError(null);

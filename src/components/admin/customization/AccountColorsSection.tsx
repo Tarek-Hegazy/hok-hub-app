@@ -148,7 +148,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
       ),
     );
     if (error) {
-      setLoadError(error.message);
+      setLoadError(userErrorMessage(error));
       setRows(fallbackRows());
       setBaseline(fallbackRows());
       return;
@@ -247,7 +247,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
       .upsert(payload, { onConflict: "account_type" });
     setSaving(false);
     if (error) {
-      setSaveError(error.message);
+      setSaveError(userErrorMessage(error));
       Toast.show({ type: "error", text1: "الحفظ فشل", text2: userErrorMessage(error) });
       return;
     }

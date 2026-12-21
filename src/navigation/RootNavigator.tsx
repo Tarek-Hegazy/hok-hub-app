@@ -1,6 +1,7 @@
 // src/navigation/RootNavigator.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import UpdateAvailableModal from "../components/shared/UpdateAvailableModal";
 import {
   DarkTheme as NavDarkTheme,
   DefaultTheme as NavDefaultTheme,
@@ -425,6 +426,8 @@ export default function RootNavigator() {
           )}
         </Stack.Navigator>
       </NavigationContainer>
+      {/* مودال التحديث: بيظهر بس لو فيه إصدار أحدث على السوبابيز وفيه نت. */}
+      <UpdateAvailableModal />
       {/* كونفيرم الخروج من التطبيق: بيطلع بس لما زرار رجوع النظام يوصل للهوم. */}
       <ConfirmationModal
         visible={confirmVisible}

@@ -44,6 +44,7 @@ import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import PageHeader from "../components/shared/PageHeader";
+import useUiStrings from "../hooks/useUiStrings";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import {
@@ -91,8 +92,17 @@ interface Props {
   route?: { params?: { eventId?: string } };
 }
 
+const EVENTS_STRINGS: Record<string, string> = {
+  "events.title": "الأحداث",
+  "events.subtitle": "أخبار ومشاركات مجتمع HOK Hub",
+  "events.create": "إنشاء حدث",
+  "events.tab_active": "النشطة",
+  "events.tab_archived": "المؤرشفة",
+};
+
 export default function CommunityScreen({ route }: Props) {
   const { theme, mode } = useTheme();
+  const strings = useUiStrings(EVENTS_STRINGS);
   useAccountTypeStyles();
   const bottom = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme, bottom), [theme, bottom]);
@@ -720,13 +730,13 @@ export default function CommunityScreen({ route }: Props) {
   return (
     <View style={styles.root}>
       <PageHeader
-        title="الأحداث"
-        subtitle="أخبار ومشاركات مجتمع HOK Hub"
+        title={strings["events.title"]}
+        subtitle={strings["events.subtitle"]}
         right={
           isManager ? (
             <Pressable style={styles.createButton} onPress={() => openComposer()}>
               <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
-              <Text style={styles.createText}>إنشاء حدث</Text>
+              <Text style={styles.createText}>{strings["events.create"]}</Text>
             </Pressable>
           ) : null
         }
@@ -740,7 +750,7 @@ export default function CommunityScreen({ route }: Props) {
             <Text
               style={[styles.archiveFilterText, !showArchived && styles.archiveFilterTextActive]}
             >
-              النشطة
+              {strings["events.tab_active"]}
             </Text>
           </Pressable>
           <Pressable
@@ -750,7 +760,7 @@ export default function CommunityScreen({ route }: Props) {
             <Text
               style={[styles.archiveFilterText, showArchived && styles.archiveFilterTextActive]}
             >
-              المؤرشفة
+              {strings["events.tab_archived"]}
             </Text>
           </Pressable>
         </View>

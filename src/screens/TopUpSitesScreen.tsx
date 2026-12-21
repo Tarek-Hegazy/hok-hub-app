@@ -126,6 +126,16 @@ export default function TopUpSitesScreen() {
               <Text style={styles.emptyNote}>
                 نظام الموزعين (إضافة وتعديل العروض) تحت التطوير، ومش هيتفتح لحد قبل ما نتأكد إنه آمن.
               </Text>
+              <TouchableOpacity
+                style={styles.emptyAction}
+                activeOpacity={0.9}
+                onPress={() => navigation.navigate("Contact" as never)}
+                accessibilityRole="button"
+                accessibilityLabel="اقترح موزّع معتمد"
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={16} color={theme.onPrimaryFill} />
+                <Text style={styles.emptyActionText}>اقترح موزّع معتمد</Text>
+              </TouchableOpacity>
             </>
           ) : null}
           <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
@@ -233,6 +243,17 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.sectionSubtitle,
       textAlign: "center",
     },
+    emptyAction: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+    },
+    emptyActionText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimaryFill },
     emptyNote: {
       fontFamily: APP_FONT.regular,
       fontSize: 11,

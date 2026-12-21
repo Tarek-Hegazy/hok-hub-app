@@ -17,17 +17,31 @@ import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import PageHeader from "../components/shared/PageHeader";
-import { TENcent_DISCLAIMER, TOP_UP_SITES } from "../lib/topUpLinks";
+import useUiStrings from "../hooks/useUiStrings";
+import { TOP_UP_SITES } from "../lib/topUpLinks";
+
+const STORE_STRINGS: Record<string, string> = {
+  "store.title": "الشحن",
+  "store.lead": "اشحن شداتك من مصادر معتمدة، من غير ما تسيب التطبيق.",
+  "store.sites_title": "عروض الشحن من المواقع المعتمدة",
+  "store.sites_desc": "مواقع رسمية موثوقة — بتتفتح في المتصفح بره التطبيق",
+  "store.dist_title": "عروض الشحن من الموزعين المعتمدين",
+  "store.dist_desc": "موزعين عرب بنراجعهم واحد واحد قبل ما يظهروا هنا",
+  "store.dist_note": "فاضية دلوقتي — بنستقبل طلبات الاعتماد",
+  "store.how_title": "إزاي بتشحن؟",
+  "store.disclaimer": "تطبيق مجتمع غير رسمي وغير تابع لـ Tencent",
+};
 
 export default function StoreScreen() {
   const { theme } = useTheme();
+  const strings = useUiStrings(STORE_STRINGS);
   const navigation = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
     <View style={styles.safeArea}>
-      <PageHeader title="الشحن" />
+      <PageHeader title={strings["store.title"]} />
 
       <ScrollView
         contentContainerStyle={[
@@ -36,7 +50,7 @@ export default function StoreScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.lead}>اشحن شداتك من مصادر معتمدة، من غير ما تسيب التطبيق.</Text>
+        <Text style={styles.lead}>{strings["store.lead"]}</Text>
 
         <TouchableOpacity
           style={styles.tile}
@@ -55,11 +69,11 @@ export default function StoreScreen() {
               <Ionicons name="globe-outline" size={23} color={theme.primary} />
             </View>
             <View style={styles.tileInfo}>
-              <Text style={styles.tileTitle}>عروض الشحن من المواقع المعتمدة</Text>
+              <Text style={styles.tileTitle}>{strings["store.sites_title"]}</Text>
             </View>
             <Ionicons name="chevron-back" size={15} color={theme.primary} />
           </View>
-          <Text style={styles.tileDesc}>مواقع رسمية موثوقة — بتتفتح في المتصفح بره التطبيق</Text>
+          <Text style={styles.tileDesc}>{strings["store.sites_desc"]}</Text>
           <View style={styles.badges}>
             {TOP_UP_SITES.map((site) => (
               <View key={site.id} style={styles.badge}>
@@ -79,19 +93,19 @@ export default function StoreScreen() {
               <Ionicons name="bag-handle-outline" size={23} color={theme.primary} />
             </View>
             <View style={styles.tileInfo}>
-              <Text style={styles.tileTitle}>عروض الشحن من الموزعين المعتمدين</Text>
+              <Text style={styles.tileTitle}>{strings["store.dist_title"]}</Text>
             </View>
             <Ionicons name="chevron-back" size={15} color={theme.primary} />
           </View>
-          <Text style={styles.tileDesc}>موزعين عرب بنراجعهم واحد واحد قبل ما يظهروا هنا</Text>
+          <Text style={styles.tileDesc}>{strings["store.dist_desc"]}</Text>
           <View style={styles.rowNote}>
             <View style={styles.dot} />
-            <Text style={styles.rowNoteText}>فاضية دلوقتي — بنستقبل طلبات الاعتماد</Text>
+            <Text style={styles.rowNoteText}>{strings["store.dist_note"]}</Text>
           </View>
         </TouchableOpacity>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>إزاي بتشحن؟</Text>
+          <Text style={styles.cardTitle}>{strings["store.how_title"]}</Text>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>١</Text>
@@ -121,7 +135,7 @@ export default function StoreScreen() {
           </Text>
         </View>
 
-        <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
+        <Text style={styles.disclaimer}>{strings["store.disclaimer"]}</Text>
       </ScrollView>
     </View>
   );
@@ -237,10 +251,17 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
     },
     disclaimer: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 10,
-      color: theme.textMuted,
+      fontFamily: APP_FONT.medium,
+      fontSize: 12.5,
+      lineHeight: 19,
+      color: theme.textSecondary,
       textAlign: "center",
-      marginTop: 4,
+      marginTop: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: RADIUS.sm,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.card,
     },
   });

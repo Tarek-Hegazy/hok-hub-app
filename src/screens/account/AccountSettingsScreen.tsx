@@ -7,6 +7,7 @@
 // في آخر صفحة البروفايل).
 
 import React, { useCallback, useMemo, useState } from "react";
+import { userErrorMessage } from "../../lib/userMessages";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -380,7 +381,7 @@ export default function AccountSettingsScreen() {
     setSigningOut(false);
     setConfirmSignOut(false);
     if (error) {
-      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: error.message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: userErrorMessage(error, "حاول تاني بعد شوية") });
       return;
     }
     // بعد الخروج بنرمي المستخدم على الرئيسية فورًا: شاشة الإعدادات مش مكان

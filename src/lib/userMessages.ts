@@ -49,6 +49,19 @@ function rawMessage(error: unknown): string {
 export const USER_MESSAGE_NETWORK = "لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى";
 export const USER_MESSAGE_AUTH = "انتهت الجلسة — سجّل الدخول من جديد";
 export const USER_MESSAGE_GENERIC = "حدث خطأ — حاول مرة أخرى";
+export const USER_MESSAGE_FORBIDDEN = "الصفحة دي للإدارة بس";
+export const USER_MESSAGE_NOT_ALLOWED = "مش مسموح لك بالإجراء ده";
+
+// ردود قاعدة البيانات اللي بتوصل خام زي «admin only» أو «permission denied»
+// بتتحوّل لجملة عربية، والتفاصيل التقنية بتتكتب في سجل الأخطاء بس.
+const FORBIDDEN_PATTERNS = [
+  "admin only",
+  "permission denied",
+  "not allowed",
+  "forbidden",
+  "insufficient",
+  "42501",
+];
 
 /**
  * بيرجّع جملة عربية مفهومة. أي تفاصيل تقنية بتتشال من اللي المستخدم بيشوفه.
@@ -58,6 +71,9 @@ export function userErrorMessage(error: unknown, fallback: string = USER_MESSAGE
   if (!message) return fallback;
   const lower = message.toLowerCase();
   if (NETWORK_PATTERNS.some((pattern) => lower.includes(pattern))) return USER_MESSAGE_NETWORK;
+  if (FORBIDDEN_PATTERNS.some((pattern) => lower.includes(pattern))) {
+    return lower.includes("admin only") ? USER_MESSAGE_FORBIDDEN : USER_MESSAGE_NOT_ALLOWED;
+  }
   if (AUTH_PATTERNS.some((pattern) => lower.includes(pattern))) return USER_MESSAGE_AUTH;
   return fallback;
 }

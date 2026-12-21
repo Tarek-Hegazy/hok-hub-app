@@ -322,8 +322,16 @@ function createStyles(theme: ThemeColors) {
     },
 
     headlineStats: {
-      width: 104,
-      gap: 4,
+      // النسب بتقع فوق صورة البطل نفسها، والصورة ممكن تبقى فاتحة جداً في
+      // الوضع الفاتح. الخلفية دي بتضمن إن الرقم واللابل مقروءين فوق أي صورة.
+      width: 108,
+      gap: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+      borderRadius: RADIUS.sm,
+      borderWidth: 1,
+      borderColor: colorWithAlpha(theme.border, 0.55),
+      backgroundColor: colorWithAlpha(theme.background, 0.72),
     },
 
     headlineStat: {
@@ -340,7 +348,7 @@ function createStyles(theme: ThemeColors) {
 
     headlineStatLabel: {
       ...TYPOGRAPHY.badge,
-      color: theme.textSecondary,
+      color: theme.textPrimary,
       fontSize: 11,
       lineHeight: 16,
       flexShrink: 1,
