@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useLayoutEffect, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
@@ -75,18 +75,6 @@ export default function EquipmentsListScreen() {
   // useEffect(() => {
   //   dispatch(fetchEquipment(lastSync));
   // }, [dispatch]);
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      header: () => (
-        <CustomHeader
-          title="المعدات"
-          subtitle="تصفح المعدات حسب النوع"
-          canGoBack={navigation.canGoBack()}
-        />
-      ),
-    });
-  }, [navigation]);
 
   const categories = useMemo(() => {
     const allCategoryNames = allItems.flatMap((item) => getArabicCategories(item.category));

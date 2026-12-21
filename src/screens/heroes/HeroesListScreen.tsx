@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useLayoutEffect, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { View, StyleSheet, FlatList, Text, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -292,12 +292,6 @@ export default function HeroesListScreen() {
     },
     [isConnected, session?.user.id, navigation, showVotingMessage, isSubmittingVote],
   );
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      header: () => <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />,
-    });
-  }, [navigation]);
 
   const roles = useMemo(() => getUniqueValues(allHeroes, "role"), [allHeroes]);
   const lanes = useMemo(() => getUniqueValues(allHeroes, "lane"), [allHeroes]);

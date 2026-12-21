@@ -145,7 +145,15 @@ export default function CustomHeader({
         title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}
     >
-      <View style={styles.contentContainer}>
+      <View
+        style={[
+          styles.contentContainer,
+          // هيدر من غير عنوان وليه سهم رجوع: الصف ده كان row عادي فالسهم
+          // بيقع على أقصى الشمال، وأول ما العنوان يوصل ويتحوّل للهيدر اللي
+          // فوق بيطير على اليمين. عكس الصف بيثبّته يمين من أول فريم.
+          canGoBack ? { flexDirection: "row-reverse" } : null,
+        ]}
+      >
         {/* Left Side */}
         <View style={[styles.sideComponent, { width: canGoBack ? 56 : 8 }]}>
           {canGoBack ? (
