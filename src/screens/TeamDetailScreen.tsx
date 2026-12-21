@@ -524,7 +524,9 @@ export default function TeamDetailScreen() {
         type: "error",
         text1: String(error.message).includes("MUTED")
           ? "أنت في وضع كتم مؤقت"
-          : "تعذر إرسال الرسالة",
+          : String(error.message).includes("BLOCKED_WORD")
+            ? "الرسالة فيها كلمة ممنوعة، عدّلها وابعت تاني"
+            : "تعذر إرسال الرسالة",
       });
       return;
     }

@@ -136,3 +136,42 @@ insert into public.moderation_words (word, lang) values
   ('idiot','en'),('stupid','en'),('moron','en'),('nigger','en'),('faggot','en'),('rape','en'),
   ('kill yourself','en'),('kys','en')
 on conflict (lower(word)) do nothing;
+
+-- ===== فرض الفلتر على السيرفر: أي رسالة أو مشاركة فيها كلمة ممنوعة تترفض =====
+create or replace function public.moderation_guard_text()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_text text;
+  v_hit text;
+begin
+  v_text := coalesce(
+    case when TG_TABLE_NAME = 'team_messages' then NEW.message
+         when TG_TABLE_NAME = 'community_event_entries' then NEW.code_or_text
+    end, '');
+
+  if v_text = '' then
+    return NEW;
+  end if;
+
+  v_hit := public.moderation_check(v_text);
+  if v_hit is not null then
+    raise exception 'BLOCKED_WORD' using errcode = 'P0001', hint = v_hit;
+  end if;
+
+  return NEW;
+end;
+$$;
+
+drop trigger if exists team_messages_moderation_guard on public.team_messages;
+create trigger team_messages_moderation_guard
+  before insert or update of message on public.team_messages
+  for each row execute function public.moderation_guard_text();
+
+drop trigger if exists community_entries_moderation_guard on public.community_event_entries;
+create trigger community_entries_moderation_guard
+  before insert or update of code_or_text on public.community_event_entries
+  for each row execute function public.moderation_guard_text();

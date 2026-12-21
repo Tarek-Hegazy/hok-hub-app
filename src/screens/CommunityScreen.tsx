@@ -347,7 +347,13 @@ export default function CommunityScreen({ route }: Props) {
       setEntryEvent(null);
       await load();
     } catch (error) {
-      Toast.show({ type: "error", text1: "تعذر حفظ الرد", text2: formatCommunityError(error) });
+      Toast.show({
+        type: "error",
+        text1: String(error).includes("BLOCKED_WORD")
+          ? "الرد فيه كلمة ممنوعة، عدّله وحاول تاني"
+          : "تعذر حفظ الرد",
+        text2: formatCommunityError(error),
+      });
     } finally {
       setBusy(false);
     }

@@ -120,6 +120,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminAppErrors")}
             />
           ) : null}
+          {show("moderation.words.manage") ? (
+            <AdminCard
+              title="الكلمات المسيئة"
+              subtitle="فلتر الشات والبوستات"
+              icon="shield-outline"
+              onPress={() => navigation.navigate("AdminModerationWords")}
+            />
+          ) : null}
           {show("reports.manage") ? (
             <AdminCard
               title="سجل النشاط"
