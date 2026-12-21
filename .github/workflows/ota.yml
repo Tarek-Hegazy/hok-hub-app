@@ -1,0 +1,43 @@
+# .github/workflows/ota.yml
+# نشر تحديث OTA (EAS Update) يدويًا على قناة production.
+# ممنوع أي build هنا — ده تحديث JS بس لنفس الـruntimeVersion.
+name: OTA Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "رسالة التحديث (بتظهر في لوحة EAS)"
+        required: true
+        default: "update"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish EAS Update (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest update \
+            --branch production \
+            --platform android \
+            --message "${{ github.event.inputs.message }}" \
+            --non-interactive
