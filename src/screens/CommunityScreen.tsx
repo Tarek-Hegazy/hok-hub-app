@@ -1182,6 +1182,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       ...TYPOGRAPHY.body,
       color: theme.textPrimary,
       textAlign: "right",
+      writingDirection: "rtl",
       backgroundColor: theme.surface,
       borderRadius: 11,
       paddingHorizontal: 12,
