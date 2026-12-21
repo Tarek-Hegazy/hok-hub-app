@@ -209,6 +209,10 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
 ];
 
+/** أرقام عربية-هندية: الأرقام اللاتينية جوه سطر عربي بتتقلب مكانها (bidi). */
+const arabicNumber = (value: number): string =>
+  String(value).replace(/[0-9]/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
+
 type Phase = "idle" | "running" | "done" | "partial";
 
 export default function FirstRunPreload() {
@@ -374,7 +378,9 @@ export default function FirstRunPreload() {
         </View>
         {phase === "partial" ? null : (
           <Text style={styles.counter}>
-            بند {currentIndex} من {total} · {Math.round(progress * 100)}%
+            {`بند ${arabicNumber(currentIndex)} من ${arabicNumber(total)} · ${arabicNumber(
+              Math.round(progress * 100),
+            )}٪`}
           </Text>
         )}
         <Text style={styles.note}>
@@ -426,6 +432,8 @@ const createStyles = (theme: ThemeColors) =>
     },
     track: {
       width: "100%",
+      // الشريط بيتملى من اليمين زي اتجاه الصفحة.
+      alignItems: "flex-end",
       height: 6,
       borderRadius: RADIUS.pill,
       backgroundColor: theme.surfaceElevated,
