@@ -29,6 +29,8 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
+import { contrastRatio, isValidHex, normalizeHex } from "../../utils/contrast";
+import { darkColors, lightColors } from "../../theme/theme";
 import CustomHeader from "../../components/shared/CustomHeader";
 import {
   AccountTypeOption,
@@ -70,6 +72,10 @@ export default function AdminPermissionsScreen() {
   const [showNewType, setShowNewType] = useState(false);
   const [newTypeAr, setNewTypeAr] = useState("");
   const [newTypeEn, setNewTypeEn] = useState("");
+  // لون اسم النوع الجديد: بيتخزن مع النوع في account_type_styles، والتطبيق
+  // بيقراه من هناك، فاللون يبان بعد الريلود من غير تحديث للتطبيق.
+  const [newTypeDark, setNewTypeDark] = useState("#FFFFFF");
+  const [newTypeLight, setNewTypeLight] = useState("#111111");
   const [savingType, setSavingType] = useState(false);
   const [catalog, setCatalog] = useState<PermissionRow[]>([]);
   const [values, setValues] = useState<Record<string, boolean>>({});
@@ -138,13 +144,26 @@ export default function AdminPermissionsScreen() {
     setSavingType(true);
     try {
       const key = await createAccountType({ labelAr: newTypeAr, labelEn: newTypeEn });
+      // النوع بيتعمل بلون افتراضي من الدالة، ولو الأدمن اختار لون بنحفظه فوقه.
+      const dark = normalizeHex(newTypeDark) ?? "#FFFFFF";
+      const light = normalizeHex(newTypeLight) ?? "#111111";
+      const { error: colorError } = await supabase
+        .from("account_type_styles")
+        .update({ name_color_dark: dark, name_color_light: light })
+        .eq("account_type", key);
       const next = await fetchAccountTypes();
       setTypes(next);
       setAccountType(key);
       setShowNewType(false);
       setNewTypeAr("");
       setNewTypeEn("");
-      Toast.show({ type: "success", text1: "اتضاف نوع الحساب", text2: key });
+      setNewTypeDark("#FFFFFF");
+      setNewTypeLight("#111111");
+      Toast.show({
+        type: colorError ? "info" : "success",
+        text1: colorError ? "اتضاف النوع، واللون محتاج تظبيط" : "اتضاف نوع الحساب",
+        text2: colorError ? "ظبّط اللون من قسم ألوان الحسابات" : key,
+      });
     } catch (error) {
       Toast.show({
         type: "error",
@@ -428,6 +447,109 @@ export default function AdminPermissionsScreen() {
                 <Text style={styles.typeHint}>
                   {newTypeKey ? `هيتخزن باسم ${newTypeKey}` : "اكتب الاسم الإنجليزي"}
                 </Text>
+
+                <Text style={styles.typeHint}>لون الاسم — داكن وفاتح (اختياري)</Text>
+                <View style={styles.colorRow}>
+                  <View style={styles.colorField}>
+                    <Text style={styles.colorLabel}>داكن</Text>
+                    <View style={styles.colorInputWrap}>
+                      <View
+                        style={[
+                          styles.colorSwatch,
+                          {
+                            backgroundColor: isValidHex(newTypeDark)
+                              ? newTypeDark
+                              : theme.surfaceElevated,
+                          },
+                        ]}
+                      />
+                      <TextInput
+                        style={styles.colorInput}
+                        value={newTypeDark}
+                        onChangeText={setNewTypeDark}
+                        placeholder="#FFFFFF"
+                        placeholderTextColor={theme.textMuted}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        maxLength={7}
+                        accessibilityLabel="لون الاسم في الداكن"
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.colorField}>
+                    <Text style={styles.colorLabel}>فاتح</Text>
+                    <View style={styles.colorInputWrap}>
+                      <View
+                        style={[
+                          styles.colorSwatch,
+                          {
+                            backgroundColor: isValidHex(newTypeLight)
+                              ? newTypeLight
+                              : theme.surfaceElevated,
+                          },
+                        ]}
+                      />
+                      <TextInput
+                        style={styles.colorInput}
+                        value={newTypeLight}
+                        onChangeText={setNewTypeLight}
+                        placeholder="#111111"
+                        placeholderTextColor={theme.textMuted}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        maxLength={7}
+                        accessibilityLabel="لون الاسم في الفاتح"
+                      />
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.colorPreviewRow}>
+                  <View style={[styles.colorPreview, { backgroundColor: darkColors.card }]}>
+                    <Text
+                      style={[
+                        styles.colorPreviewName,
+                        { color: isValidHex(newTypeDark) ? newTypeDark : darkColors.textMuted },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {newTypeAr || "اسم تجريبي"}
+                    </Text>
+                  </View>
+                  <View style={[styles.colorPreview, { backgroundColor: lightColors.card }]}>
+                    <Text
+                      style={[
+                        styles.colorPreviewName,
+                        { color: isValidHex(newTypeLight) ? newTypeLight : lightColors.textMuted },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {newTypeAr || "اسم تجريبي"}
+                    </Text>
+                  </View>
+                </View>
+                {(() => {
+                  const darkRatio = isValidHex(newTypeDark)
+                    ? contrastRatio(newTypeDark, darkColors.card)
+                    : null;
+                  const lightRatio = isValidHex(newTypeLight)
+                    ? contrastRatio(newTypeLight, lightColors.card)
+                    : null;
+                  const weak = [
+                    darkRatio !== null && darkRatio < 4.5 ? `الداكن ${darkRatio.toFixed(1)}:1` : null,
+                    lightRatio !== null && lightRatio < 4.5
+                      ? `الفاتح ${lightRatio.toFixed(1)}:1`
+                      : null,
+                  ].filter(Boolean);
+                  if (!weak.length) return null;
+                  return (
+                    <View style={styles.colorWarning}>
+                      <Ionicons name="warning-outline" size={13} color={theme.warning} />
+                      <Text style={styles.colorWarningText}>
+                        اللون مش مقروء على {weak.join(" و ")} — أقل من 4.5:1
+                      </Text>
+                    </View>
+                  );
+                })()}
                 <View style={styles.typeFormActions}>
                   <TouchableOpacity
                     style={styles.typeCancel}
@@ -643,6 +765,60 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     typeFormActions: { flexDirection: "row-reverse", gap: 8 },
+    colorRow: { flexDirection: "row-reverse", gap: 8 },
+    colorField: { flex: 1, gap: 4 },
+    colorLabel: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    colorInputWrap: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      minHeight: MIN_TOUCH_TARGET - 6,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.sm ?? 10,
+      backgroundColor: theme.background,
+      paddingHorizontal: 8,
+    },
+    colorSwatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: theme.border },
+    colorInput: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      color: theme.textPrimary,
+      writingDirection: "ltr",
+      textAlign: "left",
+      paddingVertical: 4,
+    },
+    colorPreviewRow: { flexDirection: "row-reverse", gap: 8 },
+    colorPreview: {
+      flex: 1,
+      borderRadius: RADIUS.sm ?? 10,
+      borderWidth: 1,
+      borderColor: theme.border,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+    },
+    colorPreviewName: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 13,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    colorWarning: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+    colorWarningText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      color: theme.warning,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     typeSave: {
       flex: 1,
       minHeight: MIN_TOUCH_TARGET,

@@ -76,6 +76,14 @@ const PRESETS = [
 const SELECT_COLUMNS =
   "account_type,label_ar,name_color_dark,name_color_light,badge_bg,badge_fg,sort_order";
 
+// SHOP_OWNER وSTORE_OWNER نوع واحد بمسمّيين: التطبيق بيقراهم بنفس المفتاح،
+// فلو ظهروا في جدولين مختلفين مش هنكرر الصف في اللوحة.
+const normKey = (value: string) =>
+  String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/^SHOP_OWNER$/, "STORE_OWNER");
+
 const fallbackRows = (): ColorRow[] =>
   ORDER.map((key, index) => ({
     account_type: key,
@@ -123,10 +131,22 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
   const [openPalette, setOpenPalette] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("account_type_styles")
-      .select(SELECT_COLUMNS)
-      .order("sort_order", { ascending: true });
+    // نوع الحساب ممكن يكون موجود في الصلاحيات ولسه مالوش صف ألوان — بنجيبه من
+    // الجدولين عشان يظهر هنا بلون افتراضي يتظبط، مش يختفي من الشاشة.
+    const [{ data, error }, permissions] = await Promise.all([
+      supabase
+        .from("account_type_styles")
+        .select(SELECT_COLUMNS)
+        .order("sort_order", { ascending: true }),
+      supabase.from("account_type_permissions").select("account_type"),
+    ]);
+    const permissionTypes = Array.from(
+      new Set(
+        ((permissions.data ?? []) as { account_type: string | null }[])
+          .map((row) => String(row.account_type ?? "").trim().toUpperCase())
+          .filter(Boolean),
+      ),
+    );
     if (error) {
       setLoadError(error.message);
       setRows(fallbackRows());
@@ -136,6 +156,24 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
     setLoadError(null);
     if (Array.isArray(data) && data.length) {
       const mapped = data.map((raw, index) => toRow(raw as Record<string, unknown>, index));
+      // أي نوع في الصلاحيات ومفيش له صف ألوان: صف جديد بلون افتراضي مقروء
+      // في الثيمين، وجاهز للتعديل والحفظ.
+      const known = new Set(mapped.map((row) => normKey(row.account_type)));
+      let extraOrder = mapped.reduce((max, row) => Math.max(max, row.sort_order), 0);
+      permissionTypes.forEach((key) => {
+        if (known.has(normKey(key))) return;
+        known.add(normKey(key));
+        extraOrder += 10;
+        mapped.push({
+          account_type: key,
+          label_ar: getAccountTypeDisplayLabel(key),
+          dark: ACCOUNT_TYPE_STYLE_FALLBACK.USER.dark[0],
+          light: ACCOUNT_TYPE_STYLE_FALLBACK.USER.light[0],
+          badge_bg: null,
+          badge_fg: null,
+          sort_order: extraOrder,
+        });
+      });
       ORDER.forEach((key, index) => {
         if (!mapped.some((row) => row.account_type === key)) {
           const fallback = ACCOUNT_TYPE_STYLE_FALLBACK[key];
