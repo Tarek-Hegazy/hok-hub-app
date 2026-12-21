@@ -1,6 +1,7 @@
 import { orderMessagesAscending } from "../lib/chat";
 import { userErrorMessage } from "../lib/userMessages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getBlockedIdSet, refreshBlockedIds, subscribeBlocks } from "../services/blocks";
 import { isAppActive } from "../lib/appLifecycle";
 
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
@@ -104,6 +105,8 @@ export default function TeamDetailScreen() {
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  // المحظورين: رسايلهم بتختفي من الشات عند اللي حظرهم بس.
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(getBlockedIdSet());
   // «تحميل الأقدم»: بنجيب الرسائل اللي قبل أول رسالة محمّلة على دفعات.
   const [hasOlder, setHasOlder] = useState(false);
   const [olderLoading, setOlderLoading] = useState(false);
@@ -131,6 +134,11 @@ export default function TeamDetailScreen() {
   const [cooldown, setCooldown] = useState(0);
   const [deleteText, setDeleteText] = useState("");
   const [messagesLoading, setMessagesLoading] = useState(true);
+
+  useEffect(() => {
+    void refreshBlockedIds().then(setBlockedIds);
+    return subscribeBlocks(() => setBlockedIds(new Set(getBlockedIdSet())));
+  }, []);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
@@ -941,7 +949,7 @@ export default function TeamDetailScreen() {
         <FlatList
           ref={listRef}
           style={{ flex: 1 }}
-          data={isMember ? messages : []}
+          data={isMember ? messages.filter((m) => !blockedIds.has(m.sender_id)) : []}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
           onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
