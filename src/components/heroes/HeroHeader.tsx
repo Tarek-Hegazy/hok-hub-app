@@ -276,8 +276,9 @@ function createStyles(theme: ThemeColors) {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
       marginTop: 0,
-      fontSize: 12,
-      lineHeight: 18,
+      // درجة أكبر من 12: اللقب كان صغير لدرجة إنه بيتقري غلط (حراس/خرائس).
+      fontSize: 13,
+      lineHeight: 19,
       // كان بلا textAlign فبيقع على الشمال (نص عربي في تطبيق RTL).
       textAlign: "right",
       writingDirection: "rtl",
