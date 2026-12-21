@@ -52,7 +52,10 @@ export default function ProfileMenuList({ theme }: Props) {
   );
   // اللوحة بتظهر بس لو فيه صلاحية واحدة على الأقل بتفتح كارت. صفر = مخفية.
   const permissionMap = usePermissionMap([...ADMIN_CARD_KEYS]);
-  const showAdminPanel = hasAnyAdminCard(permissionMap);
+  // الأدمن بيشوف اللوحة دايمًا: البادج بيقول «إدارة» فالمستخدم مستني الزرار
+  // يظهر معاه. غير الأدمن لسه محكوم بالصلاحيات.
+  const isAdminAccount = String(accountType ?? "").trim().toUpperCase() === "ADMIN";
+  const showAdminPanel = isAdminAccount || hasAnyAdminCard(permissionMap);
   const strings = useUiStrings(PROFILE_STRINGS);
   const styles = createStyles(theme);
 
@@ -79,6 +82,16 @@ export default function ProfileMenuList({ theme }: Props) {
           <Text style={styles.menuItemText}>{adminPanelLabel(accountType)}</Text>
         </TouchableOpacity>
       )}
+      {/* تغيير كلمة المرور: مكانه هنا في قائمة الحساب زي ما طارق متوقع. */}
+      <TouchableOpacity
+        style={styles.menuItem}
+        onPress={() => navigation.navigate("ChangePassword")}
+        accessibilityRole="button"
+        accessibilityLabel="تغيير كلمة المرور"
+      >
+        <Ionicons name="lock-closed-outline" size={19} color={theme.primary} />
+        <Text style={styles.menuItemText}>تغيير كلمة المرور</Text>
+      </TouchableOpacity>
       {LINKS.map(({ route, label, labelKey, icon }) => (
         <TouchableOpacity
           key={route}
