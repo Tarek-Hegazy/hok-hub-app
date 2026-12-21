@@ -8,10 +8,10 @@
 // the hero and role chips, and one full-width close.
 
 import React, { useEffect, useState } from "react";
-import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
-import { block } from "../../services/blocks";
+import { block, unblock, getBlockedIdSet, refreshBlockedIds, subscribeBlocks } from "../../services/blocks";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
 import { LinearGradient } from "expo-linear-gradient";
@@ -58,28 +58,51 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const authorName = author?.username ?? "العضو";
 
   const confirmBlock = () => {
+    const wasBlocked = isBlocked;
     Alert.alert(
-      "حظر العضو",
-      "مش هتشوف منشوراته ولا رسائله في شات الفريق، ومش هيقدر يبعتلك رسالة خاصة. تقدر ترجّعه من الإعدادات في أي وقت.",
+      wasBlocked ? "إلغاء الحظر" : "حظر العضو",
+      wasBlocked
+        ? "هترجع تشوف منشوراته ورسائله في شات الفريق."
+        : "مش هتشوف منشوراته ولا رسائله في شات الفريق، ومش هيقدر ينضم لفريقك. تقدر ترجّعه من هنا في أي وقت.",
       [
         { text: "إلغاء", style: "cancel" },
         {
-          text: "حظر",
-          style: "destructive",
+          text: wasBlocked ? "إلغاء الحظر" : "حظر",
+          style: wasBlocked ? "default" : "destructive",
           onPress: () => {
-            void block(authorId ?? "").then((error) => {
+            setBlockBusy(true);
+            const run = wasBlocked ? unblock(authorId ?? "") : block(authorId ?? "");
+            void run.then((error) => {
+              setBlockBusy(false);
               if (error) {
-                Toast.show({ type: "error", text1: "مقدرناش نحظر العضو", text2: "حاول تاني" });
+                Toast.show({
+                  type: "error",
+                  text1: wasBlocked ? "مقدرناش نلغي الحظر" : "مقدرناش نحظر العضو",
+                  text2: "حاول تاني",
+                });
                 return;
               }
-              Toast.show({ type: "success", text1: "اتحظر", text2: "تقدر ترجّعه من الإعدادات" });
-              onClose();
+              setIsBlocked(!wasBlocked);
+              Toast.show(
+                wasBlocked
+                  ? { type: "success", text1: "اتلغى الحظر" }
+                  : { type: "success", text1: "اتحظر", text2: "تقدر ترجّعه من هنا أو من الإعدادات" },
+              );
             });
           },
         },
       ],
     );
   };
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockBusy, setBlockBusy] = useState(false);
+  useEffect(() => {
+    if (!authorId) return;
+    setIsBlocked(getBlockedIdSet().has(authorId));
+    const unsubscribe = subscribeBlocks(() => setIsBlocked(getBlockedIdSet().has(authorId)));
+    void refreshBlockedIds();
+    return unsubscribe;
+  }, [authorId]);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const [teamTag, setTeamTag] = useState<string | null>(null);
   useEffect(() => setBackgroundFailed(false), [author?.id, author?.active_background_id]);
@@ -250,20 +273,33 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
           </>
         )}
       </ScrollView>
-      {myId && authorId && authorId !== myId ? (
-        <Pressable
-          onPress={confirmBlock}
-          style={styles.blockButton}
-          accessibilityRole="button"
-          accessibilityLabel={`حظر ${authorName}`}
-        >
-          <Ionicons name="ban-outline" size={16} color={theme.error} />
-          <Text style={styles.blockText}>حظر العضو</Text>
+      <View style={styles.footerRow}>
+        <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
+          <Text style={styles.closeText}>إغلاق</Text>
         </Pressable>
-      ) : null}
-      <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
-        <Text style={styles.closeText}>إغلاق</Text>
-      </Pressable>
+        {myId && authorId && authorId !== myId ? (
+          <Pressable
+            onPress={confirmBlock}
+            disabled={blockBusy}
+            style={[styles.blockButton, isBlocked && styles.unblockButton]}
+            accessibilityRole="button"
+            accessibilityLabel={isBlocked ? `إلغاء حظر ${authorName}` : `حظر ${authorName}`}
+          >
+            {blockBusy ? (
+              <ActivityIndicator size="small" color={theme.textPrimary} />
+            ) : (
+              <>
+                <Ionicons
+                  name={isBlocked ? "checkmark-circle-outline" : "ban-outline"}
+                  size={16}
+                  color={theme.textPrimary}
+                />
+                <Text style={styles.blockText}>{isBlocked ? "إلغاء الحظر" : "حظر"}</Text>
+              </>
+            )}
+          </Pressable>
+        ) : null}
+      </View>
     </BottomSheet>
   );
 }
@@ -386,23 +422,30 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: CHIP.lineHeight,
       color: theme.textPrimary,
     },
+    footerRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
+      marginHorizontal: 18,
+      marginTop: 12,
+      marginBottom: 8,
+    },
     blockButton: {
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
-      marginHorizontal: 18,
-      marginTop: 12,
-      height: 42,
+      flex: 1,
+      height: 44,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.error,
+      backgroundColor: theme.surface,
     },
-    blockText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.error },
+    unblockButton: { borderColor: theme.goldBorder },
+    blockText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.textPrimary },
     closeButton: {
-      marginHorizontal: 18,
-      marginTop: 12,
-      marginBottom: 8,
+      flex: 1,
       height: 44,
       borderRadius: 12,
       borderWidth: 1,

@@ -40,6 +40,7 @@ import {
   fetchMyTeamId,
   fetchTeams,
   findMyTeamIdForLeader,
+  isTeamTagAvailable,
   normalizeTeamTag,
   roleLabel,
   Team,
@@ -125,6 +126,7 @@ export default function TeamsScreen() {
   const [joinQuestion, setJoinQuestion] = useState("");
   const [country, setCountry] = useState<string | null>(null);
   const [tag, setTag] = useState("");
+  const [tagStatus, setTagStatus] = useState<"idle" | "checking" | "available" | "taken">("idle");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [filterPickerOpen, setFilterPickerOpen] = useState(false);
@@ -268,6 +270,10 @@ export default function TeamsScreen() {
       Toast.show({ type: "error", text1: tagError });
       return;
     }
+    if (tagStatus === "taken") {
+      Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
+      return;
+    }
     setSaving(true);
     try {
       let imageUrl = editing?.image_url ?? null;
@@ -325,7 +331,9 @@ export default function TeamsScreen() {
           ? "أنت في فريق بالفعل"
           : String((e as { message?: string } | null)?.message ?? "").includes("TEAM_NAME_TAKEN")
             ? "اسم الفريق مستخدم بالفعل"
-            : "تعذر الحفظ",
+            : String((e as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")
+              ? "التاج ده مستخدم بالفعل، اختار تاج تاني"
+              : "تعذر الحفظ",
       });
     } finally {
       setSaving(false);
@@ -341,6 +349,27 @@ export default function TeamsScreen() {
     setJoinMessage("");
     setJoinTarget(team);
   };
+
+  // فحص التاج على السيرفر بعد ما القائد يكتبه: متاح ولا محجوز.
+  useEffect(() => {
+    const value = normalizeTeamTag(tag);
+    if (!value || validateTeamTag(value)) {
+      setTagStatus("idle");
+      return;
+    }
+    setTagStatus("checking");
+    let alive = true;
+    const timer = setTimeout(() => {
+      void isTeamTagAvailable(value, editing?.id ?? null).then((available) => {
+        if (!alive) return;
+        setTagStatus(available === null ? "idle" : available ? "available" : "taken");
+      });
+    }, 450);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [tag, editing?.id]);
 
   const sendJoinRequest = async () => {
     if (!joinTarget) return;
@@ -714,6 +743,12 @@ export default function TeamsScreen() {
             />
             {tag.trim() && validateTeamTag(tag) ? (
               <Text style={styles.fieldError}>{validateTeamTag(tag)}</Text>
+            ) : tagStatus === "taken" ? (
+              <Text style={styles.fieldError}>التاج ده مستخدم بالفعل، اختار تاج تاني</Text>
+            ) : tagStatus === "available" ? (
+              <Text style={styles.fieldOk}>التاج متاح ✓</Text>
+            ) : tagStatus === "checking" ? (
+              <Text style={styles.fieldHint}>بنتأكد إن التاج متاح...</Text>
             ) : (
               <Text style={styles.fieldHint}>التاج بيظهر جنب اسم اللاعب في الشات والأحداث.</Text>
             )}
@@ -950,6 +985,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    fieldOk: { ...TYPOGRAPHY.caption, color: theme.success, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
     chipActive: { backgroundColor: theme.primaryFill + "21", borderColor: theme.primary + "6B" },

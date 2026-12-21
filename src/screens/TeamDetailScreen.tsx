@@ -46,6 +46,7 @@ import { notifyTeamBadgesChanged } from "../lib/teamBadges";
 import {
   fetchTeamMembers,
   normalizeTeamTag,
+  isTeamTagAvailable,
   roleLabel,
   TEAM_ROLES,
   TEAM_TAG_MAX,
@@ -147,6 +148,7 @@ export default function TeamDetailScreen() {
   const [editImage, setEditImage] = useState<string | null>(null);
   const [editCountry, setEditCountry] = useState<string | null>(null);
   const [editTag, setEditTag] = useState("");
+  const [tagStatus, setTagStatus] = useState<"idle" | "checking" | "available" | "taken">("idle");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
@@ -205,6 +207,27 @@ export default function TeamDetailScreen() {
     if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
     setEditImage(result.assets[0].uri);
   };
+  // فحص التاج على السيرفر بعد الكتابة: متاح ولا محجوز.
+  useEffect(() => {
+    const value = normalizeTeamTag(editTag);
+    if (!value || validateTeamTag(value)) {
+      setTagStatus("idle");
+      return;
+    }
+    setTagStatus("checking");
+    let alive = true;
+    const timer = setTimeout(() => {
+      void isTeamTagAvailable(value, team?.id ?? null).then((available) => {
+        if (!alive) return;
+        setTagStatus(available === null ? "idle" : available ? "available" : "taken");
+      });
+    }, 450);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [editTag, team?.id]);
+
   const saveEdit = async () => {
     if (!team || !session) return;
     if (editName.trim().length < 3) {
@@ -215,6 +238,10 @@ export default function TeamDetailScreen() {
     const tagError = tagValue ? validateTeamTag(tagValue) : null;
     if (tagError) {
       Toast.show({ type: "error", text1: tagError });
+      return;
+    }
+    if (tagStatus === "taken") {
+      Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
       return;
     }
     setEditSaving(true);
@@ -239,7 +266,12 @@ export default function TeamDetailScreen() {
           tag: tagValue || null,
         });
         invalidateTeamTags();
-      } catch {
+      } catch (extraError) {
+        if (String((extraError as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")) {
+          Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
+          setEditSaving(false);
+          return;
+        }
         extrasSaved = false;
       }
       Toast.show(
@@ -707,6 +739,12 @@ export default function TeamDetailScreen() {
                 />
                 {editTag.trim() && validateTeamTag(editTag) ? (
                   <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
+                ) : tagStatus === "taken" ? (
+                  <Text style={styles.fieldError}>التاج ده مستخدم بالفعل، اختار تاج تاني</Text>
+                ) : tagStatus === "available" ? (
+                  <Text style={styles.fieldOk}>التاج متاح ✓</Text>
+                ) : tagStatus === "checking" ? (
+                  <Text style={styles.hint}>بنتأكد إن التاج متاح...</Text>
                 ) : null}
                 <Text style={styles.hint}>دولة الفريق</Text>
                 <TouchableOpacity
@@ -1297,6 +1335,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    fieldOk: { ...TYPOGRAPHY.caption, color: theme.success, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     memberRow: {
       flexDirection: "row-reverse",

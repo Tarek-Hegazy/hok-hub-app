@@ -205,3 +205,21 @@ export async function fetchTeamTagForUser(userId: string): Promise<string | null
     return null;
   }
 }
+
+/**
+ * هل التاج متاح؟ السيرفر هو المرجع (قيد unique هناك)، والدالة دي بتتجاهل
+ * فريق المستخدم نفسه وقت التعديل.
+ */
+export async function isTeamTagAvailable(
+  tag: string,
+  teamId?: string | null,
+): Promise<boolean | null> {
+  const value = normalizeTeamTag(tag);
+  if (!value || validateTeamTag(value)) return null;
+  const { data, error } = await supabase.rpc("team_tag_available", {
+    p_tag: value,
+    p_team_id: teamId ?? null,
+  });
+  if (error) return null;
+  return data === true;
+}
