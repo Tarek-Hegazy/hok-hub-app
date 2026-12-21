@@ -8,7 +8,7 @@
     "name": "HOK Hub",
     "slug": "hok-hub-app",
     "owner": "tarekhegazy",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -29,7 +29,7 @@
       "package": "com.hokhub.app",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/logo.png",
@@ -88,13 +88,22 @@
       ],
       [
         "./plugins/withDarkWindowBackground"
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#111111",
+          "imageWidth": 200
+        }
       ]
     ],
-    "runtimeVersion": "1.0.3",
+    "runtimeVersion": "1.0.4",
     "updates": {
       "url": "https://u.expo.dev/51ed9e87-a3f7-4d2d-8066-b1776a3958f5",
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 5000
+      "fallbackToCacheTimeout": 0
     },
     "extra": {
       "eas": {
