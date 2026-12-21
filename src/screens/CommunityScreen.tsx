@@ -45,6 +45,7 @@ import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
 import PageHeader from "../components/shared/PageHeader";
 import useUiStrings from "../hooks/useUiStrings";
+import { getBlockedIdSet, refreshBlockedIds, subscribeBlocks } from "../services/blocks";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, SECTION_TYPE, APP_FONT, TYPE } from "../theme/typography";
 import {
@@ -103,6 +104,8 @@ const EVENTS_STRINGS: Record<string, string> = {
 export default function CommunityScreen({ route }: Props) {
   const { theme, mode } = useTheme();
   const strings = useUiStrings(EVENTS_STRINGS);
+  // المحظورين: منشوراتهم بتختفي عند اللي حظرهم بس.
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(getBlockedIdSet());
   useAccountTypeStyles();
   const bottom = useBottomSafeAreaPadding();
   const styles = useMemo(() => createStyles(theme, bottom), [theme, bottom]);
@@ -113,6 +116,11 @@ export default function CommunityScreen({ route }: Props) {
   const isManager = accountType === "ADMIN" || accountType === "MODERATOR";
 
   const [events, setEvents] = useState<CommunityEvent[]>([]);
+
+  useEffect(() => {
+    void refreshBlockedIds().then(setBlockedIds);
+    return subscribeBlocks(() => setBlockedIds(new Set(getBlockedIdSet())));
+  }, []);
   // أول ما الشاشة تفتح: آخر أحداث محفوظة بتتعرض قبل أي طلب شبكة.
   useEffect(() => {
     let alive = true;
@@ -773,7 +781,7 @@ export default function CommunityScreen({ route }: Props) {
         </LoadingSkeleton>
       ) : (
         <FlatList
-          data={events.slice(1)}
+          data={events.filter((event) => !blockedIds.has(event.created_by)).slice(1)}
           keyExtractor={(event) => event.id}
           renderItem={renderEvent}
           refreshControl={
@@ -793,7 +801,7 @@ export default function CommunityScreen({ route }: Props) {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View>
-              {events[0] ? renderFeatured(events[0]) : null}
+              {events.filter((event) => !blockedIds.has(event.created_by))[0] ? renderFeatured(events.filter((event) => !blockedIds.has(event.created_by))[0]) : null}
               {events.length > 1 && (
                 <View style={styles.sectionHead}>
                   <View style={styles.sectionRule} />
