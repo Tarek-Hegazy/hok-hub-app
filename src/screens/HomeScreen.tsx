@@ -564,6 +564,11 @@ export default function HomeScreen() {
             />
           ))}
         </View>
+        {/* إخلاء المسؤولية: سطر واحد تحت آخر المحتوى، بنفس صياغة «عن التطبيق»
+            بس مختصر. الأسماء اللاتينية معزولة بـU+2066/2069 عشان اتجاه النص. */}
+        <Text style={styles.unofficialNote}>
+          تطبيق غير رسمي من صنع المعجبين — غير تابع لـ \u2066Tencent\u2069 أو \u2066TiMi\u2069 أو \u2066Level Infinite\u2069. أسماء اللعبة وعلاماتها التجارية ملك أصحابها.
+        </Text>
       </ScrollView>
     </ScreenContainer>
   );
@@ -572,6 +577,15 @@ export default function HomeScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { paddingHorizontal: 15 },
+    unofficialNote: {
+      fontSize: 10,
+      lineHeight: 17,
+      color: theme.textMuted,
+      textAlign: "center",
+      marginTop: 18,
+      marginBottom: 4,
+      paddingHorizontal: 6,
+    },
     title: {
       ...TYPOGRAPHY.h1,
       color: theme.textHighlight,
