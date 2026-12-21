@@ -11,6 +11,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
+import { supabase } from "../../lib/supabaseClient";
 import { block, unblock, getBlockedIdSet, refreshBlockedIds, subscribeBlocks } from "../../services/blocks";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
@@ -95,13 +96,22 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
     );
   };
   const [isBlocked, setIsBlocked] = useState(false);
+  const [canBlock, setCanBlock] = useState(false);
   const [blockBusy, setBlockBusy] = useState(false);
   useEffect(() => {
     if (!authorId) return;
     setIsBlocked(getBlockedIdSet().has(authorId));
     const unsubscribe = subscribeBlocks(() => setIsBlocked(getBlockedIdSet().has(authorId)));
     void refreshBlockedIds();
-    return unsubscribe;
+    // هل النوع ده ينفع يتحظر؟ القرار من السيرفر (إعداد اللوحة + استثناء الإدارة).
+    let alive = true;
+    void supabase.rpc("can_block_profile", { p_target: authorId }).then(({ data }) => {
+      if (alive) setCanBlock(data === true);
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
   }, [authorId]);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const [teamTag, setTeamTag] = useState<string | null>(null);
@@ -277,7 +287,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
         <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
           <Text style={styles.closeText}>إغلاق</Text>
         </Pressable>
-        {myId && authorId && authorId !== myId ? (
+        {myId && authorId && authorId !== myId && (canBlock || isBlocked) ? (
           <Pressable
             onPress={confirmBlock}
             disabled={blockBusy}

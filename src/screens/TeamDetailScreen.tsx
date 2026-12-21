@@ -989,7 +989,7 @@ export default function TeamDetailScreen() {
         <FlatList
           ref={listRef}
           style={{ flex: 1 }}
-          data={isMember ? messages.filter((m) => !blockedIds.has(m.sender_id)) : []}
+          data={isMember ? messages : []}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
           onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
@@ -1062,9 +1062,15 @@ export default function TeamDetailScreen() {
                       />
                     </View>
                   ) : null}
-                  <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>
-                    {item.message}
-                  </Text>
+                  {blockedIds.has(item.sender_id) ? (
+                    <Text style={[styles.blockedMessageText, mine && styles.myMessageText]}>
+                      تم حظر هذا العضو
+                    </Text>
+                  ) : (
+                    <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>
+                      {item.message}
+                    </Text>
+                  )}
                   <Text style={[styles.messageTime, mine && styles.myMessageText]}>
                     {formatTime(item.created_at)}
                   </Text>
@@ -1335,6 +1341,12 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
+    blockedMessageText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textMuted,
+      fontStyle: "italic",
+      textAlign: "right",
+    },
     fieldOk: { ...TYPOGRAPHY.caption, color: theme.success, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     memberRow: {

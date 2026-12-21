@@ -95,8 +95,23 @@ Deno.serve(async (req) => {
     .from("device_tokens")
     .select("user_id,token")
     .limit(10000);
+  // اللي حاظر صاحب الحدث مش هيوصله إشعار عنه خالص — الفلترة قبل الإرسال.
+  const authorId = String((payload as { authorId?: string }).authorId ?? "").trim();
+  let blockedByAuthor = new Set<string>();
+  if (authorId) {
+    const { data: blockedRows } = await admin
+      .from("blocked_users")
+      .select("blocker_id")
+      .eq("blocked_id", authorId);
+    blockedByAuthor = new Set(
+      ((blockedRows ?? []) as Array<Record<string, unknown>>).map((row) => String(row.blocker_id ?? "")),
+    );
+  }
+
   const tokens = (allTokens ?? []).filter(
-    (row: Record<string, unknown>) => !recipientSet || recipientSet.has(String(row.user_id)),
+    (row: Record<string, unknown>) =>
+      (!recipientSet || recipientSet.has(String(row.user_id))) &&
+      !blockedByAuthor.has(String(row.user_id)),
   );
 
   // فلترة التفضيلات على السيرفر قبل الإرسال: اللي قافل النوع مش هيوصله.

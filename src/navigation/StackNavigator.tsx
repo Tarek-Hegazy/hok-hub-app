@@ -41,6 +41,7 @@ const AdminReportsScreen = React.lazy(() => import("../screens/admin/AdminReport
 const AdminAppErrorsScreen = React.lazy(() => import("../screens/admin/AdminAppErrorsScreen"));
 const AdminActivityLogScreen = React.lazy(() => import("../screens/admin/AdminActivityLogScreen"));
 const AdminModerationWordsScreen = React.lazy(() => import("../screens/admin/AdminModerationWordsScreen"));
+const AdminBlockTypesScreen = React.lazy(() => import("../screens/admin/AdminBlockTypesScreen"));
 const AdminUsersScreen = React.lazy(() => import("../screens/admin/AdminUsersScreen"));
 const AdminCustomizationScreen = React.lazy(
   () => import("../screens/admin/AdminCustomizationScreen"),
@@ -267,6 +268,13 @@ export default function StackNavigator() {
             {() => (
               <AdminRouteGuard permissionKey="moderation.words.manage">
                 <AdminModerationWordsScreen />
+              </AdminRouteGuard>
+            )}
+          </Stack.Screen>
+          <Stack.Screen name="AdminBlockTypes" options={{ headerShown: false }}>
+            {() => (
+              <AdminRouteGuard permissionKey="users.manage">
+                <AdminBlockTypesScreen />
               </AdminRouteGuard>
             )}
           </Stack.Screen>

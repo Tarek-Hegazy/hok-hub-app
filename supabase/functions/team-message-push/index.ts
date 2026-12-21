@@ -55,14 +55,16 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (!message) return json({ error: "message_not_found" }, 404);
 
-  const [{ data: team }, { data: sender }, { data: members }] = await Promise.all([
+  // المستلمون من دالة السيرفر: بتستبعد كاتب الرسالة وكمان أي عضو حاظر الكاتب،
+  // فالإشعار مايتجهزش أصلًا لحد حاظره (مش يتبعت ويتشال).
+  const [{ data: team }, { data: sender }, { data: recipientsRows }] = await Promise.all([
     admin.from("teams").select("id,name,image_url").eq("id", message.team_id).maybeSingle(),
     admin.from("profiles").select("id,username,avatar_url").eq("id", message.sender_id).maybeSingle(),
-    admin.from("team_members").select("user_id").eq("team_id", message.team_id),
+    admin.rpc("team_push_recipients", { p_team_id: message.team_id, p_sender: message.sender_id }),
   ]);
 
-  const recipients = (members ?? [])
-    .map((row: Record<string, unknown>) => String(row.user_id))
+  const recipients = ((recipientsRows ?? []) as Array<Record<string, unknown>>)
+    .map((row) => String(row.user_id ?? ""))
     .filter((id) => id && id !== String(message.sender_id));
   if (!recipients.length) return json({ ok: true, skipped: "no_recipients" });
 

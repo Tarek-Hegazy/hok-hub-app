@@ -120,6 +120,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminAppErrors")}
             />
           ) : null}
+          {show("users.manage") ? (
+            <AdminCard
+              title="الأنواع اللي ينفع تتحظر"
+              subtitle="تفعيل أو قفل الحظر لكل نوع حساب"
+              icon="shield-half-outline"
+              onPress={() => navigation.navigate("AdminBlockTypes")}
+            />
+          ) : null}
           {show("moderation.words.manage") ? (
             <AdminCard
               title="الكلمات المسيئة"

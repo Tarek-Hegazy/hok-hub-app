@@ -64,6 +64,7 @@ export type RootStackParamList = {
   AdminAppErrors: undefined;
   AdminActivityLog: undefined;
   AdminModerationWords: undefined;
+  AdminBlockTypes: undefined;
   AdminUsers: undefined;
   AdminCustomization: undefined;
   AdminPermissions: undefined;
