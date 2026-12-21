@@ -18,10 +18,13 @@ import AppLogo from "../components/shared/AppLogo";
 import PageHeader from "../components/shared/PageHeader";
 import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
+import { APP_VERSION as nativeVersion } from "../lib/appVersion";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
 // 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.
-const APP_VERSION = Constants.expoConfig?.version ?? "—";
+// الرقم من النسخة المثبتة نفسها (expo-application) ولو مش متاحة بنرجع لإعدادات
+// البندل — عشان ما نعرضش رقم قديم زي 1.0.1 على نسخة 1.0.3.
+const APP_VERSION = nativeVersion ?? Constants.expoConfig?.version ?? "—";
 
 // الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
 // بقت المدخل الطبيعي لها.
