@@ -14,7 +14,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { APP_VERSION, isNewerVersion } from "../../lib/appVersion";
-import { fetchLatestRelease, type AppRelease } from "../../services/appUpdate";
+import { fetchLatestRelease, registerAppVersion, type AppRelease } from "../../services/appUpdate";
 import { PLAY_STORE_URL } from "../../config/site";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
@@ -31,6 +31,8 @@ export default function UpdateAvailableModal() {
   useEffect(() => {
     if (!isConnected || checked.current) return;
     checked.current = true;
+    // تسجيل الإصدار الحالي: السيرفر بيحفظ الأعلى بس.
+    void registerAppVersion();
     const timer = setTimeout(() => {
       void fetchLatestRelease()
         .then((result) => {

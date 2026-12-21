@@ -25,10 +25,6 @@ import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
 import EmblemsListScreen from "../screens/emblems/EmblemsListScreen";
 import EquipmentDetailScreen from "../screens/equipments/EquipmentDetailScreen";
-import ShopManagementScreen from "../screens/ShopManagementScreen";
-import AccountMarketScreen from "../screens/AccountMarketScreen";
-import AccountOfferDetailScreen from "../screens/AccountOfferDetailScreen";
-import AccountOfferFormScreen from "../screens/AccountOfferFormScreen";
 
 import AdminRouteGuard from "../components/admin/AdminRouteGuard";
 
@@ -57,9 +53,6 @@ const AdminHeroContentScreen = React.lazy(() => import("../screens/admin/AdminHe
 const AdminPostsScreen = React.lazy(() => import("../screens/admin/AdminPostsScreen"));
 const AdminAppUpdateScreen = React.lazy(() => import("../screens/admin/AdminAppUpdateScreen"));
 
-const AdminAccountOffersScreen = React.lazy(
-  () => import("../screens/admin/AdminAccountOffersScreen"),
-);
 
 import FreeScreen from "../screens/FreeScreen";
 
@@ -74,9 +67,7 @@ import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
 import DataRequestScreen from "../screens/DataRequestScreen";
 import TeamDetailScreen from "../screens/TeamDetailScreen";
-import OffersListScreen from "../screens/OffersListScreen";
 import TopUpSitesScreen from "../screens/TopUpSitesScreen";
-import OfferDetailScreen from "../screens/OfferDetailScreen";
 import UpdatesFeedScreen from "../screens/UpdatesFeedScreen";
 import { RootState } from "../store/store";
 import { RootStackParamList } from "./types";
@@ -211,34 +202,9 @@ export default function StackNavigator() {
             options={{ headerShown: false }} // 👈 مهم لإخفاء الهيدر الافتراضي (لأنك عملت هيدر ثابت بنفسك)
           />
           <Stack.Screen
-            name="OffersList"
-            component={OffersListScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
             name="TopUpSites"
             component={TopUpSitesScreen}
             options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="OfferDetail"
-            component={OfferDetailScreen}
-            options={{ title: "تفاصيل العرض" }}
-          />
-          <Stack.Screen
-            name="AccountMarket"
-            component={AccountMarketScreen}
-            options={{ title: "عروض شركاء" }}
-          />
-          <Stack.Screen
-            name="AccountOfferDetail"
-            component={AccountOfferDetailScreen}
-            options={{ title: "تفاصيل الحساب" }}
-          />
-          <Stack.Screen
-            name="AccountOfferForm"
-            component={AccountOfferFormScreen}
-            options={{ title: "عرضي للبيع" }}
           />
           <Stack.Screen
             name="TeamDetail"
@@ -291,13 +257,6 @@ export default function StackNavigator() {
             {() => (
               <AdminRouteGuard permissionKey="users.manage">
                 <AdminUsersScreen />
-              </AdminRouteGuard>
-            )}
-          </Stack.Screen>
-          <Stack.Screen name="AdminAccountOffers" options={{ headerShown: false }}>
-            {() => (
-              <AdminRouteGuard permissionKey="shop.accounts.review">
-                <AdminAccountOffersScreen />
               </AdminRouteGuard>
             )}
           </Stack.Screen>
@@ -408,11 +367,6 @@ export default function StackNavigator() {
             name="DataRequest"
             component={DataRequestScreen}
             options={{ title: "طلب نسخة من بياناتك" }}
-          />
-          <Stack.Screen
-            name="ShopManagement"
-            component={ShopManagementScreen}
-            options={{ title: "إدارة عرضي" }}
           />
         </Stack.Navigator>
       </React.Suspense>

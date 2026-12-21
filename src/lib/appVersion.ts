@@ -1,17 +1,28 @@
 // src/lib/appVersion.ts
 //
-// مصدر واحد لرقم الإصدار: app.json نفسه. أي شاشة أو فحص تحديث بيقرا من هنا،
-// فمفيش رقم إصدار مكتوب في الكود يقدر يتناقض مع اللي بيتبني فعلاً.
+// مصدر رقم الإصدار هو النسخة المثبتة نفسها (الرقم الـnative اللي جوه الـAPK)،
+// مش أي رقم في الجافاسكريبت. السبب: تحديث الأوتا بيغيّر الـJS بس ومش بيغيّر
+// النسخة المثبتة، فلو قرينا الرقم من الـJS، أوتا واحدة تقدر تسجّل رقم نسخة
+// لسه مش على جوجل بلاي وتقفل التطبيق على كل الناس.
 
+import * as Application from "expo-application";
 import Constants from "expo-constants";
 
-export const APP_VERSION: string = Constants.expoConfig?.version ?? "0.0.0";
+const nativeVersion = (): string | null => {
+  const value = Application.nativeApplicationVersion;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+};
+
+/** إصدار النسخة المثبتة. على الويب (معاينة بس) بنرجع لرقم app.json. */
+export const APP_VERSION: string = nativeVersion() ?? Constants.expoConfig?.version ?? "0.0.0";
+
+/** هل الرقم جاي من نسخة مثبتة حقيقية (مش من الـJS)؟ */
+export const HAS_NATIVE_VERSION = nativeVersion() !== null;
 
 const parse = (value: string): number[] =>
   String(value ?? "")
     .trim()
     .replace(/^v/i, "")
-    // أي لاحقة إصدار تجريبي (-beta.2) مالهاش دخل بالمقارنة.
     .split(/[-+]/)[0]
     .split(".")
     .map((part) => {

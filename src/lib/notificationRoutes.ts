@@ -73,28 +73,6 @@ const ENTRIES: Entry[] = [
     target: { kind: "tab", route: "الحساب" },
     aliases: ["account", "profile", "myaccount", "الحساب", "حسابي", "الملف الشخصي"],
   },
-  {
-    target: { kind: "stack", route: "AccountMarket" },
-    aliases: [
-      "accountmarket",
-      "accounts",
-      "عروض الحسابات",
-      "سوق الحسابات",
-      // إشعار «عرض حساب جديد»: الأدمن بيكتبه نص حر، وقبل كده كان بيرجع null
-      // فمفيش أي حاجة بتحصل لما المستخدم يدوس عليه.
-      "عرض حساب جديد",
-      "عرض حساب",
-      "حساب جديد",
-      "newaccount",
-      "newaccountoffer",
-      "accountoffer",
-      "accountoffers",
-    ],
-  },
-  {
-    target: { kind: "stack", route: "OffersList" },
-    aliases: ["offers", "offerslist", "عروض الشركاء"],
-  },
 ];
 
 /** بياخد القيمة زي ما جت من الإشعار ويرجّع الوجهة، أو null لو مش معروفة. */

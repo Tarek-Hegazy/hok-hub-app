@@ -21,7 +21,7 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { fetchAppSettings, saveAppSetting } from "../../services/appSettings";
-import { FORCED_KEY, LATEST_VERSION_KEY, STORE_URL_KEY } from "../../services/appUpdate";
+import { FORCE_OFF_KEY, LATEST_VERSION_KEY, STORE_URL_KEY } from "../../services/appUpdate";
 import { APP_VERSION } from "../../lib/appVersion";
 import { PLAY_STORE_URL } from "../../config/site";
 import { userErrorMessage } from "../../lib/userMessages";
@@ -33,16 +33,16 @@ export default function AdminAppUpdateScreen() {
 
   const [version, setVersion] = useState("");
   const [storeUrl, setStoreUrl] = useState("");
-  const [forced, setForced] = useState(false);
+  const [forceOff, setForceOff] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const settings = await fetchAppSettings([LATEST_VERSION_KEY, STORE_URL_KEY, FORCED_KEY]);
+    const settings = await fetchAppSettings([LATEST_VERSION_KEY, STORE_URL_KEY, FORCE_OFF_KEY]);
     setVersion(settings[LATEST_VERSION_KEY] ?? "");
     setStoreUrl(settings[STORE_URL_KEY] ?? "");
-    setForced(/^(1|true|yes|on)$/i.test((settings[FORCED_KEY] ?? "").trim()));
+    setForceOff((settings[FORCE_OFF_KEY] ?? "").trim() === "1");
     setLoading(false);
   }, []);
 
@@ -54,9 +54,8 @@ export default function AdminAppUpdateScreen() {
     setSaving(true);
     try {
       const errors = [
-        await saveAppSetting(LATEST_VERSION_KEY, version.trim()),
         await saveAppSetting(STORE_URL_KEY, storeUrl.trim()),
-        await saveAppSetting(FORCED_KEY, forced ? "1" : "0"),
+        await saveAppSetting(FORCE_OFF_KEY, forceOff ? "1" : "0"),
       ].filter(Boolean);
       if (errors.length) {
         Toast.show({ type: "error", text1: "الحفظ فشل", text2: userErrorMessage(errors[0]) });
@@ -72,7 +71,7 @@ export default function AdminAppUpdateScreen() {
     }
   };
 
-  const forcedBlocked = forced && !storeUrl.trim();
+  const forcedBlocked = !forceOff && !storeUrl.trim();
 
   return (
     <View style={styles.screen}>
@@ -82,18 +81,13 @@ export default function AdminAppUpdateScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          <Text style={styles.label}>أحدث إصدار متاح</Text>
-          <TextInput
-            style={styles.input}
-            value={version}
-            onChangeText={setVersion}
-            placeholder={APP_VERSION}
-            placeholderTextColor={theme.textMuted}
-            autoCapitalize="none"
-            textAlign="right"
-          />
+          <Text style={styles.label}>أعلى إصدار مسجل</Text>
+          <View style={styles.readonlyBox}>
+            <Text style={styles.readonlyValue}>{version || "لسه مفيش إصدار مسجل"}</Text>
+          </View>
           <Text style={styles.hint}>
-            إصدار التطبيق الحالي {APP_VERSION}. لو الرقم اللي هنا أحدث منه، المودال بيظهر للمستخدمين.
+            الرقم ده بيتسجل لوحده: أي نسخة من التطبيق بتفتح بتبعت إصدارها، والسيرفر بيحتفظ بالأعلى بس
+            ومستحيل ينزل. إصدار التطبيق على الجهاز ده {APP_VERSION}. مش محتاج تكتب حاجة هنا.
           </Text>
         </View>
 
@@ -117,14 +111,15 @@ export default function AdminAppUpdateScreen() {
         <View style={styles.card}>
           <View style={styles.switchRow}>
             <Switch
-              value={forced}
-              onValueChange={setForced}
+              value={forceOff}
+              onValueChange={setForceOff}
               trackColor={{ false: theme.border, true: theme.primary }}
             />
             <View style={styles.switchText}>
-              <Text style={styles.label}>تحديث إجباري</Text>
+              <Text style={styles.label}>إيقاف الإجبار (طوارئ)</Text>
               <Text style={styles.hint}>
-                مفعّل = مفيش علامة إغلاق، والمستخدم مش هيقدر يكمّل غير لما يحدّث.
+                الإجبار شغال افتراضيًا ومفيش علامة إغلاق. شغّل المفتاح ده بس لو حصلت مشكلة وعايز تسمح
+                للناس تقفل المودال وتكمّل.
               </Text>
             </View>
           </View>
@@ -187,6 +182,21 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: TYPE.label,
       lineHeight: 19,
       color: theme.textSecondary,
+      textAlign: "right",
+    },
+    readonlyBox: {
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      backgroundColor: theme.background,
+      justifyContent: "center",
+      paddingHorizontal: SPACING.sm,
+    },
+    readonlyValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
       textAlign: "right",
     },
     switchRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
