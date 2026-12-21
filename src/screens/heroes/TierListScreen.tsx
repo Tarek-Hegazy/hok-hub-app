@@ -11,7 +11,7 @@ import { fetchHeroes } from "../../store/slices/heroesSlice";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
-import FilterChipBar from "../../components/shared/FilterChipBar";
+import CustomPicker from "../../components/shared/CustomPicker";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { getTierColor, getTierTextColor } from "../../theme/tierColors";
@@ -33,6 +33,7 @@ export default function TierListScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus();
   const [lane, setLane] = useState("الكل");
+  const [tierFilter, setTierFilter] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
   // الشاشة كانت بترسم كل الأبطال (١٣١ صورة) مرة واحدة. بنرسم تير واحد الأول
   // وباقي التييرات بتتضاف مع التمرير - نفس الشكل، تحميل أخف.
@@ -81,8 +82,10 @@ export default function TierListScreen() {
             (h.tier || "").toUpperCase() === tier &&
             (lane === "الكل" || laneOf(h).includes(lane)),
         ),
-      })).filter((entry) => entry.list.length > 0),
-    [heroes, lane],
+      }))
+        .filter((entry) => entry.list.length > 0)
+        .filter((entry) => tierFilter === null || entry.tier === tierFilter),
+    [heroes, lane, tierFilter],
   );
   const shownTiers = tiersWithHeroes.slice(0, visibleTiers);
 
@@ -117,26 +120,48 @@ export default function TierListScreen() {
         </Text>
         {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
       </View>
-      <FilterChipBar
-        options={LANES}
-        value={lane}
-        onChange={setLane}
-        accessibilityLabel="فلترة حسب الدور"
-        trailing={
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
-            onPress={() => setCompact((v) => !v)}
-            style={styles.viewToggle}
-          >
-            <Ionicons
-              name={compact ? "grid-outline" : "reorder-four-outline"}
-              size={18}
-              color={theme.primary}
-            />
-          </TouchableOpacity>
-        }
-      />
+      {/* الفلترة بقت بوتوم شيت زي الأبطال والمعدات بالظبط: الدور والتيير،
+          والافتراضي «الكل» (طلب طارق 21 ديسمبر). */}
+      <View style={styles.filterRow}>
+        <View style={styles.filterCell}>
+          <CustomPicker
+            placeholder="الدور"
+            items={LANES.map((option) => ({
+              label: option,
+              value: option === "الكل" ? null : option,
+            }))}
+            selectedValue={lane === "الكل" ? null : lane}
+            onValueChange={(value) => setLane(value ?? "الكل")}
+            modalTitle="تصفية حسب الدور"
+            compact
+          />
+        </View>
+        <View style={styles.filterCell}>
+          <CustomPicker
+            placeholder="التيير"
+            items={[
+              { label: "الكل", value: null },
+              ...TIERS.map((tier) => ({ label: tier, value: tier as string | null })),
+            ]}
+            selectedValue={tierFilter}
+            onValueChange={(value) => setTierFilter(value)}
+            modalTitle="تصفية حسب التيير"
+            compact
+          />
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
+          onPress={() => setCompact((v) => !v)}
+          style={styles.viewToggle}
+        >
+          <Ionicons
+            name={compact ? "grid-outline" : "reorder-four-outline"}
+            size={18}
+            color={theme.primary}
+          />
+        </TouchableOpacity>
+      </View>
       {heroes.length === 0 && heroesStatus === "failed" ? (
         <LoadErrorState
           message="تعذر تحميل الأبطال. جرّب تاني."
@@ -248,6 +273,14 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       marginBottom: 6,
     },
+    filterRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 15,
+      marginBottom: 10,
+    },
+    filterCell: { flex: 1 },
     viewToggle: {
       width: 36,
       height: 36,
