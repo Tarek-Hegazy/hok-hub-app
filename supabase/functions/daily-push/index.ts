@@ -36,7 +36,11 @@ type PushType =
   | "spell"
   | "teams"
   | "events"
-  | "charge";
+  | "charge"
+  | "codes"
+  | "tier"
+  | "compare"
+  | "updates";
 
 const ALL_TYPES: PushType[] = [
   "hero",
@@ -46,6 +50,10 @@ const ALL_TYPES: PushType[] = [
   "teams",
   "events",
   "charge",
+  "codes",
+  "tier",
+  "compare",
+  "updates",
 ];
 
 // فترات الإرسال (بتوقيت القاهرة): صبح، بعد الضهر، مغرب، ليل.
@@ -237,6 +245,26 @@ Deno.serve(async (req) => {
     kind = "events";
     title = "في أحداث جديدة 🎯";
     body = "شوف الأحداث الجارية وشارك فيها";
+    deeplink = "Updates";
+  } else if (type === "codes") {
+    kind = "codes";
+    title = "أكواد جديدة 🎁";
+    body = "في أكواد استرداد — جرب حظك";
+    deeplink = "RedeemCodes";
+  } else if (type === "tier") {
+    kind = "events";
+    title = "شوف التير ليست 🏆";
+    body = "التير ليست اتحدثت — شوف مين طالع";
+    deeplink = "TierList";
+  } else if (type === "compare") {
+    kind = "events";
+    title = "قارن بيلدين ⚔️";
+    body = "قارن بين بيلدين وشوف الأنسب";
+    deeplink = "BuildCompare";
+  } else if (type === "updates") {
+    kind = "events";
+    title = "في جديد في هوك هب ✨";
+    body = "شوف آخر التحديثات والإضافات";
     deeplink = "Updates";
   } else if (type === "charge") {
     // الشحن: مواقع رسمية موثقة. النوع بيتحكم فيه تفضيل «الشركاء» الموجود.
