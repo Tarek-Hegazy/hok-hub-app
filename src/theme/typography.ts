@@ -3,12 +3,6 @@
 import { StyleSheet } from "react-native";
 
 const FONT_FAMILIES = {
-  Tajawal: {
-    regular: require("@expo-google-fonts/tajawal/Tajawal_400Regular.ttf"),
-    medium: require("@expo-google-fonts/tajawal/Tajawal_500Medium.ttf"),
-    semibold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
-    bold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
-  },
   Cairo: {
     regular: require("@expo-google-fonts/cairo/Cairo_400Regular.ttf"),
     medium: require("@expo-google-fonts/cairo/Cairo_500Medium.ttf"),
@@ -17,21 +11,18 @@ const FONT_FAMILIES = {
   },
 } as const;
 
-/** الخط المدمج — ده اللي بيشتغل لو مفيش خط مرفوع من لوحة الأدمن. */
-export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Tajawal";
+/** Select a family registered above; Alexandria is currently the bundled app family. */
+export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Cairo";
 export const APP_FONT_ASSETS = FONT_FAMILIES[APP_FONT_FAMILY];
 
-/**
- * أسماء العائلة ثابتة مهما كان مصدر الخط: المدمج أو ملف مرفوع من اللوحة.
- * كل الستايلات بتشير للأسماء دي، فتبديل الخط مش محتاج لمس أي شاشة.
- */
 export const APP_FONT = {
-  regular: "AppFont-Regular",
-  medium: "AppFont-Medium",
-  semibold: "AppFont-SemiBold",
-  bold: "AppFont-Bold",
+  regular: `${APP_FONT_FAMILY}-Regular`,
+  medium: `${APP_FONT_FAMILY}-Medium`,
+  semibold: `${APP_FONT_FAMILY}-SemiBold`,
+  bold: `${APP_FONT_FAMILY}-Bold`,
 } as const;
 
+/** Backward-compatible keys for profile fonts that map to the active app family. */
 export const APP_FONT_ALIASES = {
   // `useFonts` expects font assets here, not a registered family name string.
   "Orbitron-Bold": APP_FONT_ASSETS.bold,
