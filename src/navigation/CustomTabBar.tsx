@@ -120,7 +120,9 @@ const TAB_STRINGS: Record<string, string> = {
   "tab.home": "الرئيسية",
   "tab.events": "الأحداث",
   "tab.teams": "الفرق",
-  "tab.charge": "الشحن",
+  // مفتاح جديد للتاب بعد تحويله لـ«الشحن»: الصف القديم tab.charge في
+  // الداتابيز كان متغيّر لـ«الشركاء» فكان بيغلب الافتراضي.
+  "tab.topup": "الشحن",
   "tab.profile": "الحساب",
 };
 
@@ -220,7 +222,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
           theme={theme}
         />
         <TabBarButton
-          label={tabStrings["tab.charge"]}
+          label={tabStrings["tab.topup"]}
           iconName="diamond-outline"
           onPress={() => navigation.navigate("الشحن")}
           isFocused={state.index === 1}
