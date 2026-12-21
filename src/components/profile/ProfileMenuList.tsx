@@ -52,10 +52,12 @@ export default function ProfileMenuList({ theme }: Props) {
   );
   // اللوحة بتظهر بس لو فيه صلاحية واحدة على الأقل بتفتح كارت. صفر = مخفية.
   const permissionMap = usePermissionMap([...ADMIN_CARD_KEYS]);
-  // الأدمن بيشوف اللوحة دايمًا: البادج بيقول «إدارة» فالمستخدم مستني الزرار
-  // يظهر معاه. غير الأدمن لسه محكوم بالصلاحيات.
-  const isAdminAccount = String(accountType ?? "").trim().toUpperCase() === "ADMIN";
-  const showAdminPanel = isAdminAccount || hasAnyAdminCard(permissionMap);
+  // التاب بيظهر حسب نوع الحساب الفعلي من الداتابيز: أي نوع إداري (أدمن، مشرف،
+  // صانع محتوى، ستريمر، صاحب متجر) بيشوف لوحته، والمستخدم العادي مايشوفهاش.
+  // ولو النوع لسه ماوصلش، بنمشي على الصلاحيات.
+  const typeKey = String(accountType ?? "").trim().toUpperCase();
+  const isStaffAccount = typeKey !== "" && typeKey !== "USER" && typeKey !== "GUEST";
+  const showAdminPanel = isStaffAccount || hasAnyAdminCard(permissionMap);
   const strings = useUiStrings(PROFILE_STRINGS);
   const styles = createStyles(theme);
 
