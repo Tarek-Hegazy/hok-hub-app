@@ -144,6 +144,9 @@ export const HERO_LIST_COLUMNS = [
   "lane",
   "image_url",
   "full_image_url",
+  // نسخ WebP الداخلية: withWebpImages بيستبدل بيها الأصلي لما تكون موجودة.
+  "image_webp_url",
+  "full_image_webp_url",
   "tier",
   "difficulty",
   "hero_title",
