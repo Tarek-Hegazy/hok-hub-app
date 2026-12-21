@@ -765,8 +765,8 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     typeFormActions: { flexDirection: "row-reverse", gap: 8 },
-    colorRow: { flexDirection: "row-reverse", gap: 8 },
-    colorField: { flex: 1, gap: 4 },
+    colorRow: { flexDirection: "row-reverse", gap: 8, minWidth: 0 },
+    colorField: { flex: 1, minWidth: 0, gap: 4 },
     colorLabel: {
       fontFamily: APP_FONT.regular,
       fontSize: 11,
@@ -776,6 +776,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     colorInputWrap: {
       flexDirection: "row-reverse",
+      minWidth: 0,
       alignItems: "center",
       gap: 6,
       minHeight: MIN_TOUCH_TARGET - 6,
@@ -788,6 +789,7 @@ const createStyles = (theme: ThemeColors) =>
     colorSwatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: theme.border },
     colorInput: {
       flex: 1,
+      minWidth: 0,
       fontFamily: APP_FONT.regular,
       fontSize: 13,
       color: theme.textPrimary,
