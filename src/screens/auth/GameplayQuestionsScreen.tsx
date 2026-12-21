@@ -120,7 +120,7 @@ export default function GameplayQuestionsScreen() {
         <View style={styles.buttonsContainer}>
           <TouchableOpacity style={styles.button} onPress={handleFinish} disabled={loading}>
             {loading ? (
-              <ActivityIndicator color={theme.onPrimary} />
+              <ActivityIndicator color={theme.onPrimaryFill} />
             ) : (
               <Text style={styles.buttonText}>إنهاء وبدء التصفح</Text>
             )}
@@ -165,14 +165,14 @@ const createStyles = (theme: ThemeColors) =>
     button: {
       width: "100%",
       height: 50,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 4,
       justifyContent: "center",
       alignItems: "center",
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     backButton: {

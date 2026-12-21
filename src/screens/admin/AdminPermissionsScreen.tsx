@@ -443,7 +443,7 @@ export default function AdminPermissionsScreen() {
                     accessibilityRole="button"
                   >
                     {savingType ? (
-                      <ActivityIndicator size="small" color={theme.onPrimary} />
+                      <ActivityIndicator size="small" color={theme.onPrimaryFill} />
                     ) : (
                       <Text style={styles.typeSaveText}>إضافة النوع</Text>
                     )}
@@ -594,14 +594,14 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    modeChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    modeChipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     modeChipText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    modeChipTextActive: { color: theme.onPrimary },
+    modeChipTextActive: { color: theme.onPrimaryFill },
     sectionLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
@@ -647,11 +647,11 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       minHeight: MIN_TOUCH_TARGET,
       borderRadius: RADIUS.sm ?? 10,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
     },
-    typeSaveText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimary },
+    typeSaveText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimaryFill },
     typeCancel: {
       flex: 1,
       minHeight: MIN_TOUCH_TARGET,
@@ -672,14 +672,14 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     chipText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { color: theme.onPrimary },
+    chipTextActive: { color: theme.onPrimaryFill },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

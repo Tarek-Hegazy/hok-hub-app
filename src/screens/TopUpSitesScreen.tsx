@@ -71,7 +71,7 @@ export default function TopUpSitesScreen() {
         accessibilityLabel={`تصفح ${site.name} في المتصفح`}
       >
         <Text style={styles.browseText}>تصفح الآن</Text>
-        <Ionicons name="open-outline" size={15} color={theme.onPrimary} />
+        <Ionicons name="open-outline" size={15} color={theme.onPrimaryFill} />
       </TouchableOpacity>
     </View>
   );
@@ -155,9 +155,9 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
       alignItems: "center",
     },
-    segmentItemActive: { backgroundColor: theme.primary },
+    segmentItemActive: { backgroundColor: theme.primaryFill },
     segmentText: { fontFamily: APP_FONT.semibold, fontSize: 13, color: theme.sectionSubtitle },
-    segmentTextActive: { color: theme.onPrimary },
+    segmentTextActive: { color: theme.onPrimaryFill },
     list: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: 12 },
     hint: { fontFamily: APP_FONT.regular, fontSize: 11.5, color: theme.textMuted, textAlign: "right" },
     card: {
@@ -184,7 +184,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      backgroundColor: theme.primary + "1A",
+      backgroundColor: theme.primaryFill + "1A",
     },
     verifiedText: { fontFamily: APP_FONT.semibold, fontSize: 10, color: theme.primary },
     badges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginTop: 10 },
@@ -201,13 +201,13 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 12,
       minHeight: 44,
       borderRadius: 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
     },
-    browseText: { fontFamily: APP_FONT.bold, fontSize: 13.5, color: theme.onPrimary },
+    browseText: { fontFamily: APP_FONT.bold, fontSize: 13.5, color: theme.onPrimaryFill },
     emptyWrap: {
       flex: 1,
       alignItems: "center",

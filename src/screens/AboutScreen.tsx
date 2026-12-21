@@ -423,7 +423,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 7,
       minHeight: 40,
       borderRadius: RADIUS.pill,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       paddingHorizontal: SPACING.lg,
     },
     feedbackButtonText: {

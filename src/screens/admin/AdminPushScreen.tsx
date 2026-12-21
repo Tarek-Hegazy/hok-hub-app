@@ -538,7 +538,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.md,
       minHeight: 46,
       borderRadius: RADIUS.md ?? 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "center",
@@ -548,7 +548,7 @@ const createStyles = (theme: ThemeColors) =>
     // لون النص لازم يطابق خلفية الزرار: الخلفية `primary` فاللون `onPrimary`.
     // كان `onPrimaryFill` (اللون اللي ييجي فوق `primaryFill`) — في اللايت
     // الأسود على البني = مش مقروء، وفي الدارك كان بالصدفة صح.
-    sendButtonText: { fontFamily: APP_FONT.bold, fontSize: 15, color: theme.onPrimary },
+    sendButtonText: { fontFamily: APP_FONT.bold, fontSize: 15, color: theme.onPrimaryFill },
     resultCard: {
       marginTop: SPACING.md,
       borderWidth: 1,

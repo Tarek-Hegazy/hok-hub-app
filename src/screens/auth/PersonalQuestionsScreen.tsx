@@ -171,7 +171,7 @@ export default function PersonalQuestionsScreen() {
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.button} onPress={handleNext} disabled={loading}>
                 {loading ? (
-                  <ActivityIndicator color={theme.onPrimary} />
+                  <ActivityIndicator color={theme.onPrimaryFill} />
                 ) : (
                   <Text style={styles.buttonText}>التالي</Text>
                 )}
@@ -259,7 +259,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     genderSelected: {
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderColor: theme.primary,
     },
     pickerField: {
@@ -284,7 +284,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
     },
     genderButtonTextSelected: {
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
     },
     // ✨✨✨ الستايلات الجديدة هنا ✨✨✨
     buttonsContainer: {
@@ -295,14 +295,14 @@ const createStyles = (theme: ThemeColors) =>
     button: {
       width: "100%",
       height: 50,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 4,
       justifyContent: "center",
       alignItems: "center",
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     backButton: {

@@ -472,13 +472,13 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       backgroundColor: theme.surfaceElevated,
     },
-    kindChipSelected: { borderColor: theme.primary, backgroundColor: theme.primary },
+    kindChipSelected: { borderColor: theme.primary, backgroundColor: theme.primaryFill },
     kindChipText: {
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption,
       color: theme.textSecondary,
     },
-    kindChipTextSelected: { color: theme.onPrimary },
+    kindChipTextSelected: { color: theme.onPrimaryFill },
     preview: {
       width: "100%",
       aspectRatio: 1275 / 718,

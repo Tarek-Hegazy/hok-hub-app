@@ -309,7 +309,7 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.caption,
       color: theme.onPrimaryFill,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.xs,
       paddingHorizontal: 5,
       paddingVertical: 1,
@@ -349,12 +349,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    actionOn: { backgroundColor: theme.primary, borderColor: theme.primary },
+    actionOn: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     actionText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.caption,
       color: theme.primary,
       writingDirection: "rtl",
     },
-    actionTextOn: { color: theme.onPrimary },
+    actionTextOn: { color: theme.onPrimaryFill },
   });

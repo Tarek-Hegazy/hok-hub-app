@@ -338,7 +338,7 @@ const createStyles = (theme: ThemeColors) =>
       width: 9,
       height: 9,
       borderRadius: 5,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
     },
     costText: {
       fontFamily: APP_FONT.bold,

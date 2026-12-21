@@ -207,7 +207,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 9,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: theme.primary + "1A",
+      backgroundColor: theme.primaryFill + "1A",
       marginTop: 2,
     },
     stepNumberText: { fontFamily: APP_FONT.bold, fontSize: 10.5, color: theme.primary },

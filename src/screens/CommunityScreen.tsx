@@ -928,7 +928,7 @@ export default function CommunityScreen({ route }: Props) {
               {imageUri ? <Image source={{ uri: imageUri }} style={styles.preview} /> : null}
               <Pressable style={styles.saveButton} onPress={() => void saveEvent()} disabled={busy}>
                 {busy ? (
-                  <ActivityIndicator color={theme.onPrimary} />
+                  <ActivityIndicator color={theme.onPrimaryFill} />
                 ) : (
                   <Text style={styles.createText}>حفظ</Text>
                 )}
@@ -972,7 +972,7 @@ export default function CommunityScreen({ route }: Props) {
             </Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>
               {busy ? (
-                <ActivityIndicator color={theme.onPrimary} />
+                <ActivityIndicator color={theme.onPrimaryFill} />
               ) : (
                 <Text style={styles.createText}>حفظ المشاركة</Text>
               )}
@@ -1313,7 +1313,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderRadius: RADIUS.chip,
       borderWidth: 1,
       borderColor: theme.primary + "66",
-      backgroundColor: theme.primary + "14",
+      backgroundColor: theme.primaryFill + "14",
     },
     ghostButtonText: {
       fontSize: TYPE.caption,
@@ -1351,7 +1351,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderWidth: 1,
     },
     badgeOnImage: { backgroundColor: theme.inkPill, borderColor: theme.goldRim },
-    badgePlain: { backgroundColor: theme.primary + "1A", borderColor: theme.primary + "33" },
+    badgePlain: { backgroundColor: theme.primaryFill + "1A", borderColor: theme.primary + "33" },
     badgeText: { ...CHIP, fontSize: 9, lineHeight: 12 },
     evLabel: {
       fontSize: TYPE.caption,
@@ -1361,7 +1361,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       overflow: "hidden",
       color: theme.primary,
       fontFamily: APP_FONT.bold,
-      backgroundColor: theme.primary + "1A",
+      backgroundColor: theme.primaryFill + "1A",
       borderWidth: 1,
       borderColor: theme.primary + "33",
     },

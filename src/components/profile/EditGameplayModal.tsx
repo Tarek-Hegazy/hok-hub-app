@@ -197,12 +197,12 @@ const createStyles = (theme: ThemeColors) =>
       flex: 1,
       borderRadius: RADIUS.sm,
       paddingVertical: 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
     },
     confirmButtonText: {
       ...TYPOGRAPHY.button,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     cancelButton: {

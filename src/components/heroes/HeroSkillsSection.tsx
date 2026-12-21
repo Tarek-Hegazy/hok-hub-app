@@ -208,7 +208,7 @@ export default function HeroSkillsSection({ skills }: Props) {
               }}
               style={styles.videoButton}
             >
-              <Ionicons name="play-circle" size={19} color={theme.onPrimary} />
+              <Ionicons name="play-circle" size={19} color={theme.onPrimaryFill} />
               <Text style={styles.videoButtonText}>فيديو المهارة</Text>
             </TouchableOpacity>
           )}
@@ -489,12 +489,12 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 12,
       // زرار «فيديو المهارة» يفضل على الشمال وبعرض محتواه زي ما هو.
       alignSelf: "flex-start",
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.chip,
       paddingHorizontal: 14,
       paddingVertical: 9,
     },
-    videoButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    videoButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     videoOverlay: {
       flex: 1,
       backgroundColor: "rgba(0,0,0,0.88)",

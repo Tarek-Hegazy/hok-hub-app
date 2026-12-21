@@ -57,7 +57,7 @@ export default function CountryPicker({
                     {allLabel}
                   </Text>
                   {!selected ? (
-                    <Ionicons name="checkmark" size={18} color={theme.onPrimary} />
+                    <Ionicons name="checkmark" size={18} color={theme.onPrimaryFill} />
                   ) : null}
                 </TouchableOpacity>
               ) : null
@@ -72,7 +72,7 @@ export default function CountryPicker({
                   <Text style={[styles.rowText, active && styles.rowTextActive]}>
                     {item.flag} {item.name}
                   </Text>
-                  {active ? <Ionicons name="checkmark" size={18} color={theme.onPrimary} /> : null}
+                  {active ? <Ionicons name="checkmark" size={18} color={theme.onPrimaryFill} /> : null}
                 </TouchableOpacity>
               );
             }}
@@ -128,14 +128,14 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       marginBottom: 8,
     },
-    rowActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    rowActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     rowText: {
       ...TYPOGRAPHY.body,
       color: theme.textPrimary,
       fontFamily: APP_FONT.semibold,
       textAlign: "right",
     },
-    rowTextActive: { color: theme.onPrimary },
+    rowTextActive: { color: theme.onPrimaryFill },
     closeButton: {
       marginHorizontal: 16,
       minHeight: 46,

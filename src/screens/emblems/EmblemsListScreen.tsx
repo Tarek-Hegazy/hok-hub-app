@@ -180,14 +180,14 @@ export default function EmblemsListScreen() {
                     {
                       // على تعبئة زرقا: نفس منطق onError/onSuccess — غامق في
                       // اللايت وأبيض في الدارك، عشان التباين يفضل مقروء.
-                      backgroundColor: selectedArcanaTab === "blue" ? theme.onPrimary : theme.info,
+                      backgroundColor: selectedArcanaTab === "blue" ? theme.onPrimaryFill : theme.info,
                     },
                   ]}
                 />
                 <Text
                   style={[
                     styles.tabText,
-                    selectedArcanaTab === "blue" && { color: theme.onPrimary },
+                    selectedArcanaTab === "blue" && { color: theme.onPrimaryFill },
                   ]}
                 >
                   أزرق

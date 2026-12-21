@@ -249,7 +249,7 @@ export default function UsernameScreen() {
         >
           <ImageWithFallback uri={avatarUrl} style={styles.avatar} contentFit="cover" />
           <View style={styles.cameraIconContainer}>
-            <Ionicons name="camera-outline" size={24} color={theme.onPrimary} />
+            <Ionicons name="camera-outline" size={24} color={theme.onPrimaryFill} />
           </View>
         </TouchableOpacity>
 
@@ -337,7 +337,7 @@ const createStyles = (theme: ThemeColors) =>
     button: {
       width: "100%",
       height: 50,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 4,
       justifyContent: "center",
       alignItems: "center",
@@ -345,7 +345,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: {
       ...TYPOGRAPHY.h3,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     errorInput: {

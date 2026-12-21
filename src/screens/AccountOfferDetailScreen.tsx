@@ -285,10 +285,10 @@ export default function AccountOfferDetailScreen() {
                     onPress={() => void confirmApprove()}
                   >
                     {approving ? (
-                      <ActivityIndicator size="small" color={theme.onPrimary} />
+                      <ActivityIndicator size="small" color={theme.onPrimaryFill} />
                     ) : (
                       <>
-                        <Ionicons name="checkmark" size={18} color={theme.onPrimary} />
+                        <Ionicons name="checkmark" size={18} color={theme.onPrimaryFill} />
                         <Text style={styles.actionButtonText}>قبول ونشر</Text>
                       </>
                     )}
@@ -306,7 +306,7 @@ export default function AccountOfferDetailScreen() {
                 style={[styles.actionButton, styles.editButton]}
                 onPress={() => navigation.navigate("AccountOfferForm")}
               >
-                <Ionicons name="create-outline" size={18} color={theme.onPrimary} />
+                <Ionicons name="create-outline" size={18} color={theme.onPrimaryFill} />
                 <Text style={styles.actionButtonText}>تعديل العرض</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -488,13 +488,13 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 48,
       borderRadius: 13,
     },
-    editButton: { backgroundColor: theme.primary },
+    editButton: { backgroundColor: theme.primaryFill },
     deleteButton: { backgroundColor: theme.error },
     actionButtonText: {
       ...TYPOGRAPHY.button,
       fontSize: 14,
       lineHeight: 20,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     emptyText: { ...TYPOGRAPHY.bodySmall, color: theme.textMuted },

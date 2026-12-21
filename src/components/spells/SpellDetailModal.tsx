@@ -307,7 +307,7 @@ const createStyles = (theme: ThemeColors) =>
       width: 5,
       height: 5,
       borderRadius: 2.5,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       marginTop: 8,
     },
     bulletText: {

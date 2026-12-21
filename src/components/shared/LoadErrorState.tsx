@@ -42,7 +42,7 @@ export default function LoadErrorState({ message, onRetry, offline }: Props) {
         {/* onPrimaryFill (#1A1408) على خلفية primary (#815820) = 2.92:1 في
             الوضع الفاتح — نص بني على بيج غامق مش مقروء. onPrimary بيقرا
             6.27:1 فاتح و10.8:1 غامق. */}
-        <Ionicons name="refresh-outline" size={16} color={theme.onPrimary} />
+        <Ionicons name="refresh-outline" size={16} color={theme.onPrimaryFill} />
         <Text style={styles.retryText}>إعادة المحاولة</Text>
       </TouchableOpacity>
     </View>
@@ -76,7 +76,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.md,
       borderWidth: BORDER.hairline,
       borderColor: theme.primary,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
     },
-    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    retryText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
   });

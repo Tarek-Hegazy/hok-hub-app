@@ -364,7 +364,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.whatsapp, // (لون الواتساب من الثيم)
     },
     appButton: {
-      backgroundColor: theme.primary, // (اللون الأساسي من الثيم)
+      backgroundColor: theme.primaryFill, // (اللون الأساسي من الثيم)
     },
     whatsappButtonText: {
       ...TYPOGRAPHY.bodySmall,
@@ -377,7 +377,7 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.bodySmall,
       fontSize: 13,
       lineHeight: 19,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold, // 🔹 (الفونت البولد)
     },
   });

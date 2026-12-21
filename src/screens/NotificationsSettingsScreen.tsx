@@ -322,7 +322,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: 12,
       borderWidth: 1,
       borderColor: theme.primary + "44",
-      backgroundColor: theme.primary + "0F",
+      backgroundColor: theme.primaryFill + "0F",
       marginBottom: 8,
     },
     groupLabel: {

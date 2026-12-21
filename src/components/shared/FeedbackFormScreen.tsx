@@ -197,7 +197,7 @@ export default function FeedbackFormScreen({
             accessibilityRole="button"
           >
             {submitting ? (
-              <ActivityIndicator color={theme.onPrimary} />
+              <ActivityIndicator color={theme.onPrimaryFill} />
             ) : (
               <Text
                 style={[
@@ -228,13 +228,13 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    categoryChipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     categoryChipText: {
       ...TYPOGRAPHY.bodySmall,
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
     },
-    categoryChipTextActive: { color: theme.onPrimary },
+    categoryChipTextActive: { color: theme.onPrimaryFill },
     flex: { flex: 1 },
     content: { padding: 20, gap: 10 },
     title: { ...TYPOGRAPHY.h2, color: theme.textPrimary, textAlign: "right" },
@@ -272,9 +272,9 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 8,
       paddingHorizontal: 20,
       borderRadius: RADIUS.chip,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
     },
     disabledButton: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
     submitTextDisabled: { color: theme.textMuted },
-    submitText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    submitText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
   });

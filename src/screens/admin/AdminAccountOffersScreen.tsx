@@ -212,10 +212,10 @@ export default function AdminAccountOffersScreen() {
                     onPress={() => void approve(item)}
                   >
                     {busyId === item.id ? (
-                      <ActivityIndicator size="small" color={theme.onPrimary} />
+                      <ActivityIndicator size="small" color={theme.onPrimaryFill} />
                     ) : (
                       <>
-                        <Ionicons name="checkmark" size={16} color={theme.onPrimary} />
+                        <Ionicons name="checkmark" size={16} color={theme.onPrimaryFill} />
                         <Text style={styles.approveText}>قبول ونشر</Text>
                       </>
                     )}
@@ -268,7 +268,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       backgroundColor: theme.surface,
     },
-    tabActive: { borderColor: theme.primary, backgroundColor: theme.primary + "1A" },
+    tabActive: { borderColor: theme.primary, backgroundColor: theme.primaryFill + "1A" },
     tabText: {
       fontFamily: APP_FONT.regular,
       fontSize: 13,
@@ -319,8 +319,8 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       gap: 6,
     },
-    approve: { backgroundColor: theme.primary },
-    approveText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimary },
+    approve: { backgroundColor: theme.primaryFill },
+    approveText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimaryFill },
     danger: { backgroundColor: theme.error },
     dangerText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onError },
   });

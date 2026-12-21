@@ -143,7 +143,7 @@ export default function NameActionsModal({
             { backgroundColor: theme.primary, opacity: canSave ? 1 : 0.45 },
           ]}
         >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>حفظ</Text>
+          <Text style={[styles.buttonText, { color: theme.onPrimaryFill }]}>حفظ</Text>
         </Pressable>
       </View>
     </BottomSheet>

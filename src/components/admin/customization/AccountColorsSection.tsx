@@ -426,7 +426,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                 accessibilityLabel="حفظ ألوان الحسابات"
               >
                 {saving ? (
-                  <ActivityIndicator color={theme.onPrimary} size="small" />
+                  <ActivityIndicator color={theme.onPrimaryFill} size="small" />
                 ) : (
                   <Text style={styles.saveButtonText}>حفظ</Text>
                 )}
@@ -550,13 +550,13 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 40,
       minWidth: 88,
       borderRadius: RADIUS.pill,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: SPACING.md,
     },
     saveButtonDisabled: { opacity: 0.5 },
-    saveButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    saveButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     resetButton: {
       minHeight: 40,
       borderRadius: RADIUS.pill,

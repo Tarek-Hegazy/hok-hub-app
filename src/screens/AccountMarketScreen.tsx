@@ -125,7 +125,7 @@ const PendingOfferCard = ({ offer }: { offer: AccountOffer }) => {
         />
         <View style={styles.pendingOverlay} pointerEvents="none">
           <View style={styles.pendingChip}>
-            <Ionicons name="time-outline" size={13} color={theme.onPrimary} />
+            <Ionicons name="time-outline" size={13} color={theme.onPrimaryFill} />
             <Text style={styles.pendingChipText}>قيد المراجعة</Text>
           </View>
         </View>
@@ -593,7 +593,7 @@ export default function AccountMarketScreen() {
         onPress={onFabPress}
         activeOpacity={0.9}
       >
-        <Ionicons name={myOfferId ? "create-outline" : "add"} size={22} color={theme.onPrimary} />
+        <Ionicons name={myOfferId ? "create-outline" : "add"} size={22} color={theme.onPrimaryFill} />
         <Text style={styles.fabText}>{myOfferId ? "تعديل عرضي" : "إضافة حسابي"}</Text>
       </TouchableOpacity>
 
@@ -761,11 +761,11 @@ const createStyles = (theme: ThemeColors) =>
       flex: 2,
       minHeight: 50,
       borderRadius: 12,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
     },
-    sheetApplyText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    sheetApplyText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     listGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 10 },
     listItem: {
       flexDirection: "row-reverse",
@@ -798,7 +798,7 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 999,
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -806,7 +806,7 @@ const createStyles = (theme: ThemeColors) =>
     pendingChipText: {
       fontFamily: APP_FONT.bold,
       fontSize: 12,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
     // السطر ده زيادة على كارت العرض العادي، فبقى سطر واحد صغير مقصوص بـellipsis
@@ -836,7 +836,7 @@ const createStyles = (theme: ThemeColors) =>
       // The owner pill owns the right corner; the mockup puts "عرضي" on the
       // opposite one, and `start` collided with it under RTL.
       left: 8,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 10,
       paddingHorizontal: 7,
       paddingVertical: 1,
@@ -855,7 +855,7 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.chip,
       fontSize: 11,
       lineHeight: 15,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
     },
     // flex:1 + المسافة السفلية الثابتة: الكارتين في نفس الصف بيتمددوا لنفس الطول،
@@ -920,8 +920,8 @@ const createStyles = (theme: ThemeColors) =>
       minHeight: 48,
       paddingHorizontal: 16,
       borderRadius: 24,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       elevation: 6,
     },
-    fabText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    fabText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
   });

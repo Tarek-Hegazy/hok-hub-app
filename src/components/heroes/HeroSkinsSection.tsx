@@ -79,7 +79,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
             >
               <Text
                 style={{
-                  color: tab === key ? theme.onPrimary : theme.textSecondary,
+                  color: tab === key ? theme.onPrimaryFill : theme.textSecondary,
                   fontFamily: APP_FONT.semibold,
                   fontSize: 13,
                 }}
@@ -198,8 +198,8 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
               borderRadius: RADIUS.pill,
             }}
           >
-            <Ionicons name="download-outline" size={19} color={theme.onPrimary} />
-            <Text style={{ color: theme.onPrimary, fontFamily: APP_FONT.bold, fontSize: 14 }}>
+            <Ionicons name="download-outline" size={19} color={theme.onPrimaryFill} />
+            <Text style={{ color: theme.onPrimaryFill, fontFamily: APP_FONT.bold, fontSize: 14 }}>
               تحميل
             </Text>
           </TouchableOpacity>

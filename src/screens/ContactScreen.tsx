@@ -595,14 +595,14 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    categoryChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    categoryChipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     categoryText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.label,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    categoryTextActive: { color: theme.onPrimary },
+    categoryTextActive: { color: theme.onPrimaryFill },
     messageHead: {
       flexDirection: "row-reverse",
       alignItems: "center",

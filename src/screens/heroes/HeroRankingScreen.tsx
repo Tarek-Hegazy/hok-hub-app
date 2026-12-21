@@ -320,7 +320,7 @@ export default function HeroRankingScreen() {
             style={styles.voteNow}
             onPress={() => navigation.navigate("HeroesList")}
           >
-            <Ionicons name="heart" size={20} color={theme.onPrimary} />
+            <Ionicons name="heart" size={20} color={theme.onPrimaryFill} />
             <Text style={styles.voteNowText}>صوّت الآن</Text>
           </TouchableOpacity>
         ) : (
@@ -328,7 +328,7 @@ export default function HeroRankingScreen() {
             style={styles.voteNow}
             onPress={() => navigation.navigate("Auth" as never)}
           >
-            <Ionicons name="log-in-outline" size={20} color={theme.onPrimary} />
+            <Ionicons name="log-in-outline" size={20} color={theme.onPrimaryFill} />
             <Text style={styles.voteNowText}>سجّل دخول عشان تصوّت</Text>
           </TouchableOpacity>
         )}
@@ -417,8 +417,8 @@ const createStyles = (theme: ThemeColors) =>
       gap: SPACING.sm,
       padding: SPACING.md,
       borderRadius: RADIUS.pill,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       marginTop: SPACING.sm,
     },
-    voteNowText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    voteNowText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
   });

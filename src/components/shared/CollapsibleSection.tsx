@@ -111,7 +111,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       borderRadius: RADIUS.pill,
 
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
     },
 
     title: {

@@ -406,7 +406,7 @@ export default function AccountSettingsScreen() {
               <Ionicons
                 name={item.icon}
                 size={12}
-                color={active ? theme.onPrimary : theme.textSecondary}
+                color={active ? theme.onPrimaryFill : theme.textSecondary}
               />
               <Text numberOfLines={1} style={[styles.tabLabel, active && styles.tabLabelActive]}>
                 {item.label}
@@ -561,9 +561,9 @@ const createStyles = (theme: ThemeColors) =>
       gap: 3,
       paddingHorizontal: 4,
     },
-    tabActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    tabActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     tabLabel: { ...TYPOGRAPHY.caption, fontSize: 10.5, color: theme.textSecondary, flexShrink: 0 },
-    tabLabelActive: { color: theme.onPrimary },
+    tabLabelActive: { color: theme.onPrimaryFill },
     content: { padding: SPACING.lg, gap: SPACING.md },
     tabBody: { gap: SPACING.md },
     card: {

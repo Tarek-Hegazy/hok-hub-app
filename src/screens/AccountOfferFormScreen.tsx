@@ -410,7 +410,7 @@ export default function AccountOfferFormScreen() {
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color={theme.onPrimary} />
+            <ActivityIndicator color={theme.onPrimaryFill} />
           ) : (
             <Text style={styles.saveButtonText}>{existing ? "حفظ التعديلات" : "نشر العرض"}</Text>
           )}
@@ -451,12 +451,12 @@ const createStyles = (theme: ThemeColors) =>
       position: "absolute",
       top: 6,
       start: 6,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 8,
       paddingHorizontal: 6,
       paddingVertical: 1,
     },
-    coverBadgeText: { ...TYPOGRAPHY.caption, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    coverBadgeText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     thumbRemove: {
       position: "absolute",
       top: 6,
@@ -505,9 +505,9 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       backgroundColor: theme.surface,
     },
-    chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
     chipText: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary },
-    chipTextActive: { color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    chipTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     sectionEditor: { gap: 6, marginTop: 6 },
     sectionHeaderRow: { flexDirection: "row-reverse", gap: 8, alignItems: "center" },
     sectionTitleInput: { flex: 1 },
@@ -538,12 +538,12 @@ const createStyles = (theme: ThemeColors) =>
     saveButton: {
       minHeight: 54,
       borderRadius: 14,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
       marginTop: 20,
       paddingHorizontal: 24,
     },
     saveButtonDisabled: { opacity: 0.6 },
-    saveButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimary, fontFamily: APP_FONT.bold },
+    saveButtonText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
   });

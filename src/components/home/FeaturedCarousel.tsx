@@ -604,7 +604,7 @@ const createStyles = (
       position: "absolute",
       top: SPACING.md,
       right: SPACING.md,
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.pill,
       paddingHorizontal: SPACING.md,
       paddingVertical: 4,
@@ -612,7 +612,7 @@ const createStyles = (
 
     badgeText: {
       ...TYPOGRAPHY.badge,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
     },
 
     content: {
@@ -644,6 +644,6 @@ const createStyles = (
 
     buttonText: {
       ...TYPOGRAPHY.button,
-      color: theme.onPrimary,
+      color: theme.onPrimaryFill,
     },
   });

@@ -435,7 +435,7 @@ export default function TeamsScreen() {
             ) : null}
             {!myTeamId ? (
               <TouchableOpacity style={styles.createButton} onPress={() => openForm()}>
-                <Ionicons name="add" size={16} color={theme.onPrimary} />
+                <Ionicons name="add" size={16} color={theme.onPrimaryFill} />
                 <Text style={styles.createText}>إنشاء فريق</Text>
               </TouchableOpacity>
             ) : null}
@@ -489,7 +489,7 @@ export default function TeamsScreen() {
           <Ionicons
             name="chevron-down"
             size={13}
-            color={countryFilter ? theme.onPrimary : theme.primary}
+            color={countryFilter ? theme.onPrimaryFill : theme.primary}
           />
         </TouchableOpacity>
       </View>
@@ -762,7 +762,7 @@ export default function TeamsScreen() {
               disabled={saving}
             >
               {saving ? (
-                <ActivityIndicator color={theme.onPrimary} />
+                <ActivityIndicator color={theme.onPrimaryFill} />
               ) : (
                 <Text style={styles.saveText}>{editing ? "حفظ التعديل" : "إنشاء الفريق"}</Text>
               )}
@@ -948,7 +948,7 @@ const createStyles = (theme: ThemeColors) =>
     pickerFieldText: { ...TYPOGRAPHY.body, color: theme.textPrimary, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-    chipActive: { backgroundColor: theme.primary + "21", borderColor: theme.primary + "6B" },
+    chipActive: { backgroundColor: theme.primaryFill + "21", borderColor: theme.primary + "6B" },
     chipText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     chipTextActive: { color: theme.primary },
     list: { paddingHorizontal: 15, paddingTop: 8, gap: 10, paddingBottom: 110 },
@@ -993,7 +993,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
       fontFamily: APP_FONT.bold,
       color: theme.primary,
-      backgroundColor: theme.primary + "21",
+      backgroundColor: theme.primaryFill + "21",
       borderWidth: 1,
       borderColor: theme.primary + "66",
     },
@@ -1069,13 +1069,13 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     saveButton: {
-      backgroundColor: theme.primary,
+      backgroundColor: theme.primaryFill,
       borderRadius: 12,
       minHeight: 50,
       alignItems: "center",
       justifyContent: "center",
     },
-    saveText: { ...TYPOGRAPHY.button, color: theme.onPrimary },
+    saveText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
     cancelButton: { minHeight: 46, alignItems: "center", justifyContent: "center" },
     cancelText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
     requestsButton: {
@@ -1120,7 +1120,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.primary + "61",
       borderRadius: 999,
-      backgroundColor: theme.primary + "1A",
+      backgroundColor: theme.primaryFill + "1A",
     },
     sentText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
     imagePick: {
@@ -1152,7 +1152,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    tabButtonActive: { backgroundColor: theme.primary + "24", borderColor: theme.primary + "80" },
+    tabButtonActive: { backgroundColor: theme.primaryFill + "24", borderColor: theme.primary + "80" },
     tabText: { fontSize: TYPE.body, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     tabTextActive: { color: theme.primary },
     editIcon: {
@@ -1185,7 +1185,7 @@ const createStyles = (theme: ThemeColors) =>
     metaSep: { fontSize: TYPE.caption, color: theme.textMuted },
     roleChipWant: {
       color: theme.primary,
-      backgroundColor: theme.primary + "1A",
+      backgroundColor: theme.primaryFill + "1A",
       borderColor: theme.primary + "52",
     },
     cardFoot: {

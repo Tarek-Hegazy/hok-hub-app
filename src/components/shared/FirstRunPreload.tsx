@@ -440,7 +440,7 @@ const createStyles = (theme: ThemeColors) =>
       overflow: "hidden",
       marginTop: SPACING.xs,
     },
-    fill: { height: "100%", borderRadius: RADIUS.pill, backgroundColor: theme.primary },
+    fill: { height: "100%", borderRadius: RADIUS.pill, backgroundColor: theme.primaryFill },
     counter: {
       fontFamily: APP_FONT.medium,
       fontSize: 12,

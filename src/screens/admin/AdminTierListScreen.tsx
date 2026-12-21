@@ -381,7 +381,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     tierChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textSecondary },
-    tierChipTextActive: { color: theme.onPrimary },
+    tierChipTextActive: { color: theme.onPrimaryFill },
     releaseButton: {
       flexDirection: "row-reverse",
       alignItems: "center",
