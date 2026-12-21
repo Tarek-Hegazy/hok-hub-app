@@ -113,7 +113,9 @@ export default function ImageWithFallback({
         // expo-image's web build can leave its placeholder layer on top of the
         // real image (stuck cross-dissolve), so the fade-in only runs on native.
         placeholder={Platform.OS === "web" ? undefined : placeholderImage}
-        cachePolicy="memory-disk"
+        // noCache (صور الأزياء/السكنات): الرام بس، مش الديسك — الصورة بتتعرض
+        // مرة في الشاشة ومش محتاجين نسخة دائمة منها على الجهاز.
+        cachePolicy={noCache ? "memory" : "memory-disk"}
         transition={Platform.OS === "web" ? 0 : 300}
         onLoad={() => {
           // أي صورة اتعرّضت بنجاح بتتحفظ محليًا (على الموبايل) عشان تفضل أوفلاين.
