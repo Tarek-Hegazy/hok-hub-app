@@ -905,7 +905,7 @@ export default function TeamsScreen() {
         selected={countryFilter}
         onSelect={setCountryFilter}
         onClose={() => setFilterPickerOpen(false)}
-        title="تصفية"
+        title="تصفية الفرق حسب الدولة"
         allowAll
         allLabel="كل الدول"
       />
