@@ -25,7 +25,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { CACHE_KEYS } from "../../lib/offlineCache";
 import { refreshVersionedCache } from "../../lib/datasetVersion";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import type { AppDispatch } from "../../store/store";
+import { store, type AppDispatch } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { fetchSections } from "../../store/slices/sectionsSlice";
 import { fetchCarousel } from "../../store/slices/carouselSlice";
@@ -35,7 +35,8 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice";
 import { fetchSpells } from "../../store/slices/spellsSlice";
 import { fetchEmblems } from "../../store/slices/emblemsSlice";
 import { fetchTalents } from "../../store/slices/talentsSlice";
-import { prefetchFirstRunImages } from "../../lib/firstRunImages";
+import { prefetchHeroDetails } from "../../store/slices/heroesSlice";
+import { prefetchImageSection } from "../../lib/firstRunImages";
 
 /** المفتاح اللي معناه «التحميل الأول خلص بالكامل». */
 export const FIRST_RUN_DONE_KEY = "hok-cache:first-run-done:v1";
@@ -45,20 +46,19 @@ const FIRST_RUN_STEPS_KEY = "hok-cache:first-run-steps:v1";
  * سقف زمن المودال: لو الخطوات ما خلصتش في المدة دي، المودال بيقفل والتطبيق
  * بيفتح باللي وصل، والباقي بيكمّل في الخلفية. ممنوع أي خطوة تحبس المستخدم.
  */
-const PRELOAD_DEADLINE_MS = 10000;
+const PRELOAD_DEADLINE_MS = 240000;
 
 interface PreloadStep {
   id: string;
   label: string;
-  run: (dispatch: AppDispatch) => Promise<void>;
+  /** onProgress: نسبة تقدّم داخل البند نفسه (٠ إلى ١). */
+  run: (dispatch: AppDispatch, onProgress: (fraction: number) => void) => Promise<void>;
 }
 
 const PRELOAD_STEPS: PreloadStep[] = [
   {
-    // خطوة واحدة للأقسام: الأقسام + الكاروسيل + خلاصة التحديثات + بيانات
-    // مقارنة المعدات — كلها نص خفيف.
     id: "sections",
-    label: "الأقسام",
+    label: "الأقسام — معلومات",
     run: async (dispatch) => {
       await dispatch(fetchSections(null)).unwrap();
       await dispatch(fetchCarousel(null)).unwrap();
@@ -79,37 +79,103 @@ const PRELOAD_STEPS: PreloadStep[] = [
     },
   },
   {
+    id: "images:carousel",
+    label: "الأقسام — صور",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("carousel", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
     id: "heroes",
-    label: "أسماء الأبطال",
+    label: "الأبطال — معلومات",
     run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()),
   },
   {
-    // بيانات المراجع كاملة: المعدات والتعويذات والأركانا والتعويدات — كلها
-    // بتتحفظ في redux-persist، فبعد أول فتح التطبيق بيفتح أوفلاين بكل حاجة.
-    id: "reference",
-    label: "المعدات والتعويذات والأركانا",
+    id: "images:heroes",
+    label: "الأبطال — صور",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("heroes", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
+    id: "equipment",
+    label: "المعدات — معلومات",
+    run: async (dispatch) => void (await dispatch(fetchEquipment(null)).unwrap()),
+  },
+  {
+    id: "images:equipment",
+    label: "المعدات — صور",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("equipment", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
+    id: "spells",
+    label: "التعويذات — معلومات",
+    run: async (dispatch) => void (await dispatch(fetchSpells(null)).unwrap()),
+  },
+  {
+    id: "images:spells",
+    label: "التعويذات — صور",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("spells", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
+    id: "emblems",
+    label: "الأركانا — معلومات",
+    run: async (dispatch) => void (await dispatch(fetchEmblems(null)).unwrap()),
+  },
+  {
+    id: "images:emblems",
+    label: "الأركانا — صور",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("emblems", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
+    id: "talents",
+    label: "الأركانا — تعويذات",
     run: async (dispatch) => {
-      await dispatch(fetchEquipment(null)).unwrap();
-      await dispatch(fetchSpells(null)).unwrap();
-      await dispatch(fetchEmblems(null)).unwrap();
       void dispatch(fetchTalents(null))
         .unwrap()
         .catch(() => undefined);
     },
   },
   {
-    // صور القوايم الأساسية ورا شاشة التحميل، عشان التطبيق يبقى كامل أوفلاين
-    // بعد أول فتحة. صور التفاصيل الكبيرة بتكمّل في الخلفية بعد كده.
-    id: "images",
-    label: "صور الأبطال والمعدات",
-    run: async () => {
-      await prefetchFirstRunImages();
+    id: "images:arcana",
+    label: "الأركانا — صور التعويذات",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("arcana", (done, total) => onProgress(total ? done / total : 1));
     },
   },
   {
-    id: "events",
-    label: "الأحداث",
-    run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()),
+    // مهارات كل بطل وأسلوب اللعب بييجوا من تفاصيل الأبطال — أثقل خطوة بيانات.
+    id: "heroDetails",
+    label: "الأبطال — مهارات وأسلوب لعب",
+    run: async (dispatch, onProgress) => {
+      const ids = (store.getState().heroes.data ?? []).map((hero) => String(hero.id));
+      const BATCH = 10;
+      for (let index = 0; index < ids.length; index += BATCH) {
+        await dispatch(prefetchHeroDetails(ids.slice(index, index + BATCH)));
+        onProgress(Math.min(1, (index + BATCH) / Math.max(1, ids.length)));
+      }
+      onProgress(1);
+    },
+  },
+  {
+    id: "images:heroFull",
+    label: "الأبطال — صور كبيرة",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("heroFull", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
+  {
+    id: "images:skills",
+    label: "الأبطال — صور المهارات",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("skills", (done, total) => onProgress(total ? done / total : 1));
+    },
   },
   {
     id: "codes",
@@ -129,6 +195,18 @@ const PRELOAD_STEPS: PreloadStep[] = [
       });
     },
   },
+  {
+    id: "events",
+    label: "الأحداث",
+    run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()),
+  },
+  {
+    id: "images:profile",
+    label: "صورة البروفايل",
+    run: async (_dispatch, onProgress) => {
+      await prefetchImageSection("profile", (done, total) => onProgress(total ? done / total : 1));
+    },
+  },
 ];
 
 type Phase = "idle" | "running" | "done" | "partial";
@@ -141,6 +219,8 @@ export default function FirstRunPreload() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [currentLabel, setCurrentLabel] = useState(PRELOAD_STEPS[0].label);
   const [completed, setCompleted] = useState(0);
+  // تقدّم البند الحالي (٠ إلى ١) — بيخلّي الشريط يتحرك جوه البند مش بس بين البنود.
+  const [stepFraction, setStepFraction] = useState(0);
   const startedRef = useRef(false);
   const fade = useRef(new Animated.Value(0)).current;
 
@@ -171,10 +251,12 @@ export default function FirstRunPreload() {
         break;
       }
       setCurrentLabel(step.label);
+      setStepFraction(0);
       try {
-        // كل خطوة مسموح لها بالمتبقي من الـ١٠ ثواني بس.
         await Promise.race([
-          step.run(dispatch),
+          step.run(dispatch, (fraction) => {
+            if (Number.isFinite(fraction)) setStepFraction(Math.max(0, Math.min(1, fraction)));
+          }),
           new Promise((_resolve, reject) =>
             setTimeout(() => reject(new Error("preload-timeout")), remaining),
           ),
@@ -205,7 +287,7 @@ export default function FirstRunPreload() {
         for (const step of PRELOAD_STEPS) {
           if (done[step.id]) continue;
           try {
-            await step.run(dispatch);
+            await step.run(dispatch, () => undefined);
             done[step.id] = true;
             try {
               await AsyncStorage.setItem(FIRST_RUN_STEPS_KEY, JSON.stringify(done));
@@ -272,14 +354,15 @@ export default function FirstRunPreload() {
   if (phase === "idle") return null;
 
   const total = PRELOAD_STEPS.length;
-  const progress = Math.min(1, completed / total);
+  const progress = Math.min(1, (completed + (phase === "running" ? stepFraction : 0)) / total);
+  const currentIndex = Math.min(total, completed + 1);
 
   return (
     <Animated.View style={[styles.overlay, { opacity: fade }]} pointerEvents="auto">
       <View style={styles.card} accessibilityLabel="جاري تحميل بيانات التطبيق">
         {phase === "partial" ? null : <ActivityIndicator color={theme.primary} />}
         <Text style={styles.title}>
-          {phase === "partial" ? "بعض البيانات ما اتحملتش" : "جاري تحميل بيانات التطبيق"}
+          {phase === "partial" ? "بعض البيانات ما اتحملتش" : "بنجهّز التطبيق لأول مرة"}
         </Text>
         {phase === "partial" ? (
           <Text style={styles.step}>هنحاول تاني المرة الجاية لما تفتح التطبيق.</Text>
@@ -289,7 +372,16 @@ export default function FirstRunPreload() {
         <View style={styles.track}>
           <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
-        <Text style={styles.note}>التحميل الأولي سريع — باقي الصور بتتنزّل في الخلفية.</Text>
+        {phase === "partial" ? null : (
+          <Text style={styles.counter}>
+            بند {currentIndex} من {total} · {Math.round(progress * 100)}%
+          </Text>
+        )}
+        <Text style={styles.note}>
+          {phase === "partial"
+            ? "هنكمّل الباقي في الخلفية."
+            : "مرة واحدة بس. بعد كده التطبيق بيفتح ويشتغل من غير نت. لو قفلت التطبيق، التحميل بيكمّل من مكانه."}
+        </Text>
       </View>
     </Animated.View>
   );
@@ -341,6 +433,13 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xs,
     },
     fill: { height: "100%", borderRadius: RADIUS.pill, backgroundColor: theme.primary },
+    counter: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 12,
+      color: theme.textMuted,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
     note: {
       fontFamily: APP_FONT.regular,
       fontSize: 12.5,
