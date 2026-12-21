@@ -261,6 +261,15 @@ export default function AccountSettingsScreen() {
             )}
           </SectionCard>
 
+          <SectionCard title="الخصوصية">
+            <ActionRow
+              icon="shield-outline"
+              label="المحظورين"
+              hint="الأعضاء اللي حظرتهم — ترجّع أي حد بضغطة"
+              onPress={() => navigation.navigate("BlockedUsers")}
+            />
+          </SectionCard>
+
           <SectionCard title="البريد الإلكتروني">
             <Row label="الإيميل" value={user?.email ?? "—"} ltr />
             <Text style={styles.hint}>للعلم فقط — مش بيتغير من هنا.</Text>

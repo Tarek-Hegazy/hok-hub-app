@@ -63,6 +63,7 @@ import { View } from "react-native";
 import { useThemedScreenLayout } from "../components/shared/ThemedScreenLayout";
 import { useTheme } from "../context/ThemeContext";
 import ChangePasswordScreen from "../screens/auth/ChangePasswordScreen";
+import BlockedUsersScreen from "../screens/account/BlockedUsersScreen";
 import AccountSettingsScreen from "../screens/account/AccountSettingsScreen";
 import DeleteAccountScreen from "../screens/account/DeleteAccountScreen";
 import DataRequestScreen from "../screens/DataRequestScreen";
@@ -348,6 +349,11 @@ export default function StackNavigator() {
               </AdminRouteGuard>
             )}
           </Stack.Screen>
+          <Stack.Screen
+            name="BlockedUsers"
+            component={BlockedUsersScreen}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="ChangePassword"
             component={ChangePasswordScreen}

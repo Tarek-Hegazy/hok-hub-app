@@ -8,9 +8,10 @@
 // the hero and role chips, and one full-width close.
 
 import React, { useEffect, useState } from "react";
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
+import { block } from "../../services/blocks";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
 import { LinearGradient } from "expo-linear-gradient";
@@ -52,6 +53,33 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
   const bottomPadding = useBottomSafeAreaPadding();
   const styles = createStyles(theme);
   const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const myId = useSelector((state: RootState) => state.auth.session?.user?.id ?? null);
+  const authorId = author?.id ?? null;
+  const authorName = author?.username ?? "العضو";
+
+  const confirmBlock = () => {
+    Alert.alert(
+      "حظر العضو",
+      "مش هتشوف منشوراته ولا رسائله في شات الفريق، ومش هيقدر يبعتلك رسالة خاصة. تقدر ترجّعه من الإعدادات في أي وقت.",
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: "حظر",
+          style: "destructive",
+          onPress: () => {
+            void block(authorId ?? "").then((error) => {
+              if (error) {
+                Toast.show({ type: "error", text1: "مقدرناش نحظر العضو", text2: "حاول تاني" });
+                return;
+              }
+              Toast.show({ type: "success", text1: "اتحظر", text2: "تقدر ترجّعه من الإعدادات" });
+              onClose();
+            });
+          },
+        },
+      ],
+    );
+  };
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const [teamTag, setTeamTag] = useState<string | null>(null);
   useEffect(() => setBackgroundFailed(false), [author?.id, author?.active_background_id]);
@@ -222,6 +250,17 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
           </>
         )}
       </ScrollView>
+      {myId && authorId && authorId !== myId ? (
+        <Pressable
+          onPress={confirmBlock}
+          style={styles.blockButton}
+          accessibilityRole="button"
+          accessibilityLabel={`حظر ${authorName}`}
+        >
+          <Ionicons name="ban-outline" size={16} color={theme.error} />
+          <Text style={styles.blockText}>حظر العضو</Text>
+        </Pressable>
+      ) : null}
       <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button">
         <Text style={styles.closeText}>إغلاق</Text>
       </Pressable>
@@ -347,6 +386,19 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: CHIP.lineHeight,
       color: theme.textPrimary,
     },
+    blockButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      marginHorizontal: 18,
+      marginTop: 12,
+      height: 42,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.error,
+    },
+    blockText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.error },
     closeButton: {
       marginHorizontal: 18,
       marginTop: 12,

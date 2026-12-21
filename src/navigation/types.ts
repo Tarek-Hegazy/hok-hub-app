@@ -77,6 +77,7 @@ export type RootStackParamList = {
   AdminPosts: undefined;
   ExploreMore: undefined;
   ChangePassword: undefined;
+  BlockedUsers: undefined;
   AccountSettings: undefined;
   DeleteAccount: undefined;
   DataRequest: undefined;
