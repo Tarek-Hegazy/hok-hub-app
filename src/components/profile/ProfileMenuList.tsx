@@ -82,16 +82,6 @@ export default function ProfileMenuList({ theme }: Props) {
           <Text style={styles.menuItemText}>{adminPanelLabel(accountType)}</Text>
         </TouchableOpacity>
       )}
-      {/* تغيير كلمة المرور: مكانه هنا في قائمة الحساب زي ما طارق متوقع. */}
-      <TouchableOpacity
-        style={styles.menuItem}
-        onPress={() => navigation.navigate("ChangePassword")}
-        accessibilityRole="button"
-        accessibilityLabel="تغيير كلمة المرور"
-      >
-        <Ionicons name="lock-closed-outline" size={19} color={theme.primary} />
-        <Text style={styles.menuItemText}>تغيير كلمة المرور</Text>
-      </TouchableOpacity>
       {LINKS.map(({ route, label, labelKey, icon }) => (
         <TouchableOpacity
           key={route}
