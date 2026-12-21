@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
 import { loadVersionedDataset } from "../../lib/datasetVersion";
+import { withWebpImages } from "../../lib/imageUrl";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
 import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
 
@@ -238,7 +239,7 @@ export const fetchHeroDetail = createAsyncThunk(
       .eq("id", heroId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    const hero = normalizeHero(data);
+    const hero = normalizeHero(data ? withWebpImages(data as unknown as Record<string, unknown>) : data);
     if (!hero) return { heroId, hero: null as Hero | null };
     const overrides = await fetchHeroOverrides();
     return { heroId, hero: applyHeroOverrides(hero, overrides?.[String(heroId)]) };

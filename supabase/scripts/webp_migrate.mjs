@@ -100,7 +100,7 @@ async function toWebp(buffer, width, dir, name) {
 }
 
 async function upload(path, body) {
-  const res = await fetch(`${URL_BASE}/storage/v1/object/${BUCKET}/${path}`, {
+  const res = await fetch(`${URL_BASE}/storage/v1/object/${BUCKET}/${path}?cacheControl=31536000`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${SERVICE_KEY}`,
@@ -127,7 +127,7 @@ try {
       // بنكمل بالعمود الأصلي بس — كده الـdry-run يقدر يقيس قبل أي تغيير في الداتا.
       let rows;
       try {
-        rows = await rest(`${table}?select=${select}&${col.url}=not.is.null`);
+        rows = await rest(`${table}?select=${select}&${col.url}=not.is.null&${col.out}=is.null`);
       } catch (error) {
         if (!/42703|does not exist/.test(String(error.message))) throw error;
         rows = await rest(`${table}?select=id,${col.url}&${col.url}=not.is.null`);

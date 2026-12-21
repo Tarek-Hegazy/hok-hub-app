@@ -23,6 +23,7 @@
 
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
+import { withWebpImages } from "./imageUrl";
 
 export interface DatasetVersion {
   /** بصمة الإصدار: "<عدد الصفوف>:<آخر updated_at>" */
@@ -168,7 +169,9 @@ async function fetchFullRows<T>(
   // رد فاضي من غير ما نعرف إن الجدول فاضي فعلًا = فشل، مش «الداتا اتفرّغت».
   // بنمسح اللي على الجهاز بس لما العدّاد يقول صفر.
   if (!raw.length && knownCount !== 0) throw new Error("empty payload");
-  return options.normalize ? options.normalize(raw) : (raw as unknown as T[]);
+  // الصور: اللينك الداخلي (WebP) لو موجود، وإلا الأصلي.
+  const rows = raw.map(withWebpImages);
+  return options.normalize ? options.normalize(rows) : (rows as unknown as T[]);
 }
 
 export interface VersionedCache<T> {
