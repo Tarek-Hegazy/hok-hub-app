@@ -236,6 +236,25 @@ export async function updateCommunityEvent(
     await removeEventBanner(previous.image_url);
 }
 
+/**
+ * تعديل نص البوست فقط (عنوان/وصف/لصيقة) من لوحة الأدمن. نفس صف
+ * community_events اللي شاشة المجتمع بتقرا منه، فالحفظ بيبان على طول.
+ */
+export async function updateCommunityEventText(
+  eventId: string,
+  patch: { title: string; description: string; event_label: string },
+): Promise<void> {
+  const { error } = await supabase
+    .from("community_events")
+    .update({
+      title: patch.title.trim(),
+      description: patch.description.trim(),
+      event_label: patch.event_label.trim(),
+    })
+    .eq("id", eventId);
+  if (error) throw error;
+}
+
 export async function setCommunityEventActive(eventId: string, isActive: boolean): Promise<void> {
   const { error } = await supabase
     .from("community_events")

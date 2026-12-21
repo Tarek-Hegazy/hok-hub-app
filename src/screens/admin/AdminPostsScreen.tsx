@@ -4,12 +4,14 @@
 // منه، فمفيش نسخة تانية من البيانات.
 //
 // الأفعال: تثبيت فوق (is_pinned)، إعلان رسمي (is_official)، إخفاء عن الشاشة
-// (is_hidden)، وحذف ناعم (is_active = false) بدل مسح الصف.
+// (is_hidden)، وحذف ناعم (is_active = false) بدل مسح الصف، وتعديل نص البوست
+// (العنوان + الوصف + اللصيقة) من نفس اللوحة.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDate } from "../../lib/format";
 import {
   ActivityIndicator,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -26,11 +28,12 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { supabase } from "../../lib/supabaseClient";
-import { setCommunityEventFlag } from "../../services/eventsService";
+import { setCommunityEventFlag, updateCommunityEventText } from "../../services/eventsService";
 
 interface PostRow {
   id: string;
   title: string;
+  description: string | null;
   event_label: string | null;
   created_at: string;
   is_active: boolean;
@@ -49,13 +52,20 @@ export default function AdminPostsScreen() {
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // تعديل نص البوست: نفس الصف اللي في community_events، فالحفظ بيبان في
+  // شاشة المجتمع على طول من غير نشر أو تحديث.
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editLabel, setEditLabel] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     const { data, error: loadError } = await supabase
       .from("community_events")
-      .select("id,title,event_label,created_at,is_active,is_pinned,is_official,is_hidden")
+      .select("id,title,description,event_label,created_at,is_active,is_pinned,is_official,is_hidden")
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(200);
@@ -98,6 +108,56 @@ export default function AdminPostsScreen() {
       });
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const openEdit = (post: PostRow) => {
+    setEditId(post.id);
+    setEditTitle(post.title ?? "");
+    setEditDescription(post.description ?? "");
+    setEditLabel(post.event_label ?? "");
+  };
+
+  const closeEdit = () => {
+    if (saving) return;
+    setEditId(null);
+  };
+
+  const saveEdit = async () => {
+    if (!editId || saving) return;
+    if (!editTitle.trim()) {
+      Toast.show({ type: "error", text1: "العنوان فاضي", text2: "اكتب عنوان البوست الأول" });
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateCommunityEventText(editId, {
+        title: editTitle,
+        description: editDescription,
+        event_label: editLabel,
+      });
+      setPosts((current) =>
+        current.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                title: editTitle.trim(),
+                description: editDescription.trim(),
+                event_label: editLabel.trim() || null,
+              }
+            : row,
+        ),
+      );
+      setEditId(null);
+      Toast.show({ type: "success", text1: "اتحفظ", text2: "التعديل ظاهر في التطبيق" });
+    } catch (saveError) {
+      Toast.show({
+        type: "error",
+        text1: "مش اتحفظ",
+        text2: String((saveError as Error)?.message ?? "").slice(0, 80),
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -152,6 +212,17 @@ export default function AdminPostsScreen() {
               </View>
 
               <View style={styles.actions}>
+                <TouchableOpacity
+                  style={styles.action}
+                  onPress={() => openEdit(post)}
+                  disabled={busyId === post.id}
+                  accessibilityRole="button"
+                  accessibilityLabel="تعديل نص البوست"
+                >
+                  <Ionicons name="create-outline" size={13} color={theme.primary} />
+                  <Text style={styles.actionText}>تعديل</Text>
+                </TouchableOpacity>
+
                 <TouchableOpacity
                   style={[styles.action, post.is_pinned === true && styles.actionOn]}
                   onPress={() => void toggle(post, "is_pinned")}
@@ -228,6 +299,69 @@ export default function AdminPostsScreen() {
           ))
         )}
       </ScrollView>
+
+      <Modal visible={editId !== null} transparent animationType="fade" onRequestClose={closeEdit}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>تعديل نص البوست</Text>
+            <Text style={styles.modalHint}>
+              الحفظ بيوصل لشاشة المجتمع على طول — نفس الصف، مفيش نسخة تانية.
+            </Text>
+
+            <Text style={styles.fieldLabel}>العنوان</Text>
+            <TextInput
+              value={editTitle}
+              onChangeText={setEditTitle}
+              placeholder="عنوان البوست"
+              placeholderTextColor={theme.textMuted}
+              style={styles.fieldInput}
+            />
+
+            <Text style={styles.fieldLabel}>الوصف</Text>
+            <TextInput
+              value={editDescription}
+              onChangeText={setEditDescription}
+              placeholder="نص البوست"
+              placeholderTextColor={theme.textMuted}
+              style={[styles.fieldInput, styles.fieldInputMultiline]}
+              multiline
+              textAlignVertical="top"
+            />
+
+            <Text style={styles.fieldLabel}>اللصيقة (بادج)</Text>
+            <TextInput
+              value={editLabel}
+              onChangeText={setEditLabel}
+              placeholder="مثال: تبادل أكواد"
+              placeholderTextColor={theme.textMuted}
+              style={styles.fieldInput}
+            />
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalSave]}
+                onPress={() => void saveEdit()}
+                disabled={saving}
+                accessibilityRole="button"
+              >
+                {saving ? (
+                  <ActivityIndicator color={theme.onPrimaryFill} />
+                ) : (
+                  <Text style={styles.modalSaveText}>حفظ</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalCancel]}
+                onPress={closeEdit}
+                disabled={saving}
+                accessibilityRole="button"
+              >
+                <Text style={styles.modalCancelText}>إلغاء</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -357,4 +491,83 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     actionTextOn: { color: theme.onPrimaryFill },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.6)",
+      justifyContent: "center",
+      padding: SPACING.lg,
+    },
+    modalCard: {
+      gap: SPACING.xs,
+      padding: SPACING.lg,
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+    },
+    modalTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.section,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    modalHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: SPACING.xs,
+    },
+    fieldLabel: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: SPACING.xs,
+    },
+    fieldInput: {
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.inputBackground,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.xs,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    fieldInputMultiline: { minHeight: 92 },
+    modalActions: {
+      flexDirection: "row-reverse",
+      gap: SPACING.sm,
+      marginTop: SPACING.md,
+    },
+    modalButton: {
+      flex: 1,
+      minHeight: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.pill,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+    },
+    modalSave: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    modalSaveText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
+    modalCancel: { backgroundColor: theme.surfaceElevated, borderColor: theme.goldBorder },
+    modalCancelText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.body,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
   });
