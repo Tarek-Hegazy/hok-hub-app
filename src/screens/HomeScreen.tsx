@@ -128,6 +128,11 @@ export async function hydrateHomeSectionsCache(): Promise<void> {
     // فشل قراءة الكاش مش خطأ قاتل: الشاشة هتقرا الشبكة زي العادي.
   }
 }
+/** المسافة بين الهيدر والكاروسيل — لازم تساوي مسافة الكاروسيل لعنوان الأقسام. */
+const HOME_CAROUSEL_GAP = 15;
+/** المسافة بين الكاروسيل وعنوان «استكشف الأقسام» (نفس قيمة اللي فوق + ١ بوردر). */
+const HOME_SECTIONS_GAP = 5;
+
 let homeCarouselReadyMemory = false;
 
 export default function HomeScreen() {
@@ -447,7 +452,7 @@ export default function HomeScreen() {
         {/* الكاروسيل بلوك لوحده: بيظهر أول ما شرائحه توصل. طول ما مفيش شرائح
               (الكاروسيل مش مدمج في الباكدج) بنعرض لودر في النص جوه كونتينر
               بنفس ارتفاع الكاروسيل بالظبط — فمفيش قفزة لما الشرائح تنزل. */}
-        <View style={{ marginTop: SPACING.sm }}>
+        <View style={{ marginTop: HOME_CAROUSEL_GAP }}>
           {/* الرسم بيعتمد على وجود شرائح فعلية، مش على «جاهز»: قبل كده كان
               ممكن يطلع الكاروسيل فاضي لحظة (الطلب خلص والشرائح لسه) فيبان
               كأنه ظهر واختفى ورجع. دلوقتي: لودر ثابت لحد ما أول شريحة توصل،
@@ -609,9 +614,8 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      // نفس المسافة اللي بين الهيدر والكاروسيل (٢٢px) — كانت ٦ فالفرق كان
-      // باين بين المسافتين.
-      marginTop: 11,
+      // نفس المسافة اللي بين الهيدر والكاروسيل (١٦px) — كانت ٦.
+      marginTop: HOME_SECTIONS_GAP,
       marginBottom: 8,
     },
     sectionHeadRight: {
