@@ -368,7 +368,11 @@ export default function TeamsScreen() {
             ? "وصلت لحد 5 طلبات معلقة"
             : String(error.message).includes("ALREADY_IN_TEAM")
               ? "أنت في فريق بالفعل"
-              : "تعذر إرسال الطلب",
+              : String(error.message).includes("BLOCKED_TEAM")
+                ? "مش متاح تنضم للفريق ده"
+                : String(error.message).includes("BLOCKED_WORD")
+                  ? "الرسالة فيها كلمة ممنوعة، عدّلها وابعت تاني"
+                  : "تعذر إرسال الطلب",
       });
       return;
     }
