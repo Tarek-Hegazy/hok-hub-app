@@ -13,6 +13,8 @@ import words from "../data/notifications-words.json";
 import { loadNotificationPrefs, type NotificationPrefs } from "../lib/notificationPrefs";
 
 const STATE_KEY = "hok-daily-reminder:v1";
+/** قناة أندرويد للإشعار المحلي. */
+const CHANNEL_ID = "daily-reminder";
 
 /** نوافذ الإرسال بتوقيت الجهاز: [من، لـ) بالساعات. */
 const WINDOWS: Array<[number, number]> = [
@@ -206,6 +208,15 @@ export async function scheduleDailyReminder(picks: PickSource): Promise<string |
               ? "SpellsList"
               : message.route;
 
+    // أندرويد ٨+ مش بيعرض إشعار من غير قناة. بنعمل قناة خاصة بالتذكير اليومي
+    // مرة واحدة، وبنمررها في التريجر.
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+        name: "التذكير اليومي",
+        importance: Notifications.AndroidImportance.DEFAULT,
+      }).catch(() => undefined);
+    }
+
     if (state.scheduledId) {
       await Notifications.cancelScheduledNotificationAsync(state.scheduledId).catch(() => undefined);
     }
@@ -220,6 +231,7 @@ export async function scheduleDailyReminder(picks: PickSource): Promise<string |
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: when,
+        channelId: CHANNEL_ID,
       },
     });
 
