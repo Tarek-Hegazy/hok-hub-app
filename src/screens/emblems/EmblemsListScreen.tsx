@@ -140,87 +140,39 @@ export default function EmblemsListScreen() {
             {sectionHead("أحجار الأركانا", "اختر الحجر لعرض تفاصيله")}
 
             <View style={styles.tabsContainer}>
-              <TouchableOpacity
-                style={[
-                  styles.tabChip,
-                  selectedArcanaTab === "red" && [
-                    styles.tabChipActive,
-                    { borderColor: theme.error, backgroundColor: theme.error },
-                  ],
-                ]}
-                onPress={() => setSelectedArcanaTab("red")}
-              >
-                <View
-                  style={[
-                    styles.tabDot,
-                    {
-                      backgroundColor: selectedArcanaTab === "red" ? theme.onError : theme.error,
-                    },
-                  ]}
-                />
-                <Text
-                  style={[styles.tabText, selectedArcanaTab === "red" && { color: theme.onError }]}
-                >
-                  أحمر
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.tabChip,
-                  selectedArcanaTab === "blue" && [
-                    styles.tabChipActive,
-                    { borderColor: theme.info, backgroundColor: theme.info },
-                  ],
-                ]}
-                onPress={() => setSelectedArcanaTab("blue")}
-              >
-                <View
-                  style={[
-                    styles.tabDot,
-                    {
-                      // على تعبئة زرقا: نفس منطق onError/onSuccess — غامق في
-                      // اللايت وأبيض في الدارك، عشان التباين يفضل مقروء.
-                      backgroundColor: selectedArcanaTab === "blue" ? theme.onPrimaryFill : theme.info,
-                    },
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.tabText,
-                    selectedArcanaTab === "blue" && { color: theme.onPrimaryFill },
-                  ]}
-                >
-                  أزرق
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.tabChip,
-                  selectedArcanaTab === "green" && [
-                    styles.tabChipActive,
-                    { borderColor: theme.success, backgroundColor: theme.success },
-                  ],
-                ]}
-                onPress={() => setSelectedArcanaTab("green")}
-              >
-                <View
-                  style={[
-                    styles.tabDot,
-                    {
-                      backgroundColor:
-                        selectedArcanaTab === "green" ? theme.onSuccess : theme.success,
-                    },
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.tabText,
-                    selectedArcanaTab === "green" && { color: theme.onSuccess },
-                  ]}
-                >
-                  أخضر
-                </Text>
-              </TouchableOpacity>
+              {(
+                [
+                  { key: "red", label: "أحمر", color: theme.error },
+                  { key: "blue", label: "أزرق", color: theme.info },
+                  { key: "green", label: "أخضر", color: theme.success },
+                ] as const
+              ).map((tab) => {
+                const active = selectedArcanaTab === tab.key;
+                return (
+                  <TouchableOpacity
+                    key={tab.key}
+                    // الخلفية زي التاب غير المفعّل. اللون بقى في الكلمة والنقطة،
+                    // والتاب المفعّل بيتميّز بحدود أتخن + نقطة مليانة (مش بخلفية ملوّنة).
+                    style={[
+                      styles.tabChip,
+                      active && { borderWidth: 2, borderColor: tab.color },
+                    ]}
+                    onPress={() => setSelectedArcanaTab(tab.key)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                  >
+                    <View
+                      style={[
+                        styles.tabDot,
+                        active
+                          ? { backgroundColor: tab.color, borderColor: tab.color }
+                          : { backgroundColor: "transparent", borderColor: tab.color },
+                      ]}
+                    />
+                    <Text style={[styles.tabText, { color: tab.color }]}>{tab.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <View style={styles.itemsGrid}>
@@ -278,7 +230,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       textAlign: "right",
       marginTop: -1,
     },
-    tabDot: { width: 7, height: 7, borderRadius: 4 },
+    tabDot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1 },
 
     scrollContent: {
       // ٨ = نفس فراغ «عن التطبيق» تحت الهيدر بالظبط (sectionHead مالوش
