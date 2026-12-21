@@ -35,7 +35,8 @@ type PushType =
   | "arcana"
   | "spell"
   | "teams"
-  | "events";
+  | "events"
+  | "charge";
 
 const ALL_TYPES: PushType[] = [
   "hero",
@@ -44,6 +45,7 @@ const ALL_TYPES: PushType[] = [
   "spell",
   "teams",
   "events",
+  "charge",
 ];
 
 // فترات الإرسال (بتوقيت القاهرة): صبح، بعد الضهر، مغرب، ليل.
@@ -236,6 +238,12 @@ Deno.serve(async (req) => {
     title = "في أحداث جديدة 🎯";
     body = "شوف الأحداث الجارية وشارك فيها";
     deeplink = "Updates";
+  } else if (type === "charge") {
+    // الشحن: مواقع رسمية موثقة. النوع بيتحكم فيه تفضيل «الشركاء» الموجود.
+    kind = "partners";
+    title = "محتاج تشحن؟ 💳";
+    body = "الشحن من المواقع الرسمية الموثقة — شوف الطرق المتاحة";
+    deeplink = "الشحن";
   }
 
   // 3) الإرسال لكل الأجهزة المسجلة.

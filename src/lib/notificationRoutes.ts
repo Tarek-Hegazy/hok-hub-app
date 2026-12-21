@@ -66,7 +66,10 @@ const ENTRIES: Entry[] = [
   { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
   // أسماء التابات الحقيقية في TabNavigator — "Teams"/"Home" مش موجودين.
   { target: { kind: "tab", route: "الفرق" }, aliases: ["teams", "الفرق"] },
-  { target: { kind: "tab", route: "Partners" }, aliases: ["partners", "الشركاء"] },
+  {
+    target: { kind: "tab", route: "الشحن" },
+    aliases: ["charge", "topup", "store", "شحن", "الشحن"],
+  },
     { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
   // تاب «الحساب» في الشريط السفلي (ProfileScreen) — الاسم الحقيقي في TabNavigator.
   {
