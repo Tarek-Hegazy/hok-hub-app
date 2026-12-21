@@ -517,7 +517,10 @@ export default function HomeScreen() {
                 />
               </View>
             ))
-          ) : sectionsError ? (
+          ) : sectionsError && isConnected ? (
+            // بلوك الخطأ للخادم بس. لو الجهاز نفسه من غير نت، الكروت الستة
+            // المدمجة في التطبيق (وصورها معاها) هي الأنسب — مستخدم أول مرة
+            // كان بيشوف «تعذر تحميل الأقسام» بدل ما يشوف الأقسام.
             <View style={styles.sectionsErrorWrap}>
               <LoadErrorState
                 message="مشكلة في الإنترنت. تعذر تحميل الأقسام."
