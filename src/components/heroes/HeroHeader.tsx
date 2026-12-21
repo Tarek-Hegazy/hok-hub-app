@@ -259,6 +259,11 @@ function createStyles(theme: ThemeColors) {
       color: theme.textPrimary,
       fontSize: 23,
       lineHeight: 30,
+      // الصف نفسه row-reverse (البادج على اليمين)، لكن النص من غير textAlign
+      // كان بيقع على الشمال جوه مساحته، فالاسم كان بيبان في النص بدل ما يبقى
+      // جنب بادج التيير على اليمين. بنحاذيه يمين زي الوصف تحته بالظبط.
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     heroNameEn: {
