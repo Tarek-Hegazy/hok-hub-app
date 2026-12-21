@@ -4,11 +4,11 @@ import { StyleSheet } from "react-native";
 
 const FONT_FAMILIES = {
   Tajawal: {
-    regular: require("@expo-google-fonts/tajawal/Tajawal_400Regular.ttf"),
-    medium: require("@expo-google-fonts/tajawal/Tajawal_500Medium.ttf"),
+    regular: require("@expo-google-fonts/tajawal/400Regular/Tajawal_400Regular.ttf"),
+    medium: require("@expo-google-fonts/tajawal/500Medium/Tajawal_500Medium.ttf"),
     // Tajawal مالوش وزن 600، فأقرب وزن للسمي-بولد هو 700.
-    semibold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
-    bold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
+    semibold: require("@expo-google-fonts/tajawal/700Bold/Tajawal_700Bold.ttf"),
+    bold: require("@expo-google-fonts/tajawal/700Bold/Tajawal_700Bold.ttf"),
   },
 } as const;
 
