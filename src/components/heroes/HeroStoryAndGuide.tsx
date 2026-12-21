@@ -495,7 +495,7 @@ const createStyles = (theme: ThemeColors) =>
     storyVideoPlaceholder: {
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: "#111827",
+      backgroundColor: theme.inkDeep,
     },
     playOverlay: {
       ...StyleSheet.absoluteFillObject,

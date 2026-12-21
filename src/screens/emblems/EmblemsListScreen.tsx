@@ -85,7 +85,7 @@ export default function EmblemsListScreen() {
     selectedArcanaTab === "red"
       ? theme.error
       : selectedArcanaTab === "blue"
-        ? "#3B82F6"
+        ? theme.arcanaBlue
         : theme.success;
 
   if (emblems.length === 0) {
@@ -411,6 +411,6 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
     },
 
     tabTextActive: {
-      color: "#FFFFFF",
+      color: theme.onImage,
     },
   });

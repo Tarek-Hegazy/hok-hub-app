@@ -133,7 +133,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
       backgroundColor: theme.surfaceElevated,
-      shadowColor: "#000",
+      shadowColor: theme.mediaBackdrop,
       shadowOpacity: 0.25,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 6 },

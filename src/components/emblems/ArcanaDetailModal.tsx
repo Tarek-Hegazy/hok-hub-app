@@ -228,7 +228,7 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     redBadge: { backgroundColor: theme.badgeBackground, borderColor: theme.error },
-    blueBadge: { backgroundColor: theme.badgeBackground, borderColor: "#3B82F6" },
+    blueBadge: { backgroundColor: theme.badgeBackground, borderColor: theme.arcanaBlue },
     greenBadge: { backgroundColor: theme.badgeBackground, borderColor: theme.success },
 
     sectionCard: {

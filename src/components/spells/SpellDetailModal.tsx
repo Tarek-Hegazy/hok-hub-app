@@ -167,7 +167,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.goldHairline,
       overflow: "hidden",
-      shadowColor: "#000000",
+      shadowColor: theme.mediaBackdrop,
       shadowOpacity: 0.5,
       shadowRadius: 20,
       shadowOffset: { width: 0, height: 18 },

@@ -152,6 +152,9 @@ export interface ThemeColors {
 
   // وسائط وأسطح ثابتة القيمة في الوضعين (مش بتتغير مع الثيم)
   mediaBackdrop: string;
+  arcanaBlue: string;
+  emblemBlue: string;
+  inkNavy: string;
   inkOnLight: string;
   inkDeep: string;
   successBright: string;
@@ -239,6 +242,9 @@ export const darkColors: ThemeColors = {
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
   mediaBackdrop: "#000000",
+  arcanaBlue: "#3B82F6",
+  emblemBlue: "#175E9E",
+  inkNavy: "#14213D",
   inkOnLight: "#1A1A1A",
   inkDeep: "#111827",
   successBright: "#4ADE80",
@@ -375,6 +381,9 @@ export const lightColors: ThemeColors = {
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
   mediaBackdrop: "#000000",
+  arcanaBlue: "#3B82F6",
+  emblemBlue: "#175E9E",
+  inkNavy: "#14213D",
   inkOnLight: "#1A1A1A",
   inkDeep: "#111827",
   successBright: "#4ADE80",

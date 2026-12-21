@@ -1,5 +1,6 @@
 import React from "react";
 import { Image, ImageSourcePropType, ImageStyle, StyleProp, View } from "react-native";
+import { useTheme } from "../../context/ThemeContext";
 
 const ICONS: Record<string, ImageSourcePropType> = {
   fighter: require("../../assets/images/roles/fighter.webp"),
@@ -50,6 +51,7 @@ export default function RoleIcon({
   id?: string | null;
   style?: StyleProp<ImageStyle>;
 }) {
+  const { theme } = useTheme();
   const arcanaKey = arcanaIconKey(id);
   const source = arcanaKey ? ARCANA_ICONS[arcanaKey] : ICONS[roleIconKey(name)];
   return (
@@ -57,7 +59,7 @@ export default function RoleIcon({
       style={[
         style,
         {
-          backgroundColor: "#14213D",
+          backgroundColor: theme.inkNavy,
           borderRadius: 999,
           alignItems: "center",
           justifyContent: "center",

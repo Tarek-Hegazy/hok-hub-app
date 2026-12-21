@@ -67,7 +67,7 @@ export default function HeroDetailScreen() {
   // سهم الرجوع فوق صورة البطل: نفس الذهبي اللي في الدارك بالظبط (المرجع اللي
   // طارق بعته). في اللايت primary الغامق (#815820) كان بيغرق على الدايرة
   // الداكنة، فبنستخدم نفس ذهبي الدارك #E7C27A والخلفية زي ما هي.
-  const backIconColor = isDarkTheme(theme) ? theme.primary : "#E7C27A";
+  const backIconColor = theme.primaryFill;
   const styles = useMemo(() => createStyles(theme), [theme]);
   const heroStrings = useUiStrings(HERO_STRINGS);
   const route = useRoute<HeroDetailRouteProp>();

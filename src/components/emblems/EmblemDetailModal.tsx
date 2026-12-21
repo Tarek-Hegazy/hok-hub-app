@@ -45,7 +45,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
 
   const greenArcana = getArcana(recommended.green);
 
-  const arcanaColors = { red: theme.error, blue: "#175E9E", green: theme.success };
+  const arcanaColors = { red: theme.error, blue: theme.emblemBlue, green: theme.success };
 
   const renderArcana = (talent: Talent) => (
     <View key={talent.id} style={styles.arcanaCard}>
@@ -138,7 +138,7 @@ export default function EmblemDetailModal({ emblem, onClose }: Props) {
                     { backgroundColor: theme.badgeBackground },
                   ]}
                 >
-                  <Text style={[styles.colorBadgeText, { color: "#175E9E" }]}>
+                  <Text style={[styles.colorBadgeText, { color: theme.emblemBlue }]}>
                     الأركانا الزرقاء
                   </Text>
                 </View> */}
