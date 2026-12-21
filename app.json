@@ -12,11 +12,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#111111"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.hokhub.app"
@@ -92,7 +87,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash.png",
+          "image": "./assets/adaptive-icon-foreground.png",
           "resizeMode": "contain",
           "backgroundColor": "#111111",
           "imageWidth": 200

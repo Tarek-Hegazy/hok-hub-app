@@ -70,7 +70,17 @@ import ConnectionPill from "./src/components/shared/ConnectionPill";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
+
+// السبليش النيتف بيفضل ظاهر لحد ما التطبيق يبقى جاهز فعلاً، وبعدها بيتشال مرة
+// واحدة على شاشة اللودينج — بدل الفجوة السودة اللي كانت بين سبليش أندرويد
+// وأول رسم من التطبيق (اللوجو، وبعدها شاشة سودة فاضية، وبعدها اللودينج).
+// السقف الزمني في الأسفل بيضمن إنه مايفضلش معلّق لو التحميل اتعلّق.
+const SPLASH_MAX_HOLD_MS = 9000;
+if (Platform.OS !== "web") {
+  void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+}
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { store, persistor, AppDispatch, RootState } from "./src/store/store";
@@ -457,6 +467,22 @@ function AppShell() {
     cacheHydrated &&
     authDecision &&
     minHoldDone;
+
+  // السبليش النيتف بيتشال أول ما المحتوى يبقى جاهز، ومعاه سقف: لو حاجة علّقت
+  // (شبكة بطيئة، قراءة تخزين) بنشيله برضه بعد ٩ ثواني عشان مايفضلش على الشاشة.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    if (!ready) return;
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready]);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const timer = setTimeout(() => {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }, SPLASH_MAX_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
   // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن. المراحل الفرعية دي
