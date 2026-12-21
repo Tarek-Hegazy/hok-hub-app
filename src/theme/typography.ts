@@ -3,16 +3,17 @@
 import { StyleSheet } from "react-native";
 
 const FONT_FAMILIES = {
-  Cairo: {
-    regular: require("@expo-google-fonts/cairo/Cairo_400Regular.ttf"),
-    medium: require("@expo-google-fonts/cairo/Cairo_500Medium.ttf"),
-    semibold: require("@expo-google-fonts/cairo/Cairo_600SemiBold.ttf"),
-    bold: require("@expo-google-fonts/cairo/Cairo_700Bold.ttf"),
+  Tajawal: {
+    regular: require("@expo-google-fonts/tajawal/Tajawal_400Regular.ttf"),
+    medium: require("@expo-google-fonts/tajawal/Tajawal_500Medium.ttf"),
+    // Tajawal مالوش وزن 600، فأقرب وزن للسمي-بولد هو 700.
+    semibold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
+    bold: require("@expo-google-fonts/tajawal/Tajawal_700Bold.ttf"),
   },
 } as const;
 
-/** Select a family registered above; Alexandria is currently the bundled app family. */
-export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Cairo";
+/** خط التطبيق: Tajawal مدمج في المشروع (مش تحميل وقت التشغيل). */
+export const APP_FONT_FAMILY: keyof typeof FONT_FAMILIES = "Tajawal";
 export const APP_FONT_ASSETS = FONT_FAMILIES[APP_FONT_FAMILY];
 
 export const APP_FONT = {
