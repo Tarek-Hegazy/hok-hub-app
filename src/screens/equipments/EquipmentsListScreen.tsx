@@ -7,7 +7,6 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. است
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls from "../../components/shared/FilterControls";
-import FilterChipBar from "../../components/shared/FilterChipBar";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -87,6 +86,20 @@ export default function EquipmentsListScreen() {
     }
   }, [categories, selectedCategory]);
 
+  // فلتر النوع بقى بوتوم شيت زي فلتر الأبطال بالظبط (كان شرائح على طول الشاشة).
+  const filterConfigs = useMemo(
+    () => [
+      {
+        placeholder: "النوع",
+        items: categories.map((category) => ({ label: category, value: category as string | null })),
+        selectedValue: selectedCategory ?? categories[0] ?? null,
+        onValueChange: (value: string | null) => setSelectedCategory(value),
+        modalTitle: "تصفية المعدات حسب النوع",
+      },
+    ],
+    [categories, selectedCategory],
+  );
+
   const filteredItems = useMemo(() => {
     let items = allItems;
 
@@ -156,22 +169,10 @@ export default function EquipmentsListScreen() {
       <FilterControls
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        filters={[]}
+        filters={filterConfigs}
         alwaysVisible
         showClearButton={false}
       />
-
-      {/* الشريط جوّه نفس حدود المحتوى (١٥px يمين وشمال) زي الكروت تحته،
-          والسكرول بيحصل جوّه الإطار ده بس. */}
-      <View style={styles.chipBarWrap}>
-        <FilterChipBar
-          options={categories}
-          value={selectedCategory ?? categories[0] ?? ""}
-          onChange={(next) => setSelectedCategory(next)}
-          scrollable
-          accessibilityLabel="فلترة المعدات حسب النوع"
-        />
-      </View>
 
       <View style={styles.sectionHead}>
         <View style={styles.sectionHeadRight}>

@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
+import { BORDER } from "../../theme/layout";
 import { ARAB_COUNTRIES } from "../../constants/countries";
 
 interface Props {
@@ -104,12 +105,15 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.border,
       marginBottom: 10,
     },
+    // نفس ستايل عنوان شيت الفلتر في الأبطال بالظبط (CustomPicker.modalTitle).
     title: {
-      ...TYPOGRAPHY.h3,
+      ...TYPOGRAPHY.modalTitle,
       color: theme.textPrimary,
       textAlign: "right",
-      paddingHorizontal: 20,
-      marginBottom: 8,
+      writingDirection: "rtl",
+      padding: 20,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.separator,
     },
     list: { paddingHorizontal: 16 },
     row: {
