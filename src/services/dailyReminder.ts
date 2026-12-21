@@ -96,6 +96,20 @@ function fillPlaceholders(text: string, name: string): string {
   return text.replace(/\{(hero|item|arcana|spell)\}/gi, name);
 }
 
+/**
+ * الرسالة محتاجة اختيار لو عليها needsPick، أو لو فيها placeholder من غير
+ * ما يتحدد لها نوع (في رسائل في المكتبة فيها {hero} من غير needsPick).
+ */
+function pickKindOf(message: WordMessage): PickKind | null {
+  if (message.needsPick) return message.needsPick;
+  const text = `${message.title} ${message.body}`;
+  if (/\{hero\}/i.test(text)) return "hero";
+  if (/\{item\}/i.test(text)) return "item";
+  if (/\{arcana\}/i.test(text)) return "arcana";
+  if (/\{spell\}/i.test(text)) return "spell";
+  return null;
+}
+
 /** أول وقت متاح من النوافذ: النهاردة لو لسه فيه نافذة، وإلا بكرة. */
 function nextSlot(now: Date): Date {
   for (const [from, to] of WINDOWS) {
@@ -140,22 +154,23 @@ function chooseMessage(
   const [key, section] = randomOf(pool);
   const message = randomOf(section.messages);
 
-  if (!message.needsPick) return { sectionKey: key, message };
+  const needed = pickKindOf(message);
+  if (!needed) return { sectionKey: key, message };
 
   const list =
-    message.needsPick === "hero"
+    needed === "hero"
       ? picks.heroes
-      : message.needsPick === "item"
+      : needed === "item"
         ? picks.items
-        : message.needsPick === "arcana"
+        : needed === "arcana"
           ? (picks.arcana ?? [])
           : (picks.spells ?? []);
   if (list.length) {
-    return { sectionKey: key, message, picked: randomOf(list), pickKind: message.needsPick };
+    return { sectionKey: key, message, picked: randomOf(list), pickKind: needed };
   }
 
   // مفيش داتا للاختيار: نروح لقسم مش محتاج اختيار (الافتراضي أولًا).
-  const simple = open.filter(([, item]) => item.messages.every((entry) => !entry.needsPick));
+  const simple = open.filter(([, item]) => item.messages.every((entry) => !pickKindOf(entry)));
   const fallback: [string, WordSection] | null =
     SECTIONS.default && sectionAllowed(SECTIONS.default, prefs)
       ? ["default", SECTIONS.default]
@@ -165,7 +180,7 @@ function chooseMessage(
   if (!fallback) return null;
 
   const [fallbackKey, fallbackSection] = fallback;
-  const plain = fallbackSection.messages.filter((entry) => !entry.needsPick);
+  const plain = fallbackSection.messages.filter((entry) => !pickKindOf(entry));
   if (!plain.length) return null;
   return { sectionKey: fallbackKey, message: randomOf(plain) };
 }
