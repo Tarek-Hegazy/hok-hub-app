@@ -184,10 +184,13 @@ export function bindAutoApply(): () => void {
     // بنطبّق بس عند الرجوع للواجهة (next === "active"): التطبيق ساعتها في
     // المقدمة، فالـreload بيفتح على شاشة الافتتاح عادي. وقت الخروج (background)
     // مابنعملش حاجة — ده كان سبب «قفل مرتين بشاشة سودة».
+    // مافيش reload تلقائي خالص دلوقتي: التحديث بيتنزّل في الخلفية وبيتطبق
+    // لوحده في أول فتحة جديدة (expo-updates بيعمل كده مع ON_LOAD)، أو لما
+    // المستخدم يدوس «رستر الآن». السبب: أي reload تلقائي كان بيقفل التطبيق
+    // في وش المستخدم ويخليه يشوف شاشة سودة وهو بيعمل حاجة.
     if (next !== "active" || status !== "ready") return;
-    // ومابنعملش reload في أول ثواني الفتحة نفسها (المستخدم لسه بيدخل).
     if (Date.now() - BOOT_AT < MIN_UPTIME_BEFORE_APPLY_MS) return;
-    void applyUpdateNow();
+    return;
   });
   return () => {
     appStateBound = false;

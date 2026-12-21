@@ -73,11 +73,10 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
 
-// السبليش النيتف بيفضل ظاهر لحد ما التطبيق يبقى جاهز فعلاً، وبعدها بيتشال مرة
-// واحدة على شاشة اللودينج — بدل الفجوة السودة اللي كانت بين سبليش أندرويد
-// وأول رسم من التطبيق (اللوجو، وبعدها شاشة سودة فاضية، وبعدها اللودينج).
-// السقف الزمني في الأسفل بيضمن إنه مايفضلش معلّق لو التحميل اتعلّق.
-const SPLASH_MAX_HOLD_MS = 9000;
+// السبليش النيتف بيفضل ظاهر لحد أول فريم من شاشة التحميل بتاعتنا، وبعدها
+// بيتشال — بدل الفجوة السودة اللي كانت بين سبليش أندرويد وأول رسم من التطبيق
+// (اللوجو، وبعدها شاشة سودة فاضية، وبعدها اللودينج). شاشة التحميل هي اللي
+// بتستمر بعد كده لحد ما الداتا تجهز، وبعدها الهوم.
 if (Platform.OS !== "web") {
   void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 }
@@ -468,20 +467,25 @@ function AppShell() {
     authDecision &&
     minHoldDone;
 
-  // السبليش النيتف بيتشال أول ما المحتوى يبقى جاهز، ومعاه سقف: لو حاجة علّقت
-  // (شبكة بطيئة، قراءة تخزين) بنشيله برضه بعد ٩ ثواني عشان مايفضلش على الشاشة.
+  // السبليش النيتف بيتشال أول ما شاشة التحميل بتاعتنا تبقى مرسومة على الشاشة
+  // — مش لما المحتوى يبقى جاهز. قبل كده كان بيتشال عند الجاهزية، يعني كان
+  // بيغطي شاشة التحميل كلها وكان بيحصل قفزة من اللوجو للهوم على طول.
+  // دلوقتي: سبليش نيتف → شاشة التحميل بتاعتنا → الهوم.
   useEffect(() => {
     if (Platform.OS === "web") return;
-    if (!ready) return;
-    void SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
-
-  useEffect(() => {
-    if (Platform.OS === "web") return;
+    // فريم واحد كفاية: أول فريم بيرسم شاشة التحميل بنفس الخلفية واللوجو،
+    // فالتسليم بينهم مايتشافش.
+    const raf = requestAnimationFrame(() => {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    });
+    // سقف أمان: لو الفريم الأول اتأخر لأي سبب بنشيل السبليش بعد ثانيتين برضه.
     const timer = setTimeout(() => {
       void SplashScreen.hideAsync().catch(() => undefined);
-    }, SPLASH_MAX_HOLD_MS);
-    return () => clearTimeout(timer);
+    }, 2000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   }, []);
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
