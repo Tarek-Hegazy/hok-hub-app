@@ -74,7 +74,7 @@ const SHOW_REMOTE_CAROUSEL = true;
 const BAKED_SLIDES = [
   {
     id: "community",
-    image: require("../../assets/images/carousel/slide3_community.jpg"),
+    image: require("../../assets/images/carousel/slide3_community.webp"),
     badge: "المجتمع",
     cta: "انضم للمجتمع",
     target: "Community",
@@ -83,14 +83,14 @@ const BAKED_SLIDES = [
   },
   {
     id: "season-updates",
-    image: require("../../assets/images/carousel/slide1_updates.jpg"),
+    image: require("../../assets/images/carousel/slide1_updates.webp"),
     badge: "موسم 16",
     cta: "استكشف الآن",
     target: "Updates",
   },
   {
     id: "hero-voting",
-    image: require("../../assets/images/carousel/slide2_vote.jpg"),
+    image: require("../../assets/images/carousel/slide2_vote.webp"),
     badge: "تصويت الأبطال",
     cta: "صوّت الآن",
     target: "HeroRanking",

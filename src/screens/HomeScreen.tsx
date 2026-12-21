@@ -64,10 +64,10 @@ import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 
 // صور كروت الأقسام مربوطة بمفتاح القسم (الترتيب والظهور من home_sections).
 const SECTION_ART: Record<string, ImageSourcePropType> = {
-  heroes: require("../assets/images/cards/heroes.jpg"),
-  items: require("../assets/images/cards/items.jpg"),
-  spells: require("../assets/images/cards/spells.jpg"),
-  emblems: require("../assets/images/cards/emblems.jpg"),
+  heroes: require("../assets/images/cards/heroes.webp"),
+  items: require("../assets/images/cards/items.webp"),
+  spells: require("../assets/images/cards/spells.webp"),
+  emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
 };
@@ -82,7 +82,7 @@ const HOME_STRINGS: Record<string, string> = {
 
 const TOOL_ART: Record<string, ImageSourcePropType> = {
   tier: require("../assets/images/cards/tier.jpg"),
-  codes: require("../assets/images/cards/codes.jpg"),
+  codes: require("../assets/images/cards/codes.webp"),
   compare: require("../assets/images/cards/compare.jpg"),
 };
 

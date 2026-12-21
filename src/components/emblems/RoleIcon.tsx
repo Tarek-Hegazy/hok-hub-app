@@ -2,11 +2,11 @@ import React from "react";
 import { Image, ImageSourcePropType, ImageStyle, StyleProp, View } from "react-native";
 
 const ICONS: Record<string, ImageSourcePropType> = {
-  fighter: require("../../assets/images/roles/fighter.png"),
-  jungler: require("../../assets/images/roles/jungler.png"),
-  mage: require("../../assets/images/roles/mage.png"),
-  marksman: require("../../assets/images/roles/marksman.png"),
-  roamer: require("../../assets/images/roles/roamer.png"),
+  fighter: require("../../assets/images/roles/fighter.webp"),
+  jungler: require("../../assets/images/roles/jungler.webp"),
+  mage: require("../../assets/images/roles/mage.webp"),
+  marksman: require("../../assets/images/roles/marksman.webp"),
+  roamer: require("../../assets/images/roles/roamer.webp"),
 };
 
 /**

@@ -9,7 +9,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { Image } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
 
-const placeholderAvatar = require("../../assets/images/placeholder.png");
+const placeholderAvatar = require("../../assets/images/placeholder.webp");
 
 interface Props {
   avatarUri: string | null | undefined;

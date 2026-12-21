@@ -36,20 +36,27 @@ const groups = [
   [
     "assets/roles",
     "src/assets/images/roles",
-    "png",
+    "webp",
     ["fighter", "jungler", "mage", "roamer", "marksman"],
+  ],
+  // الكروت اللي اتحولت WebP، واللي فضلت JPG لأن الـWebP بتاعها مش أصغر.
+  [
+    "assets/cards",
+    "src/assets/images/cards",
+    "webp",
+    ["heroes", "items", "emblems", "spells", "codes"],
   ],
   [
     "assets/cards",
     "src/assets/images/cards",
     "jpg",
-    ["heroes", "items", "emblems", "spells", "tier", "codes", "compare", "season"],
+    ["tier", "compare", "season"],
   ],
-  ["assets/icons", "src/assets/images/icons", "png", ["flash", "home", "charge", "events"]],
+  ["assets/icons", "src/assets/images/icons", "webp", ["flash", "home", "charge", "events"]],
   [
     "assets/carousel",
     "src/assets/images/carousel",
-    "jpg",
+    "webp",
     ["slide1_updates", "slide2_vote", "slide3_community"],
   ],
 ];

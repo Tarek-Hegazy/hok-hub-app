@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
 
-const placeholderAvatar = require("../../assets/images/placeholder.png");
+const placeholderAvatar = require("../../assets/images/placeholder.webp");
 
 interface Props {
   avatarUri: string | null | undefined;

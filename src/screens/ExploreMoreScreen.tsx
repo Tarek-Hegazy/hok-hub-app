@@ -29,28 +29,28 @@ const EXPLORE_ITEMS = [
     title: "الأبطال",
     subtitle: "تعرف على جميع الأبطال",
     route: "HeroesList",
-    img: require("../assets/images/cards/heroes.jpg"),
+    img: require("../assets/images/cards/heroes.webp"),
   },
   {
     key: "items",
     title: "المعدات",
     subtitle: "ابنِ أقوى العتاد",
     route: "ItemsList",
-    img: require("../assets/images/cards/items.jpg"),
+    img: require("../assets/images/cards/items.webp"),
   },
   {
     key: "spells",
     title: "التعويذات",
     subtitle: "اختر تعويذتك المثالية",
     route: "SpellsList",
-    img: require("../assets/images/cards/spells.jpg"),
+    img: require("../assets/images/cards/spells.webp"),
   },
   {
     key: "emblems",
     title: "الأركانا",
     subtitle: "خصص قدراتك",
     route: "EmblemsList",
-    img: require("../assets/images/cards/emblems.jpg"),
+    img: require("../assets/images/cards/emblems.webp"),
   },
   {
     key: "updates",
@@ -70,10 +70,10 @@ const EXPLORE_ITEMS = [
 
 // صور كروت «استكشف المزيد» مربوطة بمفتاح القسم (الظهور والترتيب من home_sections).
 const EXPLORE_ART: Record<string, ImageSourcePropType> = {
-  heroes: require("../assets/images/cards/heroes.jpg"),
-  items: require("../assets/images/cards/items.jpg"),
-  spells: require("../assets/images/cards/spells.jpg"),
-  emblems: require("../assets/images/cards/emblems.jpg"),
+  heroes: require("../assets/images/cards/heroes.webp"),
+  items: require("../assets/images/cards/items.webp"),
+  spells: require("../assets/images/cards/spells.webp"),
+  emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
 };

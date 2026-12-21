@@ -9,7 +9,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 
-const placeholderImage = require("../../assets/images/placeholder.png");
+const placeholderImage = require("../../assets/images/placeholder.webp");
 
 // --- 1. دالة "المترجم" الجديدة ---
 const convertResizeModeToContentFit = (resizeMode?: ImageProps["resizeMode"]): ImageContentFit => {
