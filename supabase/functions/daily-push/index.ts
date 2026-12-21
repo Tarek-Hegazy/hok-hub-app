@@ -282,13 +282,15 @@ Deno.serve(async (req) => {
     spells: "spells",
     teamMessages: "team_messages",
     events: "events",
+    codes: "codes",
     partners: "partners",
   };
-  const column = KIND_TO_COLUMN[kind];
+  // لو النوع مالوش عمود تفضيل، مش بنعمل استعلام بفلتر غلط.
+  const column: string | null = KIND_TO_COLUMN[kind] ?? null;
   const { data: tokens } = await admin.from("device_tokens").select("user_id,token").limit(10000);
   const userIds = [...new Set((tokens ?? []).map((row: Record<string, unknown>) => String(row.user_id)))];
   const muted = new Set<string>();
-  for (let i = 0; i < userIds.length; i += 200) {
+  for (let i = 0; column && i < userIds.length; i += 200) {
     const { data: prefRows } = await admin
       .from("notification_prefs")
       .select(`user_id, ${column}`)

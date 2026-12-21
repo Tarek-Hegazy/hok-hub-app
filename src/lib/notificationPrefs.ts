@@ -48,8 +48,8 @@ export const NOTIFICATION_KINDS: NotificationKindMeta[] = [
   // صفحة الشركاء، بطولة أو بث مباشر، أو إشعار الأدمن عن بطل/معدة/أركانا/تعويذة.
   {
     key: "partners",
-    label: "الشركاء والعروض",
-    description: "عروض شركاء وعروض حسابات جديدة",
+    label: "الشحن",
+    description: "تذكير بطرق الشحن الرسمية الموثقة",
   },
   {
     key: "tournaments",
