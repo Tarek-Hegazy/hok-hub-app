@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
@@ -80,19 +80,18 @@ export default function EquipmentsListScreen() {
     return [...new Set(allCategoryNames)];
   }, [allItems]);
 
-  useEffect(() => {
-    if (!selectedCategory && categories.length > 0) {
-      setSelectedCategory(categories[0]);
-    }
-  }, [categories, selectedCategory]);
+  // الافتراضي «الكل» زي باقي شاشات الفلترة، مش أول نوع في القايمة.
 
   // فلتر النوع بقى بوتوم شيت زي فلتر الأبطال بالظبط (كان شرائح على طول الشاشة).
   const filterConfigs = useMemo(
     () => [
       {
         placeholder: "النوع",
-        items: categories.map((category) => ({ label: category, value: category as string | null })),
-        selectedValue: selectedCategory ?? categories[0] ?? null,
+        items: [
+          { label: "الكل", value: null },
+          ...categories.map((category) => ({ label: category, value: category as string | null })),
+        ],
+        selectedValue: selectedCategory,
         onValueChange: (value: string | null) => setSelectedCategory(value),
         modalTitle: "تصفية المعدات حسب النوع",
       },
