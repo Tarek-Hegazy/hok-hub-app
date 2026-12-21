@@ -145,7 +145,7 @@ const createStyles = (theme: ThemeColors) =>
       width: "100%",
       borderRadius: RADIUS.card,
       overflow: "hidden",
-      backgroundColor: "#000",
+      backgroundColor: theme.mediaBackdrop,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },

@@ -171,7 +171,7 @@ const createStyles = (theme: ThemeColors, themeMode: "light" | "dark") =>
     text: {
       ...TYPOGRAPHY.body,
       fontFamily: APP_FONT.semibold,
-      color: "#FFFFFF",
+      color: theme.onImage,
       marginTop: 20,
     },
   });

@@ -193,7 +193,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                       autoPlay: true,
                       playsInline: true,
                       onError: reportPlaybackError,
-                      style: { width: "100%", height: VIDEO_HEIGHT, backgroundColor: "#000" },
+                      style: { width: "100%", height: VIDEO_HEIGHT, backgroundColor: theme.mediaBackdrop },
                     }
                   : {
                       src: mediaUrl,
@@ -261,7 +261,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
               <Ionicons
                 name={video.videoId ? "logo-youtube" : "videocam-outline"}
                 size={20}
-                color="#FF0000"
+                color={theme.youtubeRed}
                 style={styles.channelIcon}
               />
 
@@ -332,7 +332,7 @@ const createStyles = (theme: ThemeColors) =>
       padding: 4,
     },
 
-    nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: "#000" },
+    nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: theme.mediaBackdrop },
     playbackFallback: {
       position: "absolute",
       left: 12,
@@ -353,7 +353,7 @@ const createStyles = (theme: ThemeColors) =>
       width: VIDEO_WIDTH,
       alignSelf: "center",
 
-      backgroundColor: "#000",
+      backgroundColor: theme.mediaBackdrop,
 
       borderWidth: BORDER.hairline,
       borderColor: theme.border,

@@ -150,6 +150,18 @@ export interface ThemeColors {
   nameShopStart: string;
   nameShopEnd: string;
 
+  // وسائط وأسطح ثابتة القيمة في الوضعين (مش بتتغير مع الثيم)
+  mediaBackdrop: string;
+  inkOnLight: string;
+  inkDeep: string;
+  successBright: string;
+  dangerDeep: string;
+  youtubeRed: string;
+  onImageGold: string;
+  onImageCream: string;
+  onImageCreamDim: string;
+  onImageMuted: string;
+
   // Overlay
   overlay: string;
   backdrop: string;
@@ -226,6 +238,16 @@ export const darkColors: ThemeColors = {
   glass: "rgba(0,0,0,0.45)",
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  mediaBackdrop: "#000000",
+  inkOnLight: "#1A1A1A",
+  inkDeep: "#111827",
+  successBright: "#4ADE80",
+  dangerDeep: "#B93A3A",
+  youtubeRed: "#FF0000",
+  onImageGold: "#F6D79B",
+  onImageCream: "#F3E6CB",
+  onImageCreamDim: "#EDE7DA",
+  onImageMuted: "#CFC6B4",
   scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
   scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
   scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],
@@ -352,6 +374,16 @@ export const lightColors: ThemeColors = {
   glass: "rgba(0,0,0,0.45)",
   glassDeep: "rgba(0,0,0,0.62)",
   onImage: "#FFFFFF",
+  mediaBackdrop: "#000000",
+  inkOnLight: "#1A1A1A",
+  inkDeep: "#111827",
+  successBright: "#4ADE80",
+  dangerDeep: "#B93A3A",
+  youtubeRed: "#FF0000",
+  onImageGold: "#F6D79B",
+  onImageCream: "#F3E6CB",
+  onImageCreamDim: "#EDE7DA",
+  onImageMuted: "#CFC6B4",
   scrim: ["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.88)"],
   scrimSoft: ["transparent", "rgba(0,0,0,0.34)"],
   scrimStrong: ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.92)"],

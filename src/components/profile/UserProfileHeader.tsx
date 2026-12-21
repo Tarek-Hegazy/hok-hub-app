@@ -92,7 +92,7 @@ export default function UserProfileHeader({
   const adminIdentity = isAdminAccount(profile.account_type);
   const usernameColors = communityAccountType
     ? getAccountTypeNameColors(communityAccountType, darkMode)
-    : ["#FFFFFF"];
+    : [theme.onImage];
   // الاسم بياخد لون نوع الحساب من الجدول زي أي اسم تاني في التطبيق؛
   // الأدمن بس بيزيد وزن الخط والظل عشان الاسم واقف على الصورة.
   const adminNameStyle = adminIdentity
@@ -138,7 +138,7 @@ export default function UserProfileHeader({
               accessibilityRole="button"
               accessibilityLabel="تعديل معلومات اللعب"
             >
-              <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+              <Ionicons name="settings-outline" size={20} color={theme.onImage} />
             </TouchableOpacity>
           )}
           {editable && (
@@ -148,7 +148,7 @@ export default function UserProfileHeader({
               accessibilityRole="button"
               accessibilityLabel="تغيير الخلفية"
             >
-              <Ionicons name="pencil-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="pencil-outline" size={18} color={theme.onImage} />
             </TouchableOpacity>
           )}
 
@@ -210,7 +210,7 @@ export default function UserProfileHeader({
                   </View>
                 )}
                 <TouchableOpacity style={styles.idContainer} onPress={onCopyId}>
-                  <Ionicons name="copy-outline" size={12} color="#CFC6B4" />
+                  <Ionicons name="copy-outline" size={12} color={theme.onImageMuted} />
                   <Text style={styles.shortId}>ID: {profile.short_id ?? "—"}</Text>
                 </TouchableOpacity>
               </View>
@@ -282,7 +282,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       height: 80,
       borderRadius: 40,
       borderWidth: 2,
-      borderColor: "#E7C27A",
+      borderColor: theme.primaryFill,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "rgba(204,156,83,0.14)",
@@ -296,7 +296,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
     username: {
       fontSize: 25,
       lineHeight: 29,
-      color: "#FFFFFF",
+      color: theme.onImage,
       flexShrink: 1,
       textShadowColor: "rgba(0,0,0,0.6)",
       textShadowOffset: { width: 0, height: 2 },
@@ -306,7 +306,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       fontFamily: APP_FONT.semibold,
       fontSize: 10,
       lineHeight: 16,
-      color: "#F6D79B",
+      color: theme.onImageGold,
       backgroundColor: "rgba(20,16,10,0.72)",
       borderWidth: 1,
       borderColor: "rgba(231,194,122,0.45)",
@@ -353,7 +353,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       fontFamily: APP_FONT.semibold,
       fontSize: 12,
       lineHeight: 20,
-      color: "#F3E6CB",
+      color: theme.onImageCream,
       flexShrink: 1,
     },
     idContainer: {
@@ -372,7 +372,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       ...TYPOGRAPHY.caption,
       fontSize: 11,
       lineHeight: 18,
-      color: "#EDE7DA",
+      color: theme.onImageCreamDim,
       fontFamily: APP_FONT.regular,
     },
     settingsIcon: {

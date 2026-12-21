@@ -249,14 +249,14 @@ export default function HeroSkillsSection({ skills }: Props) {
                       autoPlay: true,
                       playsInline: true,
                       onError: () => setVideoError(true),
-                      style: { width: "100%", height: "100%", backgroundColor: "#000" },
+                      style: { width: "100%", height: "100%", backgroundColor: theme.mediaBackdrop },
                     }
                   : {
                       src: videoUri,
                       allow: "autoplay; fullscreen; picture-in-picture",
                       allowFullScreen: true,
                       onError: () => setVideoError(true),
-                      style: { width: "100%", height: "100%", border: 0, backgroundColor: "#000" },
+                      style: { width: "100%", height: "100%", border: 0, backgroundColor: theme.mediaBackdrop },
                     },
               )}
             {isConnected !== false && videoUri && NativeWebView && (
@@ -504,11 +504,11 @@ const createStyles = (theme: ThemeColors) =>
     videoModal: {
       width: "100%",
       aspectRatio: 16 / 10,
-      backgroundColor: "#000",
+      backgroundColor: theme.mediaBackdrop,
       borderRadius: RADIUS.card,
       overflow: "hidden",
     },
-    videoPlayer: { flex: 1, backgroundColor: "#000" },
+    videoPlayer: { flex: 1, backgroundColor: theme.mediaBackdrop },
     videoFallback: {
       position: "absolute",
       left: 12,

@@ -162,7 +162,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
               justifyContent: "center",
             }}
           >
-            <Ionicons name="close" size={22} color="#FFFFFF" />
+            <Ionicons name="close" size={22} color={theme.onImage} />
           </TouchableOpacity>
           {selected && (
             <ImageWithFallback
@@ -175,7 +175,7 @@ export default function HeroSkinsSection({ hero }: { hero: Hero }) {
           )}
           <Text
             style={{
-              color: "#FFFFFF",
+              color: theme.onImage,
               fontSize: 16,
               fontFamily: APP_FONT.bold,
               textAlign: "center",

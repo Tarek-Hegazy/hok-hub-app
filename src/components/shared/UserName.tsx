@@ -51,7 +51,7 @@ export default function UserName({
 
   const communityType = getCommunityAccountType(accountType);
   const onImage = surface === "image";
-  const fallbackNameColor = onImage ? "#FFFFFF" : theme.textPrimary;
+  const fallbackNameColor = onImage ? theme.onImage : theme.textPrimary;
   // أي لون اسم جاي من الجدول بيرجع للنص العادي لو فشل 4.5 على الخلفية اللي واقف عليها.
   // اسم الأدمن كان بيطلع أحمر من جدول account_type_styles، وده بيبان كأنه خطأ
   // أو تحذير في نص عادي. الهوية الذهبية هي لون التطبيق، فبنستخدمها للأدمن مهما
@@ -62,7 +62,7 @@ export default function UserName({
       : communityType
         ? getAccessibleNameColors(
             getAccountTypeNameColors(communityType, onImage ? true : mode === "dark"),
-            onImage ? "#1A1A1A" : theme.background,
+            onImage ? theme.inkOnLight : theme.background,
             fallbackNameColor,
           )
         : [fallbackNameColor];

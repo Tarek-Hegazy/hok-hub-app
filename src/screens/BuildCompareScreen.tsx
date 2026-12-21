@@ -191,7 +191,7 @@ export default function BuildCompareScreen() {
               >
                 <Text
                   style={{
-                    color: (va?.value || 0) >= (vb?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    color: (va?.value || 0) >= (vb?.value || 0) ? theme.successBright : theme.textSecondary,
                     fontFamily: APP_FONT.bold,
                   }}
                 >
@@ -202,7 +202,7 @@ export default function BuildCompareScreen() {
                 </Text>
                 <Text
                   style={{
-                    color: (vb?.value || 0) >= (va?.value || 0) ? "#4ADE80" : theme.textSecondary,
+                    color: (vb?.value || 0) >= (va?.value || 0) ? theme.successBright : theme.textSecondary,
                     fontFamily: APP_FONT.bold,
                   }}
                 >
