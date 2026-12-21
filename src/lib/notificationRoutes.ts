@@ -64,9 +64,10 @@ const ENTRIES: Entry[] = [
   },
   // تابات
   { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
-  { target: { kind: "tab", route: "Teams" }, aliases: ["teams", "الفرق"] },
+  // أسماء التابات الحقيقية في TabNavigator — "Teams"/"Home" مش موجودين.
+  { target: { kind: "tab", route: "الفرق" }, aliases: ["teams", "الفرق"] },
   { target: { kind: "tab", route: "Partners" }, aliases: ["partners", "الشركاء"] },
-  { target: { kind: "tab", route: "Home" }, aliases: ["home", "tabs", "الرئيسية"] },
+    { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
   {
     target: { kind: "stack", route: "AccountMarket" },
     aliases: ["accountmarket", "accounts", "عروض الحسابات", "سوق الحسابات"],

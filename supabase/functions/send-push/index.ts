@@ -63,6 +63,8 @@ function kindFromDeeplink(deeplink: string | null): string | null {
   if (value.includes("spell")) return "spells";
   if (value.includes("accountmarket") || value.includes("offers")) return "partners";
   if (value.includes("team")) return "teamMessages";
+  if (value.includes("redeemcodes") || value.includes("codes") || value.includes("code"))
+    return "codes";
   if (value.includes("updates") || value.includes("event")) return "events";
   return null;
 }

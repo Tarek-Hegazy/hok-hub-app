@@ -43,7 +43,13 @@ const DESTINATIONS: DestinationOption[] = [
   { key: "item", label: "معدة معيّنة", deeplink: null, needsPick: "item", kind: "items" },
   { key: "emblems", label: "أركانا", deeplink: "EmblemsList", kind: "emblems" },
   { key: "spells", label: "تعويذة", deeplink: "SpellsList", kind: "spells" },
-  { key: "teams", label: "الفرق", deeplink: "Teams", kind: "teamMessages" },
+  { key: "teams", label: "الفرق", deeplink: "الفرق", kind: "teamMessages" },
+  { key: "codes", label: "أكواد الاسترداد", deeplink: "RedeemCodes", kind: "codes" },
+  { key: "compare", label: "مقارنة البيلد", deeplink: "BuildCompare", kind: "events" },
+  { key: "tier", label: "تير ليست", deeplink: "TierList", kind: "events" },
+  { key: "ranking", label: "ترتيب الأبطال", deeplink: "HeroRanking", kind: "events" },
+  { key: "updates", label: "التحديثات", deeplink: "Updates", kind: "events" },
+  { key: "community", label: "المجتمع", deeplink: "Community", kind: "events" },
   { key: "accounts", label: "عروض الحسابات", deeplink: "AccountMarket", kind: "partners" },
 ];
 

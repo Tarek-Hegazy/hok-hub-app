@@ -79,6 +79,8 @@ const createBannedStyles = (theme: ThemeColors) =>
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
 import { NotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import { scheduleDailyReminder } from "../services/dailyReminder";
+import { localizedText } from "../components/heroes/heroData";
 import { setResuming } from "../lib/connectionPillState";
 import { APP_FONT } from "../theme/typography";
 
@@ -121,6 +123,12 @@ export default function RootNavigator() {
       },
     };
   }, [mode, theme]);
+  // بيانات محفوظة بنستخدمها في التذكير اليومي: الإشعار المحلي بيمشي باسم
+  // بطل/معدة حقيقي، ولو مفيش داتا بنختار رسالة مش محتاجة اختيار.
+  const heroesForReminder = useSelector((state: RootState) => state.heroes.data);
+  const itemsForReminder = useSelector((state: RootState) => state.equipment.data);
+  const arcanaForReminder = useSelector((state: RootState) => state.emblems.data);
+  const spellsForReminder = useSelector((state: RootState) => state.spells.data);
   const profile = useSelector((state: RootState) => state.profile.profile);
   const profileStatus = useSelector((state: RootState) => state.profile.status);
   const profileError = useSelector((state: RootState) => state.profile.error);
@@ -254,6 +262,26 @@ export default function RootNavigator() {
     if (!session?.user.id || !navigationReady) return;
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    // إشعار التذكير اليومي: واحد بس في اليوم، بيتجدول محليًا من مكتبة الرسائل.
+    void scheduleDailyReminder({
+      heroes: (heroesForReminder ?? []).map((hero) => ({
+        id: hero.id,
+        name: localizedText(hero.name, ""),
+      })),
+      items: (itemsForReminder ?? []).map((item) => ({
+        id: item.id,
+        name: localizedText(item.name, ""),
+      })),
+      arcana: (arcanaForReminder ?? []).map((row) => ({
+        id: row.id,
+        name: localizedText(row.name, ""),
+      })),
+      spells: (spellsForReminder ?? []).map((row) => ({
+        id: row.id,
+        name: localizedText(row.name, ""),
+      })),
+    });
+
     void initializePushNotifications(session.user.id, handleNotificationTap).then(
       (cleanup) => {
         if (cancelled) cleanup();
