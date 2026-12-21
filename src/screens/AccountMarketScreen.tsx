@@ -858,7 +858,11 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onPrimary,
       fontFamily: APP_FONT.bold,
     },
-    cardBody: { padding: 8, gap: 3 },
+    // flex:1 + المسافة السفلية الثابتة: الكارتين في نفس الصف بيتمددوا لنفس الطول،
+    // فسطر الرانك/السكينز بيتثبت تحت بمسافة واحدة في الحالتين مهما كان طول العنوان
+    // أو عدد سطور سطر «قيد المراجعة». من غير كده محتوى كارت العرض قيد المراجعة
+    // كان بيلزق في الحد السفلي.
+    cardBody: { flex: 1, padding: 8, paddingBottom: 10, gap: 3 },
     cardTitle: {
       fontFamily: APP_FONT.bold,
       fontSize: 11.5,
@@ -896,6 +900,7 @@ const createStyles = (theme: ThemeColors) =>
       flexWrap: "wrap",
       alignItems: "center",
       gap: 6,
+      marginTop: "auto",
     },
     cardMeta: { ...TYPOGRAPHY.caption, fontSize: 11, lineHeight: 15, color: theme.textMuted },
     viewsRow: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
