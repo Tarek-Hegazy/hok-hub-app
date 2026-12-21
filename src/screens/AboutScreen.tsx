@@ -250,6 +250,22 @@ export default function AboutScreen() {
         <View style={styles.feedbackCard}>
           <View style={styles.feedbackHead}>
             <View style={styles.feedbackIcon}>
+              <Ionicons name="shield-outline" size={17} color={theme.goldBright} />
+            </View>
+            <Text style={styles.feedbackTitle}>الحظر بين الأعضاء</Text>
+          </View>
+          <Text style={styles.feedbackBody}>
+            تقدر تحظر أي عضو من بروفايله. المحظور مش هتشوف منشوراته ولا رسائله في شات الفريق،
+            ومش هتقدر ترد على بوستاته، ومش هيقدر ينضم لفريق إنت مديره ولا يبعتلك رسالة خاصة.
+          </Text>
+          <Text style={styles.feedbackBody}>
+            تقدر ترجّع أي حد في أي وقت من «إعدادات الحساب» ← «المحظورين».
+          </Text>
+        </View>
+
+        <View style={styles.feedbackCard}>
+          <View style={styles.feedbackHead}>
+            <View style={styles.feedbackIcon}>
               <Ionicons name="chatbubble-ellipses-outline" size={17} color={theme.goldBright} />
             </View>
             <Text style={styles.feedbackTitle}>فيه حاجة غلط؟ قولنا</Text>
