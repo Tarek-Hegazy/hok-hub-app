@@ -5,12 +5,28 @@
 // النسخة المثبتة، فلو قرينا الرقم من الـJS، أوتا واحدة تقدر تسجّل رقم نسخة
 // لسه مش على جوجل بلاي وتقفل التطبيق على كل الناس.
 
-import * as Application from "expo-application";
 import Constants from "expo-constants";
 
+// expo-application موديول نيتف. لو الأوتا فيها الكود ده ونسخة التطبيق المثبتة
+// على الجهاز اتبنت قبل ما الموديول يتضاف، أي لمسة ليه بترمي استثناء عند أول
+// رسم والتطبيق بيقفل. عشان كده بنحمّله بحذر وبنرجع للرقم من إعدادات البندل
+// بدل ما نكسر التطبيق كله.
+type ApplicationLike = { nativeApplicationVersion?: string | null };
+let ApplicationModule: ApplicationLike | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  ApplicationModule = require("expo-application") as ApplicationLike;
+} catch {
+  ApplicationModule = null;
+}
+
 const nativeVersion = (): string | null => {
-  const value = Application.nativeApplicationVersion;
-  return typeof value === "string" && value.trim() ? value.trim() : null;
+  try {
+    const value = ApplicationModule?.nativeApplicationVersion;
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
 };
 
 /** إصدار النسخة المثبتة. على الويب (معاينة بس) بنرجع لرقم app.json. */

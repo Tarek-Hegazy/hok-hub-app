@@ -69,8 +69,9 @@ import RootNavigator from "./src/navigation/RootNavigator";
 import ConnectionPill from "./src/components/shared/ConnectionPill";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
-import { useFonts } from "expo-font";
+
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
+import { loadAppFont } from "./src/services/appFonts";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { store, persistor, AppDispatch, RootState } from "./src/store/store";
@@ -393,13 +394,39 @@ function AppShell() {
     void dispatch(hydrateCarouselFromCache());
   }, [booted, dispatch]);
 
-  const [fontsLoaded, fontError] = useFonts({
-    [APP_FONT.regular]: APP_FONT_ASSETS.regular,
-    [APP_FONT.medium]: APP_FONT_ASSETS.medium,
-    [APP_FONT.semibold]: APP_FONT_ASSETS.semibold,
-    [APP_FONT.bold]: APP_FONT_ASSETS.bold,
-    ...APP_FONT_ALIASES,
-  });
+  // الخط: بنحمّل الخط النشط (المرفوع من اللوحة أو المدمج) تحت أسماء العائلة
+  // الثابتة. التحويل لخط مرفوع بيحصل من غير build ولا أوتا.
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  const [fontError, setFontError] = useState<Error | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadAppFont({
+      families: {
+        regular: APP_FONT.regular,
+        medium: APP_FONT.medium,
+        semibold: APP_FONT.semibold,
+        bold: APP_FONT.bold,
+      },
+      bundled: {
+        regular: APP_FONT_ASSETS.regular,
+        medium: APP_FONT_ASSETS.medium,
+        semibold: APP_FONT_ASSETS.semibold,
+        bold: APP_FONT_ASSETS.bold,
+      },
+      aliases: APP_FONT_ALIASES as unknown as Record<string, number>,
+    })
+      .then(() => {
+        if (alive) setFontsLoaded(true);
+      })
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setFontError(e instanceof Error ? e : new Error(String(e)));
+        setFontsLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [fontTimeout, setFontTimeout] = useState(false);
   const [rehydrated, setRehydrated] = useState(() => persistor.getState().bootstrapped);
 
