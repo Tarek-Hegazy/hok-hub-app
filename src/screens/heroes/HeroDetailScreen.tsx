@@ -10,7 +10,7 @@ import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import useUiStrings from "../../hooks/useUiStrings";
-import { ThemeColors } from "../../theme/theme";
+import { ThemeColors, isDarkTheme } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
@@ -64,6 +64,10 @@ const HERO_STRINGS: Record<string, string> = {
 
 export default function HeroDetailScreen() {
   const { theme, mode } = useTheme();
+  // سهم الرجوع فوق صورة البطل: نفس الذهبي اللي في الدارك بالظبط (المرجع اللي
+  // طارق بعته). في اللايت primary الغامق (#815820) كان بيغرق على الدايرة
+  // الداكنة، فبنستخدم نفس ذهبي الدارك #E7C27A والخلفية زي ما هي.
+  const backIconColor = isDarkTheme(theme) ? theme.primary : "#E7C27A";
   const styles = useMemo(() => createStyles(theme), [theme]);
   const heroStrings = useUiStrings(HERO_STRINGS);
   const route = useRoute<HeroDetailRouteProp>();
@@ -228,7 +232,11 @@ export default function HeroDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="رجوع"
         >
-          <Ionicons name="chevron-forward-outline" size={28} color="#FFFFFF" />
+          <Ionicons
+            name="chevron-forward-outline"
+            size={28}
+            color={backIconColor}
+          />
         </TouchableOpacity>
       </Animated.View>
 
@@ -243,7 +251,11 @@ export default function HeroDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            <Ionicons name="chevron-forward-outline" size={24} color="#FFFFFF" />
+            <Ionicons
+              name="chevron-forward-outline"
+              size={24}
+              color={backIconColor}
+            />
           </TouchableOpacity>
 
           <ImageWithFallback
@@ -440,9 +452,7 @@ const createStyles = (theme: ThemeColors) =>
 
       borderRadius: RADIUS.pill,
 
-      // سكريم داكن شبه شفاف ثابت في الوضعين: سهم أبيض فوق أي صورة بطل،
-      // بدل ما كان gold على دايرة داكنة في اللايت (كان مش باين خالص).
-      backgroundColor: "rgba(0,0,0,0.45)",
+      backgroundColor: theme.inkPill,
 
       justifyContent: "center",
       alignItems: "center",
