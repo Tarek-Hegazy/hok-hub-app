@@ -54,7 +54,6 @@ const ACCOUNT_TYPE_DISPLAY_LABELS: Record<string, string> = {
   MODERATOR: "مشرف",
   STREAMER: "ستريمر",
   CONTENT_CREATOR: "صانع محتوى",
-  STORE_OWNER: "صاحب متجر",
   SHOP_OWNER: "صاحب متجر",
 };
 
@@ -67,9 +66,8 @@ export function getAccountTypeDisplayLabel(accountType: unknown): string {
 
 export function getCommunityAccountType(accountType: unknown): CommunityColorAccountType | null {
   const normalized = String(accountType ?? "").toUpperCase();
-  const role = normalized === "STORE_OWNER" ? "SHOP_OWNER" : normalized;
-  return Object.prototype.hasOwnProperty.call(ACCOUNT_TYPE_LABELS, role)
-    ? (role as CommunityColorAccountType)
+  return Object.prototype.hasOwnProperty.call(ACCOUNT_TYPE_LABELS, normalized)
+    ? (normalized as CommunityColorAccountType)
     : null;
 }
 

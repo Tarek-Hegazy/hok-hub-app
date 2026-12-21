@@ -9,7 +9,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabaseClient";
 
 export type AccountTypeStyleKey =
-  "USER" | "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "STORE_OWNER";
+  "USER" | "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "SHOP_OWNER";
 
 interface StylePair {
   light: string[];
@@ -28,7 +28,7 @@ export const ACCOUNT_TYPE_STYLE_FALLBACK: Record<AccountTypeStyleKey, StylePair>
   MODERATOR: { light: ["#1B6CA8"], dark: ["#4EA8DE"] },
   STREAMER: { light: ["#6D28D9"], dark: ["#B57BFF"] },
   CONTENT_CREATOR: { light: ["#116B33"], dark: ["#4ADE80"] },
-  STORE_OWNER: { light: ["#8A5700"], dark: ["#F5B33C"] },
+  SHOP_OWNER: { light: ["#0F766E"], dark: ["#2DD4BF"] },
 };
 
 const HEX = /^#([\da-f]{3}|[\da-f]{6})$/i;
@@ -63,11 +63,13 @@ const notify = () => {
   });
 };
 
+// النوع الوحيد لصاحب المتجر هو SHOP_OWNER. أي صف قديم مكتوب STORE_OWNER
+// بيتقرأ كأنه SHOP_OWNER بدل ما يضيع لونه.
 const normalizeKey = (value: unknown) =>
   String(value ?? "")
     .trim()
     .toUpperCase()
-    .replace(/^SHOP_OWNER$/, "STORE_OWNER");
+    .replace(/^STORE_OWNER$/, "SHOP_OWNER");
 
 /**
  * الأعمدة الفعلية: name_color_dark / name_color_light.

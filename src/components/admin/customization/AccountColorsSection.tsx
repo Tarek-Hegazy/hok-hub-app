@@ -55,7 +55,7 @@ const ORDER: AccountTypeStyleKey[] = [
   "MODERATOR",
   "STREAMER",
   "CONTENT_CREATOR",
-  "STORE_OWNER",
+  "SHOP_OWNER",
 ];
 
 const PRESETS = [
@@ -76,13 +76,13 @@ const PRESETS = [
 const SELECT_COLUMNS =
   "account_type,label_ar,name_color_dark,name_color_light,badge_bg,badge_fg,sort_order";
 
-// SHOP_OWNER وSTORE_OWNER نوع واحد بمسمّيين: التطبيق بيقراهم بنفس المفتاح،
-// فلو ظهروا في جدولين مختلفين مش هنكرر الصف في اللوحة.
+// النوع الوحيد لصاحب المتجر هو SHOP_OWNER. لو وصل صف قديم مكتوب STORE_OWNER
+// بيتقرأ كأنه SHOP_OWNER، فاللوحة مايعرضش نوعين لنفس الحاجة.
 const normKey = (value: string) =>
   String(value ?? "")
     .trim()
     .toUpperCase()
-    .replace(/^SHOP_OWNER$/, "STORE_OWNER");
+    .replace(/^STORE_OWNER$/, "SHOP_OWNER");
 
 const fallbackRows = (): ColorRow[] =>
   ORDER.map((key, index) => ({
