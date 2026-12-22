@@ -30,6 +30,7 @@ import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
 import { setCurrentScreen } from "../lib/errorLog";
+import { readLastRoute, saveLastRoute } from "../lib/lastRoute";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
@@ -406,6 +407,34 @@ export default function RootNavigator() {
     return () => setResuming(false);
   }, [resuming]);
 
+  // استعادة آخر شاشة بعد أي reload: بنروح لها مرة واحدة بس، وبس لو التطبيق
+  // لسه واقف على الشاشة الافتراضية (يعني المستخدم ما بدأش يتنقل بنفسه).
+  const restoredRoute = React.useRef(false);
+  useEffect(() => {
+    if (!navigationReady || restoredRoute.current) return;
+    restoredRoute.current = true;
+    void readLastRoute().then((saved) => {
+      if (!saved) return;
+      const current = navigationRef.getCurrentRoute?.();
+      // مابنسترجعش لو المستخدم بدأ يتنقل بنفسه.
+      const defaultRoutes = ["MainApp", "GuestApp", "Tabs", "الرئيسية"];
+      const currentName = current?.name ? String(current.name) : "";
+      if (currentName && !defaultRoutes.includes(currentName)) return;
+      // الزائر جذره GuestApp والمسجل MainApp — بنروح للشاشة جوه اللي موجود.
+      const names = navigationRef.getRootState()?.routeNames ?? [];
+      const host = names.includes("MainApp")
+        ? "MainApp"
+        : names.includes("GuestApp")
+          ? "GuestApp"
+          : null;
+      if (!host) return;
+      navigationRef.navigate(host, {
+        screen: saved.name,
+        params: saved.params,
+      } as never);
+    });
+  }, [navigationReady]);
+
   // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
   const sessionUserId = session?.user?.id;
   useEffect(() => {
@@ -439,6 +468,8 @@ export default function RootNavigator() {
         onStateChange={() => {
           const route = navigationRef.getCurrentRoute?.();
           setCurrentScreen(route?.name ?? null);
+          // بنحفظ آخر شاشة عشان أي reload يرجع لها بدل الهوم.
+          if (route?.name) void saveLastRoute(route.name, route.params);
         }}
       >
         <Stack.Navigator

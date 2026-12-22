@@ -176,30 +176,11 @@ export async function runUpdateCycle(force = false): Promise<void> {
   }
 }
 
-let appStateBound = false;
-/** لحظة تشغيل الـJS — بنمنع الـreload في أول ثواني الفتحة. */
-const BOOT_AT = Date.now();
-const MIN_UPTIME_BEFORE_APPLY_MS = 20_000;
-
-/** بيراقب رجوع التطبيق للواجهة ويطبّق التحديث الجاهز وقتها. */
+/**
+ * مفيش أي reload تلقائي في التطبيق خلاص. الدالة دي موجودة للتوافق بس وبترجع
+ * unsubscribe فاضي: التحديث بيتحمّل في الخلفية وبيتطبق في أول فتحة جديدة
+ * (ON_LOAD)، أو لما المستخدم يدوس «رستر الآن» بنفسه.
+ */
 export function bindAutoApply(): () => void {
-  if (Platform.OS === "web" || !Updates.isEnabled) return () => undefined;
-  if (appStateBound) return () => undefined;
-  appStateBound = true;
-  const subscription = AppState.addEventListener("change", (next) => {
-    // بنطبّق بس عند الرجوع للواجهة (next === "active"): التطبيق ساعتها في
-    // المقدمة، فالـreload بيفتح على شاشة الافتتاح عادي. وقت الخروج (background)
-    // مابنعملش حاجة — ده كان سبب «قفل مرتين بشاشة سودة».
-    // مافيش reload تلقائي خالص دلوقتي: التحديث بيتنزّل في الخلفية وبيتطبق
-    // لوحده في أول فتحة جديدة (expo-updates بيعمل كده مع ON_LOAD)، أو لما
-    // المستخدم يدوس «رستر الآن». السبب: أي reload تلقائي كان بيقفل التطبيق
-    // في وش المستخدم ويخليه يشوف شاشة سودة وهو بيعمل حاجة.
-    if (next !== "active" || status !== "ready") return;
-    if (Date.now() - BOOT_AT < MIN_UPTIME_BEFORE_APPLY_MS) return;
-    return;
-  });
-  return () => {
-    appStateBound = false;
-    subscription.remove();
-  };
+  return () => undefined;
 }
