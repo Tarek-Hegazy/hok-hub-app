@@ -10,8 +10,8 @@ on:
         description: "رسالة التحديث (بتظهر في لوحة EAS)"
         required: true
         default: "update"
-  # تشغيل تلقائي من فرع المعاينة: أي دفعة على الفرع ده بتنشر تحديث JS.
-  # لو السيكرت EXPO_TOKEN مش موجود الوظيفة بتتخطى (شوف الـif تحت).
+  # تشغيل تلقائي من فرع المعاينة — بس لما رسالة الكوميت تبقى فيها علامة [ota].
+  # كده الدفعات العادية مش بتنشر حاجة على production، والنشر بيبقى بقرار واعي.
   push:
     branches:
       - claude/web-preview
@@ -22,6 +22,8 @@ permissions:
 jobs:
   publish:
     name: Publish EAS Update (production)
+    # من الدفعات: بس اللي في رسالتها [ota]. التشغيل اليدوي مابيتأثرش بالشرط ده.
+    if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[ota]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
