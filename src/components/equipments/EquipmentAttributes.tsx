@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { APP_FONT } from "../../theme/typography";
+import { displayAttributeName } from "../../lib/attributeNames";
 import { Equipment } from "../../store/slices/equipmentSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -48,7 +49,9 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
           <View key={`${attr.name?.en}-${index}`} style={styles.attrChip}>
             <Ionicons name={iconName} size={14} color={theme.primary} />
 
-            <Text style={styles.attrName}>{decodeUnicodeEscapes(attr.name?.ar)}</Text>
+            <Text style={styles.attrName}>
+              {displayAttributeName(decodeUnicodeEscapes(attr.name?.ar))}
+            </Text>
 
             <Text style={styles.statValue}>{attr.value}</Text>
           </View>
