@@ -1,6 +1,8 @@
 import asyncio
+import json
 import os
 import re
+import sys
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -265,7 +267,8 @@ async def fetch_en_hero_names() -> Dict[str, str]:
     en_api = HOKAPI(region=608, language="en")
     en_names: Dict[str, str] = {}
     try:
-        en_heroes_raw = await en_api.get_all_heroes()
+        # use_cache=False مقصودة: كاش المكتبة مش بيفرّق بين اللغات.
+        en_heroes_raw = await en_api.get_all_heroes(use_cache=False)
         for eh in (en_heroes_raw or []):
             eh_ser = to_serializable(eh) or {}
             eh_id = eh_ser.get("heroId") or eh_ser.get("id")
@@ -295,22 +298,111 @@ async def fetch_hero_details_safe(api: HOKAPI, hero_id: Any, retries: int = 4) -
     return {}
 
 
+
+def arabic_season_name(raw: str, season_id: str = "") -> str:
+    """اسم الموسم بالعربي اللي التطبيق بيستخدمه.
+
+    Camp بيرجّع الاسم الإنجليزي (مثال: "S17" أو "Season 17") والشاشات عربية،
+    فبنحوّله لـ«الموسم 17» بدل ما يظهر "S17" للمستخدم.
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        return f"الموسم {season_id}" if season_id else ""
+    if ARABIC_CHAR_RE.search(raw):
+        return raw
+    match = re.match(r"^(?:S|Season)\s*(\d+)$", raw, re.IGNORECASE)
+    if match:
+        return f"الموسم {match.group(1)}"
+    if season_id:
+        return f"الموسم {season_id}"
+    return raw
+
+
+def log_sync_run(
+    supabase: Client,
+    *,
+    started_at: str,
+    found: int,
+    added_ids: List[str],
+    added_names: List[str],
+    season_id: str,
+    season_name: str,
+    ok: bool,
+    error: Optional[str] = None,
+) -> None:
+    """تسجيل نتيجة السحب في جدول sync_runs — فشل التسجيل ما بيفشّلش السحب نفسه."""
+    trigger = os.environ.get("SYNC_TRIGGER", "manual")
+    details: Dict[str, Any] = {
+        "addedIds": added_ids,
+        "addedNames": added_names,
+        "seasonId": season_id,
+        "seasonName": season_name,
+        "runUrl": os.environ.get("GITHUB_RUN_URL", ""),
+    }
+    if error:
+        details["error"] = error
+    try:
+        supabase.table("sync_runs").insert(
+            {
+                "started_at": started_at,
+                "finished_at": datetime.now(timezone.utc).isoformat(),
+                "mode": trigger,
+                "source": "camp",
+                "actor": trigger,
+                "found": found,
+                "added": len(added_ids),
+                "pending": 0,
+                "errors": 0 if ok else 1,
+                "ok": ok,
+                "details": details,
+            }
+        ).execute()
+    except Exception as exc:
+        print(f"⚠️ تعذر تسجيل نتيجة السحب في sync_runs: {exc}")
+    print("SYNC_SUMMARY " + json.dumps(details, ensure_ascii=False))
+
+
 async def sync_all(concurrency: int = 2) -> None:
     supabase = get_supabase_client()
     await cache_manager.initialize()
+
+    started_at = datetime.now(timezone.utc).isoformat()
+    try:
+        before_rows = supabase.table("heroes").select("id,name").execute().data or []
+        before_ids = {str(r.get("id")) for r in before_rows}
+        before_names = {
+            str((r.get("name") or {}).get("en") or ""): str(r.get("id")) for r in before_rows
+        }
+    except Exception as exc:
+        print(f"⚠️ تعذر قراءة الأبطال الحاليين قبل السحب: {exc}")
+        before_ids = set()
+        before_names = {}
 
     en_name_map = await fetch_en_hero_names()
 
     api = HOKAPI(region=608, language="ar")
     try:
         print("⏳ جاري سحب قائمة الأبطال والإحصائيات والتحديثات...")
-        heroes_raw = await api.get_all_heroes()
+        # use_cache=False مقصودة: كاش المكتبة مش بيفرّق بين اللغات.
+        heroes_raw = await api.get_all_heroes(use_cache=False)
         rankings_raw = await api.get_hero_rankings()
         seasonal_raw = await api.get_seasonal_adjustments()
         homepage_raw = await api.get_homepage_content()
         cards_raw = await api.get_information_cards()
 
         heroes = [to_serializable(h) for h in (heroes_raw or [])]
+
+        # حماية: Camp بيرجّع الاسم في heroName حسب اللغة المطلوبة. لو الرد جه
+        # إنجليزي (كاش قديم أو لغة غلط)، منكتبش إنجليزي مكان العربي.
+        arabic_names = sum(
+            1
+            for h in heroes
+            if ARABIC_CHAR_RE.search(str(h.get("heroName") or ""))
+        )
+        if heroes and arabic_names < len(heroes) * 0.5:
+            raise RuntimeError(
+                f"رد Camp جه بغير العربي ({arabic_names}/{len(heroes)} اسم عربي) — اتوقف قبل الكتابة"
+            )
         rankings = [to_serializable(r) for r in (rankings_raw or [])]
         seasonal = to_serializable(seasonal_raw) or {}
         homepage = to_serializable(homepage_raw) or {}
@@ -322,7 +414,9 @@ async def sync_all(concurrency: int = 2) -> None:
         # 1. مزامنة جدول hok_feed
         season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
         season_id = str((season_data or {}).get("seasonId") or "")
-        season_name = str((season_data or {}).get("seasonName") or "")
+        season_name = arabic_season_name(
+            str((season_data or {}).get("seasonName") or ""), season_id
+        )
 
         feed_rows = [
             {
@@ -482,7 +576,9 @@ async def sync_all(concurrency: int = 2) -> None:
                 "arabic_comments": arabic_comments,
                 "hero_tags": auto_tags,
                 "partnerHeroIds": partner_ids,
-                "tier": auto_tier,
+                # tier بيتحسب للسحب الجديد بس؛ الصفوف الموجودة سايبينها زي ما
+                # هي عشان تعديلات الأدمن في شاشة التير ليست ما تتلغيش.
+                **({"tier": auto_tier} if hero_id_str not in before_ids else {}),
                 "updated_at": now_iso,
             }
             hero_rows.append(row)
@@ -495,11 +591,175 @@ async def sync_all(concurrency: int = 2) -> None:
             supabase.table("heroes").upsert(chunk, on_conflict="id").execute()
             print(f"⬆️ تم رفع الدفعة {i // batch_size + 1} ({len(chunk)} أبطال)...")
 
+        added_ids = sorted({str(r["id"]) for r in hero_rows} - before_ids)
+        added_names = [
+            str((r.get("name") or {}).get("ar") or (r.get("name") or {}).get("en") or r["id"])
+            for r in hero_rows
+            if str(r["id"]) in set(added_ids)
+        ]
+
         print(f"🎉 اكتملت المزامنة بنجاح! إجمالي الأبطال المحدّثين: {len(hero_rows)}")
+        log_sync_run(
+            supabase,
+            started_at=started_at,
+            found=len(hero_rows),
+            added_ids=added_ids,
+            added_names=added_names,
+            season_id=season_id,
+            season_name=season_name,
+            ok=True,
+        )
+
+    except Exception as exc:
+        log_sync_run(
+            supabase,
+            started_at=started_at,
+            found=0,
+            added_ids=[],
+            added_names=[],
+            season_id="",
+            season_name="",
+            ok=False,
+            error=str(exc),
+        )
+        raise
 
     finally:
         await api.close()
 
 
+
+async def diff_changes() -> dict:
+    """كشف التغييرات بين Camp والداتابيز من غير أي كتابة في الأبطال.
+
+    بيرجّع: أبطال جداد، أبطال اتشالوا، تغيّر الموسم، وعدد الأبطال اللي
+    أرقامهم (نسبة الفوز) اتغيرت. ويسجّل النتيجة في sync_runs بوضع check
+    عشان شاشة الأدمن تقراها.
+    """
+    supabase = get_supabase_client()
+    await cache_manager.initialize()
+    api = HOKAPI(region=608, language="ar")
+    started_at = datetime.now(timezone.utc).isoformat()
+    try:
+        heroes_raw = await api.get_all_heroes(use_cache=False)
+        rankings_raw = await api.get_hero_rankings()
+        seasonal_raw = await api.get_seasonal_adjustments()
+
+        heroes = [to_serializable(h) for h in (heroes_raw or [])]
+        rankings = [to_serializable(r) for r in (rankings_raw or [])]
+        seasonal = to_serializable(seasonal_raw) or {}
+        season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
+        season_id = str((season_data or {}).get("seasonId") or "")
+        season_name = arabic_season_name(str((season_data or {}).get("seasonName") or ""), season_id)
+
+        db_rows = supabase.table("heroes").select("id,name,stats").execute().data or []
+        db_ids = {str(r.get("id")) for r in db_rows}
+        db_names = {
+            str((r.get("name") or {}).get("en") or "").strip().lower(): str(r.get("id"))
+            for r in db_rows
+        }
+        db_win = {}
+        for r in db_rows:
+            stats = r.get("stats") or {}
+            if isinstance(stats, dict) and isinstance(stats.get("winRate"), (int, float)):
+                db_win[str(r.get("id"))] = float(stats["winRate"])
+
+        source_ids = set()
+        new_heroes = []
+        for h in heroes:
+            hid = str(h.get("heroId") or h.get("id") or "")
+            if not hid:
+                continue
+            source_ids.add(hid)
+            name_ar = str(h.get("heroName") or "").strip()
+            if hid in db_ids:
+                continue
+            new_heroes.append({"id": hid, "name": name_ar, "role": str(h.get("mainJobName") or ""), "lane": str(h.get("recommendRoadName") or "")})
+
+        removed = sorted(db_ids - source_ids)
+
+        src_win = {}
+        for r in rankings:
+            hid = str(r.get("heroId") or "")
+            win = r.get("winRate")
+            if hid and isinstance(win, (int, float)):
+                src_win[hid] = float(win)
+        changed_numbers = sum(
+            1
+            for hid, win in src_win.items()
+            if hid in db_win and abs(win - db_win[hid]) > 0.005
+        )
+
+        feed = supabase.table("hok_feed").select("season_id,season_name").eq("id", "seasonal_adjustments_latest").execute().data or []
+        db_season = str((feed[0] if feed else {}).get("season_id") or "")
+
+        result = {
+            "hasChanges": bool(new_heroes or removed or (season_id and season_id != db_season) or changed_numbers),
+            "newHeroes": new_heroes,
+            "removedHeroes": removed,
+            "seasonFrom": db_season,
+            "seasonTo": season_id,
+            "seasonName": season_name,
+            "seasonChanged": bool(season_id and season_id != db_season),
+            "numbersChanged": changed_numbers,
+            "sourceHeroCount": len(heroes),
+            "dbHeroCount": len(db_rows),
+        }
+
+        try:
+            supabase.table("sync_runs").insert(
+                {
+                    "started_at": started_at,
+                    "finished_at": datetime.now(timezone.utc).isoformat(),
+                    "mode": "check",
+                    "source": "camp",
+                    "actor": os.environ.get("SYNC_TRIGGER", "manual"),
+                    "found": len(heroes),
+                    "added": len(new_heroes),
+                    "pending": 0,
+                    "errors": 0,
+                    "ok": True,
+                    "details": result,
+                }
+            ).execute()
+        except Exception as exc:
+            print(f"⚠️ تعذر تسجيل الفحص في sync_runs: {exc}")
+
+        return result
+    finally:
+        await api.close()
+
+
+async def check_source() -> None:
+    """كشف فقط: بيقرا من Camp ويطبع عدد الأبطال والموسم — من غير أي كتابة."""
+    await cache_manager.initialize()
+    api = HOKAPI(region=608, language="ar")
+    try:
+        heroes_raw = await api.get_all_heroes(use_cache=False)
+        seasonal_raw = await api.get_seasonal_adjustments()
+        heroes = [to_serializable(h) for h in (heroes_raw or [])]
+        seasonal = to_serializable(seasonal_raw) or {}
+        season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
+        raw_season_name = str((season_data or {}).get("seasonName") or "")
+        raw_season_id = str((season_data or {}).get("seasonId") or "")
+        report = {
+            "heroCount": len(heroes),
+            "seasonId": raw_season_id,
+            "seasonName": arabic_season_name(raw_season_name, raw_season_id),
+            "seasonNameRaw": raw_season_name,
+            "heroes": sorted(
+                str(h.get("heroName") or "") for h in heroes if h.get("heroName")
+            ),
+        }
+        print(json.dumps(report, ensure_ascii=False))
+    finally:
+        await api.close()
+
+
 if __name__ == "__main__":
-    asyncio.run(sync_all())
+    if "--diff" in sys.argv:
+        print(json.dumps(asyncio.run(diff_changes()), ensure_ascii=False))
+    elif "--check" in sys.argv:
+        asyncio.run(check_source())
+    else:
+        asyncio.run(sync_all())
