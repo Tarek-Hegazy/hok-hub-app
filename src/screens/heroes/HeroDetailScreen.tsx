@@ -68,7 +68,6 @@ export default function HeroDetailScreen() {
   // سهم الرجوع فوق صورة البطل: نفس الذهبي اللي في الدارك بالظبط (المرجع اللي
   // طارق بعته). في اللايت primary الغامق (#815820) كان بيغرق على الدايرة
   // الداكنة، فبنستخدم نفس ذهبي الدارك #E7C27A والخلفية زي ما هي.
-  const backIconColor = theme.primaryFill;
   const styles = useMemo(() => createStyles(theme), [theme]);
   const heroStrings = useUiStrings(HERO_STRINGS);
   const route = useRoute<HeroDetailRouteProp>();
@@ -243,15 +242,18 @@ export default function HeroDetailScreen() {
         ]}
       >
         <TouchableOpacity
-          style={styles.iconButton}
+          style={styles.backButton}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="رجوع"
         >
+          {/* سهم لوحده فوق صورة البطل: مفيش دايرة ولا حدود، والظل الخفيف بس
+              عشان يبان على الأرت الفاتح والغامق. */}
           <Ionicons
             name="chevron-forward-outline"
-            size={28}
-            color={backIconColor}
+            size={30}
+            color={theme.onImage}
+            style={styles.backIconShadow}
           />
         </TouchableOpacity>
       </Animated.View>
@@ -262,16 +264,13 @@ export default function HeroDetailScreen() {
       >
         <View style={styles.collapsedContent}>
           <TouchableOpacity
-            style={styles.iconButton}
+            style={styles.backButton}
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            <Ionicons
-              name="chevron-forward-outline"
-              size={24}
-              color={backIconColor}
-            />
+            {/* الهيدر المطوي خلفيته لون الثيم الصلب، فالسهم بلون النص. */}
+            <Ionicons name="chevron-forward-outline" size={26} color={theme.textPrimary} />
           </TouchableOpacity>
 
           <ImageWithFallback
@@ -475,6 +474,18 @@ const createStyles = (theme: ThemeColors) =>
 
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
+    },
+    // سهم الرجوع: ٤٤×٤٤ للمس، من غير أي خلفية مرئية.
+    backButton: {
+      width: 44,
+      height: 44,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    backIconShadow: {
+      textShadowColor: "rgba(0,0,0,0.55)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 5,
     },
 
     scrollContent: {

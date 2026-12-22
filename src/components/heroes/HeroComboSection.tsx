@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  useWindowDimensions,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Hero, HeroSkill, ComboStep as ComboStepType } from "../../store/slices/heroesSlice";
@@ -44,15 +51,24 @@ function ComboStep({
   step,
   heroSkills,
   styles,
+  stepWidth,
+  iconSize,
 }: {
   step: ComboStepType;
   heroSkills: HeroSkill[];
   styles: ReturnType<typeof createStyles>;
+  stepWidth: number;
+  iconSize: number;
 }) {
   if (step.type === "basic_attack") {
     return (
-      <View style={styles.comboStepContainer}>
-        <View style={styles.basicAttackContainer}>
+      <View style={[styles.comboStepContainer, { width: stepWidth }]}>
+        <View
+          style={[
+            styles.basicAttackContainer,
+            { width: iconSize, height: iconSize, borderRadius: iconSize / 2 },
+          ]}
+        >
           <Text style={styles.basicAttackText}>BA</Text>
         </View>
         <Text style={styles.skillTag}>ضربة أساسية</Text>
@@ -70,12 +86,15 @@ function ComboStep({
     const tag = getSkillTag(skill, heroSkills.indexOf(skill));
 
     return (
-      <View style={styles.comboStepContainer}>
-        <ImageWithFallback uri={skill.image_url} style={styles.comboStepImage} />
+      <View style={[styles.comboStepContainer, { width: stepWidth }]}>
+        <ImageWithFallback
+          uri={skill.image_url}
+          style={[styles.comboStepImage, { width: iconSize, height: iconSize, borderRadius: iconSize / 2 }]}
+        />
 
         {tag && (
           <View style={styles.skillTagContainer}>
-            <Text style={styles.skillTag}>
+            <Text style={[styles.skillTag, { maxWidth: stepWidth }]}>
               {decodeUnicodeEscapes(tag, `مهارة ${heroSkills.indexOf(skill) + 1}`)}
             </Text>
           </View>
@@ -93,6 +112,12 @@ export default function HeroComboSection({ hero }: Props) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [selectedCombo, setSelectedCombo] = useState(0);
+  // عرض صف الكومبو: بنحسبه من عرض الشاشة ناقص حشو الكارت والصندوق الداخلي
+  // (١٠+١٠ حول الكارت + ١+١ حدود + ١٠+١٠ حشو الكارت + ٦+٦ حشو الصندوق +
+  // ٢+٢ حشو الصف = ٥٨). على الشاشات الضيقة الخانة والأيقونة بيصغروا عشان
+  // آخر أيقونة ماتتقطعش عند حرف الكارت.
+  const { width: windowWidth } = useWindowDimensions();
+  const rowWidth = Math.max(0, windowWidth - 58);
 
   const combos = getHeroCombos(hero.combo);
   const skills = getHeroSkills(hero.skills);
@@ -102,6 +127,17 @@ export default function HeroComboSection({ hero }: Props) {
 
   const safeComboIndex = Math.min(selectedCombo, combos.length - 1);
   const combo = combos[safeComboIndex];
+  const stepCount = (combo.steps || []).length;
+  const arrowCount = Math.max(0, stepCount - 1);
+  const ARROW_SLOT = 16; // ١٤ للسهم + ٢ مسافة
+  // بنسيب ١٦ هامش أمان (٨ من كل ناحية) + ٨ مسافات (٢ بين كل عنصرين) عشان
+  // الصف ما يلزقش في حرف الكارت ولا يبان مقطوع.
+  const available = rowWidth > 0 ? rowWidth - 16 - (stepCount * 2 - 1) * 2 : 0;
+  const stepWidth =
+    available > 0 && stepCount > 0
+      ? Math.max(30, Math.min(44, Math.floor((available - arrowCount * ARROW_SLOT) / stepCount)))
+      : 44;
+  const iconSize = Math.max(26, Math.min(40, stepWidth - 4));
 
   return (
     <CollapsibleSection title="كومبو المهارات" defaultExpanded>
@@ -140,12 +176,18 @@ export default function HeroComboSection({ hero }: Props) {
           >
             {(combo.steps || []).map((step, index) => (
               <React.Fragment key={index}>
-                <ComboStep step={step} heroSkills={skills} styles={styles} />
+                <ComboStep
+                  step={step}
+                  heroSkills={skills}
+                  styles={styles}
+                  stepWidth={stepWidth}
+                  iconSize={iconSize}
+                />
 
                 {index < (combo.steps || []).length - 1 && (
                   <Ionicons
                     name="chevron-forward"
-                    size={16}
+                    size={14}
                     color={theme.primary}
                     style={styles.arrow}
                   />
@@ -180,7 +222,9 @@ function createStyles(theme: ThemeColors) {
       paddingHorizontal: 8,
       paddingVertical: 9,
 
-      alignItems: "center",
+      // stretch عشان النص ياخد عرض التاب كله ويتحاذى يمين (عربي) بدل ما يبدأ
+      // من الشمال في التاب التاني.
+      alignItems: "stretch",
 
       backgroundColor: theme.surface,
 
@@ -203,6 +247,8 @@ function createStyles(theme: ThemeColors) {
       ...TYPOGRAPHY.chip,
 
       color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     comboTabTextActive: {
@@ -220,7 +266,7 @@ function createStyles(theme: ThemeColors) {
     comboContent: {
       alignItems: "center",
       width: "100%",
-      padding: 10,
+      padding: 6,
       marginTop: 3,
       borderRadius: RADIUS.tile,
       borderWidth: BORDER.hairline,
@@ -236,9 +282,10 @@ function createStyles(theme: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
       flexWrap: "nowrap",
-      gap: 5,
+      // المسافة بين الأيقونة والسهم بقت ٢ (كانت ٥ + حشو الخانة + هامش السهم).
+      gap: 2,
       flexGrow: 1,
-      paddingHorizontal: 8,
+      paddingHorizontal: 2,
       paddingVertical: 2,
     },
     stepsScroll: {
@@ -246,7 +293,8 @@ function createStyles(theme: ThemeColors) {
     },
     comboStepContainer: {
       alignItems: "center",
-      width: 52,
+      // ٤٤ = الأيقونة ٤٠ + ٢ من كل ناحية، عشان الأيقونة تبقى لازقة في السهم.
+      width: 44,
       paddingVertical: 2,
       backgroundColor: "transparent",
     },
@@ -268,7 +316,7 @@ function createStyles(theme: ThemeColors) {
 
       color: theme.textPrimary,
       textAlign: "center",
-      maxWidth: 64,
+      maxWidth: 44,
     },
 
     basicAttackContainer: {
@@ -296,7 +344,7 @@ function createStyles(theme: ThemeColors) {
     },
 
     arrow: {
-      marginHorizontal: 2,
+      marginHorizontal: 0,
       marginBottom: 20,
     },
   });
