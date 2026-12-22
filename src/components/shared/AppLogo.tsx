@@ -13,7 +13,11 @@ interface Props {
 
 export default function AppLogo({ size = 76, style }: Props) {
   return (
-    <View style={[{ width: size, height: size }, style]}>
+    // القص على حد الدايرة الذهبية بالظبط: الصورة بقت بخلفية شفافة بره الحلقة،
+    // والـoverflow ده حزام أمان لو أي نسخة مستقبلية رجعت بخلفية مربعة.
+    <View
+      style={[{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }, style]}
+    >
       <Image
         source={require("../../../assets/logo.png")}
         style={[styles.image, { width: size, height: size, borderRadius: size / 2 }]}
