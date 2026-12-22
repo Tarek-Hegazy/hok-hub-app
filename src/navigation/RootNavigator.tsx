@@ -159,7 +159,15 @@ export default function RootNavigator() {
   useEffect(() => {
     if (isInitialized) return;
     const timer = setTimeout(() => {
-      dispatch(setSession(null));
+      // قبل ما نحكم إن مفيش جلسة، نتأكد من سوبابيز نفسه. الإيفكت ده كان بيمسح
+      // الجلسة بعد ٨ ثواني لو التخزين اتأخر، فيتحوّل المستخدم لزائر ويرجع
+      // للهوم. دلوقتي بنمسح بس لو مفيش جلسة فعلًا.
+      void supabase.auth
+        .getSession()
+        .then(({ data }: { data: { session: unknown } }) => {
+          if (!data?.session) dispatch(setSession(null));
+        })
+        .catch(() => dispatch(setSession(null)));
     }, 8000);
     return () => clearTimeout(timer);
   }, [isInitialized, dispatch]);
@@ -177,14 +185,20 @@ export default function RootNavigator() {
       // الجلسة في الريدكس هي اللي بتحدد الستاك (مسجل/زائر)، فلازم تتزامن مع
       // سوبابيز في كل تغيير. من غير كده الخروج بيمسح التوكن من التخزين بس
       // الستاك بيفضل زي ما هو والمستخدم يعلق على شاشة الإعدادات.
-      if (
-        event === "SIGNED_OUT" ||
-        event === "SIGNED_IN" ||
-        event === "TOKEN_REFRESHED" ||
-        event === "USER_UPDATED"
-      ) {
-        dispatch(setSession(nextSession ?? null));
-        if (event === "SIGNED_OUT") {
+      if (event === "SIGNED_OUT") {
+        // خروج «كاذب»: تجديد التوكن بيفشل أحيانًا (شبكة بتقطع لحظة) وسوبابيز
+        // بيبعت SIGNED_OUT. قبل كده كنا بنصدّقه فورًا فنصفّر الستاك ونرجّع
+        // المستخدم للهوم كزائر. بنتأكد الأول: لو فيه جلسة فعلًا بنتجاهل الحدث.
+        // بنأجّل الفحص بره الـcallback: سوبابيز بيمسك قفل جوه onAuthStateChange،
+        // وأي نداء للعميل جواه ممكن يعلّق.
+        setTimeout(() => {
+        void (async () => {
+          const existing = await supabase.auth
+            .getSession()
+            .then(({ data }: { data: { session: unknown } }) => data?.session ?? null)
+            .catch(() => null);
+          if (existing) return;
+          dispatch(setSession(null));
           dispatch(clearProfile());
           // الـNavigationContainer بيمسك الـroute الحالية، فتغيير الـkey لوحده
           // مابيرجّعش للجذر. بنصفّر الجذر على ستاك الزائر بعد ما الستاك الجديد
@@ -200,7 +214,14 @@ export default function RootNavigator() {
             }
           };
           setTimeout(dropToGuest, 40);
-        }
+        })();
+        }, 0);
+      } else if (
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED"
+      ) {
+        dispatch(setSession(nextSession ?? null));
       }
     });
     return () => subscription.unsubscribe();
@@ -372,12 +393,11 @@ export default function RootNavigator() {
 
   // الرجوع من الخلفية: أقل من ١٠ دقايق بنفضل في نفس الشاشة، أكتر بنفتح من الأول.
   const handleLongAway = useCallback(() => {
-    if (!navigationRef.isReady()) return;
-    navigationRef.resetRoot({
-      index: 0,
-      routes: [{ name: session ? "MainApp" : "GuestApp" }],
-    });
-  }, [navigationRef, session]);
+    // مفيش أي reset هنا. قبل كده كان بيرجّع الجذر للرئيسية بعد ١٠ دقايق في
+    // الخلفية — يعني المستخدم يلاقي نفسه في الهوم غصب عنه وهو كان واقف على
+    // شاشة تانية. الستاك بيفضل زي ما هو، والبيانات بتتحدث لوحدها من الشبكة.
+    // (طلب طارق: مفيش مسار يرجّع المستخدم للهوم من غير ما يطلبه.)
+  }, []);
   const { resuming } = useAppResume(handleLongAway);
   // البيل هو اللي بيرسم «جاري إعادة الاتصال…»، فبنبلّغه بالحالة بدل ما الشاشة
   // ترسم شريط لوحدها.
