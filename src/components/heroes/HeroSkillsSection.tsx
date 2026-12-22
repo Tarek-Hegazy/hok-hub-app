@@ -7,6 +7,7 @@ import {
   Pressable,
   Platform,
   Linking,
+  LayoutChangeEvent,
 } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
@@ -39,6 +40,10 @@ export default function HeroSkillsSection({ skills }: Props) {
   // فيديو المهارة بيتفتح في مشغل جوه التطبيق؛ من غير نت المشغل كان بيفضل فاضي.
   const isConnected = useNetworkStatus();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  // عرض صف المهارات المقاس فعليًا: الخانة بتتظبط عليه عشان ٥ أيقونات (مهارة ١،
+  // ٢، القصوى، الكامنة) تدخل في سطر واحد بدل ما الكامنة تنزل لوحدها — على شاشة
+  // ٣٦٠dp العرض الداخلي ٣١٢ وكانت ٥×٦٤ + المسافات = ٣٤٤ فمش بتدخل.
+  const [rowWidth, setRowWidth] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoError, setVideoError] = useState(false);
   // النسخة الإنجليزية من نفس فيديو المهارة. الداتا فيها نسختين (AR وEN)،
@@ -178,6 +183,17 @@ export default function HeroSkillsSection({ skills }: Props) {
   );
   // الصف بقى بيلفّ (wrap) بدل السكرول الأفقي، فمفيش حاجة نمرّرها لآخره.
 
+  const TAB_GAP = 6;
+  const tabWidth =
+    rowWidth > 0
+      ? Math.max(50, Math.min(64, Math.floor((rowWidth - 4 * TAB_GAP - 4) / 5)))
+      : 64;
+  const tabPadding = tabWidth < 62 ? 2 : 4;
+  const onRowLayout = (event: LayoutChangeEvent) => {
+    const width = Math.round(event.nativeEvent.layout.width);
+    if (width > 0 && Math.abs(width - rowWidth) > 1) setRowWidth(width);
+  };
+
   const skillListKey = normalizedSkills
     .map(
       (skill, index) =>
@@ -203,6 +219,85 @@ export default function HeroSkillsSection({ skills }: Props) {
     return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
+  // تفاصيل المهارة المختارة بتترسم جوه كتلة الهيئة اللي فيها المهارة نفسها،
+  // مش آخر الكارت: الوصف كان بينزل تحت كل الصفوف ويطلع برة الشاشة.
+  const selectedDetails = (
+    
+    <View style={styles.skillDetails}>
+      {/* <ImageWithFallback
+        uri={selectedSkill.image_url}
+        style={styles.mainSkillImage}
+        contentFit="cover"
+      /> */}
+
+      <Text style={styles.skillName}>
+        {decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}
+      </Text>
+
+      {!!selectedSkill.tags?.length && (
+        <View style={styles.tagsContainer}>
+          {selectedSkill.tags.map((tag, index) => {
+            const presentation = getSkillTagPresentation(
+              tag,
+              theme.textPrimary,
+              theme.badgeBackground,
+            );
+            if (!presentation.label) return null;
+            return (
+              <View
+                key={`${presentation.label}-${index}`}
+                style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}
+              >
+                <Text style={[styles.tagText, { color: presentation.textColor }]}>
+                  {presentation.label}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
+      <SkillDescriptionText
+        description={selectedSkill.description}
+        style={styles.skillDescription}
+      />
+      {(selectedSkill.isPassive ||
+        selectedSkill.isUlt ||
+        selectedSkill.skillType ||
+        selectedSkill.cooldown ||
+        selectedSkill.skillCd) && (
+        <Text style={styles.skillDescription}>
+          {decodeUnicodeEscapes(
+            getSkillTypeLabel(selectedSkill, selectedIndex),
+            `مهارة ${selectedIndex + 1}`,
+          )}
+          {selectedSkill.cooldown || selectedSkill.skillCd
+            ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}`
+            : ""}
+        </Text>
+      )}
+      {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
+        <TouchableOpacity
+          onPress={() => {
+            const toUri = (value: string) =>
+              /^https?:\/\//i.test(value) ? value : `https://www.youtube.com/embed/${value}`;
+            // الداتا: ١٦٥ رابط عربي بيرجع 404 من سيرفر اللعبة، وكل النسخ
+            // الإنجليزية شغالة (mp4). فالإنجليزي هو الأساسي، والعربي بديل.
+            const primary = selectedSkill.defaultSkillVideo || selectedSkill.skillVideo || "";
+            const backup = selectedSkill.skillVideo || "";
+            setVideoError(false);
+            setVideoUri(toUri(primary));
+            setVideoFallbackUri(backup && backup !== primary ? toUri(backup) : null);
+          }}
+          style={styles.videoButton}
+        >
+          <Ionicons name="play-circle" size={19} color={theme.onPrimaryFill} />
+          <Text style={styles.videoButtonText}>فيديو المهارة</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
   return (
     <CollapsibleSection title="المهارات" defaultExpanded>
       <View style={styles.container}>
@@ -214,10 +309,12 @@ export default function HeroSkillsSection({ skills }: Props) {
           const offset = skillGroups.groups
             .slice(0, groupIndex)
             .reduce((total, item) => total + item.skills.length, 0);
+          // المهارة المختارة في الهيئة دي؟ يبقى كارت تفاصيلها بيتحط تحتها فورًا.
+          const selectedInGroup = safeIndex >= offset && safeIndex < offset + group.skills.length;
           return (
             <View key={group.title ?? `skill-group-${groupIndex}`}>
               {group.title ? <Text style={styles.formTitle}>{group.title}</Text> : null}
-              <View style={styles.tabsWrap}>
+              <View style={styles.tabsWrap} onLayout={onRowLayout}>
                 {group.skills.map((skill, indexInGroup) => {
                   const index = offset + indexInGroup;
                   const active = safeIndex === index;
@@ -226,7 +323,11 @@ export default function HeroSkillsSection({ skills }: Props) {
                     <TouchableOpacity
                       key={`${skill.id}-${index}`}
                       activeOpacity={0.9}
-                      style={[styles.skillTab, active && styles.skillTabActive]}
+                      style={[
+                        styles.skillTab,
+                        { width: tabWidth, paddingHorizontal: tabPadding },
+                        active && styles.skillTabActive,
+                      ]}
                       onPress={() => setSelectedIndex(index)}
                     >
                       <ImageWithFallback
@@ -235,7 +336,13 @@ export default function HeroSkillsSection({ skills }: Props) {
                         contentFit="cover"
                       />
 
-                      <View style={[styles.skillBadge, active && styles.skillBadgeActive]}>
+                      <View
+                        style={[
+                          styles.skillBadge,
+                          { maxWidth: tabWidth },
+                          active && styles.skillBadgeActive,
+                        ]}
+                      >
                         <Text
                           numberOfLines={1}
                           ellipsizeMode="tail"
@@ -251,87 +358,14 @@ export default function HeroSkillsSection({ skills }: Props) {
                   );
                 })}
               </View>
+              {selectedInGroup ? selectedDetails : null}
+              {groupIndex < skillGroups.groups.length - 1 ? (
+                <View style={styles.groupSeparator} />
+              ) : null}
             </View>
           );
         })}
 
-        <View style={styles.separator} />
-
-        {/* Selected Skill */}
-
-        <View style={styles.skillDetails}>
-          {/* <ImageWithFallback
-            uri={selectedSkill.image_url}
-            style={styles.mainSkillImage}
-            contentFit="cover"
-          /> */}
-
-          <Text style={styles.skillName}>
-            {decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}
-          </Text>
-
-          {!!selectedSkill.tags?.length && (
-            <View style={styles.tagsContainer}>
-              {selectedSkill.tags.map((tag, index) => {
-                const presentation = getSkillTagPresentation(
-                  tag,
-                  theme.textPrimary,
-                  theme.badgeBackground,
-                );
-                if (!presentation.label) return null;
-                return (
-                  <View
-                    key={`${presentation.label}-${index}`}
-                    style={[styles.tag, { backgroundColor: presentation.backgroundColor }]}
-                  >
-                    <Text style={[styles.tagText, { color: presentation.textColor }]}>
-                      {presentation.label}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-
-          <SkillDescriptionText
-            description={selectedSkill.description}
-            style={styles.skillDescription}
-          />
-          {(selectedSkill.isPassive ||
-            selectedSkill.isUlt ||
-            selectedSkill.skillType ||
-            selectedSkill.cooldown ||
-            selectedSkill.skillCd) && (
-            <Text style={styles.skillDescription}>
-              {decodeUnicodeEscapes(
-                getSkillTypeLabel(selectedSkill, selectedIndex),
-                `مهارة ${selectedIndex + 1}`,
-              )}
-              {selectedSkill.cooldown || selectedSkill.skillCd
-                ? ` \u2022 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 ${formatCooldown(selectedSkill.cooldown || selectedSkill.skillCd)}`
-                : ""}
-            </Text>
-          )}
-          {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
-            <TouchableOpacity
-              onPress={() => {
-                const toUri = (value: string) =>
-                  /^https?:\/\//i.test(value) ? value : `https://www.youtube.com/embed/${value}`;
-                // الداتا: ١٦٥ رابط عربي بيرجع 404 من سيرفر اللعبة، وكل النسخ
-                // الإنجليزية شغالة (mp4). فالإنجليزي هو الأساسي، والعربي بديل.
-                const primary = selectedSkill.defaultSkillVideo || selectedSkill.skillVideo || "";
-                const backup = selectedSkill.skillVideo || "";
-                setVideoError(false);
-                setVideoUri(toUri(primary));
-                setVideoFallbackUri(backup && backup !== primary ? toUri(backup) : null);
-              }}
-              style={styles.videoButton}
-            >
-              <Ionicons name="play-circle" size={19} color={theme.onPrimaryFill} />
-              <Text style={styles.videoButtonText}>فيديو المهارة</Text>
-            </TouchableOpacity>
-          )}
-        </View>
       </View>
       <ToastAwareModal
         visible={!!videoUri}
@@ -476,10 +510,11 @@ const createStyles = (theme: ThemeColors) =>
     tabsScroll: { width: "100%", flexGrow: 0, flexShrink: 1 },
 
     skillTab: {
+      // العرض الفعلي بييجي من قياس الصف (tabWidth)؛ ٦٤ قيمة ابتدائية.
       width: 64,
       flexShrink: 0,
       alignItems: "center",
-      minWidth: 60,
+      minWidth: 0,
       paddingVertical: 5,
       paddingHorizontal: 4,
       borderRadius: RADIUS.chip,
@@ -509,8 +544,8 @@ const createStyles = (theme: ThemeColors) =>
 
     skillBadge: {
       marginTop: 6,
-      // اللبن ما يعديش عرض الخانة (٦٤): «مهارة قصوى» كان أعرض من الخانة
-      // فاللبنات كانت تتراكب على بعضها في الصفوف الملفوفة.
+      // اللبن ما يعديش عرض الخانة (بييجي من tabWidth): «مهارة قصوى» كان أعرض
+      // من الخانة فاللبنات كانت تتراكب على بعضها في الصفوف الملفوفة.
       maxWidth: 64,
       alignSelf: "center",
       backgroundColor: "transparent",
@@ -556,6 +591,13 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.separator,
 
       marginVertical: 14,
+    },
+    // خط رفيع بين هيئة وهيئة، مش بين كل صف والكارت اللي تحته.
+    groupSeparator: {
+      height: 1,
+      backgroundColor: theme.separator,
+      marginTop: 12,
+      marginBottom: 4,
     },
 
     skillDetails: {
