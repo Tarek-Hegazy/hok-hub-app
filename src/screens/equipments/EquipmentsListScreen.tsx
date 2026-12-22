@@ -7,6 +7,7 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. است
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls from "../../components/shared/FilterControls";
+import CustomPicker from "../../components/shared/CustomPicker";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -174,24 +175,21 @@ export default function EquipmentsListScreen() {
         showClearButton={false}
       />
 
-      <View style={styles.typeRow}>
-        {typeChips.map((category) => {
-          const active = selectedCategory === category;
-          return (
-            <TouchableOpacity
-              key={category ?? "all"}
-              onPress={() => setSelectedCategory(category)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={category ? `تصفية: ${category}` : "الكل"}
-              style={[styles.chip, active && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {category ?? "الكل"}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+      {/* زرار تصفية واحد بيفتح بوتوم شيت بالأنواع — نفس نمط تصفية الأبطال. */}
+      <View style={styles.filterRow}>
+        <CustomPicker
+          placeholder="كل الأنواع"
+          items={[
+            { label: "كل الأنواع", value: null },
+            ...categories.map((category) => ({ label: category, value: category as string })),
+          ]}
+          selectedValue={selectedCategory}
+          onValueChange={setSelectedCategory}
+          modalTitle="تصفية المعدات حسب النوع"
+          showFilterIcon
+          resetLabel="إعادة ضبط"
+          confirmLabel="تأكيد"
+        />
       </View>
 
       <View style={styles.sectionHead}>
@@ -369,27 +367,13 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 14,
       color: theme.barActive,
     },
-    typeRow: {
+    filterRow: {
       flexDirection: "row-reverse",
-      flexWrap: "wrap",
-      gap: 8,
+      alignItems: "center",
       paddingHorizontal: 15,
       paddingTop: 2,
       paddingBottom: 12,
     },
-    chip: {
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: RADIUS.pill,
-      backgroundColor: theme.surface,
-      paddingHorizontal: 14,
-      paddingVertical: 6,
-      minHeight: 34,
-      justifyContent: "center",
-    },
-    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
-    chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
-    chipTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     sectionHead: {
       flexDirection: "row-reverse",
       alignItems: "center",

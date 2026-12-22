@@ -14,6 +14,11 @@ export interface FilterConfig {
   selectedValue: string | null;
   onValueChange: (value: string | null) => void;
   modalTitle?: string;
+  /** أيقونة فلتر جنب اسم الفلتر. */
+  showFilterIcon?: boolean;
+  /** زرارين تحت الشيت: تأكيد + إعادة ضبط. */
+  confirmLabel?: string;
+  resetLabel?: string;
 }
 
 interface Props {
@@ -128,6 +133,9 @@ export default function FilterControls({
                   onValueChange={filter.onValueChange}
                   modalTitle={filter.modalTitle}
                   compact={compact}
+                  showFilterIcon={filter.showFilterIcon}
+                  confirmLabel={filter.confirmLabel}
+                  resetLabel={filter.resetLabel}
                 />
               </View>
             ))}
