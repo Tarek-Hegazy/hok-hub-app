@@ -1,0 +1,56 @@
+# .github/workflows/sync.yml
+#
+# سحب بيانات الأبطال والمواسم من HOK Camp الرسمي إلى Supabase — أسبوعيًا
+# (الاثنين 04:00 UTC = 06:00 القاهرة) أو فورًا من زرار الأدمن «سحب إجباري الآن».
+#
+# ليه أسبوعي؟ Camp بيضيف بطل جديد مرة كل موسم/باتش (كل 2-3 أسابيع)، والسحب
+# بيكلّم تفاصيل ~120 بطل، فالأسبوعي بيمسك كل إصدار في أقل من 7 أيام من غير ما
+# نضرب المصدر كل يوم. الحاجة العاجلة ليها الزرار.
+#
+# الأسرار المطلوبة (Settings → Secrets → Actions): SUPABASE_URL و
+# SUPABASE_SERVICE_ROLE_KEY.
+
+name: Hero data sync (Camp)
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "سبب السحب اليدوي (بيتسجل في السجل)"
+        required: false
+        default: "force-now"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hero-data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Camp → Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install sync dependencies
+        run: pip install -r sync/requirements.txt
+
+      - name: Run sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && 'force-now' || 'schedule' }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python sync/sync_hok_to_supabase.py

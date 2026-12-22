@@ -1,6 +1,8 @@
 import asyncio
+import json
 import os
 import re
+import sys
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -295,9 +297,65 @@ async def fetch_hero_details_safe(api: HOKAPI, hero_id: Any, retries: int = 4) -
     return {}
 
 
+def log_sync_run(
+    supabase: Client,
+    *,
+    started_at: str,
+    found: int,
+    added_ids: List[str],
+    added_names: List[str],
+    season_id: str,
+    season_name: str,
+    ok: bool,
+    error: Optional[str] = None,
+) -> None:
+    """تسجيل نتيجة السحب في جدول sync_runs — فشل التسجيل ما بيفشّلش السحب نفسه."""
+    trigger = os.environ.get("SYNC_TRIGGER", "manual")
+    details: Dict[str, Any] = {
+        "addedIds": added_ids,
+        "addedNames": added_names,
+        "seasonId": season_id,
+        "seasonName": season_name,
+        "runUrl": os.environ.get("GITHUB_RUN_URL", ""),
+    }
+    if error:
+        details["error"] = error
+    try:
+        supabase.table("sync_runs").insert(
+            {
+                "started_at": started_at,
+                "finished_at": datetime.now(timezone.utc).isoformat(),
+                "mode": trigger,
+                "source": "camp",
+                "actor": trigger,
+                "found": found,
+                "added": len(added_ids),
+                "pending": 0,
+                "errors": 0 if ok else 1,
+                "ok": ok,
+                "details": details,
+            }
+        ).execute()
+    except Exception as exc:
+        print(f"⚠️ تعذر تسجيل نتيجة السحب في sync_runs: {exc}")
+    print("SYNC_SUMMARY " + json.dumps(details, ensure_ascii=False))
+
+
 async def sync_all(concurrency: int = 2) -> None:
     supabase = get_supabase_client()
     await cache_manager.initialize()
+
+    started_at = datetime.now(timezone.utc).isoformat()
+    try:
+        before_rows = supabase.table("heroes").select("id,name").execute().data or []
+        before_ids = {str(r.get("id")) for r in before_rows}
+        before_names = {
+            str((r.get("name") or {}).get("en") or ""): str(r.get("id")) for r in before_rows
+        }
+    except Exception as exc:
+        print(f"⚠️ تعذر قراءة الأبطال الحاليين قبل السحب: {exc}")
+        before_ids = set()
+        before_names = {}
 
     en_name_map = await fetch_en_hero_names()
 
@@ -495,11 +553,68 @@ async def sync_all(concurrency: int = 2) -> None:
             supabase.table("heroes").upsert(chunk, on_conflict="id").execute()
             print(f"⬆️ تم رفع الدفعة {i // batch_size + 1} ({len(chunk)} أبطال)...")
 
+        added_ids = sorted({str(r["id"]) for r in hero_rows} - before_ids)
+        added_names = [
+            str((r.get("name") or {}).get("ar") or (r.get("name") or {}).get("en") or r["id"])
+            for r in hero_rows
+            if str(r["id"]) in set(added_ids)
+        ]
+
         print(f"🎉 اكتملت المزامنة بنجاح! إجمالي الأبطال المحدّثين: {len(hero_rows)}")
+        log_sync_run(
+            supabase,
+            started_at=started_at,
+            found=len(hero_rows),
+            added_ids=added_ids,
+            added_names=added_names,
+            season_id=season_id,
+            season_name=season_name,
+            ok=True,
+        )
+
+    except Exception as exc:
+        log_sync_run(
+            supabase,
+            started_at=started_at,
+            found=0,
+            added_ids=[],
+            added_names=[],
+            season_id="",
+            season_name="",
+            ok=False,
+            error=str(exc),
+        )
+        raise
 
     finally:
         await api.close()
 
 
+async def check_source() -> None:
+    """كشف فقط: بيقرا من Camp ويطبع عدد الأبطال والموسم — من غير أي كتابة."""
+    await cache_manager.initialize()
+    api = HOKAPI(region=608, language="ar")
+    try:
+        heroes_raw = await api.get_all_heroes()
+        seasonal_raw = await api.get_seasonal_adjustments()
+        heroes = [to_serializable(h) for h in (heroes_raw or [])]
+        seasonal = to_serializable(seasonal_raw) or {}
+        season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
+        report = {
+            "heroCount": len(heroes),
+            "seasonId": str((season_data or {}).get("seasonId") or ""),
+            "seasonName": str((season_data or {}).get("seasonName") or ""),
+            "heroes": sorted(
+                str(h.get("heroName") or "") for h in heroes if h.get("heroName")
+            ),
+        }
+        print(json.dumps(report, ensure_ascii=False))
+    finally:
+        await api.close()
+
+
 if __name__ == "__main__":
-    asyncio.run(sync_all())
+    if "--check" in sys.argv:
+        asyncio.run(check_source())
+    else:
+        asyncio.run(sync_all())
