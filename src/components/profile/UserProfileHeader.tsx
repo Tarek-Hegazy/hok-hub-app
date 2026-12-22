@@ -259,7 +259,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       right: 0,
       top: 0,
       height: 1,
-      backgroundColor: theme.background,
+      backgroundColor: theme.goldBorder,
     },
     identityScrim: {
       position: "absolute",
