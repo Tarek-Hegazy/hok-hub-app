@@ -10,7 +10,8 @@ import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
-import { BORDER, RADIUS } from "../theme/layout";
+import { BORDER, RADIUS, TAB_BAR_HEIGHT } from "../theme/layout";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayAttributeName } from "../lib/attributeNames";
 
 type LocalizedName = string | { ar?: string; en?: string } | null;
@@ -76,6 +77,7 @@ function AdviceLine({
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   // مفيش داتا مدمجة: الكاش المحلي (بإصداره) بيعرض فورًا، والسيرفر بيحدّثه لو
   // الإصدار اتغيّر.
   const [items, setItems] = useState<Item[]>([]);
@@ -445,7 +447,12 @@ export default function BuildCompareScreen() {
             }
           />
           <FlatList
-            contentContainerStyle={{ padding: 15, paddingBottom: 24 }}
+            contentContainerStyle={{
+              padding: 15,
+              // البادينج من تحت مربوط بالـsafe area + ارتفاع شريط التنقل مش رقم ثابت،
+              // فآخر صف معدات بيقف فوق الشريط على أي جهاز.
+              paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16,
+            }}
             data={items}
             keyExtractor={(i) => String(i.id)}
             numColumns={4}
