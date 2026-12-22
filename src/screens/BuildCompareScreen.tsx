@@ -93,7 +93,10 @@ export default function BuildCompareScreen() {
   const [items, setItems] = useState<Item[]>([]);
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
-  const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
+  const [pick, setPick] = useState<{ side: "a" | "b"; index: number; multi: boolean } | null>(null);
+  // الاختيار المتعدد: بندوس «+» مرة واحدة ونختار الستة مع بعض. `draft` هي
+  // القايمة اللي بتتبني بالترتيب، ورقم كل معدة هو مكانها في البيلد.
+  const [draft, setDraft] = useState<Item[]>([]);
   // فلتر نوع المعدة جوه بيكر المقارنة — نفس شرائح شاشة المعدات، عشان يوصل
   // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
   const [pickCategory, setPickCategory] = useState<string | null>(null);
@@ -249,22 +252,28 @@ export default function BuildCompareScreen() {
           fontFamily: APP_FONT.bold,
           fontSize: 14,
           textAlign: "center",
-          marginBottom: 5,
+          marginBottom: 4,
         }}
       >
         {title}
       </Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "flex-start" }}>
         {build.map((item, i) => (
           // خانة فاضية = إجراء مش رسالة: «+» واضحة بتفتح بيكر المعدات.
           <TouchableOpacity
             key={i}
-            onPress={() => setPick({ side, index: i })}
+            onPress={() => {
+              // خانة فاضية = اختيار متعدد. خانة مليانة = تغيير المعدة دي بس.
+              setDraft((side === "a" ? a : b).filter(Boolean) as Item[]);
+              setPick({ side, index: i, multi: !item });
+            }}
             accessibilityRole="button"
             accessibilityLabel={item ? "تغيير المعدة" : "إضافة معدة"}
             style={{
-              width: 50,
-              height: 50,
+              // نسبة من عرض العمود مش رقم ثابت: ٣ في السطر على أي شاشة،
+              // صغيرة كانت أو كبيرة.
+              width: "31%",
+              aspectRatio: 1,
               borderRadius: RADIUS.md,
               borderWidth: item ? BORDER.hairline : BORDER.control,
               borderStyle: item ? "solid" : "dashed",
@@ -276,7 +285,7 @@ export default function BuildCompareScreen() {
             }}
           >
             {item ? (
-              <ImageWithFallback uri={item.image_url} style={{ width: 50, height: 50 }} />
+              <ImageWithFallback uri={item.image_url} style={{ width: "100%", height: "100%" }} />
             ) : (
               <Ionicons name="add" size={24} color={theme.primary} />
             )}
@@ -433,7 +442,7 @@ export default function BuildCompareScreen() {
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 4, paddingBottom: 32 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 0, paddingBottom: 28 }}>
         <View style={{ flexDirection: "row-reverse", gap: 12 }}>
           {slots(a, "a", "البيلد الأول")}
           {slots(b, "b", "البيلد الثاني")}
@@ -560,6 +569,13 @@ export default function BuildCompareScreen() {
               paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16,
             }}
             data={pickItems}
+            // القايمة دي ~٢٠٠ معدة بصورها. من غير الليمتس دي المودال كان
+            // بيرسم صفوف كتير مرة واحدة، وده اللي بيعمل قفلة/إعادة تشغيل
+            // للتطبيق على الأجهزة الضعيفة.
+            initialNumToRender={12}
+            maxToRenderPerBatch={12}
+            windowSize={5}
+            removeClippedSubviews
             keyExtractor={(i) => String(i.id)}
             numColumns={4}
             renderItem={({ item }) => (
@@ -567,15 +583,53 @@ export default function BuildCompareScreen() {
                 style={{ flex: 1, alignItems: "center", margin: 6 }}
                 onPress={() => {
                   if (!pick) return;
+                  if (pick.multi) {
+                    setDraft((prev) =>
+                      prev.some((x) => x.id === item.id)
+                        ? prev.filter((x) => x.id !== item.id)
+                        : prev.length >= 6
+                          ? prev
+                          : [...prev, item],
+                    );
+                    return;
+                  }
                   const setter = pick.side === "a" ? setA : setB;
                   setter((prev) => prev.map((x, i) => (i === pick.index ? item : x)));
                   setPick(null);
                 }}
               >
-                <ImageWithFallback
-                  uri={item.image_url}
-                  style={{ width: 56, height: 56, borderRadius: 14 }}
-                />
+                <View>
+                  <ImageWithFallback
+                    uri={item.image_url}
+                    style={{ width: 56, height: 56, borderRadius: 14 }}
+                  />
+                  {pick?.multi && draft.some((x) => x.id === item.id) ? (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: -4,
+                        right: -4,
+                        minWidth: 20,
+                        height: 20,
+                        borderRadius: 10,
+                        backgroundColor: theme.primary,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: 4,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: theme.onPrimaryFill,
+                          fontFamily: APP_FONT.bold,
+                          fontSize: 11,
+                        }}
+                      >
+                        {draft.findIndex((x) => x.id === item.id) + 1}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
                 <Text
                   numberOfLines={2}
                   style={{
@@ -591,6 +645,52 @@ export default function BuildCompareScreen() {
               </TouchableOpacity>
             )}
           />
+          {pick?.multi ? (
+            <View
+              style={{
+                paddingHorizontal: 15,
+                paddingTop: 10,
+                paddingBottom: insets.bottom + 12,
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
+                backgroundColor: theme.background,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  if (!pick) return;
+                  const filled: (Item | null)[] = [
+                    ...draft,
+                    ...Array(Math.max(0, 6 - draft.length)).fill(null),
+                  ].slice(0, 6);
+                  const setter = pick.side === "a" ? setA : setB;
+                  setter(filled);
+                  setPick(null);
+                }}
+                accessibilityRole="button"
+                style={{
+                  backgroundColor: theme.primaryFill,
+                  borderWidth: 1,
+                  borderColor: theme.primary,
+                  borderRadius: RADIUS.pill,
+                  paddingVertical: 12,
+                  alignItems: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.onPrimaryFill,
+                    fontFamily: APP_FONT.bold,
+                    fontSize: 14,
+                  }}
+                >
+                  {draft.length
+                    ? `تم — ${draft.length} من 6 معدات`
+                    : "تم — من غير معدات"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </View>
       </Modal>
     </ScreenContainer>

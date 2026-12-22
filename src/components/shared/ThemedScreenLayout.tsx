@@ -15,16 +15,17 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../../context/ThemeContext";
+import ScreenErrorBoundary from "./ScreenErrorBoundary";
 
 type ScreenLayoutArgs = { children: React.ReactNode };
 
 export function useThemedScreenLayout() {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
   return useCallback(
     ({ children }: ScreenLayoutArgs) => (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
-        {children}
+        <ScreenErrorBoundary dark={mode === "dark"}>{children}</ScreenErrorBoundary>
         {insets.bottom > 0 ? (
           <View
             pointerEvents="none"
@@ -40,6 +41,6 @@ export function useThemedScreenLayout() {
         ) : null}
       </View>
     ),
-    [theme.background, insets.bottom],
+    [theme.background, insets.bottom, mode],
   );
 }
