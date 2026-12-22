@@ -10,6 +10,11 @@ on:
         description: "رسالة التحديث (بتظهر في لوحة EAS)"
         required: true
         default: "update"
+  # تشغيل تلقائي من فرع المعاينة: أي دفعة على الفرع ده بتنشر تحديث JS.
+  # لو السيكرت EXPO_TOKEN مش موجود الوظيفة بتتخطى (شوف الـif تحت).
+  push:
+    branches:
+      - claude/web-preview
 
 permissions:
   contents: read
@@ -35,9 +40,15 @@ jobs:
       - name: Publish update
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          UPDATE_MESSAGE: ${{ github.event.inputs.message || github.event.head_commit.message }}
         run: |
+          # من غير توكن مفيش نشر — بنخرج بنجاح بدل ما نفشل.
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "EXPO_TOKEN is not set - skipping the update."
+            exit 0
+          fi
           npx --yes eas-cli@latest update \
             --branch production \
             --platform android \
-            --message "${{ github.event.inputs.message }}" \
+            --message "$UPDATE_MESSAGE" \
             --non-interactive
