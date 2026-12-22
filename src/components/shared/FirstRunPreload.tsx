@@ -6,8 +6,8 @@
 // بدل شاشات فاضية بتتحمّل قدامه.
 //
 // قواعد متفق عليها:
-// - بدون نت: مفيش أي تحميل ولا شاشة بتمنع الدخول. التطبيق بيفتح عادي مع شريط
-//   «لا يوجد اتصال»، والمودال مش بيظهر أصلًا.
+// - بدون نت: مفيش شاشة ولا انتظار — التطبيق بيفتح عادي مع شريط «لا يوجد اتصال».
+//   وأول ما الاتصال يرجع في نفس الجلسة بنبدأ التحميل على طول.
 // - المفتاح النهائي (hok-cache:first-run-done:v1) بيتكتب بس لما كل الخطوات
 //   تنجح. الخطوات اللي فشلت بتتحفظ وبتتحاول تاني في الفتحة الجاية.
 // - المودال جوّه الشاشة (مش شاشة لوحدها)، والكلمة اللي بتتغيّر هي اسم الخطوة
@@ -23,8 +23,8 @@ import { APP_FONT } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { CACHE_KEYS } from "../../lib/offlineCache";
-import { refreshVersionedCache } from "../../lib/datasetVersion";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
+import { refreshVersionedCache } from "../../lib/datasetVersion";
 import { store, type AppDispatch } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import { fetchSections } from "../../store/slices/sectionsSlice";
@@ -328,15 +328,23 @@ export default function FirstRunPreload() {
 
   useEffect(() => {
     if (startedRef.current) return;
-    // بدون نت: مفيش مودال ولا انتظار. بنسيب التطبيق يفتح عادي.
-    if (isConnected === false) return;
+    // القرار عند الفتح وعند أي تغيّر في الاتصال: علم «خلص» بيتقرأ الأول، وأول
+    // ما الاتصال يبقى متأكد (حتى لو حصل بعد الفتح بشوية في نفس الجلسة) بنبدأ
+    // على طول — من غير أي مهلة انتظار مصطنعة. بدون نت: مفيش شاشة، والتطبيق
+    // بيفتح عادي زي الأول.
     if (isConnected !== true) return;
-    startedRef.current = true;
     let cancelled = false;
-    void AsyncStorage.getItem(FIRST_RUN_DONE_KEY).then((value) => {
-      if (cancelled || value === "1") return;
+    void (async () => {
+      let doneFlag: string | null = null;
+      try {
+        doneFlag = await AsyncStorage.getItem(FIRST_RUN_DONE_KEY);
+      } catch {
+        doneFlag = null;
+      }
+      if (cancelled || doneFlag === "1") return;
+      startedRef.current = true;
       void runPreload();
-    });
+    })();
     return () => {
       cancelled = true;
     };
