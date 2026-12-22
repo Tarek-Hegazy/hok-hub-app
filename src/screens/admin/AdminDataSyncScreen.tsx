@@ -179,8 +179,16 @@ export default function AdminDataSyncScreen() {
   };
 
   const latest = runs[0] ?? null;
+  const latestApply = runs.find((run) => run.mode !== "check") ?? null;
   const latestCheck = runs.find((run) => run.mode === "check") ?? null;
-  const hasChanges = latestCheck?.details?.hasChanges === true;
+  // الفحص لازم يكون أحدث من آخر سحب: بعد سحب ناجح التغييرات اتطبقت خلاص،
+  // فبنقفل الزرار لحد فحص جديد.
+  const checkIsFresh =
+    Boolean(latestCheck) &&
+    (!latestApply ||
+      new Date(latestCheck?.started_at ?? 0).getTime() >
+        new Date(latestApply?.started_at ?? 0).getTime());
+  const hasChanges = checkIsFresh && latestCheck?.details?.hasChanges === true;
   const checkDetails = latestCheck?.details ?? null;
 
   return (
@@ -201,7 +209,7 @@ export default function AdminDataSyncScreen() {
           <>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>آخر سحب</Text>
-              {latest && latest.mode !== "check" ? (
+              {latestApply ? (
                 <>
                   <Text style={styles.cardLine}>
                     {MODE_LABEL[latest.mode] ?? latest.mode} · {formatDate(latest.started_at)}
@@ -239,6 +247,7 @@ export default function AdminDataSyncScreen() {
                   </Text>
                   <Text style={styles.cardLine}>
                     آخر فحص: {formatDate(latestCheck?.started_at ?? null)}
+                    {latestCheck && !checkIsFresh ? " (قديم — افحص تاني)" : ""}
                   </Text>
                   {checkDetails.newHeroes?.length ? (
                     <Text style={styles.cardLine}>
