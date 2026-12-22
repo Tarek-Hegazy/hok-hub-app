@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
@@ -34,6 +35,7 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
   const destinations = useDestinations();
   const [search, setSearch] = useState("");
 
+  const bottomInset = useBottomSafeAreaPadding();
   const filtered = useMemo(() => {
     const needle = search.trim();
     if (!needle) return destinations;
@@ -55,7 +57,7 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: SPACING.lg + bottomInset }]}>
           <View style={styles.head}>
             <Text style={styles.title}>اختر الوجهة</Text>
             <TouchableOpacity

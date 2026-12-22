@@ -2,6 +2,7 @@
 import React, { useMemo } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
@@ -29,6 +30,7 @@ export default function CountryPicker({
 }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const bottomInset = useBottomSafeAreaPadding();
 
   const pick = (code: string | null) => {
     onSelect(code);
@@ -39,7 +41,7 @@ export default function CountryPicker({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="إغلاق" />
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: 18 + bottomInset }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
           <FlatList

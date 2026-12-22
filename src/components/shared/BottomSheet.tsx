@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
 import { useTheme } from "../../context/ThemeContext";
 import { RADIUS, BORDER } from "../../theme/layout";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 
 interface Props {
   visible: boolean;
@@ -35,6 +36,9 @@ export default function BottomSheet({
   animationType = "slide",
 }: Props) {
   const { theme } = useTheme();
+  // أزرار الشيت لازم تفضل فوق شريط تنقل أندرويد: بنضيف مساحة الأمان السفلية
+  // (بحد أدنى ١٢) على البادينج بتاع الشيت نفسه (٢٣ ديسمبر).
+  const bottomInset = useBottomSafeAreaPadding();
 
   return (
     <ToastAwareModal
@@ -53,6 +57,7 @@ export default function BottomSheet({
               backgroundColor: theme.background,
               borderTopColor: theme.goldHairline,
               padding,
+              paddingBottom: padding + bottomInset,
             },
             maxHeightRatio ? { maxHeight: `${maxHeightRatio * 100}%` as `${number}%` } : null,
           ]}
