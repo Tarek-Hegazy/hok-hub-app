@@ -22,8 +22,18 @@ type Item = {
   image_url?: string;
   cost?: number;
   attributes?: ItemAttribute[];
+  /** تصنيفات المعدة من نفس الجدول اللي شاشة المعدات بتقرأ منه: [{ ar }] */
+  category?: unknown;
 };
 const ar = (v: LocalizedName | undefined) => (typeof v === "string" ? v : (v?.ar ?? v?.en ?? ""));
+
+/** تصنيفات المعدة بالعربي — نفس منطق شاشة المعدات بالظبط. */
+const itemCategories = (field: unknown): string[] => {
+  if (!Array.isArray(field)) return [];
+  return (field as { ar?: unknown }[])
+    .filter((entry) => entry && typeof entry === "object" && typeof (entry as { ar?: unknown }).ar === "string")
+    .map((entry) => (entry as { ar: string }).ar);
+};
 
 /**
  * سطر في كارت النصيحة: عنوان صغير فوق القيمة.
@@ -84,6 +94,9 @@ export default function BuildCompareScreen() {
   const [a, setA] = useState<(Item | null)[]>(Array(6).fill(null));
   const [b, setB] = useState<(Item | null)[]>(Array(6).fill(null));
   const [pick, setPick] = useState<{ side: "a" | "b"; index: number } | null>(null);
+  // فلتر نوع المعدة جوه بيكر المقارنة — نفس شرائح شاشة المعدات، عشان يوصل
+  // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
+  const [pickCategory, setPickCategory] = useState<string | null>(null);
 
   useEffect(() => {
     // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
@@ -100,7 +113,7 @@ export default function BuildCompareScreen() {
         fetchRows: async () => {
           const { data } = await supabase
             .from("equipment")
-            .select("id,name,image_url,cost,attributes");
+            .select("id,name,image_url,cost,attributes,category");
           // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
           return (data as Item[]) || [];
         },
@@ -215,15 +228,28 @@ export default function BuildCompareScreen() {
     [ta, tb, filledB],
   );
 
+  const pickCategories = useMemo(() => {
+    const all = items.flatMap((item) => itemCategories(item.category));
+    return [...new Set(all)];
+  }, [items]);
+
+  const pickItems = useMemo(
+    () =>
+      pickCategory
+        ? items.filter((item) => itemCategories(item.category).includes(pickCategory))
+        : items,
+    [items, pickCategory],
+  );
+
   const slots = (build: (Item | null)[], side: "a" | "b", title: string) => (
     <View style={{ flex: 1 }}>
       <Text
         style={{
           color: theme.primary,
           fontFamily: APP_FONT.bold,
-          fontSize: 15,
+          fontSize: 14,
           textAlign: "center",
-          marginBottom: 8,
+          marginBottom: 5,
         }}
       >
         {title}
@@ -237,8 +263,8 @@ export default function BuildCompareScreen() {
             accessibilityRole="button"
             accessibilityLabel={item ? "تغيير المعدة" : "إضافة معدة"}
             style={{
-              width: 48,
-              height: 48,
+              width: 50,
+              height: 50,
               borderRadius: RADIUS.md,
               borderWidth: item ? BORDER.hairline : BORDER.control,
               borderStyle: item ? "solid" : "dashed",
@@ -250,7 +276,7 @@ export default function BuildCompareScreen() {
             }}
           >
             {item ? (
-              <ImageWithFallback uri={item.image_url} style={{ width: 48, height: 48 }} />
+              <ImageWithFallback uri={item.image_url} style={{ width: 50, height: 50 }} />
             ) : (
               <Ionicons name="add" size={24} color={theme.primary} />
             )}
@@ -278,7 +304,7 @@ export default function BuildCompareScreen() {
       style={{
         flexDirection: "row-reverse",
         alignItems: "center",
-        paddingVertical: 7,
+        paddingVertical: 5,
         borderTopWidth: key === "cost" ? 0 : 1,
         borderTopColor: theme.border,
       }}
@@ -332,8 +358,8 @@ export default function BuildCompareScreen() {
         borderColor: theme.goldHairline,
         borderRadius: RADIUS.lg,
         paddingHorizontal: 12,
-        paddingVertical: 11,
-        gap: 6,
+        paddingVertical: 9,
+        gap: 4,
       }}
     >
       <Text
@@ -407,20 +433,20 @@ export default function BuildCompareScreen() {
 
   return (
     <ScreenContainer>
-      <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: 50 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 4, paddingBottom: 32 }}>
         <View style={{ flexDirection: "row-reverse", gap: 12 }}>
           {slots(a, "a", "البيلد الأول")}
           {slots(b, "b", "البيلد الثاني")}
         </View>
         <View
           style={{
-            marginTop: 18,
+            marginTop: 12,
             backgroundColor: theme.surface,
             borderRadius: 16,
             borderWidth: 1,
             borderColor: theme.border,
             paddingHorizontal: 14,
-            paddingVertical: 6,
+            paddingVertical: 4,
           }}
         >
           {statRow(
@@ -449,7 +475,7 @@ export default function BuildCompareScreen() {
           })}
         </View>
         {statNames.length ? (
-          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 14 }}>
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
             {summaryCards}
           </View>
         ) : null}
@@ -482,6 +508,50 @@ export default function BuildCompareScreen() {
               </TouchableOpacity>
             }
           />
+          {pickCategories.length ? (
+            <View
+              style={{
+                flexDirection: "row-reverse",
+                flexWrap: "wrap",
+                gap: 8,
+                paddingHorizontal: 15,
+                paddingBottom: 10,
+              }}
+            >
+              {[null, ...pickCategories].map((category) => {
+                const active = pickCategory === category;
+                return (
+                  <TouchableOpacity
+                    key={category ?? "all"}
+                    onPress={() => setPickCategory(category)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={{
+                      borderWidth: 1,
+                      borderColor: active ? theme.primary : theme.border,
+                      borderRadius: RADIUS.pill,
+                      backgroundColor: active ? theme.primaryFill : theme.surface,
+                      paddingHorizontal: 14,
+                      paddingVertical: 6,
+                      minHeight: 34,
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: active ? APP_FONT.bold : APP_FONT.medium,
+                        fontSize: 12,
+                        color: active ? theme.onPrimaryFill : theme.textSecondary,
+                        writingDirection: "rtl",
+                      }}
+                    >
+                      {category ?? "الكل"}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ) : null}
           <FlatList
             contentContainerStyle={{
               padding: 15,
@@ -489,7 +559,7 @@ export default function BuildCompareScreen() {
               // فآخر صف معدات بيقف فوق الشريط على أي جهاز.
               paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16,
             }}
-            data={items}
+            data={pickItems}
             keyExtractor={(i) => String(i.id)}
             numColumns={4}
             renderItem={({ item }) => (
