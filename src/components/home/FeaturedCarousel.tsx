@@ -187,8 +187,13 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   const { theme, mode } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<ICarouselInstance | null>(null);
-  // صور الشرائح اتحمّلت خلاص: الكاروسيل مايتركّبش قبل كده (شوف بوابة الجاهزية تحت).
-  const [artReady, setArtReady] = useState(false);
+  // مفتاح واحد للجاهزية: بيروح true مرة واحدة وخلاص — مابيرجعش false أبدًا.
+  // قبل كده كان بيرجع false لما الشرائح تتغيّر، واللودر كان بيتشال ويترجع
+  // (unmount/remount) في النص — وده اللي كان بيبان وميض.
+  const [revealed, setRevealed] = useState(false);
+  // اتحمّلت الصور؟ وخلصت حالة السيرفر؟ — الاتنين بيروحوا true مرة واحدة.
+  const [imagesLoaded, setImagesLoaded] = useState(false);
+  const [statusSettled, setStatusSettled] = useState(false);
   // فيد واحد بسيط أول ما الكارت يظهر — ومش بيتكرر بعد كده.
   const fadeIn = useRef(new Animated.Value(0)).current;
 
@@ -284,16 +289,13 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // بيتركّب والصورة لسه بتنزل، فكانت تطلع وتختفي كذا مرة لحد ما تثبت.
   useEffect(() => {
     let alive = true;
-    // أي تغيير في مجموعة الشرائح (مثلًا وصلت شرائح السيرفر) بيرجّع البوابة
-    // مقفولة، فالتبديل بيحصل تحت اللودر مش قدام المستخدم.
-    setArtReady(false);
     const sources = slides.map((slide) =>
       slide.kind === "baked" ? slide.image : { uri: slide.item.image_url },
     );
 
     const settle = () => {
       if (!alive) return;
-      setArtReady(true);
+      setImagesLoaded(true);
       Animated.timing(fadeIn, {
         toValue: 1,
         duration: 260,
@@ -383,7 +385,33 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     } catch {}
   };
 
-  if (slides.length === 0) {
+  // حالة السيرفر: بتستقر أول ما تخرج من loading/idle، وماتنزلش تاني. لو
+  // الستور مابيعملش fetch أصلًا (idle) بنعتبرها مستقرة بعد لحظة قصيرة.
+  useEffect(() => {
+    if (carouselStatus !== "loading" && carouselStatus !== "idle") {
+      setStatusSettled(true);
+      return;
+    }
+    const timer = setTimeout(() => setStatusSettled(true), 1500);
+    return () => clearTimeout(timer);
+  }, [carouselStatus]);
+
+  // الكشف: مرة واحدة، لما الصور تتحمّل والحالة تستقر. مابيرجعش false أبدًا،
+  // فاللودر بيترندر من أول فريم لحد الكشف ومابيتعملوش remount في النص.
+  useEffect(() => {
+    if (!imagesLoaded || !statusSettled || revealed) return;
+    setRevealed(true);
+    Animated.timing(fadeIn, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [imagesLoaded, statusSettled, revealed, fadeIn]);
+
+  // مفيش شرائح خالص؟ بنفضل على اللودر لحد ما الحالة تستقر، وبعد كده منعرضش
+  // حاجة. (الرجوع null قبل الكشف كان بيشيل اللودر من الشجرة ويرجّعه.)
+  if (slides.length === 0 && revealed) {
     return null;
   }
 
@@ -391,8 +419,9 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // قبل كده كان بيتركّب فاضي والصورة بتنزل بعده — فالمستخدم كان بيشوف الكارت
   // فاضي ثم الصورة تطلع وتختفي لحد ما تثبت. دلوقتي اللوجو واللودر قاعدين في
   // مكان الكارت بالظبط، وبعدين الكارت بيظهر مرة واحدة بفيد.
-  // لسه بنستنى شرائح السيرفر؟ منعرضش حاجة — اللودر هو اللي بيغطي المكان.
-  if (!artReady || carouselStatus === "loading") {
+  // الكاروسيل مايتعرضش غير لما الصور تتحمّل والسيرفر يخلص. اللودر قاعد فوق
+  // المكان في كل الحالات، ومابيتشالش من الشجرة غير مرة واحدة في الآخر.
+  if (!revealed) {
     return (
       <View style={styles.wrapper}>
         <View style={[styles.card, styles.artLoader]}>
