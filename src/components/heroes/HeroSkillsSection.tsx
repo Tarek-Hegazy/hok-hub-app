@@ -42,6 +42,21 @@ export default function HeroSkillsSection({ skills }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoError, setVideoError] = useState(false);
+  // النسخة الإنجليزية من نفس فيديو المهارة. الداتا فيها نسختين (AR وEN)،
+  // و١٦٥ رابط عربي بيرجع 404 على سيرفر اللعبة — فلو العربي فشل بنجرّب الإنجليزي
+  // قبل ما نقول للمستخدم إن الفيديو مش شغال.
+  const [videoFallbackUri, setVideoFallbackUri] = useState<string | null>(null);
+
+  /** فشل تشغيل: بنجرّب النسخة الإنجليزية مرة واحدة، وبعدها بنعرض «فتح الفيديو». */
+  const handleVideoError = () => {
+    if (videoFallbackUri) {
+      setVideoUri(videoFallbackUri);
+      setVideoFallbackUri(null);
+      setVideoError(false);
+      return;
+    }
+    setVideoError(true);
+  };
   // الترتيب في الداتا بيبدأ بالمهارة الكامنة، فالصف كان بيعرضها أقصى اليمين
   // والمهارة الأولى بعدها. القاعدة: مهارة ١ تبدأ من اليمين، وبعدها ٢ و٣
   // فالقصوى، والكامنة آخر واحدة على الشمال.
@@ -200,11 +215,13 @@ export default function HeroSkillsSection({ skills }: Props) {
           {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
             <TouchableOpacity
               onPress={() => {
-                const video = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
+                const toUri = (value: string) =>
+                  /^https?:\/\//i.test(value) ? value : `https://www.youtube.com/embed/${value}`;
+                const primary = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
+                const backup = selectedSkill.defaultSkillVideo || "";
                 setVideoError(false);
-                setVideoUri(
-                  /^https?:\/\//i.test(video) ? video : `https://www.youtube.com/embed/${video}`,
-                );
+                setVideoUri(toUri(primary));
+                setVideoFallbackUri(backup && backup !== primary ? toUri(backup) : null);
               }}
               style={styles.videoButton}
             >
@@ -248,14 +265,14 @@ export default function HeroSkillsSection({ skills }: Props) {
                       controls: true,
                       autoPlay: true,
                       playsInline: true,
-                      onError: () => setVideoError(true),
+                      onError: handleVideoError,
                       style: { width: "100%", height: "100%", backgroundColor: theme.mediaBackdrop },
                     }
                   : {
                       src: videoUri,
                       allow: "autoplay; fullscreen; picture-in-picture",
                       allowFullScreen: true,
-                      onError: () => setVideoError(true),
+                      onError: handleVideoError,
                       style: { width: "100%", height: "100%", border: 0, backgroundColor: theme.mediaBackdrop },
                     },
               )}
@@ -272,18 +289,24 @@ export default function HeroSkillsSection({ skills }: Props) {
                 allowsFullscreenVideo
                 allowsInlineMediaPlayback
                 mediaPlaybackRequiresUserAction={false}
-                onError={() => setVideoError(true)}
+                onError={handleVideoError}
                 onMessage={(event: { nativeEvent: { data: string } }) => {
-                  if (event.nativeEvent.data === "video-error") setVideoError(true);
+                  if (event.nativeEvent.data === "video-error") handleVideoError();
                 }}
               />
             )}
             {videoError && videoUri && (
               <View style={styles.videoFallback}>
-                <Text style={styles.videoFallbackText}>تعذر تشغيل الفيديو داخل التطبيق.</Text>
-                <TouchableOpacity onPress={() => void Linking.openURL(videoUri)}>
-                  <Text style={styles.videoFallbackLink}>فتح الفيديو</Text>
+                <Text style={styles.videoFallbackText}>الفيديو ده مش متاح جوّه التطبيق.</Text>
+                <TouchableOpacity
+                  onPress={() => void Linking.openURL(videoUri)}
+                  accessibilityRole="button"
+                  style={styles.videoFallbackButton}
+                >
+                  <Ionicons name="open-outline" size={16} color={theme.onPrimaryFill} />
+                  <Text style={styles.videoFallbackButtonText}>فتح الفيديو</Text>
                 </TouchableOpacity>
+                <Text style={styles.videoFallbackHint}>هيفتح برّه التطبيق في المتصفح</Text>
               </View>
             )}
           </View>
@@ -521,11 +544,19 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.chip,
     },
     videoFallbackText: { ...TYPOGRAPHY.caption, color: theme.onImage },
-    videoFallbackLink: {
-      ...TYPOGRAPHY.caption,
-      color: theme.accent,
-      textDecorationLine: "underline",
+    videoFallbackButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: theme.primaryFill,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
     },
+    videoFallbackButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill },
+    videoFallbackHint: { ...TYPOGRAPHY.caption, color: theme.onImage, opacity: 0.7, fontSize: 10.5 },
     videoClose: {
       position: "absolute",
       zIndex: 2,
