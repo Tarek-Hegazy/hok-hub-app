@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   Pressable,
   Platform,
   Linking,
-  ScrollView,
 } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import { Ionicons } from "@expo/vector-icons";
@@ -151,7 +150,8 @@ export default function HeroSkillsSection({ skills }: Props) {
     () => skillGroups.groups.flatMap((group) => group.skills),
     [skillGroups],
   );
-  const tabsScrollRef = useRef<ScrollView>(null);
+  // الصف بقى بيلفّ (wrap) بدل السكرول الأفقي، فمفيش حاجة نمرّرها لآخره.
+
   const skillListKey = normalizedSkills
     .map(
       (skill, index) =>
@@ -161,11 +161,6 @@ export default function HeroSkillsSection({ skills }: Props) {
 
   useEffect(() => {
     setSelectedIndex(0);
-    const frame = requestAnimationFrame(() => {
-      // The row lays out right-to-left, so its start is the scroller's right end.
-      tabsScrollRef.current?.scrollToEnd({ animated: false });
-    });
-    return () => cancelAnimationFrame(frame);
   }, [skillListKey]);
 
   if (!normalizedSkills.length) {
@@ -178,7 +173,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   const getSkillLabel = (skill: (typeof normalizedSkills)[number], index: number) => {
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
     if (skill.isUlt || skill.skillType === "ultimate")
-      return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
+      return "\u0627\u0644\u0642\u0635\u0648\u0649";
     return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
@@ -196,13 +191,7 @@ export default function HeroSkillsSection({ skills }: Props) {
           return (
             <View key={group.title ?? `skill-group-${groupIndex}`}>
               {group.title ? <Text style={styles.formTitle}>{group.title}</Text> : null}
-              <ScrollView
-                ref={groupIndex === 0 ? tabsScrollRef : undefined}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.tabsScroll}
-                contentContainerStyle={styles.tabsContainer}
-              >
+              <View style={styles.tabsWrap}>
                 {group.skills.map((skill, indexInGroup) => {
                   const index = offset + indexInGroup;
                   const active = safeIndex === index;
@@ -235,7 +224,7 @@ export default function HeroSkillsSection({ skills }: Props) {
                     </TouchableOpacity>
                   );
                 })}
-              </ScrollView>
+              </View>
             </View>
           );
         })}
@@ -435,6 +424,13 @@ const createStyles = (theme: ThemeColors) =>
       padding: 2,
     },
 
+    // بيلفّ بدل ما يقص: كل أيقونة بتظهر كاملة مهما كان عدد المهارات.
+    tabsWrap: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 6,
+      paddingVertical: 2,
+    },
     tabsContainer: {
       flexDirection: "row-reverse",
       gap: 6,
@@ -487,11 +483,14 @@ const createStyles = (theme: ThemeColors) =>
 
     skillBadge: {
       marginTop: 6,
-
+      // اللبن ما يعديش عرض الخانة (٦٤): «مهارة قصوى» كان أعرض من الخانة
+      // فاللبنات كانت تتراكب على بعضها في الصفوف الملفوفة.
+      maxWidth: 64,
+      alignSelf: "center",
       backgroundColor: "transparent",
       borderWidth: 0,
 
-      paddingHorizontal: 6,
+      paddingHorizontal: 4,
       paddingVertical: 4,
       borderRadius: RADIUS.pill,
     },
