@@ -275,7 +275,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       includeFontPadding: false,
       textAlignVertical: "center",
-      transform: [{ translateY: 2 }],
+      transform: [{ translateY: 2.375 }],
       fontFamily: APP_FONT.bold,
     },
   });

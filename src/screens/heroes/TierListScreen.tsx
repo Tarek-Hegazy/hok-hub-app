@@ -321,7 +321,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       includeFontPadding: false,
       textAlignVertical: "center",
-      transform: [{ translateY: 2 }],
+      transform: [{ translateY: 2.375 }],
     },
     rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
     badgeCompact: { width: 24, height: 24, alignSelf: "center", borderRadius: RADIUS.chip },
