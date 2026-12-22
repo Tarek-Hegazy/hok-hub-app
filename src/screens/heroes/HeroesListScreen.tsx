@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { View, StyleSheet, FlatList, Text, TouchableOpacity } from "react-native";
+import { View, StyleSheet, FlatList, Text, TouchableOpacity, RefreshControl } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -130,6 +130,8 @@ export default function HeroesListScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [selectedLane, setSelectedLane] = useState<string | null>(null);
+  // سحب لتحت = تحديث قايمة الأبطال من الشبكة (نفس سلوك شاشة التحديثات).
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [userVotes, setUserVotes] = useState<HeroVote[]>([]);
   const [isSubmittingVote, setIsSubmittingVote] = useState(false);
@@ -356,6 +358,17 @@ export default function HeroesListScreen() {
     return rows;
   }, [shownHeroes]);
 
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await dispatch(fetchHeroes(null)).unwrap();
+    } catch {
+      // فشل التحديث مش بيمسح الأبطال المتخزنين — الشاشة بتفضل زي ما هي.
+    } finally {
+      setRefreshing(false);
+    }
+  }, [dispatch]);
+
   const filterConfigs: FilterConfig[] = [
     {
       placeholder: "الدور",
@@ -485,6 +498,15 @@ export default function HeroesListScreen() {
             onEndReachedThreshold={0.4}
             contentContainerStyle={styles.gridContent}
             keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={refresh}
+                tintColor={theme.primary}
+                colors={[theme.primary]}
+                progressBackgroundColor={theme.surface}
+              />
+            }
             // العرض المربّع: صفوف من ٤. كان ScrollView بيرسم كل الأبطال مرة
             // واحدة؛ دلوقتي بيترسم اللي على الشاشة بس.
             removeClippedSubviews
@@ -544,6 +566,15 @@ export default function HeroesListScreen() {
             onEndReachedThreshold={0.4}
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={refresh}
+                tintColor={theme.primary}
+                colors={[theme.primary]}
+                progressBackgroundColor={theme.surface}
+              />
+            }
             renderItem={({ item }) => (
               <HeroListRow
                 hero={item}
