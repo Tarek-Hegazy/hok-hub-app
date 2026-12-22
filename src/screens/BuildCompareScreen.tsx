@@ -140,14 +140,10 @@ export default function BuildCompareScreen() {
 
   // ---- النصايح الكتابية ----------------------------------------------------
   // كل جملة هنا محسوبة من فرق الأرقام الفعلي بين البيلدين — مفيش نص ثابت.
-  // لو البيلد لسه ناقص أو الاتنين متساويين، الجملة بتقول كده صراحةً.
+  // لو البيلد لسه ناقص، الكارت بيقول كده بدل ما يخمّن.
 
-  type Advice = {
-    stronger: string[];
-    weaker: string[];
-    suitable: string;
-    difficulty: string;
-  };
+  const round = (value: number) =>
+    Number.isInteger(value) ? String(value) : String(Math.round(value * 10) / 10);
 
   // خريطة السمة → طابع اللعب، مشتقة من الأرقام اللي البيلد كسب فيها.
   const STYLE_BY_ATTRIBUTE: { match: RegExp; text: string }[] = [
@@ -158,45 +154,52 @@ export default function BuildCompareScreen() {
     { match: /سرعة الحركة/, text: "تنقّل ولحاق بالهدف" },
   ];
 
-  const round = (value: number) =>
-    Number.isInteger(value) ? String(value) : String(Math.round(value * 10) / 10);
+  const adviceFor = (
+    mine: typeof ta,
+    theirs: typeof tb,
+    cost: number,
+    filled: number,
+  ): string => {
+    if (filled === 0) return "";
+    const rows = statNames
+      .map((name) => {
+        const mv = mine.map.get(name);
+        const tv = theirs.map.get(name);
+        const pct = !!(mv?.pct || tv?.pct);
+        const a = mv?.value || 0;
+        const b = tv?.value || 0;
+        return {
+          name,
+          a,
+          b,
+          label: `${round(a)}${pct ? "%" : ""} مقابل ${round(b)}${pct ? "%" : ""}`,
+        };
+      })
+      .filter((row) => Math.abs(row.a - row.b) > 0.001);
 
-  const adviceFor = (mine: typeof ta, theirs: typeof tb, cost: number, filled: number): Advice => {
-    const deltas = statNames
-      .map((name) => ({
-        name,
-        delta: (mine.map.get(name)?.value || 0) - (theirs.map.get(name)?.value || 0),
-      }))
-      .filter((entry) => Math.abs(entry.delta) > 0.001);
+    const gains = rows.filter((row) => row.a > row.b).sort((x, y) => y.a - x.a);
+    const losses = rows.filter((row) => row.a < row.b).sort((x, y) => x.a - y.a);
+    const names = (list: typeof rows) => list.slice(0, 2).map((row) => row.name).join(" و");
+    const pairs = (list: typeof rows) => list.slice(0, 2).map((row) => row.label).join("، ");
 
-    const gains = deltas.filter((entry) => entry.delta > 0).sort((x, y) => y.delta - x.delta);
-    const losses = deltas.filter((entry) => entry.delta < 0).sort((x, y) => x.delta - y.delta);
-
-    const stronger = gains
-      .slice(0, 2)
-      .map((entry) => `${entry.name} +${round(entry.delta)}`);
-    const weaker = losses
-      .slice(0, 2)
-      .map((entry) => `${entry.name} −${round(Math.abs(entry.delta))}`);
+    const parts: string[] = [];
+    if (gains.length) parts.push(`أحسن في ${names(gains)}: ${pairs(gains)}.`);
+    if (losses.length) parts.push(`بس هتتنازل عن ${names(losses)}: ${pairs(losses)}.`);
+    if (!gains.length && !losses.length) parts.push("نفس أرقام البيلد التاني بالظبط.");
 
     const style = gains
-      .map((entry) => STYLE_BY_ATTRIBUTE.find((rule) => rule.match.test(entry.name))?.text)
+      .map((row) => STYLE_BY_ATTRIBUTE.find((rule) => rule.match.test(row.name))?.text)
       .find((text) => !!text);
+    if (style) parts.push(`مناسب لـ${style}.`);
 
-    let suitable: string;
-    if (filled === 0) suitable = "لسه ما اخترتش معدات — ابدأ بالسلاح";
-    else if (!stronger.length && !weaker.length) suitable = "نفس أرقام البيلد التاني بالظبط";
-    else if (!stronger.length) suitable = "أضعف في كل السمات — عدّل الاختيارات";
-    else if (style) suitable = style;
-    else suitable = "متوازن — ينفع أكتر من دور";
-
-    let difficulty: string;
-    if (filled === 0) difficulty = "—";
-    else if (cost < 2000) difficulty = "سهلة — رخيصة وسريعة التجميع";
-    else if (cost < 4000) difficulty = "متوسطة — محتاجة وقت في التجميع";
-    else difficulty = "صعبة — مكلفة ومحتاجة تجميع طويل";
-
-    return { stronger, weaker, suitable, difficulty };
+    parts.push(
+      cost < 2000
+        ? `تجميعه رخيص وسريع (${cost}).`
+        : cost < 4000
+          ? `تجميعه متوسط (${cost}).`
+          : `مكلف ومحتاج تجميع طويل (${cost}).`,
+    );
+    return parts.join(" ");
   };
 
   const filledA = a.filter(Boolean).length;
@@ -257,6 +260,151 @@ export default function BuildCompareScreen() {
     </View>
   );
 
+  /**
+   * سطر إحصائية: القيمة اليمين للبيلد الأول، الشمال للبيلد الثاني، والعنوان
+   * في النص. لو بيلد واحد بس مليان، عمود التاني بيفضل فاضي والعنوان يفضل
+   * في نص الكارت زي الموك-أب.
+   */
+  const statRow = (
+    key: string,
+    label: string,
+    aText: string,
+    bText: string,
+    aWin: boolean,
+    bWin: boolean,
+  ) => (
+    <View
+      key={key}
+      style={{
+        flexDirection: "row-reverse",
+        alignItems: "center",
+        paddingVertical: 7,
+        borderTopWidth: key === "cost" ? 0 : 1,
+        borderTopColor: theme.border,
+      }}
+    >
+      <Text
+        style={{
+          flex: 1,
+          textAlign: "right",
+          color: aWin ? theme.successBright : theme.textPrimary,
+          fontFamily: APP_FONT.bold,
+          fontSize: 13,
+          writingDirection: "ltr",
+        }}
+      >
+        {aText}
+      </Text>
+      <Text
+        style={{
+          flex: 1.5,
+          textAlign: "center",
+          color: theme.textPrimary,
+          fontFamily: APP_FONT.semibold,
+          fontSize: 12.5,
+          writingDirection: "rtl",
+        }}
+      >
+        {label}
+      </Text>
+      <Text
+        style={{
+          flex: 1,
+          textAlign: "left",
+          color: bWin ? theme.successBright : theme.textPrimary,
+          fontFamily: APP_FONT.bold,
+          fontSize: 13,
+          writingDirection: "ltr",
+        }}
+      >
+        {bText}
+      </Text>
+    </View>
+  );
+
+  const summaryCard = (key: string, title: string, text: string, filled: number) => (
+    <View
+      key={key}
+      style={{
+        flex: 1,
+        backgroundColor: theme.surface,
+        borderWidth: 1,
+        borderColor: theme.goldHairline,
+        borderRadius: RADIUS.lg,
+        paddingHorizontal: 12,
+        paddingVertical: 11,
+        gap: 6,
+      }}
+    >
+      <Text
+        style={{
+          color: theme.primary,
+          fontFamily: APP_FONT.bold,
+          fontSize: 13,
+          textAlign: "right",
+          writingDirection: "rtl",
+        }}
+      >
+        {title}
+      </Text>
+      {filled < 6 ? (
+        <>
+          <Text
+            style={{
+              color: theme.textSecondary,
+              fontFamily: APP_FONT.regular,
+              fontSize: 11.5,
+              lineHeight: 18,
+              textAlign: "right",
+              writingDirection: "rtl",
+            }}
+          >
+            كفّل البيلد عشان نلخصه
+          </Text>
+          <Text
+            style={{
+              color: theme.textMuted,
+              fontFamily: APP_FONT.regular,
+              fontSize: 11,
+              textAlign: "right",
+              writingDirection: "rtl",
+            }}
+          >
+            {`${filled} من 6 معدات`}
+          </Text>
+        </>
+      ) : (
+        <Text
+          style={{
+            color: theme.textPrimary,
+            fontFamily: APP_FONT.regular,
+            fontSize: 11.5,
+            lineHeight: 19,
+            textAlign: "right",
+            writingDirection: "rtl",
+          }}
+        >
+          {text}
+        </Text>
+      )}
+    </View>
+  );
+
+  const onlyOne = (filledA > 0 && filledB === 0) || (filledB > 0 && filledA === 0);
+  const summaryCards = onlyOne
+    ? [
+        summaryCard(
+          "one",
+          "ملخص البيلد",
+          filledA > 0 ? adviceA : adviceB,
+          filledA > 0 ? filledA : filledB,
+        ),
+      ]
+    : [
+        summaryCard("a", "ملخص البيلد الأول", adviceA, filledA),
+        summaryCard("b", "ملخص البيلد الثاني", adviceB, filledB),
+      ];
+
   return (
     <ScreenContainer>
       <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: 50 }}>
@@ -271,151 +419,40 @@ export default function BuildCompareScreen() {
             borderRadius: 16,
             borderWidth: 1,
             borderColor: theme.border,
-            padding: 14,
+            paddingHorizontal: 14,
+            paddingVertical: 6,
           }}
         >
-          <View
-            style={{
-              flexDirection: "row-reverse",
-              justifyContent: "space-between",
-              paddingVertical: 6,
-            }}
-          >
-            <Text
-              style={{
-                color: ta.cost >= tb.cost ? theme.primary : theme.textSecondary,
-                fontFamily: APP_FONT.bold,
-              }}
-            >
-              {ta.cost}
-            </Text>
-            <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>
-              التكلفة الكلية
-            </Text>
-            <Text
-              style={{
-                color: tb.cost >= ta.cost ? theme.primary : theme.textSecondary,
-                fontFamily: APP_FONT.bold,
-              }}
-            >
-              {tb.cost}
-            </Text>
-          </View>
+          {statRow(
+            "cost",
+            "التكلفة الكلية",
+            filledA ? String(ta.cost) : "",
+            filledB ? String(tb.cost) : "",
+            false,
+            false,
+          )}
           {statNames.map((name) => {
             const va = ta.map.get(name);
             const vb = tb.map.get(name);
             const fmt = (v?: { value: number; pct: boolean }) =>
               v ? `${v.value}${v.pct ? "%" : ""}` : "0";
-            return (
-              <View
-                key={name}
-                style={{
-                  flexDirection: "row-reverse",
-                  justifyContent: "space-between",
-                  paddingVertical: 6,
-                  borderTopWidth: 1,
-                  borderTopColor: theme.border,
-                }}
-              >
-                <Text
-                  style={{
-                    color: (va?.value || 0) >= (vb?.value || 0) ? theme.successBright : theme.textSecondary,
-                    fontFamily: APP_FONT.bold,
-                  }}
-                >
-                  {fmt(va)}
-                </Text>
-                <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.semibold }}>
-                  {name}
-                </Text>
-                <Text
-                  style={{
-                    color: (vb?.value || 0) >= (va?.value || 0) ? theme.successBright : theme.textSecondary,
-                    fontFamily: APP_FONT.bold,
-                  }}
-                >
-                  {fmt(vb)}
-                </Text>
-              </View>
+            const av = va?.value || 0;
+            const bv = vb?.value || 0;
+            return statRow(
+              name,
+              name,
+              filledA ? fmt(va) : "",
+              filledB ? fmt(vb) : "",
+              filledA > 0 && filledB > 0 && av > bv,
+              filledA > 0 && filledB > 0 && bv > av,
             );
           })}
-          {statNames.length ? (
-            <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 10 }}>
-              {(
-                [
-                  { key: "A", advice: adviceA, filled: filledA },
-                  { key: "B", advice: adviceB, filled: filledB },
-                ] as const
-              ).map(({ key, advice, filled }) => (
-                <View
-                  key={key}
-                  style={{
-                    flex: 1,
-                    backgroundColor: theme.surfaceElevated,
-                    borderWidth: 1,
-                    borderColor: theme.goldHairline,
-                    borderRadius: RADIUS.lg,
-                    paddingHorizontal: 10,
-                    paddingVertical: 9,
-                    gap: 4,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: theme.primary,
-                      fontFamily: APP_FONT.bold,
-                      fontSize: 12.5,
-                      textAlign: "right",
-                      writingDirection: "rtl",
-                    }}
-                  >
-                    بيلد {key}
-                  </Text>
-                  {filled === 0 ? (
-                    <Text
-                      style={{
-                        color: theme.textSecondary,
-                        fontFamily: APP_FONT.regular,
-                        fontSize: 11.5,
-                        lineHeight: 18,
-                        textAlign: "right",
-                        writingDirection: "rtl",
-                      }}
-                    >
-                      اختار معدات البيلد ده عشان يطلع لك رأي فيه.
-                    </Text>
-                  ) : (
-                    <>
-                      <AdviceLine
-                        label="أقوى في"
-                        value={advice.stronger.join(" ، ") || "مفيش فرق لصالحه"}
-                        tone="good"
-                        theme={theme}
-                      />
-                      <AdviceLine
-                        label="هتتنازل عن"
-                        value={advice.weaker.join(" ، ") || "مفيش تنازل"}
-                        tone="bad"
-                        theme={theme}
-                      />
-                      <AdviceLine
-                        label="مناسب لـ"
-                        value={advice.suitable}
-                        tone="plain"
-                        theme={theme}
-                      />
-                      <AdviceLine
-                        label="الصعوبة"
-                        value={advice.difficulty}
-                        tone="plain"
-                        theme={theme}
-                      />
-                    </>
-                  )}
-                </View>
-              ))}
-            </View>
-          ) : null}
+        </View>
+        {statNames.length ? (
+          <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 14 }}>
+            {summaryCards}
+          </View>
+        ) : null}
           {!statNames.length ? (
             <Text
               style={{
@@ -426,8 +463,7 @@ export default function BuildCompareScreen() {
             >
               اختار معدات للبيلدين وهتظهر المقارنة هنا
             </Text>
-          ) : null}
-        </View>
+        ) : null}
       </ScrollView>
       <Modal visible={!!pick} animationType="slide" onRequestClose={() => setPick(null)}>
         <View style={{ flex: 1, backgroundColor: theme.background }}>

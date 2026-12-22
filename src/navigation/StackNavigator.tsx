@@ -172,7 +172,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="BuildCompare"
             component={BuildCompareScreen}
-            options={{ title: "مقارنة البيلدات" }}
+            options={{ title: "قارن البيلد" }}
           />
           <Stack.Screen
             name="HeroRanking"
