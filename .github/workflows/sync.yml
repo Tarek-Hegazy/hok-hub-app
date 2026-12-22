@@ -20,8 +20,13 @@ on:
     - cron: "0 4 * * 1"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "apply = سحب فعلي، check = كشف التغييرات بس"
+        type: choice
+        options: [apply, check]
+        default: apply
       reason:
-        description: "سبب السحب اليدوي (بيتسجل في السجل)"
+        description: "سبب التشغيل اليدوي (بيتسجل في السجل)"
         required: false
         default: "force-now"
 
@@ -54,6 +59,19 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SYNC_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && 'force-now' || 'schedule' }}
+          SYNC_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == 'check' && 'check' || 'force-now') || 'schedule' }}
           GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python sync/sync_hok_to_supabase.py
+        run: |
+          # محاولتين: لو Camp أو الشبكة رجعوا خطأ مؤقت، السحب بيعيد لوحده.
+          for attempt in 1 2; do
+            echo "محاولة $attempt"
+            if [ "${{ github.event.inputs.mode }}" = "check" ]; then
+              python sync/sync_hok_to_supabase.py --diff && exit 0
+            else
+              python sync/sync_hok_to_supabase.py && exit 0
+            fi
+            echo "المحاولة $attempt فشلت — استنى 45 ثانية"
+            sleep 45
+          done
+          echo "السحب فشل في المحاولتين"
+          exit 1

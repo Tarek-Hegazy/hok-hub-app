@@ -1,11 +1,12 @@
 // src/screens/admin/AdminDataSyncScreen.tsx
 //
-// «بيانات اللعبة»: حالة آخر سحب من HOK Camp الرسمي + زرار «سحب إجباري الآن».
+// «بيانات اللعبة»: حالة آخر سحب من HOK Camp الرسمي + «هل في تغييرات؟» + «سحب إجباري».
 //
-// السحب الدوري بيشتغل أسبوعيًا من GitHub Actions (Camp → Supabase → التطبيق)،
-// والزرار هنا بينادي دالة admin_request_sync اللي بتطلب من GitHub تشغّل نفس
-// السحب فورًا. بعد الطلب الشاشة بتستنى صف جديد في sync_runs وتعرض نتيجته:
-// كام بطل اتسحب، إيه الجديد، وإيه اللي فشل.
+// السحب الدوري بيشتغل أسبوعيًا من GitHub Actions (Camp → Supabase → التطبيق).
+// الشاشة بتنادي admin_request_sync(mode) اللي بيطلب من GitHub يشغّل نفس السحب:
+//   mode = check → فحص بس: بيقارن المصدر بالداتابيز ويكتب النتيجة في sync_runs.
+//   mode = apply → سحب فعلي.
+// زرار السحب الإجباري مقفول لحد ما الفحص يقول إن فيه تغييرات فعلية.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -26,6 +27,19 @@ import { supabase } from "../../lib/supabaseClient";
 import { userErrorMessage } from "../../lib/userMessages";
 import CustomHeader from "../../components/shared/CustomHeader";
 
+interface CheckDetails {
+  hasChanges?: boolean;
+  newHeroes?: { id: string; name: string; role?: string; lane?: string }[];
+  removedHeroes?: string[];
+  seasonFrom?: string;
+  seasonTo?: string;
+  seasonName?: string;
+  seasonChanged?: boolean;
+  numbersChanged?: number;
+  sourceHeroCount?: number;
+  dbHeroCount?: number;
+}
+
 interface SyncRun {
   id: number;
   started_at: string;
@@ -37,31 +51,34 @@ interface SyncRun {
   pending: number;
   errors: number;
   ok: boolean;
-  details: {
-    addedNames?: string[];
-    seasonId?: string;
-    seasonName?: string;
-    runUrl?: string;
-    error?: string;
-  } | null;
+  details:
+    | (CheckDetails & {
+        addedNames?: string[];
+        seasonName?: string;
+        runUrl?: string;
+        error?: string;
+      })
+    | null;
 }
 
 const MODE_LABEL: Record<string, string> = {
   schedule: "سحب أسبوعي تلقائي",
   "force-now": "سحب إجباري من الأدمن",
+  check: "فحص تغييرات",
   manual: "سحب يدوي",
 };
 
 const formatDate = (value: string | null) => {
   if (!value) return "—";
-  const date = new Date(value);
-  return date.toLocaleString("ar-EG", {
+  return new Date(value).toLocaleString("ar-EG", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
   });
 };
+
+const SELECT = "id,started_at,finished_at,mode,source,found,added,pending,errors,ok,details";
 
 export default function AdminDataSyncScreen() {
   const { theme } = useTheme();
@@ -70,14 +87,14 @@ export default function AdminDataSyncScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [requesting, setRequesting] = useState(false);
+  const [busy, setBusy] = useState<"check" | "apply" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase
       .from("sync_runs")
-      .select("id,started_at,finished_at,mode,source,found,added,pending,errors,ok,details")
+      .select(SELECT)
       .order("started_at", { ascending: false })
       .limit(10);
     if (loadError) {
@@ -101,13 +118,13 @@ export default function AdminDataSyncScreen() {
     setRefreshing(false);
   };
 
-  const waitForRun = (previousId: number) => {
+  const waitForRun = (previousId: number, mode: "check" | "apply") => {
     if (pollRef.current) clearInterval(pollRef.current);
     const startedAt = Date.now();
     pollRef.current = setInterval(async () => {
       const { data } = await supabase
         .from("sync_runs")
-        .select("id,started_at,finished_at,mode,source,found,added,pending,errors,ok,details")
+        .select(SELECT)
         .order("started_at", { ascending: false })
         .limit(1);
       const latest = (data as SyncRun[] | null)?.[0];
@@ -116,15 +133,23 @@ export default function AdminDataSyncScreen() {
       if (done || timedOut) {
         if (pollRef.current) clearInterval(pollRef.current);
         pollRef.current = null;
-        setRequesting(false);
+        setBusy(null);
         await load();
-        setNotice(done ? null : "السحب اتطلب، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
+        if (!done) {
+          setNotice("الطلب اتبعت، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
+        } else if (mode === "check") {
+          setNotice(
+            latest?.details?.hasChanges ? "فيه تغييرات — السحب الإجباري اتفعّل." : "مفيش تغييرات.",
+          );
+        } else {
+          setNotice("تم السحب بنجاح.");
+        }
       }
     }, 5000);
   };
 
-  const forceSync = async () => {
-    setRequesting(true);
+  const request = async (mode: "check" | "apply") => {
+    setBusy(mode);
     setNotice(null);
     const { data: previous } = await supabase
       .from("sync_runs")
@@ -133,27 +158,30 @@ export default function AdminDataSyncScreen() {
       .limit(1);
     const previousId = ((previous as { id: number }[] | null)?.[0]?.id ?? 0) as number;
 
-    const { data, error: rpcError } = await supabase.rpc("admin_request_sync");
+    const { data, error: rpcError } = await supabase.rpc("admin_request_sync", { p_mode: mode });
     if (rpcError) {
-      setRequesting(false);
-      setNotice(userErrorMessage(rpcError, "تعذر تشغيل السحب"));
+      setBusy(null);
+      setNotice(userErrorMessage(rpcError, "تعذر تشغيل الطلب"));
       return;
     }
     const result = data as { ok: boolean; error?: string } | null;
     if (!result?.ok) {
-      setRequesting(false);
+      setBusy(null);
       setNotice(
         result?.error === "missing_token"
           ? "التوكن بتاع GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
-          : "طلب السحب ما اتنفذش. جرّب تاني أو راجع إعدادات السيرفر.",
+          : "الطلب ما اتنفذش. جرّب تاني أو راجع إعدادات السيرفر.",
       );
       return;
     }
-    setNotice("السحب اتبعت لـGitHub وشغّال دلوقتي…");
-    waitForRun(previousId);
+    setNotice(mode === "check" ? "بيفحص التغييرات…" : "السحب اتبعت لـGitHub وشغّال دلوقتي…");
+    waitForRun(previousId, mode);
   };
 
   const latest = runs[0] ?? null;
+  const latestCheck = runs.find((run) => run.mode === "check") ?? null;
+  const hasChanges = latestCheck?.details?.hasChanges === true;
+  const checkDetails = latestCheck?.details ?? null;
 
   return (
     <View style={styles.container}>
@@ -173,7 +201,7 @@ export default function AdminDataSyncScreen() {
           <>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>آخر سحب</Text>
-              {latest ? (
+              {latest && latest.mode !== "check" ? (
                 <>
                   <Text style={styles.cardLine}>
                     {MODE_LABEL[latest.mode] ?? latest.mode} · {formatDate(latest.started_at)}
@@ -186,10 +214,9 @@ export default function AdminDataSyncScreen() {
                       الجديد: {latest.details.addedNames.join("، ")}
                     </Text>
                   ) : null}
-                  {latest.details?.seasonName ? (
-                    <Text style={styles.cardLine}>الموسم في المصدر: {latest.details.seasonName}</Text>
-                  ) : null}
-                  <Text style={[styles.cardLine, { color: latest.ok ? theme.success : theme.error }]}>
+                  <Text
+                    style={[styles.cardLine, { color: latest.ok ? theme.success : theme.error }]}
+                  >
                     {latest.ok ? "آخر سحب نجح" : "آخر سحب فيه خطأ"}
                   </Text>
                 </>
@@ -198,21 +225,80 @@ export default function AdminDataSyncScreen() {
               )}
             </View>
 
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>هل في تغييرات؟</Text>
+              {checkDetails ? (
+                <>
+                  <Text
+                    style={[
+                      styles.cardLine,
+                      { color: hasChanges ? theme.success : theme.textSecondary },
+                    ]}
+                  >
+                    {hasChanges ? "آه، فيه تغييرات في المصدر" : "لأ، الداتابيز مطابقة للمصدر"}
+                  </Text>
+                  <Text style={styles.cardLine}>
+                    آخر فحص: {formatDate(latestCheck?.started_at ?? null)}
+                  </Text>
+                  {checkDetails.newHeroes?.length ? (
+                    <Text style={styles.cardLine}>
+                      أبطال جداد: {checkDetails.newHeroes.map((hero) => hero.name).join("، ")}
+                    </Text>
+                  ) : null}
+                  {checkDetails.seasonChanged ? (
+                    <Text style={styles.cardLine}>
+                      موسم جديد: {checkDetails.seasonFrom || "؟"} ←{" "}
+                      {checkDetails.seasonName || checkDetails.seasonTo}
+                    </Text>
+                  ) : null}
+                  {checkDetails.numbersChanged ? (
+                    <Text style={styles.cardLine}>
+                      أرقام اتغيرت عند {checkDetails.numbersChanged} بطل
+                    </Text>
+                  ) : null}
+                  {checkDetails.removedHeroes?.length ? (
+                    <Text style={styles.cardLine}>
+                      اتشالوا من المصدر: {checkDetails.removedHeroes.join("، ")}
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <Text style={styles.cardLine}>لسه ما اتعملش فحص.</Text>
+              )}
+            </View>
+
             <TouchableOpacity
-              style={[styles.button, requesting && styles.buttonDisabled]}
-              onPress={forceSync}
-              disabled={requesting}
+              style={[styles.buttonSecondary, busy === "check" && styles.buttonDisabled]}
+              onPress={() => request("check")}
+              disabled={busy !== null}
               activeOpacity={0.85}
             >
-              {requesting ? (
+              {busy === "check" ? (
+                <ActivityIndicator color={theme.primary} size="small" />
+              ) : (
+                <Ionicons name="search-outline" size={18} color={theme.primary} />
+              )}
+              <Text style={styles.buttonSecondaryText}>هل في تغييرات؟</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.button, (!hasChanges || busy !== null) && styles.buttonDisabled]}
+              onPress={() => request("apply")}
+              disabled={!hasChanges || busy !== null}
+              activeOpacity={0.85}
+            >
+              {busy === "apply" ? (
                 <ActivityIndicator color={theme.background} size="small" />
               ) : (
                 <Ionicons name="cloud-download-outline" size={18} color={theme.background} />
               )}
-              <Text style={styles.buttonText}>
-                {requesting ? "جاري السحب…" : "سحب إجباري الآن"}
-              </Text>
+              <Text style={styles.buttonText}>سحب إجباري الآن</Text>
             </TouchableOpacity>
+            {!hasChanges ? (
+              <Text style={styles.notice}>
+                السحب الإجباري بيتفعّل بعد ما الفحص يقول إن فيه تغييرات فعلية.
+              </Text>
+            ) : null}
 
             {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
@@ -221,7 +307,8 @@ export default function AdminDataSyncScreen() {
               <View key={run.id} style={styles.row}>
                 <Text style={styles.rowTitle}>{formatDate(run.started_at)}</Text>
                 <Text style={styles.rowMeta}>
-                  {MODE_LABEL[run.mode] ?? run.mode} · {run.found} بطل · +{run.added}
+                  {MODE_LABEL[run.mode] ?? run.mode} · {run.found} بطل
+                  {run.mode === "check" ? "" : ` · +${run.added}`}
                   {run.errors ? ` · ${run.errors} خطأ` : ""}
                 </Text>
               </View>
@@ -257,10 +344,27 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.md,
       paddingVertical: SPACING.md,
     },
-    buttonDisabled: { opacity: 0.7 },
+    buttonSecondary: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.sm,
+      backgroundColor: theme.primarySoft,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.md,
+      paddingVertical: SPACING.md,
+    },
+    buttonSecondaryText: { ...TYPOGRAPHY.button, color: theme.primary },
+    buttonDisabled: { opacity: 0.5 },
     buttonText: { ...TYPOGRAPHY.button, color: theme.background },
     notice: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
-    sectionTitle: { ...TYPOGRAPHY.h3, color: theme.textPrimary, textAlign: "right", marginTop: SPACING.md },
+    sectionTitle: {
+      ...TYPOGRAPHY.h3,
+      color: theme.textPrimary,
+      textAlign: "right",
+      marginTop: SPACING.md,
+    },
     row: {
       backgroundColor: theme.card,
       borderWidth: BORDER.hairline,

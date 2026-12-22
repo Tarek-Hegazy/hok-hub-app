@@ -39,7 +39,7 @@ grant select on public.sync_runs to authenticated;
 grant all on public.sync_runs to service_role;
 grant usage, select on sequence public.sync_runs_id_seq to service_role;
 
-create or replace function public.admin_request_sync()
+create or replace function public.admin_request_sync(p_mode text default 'apply')
 returns jsonb
 language plpgsql
 security definer
@@ -48,6 +48,7 @@ as $function$
 declare
   v_token text;
   v_request_id bigint;
+  v_mode text := case when p_mode = 'check' then 'check' else 'apply' end;
 begin
   if not public.is_app_admin() then
     raise exception 'admin only';
@@ -72,7 +73,7 @@ begin
     ),
     body := jsonb_build_object(
       'ref', 'main',
-      'inputs', jsonb_build_object('reason', 'force-now')
+      'inputs', jsonb_build_object('mode', v_mode, 'reason', 'force-now')
     ),
     timeout_milliseconds := 15000
   ) into v_request_id;
@@ -82,4 +83,4 @@ end;
 $function$;
 
 revoke all on function public.admin_request_sync() from public, anon;
-grant execute on function public.admin_request_sync() to authenticated;
+grant execute on function public.admin_request_sync(text) to authenticated;
