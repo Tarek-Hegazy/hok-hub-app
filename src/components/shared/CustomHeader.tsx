@@ -200,12 +200,10 @@ export default function CustomHeader({
             },
           ]}
         >
-          {!title ? (
-            <AppLogo
-              size={52}
-              style={{ borderRadius: 26, borderWidth: 1.5, borderColor: theme.primary }}
-            />
-          ) : null}
+          {/* من غير أي إطار حول اللوجو: الحلقة كانت بتظهر كحد زيادة على الشعار
+              في الوضعين (٢٣ ديسمبر). الحجم ٥٨ بدل ٥٢ عشان يبان أوضح جنب كتلة
+              الاسم، والقص على الدايرة موجود جوه AppLogo نفسه. */}
+          {!title ? <AppLogo size={58} /> : null}
           <View style={{ alignItems: title ? "flex-start" : "flex-end", marginTop: -8 }}>
             {!title ? (
               <View

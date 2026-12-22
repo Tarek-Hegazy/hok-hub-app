@@ -249,10 +249,11 @@ export default function HeroDetailScreen() {
         >
           {/* سهم لوحده فوق صورة البطل: مفيش دايرة ولا حدود، والظل الخفيف بس
               عشان يبان على الأرت الفاتح والغامق. */}
+          {/* السهم بلون البرايمري الذهبي زي باقي الشاشات — مش أبيض (٢٣ ديسمبر). */}
           <Ionicons
             name="chevron-forward-outline"
             size={30}
-            color={theme.onImage}
+            color={theme.primary}
             style={styles.backIconShadow}
           />
         </TouchableOpacity>
@@ -269,8 +270,9 @@ export default function HeroDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="رجوع"
           >
-            {/* الهيدر المطوي خلفيته لون الثيم الصلب، فالسهم بلون النص. */}
-            <Ionicons name="chevron-forward-outline" size={26} color={theme.textPrimary} />
+            {/* نفس الذهبي في الهيدر المطوي كمان: كان بيبقى أسود/أبيض حسب
+                الوضع، فمكانش فيه ثبات لون (٢٣ ديسمبر). */}
+            <Ionicons name="chevron-forward-outline" size={26} color={theme.primary} />
           </TouchableOpacity>
 
           <ImageWithFallback
