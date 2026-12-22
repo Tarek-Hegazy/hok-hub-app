@@ -60,11 +60,8 @@ export default function HeroSkillsSection({ skills }: Props) {
   // والمهارة الأولى بعدها. القاعدة: مهارة ١ تبدأ من اليمين، وبعدها ٢ و٣
   // فالقصوى، والكامنة آخر واحدة على الشمال.
   // الداتا بتحط مهارات كل هيئة ورا بعضها (skillIndex بيرجع لـ٠ مع كل هيئة).
-  // فبنقسّمها مجموعات، وبنفرّق بين حالتين:
-  //  • «نسخ»: نفس المهارة بأكتر من شكل (زي ماياني) — أوصاف السلوتات متطابقة،
-  //    فبتتعرض النسخ جنب بعضها: مهارة ١، مهارة ١، مهارة ٢، مهارة ٢…
-  //  • «هيئات»: مهارات مختلفة تمامًا لكل هيئة (زي لي شين) — كل هيئة بتاخد
-  //    صف لوحدها بعنوانها: مهارة ١، ٢، ٣، القصوى، الكامنة.
+  // كل كتلة = هيئة، وبتتعرض في صف لوحدها بعنوانها: مهارة ١، ٢، ٣، القصوى،
+  // الكامنة — من غير ما تتقسم على صفوف منفصلة حسب النوع.
   const skillGroups = useMemo(() => {
     const raw = getHeroSkills(skills);
     const cleanText = (value: unknown) =>
@@ -110,40 +107,37 @@ export default function HeroSkillsSection({ skills }: Props) {
       return rank(a) - rank(b);
     };
 
-    // هل الكتل نسخ من نفس المهارات؟ بنقارن وصف كل سلوت بين أول كتلتين.
-    let sameSlotDescriptions = 0;
-    let comparedSlots = 0;
-    const slots = chunks[0]?.length ?? 0;
-    for (let i = 0; i < slots; i += 1) {
-      const first = cleanText(chunks[0]?.[i]?.description?.ar).slice(0, 40);
-      const second = cleanText(chunks[1]?.[i]?.description?.ar).slice(0, 40);
-      if (!first || !second) continue;
-      comparedSlots += 1;
-      if (first === second) sameSlotDescriptions += 1;
-    }
-    const variantMode =
-      chunks.length > 1 && comparedSlots > 0 && sameSlotDescriptions * 2 >= comparedSlots;
-
-    if (variantMode) {
-      const ordered: (typeof raw) = [];
-      const maxSlots = Math.max(...deduped.map((chunk) => chunk.length));
-      for (let slot = 0; slot < maxSlots; slot += 1) {
-        for (const chunk of deduped) {
-          const skill = chunk[slot];
-          if (skill) ordered.push(skill);
-        }
-      }
-      return { groups: [{ title: null as string | null, skills: ordered }], variantMode };
-    }
+    // كل كتلة = هيئة. مهارات الهيئة بتتجمع مع بعضها في صف واحد بعنوانها،
+    // والقصوى والكامنة جوه هيئتهم مش في صف منفصل (طلب طارق ٢٢ ديسمبر).
+    // اسم الهيئة مالوش حقل في الداتا، فبنولّده من ترتيب الكتلة.
+    // لو الداتا نفسها بتسمّي الهيئة (زي ياو: كل مهارات الكتلة بادئتها «التألق:»)
+    // بنستخدم الاسم ده. غير كده بنولّد العنوان من ترتيب الكتلة.
+    const dataTitle = (chunk: (typeof raw)): string | null => {
+      const names = chunk
+        .filter((skill) => !(skill.isPassive || skill.skillType === "passive"))
+        .map((skill) => (skill.name?.ar ?? "").trim())
+        .filter(Boolean);
+      if (names.length < 2) return null;
+      const first = names[0];
+      const sepIndex = first.search(/[:：]/);
+      if (sepIndex <= 0) return null;
+      const prefix = first.slice(0, sepIndex).trim();
+      if (!prefix) return null;
+      const matchesAll = names.every((name) => name.slice(0, sepIndex).trim() === prefix);
+      return matchesAll ? prefix : null;
+    };
 
     const titles = ["الهيئة الأساسية", "الهيئة الثانية", "الهيئة الثالثة", "الهيئة الرابعة"];
     const groups = deduped
       .map((chunk, index) => ({
-        title: deduped.length > 1 ? titles[index] ?? `الهيئة ${index + 1}` : null,
+        title:
+          deduped.length > 1
+            ? dataTitle(chunk) ?? titles[index] ?? `الهيئة ${index + 1}`
+            : null,
         skills: chunk.slice().sort(byRank),
       }))
       .filter((group) => group.skills.length > 0);
-    return { groups, variantMode };
+    return { groups };
   }, [skills]);
 
   const normalizedSkills = useMemo(
