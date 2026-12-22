@@ -11,6 +11,7 @@ import {
   TouchableWithoutFeedback,
 } from "react-native";
 import ToastAwareModal from "./ToastAwareModal";
+import FitText from "./FitText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -53,16 +54,7 @@ export default function CustomPicker({
   // والليبل بياخد المساحة كلها (طلب طارق ٢٣ ديسمبر).
   const [buttonWidth, setButtonWidth] = useState(0);
   const showIcon = showFilterIcon && buttonWidth >= 132;
-  // الليبل لازم يفضل سطر واحد من غير لفّ ومن غير قطع، حتى على ٣٢٠dp ومع
-  // تكبير الخط ١.٣×. فبنقيس عرض النص الطبيعي (نسخة مخفية) وعرض المساحة
-  // المتاحة، وبنصغّر الخط بالنسبة بينهم بحد أدنى ٧٨٪ — نفس الحساب صح مهما
-  // كان حجم خط النظام لأنه بيأثر على القياسين بنفس النسبة.
-  const [labelBoxWidth, setLabelBoxWidth] = useState(0);
-  const [labelNaturalWidth, setLabelNaturalWidth] = useState(0);
-  const labelFit =
-    labelBoxWidth > 0 && labelNaturalWidth > labelBoxWidth
-      ? Math.max(0.78, labelBoxWidth / labelNaturalWidth)
-      : 1;
+
 
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
   const firstItem = items[0];
@@ -102,32 +94,7 @@ export default function CustomPicker({
         {showIcon ? <Ionicons name="options-outline" size={16} color={theme.primary} /> : null}
         {/* الليبل بياخد كل المساحة الباقية في سطر واحد، والسهم لازق في أقصى
             طرف الصندوق — كده مفيش لفّ للسطر ومفيش قطع للنص. */}
-        <View
-          style={styles.pickerLabelBox}
-          onLayout={(event) => setLabelBoxWidth(Math.round(event.nativeEvent.layout.width))}
-        >
-          <Text
-            style={[styles.pickerButtonText, styles.pickerLabelMeasure]}
-            numberOfLines={1}
-            pointerEvents="none"
-            onLayout={(event) =>
-              setLabelNaturalWidth(Math.round(event.nativeEvent.layout.width))
-            }
-          >
-            {selectedLabel}
-          </Text>
-          <Text
-            style={[
-              styles.pickerButtonText,
-              labelFit < 1 && {
-                fontSize: Math.round(TYPOGRAPHY.caption.fontSize * labelFit * 10) / 10,
-              },
-            ]}
-            numberOfLines={1}
-          >
-            {selectedLabel}
-          </Text>
-        </View>
+        <FitText label={selectedLabel} style={styles.pickerButtonText} fill />
         <Ionicons name="chevron-down" size={18} color={theme.primary} />
       </TouchableOpacity>
 
@@ -253,12 +220,6 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       height: compact ? 39 : 45,
       flex: 1,
     },
-    pickerLabelBox: {
-      flex: 1,
-      flexShrink: 1,
-      overflow: "hidden",
-      justifyContent: "center",
-    },
     pickerButtonText: {
       ...TYPOGRAPHY.caption,
       color: theme.textPrimary,
@@ -266,13 +227,6 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       // ويسيب فراغ واضح قبل سهم القايمة، وفي سطر واحد مهما ضاق الصندوق.
       textAlign: "right",
       writingDirection: "rtl",
-    },
-    // نسخة مخفية بنفس الستايل بتقيس عرض النص الطبيعي قبل أي تصغير.
-    pickerLabelMeasure: {
-      position: "absolute",
-      left: 0,
-      top: 0,
-      opacity: 0,
     },
     overlay: {
       flex: 1,

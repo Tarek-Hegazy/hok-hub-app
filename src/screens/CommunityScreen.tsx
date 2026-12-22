@@ -40,6 +40,7 @@ import {
 import { formatNumber } from "../lib/format";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 import { EventsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
+import FitText from "../components/shared/FitText";
 import NoInternetState from "../components/shared/NoInternetState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { useBottomSafeAreaPadding } from "../hooks/useBottomSafeAreaPadding";
@@ -761,21 +762,19 @@ export default function CommunityScreen({ route }: Props) {
             onPress={() => setShowArchived(false)}
             style={[styles.archiveFilter, !showArchived && styles.archiveFilterActive]}
           >
-            <Text
+            <FitText
+              label={strings["events.tab_active"]}
               style={[styles.archiveFilterText, !showArchived && styles.archiveFilterTextActive]}
-            >
-              {strings["events.tab_active"]}
-            </Text>
+            />
           </Pressable>
           <Pressable
             onPress={() => setShowArchived(true)}
             style={[styles.archiveFilter, showArchived && styles.archiveFilterActive]}
           >
-            <Text
+            <FitText
+              label={strings["events.tab_archived"]}
               style={[styles.archiveFilterText, showArchived && styles.archiveFilterTextActive]}
-            >
-              {strings["events.tab_archived"]}
-            </Text>
+            />
           </Pressable>
         </View>
       )}

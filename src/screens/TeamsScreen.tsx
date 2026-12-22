@@ -24,6 +24,7 @@ import ImageWithFallback from "../components/shared/ImageWithFallback";
 import TeamTagBadge from "../components/shared/TeamTagBadge";
 import CountryPicker from "../components/shared/CountryPicker";
 import OwnerIdentityRow from "../components/shared/OwnerIdentityRow";
+import FitText from "../components/shared/FitText";
 import { useTheme } from "../context/ThemeContext";
 import { TeamsSkeleton, LoadingSkeleton } from "../components/shared/ScreenSkeletons";
 import PageHeader from "../components/shared/PageHeader";
@@ -620,15 +621,13 @@ export default function TeamsScreen() {
                         item.needed_roles.length ? styles.roleChipWant : null,
                       ]}
                     >
-                      <Text
-                        numberOfLines={1}
+                      <FitText
+                        label={roleLabel(r)}
                         style={[
                           styles.roleChipText,
                           item.needed_roles.length ? styles.roleChipTextWant : null,
                         ]}
-                      >
-                        {roleLabel(r)}
-                      </Text>
+                      />
                     </View>
                   ))}
                 </View>
