@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
 import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
@@ -60,16 +60,97 @@ export default function HeroSkillsSection({ skills }: Props) {
   // الترتيب في الداتا بيبدأ بالمهارة الكامنة، فالصف كان بيعرضها أقصى اليمين
   // والمهارة الأولى بعدها. القاعدة: مهارة ١ تبدأ من اليمين، وبعدها ٢ و٣
   // فالقصوى، والكامنة آخر واحدة على الشمال.
-  const normalizedSkills = useMemo(() => {
-    const rank = (skill: ReturnType<typeof getHeroSkills>[number]) => {
-      if (skill.isPassive || skill.skillType === "passive") return 900;
-      if (skill.isUlt || skill.skillType === "ultimate") return 800;
-      return skill.skillIndex ?? 0;
+  // الداتا بتحط مهارات كل هيئة ورا بعضها (skillIndex بيرجع لـ٠ مع كل هيئة).
+  // فبنقسّمها مجموعات، وبنفرّق بين حالتين:
+  //  • «نسخ»: نفس المهارة بأكتر من شكل (زي ماياني) — أوصاف السلوتات متطابقة،
+  //    فبتتعرض النسخ جنب بعضها: مهارة ١، مهارة ١، مهارة ٢، مهارة ٢…
+  //  • «هيئات»: مهارات مختلفة تمامًا لكل هيئة (زي لي شين) — كل هيئة بتاخد
+  //    صف لوحدها بعنوانها: مهارة ١، ٢، ٣، القصوى، الكامنة.
+  const skillGroups = useMemo(() => {
+    const raw = getHeroSkills(skills);
+    const cleanText = (value: unknown) =>
+      typeof value === "string" ? value.replace(/<[^>]+>/g, "").trim() : "";
+    const chunks: (typeof raw)[] = [];
+    let current: typeof raw = [];
+    let lastIndex: number | null = null;
+    for (const skill of raw) {
+      const index = typeof skill.skillIndex === "number" ? skill.skillIndex : null;
+      if (lastIndex !== null && index !== null && index <= lastIndex && current.length) {
+        chunks.push(current);
+        current = [];
+      }
+      current.push(skill);
+      lastIndex = index;
+    }
+    if (current.length) chunks.push(current);
+
+    // إزالة التكرار الحرفي الوحيد المسموح: المهارة الكامنة لما تتكرر بنفس
+    // الاسم والصورة والوصف (طلب طارق — أي اختلاف في واحد منهم = مهارة حقيقية).
+    const seenPassive = new Set<string>();
+    const deduped = chunks.map((chunk) =>
+      chunk.filter((skill) => {
+        const isPassive = skill.isPassive || skill.skillType === "passive";
+        if (!isPassive) return true;
+        const key = [
+          skill.name?.ar ?? "",
+          skill.image_url ?? "",
+          cleanText(skill.description?.ar),
+        ].join("|");
+        if (seenPassive.has(key)) return false;
+        seenPassive.add(key);
+        return true;
+      }),
+    );
+
+    const byRank = (a: (typeof raw)[number], b: (typeof raw)[number]) => {
+      const rank = (skill: (typeof raw)[number]) => {
+        if (skill.isPassive || skill.skillType === "passive") return 900;
+        if (skill.isUlt || skill.skillType === "ultimate") return 800;
+        return skill.skillIndex ?? 0;
+      };
+      return rank(a) - rank(b);
     };
-    return getHeroSkills(skills)
-      .slice()
-      .sort((a, b) => rank(a) - rank(b));
+
+    // هل الكتل نسخ من نفس المهارات؟ بنقارن وصف كل سلوت بين أول كتلتين.
+    let sameSlotDescriptions = 0;
+    let comparedSlots = 0;
+    const slots = chunks[0]?.length ?? 0;
+    for (let i = 0; i < slots; i += 1) {
+      const first = cleanText(chunks[0]?.[i]?.description?.ar).slice(0, 40);
+      const second = cleanText(chunks[1]?.[i]?.description?.ar).slice(0, 40);
+      if (!first || !second) continue;
+      comparedSlots += 1;
+      if (first === second) sameSlotDescriptions += 1;
+    }
+    const variantMode =
+      chunks.length > 1 && comparedSlots > 0 && sameSlotDescriptions * 2 >= comparedSlots;
+
+    if (variantMode) {
+      const ordered: (typeof raw) = [];
+      const maxSlots = Math.max(...deduped.map((chunk) => chunk.length));
+      for (let slot = 0; slot < maxSlots; slot += 1) {
+        for (const chunk of deduped) {
+          const skill = chunk[slot];
+          if (skill) ordered.push(skill);
+        }
+      }
+      return { groups: [{ title: null as string | null, skills: ordered }], variantMode };
+    }
+
+    const titles = ["الهيئة الأساسية", "الهيئة الثانية", "الهيئة الثالثة", "الهيئة الرابعة"];
+    const groups = deduped
+      .map((chunk, index) => ({
+        title: deduped.length > 1 ? titles[index] ?? `الهيئة ${index + 1}` : null,
+        skills: chunk.slice().sort(byRank),
+      }))
+      .filter((group) => group.skills.length > 0);
+    return { groups, variantMode };
   }, [skills]);
+
+  const normalizedSkills = useMemo(
+    () => skillGroups.groups.flatMap((group) => group.skills),
+    [skillGroups],
+  );
   const tabsScrollRef = useRef<ScrollView>(null);
   const skillListKey = normalizedSkills
     .map(
@@ -94,8 +175,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   const safeIndex = Math.min(selectedIndex, normalizedSkills.length - 1);
   const selectedSkill = normalizedSkills[safeIndex];
 
-  const getSkillLabel = (index: number) => {
-    const skill = normalizedSkills[index];
+  const getSkillLabel = (skill: (typeof normalizedSkills)[number], index: number) => {
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
     if (skill.isUlt || skill.skillType === "ultimate")
       return "\u0645\u0647\u0627\u0631\u0629 \u0642\u0635\u0648\u0649";
@@ -107,53 +187,58 @@ export default function HeroSkillsSection({ skills }: Props) {
       <View style={styles.container}>
         {/* Skills Tabs */}
 
-        <ScrollView
-          ref={tabsScrollRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.tabsScroll}
-          contentContainerStyle={styles.tabsContainer}
-        >
-          {normalizedSkills.map((skill, index) => {
-            const active = safeIndex === index;
-
-            return (
-              <TouchableOpacity
-                key={`${skill.id}-${index}`}
-                activeOpacity={0.9}
-                style={[styles.skillTab, active && styles.skillTabActive]}
-                onPress={() => setSelectedIndex(index)}
+        {skillGroups.groups.map((group, groupIndex) => {
+          // رقم أول مهارة في المجموعة داخل القائمة المسطّحة، عشان الاختيار
+          // يفضل شغال بالرقم العام زي ما هو.
+          const offset = skillGroups.groups
+            .slice(0, groupIndex)
+            .reduce((total, item) => total + item.skills.length, 0);
+          return (
+            <View key={group.title ?? `skill-group-${groupIndex}`}>
+              {group.title ? <Text style={styles.formTitle}>{group.title}</Text> : null}
+              <ScrollView
+                ref={groupIndex === 0 ? tabsScrollRef : undefined}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.tabsScroll}
+                contentContainerStyle={styles.tabsContainer}
               >
-                <ImageWithFallback
-                  uri={skill.image_url || undefined}
-                  // style={styles.skillTabImage}
-                  style={[styles.skillTabImage, active && styles.skillTabImageActive]}
-                  contentFit="cover"
-                />
+                {group.skills.map((skill, indexInGroup) => {
+                  const index = offset + indexInGroup;
+                  const active = safeIndex === index;
 
-                <View style={[styles.skillBadge, active && styles.skillBadgeActive]}>
-                  <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
-                  >
-                    {decodeUnicodeEscapes(getSkillLabel(index), `مهارة ${index + 1}`)}
-                  </Text>
-                </View>
+                  return (
+                    <TouchableOpacity
+                      key={`${skill.id}-${index}`}
+                      activeOpacity={0.9}
+                      style={[styles.skillTab, active && styles.skillTabActive]}
+                      onPress={() => setSelectedIndex(index)}
+                    >
+                      <ImageWithFallback
+                        uri={skill.image_url || undefined}
+                        style={[styles.skillTabImage, active && styles.skillTabImageActive]}
+                        contentFit="cover"
+                      />
 
-                {/* <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.skillTabName,
-                    active && styles.skillTabNameActive,
-                  ]}
-                >
-                  {skill.name?.ar}
-                </Text> */}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+                      <View style={[styles.skillBadge, active && styles.skillBadgeActive]}>
+                        <Text
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                          style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
+                        >
+                          {decodeUnicodeEscapes(
+                            getSkillLabel(skill, indexInGroup),
+                            `مهارة ${indexInGroup + 1}`,
+                          )}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          );
+        })}
 
         <View style={styles.separator} />
 
@@ -357,6 +442,15 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 2,
     },
 
+    formTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 6,
+      marginBottom: 2,
+    },
     tabsScroll: { width: "100%", flexGrow: 0, flexShrink: 1 },
 
     skillTab: {
