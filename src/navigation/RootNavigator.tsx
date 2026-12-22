@@ -260,19 +260,32 @@ export default function RootNavigator() {
     (tap: NotificationTap) => {
       if (!tap.target) return;
 
+      // الضغط ممكن ييجي والتطبيق لسه بيفتح (الملاح مش جاهز)، وكان النداء
+      // بيضيع في صمت والتطبيق يفضل على آخر شاشة. بنعيد المحاولة لحد ما يبقى
+      // جاهز.
       const openTarget = () => {
         if (!tap.target) return;
-        if (tap.target.kind === "tab") {
+        const target = tap.target;
+        let attempts = 0;
+        const go = () => {
+          attempts += 1;
+          if (!navigationRef.isReady()) {
+            if (attempts <= 12) setTimeout(go, 250);
+            return;
+          }
+          if (target.kind === "tab") {
+            navigationRef.navigate("MainApp", {
+              screen: "Tabs",
+              params: { screen: target.route, params: target.params },
+            } as never);
+            return;
+          }
           navigationRef.navigate("MainApp", {
-            screen: "Tabs",
-            params: { screen: tap.target.route, params: tap.params },
+            screen: target.route,
+            params: target.params,
           } as never);
-          return;
-        }
-        navigationRef.navigate("MainApp", {
-          screen: tap.target.route,
-          params: tap.params,
-        } as never);
+        };
+        go();
       };
 
       // إشعار «بطل جديد»: اللي لسه ما عملش سحب مش عنده البطل محليًا، وكان
