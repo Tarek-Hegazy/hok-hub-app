@@ -33,6 +33,7 @@ import AdminRouteGuard from "../components/admin/AdminRouteGuard";
 const AdminPushScreen = React.lazy(() => import("../screens/admin/AdminPushScreen"));
 const AdminDashboardScreen = React.lazy(() => import("../screens/AdminDashboardScreen"));
 const AdminStatsScreen = React.lazy(() => import("../screens/admin/AdminStatsScreen"));
+const AdminDataSyncScreen = React.lazy(() => import("../screens/admin/AdminDataSyncScreen"));
 const AdminSectionViewsScreen = React.lazy(
   () => import("../screens/admin/AdminSectionViewsScreen"),
 );
@@ -226,6 +227,9 @@ export default function StackNavigator() {
                 <AdminStatsScreen />
               </AdminRouteGuard>
             )}
+          </Stack.Screen>
+          <Stack.Screen name="AdminDataSync" options={{ headerShown: false }}>
+            {() => <AdminDataSyncScreen />}
           </Stack.Screen>
           <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
             {() => (
