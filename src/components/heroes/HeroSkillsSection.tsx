@@ -66,6 +66,75 @@ export default function HeroSkillsSection({ skills }: Props) {
     const raw = getHeroSkills(skills);
     const cleanText = (value: unknown) =>
       typeof value === "string" ? value.replace(/<[^>]+>/g, "").trim() : "";
+    const titles = ["الهيئة الأساسية", "الهيئة الثانية", "الهيئة الثالثة", "الهيئة الرابعة"];
+    const byRank = (a: (typeof raw)[number], b: (typeof raw)[number]) => {
+      const rank = (skill: (typeof raw)[number]) => {
+        if (skill.isPassive || skill.skillType === "passive") return 900;
+        if (skill.isUlt || skill.skillType === "ultimate") return 800;
+        return skill.skillIndex ?? 0;
+      };
+      return rank(a) - rank(b);
+    };
+    const readFormName = (list: (typeof raw)): string | null => {
+      for (const skill of list) {
+        const value = (skill as { formName?: unknown }).formName;
+        if (typeof value === "string" && value.trim()) return value.trim();
+        if (value && typeof value === "object") {
+          const ar = (value as { ar?: unknown }).ar;
+          if (typeof ar === "string" && ar.trim()) return ar.trim();
+        }
+      }
+      return null;
+    };
+    // إزالة التكرار الحرفي الوحيد المسموح: الكامنة لما تتكرر بنفس الاسم والصورة
+    // والوصف في أكتر من هيئة (طلب طارق — أي اختلاف = مهارة حقيقية).
+    const seenPassive = new Set<string>();
+    const dedupePassive = (list: (typeof raw)) =>
+      list.filter((skill) => {
+        const isPassive = skill.isPassive || skill.skillType === "passive";
+        if (!isPassive) return true;
+        const key = [
+          skill.name?.ar ?? "",
+          skill.image_url ?? "",
+          cleanText(skill.description?.ar),
+        ].join("|");
+        if (seenPassive.has(key)) return false;
+        seenPassive.add(key);
+        return true;
+      });
+
+    // ١) المصدر الأول: formIndex/formName اللي بقوا متخزنين في الداتا نفسها.
+    const hasFormIndex = raw.some(
+      (skill) => typeof (skill as { formIndex?: unknown }).formIndex === "number",
+    );
+    if (hasFormIndex) {
+      const buckets = new Map<number, typeof raw>();
+      for (const skill of raw) {
+        const index = (skill as { formIndex?: number }).formIndex;
+        const key = typeof index === "number" ? index : 1;
+        const list = buckets.get(key);
+        if (list) list.push(skill);
+        else buckets.set(key, [skill]);
+      }
+      const ordered = Array.from(buckets.entries()).sort((a, b) => a[0] - b[0]);
+      const groups = ordered
+        .map(([, list], position) => {
+          const skillsInForm = dedupePassive(list).slice().sort(byRank);
+          const fromData = readFormName(list);
+          return {
+            title:
+              ordered.length > 1
+                ? fromData ?? titles[position] ?? `الهيئة ${position + 1}`
+                : null,
+            skills: skillsInForm,
+          };
+        })
+        .filter((group) => group.skills.length > 0);
+      return { groups };
+    }
+
+    // ٢) fallback: داتا قديمة من غير الحقول — بنقسّمها كتل من رجوع skillIndex
+    // لصفر، واسم الهيئة من بادئة الأسماء لو موجودة، وإلا من الترتيب.
     const chunks: (typeof raw)[] = [];
     let current: typeof raw = [];
     let lastIndex: number | null = null;
@@ -80,61 +149,24 @@ export default function HeroSkillsSection({ skills }: Props) {
     }
     if (current.length) chunks.push(current);
 
-    // إزالة التكرار الحرفي الوحيد المسموح: المهارة الكامنة لما تتكرر بنفس
-    // الاسم والصورة والوصف (طلب طارق — أي اختلاف في واحد منهم = مهارة حقيقية).
-    const seenPassive = new Set<string>();
-    const deduped = chunks.map((chunk) =>
-      chunk.filter((skill) => {
-        const isPassive = skill.isPassive || skill.skillType === "passive";
-        if (!isPassive) return true;
-        const key = [
-          skill.name?.ar ?? "",
-          skill.image_url ?? "",
-          cleanText(skill.description?.ar),
-        ].join("|");
-        if (seenPassive.has(key)) return false;
-        seenPassive.add(key);
-        return true;
-      }),
-    );
-
-    const byRank = (a: (typeof raw)[number], b: (typeof raw)[number]) => {
-      const rank = (skill: (typeof raw)[number]) => {
-        if (skill.isPassive || skill.skillType === "passive") return 900;
-        if (skill.isUlt || skill.skillType === "ultimate") return 800;
-        return skill.skillIndex ?? 0;
-      };
-      return rank(a) - rank(b);
-    };
-
-    // كل كتلة = هيئة. مهارات الهيئة بتتجمع مع بعضها في صف واحد بعنوانها،
-    // والقصوى والكامنة جوه هيئتهم مش في صف منفصل (طلب طارق ٢٢ ديسمبر).
-    // اسم الهيئة مالوش حقل في الداتا، فبنولّده من ترتيب الكتلة.
-    // لو الداتا نفسها بتسمّي الهيئة (زي ياو: كل مهارات الكتلة بادئتها «التألق:»)
-    // بنستخدم الاسم ده. غير كده بنولّد العنوان من ترتيب الكتلة.
     const dataTitle = (chunk: (typeof raw)): string | null => {
       const names = chunk
         .filter((skill) => !(skill.isPassive || skill.skillType === "passive"))
         .map((skill) => (skill.name?.ar ?? "").trim())
         .filter(Boolean);
       if (names.length < 2) return null;
-      const first = names[0];
-      const sepIndex = first.search(/[:：]/);
+      const sepIndex = names[0].search(/[:：]/);
       if (sepIndex <= 0) return null;
-      const prefix = first.slice(0, sepIndex).trim();
+      const prefix = names[0].slice(0, sepIndex).trim();
       if (!prefix) return null;
-      const matchesAll = names.every((name) => name.slice(0, sepIndex).trim() === prefix);
-      return matchesAll ? prefix : null;
+      return names.every((name) => name.slice(0, sepIndex).trim() === prefix) ? prefix : null;
     };
 
-    const titles = ["الهيئة الأساسية", "الهيئة الثانية", "الهيئة الثالثة", "الهيئة الرابعة"];
-    const groups = deduped
+    const groups = chunks
       .map((chunk, index) => ({
         title:
-          deduped.length > 1
-            ? dataTitle(chunk) ?? titles[index] ?? `الهيئة ${index + 1}`
-            : null,
-        skills: chunk.slice().sort(byRank),
+          chunks.length > 1 ? dataTitle(chunk) ?? titles[index] ?? `الهيئة ${index + 1}` : null,
+        skills: dedupePassive(chunk).slice().sort(byRank),
       }))
       .filter((group) => group.skills.length > 0);
     return { groups };
