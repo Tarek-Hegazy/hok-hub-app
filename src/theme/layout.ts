@@ -55,3 +55,9 @@ export const HEADER = {
 export const CARD = {
   elevation: 3,
 };
+
+/**
+ * ارتفاع شريط التدرّج اللي بيدوّب حافة صورة الغلاف في ستاتس بار الثيم.
+ * مصدر واحد للبروفايل وتفاصيل البطل — مستحيل يختلفوا.
+ */
+export const IMAGE_TOP_FADE = 14;

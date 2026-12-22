@@ -32,9 +32,6 @@ interface Props {
   compact?: boolean;
   /** أيقونة فلتر جنب الاسم بدل/مع السهم — لزرار التصفية. */
   showFilterIcon?: boolean;
-  /** لو موجودين، بيتحطوا تحت الشيت: تأكيد + إعادة ضبط. */
-  confirmLabel?: string;
-  resetLabel?: string;
 }
 
 const windowHeight = Dimensions.get("window").height;
@@ -47,8 +44,6 @@ export default function CustomPicker({
   modalTitle = "اختر",
   compact = false,
   showFilterIcon = false,
-  confirmLabel,
-  resetLabel,
 }: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme, compact), [theme, compact]);
@@ -195,31 +190,6 @@ export default function CustomPicker({
                       })}
                     </View>
                   </View>
-                  {confirmLabel || resetLabel ? (
-                    <View style={styles.sheetFooter}>
-                      {resetLabel ? (
-                        <TouchableOpacity
-                          style={styles.sheetReset}
-                          onPress={() => {
-                            onValueChange(null);
-                            setModalVisible(false);
-                          }}
-                          accessibilityRole="button"
-                        >
-                          <Text style={styles.sheetResetText}>{resetLabel}</Text>
-                        </TouchableOpacity>
-                      ) : null}
-                      {confirmLabel ? (
-                        <TouchableOpacity
-                          style={styles.sheetConfirm}
-                          onPress={() => setModalVisible(false)}
-                          accessibilityRole="button"
-                        >
-                          <Text style={styles.sheetConfirmText}>{confirmLabel}</Text>
-                        </TouchableOpacity>
-                      ) : null}
-                    </View>
-                  ) : null}
                 </SafeAreaView>
               </Animated.View>
             </TouchableWithoutFeedback>
@@ -250,38 +220,6 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       gap: 8,
       flex: 1,
     },
-    sheetFooter: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 10,
-      paddingHorizontal: 16,
-      paddingTop: 14,
-      paddingBottom: 6,
-      borderTopWidth: BORDER.hairline,
-      borderTopColor: theme.separator,
-    },
-    sheetReset: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      height: 44,
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.border,
-      backgroundColor: theme.surface,
-    },
-    sheetResetText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    sheetConfirm: {
-      flex: 1.4,
-      alignItems: "center",
-      justifyContent: "center",
-      height: 44,
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.primary,
-      backgroundColor: theme.primaryFill,
-    },
-    sheetConfirmText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill },
     pickerButtonText: {
       ...TYPOGRAPHY.caption,
       color: theme.textPrimary,

@@ -16,9 +16,6 @@ export interface FilterConfig {
   modalTitle?: string;
   /** أيقونة فلتر جنب اسم الفلتر. */
   showFilterIcon?: boolean;
-  /** زرارين تحت الشيت: تأكيد + إعادة ضبط. */
-  confirmLabel?: string;
-  resetLabel?: string;
 }
 
 interface Props {
@@ -134,8 +131,6 @@ export default function FilterControls({
                   modalTitle={filter.modalTitle}
                   compact={compact}
                   showFilterIcon={filter.showFilterIcon}
-                  confirmLabel={filter.confirmLabel}
-                  resetLabel={filter.resetLabel}
                 />
               </View>
             ))}

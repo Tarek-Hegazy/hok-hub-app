@@ -6,7 +6,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, IMAGE_TOP_FADE, RADIUS, SPACING } from "../../theme/layout";
 import { CHIP } from "../../theme/chips";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";
@@ -223,7 +223,7 @@ function createStyles(theme: ThemeColors) {
       left: 0,
       right: 0,
       top: 0,
-      height: 10,
+      height: IMAGE_TOP_FADE,
     },
     gradient: {
       ...StyleSheet.absoluteFillObject,

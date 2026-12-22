@@ -378,8 +378,6 @@ export default function HeroesListScreen() {
       modalTitle: "تصفية حسب الدور",
       // نفس نمط شاشة المعدات: أيقونة فلتر + تأكيد/إعادة ضبط في الشيت.
       showFilterIcon: true,
-      confirmLabel: "تأكيد",
-      resetLabel: "إعادة ضبط",
     },
     {
       placeholder: "المسار",
@@ -388,8 +386,6 @@ export default function HeroesListScreen() {
       onValueChange: (value: string | null) => setSelectedLane(value),
       modalTitle: "تصفية حسب المسار",
       showFilterIcon: true,
-      confirmLabel: "تأكيد",
-      resetLabel: "إعادة ضبط",
     },
   ];
 

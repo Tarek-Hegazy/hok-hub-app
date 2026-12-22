@@ -33,6 +33,7 @@ import {
 } from "../../constants/communityRoles";
 import { getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
+import { IMAGE_TOP_FADE } from "../../theme/layout";
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {
@@ -262,7 +263,7 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       left: 0,
       right: 0,
       top: 0,
-      height: 10,
+      height: IMAGE_TOP_FADE,
     },
     identityScrim: {
       position: "absolute",

@@ -187,8 +187,6 @@ export default function EquipmentsListScreen() {
           onValueChange={setSelectedCategory}
           modalTitle="تصفية المعدات حسب النوع"
           showFilterIcon
-          resetLabel="إعادة ضبط"
-          confirmLabel="تأكيد"
         />
       </View>
 
