@@ -629,7 +629,8 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
       alignItems: "center",
       justifyContent: "center",
-      marginRight: 4,
+      // المسافة بينه وبين العدّاد بقت من marginHorizontal بتاع العدّاد.
+      marginRight: 0,
     },
 
     // العدّاد + زرار العرض في آخر صف التير (على الشمال).
@@ -638,21 +639,25 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
     },
 
-    // نفس عدّاد شاشة المعدات بالحرف: pill دهبي رفيع.
+    // نفس عدّاد شاشة المعدات، بس بارتفاع فلتر التيير وزرار العرض بالظبط
+    // (٣٢) وبمسافة متساوية على الجنبتين — عشان يبقى في نص المسافة بينهم.
     countPill: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      paddingHorizontal: 9,
+      justifyContent: "center",
+      height: 32,
+      paddingHorizontal: 12,
+      marginHorizontal: 10,
       borderRadius: 999,
       backgroundColor: theme.goldWash,
       borderWidth: 1,
       borderColor: theme.goldBorder,
-      marginLeft: 6,
     },
     countText: {
       fontFamily: APP_FONT.bold,
       fontSize: 11,
-      lineHeight: 20,
+      lineHeight: 14,
+      textAlign: "center",
       color: theme.goldBright,
     },
 
