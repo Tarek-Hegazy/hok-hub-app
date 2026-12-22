@@ -36,7 +36,7 @@ interface DestinationOption {
 
 // الوجهات اللي الأدمن بيختار منها بدل ما يكتب نص حر ويكتبه غلط.
 const DESTINATIONS: DestinationOption[] = [
-  { key: "home", label: "الرئيسية", deeplink: "", kind: "admin" },
+  { key: "home", label: "الرئيسية", deeplink: "الرئيسية", kind: "admin" },
   { key: "heroes", label: "الأبطال", deeplink: "HeroesList", kind: "heroes" },
   { key: "hero", label: "بطل معيّن", deeplink: null, needsPick: "hero", kind: "heroes" },
   { key: "items", label: "المعدات", deeplink: "ItemsList", kind: "items" },

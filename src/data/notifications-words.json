@@ -36,14 +36,14 @@
       "messages": [
         {
           "id": "heroes-01",
-          "title": "مهارات «{hero}» واحدة واحدة",
+          "title": "مهارات البطل «{hero}» واحدة واحدة",
           "body": "اقرا كل مهارة في صفحته قبل ما تنزل بيه ماتش.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-02",
-          "title": "الباسيف بتاعة «{hero}»",
+          "title": "الباسيف بتاعة البطل «{hero}»",
           "body": "أهم من الألتيميت. خد دقيقتين واقراها في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
@@ -51,13 +51,13 @@
         {
           "id": "heroes-03",
           "title": "توقيت الألتيميت",
-          "body": "ألتيميت «{hero}» في وقته بيقلب المواجهة. شوف شرحه.",
+          "body": "ألتيميت البطل «{hero}» في وقته بيقلب المواجهة. شوف شرحه.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-04",
-          "title": "«{hero}» بيتلعب إزاي؟",
+          "title": "البطل «{hero}» بيتلعب إزاي؟",
           "body": "كل بطل وله إيقاع. اعرف أسلوب «{hero}» قبل ما تنزل بيه.",
           "route": "HeroDetail",
           "needsPick": "hero"
@@ -65,27 +65,27 @@
         {
           "id": "heroes-05",
           "title": "الكومبو اللي بيفرق",
-          "body": "ترتيب مهارات «{hero}» هو الفرق. الكومبو في صفحته.",
+          "body": "ترتيب مهارات البطل «{hero}» هو الفرق. الكومبو في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-06",
-          "title": "بيلد «{hero}»",
+          "title": "بيلد البطل «{hero}»",
           "body": "شوف البيلد المقترح والأركانا اللي بيكمّله في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-07",
-          "title": "أركانا «{hero}»",
+          "title": "أركانا مناسبة لـ«{hero}»",
           "body": "نفس البطل بيتغير مستواه بالأركانا. شوف الترشيح.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-08",
-          "title": "«{hero}» قوي ضد مين؟",
+          "title": "البطل «{hero}» قوي ضد مين؟",
           "body": "شوف قسم المواجهات في صفحته واعرف مين بيكسره.",
           "route": "HeroDetail",
           "needsPick": "hero"
@@ -93,20 +93,20 @@
         {
           "id": "heroes-09",
           "title": "خد بالك من مين",
-          "body": "«{hero}» ليه أعداء. شوف «ضعيف ضد» في صفحته.",
+          "body": "البطل «{hero}» ليه أعداء. شوف «ضعيف ضد» في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-10",
-          "title": "امتى تختار «{hero}»؟",
+          "title": "امتى تختار البطل «{hero}»؟",
           "body": "بص على تشكيلة الفريقين قبل ما تختاره.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-11",
-          "title": "امتى تسيب «{hero}»؟",
+          "title": "امتى تسيب البطل «{hero}»؟",
           "body": "لو الخصم فيه اللي بيكسره، شوف بديل في الأبطال.",
           "route": "HeroDetail",
           "needsPick": "hero"
@@ -114,21 +114,21 @@
         {
           "id": "heroes-12",
           "title": "نصيحة متقدمة",
-          "body": "النصائح المتقدمة في صفحة «{hero}» هي اللي بتفرق.",
+          "body": "النصائح المتقدمة في صفحة البطل «{hero}» هي اللي بتفرق.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-13",
-          "title": "«{hero}» اتغير",
+          "title": "البطل «{hero}» اتغير",
           "body": "شوف تاريخ التحديثات في صفحته قبل ما تلعب بيه.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-14",
-          "title": "اسكنات «{hero}»",
-          "body": "شوف الاسكنات المتاحة لـ«{hero}» في صفحته.",
+          "title": "اسكنات البطل «{hero}»",
+          "body": "شوف الاسكنات المتاحة للبطل «{hero}» في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
@@ -141,20 +141,20 @@
         },
         {
           "id": "heroes-16",
-          "title": "فيديو شرح «{hero}»",
+          "title": "فيديو شرح البطل «{hero}»",
           "body": "لو الكلام مش كفاية، اتفرج على فيديو في صفحته.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },
         {
           "id": "heroes-17",
-          "title": "«{hero}» في التير ليست",
+          "title": "البطل «{hero}» في التير ليست",
           "body": "شوف مكانه في التير ليست قبل ما تختاره.",
           "route": "TierList"
         },
         {
           "id": "heroes-18",
-          "title": "صوت لـ«{hero}»",
+          "title": "صوت للبطل «{hero}»",
           "body": "ترتيب الأبطال بيتحرك بأصوات اللاعبين. ادخل صوّت.",
           "route": "HeroRanking"
         }
@@ -173,21 +173,21 @@
         },
         {
           "id": "items-02",
-          "title": "امتى تجيب «{item}»؟",
+          "title": "امتى تجيب معدة «{item}»؟",
           "body": "الشراء الغلط بيأخرك نص الماتش. شوف صفحتها.",
           "route": "EquipmentDetail",
           "needsPick": "item"
         },
         {
           "id": "items-03",
-          "title": "«{item}» مع مين؟",
+          "title": "معدة «{item}» مع مين؟",
           "body": "في أبطال بيطلعوا منها أضعاف. شوف الترشيحات.",
           "route": "EquipmentDetail",
           "needsPick": "item"
         },
         {
           "id": "items-04",
-          "title": "«{item}» ولا البديل؟",
+          "title": "معدة «{item}» ولا البديل؟",
           "body": "قارن الأرقام قبل ما تصرف. الفرق بيبان.",
           "route": "EquipmentDetail",
           "needsPick": "item"
@@ -195,12 +195,12 @@
         {
           "id": "items-05",
           "title": "غلطة في المعدات",
-          "body": "كتير بيجيبوا «{item}» في الوقت الغلط. شوف الترتيب.",
+          "body": "كتير بيجيبوا معدة «{item}» في الوقت الغلط. شوف الترتيب.",
           "route": "ItemsList"
         },
         {
           "id": "items-06",
-          "title": "أرقام «{item}»",
+          "title": "أرقام معدة «{item}»",
           "body": "شوف الإحصائيات كاملة قبل ما تحكم عليها.",
           "route": "EquipmentDetail",
           "needsPick": "item"
@@ -226,19 +226,19 @@
         {
           "id": "arcana-03",
           "title": "أركانا سهلة للمبتدئين",
-          "body": "ابدأ بـ«{arcana}» وبعدين غيّر على حسب دورك.",
+          "body": "ابدأ بأركانا «{arcana}» وبعدين غيّر على حسب دورك.",
           "route": "EmblemsList"
         },
         {
           "id": "arcana-04",
-          "title": "«{arcana}» بتعمل إيه؟",
+          "title": "الأركانا «{arcana}» بتعمل إيه؟",
           "body": "شوف تفاصيلها في صفحة الأركانا. الأرقام أوضح.",
           "route": "EmblemsList"
         },
         {
           "id": "arcana-05",
           "title": "امتى تخلط الأركانا؟",
-          "body": "مش لازم نفس المجموعة كل ماتش. ابدأ من «{arcana}».",
+          "body": "مش لازم نفس المجموعة كل ماتش. ابدأ من أركانا «{arcana}».",
           "route": "EmblemsList"
         },
         {
@@ -250,7 +250,7 @@
         {
           "id": "arcana-07",
           "title": "أركانا اتغيرت: «{arcana}»",
-          "body": "راجع «{arcana}» من جديد لو بقالك فترة مجربتهاش.",
+          "body": "راجع أركانا «{arcana}» من جديد لو بقالك فترة مجربتهاش.",
           "route": "EmblemsList"
         }
       ]
@@ -268,7 +268,7 @@
         {
           "id": "spells-02",
           "title": "تعويذة جديدة: «{spell}»",
-          "body": "شوف «{spell}» بتعمل إيه ومين بيلعب بيها.",
+          "body": "شوف التعويذة «{spell}» بتعمل إيه ومين بيلعب بيها.",
           "route": "SpellsList"
         },
         {
@@ -279,19 +279,19 @@
         },
         {
           "id": "spells-04",
-          "title": "ابدأ بـ«{spell}»",
+          "title": "ابدأ بتعويذة «{spell}»",
           "body": "اختيار آمن لو لسه بتتعلم. شوف شرحها الأول.",
           "route": "SpellsList"
         },
         {
           "id": "spells-05",
-          "title": "«{spell}» ضد إيه؟",
+          "title": "التعويذة «{spell}» ضد إيه؟",
           "body": "في تعويذات بتتكسر خطة الخصم. شوف إمتى تستخدمها.",
           "route": "SpellsList"
         },
         {
           "id": "spells-06",
-          "title": "أرقام «{spell}»",
+          "title": "أرقام التعويذة «{spell}»",
           "body": "الكول داون والمدى بيفرقوا. شوف التفاصيل.",
           "route": "SpellsList"
         },
@@ -502,7 +502,7 @@
         {
           "id": "default-04",
           "title": "تعلّم بطل النهاردة",
-          "body": "دقيقة مع صفحة «{hero}» أحسن من عشر ماتشات.",
+          "body": "دقيقة مع صفحة البطل «{hero}» أحسن من عشر ماتشات.",
           "route": "HeroDetail",
           "needsPick": "hero"
         },

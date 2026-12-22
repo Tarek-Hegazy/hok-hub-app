@@ -62,6 +62,38 @@ const ENTRIES: Entry[] = [
     target: { kind: "stack", route: "HeroRanking" },
     aliases: ["ranking", "heroranking", "ترتيب الأبطال"],
   },
+  // البطولات والبث المباشر: نوع الإشعار «tournaments» كان بيتبعت بوجهة
+  // LiveTournament اللي مكانتش معروفة هنا، فالضغط كان بيضيع في صمت.
+  {
+    target: { kind: "stack", route: "LiveTournament" },
+    aliases: [
+      "livetournament",
+      "tournament",
+      "tournaments",
+      "stream",
+      "live",
+      "البطولات",
+      "بطولة",
+      "بث مباشر",
+      "البث المباشر",
+    ],
+  },
+  {
+    target: { kind: "stack", route: "TopUpSites" },
+    aliases: ["topupsites", "topup", "officialtopup", "مواقع الشحن", "الشحن الرسمي"],
+  },
+  {
+    target: { kind: "stack", route: "FreeScreen" },
+    aliases: ["freescreen", "free", "rewards", "الهدايا", "المجاني"],
+  },
+  {
+    target: { kind: "stack", route: "PrivacyPolicy" },
+    aliases: ["privacypolicy", "privacy", "سياسة الخصوصية"],
+  },
+  {
+    target: { kind: "stack", route: "TermsOfService" },
+    aliases: ["termsofservice", "terms", "الشروط والأحكام", "الشروط"],
+  },
   // تابات
   { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
   // أسماء التابات الحقيقية في TabNavigator — "Teams"/"Home" مش موجودين.
