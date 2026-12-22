@@ -229,7 +229,7 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.heroCard}>
-          <AppLogo size={54} />
+          <AppLogo size={46} />
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
@@ -249,25 +249,26 @@ export default function AboutScreen() {
             <Text style={styles.lastUpdate} numberOfLines={2}>
               آخر تحديث: {LAST_UPDATE_NAME}
             </Text>
-            {/* دليل النسخة الحقيقية: أول ٨ حروف من update id بتاع expo-updates،
-                وسطر آخر فحص. الاتنين بيتغيّروا لوحدهم مع كل نشرة. */}
-            <Text style={styles.buildLine} numberOfLines={1}>
-              النسخة: {UPDATE_ID ?? "المدمجة"}
-            </Text>
-            <Text style={styles.buildLine} numberOfLines={1}>
-              آخر فحص: {formatCheckTime(lastCheckAt)}
-            </Text>
-            <TouchableOpacity
-              style={styles.updateButton}
-              onPress={() => void checkForUpdate()}
-              accessibilityRole="button"
-              accessibilityLabel={updateLabel}
-              disabled={updateState === "checking" || updateState === "downloading"}
-            >
-              <Ionicons name="refresh-outline" size={13} color={theme.primary} />
-              <Text style={styles.updateText}>{updateLabel}</Text>
-            </TouchableOpacity>
           </View>
+        </View>
+
+        {/* سطر رفيع تحت الكارت: دليل النسخة الحقيقية (أول ٨ حروف من update id
+            بتاع expo-updates) وآخر فحص، مع زرار التحقق. كان جوه الكارت فكان
+            بيطوّلها ويبان تحتها فراغ كبير. */}
+        <View style={styles.metaRow}>
+          <Text style={styles.metaText} numberOfLines={1}>
+            النسخة: {UPDATE_ID ?? "المدمجة"} · آخر فحص: {formatCheckTime(lastCheckAt)}
+          </Text>
+          <TouchableOpacity
+            style={styles.updateButton}
+            onPress={() => void checkForUpdate()}
+            accessibilityRole="button"
+            accessibilityLabel={updateLabel}
+            disabled={updateState === "checking" || updateState === "downloading"}
+          >
+            <Ionicons name="refresh-outline" size={13} color={theme.primary} />
+            <Text style={styles.updateText}>{updateLabel}</Text>
+          </TouchableOpacity>
         </View>
 
         {SECTIONS.map((section) => {
@@ -357,9 +358,10 @@ const createStyles = (theme: ThemeColors) =>
     content: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: SPACING.sm },
     heroCard: {
       flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: SPACING.md,
-      padding: SPACING.md,
+      // flex-start: اللوجو يقف مع أول سطر بدل ما يتوسّط كارت طويلة.
+      alignItems: "flex-start",
+      gap: SPACING.sm,
+      padding: SPACING.sm + 2,
       borderRadius: RADIUS.md,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldBorder,
@@ -428,9 +430,25 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.goldBright,
       writingDirection: "rtl",
     },
+    metaRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: SPACING.sm,
+      paddingHorizontal: 4,
+      marginTop: -2,
+    },
+    metaText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption - 1,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
     updateButton: {
-      alignSelf: "flex-start",
-      marginTop: 6,
+      alignSelf: "center",
+      marginTop: 0,
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 5,
