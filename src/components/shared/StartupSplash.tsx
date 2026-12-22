@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, ActivityIndicator, Animated, Easing } from "react-native";
 import * as Font from "expo-font";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -43,16 +43,30 @@ export default function StartupSplash() {
     }, 100);
     return () => clearInterval(timer);
   }, [fontReady]);
+  // فيد للنص بس — اللوجو ثابت مكانه من أول فريم.
+  const textFade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!fontReady) return;
+    Animated.timing(textFade, {
+      toValue: 1,
+      duration: 260,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [fontReady, textFade]);
+
   return (
     <View style={styles.container}>
-      <AppLogo size={160} />
-      <ActivityIndicator color={theme.primary} size="small" style={styles.spinner} />
-      {fontReady && (
-        <>
-          <Text style={styles.text}>جاري التحميل...</Text>
-          <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
-        </>
-      )}
+      {/* اللوجو في طبقة مستقلة متمركزة في الشاشة بالظبط: ظهور النص تحته
+          مابيغيّرش مكانه ولا بكسل — شاشة واحدة مستمرة مش اتنين. */}
+      <View style={styles.logoLayer} pointerEvents="none">
+        <AppLogo size={160} />
+      </View>
+      <Animated.View style={[styles.textBlock, { opacity: textFade }]}>
+        <ActivityIndicator color={theme.primary} size="small" />
+        <Text style={styles.text}>جاري التحميل...</Text>
+        <Text style={styles.dhikr}>لا تنسى ذكر الله ❤️</Text>
+      </Animated.View>
     </View>
   );
 }
@@ -64,6 +78,20 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: theme.background,
+    },
+    logoLayer: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // النص تحت اللوجو بالظبط: نص الشاشة + نص اللوجو (٨٠) + مسافة صغيرة.
+    textBlock: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: "50%",
+      marginTop: 100,
+      alignItems: "center",
     },
     spinner: { marginTop: 24 },
     // السطر كان بيتقص عند «جاري» على الجهاز: النص مالوش عرض محدد، والخط
