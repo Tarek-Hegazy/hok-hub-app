@@ -609,28 +609,16 @@ export default function TeamsScreen() {
                     {full ? "ممتلئ" : `${item.member_count}/10`}
                   </Text>
                 </View>
-                <View style={styles.rolesRow}>
-                  {(item.needed_roles.length
-                    ? item.needed_roles
-                    : TEAM_ROLES.map((r) => r.key)
-                  ).map((r) => (
-                    <View
-                      key={r}
-                      style={[
-                        styles.roleChip,
-                        item.needed_roles.length ? styles.roleChipWant : null,
-                      ]}
-                    >
-                      <FitText
-                        label={roleLabel(r)}
-                        style={[
-                          styles.roleChipText,
-                          item.needed_roles.length ? styles.roleChipTextWant : null,
-                        ]}
-                      />
-                    </View>
-                  ))}
-                </View>
+                <RolesRow
+                  roles={
+                    item.needed_roles.length
+                      ? item.needed_roles
+                      : TEAM_ROLES.map((r) => r.key)
+                  }
+                  want={item.needed_roles.length > 0}
+                  labelOf={roleLabel}
+                  styles={styles}
+                />
                 <View style={styles.cardFoot}>
                   <View style={styles.leaderRow}>
                     <Text style={styles.leaderLabel}>القائد:</Text>
@@ -1078,6 +1066,11 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 10,
       paddingVertical: 4,
       borderRadius: 999,
+      // الشارات بتضيق مع بعضها بدل ما الصف يلفّ: النص جواها هو اللي بيصغّر
+      // (FitText) فيفضلوا كلهم في سطر واحد على ٣٢٠dp. لو وصلوا لأرضية التصغير
+      // (٧٨٪) ومش كفاية، الصف بيلفّ عادي لأن flexWrap موجود.
+      flexShrink: 1,
+      minWidth: 0,
       // خلفية مصمتة بدون أي إطار: في الدارك كان الإطار الرفيع هو اللي بيخلي
       // الشكل «صندوق مفرّغ» مختلف عن اللايت.
       backgroundColor: theme.badgeBackground,
@@ -1255,3 +1248,34 @@ const createStyles = (theme: ThemeColors) =>
     leaderLabel: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
     footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   });
+
+
+/**
+ * صف شارات الأدوار: كل الشارات في سطر واحد، والنص جواها بيصغّر (FitText)
+ * لحد ٧٨٪ عشان يفضلوا صف واحد على ٣٢٠dp. لو حتى عند الأرضية مش داخلين،
+ * الصف بيلفّ عادي زي الأول — القرار بيتاخد من قياس صف مخفي بالمقاس الأدنى.
+ */
+function RolesRow({
+  roles,
+  want,
+  labelOf,
+  styles,
+}: {
+  roles: string[];
+  want: boolean;
+  labelOf: (role: string) => string;
+  styles: any;
+}) {
+  return (
+    <View style={[styles.rolesRow, { flexWrap: "nowrap" }]}>
+      {roles.map((r) => (
+        <View key={r} style={[styles.roleChip, want ? styles.roleChipWant : null]}>
+          <FitText
+            label={labelOf(r)}
+            style={[styles.roleChipText, want ? styles.roleChipTextWant : null]}
+          />
+        </View>
+      ))}
+    </View>
+  );
+}
