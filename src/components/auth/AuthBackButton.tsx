@@ -20,9 +20,10 @@ export default function AuthBackButton() {
       accessibilityRole="button"
       accessibilityLabel="العودة إلى التطبيق"
       onPress={goBack}
-      style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border }]}
+      style={styles.button}
     >
-      <Ionicons name="chevron-forward" size={24} color={theme.primary} />
+      {/* سهم لوحده بلون النص: مفيش دايرة ولا حدود وراه (قرار طارق). */}
+      <Ionicons name="chevron-forward" size={26} color={theme.textPrimary} />
     </TouchableOpacity>
   );
 }
@@ -31,11 +32,10 @@ const styles = StyleSheet.create({
   button: {
     // نفس قاعدة الهيدر الموحّد: سهم الرجوع على اليمين.
     alignSelf: "flex-end",
+    // اللمس لسه ٤٤×٤٤ زي قاعدة التابات، بس من غير أي خلفية مرئية.
     width: 44,
     height: 44,
     margin: 12,
-    borderWidth: 1,
-    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
   },
