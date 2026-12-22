@@ -217,8 +217,10 @@ export default function HeroSkillsSection({ skills }: Props) {
               onPress={() => {
                 const toUri = (value: string) =>
                   /^https?:\/\//i.test(value) ? value : `https://www.youtube.com/embed/${value}`;
-                const primary = selectedSkill.skillVideo || selectedSkill.defaultSkillVideo || "";
-                const backup = selectedSkill.defaultSkillVideo || "";
+                // الداتا: ١٦٥ رابط عربي بيرجع 404 من سيرفر اللعبة، وكل النسخ
+                // الإنجليزية شغالة (mp4). فالإنجليزي هو الأساسي، والعربي بديل.
+                const primary = selectedSkill.defaultSkillVideo || selectedSkill.skillVideo || "";
+                const backup = selectedSkill.skillVideo || "";
                 setVideoError(false);
                 setVideoUri(toUri(primary));
                 setVideoFallbackUri(backup && backup !== primary ? toUri(backup) : null);
