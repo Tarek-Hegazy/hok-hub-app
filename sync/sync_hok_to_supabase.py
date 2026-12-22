@@ -98,24 +98,73 @@ def extract_patch_history(details: Dict[str, Any]) -> List[Dict[str, Any]]:
     return []
 
 
+FORM_ORDINALS = {
+    1: "الهيئة الأساسية",
+    2: "الهيئة الثانية",
+    3: "الهيئة الثالثة",
+    4: "الهيئة الرابعة",
+    5: "الهيئة الخامسة",
+}
+
+
+def _form_name_from_prefix(names: List[str]) -> str:
+    """اسم الهيئة لو المهارات بادئتها بتقولها (زي «التألق: …»).
+
+    الباسيف عادةً اسمه من غير بادئة، فبنقرا البادئة من المهارات اللي فيها ":"
+    وبس، وبشرط إن اتنين على الأقل يتشاركوا نفس البادئة عشان ما نغلطش في مهارة
+    واحدة اسمها فيه نقطتين.
+    """
+    counts: Dict[str, int] = {}
+    for name in names:
+        text = (name or "").strip()
+        if ":" not in text:
+            continue
+        prefix = text.split(":", 1)[0].strip()
+        if prefix:
+            counts[prefix] = counts.get(prefix, 0) + 1
+    if not counts:
+        return ""
+    prefix, hits = max(counts.items(), key=lambda item: item[1])
+    return prefix if hits >= 2 else ""
+
+
 def extract_skills(details: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """استخراج قائمة مهارات البطل من strategyData.skill."""
+    """استخراج قائمة مهارات البطل من strategyData.skill.
+
+    كل مجموعة (group) في strategyData.skill = هيئة/شكل مهارات مختلف. بنكتب مع
+    كل مهارة formIndex (١، ٢، ٣…) و formName، عشان التطبيق يقدر يعرض كل هيئة
+    لوحدها. البطل اللي عنده مجموعة واحدة: formIndex = 1 و formName فاضي
+    (مفيش عنوان ليه).
+    """
     strategy = details.get("strategyData") or {}
     skill_groups = strategy.get("skill") or []
     skills_flat: List[Dict[str, Any]] = []
 
+    groups: List[List[Dict[str, Any]]] = []
     if isinstance(skill_groups, list):
         for group in skill_groups:
+            collected: List[Dict[str, Any]] = []
             if isinstance(group, dict):
                 s_list = group.get("skillList") or []
                 if isinstance(s_list, list):
-                    for s in s_list:
-                        if isinstance(s, dict):
-                            skills_flat.append(s)
+                    collected = [s for s in s_list if isinstance(s, dict)]
             elif isinstance(group, list):
-                for s in group:
-                    if isinstance(s, dict):
-                        skills_flat.append(s)
+                collected = [s for s in group if isinstance(s, dict)]
+            # مجموعة فاضية مش هيئة؛ مش بنحسبها في الترتيب.
+            if collected:
+                groups.append(collected)
+
+    multi_form = len(groups) > 1
+    for index, collected in enumerate(groups, start=1):
+        names = [str(s.get("skillName") or s.get("name") or "") for s in collected]
+        form_name = ""
+        if multi_form:
+            form_name = _form_name_from_prefix(names) or FORM_ORDINALS.get(index, f"الهيئة {index}")
+        for skill in collected:
+            row = dict(skill)
+            row["formIndex"] = index
+            row["formName"] = form_name
+            skills_flat.append(row)
 
     return skills_flat
 
