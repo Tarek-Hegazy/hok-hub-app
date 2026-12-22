@@ -259,8 +259,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tierContainer: {
-      width: 38,
-      height: 38,
+      width: 30,
+      height: 30,
 
       borderRadius: RADIUS.md,
 
@@ -275,6 +275,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       includeFontPadding: false,
       textAlignVertical: "center",
+      transform: [{ translateY: 2 }],
       fontFamily: APP_FONT.bold,
     },
   });

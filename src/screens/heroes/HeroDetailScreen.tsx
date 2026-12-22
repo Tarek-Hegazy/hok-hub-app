@@ -558,8 +558,8 @@ const createStyles = (theme: ThemeColors) =>
     },
 
     tierMini: {
-      minWidth: 34,
-      height: 28,
+      minWidth: 30,
+      height: 24,
 
       paddingHorizontal: SPACING.sm,
 
@@ -579,6 +579,7 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 14,
       includeFontPadding: false,
       textAlignVertical: "center",
+      transform: [{ translateY: 1 }],
     },
     sectionsContainer: {
       paddingHorizontal: 10,

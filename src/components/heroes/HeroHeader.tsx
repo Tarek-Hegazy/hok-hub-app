@@ -244,8 +244,8 @@ function createStyles(theme: ThemeColors) {
     },
 
     tierBadge: {
-      minWidth: 38,
-      height: 38,
+      minWidth: 32,
+      height: 30,
       paddingHorizontal: 8,
       borderRadius: RADIUS.md,
       borderWidth: BORDER.control,
@@ -266,6 +266,9 @@ function createStyles(theme: ThemeColors) {
       lineHeight: 22,
       includeFontPadding: false,
       textAlignVertical: "center",
+      // الحرف بيقعد عالي جوه سطر النص (مفيش descender في الحروف الكابيتال)،
+      // فبنزحه لتحت نص الفرق عشان حبره يبقى متوسّط بالظبط (٢٣ ديسمبر).
+      transform: [{ translateY: 3.5 }],
       fontFamily: APP_FONT.bold,
     },
 

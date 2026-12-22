@@ -307,8 +307,9 @@ const createStyles = (theme: ThemeColors) =>
       padding: 10,
     },
     badge: {
-      width: 40,
-      alignSelf: "stretch",
+      width: 30,
+      height: 30,
+      alignSelf: "center",
       borderRadius: RADIUS.chip,
       alignItems: "center",
       justifyContent: "center",
@@ -320,9 +321,10 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 20,
       includeFontPadding: false,
       textAlignVertical: "center",
+      transform: [{ translateY: 2 }],
     },
     rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
-    badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
+    badgeCompact: { width: 24, height: 24, alignSelf: "center", borderRadius: RADIUS.chip },
     badgeTextCompact: { fontSize: 13, lineHeight: 15 },
     stripScroll: { flex: 1 },
     // الشريط الأفقي بيتسحب ناحية الشمال (اتجاه طبيعي) بدل ما يتسحب بالعكس.
