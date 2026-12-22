@@ -7,6 +7,8 @@ import {
   Pressable,
   Dimensions,
   Linking,
+  Animated,
+  Easing,
   ImageSourcePropType,
 } from "react-native";
 import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel";
@@ -26,6 +28,7 @@ import { getSchemeShadows } from "../../theme/shadows";
 
 import ImageWithFallback from "../shared/ImageWithFallback";
 import GradientText from "../shared/GradientText";
+import AppLoader from "../shared/AppLoader";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import { resolveDestination } from "../../services/destinations";
 
@@ -60,40 +63,58 @@ export const CAROUSEL_ART_RATIO = 1074 / 444;
 /** القيمة الافتراضية (شاشة الموبايل) — بتستخدمها السكلتونات قبل القياس. */
 export const CAROUSEL_HEIGHT = Math.round(FALLBACK_WIDTH / CAROUSEL_ART_RATIO);
 
-// The three designed slides ship as finished artwork: the hero art and the
-// Arabic headline are baked into the image, so the card only draws the badge,
-// the CTA and the pagination on top. Their colours come from the artwork
-// tokens, which are the same in both modes because they sit on the picture
-// rather than on the app surface.
+// The designed slides ship as artwork: the hero art is baked into the image,
+// and the card draws the copy, the CTA and the pagination on top. Their
+// colours come from the artwork tokens, which are the same in both modes
+// because they sit on the picture rather than on the app surface.
 
 // الكاروسيل بقى بيقرا من carousel_items: الأدمن بيرفع الصورة ويحط الزرار ومكانه.
 // الشرائح المصمّمة اللي جوه الكود فضلت كـ fallback بس — لو مفيش ولا شريحة
 // مفعّلة في الجدول، الرئيسية بتعرضهم زي ما هي عشان مفيش حاجة تبوظ.
 const SHOW_REMOTE_CAROUSEL = true;
 
-const BAKED_SLIDES = [
+/**
+ * سلايد الموسم: النص بتاعه مش محروق في الصورة — الكود بيرسمه.
+ * ليه: رقم الموسم لازم يتغيّر لوحده من الداتا (16 النهارده، 17 لما ينزل)،
+ * ولو الرقم محروق في الأرت كان هيقعد غلط لحد ما حد يفتكر يعمل صورة جديدة.
+ * الخط هو خط التطبيق (Tajawal) والتدرّج هو تدرّج الدهبي بتاع الأرت.
+ */
+const SEASON_SLIDE_ID = "season-updates";
+const SEASON_SUBTITLE = "أبطال جدد وتعديلات وبطاقات ميتا محدثة";
+
+const BAKED_SLIDES: BakedSlide[] = [
   {
+    kind: "baked",
     id: "community",
     image: require("../../assets/images/carousel/slide3_community.webp"),
     badge: "المجتمع",
     cta: "انضم للمجتمع",
     target: "Community",
+    priority: 10,
     // سلايد المجتمع: الصورة بس + الزرار. مفيش أي نص من الكود فوقها،
     // والأرت نفسه مفيهوش نص محروق.
   },
   {
-    id: "season-updates",
+    kind: "baked",
+    id: SEASON_SLIDE_ID,
     image: require("../../assets/images/carousel/slide1_updates.webp"),
     badge: "",
     cta: "استكشف الآن",
     target: "Updates",
+    priority: 30,
+    // الأرت بيحط الكاركتر على اليمين والفاضي على الشمال، فالنص بيتكتب
+    // في النص الشمال زي ما التصميم الأصلي كان.
+    textSide: "left",
+    season: true,
   },
   {
+    kind: "baked",
     id: "hero-voting",
     image: require("../../assets/images/carousel/slide2_vote.webp"),
     badge: "تصويت الأبطال",
     cta: "صوّت الآن",
     target: "HeroRanking",
+    priority: 20,
   },
 ];
 
@@ -104,14 +125,61 @@ type BakedSlide = {
   badge: string;
   cta: string;
   target: string;
+  /** ترتيب الشريحة في الكاروسيل (زي priority بتاع صفوف الجدول). */
+  priority: number;
   /** When set, the slide draws its own copy instead of relying on baked text. */
   title?: string;
+  subtitle?: string;
   bullets?: string[];
+  /** ناحية بلوك النص فوق الأرت. الافتراضي يمين (زي باقي الشرائح). */
+  textSide?: "left" | "right";
+  /** شريحة الموسم: العنوان والرقم بيتحسبوا من الداتا وقت العرض. */
+  season?: boolean;
 };
+
+type FeedRow = { season_id?: string | null; season_name?: string | null };
+
+/** رقم الموسم من الداتا: أعلى رقم في season_name أو season_id. */
+function readSeasonNumber(items: FeedRow[]): number | null {
+  let best: number | null = null;
+  for (const item of items) {
+    for (const raw of [item?.season_name, item?.season_id]) {
+      if (typeof raw !== "string") continue;
+      const match = /\d+/.exec(raw);
+      if (!match) continue;
+      const value = Number.parseInt(match[0], 10);
+      if (Number.isFinite(value) && (best === null || value > best)) best = value;
+    }
+  }
+  return best;
+}
+
+/** معرّف الموسم اللي بيتفلتر بيه فيد التحديثات (season_id زي ما هو في الجدول). */
+function readSeasonId(items: FeedRow[], seasonNumber: number | null): string | null {
+  if (seasonNumber === null) return null;
+  for (const item of items) {
+    const id = item?.season_id;
+    if (typeof id === "string" && /\d+/.test(id) && Number.parseInt(id.replace(/\D+/g, ""), 10) === seasonNumber) {
+      return id;
+    }
+  }
+  return String(seasonNumber);
+}
+
+/** صف الكاروسيل القديم بتاع شاشة التحديثات — بقى السلايد بيتولد في الكود. */
+function isSeasonDestination(item: CarouselItem): boolean {
+  if (item.action_type !== "navigate" || !item.action_value) return false;
+  return item.action_value.split("?")[0].trim() === "Updates";
+}
 
 type RemoteSlide = { kind: "remote"; id: string; item: CarouselItem };
 
 type Slide = BakedSlide | RemoteSlide;
+
+/** ترتيب الشريحة: من صف الجدول أو من الشرائح المصمّمة. */
+function priorityOf(slide: Slide): number {
+  return slide.kind === "remote" ? slide.item.priority ?? 0 : slide.priority ?? 0;
+}
 
 export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // الوجهات جاية من الداتا كنص (action_value)، فبنوصّف اللي بنستخدمه بس.
@@ -119,6 +187,10 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   const { theme, mode } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<ICarouselInstance | null>(null);
+  // صور الشرائح اتحمّلت خلاص: الكاروسيل مايتركّبش قبل كده (شوف بوابة الجاهزية تحت).
+  const [artReady, setArtReady] = useState(false);
+  // فيد واحد بسيط أول ما الكارت يظهر — ومش بيتكرر بعد كده.
+  const fadeIn = useRef(new Animated.Value(0)).current;
 
   // بنقيس عرض الحاوية اللي الكاروسيل جواها بدل عرض النافذة: على الموبايل
   // الاتنين واحد، وعلى الويب التطبيق بيرسم في عمود أضيق من النافذة — فالقياس
@@ -135,6 +207,10 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   );
 
   const carouselItems = useSelector((state: RootState) => state.carousel.data);
+  // محتوى التحديثات: منه بنعرف الموسم الحالي (رقمه ومعرّفه) من غير أي رقم محروق.
+  const feedRows = useSelector((state: RootState) => (state?.hokFeed?.data ?? []) as FeedRow[]);
+  const seasonNumber = useMemo(() => readSeasonNumber(feedRows), [feedRows]);
+  const seasonId = useMemo(() => readSeasonId(feedRows, seasonNumber), [feedRows, seasonNumber]);
 
   const slides = useMemo<Slide[]>(() => {
     const now = new Date();
@@ -157,15 +233,85 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     // عشان الرئيسية متبوظش وهي لسه بتتظبط.
     const authoredRows = remoteItems.filter((item) => (item.design_version ?? 0) >= 1);
     const remoteSlides = SHOW_REMOTE_CAROUSEL
-      ? authoredRows.map<Slide>((item) => ({ kind: "remote" as const, id: item.id, item }))
+      ? authoredRows
+          // صف شاشة التحديثات القديم بيتشال: السلايد ده بقى بيتولّد في الكود
+          // عشان رقم الموسم يتغيّر لوحده، والأرت بقى من غير نص محروق.
+          .filter((item) => !isSeasonDestination(item))
+          .map<Slide>((item) => ({ kind: "remote" as const, id: item.id, item }))
       : [];
 
-    if (remoteSlides.length > 0) return remoteSlides;
+    // نسخة سلايد الموسم بالعنوان والرقم الحاليين.
+    const seasonCopy = (slide: BakedSlide): BakedSlide =>
+      slide.season
+        ? {
+            ...slide,
+            title:
+              seasonNumber === null
+                ? "استكشف تحديثات الموسم"
+                : `استكشف تحديثات الموسم ${seasonNumber}`,
+            subtitle: SEASON_SUBTITLE,
+          }
+        : slide;
 
-    return BAKED_SLIDES.map<Slide>((slide) => ({ kind: "baked", ...slide }));
-  }, [carouselItems]);
+    if (remoteSlides.length > 0) {
+      // الشرائح المصمّمة اللي لسه في الكود (سلايد الموسم) بتترتب مع شرائح
+      // الجدول بنفس الـpriority، فالترتيب بيفضل واحد مهما كان مصدر الشريحة.
+      const designed = BAKED_SLIDES.filter((slide) => slide.season).map<Slide>((slide) =>
+        seasonCopy(slide),
+      );
+      return [...remoteSlides, ...designed].sort(
+        (a, b) => priorityOf(b) - priorityOf(a),
+      );
+    }
+
+    return BAKED_SLIDES.map<Slide>((slide) => seasonCopy(slide));
+  }, [carouselItems, seasonNumber]);
 
   const slideCount = slides.length;
+
+  // صور كل الشرائح كمفتاح نصي: بيتغيّر بس لما شريحة أو صورتها تتغيّر فعلًا،
+  // مش مع كل re-render (وإلا كان التحميل بيتعاد ويبان وميض).
+  const artKey = slides
+    .map((slide) => (slide.kind === "baked" ? `b:${slide.id}` : `r:${slide.id}:${slide.item.image_url}`))
+    .join("|");
+
+  // تحميل الصور قبل التركيب: بنستنى كل صور الشرائح تتحمّل في الكاش (من غير
+  // ما نعرضها)، وبعدها بنركّب الكاروسيل مرة واحدة بفيد. قبل كده كان الكارت
+  // بيتركّب والصورة لسه بتنزل، فكانت تطلع وتختفي كذا مرة لحد ما تثبت.
+  useEffect(() => {
+    let alive = true;
+    const sources = slides.map((slide) =>
+      slide.kind === "baked" ? slide.image : { uri: slide.item.image_url },
+    );
+
+    const settle = () => {
+      if (!alive) return;
+      setArtReady(true);
+      Animated.timing(fadeIn, {
+        toValue: 1,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        // الأنيميشن الأصلي مش مدعوم على الويب.
+        useNativeDriver: Platform.OS !== "web",
+      }).start();
+    };
+
+    if (!sources.length) {
+      settle();
+      return () => {
+        alive = false;
+      };
+    }
+
+    Promise.allSettled(
+      sources.map((source) => ExpoImage.loadAsync(source as Parameters<typeof ExpoImage.loadAsync>[0])),
+    ).then(settle);
+
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artKey]);
 
   // The dots must describe the page that is actually showing, so they are
   // derived from the carousel's own position instead of from a snap callback
@@ -197,6 +343,12 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   const handlePress = async (slide: Slide) => {
     try {
       if (slide.kind === "baked") {
+        // سلايد الموسم بيفتح التحديثات مفلترة على نفس الموسم اللي على السلايد.
+        if (slide.season) {
+          if (seasonId) navigation.navigate(slide.target, { seasonId });
+          else navigation.navigate(slide.target);
+          return;
+        }
         navigation.navigate(slide.target);
         return;
       }
@@ -224,6 +376,20 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     return null;
   }
 
+  // بوابة الجاهزية: الكاروسيل مايتركّبش غير لما صور الشرائح تكون خلصت تحميل.
+  // قبل كده كان بيتركّب فاضي والصورة بتنزل بعده — فالمستخدم كان بيشوف الكارت
+  // فاضي ثم الصورة تطلع وتختفي لحد ما تثبت. دلوقتي اللوجو واللودر قاعدين في
+  // مكان الكارت بالظبط، وبعدين الكارت بيظهر مرة واحدة بفيد.
+  if (!artReady) {
+    return (
+      <View style={styles.wrapper}>
+        <View style={[styles.card, styles.artLoader]}>
+          <AppLoader visible mode="inline" />
+        </View>
+      </View>
+    );
+  }
+
   // الكارت نفسه مش زرار: التنقل بقى على الزرار اللي جوه السلايد بس،
   // عشان الضغط على أي حتة في الصورة ميعملش تنقل.
   const renderBaked = (slide: BakedSlide) => (
@@ -235,11 +401,14 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
         // ومفيش أي قص حتى لو الفرق بكسل واحد بسبب التقريب.
         contentFit="contain"
         cachePolicy="memory-disk"
+        // الفيد بيحصل مرة واحدة على مستوى الكارت (Animated)، مش على الصورة —
+        // ترانزيشن الصورة لوحده كان بيرسم لحظة فاضية قبل ما يبان.
+        transition={0}
       />
 
       {slide.title ? (
         <>
-          {/* سكريم خفيف من اليمين (جهة النص في RTL): عمق للنص بس، مش غطا للأرت. */}
+          {/* سكريم خفيف من ناحية النص (جهة النص في RTL): عمق للنص بس، مش غطا للأرت. */}
           <LinearGradient
             pointerEvents="none"
             colors={theme.scrimArtText}
@@ -248,10 +417,31 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
             end={{ x: 0, y: 0 }}
             style={styles.bakedScrim}
           />
-          <View style={styles.bakedText}>
-            <Text numberOfLines={2} style={[styles.bakedTitle, styles.copyShadow]}>
-              {slide.title}
-            </Text>
+          <View
+            style={[
+              styles.bakedText,
+              slide.textSide === "left" ? styles.bakedTextLeft : styles.bakedTextRight,
+            ]}
+          >
+            {slide.season ? (
+              // عنوان الموسم بتدرّج الدهبي: نفس لون التصميم، وبيتغيّر رقمه من الداتا.
+              <GradientText
+                colors={theme.titleGradientOnImage}
+                numberOfLines={2}
+                style={[styles.bakedTitle, styles.seasonTitle, styles.copyShadow]}
+              >
+                {slide.title}
+              </GradientText>
+            ) : (
+              <Text numberOfLines={2} style={[styles.bakedTitle, styles.copyShadow]}>
+                {slide.title}
+              </Text>
+            )}
+            {slide.subtitle ? (
+              <Text numberOfLines={2} style={[styles.seasonSubtitle, styles.copyShadow]}>
+                {slide.subtitle}
+              </Text>
+            ) : null}
             {slide.bullets?.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
                 <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
@@ -370,7 +560,8 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
 
   return (
     <View style={styles.wrapper}>
-      <Carousel
+      <Animated.View style={{ opacity: fadeIn }}>
+        <Carousel
         ref={carouselRef}
         loop
         autoPlay
@@ -405,6 +596,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           ))}
         </View>
       </View>
+      </Animated.View>
     </View>
   );
 }
@@ -460,10 +652,46 @@ const createStyles = (
       position: "absolute",
       top: SPACING.sm,
       bottom: SPACING.sm,
-      right: SPACING.md,
       width: "60%",
       justifyContent: "center",
       alignItems: "flex-end",
+    },
+
+    // ناحية النص: الافتراضي يمين (زي ما كان)، وسلايد الموسم نصّه على الشمال
+    // لأن الأرت بيحط الكاركتر على اليمين.
+    bakedTextRight: {
+      right: SPACING.md,
+    },
+
+    bakedTextLeft: {
+      left: "5%",
+    },
+
+    // لودر الكاروسيل: نفس مقاس الكارت، فاللوجو واللودر قاعدين في مكان
+    // الصورة بالظبط ومفيش أي قفزة لما الصورة تظهر.
+    artLoader: {
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    // عنوان سلايد الموسم: خط التطبيق (Tajawal bold) بمقاس بيتناسب مع عرض
+    // الكارت، والتدرّج الدهبي بيجي من GradientText.
+    seasonTitle: {
+      fontSize: Math.round(Math.min(23, Math.max(14, boxWidth * 0.058))),
+      lineHeight: Math.round(Math.min(32, Math.max(20, boxWidth * 0.081))),
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 2,
+    },
+
+    seasonSubtitle: {
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: Math.round(Math.min(12.5, Math.max(9.5, boxWidth * 0.031))),
+      lineHeight: Math.round(Math.min(18, Math.max(14, boxWidth * 0.046))),
+      color: theme.onImage,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 3,
     },
 
     bakedTitle: {

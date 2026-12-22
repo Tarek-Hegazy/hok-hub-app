@@ -11,7 +11,6 @@ import {
   AppState,
   Pressable,
   ImageSourcePropType,
-  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -21,6 +20,7 @@ import { TYPOGRAPHY, APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import LoadErrorState from "../components/shared/LoadErrorState";
+import AppLoader from "../components/shared/AppLoader";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { setRetryHandler } from "../lib/networkHealth";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -461,7 +461,9 @@ export default function HomeScreen() {
             <FeaturedCarousel width={viewportWidth ? viewportWidth - 30 : undefined} />
           ) : carouselResolved ? null : (
             <View style={[styles.skeletonCarousel, styles.carouselLoader]}>
-              <ActivityIndicator color={theme.primary} />
+              {/* لوجو التطبيق + اللودر في نفس مكان الكارت، ويفضلوا لحد ما
+                  صورة الشريحة تخلص تحميل (بوابة الجاهزية جوه الكاروسيل). */}
+              <AppLoader visible mode="inline" />
             </View>
           )}
         </View>

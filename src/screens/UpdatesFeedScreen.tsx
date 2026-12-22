@@ -3,6 +3,7 @@ import {
   Image,
   ImageStyle,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleProp,
   StyleSheet,
@@ -10,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import LoadErrorState from "../components/shared/LoadErrorState";
@@ -918,13 +919,30 @@ export default function UpdatesFeedScreen() {
   const isConnected = useNetworkStatus();
   const feedState = useSelector((state: RootState) => state?.hokFeed);
   const heroes = useSelector((state: RootState) => state.heroes?.data ?? []);
-  const data = useMemo(
-    () =>
-      normalizeHokFeedItems(feedState?.data)
-        .filter((item) => item.feed_type !== "homepage_posts")
-        .slice(0, 200),
+  const route = useRoute();
+  const navigation = useNavigation();
+  // فلتر الموسم: سلايد الموسم في الرئيسية بيفتح الشاشة دي على نفس الموسم
+  // اللي مكتوب على السلايد، والفيد بيتفلتر على season_id بتاعه.
+  const seasonParam = (route.params as { seasonId?: string } | undefined)?.seasonId;
+  const [seasonFilter, setSeasonFilter] = useState<string | null>(
+    typeof seasonParam === "string" && seasonParam ? seasonParam : null,
+  );
+  useEffect(() => {
+    setSeasonFilter(typeof seasonParam === "string" && seasonParam ? seasonParam : null);
+  }, [seasonParam]);
+  const allRows = useMemo(
+    () => normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
     [feedState?.data],
   );
+  const data = useMemo(() => {
+    const rows = seasonFilter ? allRows.filter((item) => item.season_id === seasonFilter) : allRows;
+    return rows.slice(0, 200);
+  }, [allRows, seasonFilter]);
+  const seasonLabel = useMemo(() => {
+    if (!seasonFilter) return null;
+    const named = allRows.find((item) => item.season_id === seasonFilter && item.season_name);
+    return named?.season_name ?? `الموسم ${seasonFilter}`;
+  }, [allRows, seasonFilter]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   // كان "loading" أو "idle" بس — يعني الفشل كان بيظهر كأنه «لا توجد تحديثات».
   const status =
@@ -970,13 +988,29 @@ export default function UpdatesFeedScreen() {
   );
   const listHeader = useMemo(
     () => (
-      <Text style={styles.intro}>
-        {
-          "\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"
-        }
-      </Text>
+      <View>
+        <Text style={styles.intro}>
+          {seasonLabel
+            ? `تحديثات ${seasonLabel}`
+            : "\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}
+        </Text>
+        {seasonLabel ? (
+          <Pressable
+            onPress={() => {
+              setSeasonFilter(null);
+              // بنشيل الفلتر من الـparams كمان، عشان الرجوع للشاشة مايرجّعش الفلتر.
+              navigation.setParams({ seasonId: undefined } as never);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="كل التحديثات"
+            style={styles.seasonChip}
+          >
+            <Text style={styles.seasonChipText}>كل التحديثات</Text>
+          </Pressable>
+        ) : null}
+      </View>
     ),
-    [styles],
+    [styles, seasonLabel, navigation],
   );
   const listEmpty = useMemo(() => {
     if (status === "failed") {
@@ -1038,6 +1072,23 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       textAlign: "right",
       marginBottom: SPACING.xs,
+    },
+    // شيب فلتر الموسم: بيوضّح إن الشاشة مفلترة، والضغط عليه بيرجّع كل التحديثات.
+    seasonChip: {
+      alignSelf: "flex-end",
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      paddingHorizontal: SPACING.md,
+      paddingVertical: 4,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      marginBottom: SPACING.sm,
+    },
+    seasonChipText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.primary,
+      writingDirection: "rtl",
     },
     informationCard: {
       backgroundColor: theme.surface,
