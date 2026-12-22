@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { isHeroDetailStale } from "../../lib/heroDetailFreshness";
 import { supabase } from "../../lib/supabaseClient";
 import { loadVersionedDataset } from "../../lib/datasetVersion";
 import { withWebpImages } from "../../lib/imageUrl";
@@ -323,11 +324,7 @@ const heroesSlice = createSlice({
           const heroId = String(hero.id);
           const cached = state.details[heroId];
           if (!cached) continue;
-          const cachedUpdated = String(
-            (cached as { updated_at?: string }).updated_at ?? "",
-          );
-          const serverUpdated = String((hero as { updated_at?: string }).updated_at ?? "");
-          if (cachedUpdated !== serverUpdated) {
+          if (isHeroDetailStale(cached, hero)) {
             delete state.details[heroId];
             state.detailStatus[heroId] = "idle";
           }

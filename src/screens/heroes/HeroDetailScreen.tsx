@@ -7,6 +7,7 @@ import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
+import { isHeroDetailStale } from "../../lib/heroDetailFreshness";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import useUiStrings from "../../hooks/useUiStrings";
@@ -101,24 +102,26 @@ export default function HeroDetailScreen() {
     }
   }, [dispatch, hero, heroesStatus, heroId]);
 
-  // التفاصيل الكاملة بتتجاب من السيرفر. الكاش المحلي بيتعرض فورًا، لكن لو
-  // نسخته أقدم من نسخة القايمة (اتعدّلت على السيرفر) بنجيبها من جديد — قبل
-  // كده كان أي detail متخزن بيقفل الطلب، فالصفحة تفضل على نسخة قديمة/فاضية.
-  const detailUpdated = String((detail as { updated_at?: string } | undefined)?.updated_at ?? "");
-  const heroUpdated = String((hero as { updated_at?: string } | undefined)?.updated_at ?? "");
-  const detailIsStale = !!hero && (!detail || detailUpdated !== heroUpdated);
-  const detailAttempts = useRef<{ heroId?: string; count: number }>({ count: 0 });
+  // التفاصيل الكاملة بتتجاب من السيرفر. الكاش المحلي بيتعرض فورًا، وبعدين
+  // بنجيب نسخة السيرفر.
+  //
+  // تنبيه: `hero` فوق ممكن يكون هو نفسه `detail` (detail ?? القايمة)، فمقارنة
+  // `detail` بـ`hero` كانت بتطلع «مطابقة» دايمًا والطلب ماكانش بيتعمل أصلاً.
+  // عشان كده بنقارن بصف القايمة تحديدًا، وأي نسخة من غير بصمة بتتعامل كقديمة.
+  const listHero = allHeroes.find((item) => String(item.id) === String(heroId));
+  const detailIsStale = isHeroDetailStale(detail, listHero);
+  // آخر مرة جرّبنا نجيب فيها التفاصيل (لكل بطل) — عشان كل فتحة صفحة تجيب
+  // نسخة جديدة من غير ما تكرر الطلبات في نفس الدقيقة.
+  const detailFetchRef = useRef<Record<string, number>>({});
   useEffect(() => {
-    if (detailAttempts.current.heroId !== String(heroId)) {
-      detailAttempts.current = { heroId: String(heroId), count: 0 };
-    }
-  }, [heroId]);
-  useEffect(() => {
-    if (!detailIsStale || detailStatus === "loading") return;
-    // ٣ محاولات كفاية؛ الفشل المتكرر (أوفلاين) مايعملش حلقة طلبات.
-    if (detailAttempts.current.count >= 3) return;
-    detailAttempts.current.count += 1;
-    void dispatch(fetchHeroDetail(String(heroId)));
+    if (detailStatus === "loading") return;
+    const key = String(heroId);
+    const last = detailFetchRef.current[key] ?? 0;
+    // نسخة قديمة أو مفيش نسخة: بنجيب على طول. نسخة مطابقة: بنجيب برضه لو
+    // عدّى أكتر من دقيقة على آخر محاولة في نفس الجلسة.
+    if (!detailIsStale && Date.now() - last < 60_000) return;
+    detailFetchRef.current[key] = Date.now();
+    void dispatch(fetchHeroDetail(key));
   }, [detailIsStale, detailStatus, dispatch, heroId]);
 
   const [videoModal, setVideoModal] = useState<{
