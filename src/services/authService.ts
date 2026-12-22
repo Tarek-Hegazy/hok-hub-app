@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabaseClient";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 import { showAppAlert } from "../lib/appAlert";
-import { NATIVE_RECOVERY_REDIRECT } from "./authDeepLink";
+import { NATIVE_RECOVERY_REDIRECT, markRecoveryRequested } from "./authDeepLink";
 
 const redirectTo = Linking.createURL("auth/callback");
 
@@ -103,6 +103,7 @@ export const sendRecoveryLink = async (email: string, captchaToken?: string | nu
   const webLocation = typeof window !== "undefined" ? window.location : undefined;
   const isWeb = !!webLocation?.origin;
   const redirectTo = isWeb && webLocation ? webLocation.origin : NATIVE_RECOVERY_REDIRECT;
+  await markRecoveryRequested();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
     ...(captchaToken ? { captchaToken } : null),
@@ -112,6 +113,7 @@ export const sendRecoveryLink = async (email: string, captchaToken?: string | nu
 
 // كود الاستعادة (6 أرقام) بدل اللينك: التمبليت في سوبابيز بيبعت {{ .Token }}.
 export const sendRecoveryCode = async (email: string, captchaToken?: string | null) => {
+  await markRecoveryRequested();
   const { error } = await supabase.auth.resetPasswordForEmail(
     email,
     captchaToken ? { captchaToken } : undefined,

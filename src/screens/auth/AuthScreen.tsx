@@ -9,14 +9,14 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { AppNavigationProp } from "../../navigation/types";
-import { signInWithGoogle, signInWithEmail } from "../../services/authService";
+import { signInWithEmail } from "../../services/authService";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
+import GoogleAuthButton from "../../components/auth/GoogleAuthButton";
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
@@ -76,10 +76,6 @@ export default function AuthScreen() {
     },
   });
 
-  const handleGoogleSignIn = async () => {
-    await signInWithGoogle();
-  };
-
   return (
     <AuthScaffold
       title="تسجيل الدخول"
@@ -128,14 +124,7 @@ export default function AuthScreen() {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity
-        style={styles.google}
-        onPress={() => void handleGoogleSignIn()}
-        accessibilityRole="button"
-      >
-        <Ionicons name="logo-google" size={16} color={theme.textMuted} />
-        <Text style={styles.googleText}>أو المتابعة باستخدام جوجل</Text>
-      </TouchableOpacity>
+      <GoogleAuthButton />
     </AuthScaffold>
   );
 }
@@ -190,19 +179,5 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: 12.5,
       lineHeight: 20,
       color: theme.primary,
-    },
-    google: {
-      marginTop: 16,
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 6,
-    },
-    googleText: {
-      fontFamily: APP_FONT.medium,
-      fontSize: 12,
-      lineHeight: 20,
-      color: theme.textMuted,
     },
   });

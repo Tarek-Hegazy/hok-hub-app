@@ -101,14 +101,16 @@ export default function UserProfileHeader({
     );
   })();
   const adminIdentity = isAdminAccount(profile.account_type);
+  // الشريط واقف على صورة وسكريم غامق في الوضعين، فلون الاسم لازم ييجي من
+  // نسخة الصور (الدارك) حتى في اللايت — ألوان اللايت (#805600 بنّي) بتغرق هنا.
   const usernameColors = communityAccountType
-    ? getAccountTypeNameColors(communityAccountType, darkMode)
+    ? getAccountTypeNameColors(communityAccountType, true)
     : [theme.onImage];
   // الاسم بياخد لون نوع الحساب من الجدول زي أي اسم تاني في التطبيق؛
   // الأدمن بس بيزيد وزن الخط والظل عشان الاسم واقف على الصورة.
   const adminNameStyle = adminIdentity
     ? {
-        color: usernameColors[0],
+        color: adminIdentity ? (darkMode ? theme.primary : theme.onImageGold) : usernameColors[0],
         fontFamily: APP_FONT.bold,
         textShadowColor: "rgba(0,0,0,0.85)",
         textShadowOffset: { width: 0, height: 1 },
@@ -185,6 +187,7 @@ export default function UserProfileHeader({
                   <UserName
                     name={profile.username}
                     accountType={profile.account_type}
+                    surface="image"
                     bold={adminIdentity}
                     style={[
                       styles.username,

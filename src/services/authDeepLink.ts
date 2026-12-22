@@ -4,9 +4,37 @@
 
 import { Platform } from "react-native";
 import * as Linking from "expo-linking";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabaseClient";
 
 export const NATIVE_RECOVERY_REDIRECT = "hokhub://auth/callback";
+
+// نفس اللينك (auth/callback) بيرجع منه جوجل كمان، مش الاستعادة بس. عشان كده
+// مش أي رجوع بالتوكنز يبقى «استعادة»: بنسجّل علامة وقت ما نطلب لينك الاستعادة،
+// والاستعادة بتتقبل لو اللينك نفسه type=recovery أو العلامة دي موجودة.
+const PENDING_RECOVERY_KEY = "hokhub:pending-recovery";
+const PENDING_RECOVERY_MAX_AGE_MS = 60 * 60 * 1000;
+
+export const markRecoveryRequested = async (): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(PENDING_RECOVERY_KEY, String(Date.now()));
+  } catch {
+    // التخزين مش متاح: ساعتها بنعتمد على type=recovery في اللينك
+  }
+};
+
+const consumeRecoveryRequested = async (): Promise<boolean> => {
+  try {
+    const raw = await AsyncStorage.getItem(PENDING_RECOVERY_KEY);
+    if (!raw) return false;
+    await AsyncStorage.removeItem(PENDING_RECOVERY_KEY);
+    const askedAt = Number(raw);
+    if (!Number.isFinite(askedAt)) return false;
+    return Date.now() - askedAt <= PENDING_RECOVERY_MAX_AGE_MS;
+  } catch {
+    return false;
+  }
+};
 
 type Params = Record<string, string>;
 
@@ -62,6 +90,9 @@ export const completeRecoveryFromUrl = async (url: string): Promise<boolean> => 
   const accessToken = params.access_token;
   const refreshToken = params.refresh_token;
   if (!accessToken || !refreshToken) return false;
+  // جوجل بيرجع بنفس اللينك؛ الاستعادة بس هي اللي بتفتح شاشة كلمة مرور جديدة.
+  const recoveryType = params.type === "recovery";
+  if (!recoveryType && !(await consumeRecoveryRequested())) return false;
   const { error } = await supabase.auth.setSession({
     access_token: accessToken,
     refresh_token: refreshToken,

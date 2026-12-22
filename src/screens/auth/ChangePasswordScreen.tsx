@@ -40,14 +40,25 @@ export default function ChangePasswordScreen() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
+  // بنستنى نعرف نوع الحساب قبل ما نرسم أي حقل: حساب جوجل مالوش كلمة مرور،
+  // وماينفعش يشوف حقول باسورد ولو للحظة.
+  const [providerLoaded, setProviderLoaded] = useState(false);
 
   useEffect(() => {
     getCurrentAuthProvider()
       .then(setProvider)
-      .catch(() => setProvider(null));
+      .catch(() => setProvider(null))
+      .finally(() => setProviderLoaded(true));
   }, []);
 
   const isPasswordAccount = provider === null || provider === "email";
+
+  // حساب مسجّل بجوجل: الشاشة دي مش مكانه — بنرجع فورًا بدل ما نطلب منه
+  // يكتب باسورد لحساب جوجل.
+  useEffect(() => {
+    if (!providerLoaded || isPasswordAccount) return;
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [providerLoaded, isPasswordAccount, navigation]);
 
   const handleSave = async () => {
     if (busy) return;
@@ -120,28 +131,8 @@ export default function ChangePasswordScreen() {
     );
   }
 
-  if (!isPasswordAccount) {
-    return (
-      <AuthScaffold
-        title="تغيير كلمة المرور"
-        subtitle="حسابك داخل بجوجل"
-        footer="الحسابات اللي بتدخل بجوجل مالهاش كلمة مرور تتغير من هنا"
-      >
-        <View style={styles.doneBox}>
-          <Ionicons name="logo-google" size={40} color={theme.primary} />
-          <Text style={styles.doneText}>
-            حسابك مسجل بجوجل، فمفيش كلمة مرور تتغير. سجّل دخولك بزرار جوجل.
-          </Text>
-        </View>
-        <AuthPrimaryButton
-          label="رجوع للحساب"
-          loading={false}
-          onPress={() => navigation.goBack()}
-          style={styles.primary}
-        />
-      </AuthScaffold>
-    );
-  }
+  // لسه بنعرف نوع الحساب، أو الحساب بجوجل: مفيش شاشة باسورد.
+  if (!providerLoaded || !isPasswordAccount) return null;
 
   return (
     <AuthScaffold

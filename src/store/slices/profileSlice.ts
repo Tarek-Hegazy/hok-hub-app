@@ -91,7 +91,13 @@ export const fetchProfile = createAsyncThunk(
         .gt("updated_at", params.lastSync)
         .maybeSingle();
       if (error) throw error;
-      return data ? wrap(data) : { profile: null, syncTime: new Date().toISOString() };
+      if (data) return wrap(data);
+      // مفيش تغيير مسجّل. لو مفيش صف في الريدكس أصلًا (أول دخول بحساب جوجل،
+      // أو آخر مزامنة قديمة) لازم نقرا الصف كامل — وإلا المستخدم يفضل من غير
+      // بروفايل ويقع على شاشة «مش قادرين نجهّز حسابك» بدل الأونبوردنج.
+      const current = await selectProfile();
+      if (current) return wrap(current);
+      // الصف مش موجود خالص: بنكمّل لإنشائه تحت.
     }
 
     const existing = await selectProfile();

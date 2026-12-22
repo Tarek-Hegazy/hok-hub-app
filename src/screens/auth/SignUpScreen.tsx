@@ -22,6 +22,7 @@ import { AppDispatch } from "../../store/store";
 import { setSession } from "../../store/slices/authSlice";
 import AuthScaffold, { AuthPrimaryButton } from "../../components/auth/AuthScaffold";
 import AuthField from "../../components/auth/AuthField";
+import GoogleAuthButton from "../../components/auth/GoogleAuthButton";
 
 const SignUpSchema = Yup.object().shape({
   email: Yup.string().email("صيغة بريد إلكتروني غير صالحة").required("البريد الإلكتروني مطلوب"),
@@ -132,6 +133,10 @@ export default function SignUpScreen() {
           <Text style={styles.switchAction}>تسجيل الدخول</Text>
         </TouchableOpacity>
       </View>
+
+      {/* نفس زرار شاشة الدخول بالظبط: حساب موجود = دخول، جديد = إنشاء
+          وبعده أونبوردنج — من غير أي خطوة زيادة. */}
+      <GoogleAuthButton />
     </AuthScaffold>
   );
 }

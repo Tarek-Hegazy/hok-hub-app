@@ -56,9 +56,12 @@ export default function UserName({
   // اسم الأدمن كان بيطلع أحمر من جدول account_type_styles، وده بيبان كأنه خطأ
   // أو تحذير في نص عادي. الهوية الذهبية هي لون التطبيق، فبنستخدمها للأدمن مهما
   // كان اللون المخزّن في الجدول (باقي الأنواع زي ما هي من الجدول).
+  // اسم الإدارة على الصور: primary في اللايت بنّي غامق (#815820) وبيغرق على
+  // السكريم الغامق، فبناخد توكن الصور الذهبي في الوضعين.
+  const adminColor = onImage && mode === "light" ? theme.onImageGold : theme.primary;
   const colors =
     communityType === "ADMIN"
-      ? [theme.primary]
+      ? [adminColor]
       : communityType
         ? getAccessibleNameColors(
             getAccountTypeNameColors(communityType, onImage ? true : mode === "dark"),
