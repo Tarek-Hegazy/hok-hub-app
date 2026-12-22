@@ -78,6 +78,20 @@ const ENTRIES: Entry[] = [
   },
 ];
 
+/** بيقرا باراميتر من كويري الوجهة (بدون URLSearchParams عشان المتاح على RN). */
+function readQueryParam(query: string, names: string[]): string | null {
+  if (!query) return null;
+  for (const pair of query.split("&")) {
+    const index = pair.indexOf("=");
+    if (index <= 0) continue;
+    const key = decodeURIComponent(pair.slice(0, index)).trim().toLowerCase();
+    if (!names.includes(key)) continue;
+    const value = decodeURIComponent(pair.slice(index + 1)).trim();
+    if (value) return value;
+  }
+  return null;
+}
+
 /** بياخد القيمة زي ما جت من الإشعار ويرجّع الوجهة، أو null لو مش معروفة. */
 export function resolveNotificationTarget(raw: unknown): NotificationTarget | null {
   if (typeof raw !== "string") return null;
@@ -85,6 +99,10 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
   if (!value) return null;
   // hokhub://ItemsList?x=1#y  →  itemslist
   value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
+  // الكويري بيتقرا قبل ما نشيله: إشعار البطل الجديد بييجي بالشكل
+  // HeroDetail?heroId=312، وكان بيتحوّل لـ«herodetail» اللي مالوش وجهة،
+  // فالضغط كان بيضيع في صمت.
+  const query = value.split("#")[0].split("?")[1] ?? "";
   value = value.split("?")[0].split("#")[0];
   value = value.replace(/^\/+/, "").replace(/\/+$/, "");
   // «بطل معيّن» / «معدة معيّنة»: الوجهة بتيجي مع معرّف — hero/507 أو item/39
@@ -110,6 +128,23 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
   if (segments.length) value = segments[segments.length - 1];
   const key = value.toLowerCase().replace(/[\s_-]+/g, "");
   const keyWithSpaces = value.toLowerCase();
+  // شاشات التفاصيل اللي بتيجي بمعرّف في الكويري (HeroDetail?heroId=312).
+  if (key === "herodetail" || key === "hero") {
+    const heroId = readQueryParam(query, ["heroid", "id"]);
+    if (heroId) return { kind: "stack", route: "HeroDetail", params: { heroId } };
+    // من غير معرّف: القايمة أنفع من شاشة فاضية.
+    return { kind: "stack", route: "HeroesList" };
+  }
+  if (key === "equipmentdetail" || key === "itemdetail") {
+    const itemId = readQueryParam(query, ["itemid", "equipmentid", "id"]);
+    if (itemId) return { kind: "stack", route: "EquipmentDetail", params: { itemId } };
+    return { kind: "stack", route: "ItemsList" };
+  }
+  if (key === "teamdetail") {
+    const teamId = readQueryParam(query, ["teamid", "id"]);
+    if (teamId) return { kind: "stack", route: "TeamDetail", params: { teamId } };
+    return { kind: "tab", route: "الفرق" };
+  }
   for (const entry of ENTRIES) {
     for (const alias of entry.aliases) {
       if (alias.toLowerCase().replace(/[\s_-]+/g, "") === key) return entry.target;

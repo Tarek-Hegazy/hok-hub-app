@@ -9,7 +9,7 @@ import {
   useNavigationContainerRef,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
 import { clearProfile, fetchProfile, loadCachedProfile } from "../store/slices/profileSlice";
 import { setSession } from "../store/slices/authSlice";
@@ -80,6 +80,8 @@ const createBannedStyles = (theme: ThemeColors) =>
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";
 import { NotificationTap, initializePushNotifications } from "../services/pushNotifications";
+import { fetchHeroDetail, fetchHeroes } from "../store/slices/heroesSlice";
+import { showAppAlert } from "../lib/appAlert";
 import { scheduleDailyReminder } from "../services/dailyReminder";
 import { localizedText } from "../components/heroes/heroData";
 import { setResuming } from "../lib/connectionPillState";
@@ -241,22 +243,75 @@ export default function RootNavigator() {
   // ضغطة على الإشعار: بنفتح الوجهة اللي الإشعار حددها — تاب كانت أو شاشة في
   // الـStack. قبل كده كان بيقبل «Community» بس، وأي وجهة تانية (زي المعدات)
   // كانت بتضيع في صمت.
+  const store = useStore<RootState>();
+
+  // البطل موجود عند المستخدم محليًا؟ (قايمة أو تفاصيل متخزنة)
+  const heroIsLocal = useCallback(
+    (heroId: string) => {
+      const state = store.getState();
+      const list = state.heroes?.data ?? [];
+      if (list.some((hero) => String(hero.id) === heroId)) return true;
+      return Boolean(state.heroes?.details?.[heroId]);
+    },
+    [store],
+  );
+
   const handleNotificationTap = useCallback(
     (tap: NotificationTap) => {
       if (!tap.target) return;
-      if (tap.target.kind === "tab") {
+
+      const openTarget = () => {
+        if (!tap.target) return;
+        if (tap.target.kind === "tab") {
+          navigationRef.navigate("MainApp", {
+            screen: "Tabs",
+            params: { screen: tap.target.route, params: tap.params },
+          } as never);
+          return;
+        }
         navigationRef.navigate("MainApp", {
-          screen: "Tabs",
-          params: { screen: tap.target.route, params: tap.params },
+          screen: tap.target.route,
+          params: tap.params,
         } as never);
+      };
+
+      // إشعار «بطل جديد»: اللي لسه ما عملش سحب مش عنده البطل محليًا، وكان
+      // الضغط بيفتح صفحة فاضية. دلوقتي بنجيب بياناته الأول، ولو مش موجود
+      // بنعمل مزامنة للقايمة، ولو برضه مش موجود بنفتح قايمة الأبطال مع رسالة.
+      const heroId =
+        tap.target.route === "HeroDetail" ? String(tap.params?.heroId ?? "").trim() : "";
+      if (!heroId || heroIsLocal(heroId)) {
+        openTarget();
         return;
       }
-      navigationRef.navigate("MainApp", {
-        screen: tap.target.route,
-        params: tap.params,
-      } as never);
+
+      void (async () => {
+        try {
+          await dispatch(fetchHeroDetail(heroId)).unwrap();
+        } catch {
+          // الشبكة وقعت أو البطل مش على السيرفر — بنكمّل على الخطوة اللي بعدها.
+        }
+        if (heroIsLocal(heroId)) {
+          openTarget();
+          return;
+        }
+        try {
+          await dispatch(fetchHeroes(null)).unwrap();
+        } catch {
+          // نفس الحكاية: بنكمّل للبديل بدل ما الضغط يضيع في صمت.
+        }
+        if (heroIsLocal(heroId)) {
+          openTarget();
+          return;
+        }
+        navigationRef.navigate("MainApp", { screen: "HeroesList" } as never);
+        showAppAlert(
+          "فيه بطل جديد",
+          "البطل ده نزل في تحديث بيانات اللعبة. اسحب قايمة الأبطال لتحت عشان تحدّثها وتلاقيه.",
+        );
+      })();
     },
-    [navigationRef],
+    [dispatch, heroIsLocal, navigationRef],
   );
 
   useEffect(() => {

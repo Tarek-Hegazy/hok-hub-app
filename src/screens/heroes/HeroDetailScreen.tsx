@@ -93,6 +93,10 @@ export default function HeroDetailScreen() {
   useEffect(() => {
     if (!hero && heroesStatus !== "loading" && !fetchedHeroIds.current.has(String(heroId))) {
       fetchedHeroIds.current.add(String(heroId));
+      // البطل ممكن يكون نازل على السيرفر والقايمة المحلية قديمة (نسخة
+      // الداتاسيت ما اتغيرتش)، فبنجيبه بالمعرّف مباشرة بدل ما الصفحة تفضل
+      // فاضية — ده اللي كان بيحصل مع ضغط إشعار «بطل جديد».
+      void dispatch(fetchHeroDetail(String(heroId)));
       void dispatch(fetchHeroes(null));
     }
   }, [dispatch, hero, heroesStatus, heroId]);
