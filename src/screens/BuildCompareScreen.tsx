@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import PageHeader from "../components/shared/PageHeader";
@@ -88,6 +88,14 @@ function AdviceLine({
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  // مقاس الخانة محسوب من عرض الشاشة نفسه، مش نسبة: النسبة كانت بتطلع
+  // ٩٣٪ + المسافات ≈ عرض العمود بالظبط، وأي تقريب بيرجّعها لـ٢ في السطر.
+  const { width: screenWidth } = useWindowDimensions();
+  const SCREEN_PADDING = 15;
+  const COLUMN_GAP = 12;
+  const SLOT_GAP = 6;
+  const columnWidth = (screenWidth - SCREEN_PADDING * 2 - COLUMN_GAP) / 2;
+  const SLOT_SIZE = Math.floor((columnWidth - SLOT_GAP * 2) / 3);
   // مفيش داتا مدمجة: الكاش المحلي (بإصداره) بيعرض فورًا، والسيرفر بيحدّثه لو
   // الإصدار اتغيّر.
   const [items, setItems] = useState<Item[]>([]);
@@ -257,7 +265,14 @@ export default function BuildCompareScreen() {
       >
         {title}
       </Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "flex-start" }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: SLOT_GAP,
+          justifyContent: "flex-start",
+        }}
+      >
         {build.map((item, i) => (
           // خانة فاضية = إجراء مش رسالة: «+» واضحة بتفتح بيكر المعدات.
           <TouchableOpacity
@@ -270,10 +285,8 @@ export default function BuildCompareScreen() {
             accessibilityRole="button"
             accessibilityLabel={item ? "تغيير المعدة" : "إضافة معدة"}
             style={{
-              // نسبة من عرض العمود مش رقم ثابت: ٣ في السطر على أي شاشة،
-              // صغيرة كانت أو كبيرة.
-              width: "31%",
-              aspectRatio: 1,
+              width: SLOT_SIZE,
+              height: SLOT_SIZE,
               borderRadius: RADIUS.md,
               borderWidth: item ? BORDER.hairline : BORDER.control,
               borderStyle: item ? "solid" : "dashed",
@@ -441,8 +454,14 @@ export default function BuildCompareScreen() {
       ];
 
   return (
-    <ScreenContainer>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 15, paddingTop: 0, paddingBottom: 28 }}>
+    <ScreenContainer edges={["left", "right", "bottom"]}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_PADDING,
+          paddingTop: 2,
+          paddingBottom: 28,
+        }}
+      >
         <View style={{ flexDirection: "row-reverse", gap: 12 }}>
           {slots(a, "a", "البيلد الأول")}
           {slots(b, "b", "البيلد الثاني")}

@@ -12,7 +12,11 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseClient";
 
 export type InternetStatus = "online" | "offline" | "server-error";
 
-const PROBE_TIMEOUT_MS = 4000;
+// ٤ ثواني كانت قصيرة على شبكة موبايل باردة (DNS + TLS + أول طلب)، وكانت
+// بتخلي الفحص يقول «أوفلاين» والنت شغال.
+const PROBE_TIMEOUT_MS = 7000;
+// مسافة صغيرة بين محاولة وأخواتها لما الفحص يفشل — بنأكد قبل ما نحكم.
+const CONFIRM_DELAY_MS = 1200;
 // أقل مسافة بين فحصين متتاليين (مش بنفحص كل ثانية).
 const MIN_GAP_MS = 5000;
 
@@ -66,12 +70,20 @@ export function checkInternet(force = false): Promise<InternetStatus> {
     return Promise.resolve(lastStatus);
   }
   lastProbeAt = now;
-  inFlight = runProbe().then((status) => {
+  inFlight = (async () => {
+    // فشل واحد مش دليل: طلب واحد بيفشل عادي على شبكة بتتقطع لحظة (تبديل
+    // واي فاي/داتا، أول طلب بعد الإقلاع، تايم آوت عابر). بنأكد بمحاولة
+    // تانية قبل ما نعلن «مفيش نت» — عشان البانر الأحمر ما يطلعش والنت شغال.
+    let status = await runProbe();
+    if (status === "offline") {
+      await new Promise((resolve) => setTimeout(resolve, CONFIRM_DELAY_MS));
+      status = await runProbe();
+    }
     inFlight = null;
     lastStatus = status;
     emit(status);
     return status;
-  });
+  })();
   return inFlight;
 }
 

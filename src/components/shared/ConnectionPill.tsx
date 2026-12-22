@@ -23,6 +23,7 @@ import { APP_FONT } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { isServerDegraded, runRetry, subscribeNetworkHealth } from "../../lib/networkHealth";
+import { checkInternet } from "../../lib/internetProbe";
 import { getOtaStatus, subscribeOtaStatus, type OtaStatus } from "../../lib/otaUpdate";
 import { emitReconnect } from "../../lib/reconnectBus";
 import { isResuming, subscribeResuming } from "../../lib/connectionPillState";
@@ -169,7 +170,12 @@ export default function ConnectionPill() {
         <Text style={[styles.text, { color: contentColor }]}>{label}</Text>
         {isAlert ? (
           <TouchableOpacity
-            onPress={runRetry}
+            onPress={() => {
+              // «جرّب تاني» لازم يعيد فحص الاتصال نفسه كمان، مش بس يحاول
+              // تحميل الشاشة — قبل كده كان بيسيب الحالة «أوفلاين» زي ما هي.
+              void checkInternet(true);
+              runRetry();
+            }}
             style={[styles.retry, { borderColor: contentColor }]}
             accessibilityRole="button"
             accessibilityLabel="جرّب تاني"

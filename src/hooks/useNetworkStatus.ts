@@ -23,14 +23,15 @@ export const useNetworkStatus = () => {
     });
 
     const unsubscribeNetInfo = NetInfo.addEventListener((state) => {
-      // لو الجهاز نفسه شايل الشبكة، أو الشبكة معلنة إنها مش موصّلة بالإنترنت
-      // — الحالة أوفلاين على طول من غير ما نستنى الفحص.
-      if (state.isConnected === false || state.isInternetReachable === false) {
+      // «الجهاز مالوش شبكة خالص» (طيران/واي فاي مقفول) — دليل كافي، أوفلاين.
+      if (state.isConnected === false) {
         setIsConnected(false);
         return;
       }
-      // متوصل بشبكة: لازم نتحقق إن النت شغال فعلاً.
-      void checkInternet();
+      // «الشبكة موجودة بس NetInfo بيقول مش موصّلة بالإنترنت» — ده مش دليل:
+      // NetInfo بيسأل جوجل، وساعات السؤال ده بيفشل والنت شغال. بنسيب الفحص
+      // الحقيقي (طلب على سوبابيز) هو اللي يحكم.
+      void checkInternet(state.isInternetReachable === false);
     });
 
     const appStateSub = AppState.addEventListener("change", (state) => {
