@@ -349,7 +349,7 @@ export function TierListSkeleton({ rows = 4, perRow }: { rows?: number; perRow?:
             {heroesArray.map((__, h) => (
               <View key={h} style={tierStyles.hero}>
                 <B style={{ width: 52, height: 52, borderRadius: RADIUS.md }} />
-                <B style={{ width: 36, height: 8, marginTop: 5, borderRadius: 4 }} />
+                <B style={{ width: 36, height: 12, marginTop: 3, borderRadius: 4 }} />
               </View>
             ))}
           </View>
