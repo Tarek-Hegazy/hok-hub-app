@@ -298,6 +298,26 @@ async def fetch_hero_details_safe(api: HOKAPI, hero_id: Any, retries: int = 4) -
     return {}
 
 
+
+def arabic_season_name(raw: str, season_id: str = "") -> str:
+    """اسم الموسم بالعربي اللي التطبيق بيستخدمه.
+
+    Camp بيرجّع الاسم الإنجليزي (مثال: "S17" أو "Season 17") والشاشات عربية،
+    فبنحوّله لـ«الموسم 17» بدل ما يظهر "S17" للمستخدم.
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        return f"الموسم {season_id}" if season_id else ""
+    if ARABIC_CHAR_RE.search(raw):
+        return raw
+    match = re.match(r"^(?:S|Season)\s*(\d+)$", raw, re.IGNORECASE)
+    if match:
+        return f"الموسم {match.group(1)}"
+    if season_id:
+        return f"الموسم {season_id}"
+    return raw
+
+
 def log_sync_run(
     supabase: Client,
     *,
@@ -394,7 +414,9 @@ async def sync_all(concurrency: int = 2) -> None:
         # 1. مزامنة جدول hok_feed
         season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
         season_id = str((season_data or {}).get("seasonId") or "")
-        season_name = str((season_data or {}).get("seasonName") or "")
+        season_name = arabic_season_name(
+            str((season_data or {}).get("seasonName") or ""), season_id
+        )
 
         feed_rows = [
             {
@@ -614,10 +636,13 @@ async def check_source() -> None:
         heroes = [to_serializable(h) for h in (heroes_raw or [])]
         seasonal = to_serializable(seasonal_raw) or {}
         season_data = seasonal.get("data") if isinstance(seasonal, dict) else {}
+        raw_season_name = str((season_data or {}).get("seasonName") or "")
+        raw_season_id = str((season_data or {}).get("seasonId") or "")
         report = {
             "heroCount": len(heroes),
-            "seasonId": str((season_data or {}).get("seasonId") or ""),
-            "seasonName": str((season_data or {}).get("seasonName") or ""),
+            "seasonId": raw_season_id,
+            "seasonName": arabic_season_name(raw_season_name, raw_season_id),
+            "seasonNameRaw": raw_season_name,
             "heroes": sorted(
                 str(h.get("heroName") or "") for h in heroes if h.get("heroName")
             ),
