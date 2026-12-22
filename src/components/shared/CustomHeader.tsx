@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AppLogo from "./AppLogo";
@@ -43,6 +43,15 @@ interface CustomHeaderProps {
 /** مسافة زيادة فوق هيدر الرئيسية فقط (مش على باقي الشاشات). */
 const HOME_HEADER_TOP_SPACE = 10;
 
+/**
+ * مساحة تنفس تحت شريط الحالة — محسوبة من ارتفاع الشاشة، مش رقم ثابت:
+ * شاشة طويلة (≥ ٧٨٠) بتاخد ١٢px، والقصيرة ٦px. نفس القيمة على كل شاشة
+ * لأنها جوه الهيدر الموحّد، فمفيش شاشة بتفرق عن التانية.
+ */
+const TALL_SCREEN_MIN_HEIGHT = 780;
+const HEADER_TOP_BREATHING_TALL = 12;
+const HEADER_TOP_BREATHING_SHORT = 6;
+
 export default function CustomHeader({
   title,
 
@@ -57,11 +66,15 @@ export default function CustomHeader({
 }: CustomHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const breathing =
+    windowHeight >= TALL_SCREEN_MIN_HEIGHT ? HEADER_TOP_BREATHING_TALL : HEADER_TOP_BREATHING_SHORT;
   // لما شريط «لا يوجد اتصال» يظهر، هو بيحجز مساحة شريط الحالة — فالهيدر بياخد
   // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
   const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());
   React.useEffect(() => subscribeOfflineBar(setOfflineBar), []);
-  const topPad = Math.round(insets.top * (offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1));
+  const topPad =
+    Math.round(insets.top * (offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1)) + breathing;
 
   const { theme } = useTheme();
 
