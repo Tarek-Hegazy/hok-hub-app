@@ -121,7 +121,9 @@ export function EventsSkeleton({ count = 3 }: { count?: number }) {
   const { theme } = useTheme();
   const rest = Math.max(0, Math.max(1, count) - 1);
   return (
-    <View style={{ paddingHorizontal: 15 }}>
+    // نفس هوامش القايمة الحقيقية بالظبط: paddingHorizontal 15 + paddingTop 12،
+    // عشان مفيش أي قفزة لما المحتوى يوصل.
+    <View style={{ paddingHorizontal: 15, paddingTop: 12 }}>
       {/* الكارت المميّز الحقيقي ٣٢١ = غلاف ١٥٠ + بودي ١٦٩. البودي مبني بنفس
           صفوفه: وصف سطرين (٣٦) + صف الهوية (٩+٣٠) + صف تحت (٦+١٨) + الأزرار (٩+٤٠) + بودنج ٢١. */}
       <View

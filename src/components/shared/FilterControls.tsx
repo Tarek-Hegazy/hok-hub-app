@@ -189,20 +189,20 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     filterRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      paddingHorizontal: 15,
+      paddingHorizontal: 12,
       marginTop: compact ? 6 : 10,
       paddingBottom: compact ? 2 : 10,
     },
     pickerContainer: {
       flex: 1,
-      marginRight: compact ? 8 : 10,
+      marginRight: compact ? 6 : 10,
     },
     mainClearButton: {
       backgroundColor: compact ? "transparent" : theme.background,
       borderRadius: RADIUS.sm,
       borderWidth: compact ? 0 : BORDER.hairline,
       borderColor: theme.goldHairline,
-      width: compact ? 48 : undefined,
+      width: compact ? 40 : undefined,
       padding: compact ? 0 : 8,
       height: compact ? 39 : 45,
       justifyContent: "center",
