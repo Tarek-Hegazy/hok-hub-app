@@ -136,7 +136,7 @@ export default function CustomHeader({
               accessibilityRole="button"
               accessibilityLabel="رجوع"
             >
-              <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+              <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
             </TouchableOpacity>
           ) : null}
           <Text style={styles.pageTitle} numberOfLines={1}>
@@ -184,7 +184,7 @@ export default function CustomHeader({
               accessibilityRole="button"
               accessibilityLabel="رجوع"
             >
-              <Ionicons name="chevron-forward" size={28} color={theme.primary} />
+              <Ionicons name="chevron-forward" size={28} color={theme.primaryFill} />
             </TouchableOpacity>
           ) : null}
         </View>

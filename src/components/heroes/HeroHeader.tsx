@@ -260,7 +260,14 @@ function createStyles(theme: ThemeColors) {
       elevation: 4,
     },
 
-    tierText: { color: theme.primary, fontSize: 20, fontFamily: APP_FONT.bold },
+    tierText: {
+      color: theme.primary,
+      fontSize: 20,
+      lineHeight: 22,
+      includeFontPadding: false,
+      textAlignVertical: "center",
+      fontFamily: APP_FONT.bold,
+    },
 
     heroInfo: {
       flex: 1,

@@ -314,10 +314,16 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       marginRight: 10,
     },
-    badgeText: { fontFamily: APP_FONT.bold, fontSize: 18 },
+    badgeText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 18,
+      lineHeight: 20,
+      includeFontPadding: false,
+      textAlignVertical: "center",
+    },
     rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
     badgeCompact: { width: 26, alignSelf: "center", borderRadius: RADIUS.chip },
-    badgeTextCompact: { fontSize: 13 },
+    badgeTextCompact: { fontSize: 13, lineHeight: 15 },
     stripScroll: { flex: 1 },
     // الشريط الأفقي بيتسحب ناحية الشمال (اتجاه طبيعي) بدل ما يتسحب بالعكس.
     strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 4 },

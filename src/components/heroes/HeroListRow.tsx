@@ -272,6 +272,9 @@ const createStyles = (theme: ThemeColors) =>
 
     tierText: {
       fontSize: 18,
+      lineHeight: 20,
+      includeFontPadding: false,
+      textAlignVertical: "center",
       fontFamily: APP_FONT.bold,
     },
   });

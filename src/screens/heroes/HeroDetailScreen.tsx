@@ -253,7 +253,7 @@ export default function HeroDetailScreen() {
           <Ionicons
             name="chevron-forward-outline"
             size={30}
-            color={theme.primary}
+            color={theme.primaryFill}
             style={styles.backIconShadow}
           />
         </TouchableOpacity>
@@ -272,7 +272,7 @@ export default function HeroDetailScreen() {
           >
             {/* نفس الذهبي في الهيدر المطوي كمان: كان بيبقى أسود/أبيض حسب
                 الوضع، فمكانش فيه ثبات لون (٢٣ ديسمبر). */}
-            <Ionicons name="chevron-forward-outline" size={26} color={theme.primary} />
+            <Ionicons name="chevron-forward-outline" size={26} color={theme.primaryFill} />
           </TouchableOpacity>
 
           <ImageWithFallback
@@ -573,6 +573,12 @@ const createStyles = (theme: ThemeColors) =>
 
     tierMiniText: {
       ...TYPOGRAPHY.bigCaption,
+      // الحرف كان بيتحاذى لتحت في الصندوق: lineHeight ٢٢ لخط ١٢ بيسيب مسافة
+      // أكبر تحت، وAndroid بيضيف font padding. فبنخلي سطر النص بارتفاع الحرف
+      // نفسه وبنقفل الـfont padding — البادينج فوق وتحت بقى متساوي (٢٣ ديسمبر).
+      lineHeight: 14,
+      includeFontPadding: false,
+      textAlignVertical: "center",
     },
     sectionsContainer: {
       paddingHorizontal: 10,

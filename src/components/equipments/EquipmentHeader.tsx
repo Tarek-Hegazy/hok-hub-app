@@ -29,7 +29,7 @@ export default function EquipmentHeader({ item }: Props) {
       {/* الجزء الأيمن: زر الرجوع */}
       <View style={styles.sideContainer}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward-outline" size={24} color={theme.primary} />
+          <Ionicons name="chevron-forward-outline" size={24} color={theme.primaryFill} />
         </TouchableOpacity>
       </View>
 
