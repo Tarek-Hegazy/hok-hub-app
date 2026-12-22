@@ -51,6 +51,12 @@ const PRELOAD_DEADLINE_MS = 240000;
 interface PreloadStep {
   id: string;
   label: string;
+  /**
+   * خطوة أساسية: من غيرها الشاشات الأساسية مش هتشتغل. علم «خلص» بيتكتب لما
+   * الأساسية كلها تنجح بس — خطوة كمالية (صور/تفاصيل/أحداث) تفشل مش بتمنع
+   * العلم، وإلا مصدر واحد متذبذب يخلّي الشاشة ترجع للأبد (٢٣ ديسمبر).
+   */
+  required?: boolean;
   /** onProgress: نسبة تقدّم داخل البند نفسه (٠ إلى ١). */
   run: (dispatch: AppDispatch, onProgress: (fraction: number) => void) => Promise<void>;
 }
@@ -58,6 +64,7 @@ interface PreloadStep {
 const PRELOAD_STEPS: PreloadStep[] = [
   {
     id: "sections",
+    required: true,
     label: "الأقسام — معلومات",
     run: async (dispatch) => {
       await dispatch(fetchSections(null)).unwrap();
@@ -87,6 +94,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
   {
     id: "heroes",
+    required: true,
     label: "الأبطال — معلومات",
     run: async (dispatch) => void (await dispatch(fetchHeroes(null)).unwrap()),
   },
@@ -99,6 +107,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
   {
     id: "equipment",
+    required: true,
     label: "المعدات — معلومات",
     run: async (dispatch) => void (await dispatch(fetchEquipment(null)).unwrap()),
   },
@@ -111,6 +120,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
   {
     id: "spells",
+    required: true,
     label: "التعويذات — معلومات",
     run: async (dispatch) => void (await dispatch(fetchSpells(null)).unwrap()),
   },
@@ -123,6 +133,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
   {
     id: "emblems",
+    required: true,
     label: "الأركانا — معلومات",
     run: async (dispatch) => void (await dispatch(fetchEmblems(null)).unwrap()),
   },
@@ -135,6 +146,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
   {
     id: "talents",
+    required: true,
     label: "الأركانا — تعويذات",
     run: async (dispatch) => {
       void dispatch(fetchTalents(null))
@@ -228,6 +240,27 @@ export default function FirstRunPreload() {
   const startedRef = useRef(false);
   const fade = useRef(new Animated.Value(0)).current;
 
+  const retryOptionalSteps = useCallback(async () => {
+    let done: Record<string, boolean> = {};
+    try {
+      const raw = await AsyncStorage.getItem(FIRST_RUN_STEPS_KEY);
+      if (raw) done = JSON.parse(raw) as Record<string, boolean>;
+    } catch {
+      return;
+    }
+    const pending = PRELOAD_STEPS.filter((step) => !step.required && !done[step.id]);
+    for (const step of pending) {
+      try {
+        await step.run(dispatch, () => undefined);
+        done[step.id] = true;
+        await AsyncStorage.setItem(FIRST_RUN_STEPS_KEY, JSON.stringify(done));
+      } catch {
+        // فشلت تاني: بنقف هنا ونسيبها لفتحة تانية — مفيش لفّة إعادة محاولة.
+        break;
+      }
+    }
+  }, [dispatch]);
+
   const runPreload = useCallback(async () => {
     setPhase("running");
     Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }).start();
@@ -313,8 +346,12 @@ export default function FirstRunPreload() {
       return;
     }
 
-    const allDone = PRELOAD_STEPS.every((step) => done[step.id]);
-    if (allDone) {
+    // شرط العلم: الخطوات الأساسية بس. أي خطوة كمالية فشلت بتتحاول في الخلفية
+    // في فتحة تانية من غير ما الشاشة ترجع.
+    const requiredDone = PRELOAD_STEPS.filter((step) => step.required).every(
+      (step) => done[step.id],
+    );
+    if (requiredDone) {
       try {
         await AsyncStorage.setItem(FIRST_RUN_DONE_KEY, "1");
       } catch {
@@ -341,7 +378,13 @@ export default function FirstRunPreload() {
       } catch {
         doneFlag = null;
       }
-      if (cancelled || doneFlag === "1") return;
+      if (cancelled) return;
+      if (doneFlag === "1") {
+        // التحميل الأول خلص خلاص: مفيش شاشة أبدًا. بس لو فيه خطوة كمالية
+        // كانت فشلت، بنحاول تاني بهدوء في الخلفية — مرة واحدة في الفتحة.
+        void retryOptionalSteps();
+        return;
+      }
       startedRef.current = true;
       void runPreload();
     })();

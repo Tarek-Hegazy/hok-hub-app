@@ -124,7 +124,10 @@ export async function loadVersionedDataset<T>(options: {
   normalize?: (rows: Record<string, unknown>[]) => T[];
 }): Promise<VersionedLoad<T>> {
   if (options.fingerprint === "none") {
-    const rows = await fetchFullRows<T>(options);
+    // مفيش بصمة ولا عدّاد هنا: بننزّل كل مرة ونستبدل، ورد فاضي (200 و[] ) معناه
+    // الجدول فاضي فعلًا — مش فشل. قبل كده كان بيترمي «empty payload» وده كان
+    // بيفشّل خطوة «الأحداث» في أول تشغيل لما مفيش أحداث مفعّلة (٢٣ ديسمبر).
+    const rows = await fetchFullRows<T>(options, 0);
     return { rows, version: null, unchanged: false };
   }
   const probe = options.versionTables?.length

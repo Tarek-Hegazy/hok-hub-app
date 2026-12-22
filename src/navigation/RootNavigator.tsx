@@ -30,7 +30,9 @@ import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
 import { setCurrentScreen } from "../lib/errorLog";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { readLastRoute, saveLastRoute } from "../lib/lastRoute";
+import { FIRST_RUN_DONE_KEY } from "../components/shared/FirstRunPreload";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../context/ThemeContext";
@@ -413,7 +415,18 @@ export default function RootNavigator() {
   useEffect(() => {
     if (!navigationReady || restoredRoute.current) return;
     restoredRoute.current = true;
-    void readLastRoute().then((saved) => {
+    void (async () => {
+      // أول تشغيل: مفيش «شاشة سابقة» أصلًا، والمطلوب إن التحميل الأول يخلّص
+      // ويوصل على الرئيسية نضيفة. الاستعادة تبقى للـreload في الاستخدام
+      // العادي بس (طلب طارق ٢٣ ديسمبر).
+      let firstRunDone: string | null = null;
+      try {
+        firstRunDone = await AsyncStorage.getItem(FIRST_RUN_DONE_KEY);
+      } catch {
+        firstRunDone = null;
+      }
+      if (firstRunDone !== "1") return;
+      const saved = await readLastRoute();
       if (!saved) return;
       const current = navigationRef.getCurrentRoute?.();
       // مابنسترجعش لو المستخدم بدأ يتنقل بنفسه.
@@ -432,7 +445,7 @@ export default function RootNavigator() {
         screen: saved.name,
         params: saved.params,
       } as never);
-    });
+    })();
   }, [navigationReady]);
 
   // قيمة ثابتة عشان الإيفكت ميعتمدش على كائن الـsession اللي بيتغيّر مع كل تجديد توكن.
