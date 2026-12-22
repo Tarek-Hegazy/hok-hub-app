@@ -9,6 +9,7 @@ import type { Hero } from "../../store/slices/heroesSlice";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes } from "../../store/slices/heroesSlice";
 import LoadErrorState from "../../components/shared/LoadErrorState";
+import { TierListSkeleton } from "../../components/shared/ScreenSkeletons";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import CustomPicker from "../../components/shared/CustomPicker";
@@ -169,6 +170,9 @@ export default function TierListScreen() {
           onRetry={() => void dispatch(fetchHeroes(null))}
         />
       ) : null}
+      {/* الشاشة كانت بتفضل فاضية تحت الفلاتر لحد ما الـ١٣١ صورة تنزل.
+          السكلتون بيرسم نفس الصفوف بمقاساتها فمفيش قفزة عند الوصول. */}
+      {heroes.length === 0 && heroesStatus !== "failed" ? <TierListSkeleton /> : null}
       {shownTiers.map(({ tier, list }) => {
         return (
           <View key={tier} style={[styles.row, compact && styles.rowCompact]}>

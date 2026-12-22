@@ -319,3 +319,50 @@ const styles = StyleSheet.create({
     writingDirection: "rtl",
   },
 });
+
+/**
+ * سكلتون تير ليست. كل بلوك بيرسم نفس مقاسات الصف الحقيقي بالظبط
+ * (كارت surface + بوردر + padding ١٠، بادج ٤٠، صورة ٥٢×٥٢ وسطر اسم ١٠px)
+ * فالصفوف ما بتتحركش لما الأبطال توصل — بيحلّ محلّها نفس الشكل.
+ */
+export function TierListSkeleton({ rows = 4, perRow = 8 }: { rows?: number; perRow?: number }) {
+  const { theme } = useTheme();
+  const rowsArray = Array.from({ length: rows });
+  const heroesArray = Array.from({ length: perRow });
+  return (
+    <View>
+      {rowsArray.map((_, r) => (
+        <View
+          key={r}
+          style={[
+            tierStyles.row,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <B style={{ width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip }} />
+          <View style={tierStyles.grid}>
+            {heroesArray.map((__, h) => (
+              <View key={h} style={tierStyles.hero}>
+                <B style={{ width: 52, height: 52, borderRadius: RADIUS.md }} />
+                <B style={{ width: 36, height: 8, marginTop: 5, borderRadius: 4 }} />
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const tierStyles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 12,
+    borderRadius: RADIUS.card,
+    borderWidth: 1,
+    padding: 10,
+  },
+  grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+  hero: { width: 56, alignItems: "center" },
+});
