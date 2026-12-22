@@ -9,11 +9,11 @@
 // حالة قاعدة البيانات (اتأكدت من `supabase/schema/0008_triggers.sql`، وهو
 // تصدير حقيقي لتعريفات pg_get_triggerdef من القاعدة، ومن بيانات حقيقية):
 // - فيه trigger بيحدّث updated_at على UPDATE في: equipment · spells · talents ·
-//   emblems · heroes · sections · carousel_items · charge_offers. يعني أي تعديل
+//   emblems · heroes · sections · carousel_items. يعني أي تعديل
 //   من لوحة Supabase على الجداول دي بيحرّك البصمة، والتغيير بيوصل.
 // - مفيش trigger على: hok_feed · hok_ranks · redeem_codes · home_sections ·
-//   hero_content_overrides، وapp_promotions وpayment_options مفيهمش عمود
-//   updated_at أصلًا. الجداول دي بتتنزّل كل مرة وتتستبدل (fingerprint: "none")
+//   hero_content_overrides، وapp_promotions مفيهمش عمود updated_at أصلًا.
+//   الجداول دي بتتنزّل كل مرة وتتستبدل (fingerprint: "none")
 //   عشان أي تغيير يوصل حتى من غير trigger.
 //
 // الكاش المحلي بيبقى مغلّف بصيغة { v, rows }: الإصدار جنب الداتا نفسها، عشان

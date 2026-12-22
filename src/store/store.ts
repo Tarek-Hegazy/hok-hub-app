@@ -28,8 +28,6 @@ import onboardingReducer from "./slices/onboardingSlice";
 import videoViewsReducer from "./slices/videoViewsSlice"; // استيراد
 import sectionViewsReducer from "./slices/sectionViewsSlice";
 import eventsReducer from "./slices/eventsSlice"; // ✨ استيراد
-import paymentOptionsReducer from "./slices/paymentOptionsSlice";
-import chargeOffersReducer from "./slices/chargeOffersSlice";
 import carouselReducer from "./slices/carouselSlice"; // ✨ استيراد
 import ranksReducer from "./slices/ranksSlice";
 import { hydrateHeroDetails } from "./slices/heroesSlice";
@@ -75,8 +73,6 @@ const persistConfig = {
     "videoViews", // ✨ أضف هذا السطر فقط ✨
     "sectionViews",
     "events",
-    "paymentOptions",
-    "chargeOffers",
     "carousel",
     "hokFeed",
   ],
@@ -98,8 +94,6 @@ const rootReducer = combineReducers({
   videoViews: videoViewsReducer, // ✅ إضافة
   sectionViews: sectionViewsReducer, // ✅ إضافة
   events: eventsReducer, // ✨ إضافة
-  paymentOptions: paymentOptionsReducer,
-  chargeOffers: chargeOffersReducer,
   carousel: carouselReducer,
   ranks: ranksReducer,
   hokFeed: hokFeedReducer,

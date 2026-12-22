@@ -111,8 +111,6 @@ import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import ToastHost from "./src/components/shared/ToastHost";
 import ImageConfirmProvider from "./src/components/shared/ImageConfirmProvider";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
-import { fetchAllPaymentOptions } from "./src/store/slices/paymentOptionsSlice";
-import { fetchAllChargeOffers } from "./src/store/slices/chargeOffersSlice";
 
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
@@ -247,32 +245,7 @@ function RealtimeManager() {
           .subscribe(),
       );
 
-      allChannels.push(
-        supabase
-          .channel("public:payment_options")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "payment_options" },
-            (_payload) => {
-              dispatch(fetchAllPaymentOptions());
-            },
-          )
-          .subscribe(),
-      );
 
-      // عروض الشحن
-      allChannels.push(
-        supabase
-          .channel("public:charge_offers")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "charge_offers" },
-            (_payload) => {
-              dispatch(fetchAllChargeOffers());
-            },
-          )
-          .subscribe(),
-      );
     };
 
     setupRealtime();
@@ -317,8 +290,6 @@ function AppContent() {
     // OTA تملّي الكاش من غير ما المستخدم يفتح الشاشات بنفسه.
     void runStartupPrewarm(dispatch, isConnected);
     dispatch(fetchActiveEvents()); // ✨ إضافة
-    dispatch(fetchAllPaymentOptions());
-    dispatch(fetchAllChargeOffers());
     // isConnected جزء من المنطق (الـprewarm بيستنى الاتصال)، فبيتسجّل هنا.
   }, [dispatch, isConnected]);
 
