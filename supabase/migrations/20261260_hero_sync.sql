@@ -81,4 +81,5 @@ begin
 end;
 $function$;
 
+revoke all on function public.admin_request_sync() from public, anon;
 grant execute on function public.admin_request_sync() to authenticated;

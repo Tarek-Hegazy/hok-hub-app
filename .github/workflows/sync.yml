@@ -13,9 +13,6 @@
 name: Hero data sync (Camp)
 
 on:
-  push:
-    branches: [claude/camp-weekly-sync]
-    paths: ["sync/**", ".github/workflows/sync.yml"]
   schedule:
     - cron: "0 4 * * 1"
   workflow_dispatch:
