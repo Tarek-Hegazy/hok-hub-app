@@ -613,15 +613,23 @@ export default function TeamsScreen() {
                     ? item.needed_roles
                     : TEAM_ROLES.map((r) => r.key)
                   ).map((r) => (
-                    <Text
+                    <View
                       key={r}
                       style={[
                         styles.roleChip,
                         item.needed_roles.length ? styles.roleChipWant : null,
                       ]}
                     >
-                      {roleLabel(r)}
-                    </Text>
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.roleChipText,
+                          item.needed_roles.length ? styles.roleChipTextWant : null,
+                        ]}
+                      >
+                        {roleLabel(r)}
+                      </Text>
+                    </View>
                   ))}
                 </View>
                 <View style={styles.cardFoot}>
@@ -1064,18 +1072,27 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     rolesRow: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, marginTop: 7 },
+    // بادج الدور: صندوق (View) حوالين نص — مش Text بحواف. الشكل بقى واحد في
+    // اللايت والدارك، وارتفاعه بيتبع النص نفسه فبيفضل سطر واحد pill لو الجهاز
+    // مكبّر الخط (مفيش lineHeight ثابت ولا ارتفاع ثابت).
     roleChip: {
-      fontSize: TYPE.caption,
-      lineHeight: 18,
-      paddingHorizontal: 7,
-      borderRadius: 5,
-      overflow: "hidden",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      // خلفية مصمتة بدون أي إطار: في الدارك كان الإطار الرفيع هو اللي بيخلي
+      // الشكل «صندوق مفرّغ» مختلف عن اللايت.
+      backgroundColor: theme.badgeBackground,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    roleChipText: {
+      fontSize: 11.5,
       fontFamily: APP_FONT.semibold,
       color: theme.textSecondary,
-      backgroundColor: theme.surfaceElevated,
-      borderWidth: 1,
-      borderColor: theme.border,
+      writingDirection: "rtl",
+      textAlign: "center",
     },
+    roleChipTextWant: { color: theme.primary },
     mineText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.primary },
     joinButton: {
       height: 28,
@@ -1224,9 +1241,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     metaSep: { fontSize: TYPE.caption, color: theme.textMuted },
     roleChipWant: {
-      color: theme.primary,
-      backgroundColor: theme.primaryFill + "1A",
-      borderColor: theme.primary + "52",
+      backgroundColor: theme.primaryFill + "26",
     },
     cardFoot: {
       flexDirection: "row-reverse",

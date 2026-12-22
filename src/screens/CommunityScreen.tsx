@@ -1056,7 +1056,8 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     archiveFilterActive: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
     archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     archiveFilterTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
-    list: { paddingHorizontal: 15, paddingBottom: bottom + 90 },
+    // مسافة فوق أول بوست عشان مايلزقش في خط الفاصل تحت الهيدر.
+    list: { paddingHorizontal: 15, paddingTop: 12, paddingBottom: bottom + 90 },
     empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
     emptyTitle: { ...TYPOGRAPHY.body, color: theme.textSecondary },
     managerActions: { flexDirection: "row-reverse", gap: 12 },

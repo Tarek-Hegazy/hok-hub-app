@@ -415,7 +415,13 @@ export default function ContactScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    content: { padding: SPACING.lg, gap: SPACING.sm },
+    // نفس فراغ باقي الشاشات (أكواد الاسترداد/المعدات/التعويذات): ٨ فوق.
+    content: {
+      paddingHorizontal: SPACING.lg,
+      paddingTop: SPACING.sm,
+      paddingBottom: SPACING.lg,
+      gap: SPACING.sm,
+    },
     devCard: {
       flexDirection: "row-reverse",
       alignItems: "center",

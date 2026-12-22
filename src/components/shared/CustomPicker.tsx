@@ -89,7 +89,12 @@ export default function CustomPicker({
           ) : null}
           <Text style={styles.pickerButtonText}>{selectedLabel}</Text>
         </View>
-        <Ionicons name="chevron-down" size={20} color={theme.primary} />
+        <Ionicons
+          name="chevron-down"
+          size={20}
+          color={theme.primary}
+          style={styles.pickerChevron}
+        />
       </TouchableOpacity>
 
       <ToastAwareModal
@@ -214,6 +219,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       height: compact ? 39 : 45,
       flex: 1,
     },
+    pickerChevron: { marginStart: 8 },
     pickerButtonRight: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -223,6 +229,11 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
     pickerButtonText: {
       ...TYPOGRAPHY.caption,
       color: theme.textPrimary,
+      // النص ياخد باقي المساحة ويتحاذى يمين: يبقى لازق في أيقونة الفلتر
+      // ويسيب فراغ واضح قبل سهم القايمة.
+      flex: 1,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     overlay: {
       flex: 1,

@@ -162,6 +162,10 @@ const createStyles = (theme: ThemeColors) =>
       width: "100%",
       maxWidth: 440,
       maxHeight: "88%",
+      // عمود صريح + flexShrink على الكارت: من غير كده المحتوى الطويل بيطلع
+      // بره الحد وبيتقص بـoverflow من غير ما يبقى قابل للسكرول.
+      flexDirection: "column",
+      flexShrink: 1,
       backgroundColor: theme.background,
       borderRadius: 20,
       borderWidth: 1,
@@ -187,7 +191,8 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.goldHairline,
     },
-    scroll: { flexGrow: 0, flexShrink: 1 },
+    // minHeight: 0 ضروري على الويب عشان الـScrollView ياخد ارتفاع محدود ويسكرول.
+    scroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
     // paddingBottom أكبر عشان آخر كارت مايلزقش في حد المودال.
     scrollContent: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 40 },
     header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
