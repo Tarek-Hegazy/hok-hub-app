@@ -225,9 +225,10 @@ export default function HeroDetailScreen() {
       blurRadius={0}
       edges={["left", "right", "bottom"]}
     >
+      {/* ستاتس بار صلب بلون خلفية الثيم — مفيش صورة وراه ولا شفافية. */}
       <StatusBar
-        translucent
-        backgroundColor="transparent"
+        translucent={false}
+        backgroundColor={theme.background}
         barStyle={
           hero.full_image_url || hero.image_url
             ? "light-content"

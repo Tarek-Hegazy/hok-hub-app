@@ -98,7 +98,11 @@ export default function StackNavigator() {
             contentStyle: { backgroundColor: theme.background },
             header: (props: NativeStackHeaderProps) => {
               const title = props.options.title;
-              const canGoBack = props.navigation.canGoBack();
+              // الهوم جذر التنقل: مفيش سهم رجوع عليه أبدًا — لا في أول فريمات
+              // الفتح ولا بعد ما الستاك يتغيّر. before كنا بنسأل canGoBack وقت
+              // الرسم، فأول لحظة بعد فتح شاشة كان السهم بيظهر على الهيدر.
+              const isRootScreen = props.route.name === "Tabs";
+              const canGoBack = isRootScreen ? false : props.navigation.canGoBack();
               return (
                 <CustomHeader
                   title={title}
