@@ -13,8 +13,13 @@
 name: Hero data sync (Camp)
 
 on:
+  # أول ما الفرع يتدمج في main بيتشغل سحب فوري (وبيثبت إن الأسرار مظبوطة).
+  push:
+    branches: [main]
+    paths: ["sync/**", ".github/workflows/sync.yml"]
+  # وبعد كده كل ثلاثاء 04:00 UTC (06:00 القاهرة) — غالبية الإصدارات بتنزل الثلاثاء.
   schedule:
-    - cron: "0 4 * * 1"
+    - cron: "0 4 * * 2"
   workflow_dispatch:
     inputs:
       reason:
