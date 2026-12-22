@@ -84,7 +84,7 @@ const BAKED_SLIDES = [
   {
     id: "season-updates",
     image: require("../../assets/images/carousel/slide1_updates.webp"),
-    badge: "موسم 16",
+    badge: "",
     cta: "استكشف الآن",
     target: "Updates",
   },

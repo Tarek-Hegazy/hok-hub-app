@@ -316,7 +316,7 @@ export default function AdminCarouselScreen() {
             value={draft.badge_text ?? ""}
             onChangeText={(value) => setDraft({ ...draft, badge_text: value })}
             style={styles.input}
-            placeholder="موسم 16"
+            placeholder="شارة اختيارية"
             placeholderTextColor={theme.textMuted}
             maxLength={24}
           />

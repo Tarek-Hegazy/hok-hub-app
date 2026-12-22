@@ -161,7 +161,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="TierList"
             component={TierListScreen}
-            options={{ title: "تير ليست موسم 16" }}
+            options={{ title: "تير ليست الموسم" }}
           />
           <Stack.Screen
             name="RedeemCodes"
