@@ -66,18 +66,9 @@ export default function HeroSkillsSection({ skills }: Props) {
       if (skill.isUlt || skill.skillType === "ultimate") return 800;
       return skill.skillIndex ?? 0;
     };
-    // ١٢ بطل في الداتا عندهم نفس طقم المهارات مكرر (لي شين ١٥ بدل ٥)، فالصف
-    // كان بيعرض «مهارة ١» مرتين و«مهارة ٢» مرتين. بنشيل التكرار برقم المهارة
-    // ونفضّل النسخة الأغنى (اسم + فيديو) قبل الترتيب.
-    const richness = (skill: ReturnType<typeof getHeroSkills>[number]) =>
-      (skill.name ? 1 : 0) + (skill.skillVideo || skill.defaultSkillVideo ? 2 : 0);
-    const unique = new Map<string, ReturnType<typeof getHeroSkills>[number]>();
-    for (const skill of getHeroSkills(skills)) {
-      const key = String(skill.skillIndex ?? skill.skillId ?? skill.id ?? unique.size);
-      const existing = unique.get(key);
-      if (!existing || richness(skill) > richness(existing)) unique.set(key, skill);
-    }
-    return Array.from(unique.values()).sort((a, b) => rank(a) - rank(b));
+    return getHeroSkills(skills)
+      .slice()
+      .sort((a, b) => rank(a) - rank(b));
   }, [skills]);
   const tabsScrollRef = useRef<ScrollView>(null);
   const skillListKey = normalizedSkills
