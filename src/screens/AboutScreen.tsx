@@ -4,7 +4,7 @@
 // وبعده أقسام مطوية (CollapsibleSection) كل واحد سؤال بيفهمه المستخدم: إيه
 // اللي بيتنزّل على جهازه، إيه اللي محتاج نت، وإزاي يبلّغ عن حاجة غلط.
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import * as Updates from "expo-updates";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,12 +20,30 @@ import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
 import { LAST_UPDATE_NAME } from "../lib/releaseNotes";
+import { getLastUpdateCheckAt } from "../lib/otaUpdate";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
 // 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.
 // الرقم من النسخة المثبتة نفسها (expo-application) ولو مش متاحة بنرجع لإعدادات
 // البندل — عشان ما نعرضش رقم قديم زي 1.0.1 على نسخة 1.0.3.
 const APP_VERSION = nativeVersion ?? Constants.expoConfig?.version ?? "—";
+
+/**
+ * أول ٨ حروف من update id بتاع expo-updates — دليل حقيقي على النسخة اللي
+ * شغالة فعلًا. null معناها باندل مدمج في الـAPK (فتحة أولى أو نسخة dev).
+ */
+const UPDATE_ID = Updates.updateId ? Updates.updateId.slice(0, 8) : null;
+
+/** وقت آخر فحص بشكل مقروء: «٢:٢٨ م» أو «لسه ما حصلش». */
+function formatCheckTime(ms: number | null): string {
+  if (!ms) return "لسه ما حصلش";
+  const date = new Date(ms);
+  const hours24 = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const suffix = hours24 < 12 ? "ص" : "م";
+  const hours = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${hours}:${minutes} ${suffix}`;
+}
 
 // الروابط القانونية كانت شاشات موجودة بس مفيش طريق ليها من هنا، فالصفحة دي
 // بقت المدخل الطبيعي لها.
@@ -146,6 +164,11 @@ export default function AboutScreen() {
   const [updateState, setUpdateState] = useState<
     "idle" | "checking" | "downloading" | "uptodate" | "error"
   >("idle");
+  // وقت آخر فحص — بيتقري من نفس المفتاح اللي دورة التحديث بتكتبه.
+  const [lastCheckAt, setLastCheckAt] = useState<number | null>(null);
+  useEffect(() => {
+    void getLastUpdateCheckAt().then(setLastCheckAt);
+  }, []);
 
   const checkForUpdate = async () => {
     if (Platform.OS === "web" || !Updates.isEnabled) {
@@ -225,6 +248,14 @@ export default function AboutScreen() {
                 وهو المطلوب: اسم وصفي بدل رقم. */}
             <Text style={styles.lastUpdate} numberOfLines={2}>
               آخر تحديث: {LAST_UPDATE_NAME}
+            </Text>
+            {/* دليل النسخة الحقيقية: أول ٨ حروف من update id بتاع expo-updates،
+                وسطر آخر فحص. الاتنين بيتغيّروا لوحدهم مع كل نشرة. */}
+            <Text style={styles.buildLine} numberOfLines={1}>
+              النسخة: {UPDATE_ID ?? "المدمجة"}
+            </Text>
+            <Text style={styles.buildLine} numberOfLines={1}>
+              آخر فحص: {formatCheckTime(lastCheckAt)}
             </Text>
             <TouchableOpacity
               style={styles.updateButton}
@@ -371,6 +402,17 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: 2,
+    },
+
+    // سطور النسخة: أصغر شوية من «آخر تحديث» وبتبان تحتيه على طول.
+    buildLine: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption - 1,
+      lineHeight: 16,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginTop: 1,
     },
     trialPill: {
       paddingHorizontal: 8,

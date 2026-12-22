@@ -95,6 +95,12 @@ async function stampCheck(): Promise<void> {
   }
 }
 
+/** وقت آخر فحص للتحديثات (ms) — null لو لسه ما حصلش فحص. */
+export async function getLastUpdateCheckAt(): Promise<number | null> {
+  const at = await lastCheckAt();
+  return at > 0 ? at : null;
+}
+
 /**
  * بيرجّع التطبيق للتحديث الجديد. بيتنادى بس لما يكون فيه تحديث متحمّل فعلًا.
  */
