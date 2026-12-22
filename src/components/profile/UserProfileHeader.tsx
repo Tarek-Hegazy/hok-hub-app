@@ -129,13 +129,8 @@ export default function UserProfileHeader({
           {/* These sit on artwork, so they darken in both modes: the band reads
               the same on a bright default art and on a dark one, and the
               identity row always lands on the dark part of the gradient. */}
-          {/* شريط ١٠px بلون خلفية الثيم بيتلاشى لشفاف: بيدوّب حافة البانر
-              في الستاتس بار من غير أي تغميق على الصورة. */}
-          <LinearGradient
-            pointerEvents="none"
-            colors={[theme.background, colorWithAlpha(theme.background, 0)]}
-            style={styles.topScrim}
-          />
+          {/* خط ١px بلون الثيم بس — مفيش أي تدريج أو تغميق على الصورة. */}
+          <View pointerEvents="none" style={styles.topScrim} />
           <LinearGradient
             pointerEvents="none"
             colors={["transparent", "rgba(0,0,0,0.34)", "rgba(0,0,0,0.76)"]}
@@ -263,7 +258,8 @@ const createStyles = (theme: ThemeColors, bandHeight: number) =>
       left: 0,
       right: 0,
       top: 0,
-      height: IMAGE_TOP_FADE,
+      height: 1,
+      backgroundColor: theme.background,
     },
     identityScrim: {
       position: "absolute",

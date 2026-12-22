@@ -5,6 +5,7 @@ import { userErrorMessage } from "../lib/userMessages";
 import { View, Text, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import { StatusBar } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { RootState, AppDispatch } from "../store/store";
 import { TAB_BAR_HEIGHT } from "../theme/layout";
@@ -65,7 +66,7 @@ const GUEST_PROFILE: Profile = {
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>(); // ✨ أضف هذا السطر هنا
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
   const isConnected = useNetworkStatus(); // ٣
@@ -347,6 +348,12 @@ export default function ProfileScreen() {
 
   return (
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
+      {/* أيقونات الستاتس بار حسب الثيم — كانت أبيض على اللايت فمش باينة. */}
+      <StatusBar
+        translucent={false}
+        backgroundColor={theme.background}
+        barStyle={mode === "dark" ? "light-content" : "dark-content"}
+      />
       <View style={styles.container}>
         <UserProfileHeader
           profile={profile ?? GUEST_PROFILE}

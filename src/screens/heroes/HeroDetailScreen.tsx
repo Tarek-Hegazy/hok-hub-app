@@ -229,13 +229,8 @@ export default function HeroDetailScreen() {
       <StatusBar
         translucent={false}
         backgroundColor={theme.background}
-        barStyle={
-          hero.full_image_url || hero.image_url
-            ? "light-content"
-            : mode === "dark"
-              ? "light-content"
-              : "dark-content"
-        }
+        // أيقونات الستاتس بار حسب الثيم: فاتحة على الدارك، غامقة على اللايت.
+        barStyle={mode === "dark" ? "light-content" : "dark-content"}
       />
       <Animated.View
         pointerEvents={headerCollapsed ? "none" : "auto"}

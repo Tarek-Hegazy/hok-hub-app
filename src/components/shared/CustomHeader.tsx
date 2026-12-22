@@ -11,7 +11,15 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 
 import GradientText from "./GradientText";
-import { SPACING, RADIUS, ICON_SIZE, HEADER, MIN_TOUCH_TARGET, BORDER } from "../../theme/layout";
+import {
+  SPACING,
+  RADIUS,
+  ICON_SIZE,
+  HEADER,
+  MIN_TOUCH_TARGET,
+  BORDER,
+  headerTopBreathing,
+} from "../../theme/layout";
 
 // The branded home header (logo + wordmark + tagline) keeps its own dark
 // background in both themes, so the gradient wordmark and the tagline stay
@@ -67,8 +75,7 @@ export default function CustomHeader({
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const breathing =
-    windowHeight >= TALL_SCREEN_MIN_HEIGHT ? HEADER_TOP_BREATHING_TALL : HEADER_TOP_BREATHING_SHORT;
+  const breathing = headerTopBreathing(windowHeight);
   // لما شريط «لا يوجد اتصال» يظهر، هو بيحجز مساحة شريط الحالة — فالهيدر بياخد
   // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
   const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());

@@ -61,3 +61,17 @@ export const CARD = {
  * مصدر واحد للبروفايل وتفاصيل البطل — مستحيل يختلفوا.
  */
 export const IMAGE_TOP_FADE = 14;
+
+/**
+ * مساحة التنفس تحت شريط الحالة — مصدر واحد لكل الهيدرات (CustomHeader
+ * وPageHeader). محسوبة من ارتفاع الشاشة: ١٢px للطويلة و٦px للقصيرة.
+ */
+export const TALL_SCREEN_MIN_HEIGHT = 780;
+export const HEADER_TOP_BREATHING_TALL = 12;
+export const HEADER_TOP_BREATHING_SHORT = 6;
+
+export function headerTopBreathing(_windowHeight?: number): number {
+  // قرار طارق (٢٢ ديسمبر): توحيد كل الهيدرات على المساحة الأوسع — مفيش هيدر
+  // لازق في الستاتس بار، والقيمة واحدة على كل الشاشات وعلى أي ارتفاع.
+  return HEADER_TOP_BREATHING_TALL;
+}

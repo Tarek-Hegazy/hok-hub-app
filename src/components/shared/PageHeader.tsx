@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
-import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Platform, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, HEADER } from "../../theme/layout";
+import { BORDER, HEADER, headerTopBreathing } from "../../theme/layout";
 
 interface Props {
   title: string;
@@ -35,11 +35,16 @@ export default function PageHeader({ title, subtitle, leading, right }: Props) {
   React.useEffect(() => subscribeOfflineBar(setOfflineBar), []);
   const ratio = offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1;
   const topInset = Math.round(Math.max(insets.top, statusBar) * ratio);
+  // نفس مساحة التنفس بتاعة CustomHeader بالظبط — من نفس الدالة.
+  const { height: windowHeight } = useWindowDimensions();
+  const breathing = headerTopBreathing(windowHeight);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <View style={[styles.bar, { paddingTop: topInset, height: HEADER.height + topInset }]}>
+    <View
+      style={[styles.bar, { paddingTop: topInset + breathing, height: HEADER.height + topInset + breathing }]}
+    >
       <View style={styles.row}>
         {leading ? <View style={styles.leading}>{leading}</View> : null}
         <View style={styles.textBlock}>
@@ -68,9 +73,13 @@ const createStyles = (theme: ThemeColors) =>
     },
     row: {
       flexDirection: "row-reverse",
-      alignItems: "center",
+      // الصف بارتفاع ثابت وبيبدأ من فوق: مكان العنوان بيتحدد من paddingTop
+      // بس — وجود سطر فرعي أو زرار على اليمين مابيحركوش العنوان لأعلى.
+      alignItems: "flex-start",
       justifyContent: "space-between",
       paddingHorizontal: 12,
+      paddingTop: 6,
+      height: HEADER.height,
       flex: 1,
     },
     // flex: 1 (مش flexShrink) — الصف space-between: من غير ده، شاشة عندها
@@ -79,7 +88,9 @@ const createStyles = (theme: ThemeColors) =>
     // جنب السهم، والشاشات اللي عندها right شكلها ما بيتغيّرش.
     // marginRight السالب بيقرّب العنوان من السهم شوية (المسافة دي كانت واسعة
     // في كل الشاشات لأن الأيقونة نفسها ليها حشو جوه بوكسها).
-    textBlock: { flex: 1, marginRight: -4 },
+    // العنوان مثبّت من فوق: وجود سطر فرعي أو زرار على اليمين مابيحرّكش مكانه
+    // لأعلى ولا لتحت — نفس y في كل شاشة.
+    textBlock: { flex: 1, marginRight: -4, justifyContent: "flex-start" },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 20,
@@ -97,5 +108,5 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     leading: { flexDirection: "row-reverse", alignItems: "center" },
-    right: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+    right: { flexDirection: "row-reverse", alignItems: "center", gap: 8, alignSelf: "center" },
   });

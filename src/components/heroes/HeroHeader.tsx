@@ -52,8 +52,7 @@ export default function HeroHeader({ hero }: Props) {
           // الشاشة، ومش محتاجين نحتفظ بيها في الرام بعد ما تسيب الشاشة.
           cachePolicy="disk"
         />
-        {/* شريط ١٠px بلون خلفية الثيم بس، بيتلاشى لشفاف — بيدوّب حافة
-            الصورة في الستاتس بار من غير أي تغميق على الصورة نفسها. */}
+        {/* تدريج ٢px بلون الثيم بس — مفيش أي تغميق على الصورة نفسها. */}
         <LinearGradient
           pointerEvents="none"
           colors={[theme.background, colorWithAlpha(theme.background, 0)]}
@@ -223,7 +222,7 @@ function createStyles(theme: ThemeColors) {
       left: 0,
       right: 0,
       top: 0,
-      height: IMAGE_TOP_FADE,
+      height: 2,
     },
     gradient: {
       ...StyleSheet.absoluteFillObject,
