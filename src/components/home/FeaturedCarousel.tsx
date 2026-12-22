@@ -207,6 +207,10 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   );
 
   const carouselItems = useSelector((state: RootState) => state.carousel.data);
+  // حالة تحميل شرائح الكاروسيل: طول ما هي "loading" بنفضل على اللودر — عشان
+  // ما نبنيش بالشرائح المصمّمة وبعدين نستبدلها باللي من السيرفر (وده كان
+  // بيعمل «القلبة»: كارت يطلع، يتغيّر، ويختفي).
+  const carouselStatus = useSelector((state: RootState) => state.carousel.status);
   // محتوى التحديثات: منه بنعرف الموسم الحالي (رقمه ومعرّفه) من غير أي رقم محروق.
   const feedRows = useSelector((state: RootState) => (state?.hokFeed?.data ?? []) as FeedRow[]);
   const seasonNumber = useMemo(() => readSeasonNumber(feedRows), [feedRows]);
@@ -280,6 +284,9 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // بيتركّب والصورة لسه بتنزل، فكانت تطلع وتختفي كذا مرة لحد ما تثبت.
   useEffect(() => {
     let alive = true;
+    // أي تغيير في مجموعة الشرائح (مثلًا وصلت شرائح السيرفر) بيرجّع البوابة
+    // مقفولة، فالتبديل بيحصل تحت اللودر مش قدام المستخدم.
+    setArtReady(false);
     const sources = slides.map((slide) =>
       slide.kind === "baked" ? slide.image : { uri: slide.item.image_url },
     );
@@ -303,8 +310,12 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
       };
     }
 
+    // بنحمّل ونفكّ الصور في كاش الديسك قبل أي رسم. `loadAsync` بترجّع بعد ما
+    // الصورة تتحمّل وتتفكّ، فمفيش لحظة «كارت فاضي» بعد اللودر.
     Promise.allSettled(
-      sources.map((source) => ExpoImage.loadAsync(source as Parameters<typeof ExpoImage.loadAsync>[0])),
+      sources.map((source) =>
+        ExpoImage.loadAsync(source as Parameters<typeof ExpoImage.loadAsync>[0]),
+      ),
     ).then(settle);
 
     return () => {
@@ -380,7 +391,8 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // قبل كده كان بيتركّب فاضي والصورة بتنزل بعده — فالمستخدم كان بيشوف الكارت
   // فاضي ثم الصورة تطلع وتختفي لحد ما تثبت. دلوقتي اللوجو واللودر قاعدين في
   // مكان الكارت بالظبط، وبعدين الكارت بيظهر مرة واحدة بفيد.
-  if (!artReady) {
+  // لسه بنستنى شرائح السيرفر؟ منعرضش حاجة — اللودر هو اللي بيغطي المكان.
+  if (!artReady || carouselStatus === "loading") {
     return (
       <View style={styles.wrapper}>
         <View style={[styles.card, styles.artLoader]}>

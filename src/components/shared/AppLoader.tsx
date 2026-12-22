@@ -13,10 +13,13 @@ interface Props {
   text?: string;
 }
 
-const LOADER_SIZE = 64;
+// الرينج كان بعيد عن اللوجو (فراغ ٧px حوالينه). طارق طلب الفراغ ينزل لحوالي
+// ١٠٪ منه — يعني ~١px — فالرينج بقى لازق في اللوجو من غير ما حجم اللوجو يتغيّر.
+const LOADER_SIZE = 56;
 // اللوجو كان 36 جوه حلقة 60 (فراغ 10px حوالينه) — بقى 46 فالحلقة بقت حواليه
 // فعلاً (فراغ ~7px).
-const LOGO_SIZE = LOADER_SIZE * 0.72;
+// حجم اللوجو ثابت زي ما هو — اللي اتغيّر هو الرينج بس.
+const LOGO_SIZE = 46;
 const STROKE_WIDTH = 4;
 const RADIUS = (LOADER_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
