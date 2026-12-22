@@ -14,7 +14,7 @@ on:
   # كده الدفعات العادية مش بتنشر حاجة على production، والنشر بيبقى بقرار واعي.
   push:
     branches:
-      - claude/web-preview
+      - main
 
 permissions:
   contents: read
