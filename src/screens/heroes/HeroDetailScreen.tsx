@@ -101,12 +101,25 @@ export default function HeroDetailScreen() {
     }
   }, [dispatch, hero, heroesStatus, heroId]);
 
-  // البطل موجود في القايمة الخفيفة لكن تفاصيله لسه — بنجيبها هنا.
+  // التفاصيل الكاملة بتتجاب من السيرفر. الكاش المحلي بيتعرض فورًا، لكن لو
+  // نسخته أقدم من نسخة القايمة (اتعدّلت على السيرفر) بنجيبها من جديد — قبل
+  // كده كان أي detail متخزن بيقفل الطلب، فالصفحة تفضل على نسخة قديمة/فاضية.
+  const detailUpdated = String((detail as { updated_at?: string } | undefined)?.updated_at ?? "");
+  const heroUpdated = String((hero as { updated_at?: string } | undefined)?.updated_at ?? "");
+  const detailIsStale = !!hero && (!detail || detailUpdated !== heroUpdated);
+  const detailAttempts = useRef<{ heroId?: string; count: number }>({ count: 0 });
   useEffect(() => {
-    if (!hero || detail || detailStatus === "loading") return;
-    if (detailStatus === "failed") return;
+    if (detailAttempts.current.heroId !== String(heroId)) {
+      detailAttempts.current = { heroId: String(heroId), count: 0 };
+    }
+  }, [heroId]);
+  useEffect(() => {
+    if (!detailIsStale || detailStatus === "loading") return;
+    // ٣ محاولات كفاية؛ الفشل المتكرر (أوفلاين) مايعملش حلقة طلبات.
+    if (detailAttempts.current.count >= 3) return;
+    detailAttempts.current.count += 1;
     void dispatch(fetchHeroDetail(String(heroId)));
-  }, [dispatch, hero, detail, detailStatus, heroId]);
+  }, [detailIsStale, detailStatus, dispatch, heroId]);
 
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;

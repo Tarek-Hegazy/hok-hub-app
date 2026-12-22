@@ -316,6 +316,22 @@ const heroesSlice = createSlice({
         });
         state.datasetVersion = action.payload.version;
         state.lastSync = action.payload.syncTime;
+        // كاش التفاصيل القديم بيتشال لو السيرفر عنده نسخة أحدث: البطل اللي
+        // اتفتح قبل ما بياناته تتكتب كان بيفضل فاضي للأبد (حصّل مع مياو سين
+        // بعد ما اتكتب كومبو/بيلد جديد). الشاشة بتجيب التفاصيل من جديد.
+        for (const hero of state.data) {
+          const heroId = String(hero.id);
+          const cached = state.details[heroId];
+          if (!cached) continue;
+          const cachedUpdated = String(
+            (cached as { updated_at?: string }).updated_at ?? "",
+          );
+          const serverUpdated = String((hero as { updated_at?: string }).updated_at ?? "");
+          if (cachedUpdated !== serverUpdated) {
+            delete state.details[heroId];
+            state.detailStatus[heroId] = "idle";
+          }
+        }
         // كاش خفيف للقايمة: الشاشة بتعرض منه أوفلاين بدل ما تطلب نت.
         void saveCache(
           CACHE_KEYS.heroesList,
