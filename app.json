@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
-        "backgroundColor": "#111111"
+        "backgroundColor": "#0C1426"
       },
       "package": "com.hokhub.app",
       "googleServicesFile": "./google-services.json",

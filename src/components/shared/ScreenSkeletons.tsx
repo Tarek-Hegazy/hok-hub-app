@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
  * (كارت surface + بوردر + padding ١٠، بادج ٤٠، صورة ٥٢×٥٢ وسطر اسم ١٠px)
  * فالصفوف ما بتتحركش لما الأبطال توصل — بيحلّ محلّها نفس الشكل.
  */
-export function TierListSkeleton({ rows = 4, perRow = 8 }: { rows?: number; perRow?: number }) {
+export function TierListSkeleton({ rows = 4, perRow = 5 }: { rows?: number; perRow?: number }) {
   const { theme } = useTheme();
   const rowsArray = Array.from({ length: rows });
   const heroesArray = Array.from({ length: perRow });
