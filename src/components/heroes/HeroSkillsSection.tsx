@@ -193,6 +193,10 @@ export default function HeroSkillsSection({ skills }: Props) {
       : 64;
   const tabPadding = tabWidth >= 62 ? 4 : tabWidth >= 52 ? 2 : 1;
   const skillIconSize = Math.max(38, Math.min(50, tabWidth - 2 * tabPadding - 2));
+  // لابل الخانة: على الخانة الضيقة بنصغّر الخط ونقلل حشو اللبن عشان «القصوى»
+  // ما تتقطعش لـ«القصو…» (كانت بتتقطع على ٣٢٠dp).
+  const badgePadding = tabWidth >= 58 ? 4 : 2;
+  const badgeFontSize = tabWidth >= 58 ? 12 : 11;
   const onRowLayout = (event: LayoutChangeEvent) => {
     const width = Math.round(event.nativeEvent.layout.width);
     if (width > 0 && Math.abs(width - rowWidth) > 1) setRowWidth(width);
@@ -347,14 +351,18 @@ export default function HeroSkillsSection({ skills }: Props) {
                       <View
                         style={[
                           styles.skillBadge,
-                          { maxWidth: tabWidth },
+                          { maxWidth: tabWidth, paddingHorizontal: badgePadding },
                           active && styles.skillBadgeActive,
                         ]}
                       >
                         <Text
                           numberOfLines={1}
                           ellipsizeMode="tail"
-                          style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
+                          style={[
+                            styles.skillBadgeText,
+                            { fontSize: badgeFontSize, lineHeight: badgeFontSize + 4 },
+                            active && styles.skillBadgeTextActive,
+                          ]}
                         >
                           {decodeUnicodeEscapes(
                             getSkillLabel(skill, indexInGroup),
