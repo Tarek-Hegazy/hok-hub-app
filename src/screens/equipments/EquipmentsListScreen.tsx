@@ -12,6 +12,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
+import { RADIUS } from "../../theme/layout";
 import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
@@ -82,22 +83,9 @@ export default function EquipmentsListScreen() {
 
   // الافتراضي «الكل» زي باقي شاشات الفلترة، مش أول نوع في القايمة.
 
-  // فلتر النوع بقى بوتوم شيت زي فلتر الأبطال بالظبط (كان شرائح على طول الشاشة).
-  const filterConfigs = useMemo(
-    () => [
-      {
-        placeholder: "النوع",
-        items: [
-          { label: "الكل", value: null },
-          ...categories.map((category) => ({ label: category, value: category as string | null })),
-        ],
-        selectedValue: selectedCategory,
-        onValueChange: (value: string | null) => setSelectedCategory(value),
-        modalTitle: "تصفية المعدات حسب النوع",
-      },
-    ],
-    [categories, selectedCategory],
-  );
+  // شرائح النوع ظاهرة على طول تحت البحث — نفس صف الأبطال. (البوتوم شيت
+  // القديم كان بيحجز ١٢٠px وبيسيب فراغ كبير تحت البحث، والشرائح اختفت.)
+  const typeChips = [null, ...categories];
 
   const filteredItems = useMemo(() => {
     let items = allItems;
@@ -181,10 +169,30 @@ export default function EquipmentsListScreen() {
       <FilterControls
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        filters={filterConfigs}
+        filters={[]}
         alwaysVisible
         showClearButton={false}
       />
+
+      <View style={styles.typeRow}>
+        {typeChips.map((category) => {
+          const active = selectedCategory === category;
+          return (
+            <TouchableOpacity
+              key={category ?? "all"}
+              onPress={() => setSelectedCategory(category)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={category ? `تصفية: ${category}` : "الكل"}
+              style={[styles.chip, active && styles.chipActive]}
+            >
+              <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                {category ?? "الكل"}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       <View style={styles.sectionHead}>
         <View style={styles.sectionHeadRight}>
@@ -361,6 +369,27 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 14,
       color: theme.barActive,
     },
+    typeRow: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 8,
+      paddingHorizontal: 15,
+      paddingTop: 2,
+      paddingBottom: 12,
+    },
+    chip: {
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.surface,
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+      minHeight: 34,
+      justifyContent: "center",
+    },
+    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
+    chipTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
     sectionHead: {
       flexDirection: "row-reverse",
       alignItems: "center",
