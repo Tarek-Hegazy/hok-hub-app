@@ -183,12 +183,16 @@ export default function HeroSkillsSection({ skills }: Props) {
   );
   // الصف بقى بيلفّ (wrap) بدل السكرول الأفقي، فمفيش حاجة نمرّرها لآخره.
 
-  const TAB_GAP = 6;
+  // ٥ خانات في السطر على أي عرض: المسافة بين الخانات ٤، والخانة بتتحسب من عرض
+  // الصف نفسه (الحد الأقصى ٦٤ زي التصميم الأصلي)، والأيقونة بتكبر/تصغر معاها
+  // عشان المسافات الجانبية تفضل صغيرة وماتاكلش سطر كامل.
+  const TAB_GAP = 4;
   const tabWidth =
     rowWidth > 0
-      ? Math.max(50, Math.min(64, Math.floor((rowWidth - 4 * TAB_GAP - 4) / 5)))
+      ? Math.max(44, Math.min(64, Math.floor((rowWidth - 4 * TAB_GAP - 2) / 5)))
       : 64;
-  const tabPadding = tabWidth < 62 ? 2 : 4;
+  const tabPadding = tabWidth >= 62 ? 4 : tabWidth >= 52 ? 2 : 1;
+  const skillIconSize = Math.max(38, Math.min(50, tabWidth - 2 * tabPadding - 2));
   const onRowLayout = (event: LayoutChangeEvent) => {
     const width = Math.round(event.nativeEvent.layout.width);
     if (width > 0 && Math.abs(width - rowWidth) > 1) setRowWidth(width);
@@ -332,7 +336,11 @@ export default function HeroSkillsSection({ skills }: Props) {
                     >
                       <ImageWithFallback
                         uri={skill.image_url || undefined}
-                        style={[styles.skillTabImage, active && styles.skillTabImageActive]}
+                        style={[
+                          styles.skillTabImage,
+                          { width: skillIconSize, height: skillIconSize },
+                          active && styles.skillTabImageActive,
+                        ]}
                         contentFit="cover"
                       />
 
@@ -488,7 +496,7 @@ const createStyles = (theme: ThemeColors) =>
     tabsWrap: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      gap: 6,
+      gap: 4,
       paddingVertical: 2,
     },
     tabsContainer: {
