@@ -368,14 +368,18 @@ async def sync_all(concurrency: int = 2) -> None:
 
     started_at = datetime.now(timezone.utc).isoformat()
     try:
-        before_rows = supabase.table("heroes").select("id,name").execute().data or []
+        before_rows = (
+            supabase.table("heroes").select("id,name,tier,hero_title").execute().data or []
+        )
         before_ids = {str(r.get("id")) for r in before_rows}
+        before_meta = {str(r.get("id")): r for r in before_rows}
         before_names = {
             str((r.get("name") or {}).get("en") or ""): str(r.get("id")) for r in before_rows
         }
     except Exception as exc:
         print(f"⚠️ تعذر قراءة الأبطال الحاليين قبل السحب: {exc}")
         before_ids = set()
+        before_meta = {}
         before_names = {}
 
     en_name_map = await fetch_en_hero_names()
@@ -486,11 +490,18 @@ async def sync_all(concurrency: int = 2) -> None:
             ).strip()
             hero_name_en = en_name_map.get(hero_id_str, "")
 
+            existing_row = before_meta.get(hero_id_str) or {}
+            existing_title = str((existing_row.get("hero_title") or {}).get("ar") or "").strip()
+            existing_tier = str(existing_row.get("tier") or "").strip() or None
+
             hero_title = (
                 world_meta.get("identity")
                 or detail_hero_info.get("heroTitle")
                 or ""
             ).strip()
+            # Camp بيرجّع عنوان فاضي لبعض الأبطال؛ منمسحش عنوان موجود في الداتابيز.
+            if not hero_title:
+                hero_title = existing_title
 
             main_role = (
                 detail_hero_info.get("mainJobName")
@@ -553,6 +564,12 @@ async def sync_all(concurrency: int = 2) -> None:
             skills = extract_skills(details)
             skins, wallpapers = extract_skins_and_wallpapers(details, icon_url, cover_url)
             patch_history = extract_patch_history(details)
+            for entry in patch_history:
+                if isinstance(entry, dict):
+                    entry["seasonName"] = arabic_season_name(
+                        str(entry.get("seasonName") or ""),
+                        str(entry.get("seasonId") or ""),
+                    )
             arabic_comments = extract_arabic_comments(details)
 
             row: Dict[str, Any] = {
@@ -576,9 +593,11 @@ async def sync_all(concurrency: int = 2) -> None:
                 "arabic_comments": arabic_comments,
                 "hero_tags": auto_tags,
                 "partnerHeroIds": partner_ids,
-                # tier بيتحسب للسحب الجديد بس؛ الصفوف الموجودة سايبينها زي ما
-                # هي عشان تعديلات الأدمن في شاشة التير ليست ما تتلغيش.
-                **({"tier": auto_tier} if hero_id_str not in before_ids else {}),
+                # كل الصفوف لازم يكون فيها نفس المفاتيح: upsert الجماعي في
+                # PostgREST بيوحّد الأعمدة، فأي صف ناقصه مفتاح بيتكتب null
+                # ويمسح قيمة موجودة (ده اللي لغى تير 19 بطل في سحب 22/12).
+                # فالتير بيتاخد من الداتابيز للصفوف الموجودة، ومن Camp للجديد بس.
+                "tier": existing_tier or auto_tier,
                 "updated_at": now_iso,
             }
             hero_rows.append(row)
