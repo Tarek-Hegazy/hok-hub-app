@@ -58,6 +58,7 @@ export type RootStackParamList = {
   TopUpSites: { initialTab?: "sites" | "distributors" } | undefined;
   AdminDashboard: undefined;
   AdminStats: undefined;
+  AdminDataSync: undefined;
   AdminSectionViews: undefined;
   AdminMessages: undefined;
   AdminReports: undefined;

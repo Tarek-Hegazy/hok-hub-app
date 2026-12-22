@@ -1,26 +1,22 @@
 -- 20261260_hero_sync.sql
 --
--- سحب بيانات الأبطال تلقائيًا من مصدر عام (hokstats.gg) عبر دالة sync-heroes،
--- من غير أي تجاوز لحماية تقنية. المصدر الرسمي (Camp API) محمي بتوكن
--- camp-security ومش بنستخدمه في المسار التلقائي.
+-- سجل سحب بيانات الأبطال من HOK Camp + دالة «سحب إجباري الآن» للأدمن.
 --
--- اللي بيعمله الملف:
---   1) عمودين على heroes: مين المصدر، وهل محتاج ترجمة.
---   2) جدول sync_runs: سجل كل عملية سحب (اتشال إيه، اتضاف إيه، الأخطاء).
---   3) جدول hero_sync_config: توكن الكرون (مقفول على service_role).
---   4) وظيفة pg_cron يومية 04:00 UTC بتنادي الدالة بالتوكن.
+-- السحب نفسه بيشتغل في GitHub Actions (.github/workflows/sync.yml):
+--   Camp API → sync/sync_hok_to_supabase.py → Supabase (heroes + hok_feed) → التطبيق.
+--   أسبوعيًا تلقائيًا، أو فورًا لما الأدمن يدوس الزرار في «بيانات اللعبة».
+--
+-- الزرار بينده public.admin_request_sync() اللي بيطلب من GitHub تشغيل نفس
+-- الـworkflow. التوكن بيتقرأ من Supabase Vault باسم github_sync_token
+-- (fine-grained PAT على الريبو بصلاحية Actions: read/write). لو التوكن مش
+-- موجود، الدالة بترجّع {ok:false, error:'missing_token'} والتطبيق بيقول كده.
 
--- 1) أعمدة المصدر والترجمة على heroes
-alter table public.heroes add column if not exists sync_source text;
-alter table public.heroes add column if not exists needs_translation boolean not null default false;
-
--- 2) سجل عمليات السحب
 create table if not exists public.sync_runs (
   id bigserial primary key,
   started_at timestamp with time zone not null default now(),
   finished_at timestamp with time zone,
-  mode text not null default 'apply',
-  source text not null default 'hokstats.gg',
+  mode text not null default 'schedule',
+  source text not null default 'camp',
   actor text,
   found integer not null default 0,
   added integer not null default 0,
@@ -43,40 +39,46 @@ grant select on public.sync_runs to authenticated;
 grant all on public.sync_runs to service_role;
 grant usage, select on sequence public.sync_runs_id_seq to service_role;
 
--- 3) توكن الكرون: جدول مقفول، مفيش أي قراءة لـanon أو authenticated.
-create table if not exists public.hero_sync_config (
-  id boolean primary key default true check (id),
-  token text not null,
-  created_at timestamp with time zone not null default now()
-);
-
-alter table public.hero_sync_config enable row level security;
-revoke all on public.hero_sync_config from anon, authenticated;
-grant all on public.hero_sync_config to service_role;
-
-insert into public.hero_sync_config (id, token)
-values (true, encode(gen_random_bytes(24), 'hex'))
-on conflict (id) do nothing;
-
--- 4) التشغيل اليومي 04:00 UTC (07:00 القاهرة).
-do $$
+create or replace function public.admin_request_sync()
+returns jsonb
+language plpgsql
+security definer
+set search_path to public, net, vault
+as $function$
+declare
+  v_token text;
+  v_request_id bigint;
 begin
-  perform cron.unschedule('hero_sync_daily');
-exception when others then null;
-end $$;
+  if not public.is_app_admin() then
+    raise exception 'admin only';
+  end if;
 
-select cron.schedule(
-  'hero_sync_daily',
-  '0 4 * * *',
-  $job$
+  select decrypted_secret into v_token
+  from vault.decrypted_secrets
+  where name = 'github_sync_token'
+  limit 1;
+
+  if v_token is null or length(v_token) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'missing_token');
+  end if;
+
   select net.http_post(
-    url := 'https://tyfarmbivssjluzjaubn.supabase.co/functions/v1/sync-heroes',
+    url := 'https://api.github.com/repos/Tarek-Hegazy/hok-hub-app/actions/workflows/sync.yml/dispatches',
     headers := jsonb_build_object(
+      'Accept', 'application/vnd.github+json',
+      'Authorization', 'Bearer ' || v_token,
       'Content-Type', 'application/json',
-      'x-sync-token', (select token from public.hero_sync_config where id limit 1)
+      'User-Agent', 'hokhub-admin'
     ),
-    body := '{}'::jsonb,
-    timeout_milliseconds := 120000
-  );
-  $job$
-);
+    body := jsonb_build_object(
+      'ref', 'main',
+      'inputs', jsonb_build_object('reason', 'force-now')
+    ),
+    timeout_milliseconds := 15000
+  ) into v_request_id;
+
+  return jsonb_build_object('ok', true, 'request_id', v_request_id);
+end;
+$function$;
+
+grant execute on function public.admin_request_sync() to authenticated;

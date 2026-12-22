@@ -78,6 +78,14 @@ export default function AdminDashboardScreen() {
         ) : null}
 
         <View style={styles.grid}>
+          {accountType === "ADMIN" ? (
+            <AdminCard
+              title="بيانات اللعبة"
+              subtitle="سحب الأبطال والموسم من HOK Camp"
+              icon="cloud-download-outline"
+              onPress={() => navigation.navigate("AdminDataSync")}
+            />
+          ) : null}
           {show("stats.view") ? (
             <AdminCard
               title="الإحصائيات"
