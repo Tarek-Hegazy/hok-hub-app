@@ -291,12 +291,21 @@ const createStyles = (theme: ThemeColors) =>
       padding: 20,
       backgroundColor: theme.background,
     },
-    title: { ...TYPOGRAPHY.h1, color: theme.textPrimary, marginBottom: 10 },
+    title: {
+      ...TYPOGRAPHY.h1,
+      color: theme.textPrimary,
+      marginBottom: 10,
+      width: "100%",
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     subtitle: {
       ...TYPOGRAPHY.body,
       color: theme.textSecondary,
       marginBottom: 30,
-      textAlign: "center",
+      width: "100%",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     avatarContainer: {
       marginBottom: 20,

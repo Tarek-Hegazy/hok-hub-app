@@ -153,13 +153,15 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.h1,
       color: theme.textPrimary,
       marginBottom: 10,
-      textAlign: "center",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     subtitle: {
       ...TYPOGRAPHY.body,
       color: theme.textSecondary,
       marginBottom: 40,
-      textAlign: "center",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     buttonsContainer: { width: "100%", marginTop: 24 },
     button: {

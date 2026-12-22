@@ -193,7 +193,8 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.h4,
       color: theme.textSecondary,
       marginBottom: 10,
-      //   textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     selectorBox: {
       width: "100%",
@@ -209,7 +210,8 @@ const createStyles = (theme: ThemeColors) =>
     selectorText: {
       ...TYPOGRAPHY.body,
       color: theme.textPrimary,
-      //   textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     rolesContainer: {
       flexDirection: "row-reverse",

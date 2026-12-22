@@ -162,7 +162,8 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 32,
       color: theme.textPrimary,
       marginBottom: 12,
-      // textAlign: "right",
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     sectionLabel: {
       ...TYPOGRAPHY.bodySmall,
