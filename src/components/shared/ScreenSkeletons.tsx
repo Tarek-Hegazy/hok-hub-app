@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet, Text, useWindowDimensions } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -325,10 +325,15 @@ const styles = StyleSheet.create({
  * (كارت surface + بوردر + padding ١٠، بادج ٤٠، صورة ٥٢×٥٢ وسطر اسم ١٠px)
  * فالصفوف ما بتتحركش لما الأبطال توصل — بيحلّ محلّها نفس الشكل.
  */
-export function TierListSkeleton({ rows = 4, perRow = 5 }: { rows?: number; perRow?: number }) {
+export function TierListSkeleton({ rows = 4, perRow }: { rows?: number; perRow?: number }) {
   const { theme } = useTheme();
+  // عدد المربعات في الصف محسوب من عرض الشاشة بنفس معادلة الصف الحقيقي:
+  // (عرض الشاشة − ٣٠ هامش الشاشة − ٢٢ بوردر+بادنج الكارت − ٤٠ بادج − ١٠ مسافة)
+  // مقسوم على (٥٦ مربع + ٨ مسافة). رقم ثابت كان بيطلع ٥ على شاشة بتاخد ٤.
+  const { width } = useWindowDimensions();
+  const perRowCount = perRow ?? Math.max(2, Math.floor((width - 94) / 64));
   const rowsArray = Array.from({ length: rows });
-  const heroesArray = Array.from({ length: perRow });
+  const heroesArray = Array.from({ length: perRowCount });
   return (
     <View>
       {rowsArray.map((_, r) => (
