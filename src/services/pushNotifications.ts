@@ -9,7 +9,11 @@ import {
 import { registerDeviceToken } from "../lib/pushRegistration";
 import Constants from "expo-constants";
 import { notificationsModule } from "../lib/notificationsModule";
-import { NotificationTarget, resolveNotificationTarget } from "../lib/notificationRoutes";
+import {
+  NotificationTarget,
+  fallbackTargetForKind,
+  resolveNotificationTarget,
+} from "../lib/notificationRoutes";
 
 export interface NotificationTap {
   /** الوجهة اللي هنفتحها، أو null لو الإشعار مالوش وجهة معروفة. */
@@ -78,11 +82,11 @@ function readNotificationTap(
   if (!data) return null;
   const rawCandidate = data.deeplink ?? data.route ?? data.target ?? data.screen;
   const raw = typeof rawCandidate === "string" ? rawCandidate : undefined;
-  const target = resolveNotificationTarget(rawCandidate);
-  if (!target) {
-    if (raw) console.info("[push] unknown notification target:", raw);
-    return null;
-  }
+  const resolved = resolveNotificationTarget(rawCandidate);
+  // مفيش وجهة أو وجهة مش معروفة: منسيبش الضغط يضيع — بنفتح وجهة النوع،
+  // والحد الأدنى الرئيسية.
+  const target = resolved ?? fallbackTargetForKind(data.type);
+  if (!resolved && raw) console.info("[push] unknown notification target:", raw);
   // الوجهة ممكن تكون جاية بمعرّف (بطل/معدة) من بيكر الوجهة في لوحة الأدمن.
   const params: Record<string, unknown> = { ...(target.params ?? {}) };
   if (typeof data.eventId === "string") params.eventId = data.eventId;

@@ -185,3 +185,40 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
   }
   return null;
 }
+
+/**
+ * وجهة بديلة حسب نوع الإشعار: لما الإشعار ييجي من غير deeplink (أو بوجهة
+ * مش معروفة) لازم يفتح حاجة مفيدة بدل ما الضغط يضيع. «الرئيسية» هي الحد
+ * الأدنى، والأنواع اللي ليها شاشة واضحة بتفتحها.
+ */
+export function fallbackTargetForKind(kind: unknown): NotificationTarget {
+  const key =
+    typeof kind === "string" ? kind.trim().toLowerCase().replace(/[\s_-]+/g, "") : "";
+  switch (key) {
+    case "teammessages":
+    case "teamrequests":
+    case "team":
+    case "teams":
+      return { kind: "tab", route: "الفرق" };
+    case "events":
+    case "community":
+      return { kind: "tab", route: "Community" };
+    case "codes":
+      return { kind: "stack", route: "RedeemCodes" };
+    case "partners":
+    case "store":
+      return { kind: "tab", route: "الشحن" };
+    case "tournaments":
+      return { kind: "stack", route: "LiveTournament" };
+    case "heroes":
+      return { kind: "stack", route: "HeroesList" };
+    case "items":
+      return { kind: "stack", route: "ItemsList" };
+    case "emblems":
+      return { kind: "stack", route: "EmblemsList" };
+    case "spells":
+      return { kind: "stack", route: "SpellsList" };
+    default:
+      return { kind: "tab", route: "الرئيسية" };
+  }
+}

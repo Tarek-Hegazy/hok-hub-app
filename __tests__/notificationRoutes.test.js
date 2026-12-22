@@ -4,7 +4,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const { resolveNotificationTarget } = require("../src/lib/notificationRoutes");
+const {
+  fallbackTargetForKind,
+  resolveNotificationTarget,
+} = require("../src/lib/notificationRoutes");
 const words = require("../src/data/notifications-words.json");
 
 const readSource = (relativePath) =>
@@ -195,6 +198,35 @@ describe("وجهات إشعارات السيرفر", () => {
     for (const deeplink of found) {
       if (!deeplink.trim()) continue;
       expectKnownRoute(deeplink);
+    }
+  });
+
+  test("أي نوع إشعار من غير وجهة بيفتح وجهة مفيدة مش سكوت", () => {
+    for (const kind of [...Object.keys(KIND_DESTINATIONS), "team_messages", "unknown-kind", ""]) {
+      const target = fallbackTargetForKind(kind);
+      const known = target.kind === "tab" ? tabRoutes : stackRoutes;
+      expect({ kind, route: target.route, exists: known.has(target.route) }).toEqual({
+        kind,
+        route: target.route,
+        exists: true,
+      });
+    }
+    // الأنواع اللي ليها شاشة واضحة بتفتحها، والباقي الرئيسية.
+    expect(fallbackTargetForKind("team_messages")).toEqual({ kind: "tab", route: "الفرق" });
+    expect(fallbackTargetForKind("teamRequests")).toEqual({ kind: "tab", route: "الفرق" });
+    expect(fallbackTargetForKind("tournaments")).toEqual({
+      kind: "stack",
+      route: "LiveTournament",
+    });
+    expect(fallbackTargetForKind(undefined)).toEqual({ kind: "tab", route: "الرئيسية" });
+  });
+
+  test("رسائل الفرق في مكتبة التذكير بتفتح شاشة الفرق", () => {
+    const teams = words.sections.teams.messages;
+    expect(teams.length).toBeGreaterThan(0);
+    for (const message of teams) {
+      const target = expectKnownRoute(message.route);
+      expect(target).toEqual({ kind: "tab", route: "الفرق" });
     }
   });
 
