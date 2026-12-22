@@ -267,7 +267,8 @@ async def fetch_en_hero_names() -> Dict[str, str]:
     en_api = HOKAPI(region=608, language="en")
     en_names: Dict[str, str] = {}
     try:
-        en_heroes_raw = await en_api.get_all_heroes()
+        # use_cache=False مقصودة: كاش المكتبة مش بيفرّق بين اللغات.
+        en_heroes_raw = await en_api.get_all_heroes(use_cache=False)
         for eh in (en_heroes_raw or []):
             eh_ser = to_serializable(eh) or {}
             eh_id = eh_ser.get("heroId") or eh_ser.get("id")
@@ -362,13 +363,26 @@ async def sync_all(concurrency: int = 2) -> None:
     api = HOKAPI(region=608, language="ar")
     try:
         print("⏳ جاري سحب قائمة الأبطال والإحصائيات والتحديثات...")
-        heroes_raw = await api.get_all_heroes()
+        # use_cache=False مقصودة: كاش المكتبة مش بيفرّق بين اللغات.
+        heroes_raw = await api.get_all_heroes(use_cache=False)
         rankings_raw = await api.get_hero_rankings()
         seasonal_raw = await api.get_seasonal_adjustments()
         homepage_raw = await api.get_homepage_content()
         cards_raw = await api.get_information_cards()
 
         heroes = [to_serializable(h) for h in (heroes_raw or [])]
+
+        # حماية: Camp بيرجّع الاسم في heroName حسب اللغة المطلوبة. لو الرد جه
+        # إنجليزي (كاش قديم أو لغة غلط)، منكتبش إنجليزي مكان العربي.
+        arabic_names = sum(
+            1
+            for h in heroes
+            if ARABIC_CHAR_RE.search(str(h.get("heroName") or ""))
+        )
+        if heroes and arabic_names < len(heroes) * 0.5:
+            raise RuntimeError(
+                f"رد Camp جه بغير العربي ({arabic_names}/{len(heroes)} اسم عربي) — اتوقف قبل الكتابة"
+            )
         rankings = [to_serializable(r) for r in (rankings_raw or [])]
         seasonal = to_serializable(seasonal_raw) or {}
         homepage = to_serializable(homepage_raw) or {}
@@ -595,7 +609,7 @@ async def check_source() -> None:
     await cache_manager.initialize()
     api = HOKAPI(region=608, language="ar")
     try:
-        heroes_raw = await api.get_all_heroes()
+        heroes_raw = await api.get_all_heroes(use_cache=False)
         seasonal_raw = await api.get_seasonal_adjustments()
         heroes = [to_serializable(h) for h in (heroes_raw or [])]
         seasonal = to_serializable(seasonal_raw) or {}
