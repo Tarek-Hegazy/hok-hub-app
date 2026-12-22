@@ -440,21 +440,28 @@ export default function HeroesListScreen() {
         <View style={{ flex: 1 }}>
           <TierFilter tiers={tiers} selectedTier={selectedTier} onSelect={setSelectedTier} />
         </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={compact ? "عرض الصفوف" : "عرض المربعات"}
-          onPress={() => {
-            setCompact((v) => !v);
-            setExpandedHeroId(null);
-          }}
-          style={styles.viewToggle}
-        >
-          <Ionicons
-            name={compact ? "list-outline" : "grid-outline"}
-            size={17}
-            color={theme.primary}
-          />
-        </TouchableOpacity>
+        {/* عدّاد الأبطال: نفس شكل عدّاد شاشة المعدات، وبيتحسب من الفلتر الحالي
+            (الدور + المسار + التير + البحث). */}
+        <View style={styles.tierRowTail}>
+          <View style={styles.countPill}>
+            <Text style={styles.countText}>{filteredHeroes.length} بطل</Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={compact ? "عرض الصفوف" : "عرض المربعات"}
+            onPress={() => {
+              setCompact((v) => !v);
+              setExpandedHeroId(null);
+            }}
+            style={styles.viewToggle}
+          >
+            <Ionicons
+              name={compact ? "list-outline" : "grid-outline"}
+              size={17}
+              color={theme.primary}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
       <View
         style={{
@@ -592,6 +599,30 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
       marginRight: 4,
+    },
+
+    // العدّاد + زرار العرض في آخر صف التير (على الشمال).
+    tierRowTail: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+    },
+
+    // نفس عدّاد شاشة المعدات بالحرف: pill دهبي رفيع.
+    countPill: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      paddingHorizontal: 9,
+      borderRadius: 999,
+      backgroundColor: theme.goldWash,
+      borderWidth: 1,
+      borderColor: theme.goldBorder,
+      marginLeft: 6,
+    },
+    countText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 11,
+      lineHeight: 20,
+      color: theme.goldBright,
     },
 
     gridContent: {
