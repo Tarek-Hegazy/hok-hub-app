@@ -651,7 +651,6 @@ const createStyles = (
     bakedText: {
       position: "absolute",
       top: SPACING.sm,
-      bottom: SPACING.sm,
       width: "60%",
       justifyContent: "center",
       alignItems: "flex-end",
@@ -661,10 +660,14 @@ const createStyles = (
     // لأن الأرت بيحط الكاركتر على اليمين.
     bakedTextRight: {
       right: SPACING.md,
+      bottom: SPACING.sm,
     },
 
+    // على الشمال النص بيبدأ من فوق: زرار «استكشف الآن» قاعد تحت على الشمال،
+    // فلو النص اتوسّط كان السطر التحتاني دخل تحت الزرار.
     bakedTextLeft: {
       left: "5%",
+      top: 8,
     },
 
     // لودر الكاروسيل: نفس مقاس الكارت، فاللوجو واللودر قاعدين في مكان
