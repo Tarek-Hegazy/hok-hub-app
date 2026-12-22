@@ -1063,7 +1063,7 @@ const createStyles = (theme: ThemeColors) =>
     // اللايت والدارك، وارتفاعه بيتبع النص نفسه فبيفضل سطر واحد pill لو الجهاز
     // مكبّر الخط (مفيش lineHeight ثابت ولا ارتفاع ثابت).
     roleChip: {
-      paddingHorizontal: 10,
+      paddingHorizontal: 8,
       paddingVertical: 4,
       borderRadius: 999,
       // الشارات بتضيق مع بعضها بدل ما الصف يلفّ: النص جواها هو اللي بيصغّر
@@ -1273,6 +1273,9 @@ function RolesRow({
           <FitText
             label={labelOf(r)}
             style={[styles.roleChipText, want ? styles.roleChipTextWant : null]}
+            // شارات الأدوار لازم تبان كاملة: الخط بيصغّر لحد ٥٥٪ بدل أي قطع
+            // (٢٣ ديسمبر — كانت بتطلع «مد…» و«مقا…» على شاشة ضيقة).
+            minScale={0.55}
           />
         </View>
       ))}

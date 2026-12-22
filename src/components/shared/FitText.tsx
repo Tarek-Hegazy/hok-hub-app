@@ -72,6 +72,7 @@ export default function FitText({
       <Text
         style={[style, fitted]}
         numberOfLines={1}
+        ellipsizeMode="clip"
         accessibilityLabel={accessibilityLabel}
       >
         {label}

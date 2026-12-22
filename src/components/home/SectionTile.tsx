@@ -69,8 +69,9 @@ function SectionTile({ title, subtitle, imageSource, onPress }: Props) {
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
+        {/* الوصف بيلفّ سطرين بدل ما يتقطع بـ«…» على الشاشات الضيقة. */}
         {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={styles.subtitle} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
