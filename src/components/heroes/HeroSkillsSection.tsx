@@ -41,7 +41,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   const isConnected = useNetworkStatus();
   const [selectedIndex, setSelectedIndex] = useState(0);
   // عرض صف المهارات المقاس فعليًا: الخانة بتتظبط عليه عشان ٥ أيقونات (مهارة ١،
-  // ٢، القصوى، الكامنة) تدخل في سطر واحد بدل ما الكامنة تنزل لوحدها — على شاشة
+  // ٢، قصوى، الكامنة) تدخل في سطر واحد بدل ما الكامنة تنزل لوحدها — على شاشة
   // ٣٦٠dp العرض الداخلي ٣١٢ وكانت ٥×٦٤ + المسافات = ٣٤٤ فمش بتدخل.
   const [rowWidth, setRowWidth] = useState(0);
   const [videoUri, setVideoUri] = useState<string | null>(null);
@@ -63,9 +63,9 @@ export default function HeroSkillsSection({ skills }: Props) {
   };
   // الترتيب في الداتا بيبدأ بالمهارة الكامنة، فالصف كان بيعرضها أقصى اليمين
   // والمهارة الأولى بعدها. القاعدة: مهارة ١ تبدأ من اليمين، وبعدها ٢ و٣
-  // فالقصوى، والكامنة آخر واحدة على الشمال.
+  // فقصوى، والكامنة آخر واحدة على الشمال.
   // الداتا بتحط مهارات كل هيئة ورا بعضها (skillIndex بيرجع لـ٠ مع كل هيئة).
-  // كل كتلة = هيئة، وبتتعرض في صف لوحدها بعنوانها: مهارة ١، ٢، ٣، القصوى،
+  // كل كتلة = هيئة، وبتتعرض في صف لوحدها بعنوانها: مهارة ١، ٢، ٣، قصوى،
   // الكامنة — من غير ما تتقسم على صفوف منفصلة حسب النوع.
   const skillGroups = useMemo(() => {
     const raw = getHeroSkills(skills);
@@ -193,10 +193,6 @@ export default function HeroSkillsSection({ skills }: Props) {
       : 64;
   const tabPadding = tabWidth >= 62 ? 4 : tabWidth >= 52 ? 2 : 1;
   const skillIconSize = Math.max(38, Math.min(50, tabWidth - 2 * tabPadding - 2));
-  // لابل الخانة: على الخانة الضيقة بنصغّر الخط ونقلل حشو اللبن عشان «القصوى»
-  // ما تتقطعش لـ«القصو…» (كانت بتتقطع على ٣٢٠dp).
-  const badgePadding = tabWidth >= 58 ? 4 : 2;
-  const badgeFontSize = tabWidth >= 58 ? 12 : 11;
   const onRowLayout = (event: LayoutChangeEvent) => {
     const width = Math.round(event.nativeEvent.layout.width);
     if (width > 0 && Math.abs(width - rowWidth) > 1) setRowWidth(width);
@@ -223,7 +219,7 @@ export default function HeroSkillsSection({ skills }: Props) {
   const getSkillLabel = (skill: (typeof normalizedSkills)[number], index: number) => {
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
     if (skill.isUlt || skill.skillType === "ultimate")
-      return "\u0627\u0644\u0642\u0635\u0648\u0649";
+      return "\u0642\u0635\u0648\u0649";
     return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
@@ -351,18 +347,14 @@ export default function HeroSkillsSection({ skills }: Props) {
                       <View
                         style={[
                           styles.skillBadge,
-                          { maxWidth: tabWidth, paddingHorizontal: badgePadding },
+                          { maxWidth: tabWidth },
                           active && styles.skillBadgeActive,
                         ]}
                       >
                         <Text
                           numberOfLines={1}
                           ellipsizeMode="tail"
-                          style={[
-                            styles.skillBadgeText,
-                            { fontSize: badgeFontSize, lineHeight: badgeFontSize + 4 },
-                            active && styles.skillBadgeTextActive,
-                          ]}
+                          style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
                         >
                           {decodeUnicodeEscapes(
                             getSkillLabel(skill, indexInGroup),
