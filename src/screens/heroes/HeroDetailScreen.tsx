@@ -10,7 +10,7 @@ import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
 import useUiStrings from "../../hooks/useUiStrings";
-import { ThemeColors, isDarkTheme } from "../../theme/theme";
+import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";

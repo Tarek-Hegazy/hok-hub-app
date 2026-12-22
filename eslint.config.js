@@ -47,7 +47,7 @@ module.exports = tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["**/*.{js,jsx,ts,tsx}"],
+    files: ["**/*.{js,jsx,ts,tsx,mjs}"],
     languageOptions: {
       globals: nodeGlobals,
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -87,7 +87,7 @@ module.exports = tseslint.config(
     },
   },
   {
-    files: ["**/*.js"],
+    files: ["**/*.{js,mjs}"],
     rules: {
       // ملفات الإعدادات بتستخدم require وmodule.exports.
       "@typescript-eslint/no-unused-vars": "off",
