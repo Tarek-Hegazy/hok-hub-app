@@ -1066,11 +1066,11 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 8,
       paddingVertical: 4,
       borderRadius: 999,
-      // الشارات بتضيق مع بعضها بدل ما الصف يلفّ: النص جواها هو اللي بيصغّر
-      // (FitText) فيفضلوا كلهم في سطر واحد على ٣٢٠dp. لو وصلوا لأرضية التصغير
-      // (٧٨٪) ومش كفاية، الصف بيلفّ عادي لأن flexWrap موجود.
-      flexShrink: 1,
-      minWidth: 0,
+      // كل بادج بياخد مساحته الطبيعية: مفيش ضغط ومفيش قص. لو الشارات مش داخلة
+      // في سطر واحد، الصف بيلفّ سطر تاني (طلب طارق ٢٣ ديسمبر) — والـmaxWidth
+      // بيمنع بادج واحد طويل إنه يفيض بره الكارت.
+      flexShrink: 0,
+      maxWidth: "100%",
       // خلفية مصمتة بدون أي إطار: في الدارك كان الإطار الرفيع هو اللي بيخلي
       // الشكل «صندوق مفرّغ» مختلف عن اللايت.
       backgroundColor: theme.badgeBackground,
@@ -1267,7 +1267,7 @@ function RolesRow({
   styles: any;
 }) {
   return (
-    <View style={[styles.rolesRow, { flexWrap: "nowrap" }]}>
+    <View style={styles.rolesRow}>
       {roles.map((r) => (
         <View key={r} style={[styles.roleChip, want ? styles.roleChipWant : null]}>
           <FitText
