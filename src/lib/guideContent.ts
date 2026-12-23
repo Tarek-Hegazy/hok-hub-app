@@ -41,6 +41,7 @@ export const GUIDE_ART: Record<string, number> = {
   bosses: require("../../src/assets/guides/bosses/overlord.webp"),
   beginner: require("../../src/assets/guides/beginner.webp"),
   "starter-heroes": require("../../src/assets/guides/arthur.jpg"),
+  "pro-tips": require("../../src/assets/guides/pro-tips.webp"),
   tile: require("../../src/assets/guides/guide-tile.png"),
 };
 
@@ -67,17 +68,12 @@ export const HERO_ART: Record<string, number> = {
   liushan: require("../../src/assets/guides/heroes/liushan.webp"),
 };
 
-/** صور الأبطال جوه كارت «أبطال تبدأ بيهم». */
-export const GUIDE_HERO_ART: number[] = [
-  require("../../src/assets/guides/arthur.jpg"),
-  require("../../src/assets/guides/baiqi.jpg"),
-];
-
 /** السطر الصغير فوق عنوان كل كارت (نفس نصوص الكروت الحالية). */
 const CARD_KICKER: Record<string, string> = {
   bosses: "أهداف الماب",
   beginner: "من الدقيقة 0 لـ20",
   "starter-heroes": "أبطال سهلين للبداية",
+  "pro-tips": "مايكرو · ماكرو · عادات",
 };
 
 const RAW_BUNDLED_GUIDE = require("../../assets/data/guides/guide.json");

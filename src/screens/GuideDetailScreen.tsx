@@ -14,11 +14,20 @@
 // الألوان والراديوس والمسافات من توكنز الثيم، والمحتوى كله من ملف الـJSON.
 
 import React, { useMemo, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import SectionChips from "../components/shared/SectionChips";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
@@ -75,10 +84,31 @@ function iconForLabel(label: string): IconName {
   return "ellipse-outline";
 }
 
+/**
+ * في «نصايح المحترفين» بعض العناصر آخرة نصها نسبة للمصدر بعد شرطة (— من …).
+ * بنفصلها عن النصيحة عشان تتعرض كسطر مصدر خفيف، مش جزء من الكلام.
+ */
+function splitSource(text: string): { body: string; source: string } {
+  const cut = text.lastIndexOf(" — ");
+  if (cut < 0) return { body: text, source: "" };
+  const source = text.slice(cut + 3).trim();
+  if (!source.startsWith("من ") || source.length < 12) return { body: text, source: "" };
+  return { body: text.slice(0, cut).trim(), source };
+}
+
 /** سطر عنصر: أيقونة + ليبل غامق + النص تحته. */
-function ItemRow({ item, first }: { item: { label: string; text: string }; first: boolean }) {
+function ItemRow({
+  item,
+  first,
+  withSource,
+}: {
+  item: { label: string; text: string };
+  first: boolean;
+  withSource?: boolean;
+}) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const parts = withSource ? splitSource(item.text) : { body: item.text, source: "" };
   return (
     <View style={[styles.itemRow, first ? styles.itemRowFirst : null]}>
       <View style={styles.itemIcon}>
@@ -88,7 +118,10 @@ function ItemRow({ item, first }: { item: { label: string; text: string }; first
         {item.label ? (
           <Text style={styles.itemLabel}>{isolateGuideText(item.label)}</Text>
         ) : null}
-        {item.text ? <Text style={styles.itemText}>{isolateGuideText(item.text)}</Text> : null}
+        {parts.body ? <Text style={styles.itemText}>{isolateGuideText(parts.body)}</Text> : null}
+        {parts.source ? (
+          <Text style={styles.itemSource}>{isolateGuideText(parts.source)}</Text>
+        ) : null}
       </View>
     </View>
   );
@@ -99,10 +132,12 @@ function SectionCard({
   section,
   expanded,
   onToggle,
+  withSource,
 }: {
   section: GuideSection;
   expanded: boolean;
   onToggle: () => void;
+  withSource?: boolean;
 }) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -133,7 +168,12 @@ function SectionCard({
             <Text style={styles.sectionIntro}>{isolateGuideText(section.intro)}</Text>
           ) : null}
           {section.items.map((item, index) => (
-            <ItemRow key={`${section.id}-item-${index}`} item={item} first={index === 0 && !section.intro} />
+            <ItemRow
+              key={`${section.id}-item-${index}`}
+              item={item}
+              first={index === 0 && !section.intro}
+              withSource={withSource}
+            />
           ))}
         </View>
       ) : null}
@@ -245,7 +285,15 @@ function BossCard({ section }: { section: GuideSection }) {
 }
 
 /** نقطة على تايم لاين الماتش. */
-function TimelineNode({ section, last }: { section: GuideSection; last: boolean }) {
+function TimelineNode({
+  section,
+  last,
+  onAnchor,
+}: {
+  section: GuideSection;
+  last: boolean;
+  onAnchor: (y: number) => void;
+}) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [title, ...rest] = section.title.split(":");
@@ -253,7 +301,10 @@ function TimelineNode({ section, last }: { section: GuideSection; last: boolean 
   const time = section.badge;
 
   return (
-    <View style={styles.timelineRow}>
+    <View
+      style={styles.timelineRow}
+      onLayout={(event) => onAnchor(event.nativeEvent.layout.y)}
+    >
       <View style={styles.rail}>
         <View style={styles.railDot} />
         {!last ? <View style={styles.railLine} /> : null}
@@ -278,14 +329,28 @@ function TimelineNode({ section, last }: { section: GuideSection; last: boolean 
 }
 
 /** كارت بطل في الجريد. */
-function HeroCard({ section, onPress }: { section: GuideSection; onPress: () => void }) {
+function HeroCard({
+  section,
+  onPress,
+  onAnchor,
+}: {
+  section: GuideSection;
+  onPress: () => void;
+  onAnchor: (y: number) => void;
+}) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const art = heroArt(section.id);
   const [role, difficulty] = section.badge.split("·").map((part) => part.trim());
 
   return (
-    <Pressable style={styles.heroCard} onPress={onPress} accessibilityRole="button" accessibilityLabel={section.title}>
+    <Pressable
+      style={styles.heroCard}
+      onPress={onPress}
+      onLayout={(event) => onAnchor(event.nativeEvent.layout.y)}
+      accessibilityRole="button"
+      accessibilityLabel={section.title}
+    >
       <View style={styles.heroBanner}>
         {art ? <Image source={art} style={styles.heroImage} resizeMode="cover" /> : null}
         <LinearGradient
@@ -360,12 +425,21 @@ export default function GuideDetailScreen() {
 
   const [openId, setOpenId] = useState<string>("");
   const [bossId, setBossId] = useState<string>("");
-  // مقاسات الشريط والكارت للـsticky: عشان لما تبدّل بوس وانت نازل تحت،
-  // الشاشة ترجع لكارت البوس الجديد من غير سكرول يدوي.
+  // القسم اللي انت واقف فيه (بيتحدث وانت بتنزل) — بيحدد الـchip المحدد.
+  const [activeId, setActiveId] = useState<string>("");
+
+  // كل قسم بيسجل مكانه في المحتوى عشان الدوسة على الـchip تنزّل عليه على طول.
   const scrollRef = useRef<ScrollView | null>(null);
   const scrollY = useRef(0);
-  const bodyY = useRef(0);
+  const offsets = useRef<Record<string, number>>({});
+  const barH = useRef(0);
   const stripH = useRef(0);
+  // الأقسام اللي جوه حاوية (التايم لاين والجريد) بتقيس مكانها جوّاها،
+  // فبنحتفظ بمكان الحاوية ونضيفه — وبنعيد الحساب لو الحاوية اتقاست بعدهم.
+  const timelineTop = useRef(0);
+  const timelineY = useRef<Record<string, number>>({});
+  const gridTop = useRef(0);
+  const gridY = useRef<Record<string, number>>({});
 
   if (!guide) {
     return (
@@ -390,42 +464,124 @@ export default function GuideDetailScreen() {
   const isTimelineGuide = guide.id === "beginner";
   const isHeroGuide = guide.id === "starter-heroes";
 
-  const bossSections = guide.sections.filter((s) => bossArt(s.id) !== null);
-  const sideSections = guide.sections.filter((s) => bossArt(s.id) === null);
-
-  const timelineIds = ["early", "mid", "late", "endgame"];
-  const timelineSections = guide.sections.filter((s) => timelineIds.includes(s.id));
-  const otherSections = guide.sections.filter((s) => !timelineIds.includes(s.id));
-
-  const heroSections = guide.sections.filter((s) => heroArt(s.id) !== null);
-  const heroIntro = guide.sections.filter((s) => heroArt(s.id) === null);
-
-  // ---- دليل البوسز: شريط اختيار ثابت فوق + كارت البوس المختار تحته ----
-  const rulesSection = sideSections.find((section) => section.id === "rules") ?? null;
+  const bossSections = guide.sections.filter((section) => bossArt(section.id) !== null);
+  const sideSections = guide.sections.filter((section) => bossArt(section.id) === null);
   // الافتراضي أول بوس في الدليل (الأوفرلورد).
   const selectedBoss = bossSections.find((section) => section.id === bossId) ?? bossSections[0] ?? null;
 
-  const selectBoss = (id: string) => {
-    setBossId(id);
-    const target = Math.max(0, bodyY.current - stripH.current);
-    if (scrollY.current > target + 1) scrollRef.current?.scrollTo({ y: target, animated: true });
+  const timelineIds = ["early", "mid", "late", "endgame"];
+  const timelineSections = guide.sections.filter((section) => timelineIds.includes(section.id));
+  const timelineRest = guide.sections.filter((section) => !timelineIds.includes(section.id));
+  const heroSections = guide.sections.filter((section) => heroArt(section.id) !== null);
+  const heroIntro = guide.sections.filter((section) => heroArt(section.id) === null);
+
+  // شريط الأقسام: في دليل البوسز بيمسك الأقسام العامة بس (البوسز ليهم صفهم
+  // فوق)، وفي باقي الأدلة بيمسك كل قسم. اللابل من شارة القسم لو قصيرة،
+  // وإلا من عنوانه — من غير أي نص جديد.
+  const chipSections: GuideSection[] = isBossGuide ? sideSections : guide.sections;
+  const chipItems = chipSections.map((section) => ({
+    id: section.id,
+    // الليبل القصير اللي بيفهم منه المستخدم القسم: الشارة لو مختصرة ومش شكل "دور · صعوبة"،
+    // وإلا عنوان القسم نفسه (زي أسماء الأبطال).
+    label:
+      section.badge && !section.badge.includes("·") && section.badge.length <= 14
+        ? section.badge
+        : section.title,
+  }));
+  const chipIds = new Set(chipItems.map((item) => item.id));
+  const activeChipId = activeId || chipItems[0]?.id || "";
+
+  // الشريط اللي بيلزق فوق في الشاشة دي: صف البوسز في دليل البوسز، وشريط
+  // الأقسام في باقي الأدلة (شريط واحد بس بيلزق عشان الشاشة ماتتزحمش).
+  const pinnedHeight = () => (isBossGuide ? stripH.current : barH.current);
+
+  const jumpTo = (id: string) => {
+    const y = offsets.current[id];
+    if (typeof y !== "number") return;
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - pinnedHeight() - 6), animated: true });
   };
 
-  if (isBossGuide) {
-    const bossChildren: React.ReactNode[] = [<GuideHeader key="guide-header" guide={guide} />];
+  const selectSection = (id: string) => {
+    setActiveId(id);
+    jumpTo(id);
+  };
 
-    if (rulesSection) {
-      bossChildren.push(
-        <SectionCard
-          key={rulesSection.id}
-          section={rulesSection}
-          expanded={openId === rulesSection.id}
-          onToggle={() => toggle(rulesSection.id)}
-        />,
-      );
+  const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    const y = event.nativeEvent.contentOffset.y;
+    scrollY.current = y;
+    const probe = y + pinnedHeight() + 28;
+    let current = "";
+    for (const section of guide.sections) {
+      const top = offsets.current[section.id];
+      if (typeof top !== "number") continue;
+      if (top <= probe && chipIds.has(section.id)) current = section.id;
     }
+    if (current && current !== activeId) setActiveId(current);
+  };
 
-    bossChildren.push(
+  const selectBoss = (id: string) => {
+    setBossId(id);
+    // لو كان نازل جوّه كارت بوس، بيرجع لكارت البوس الجديد تحت الشريط.
+    setTimeout(() => {
+      const y = offsets.current[id];
+      if (typeof y !== "number") return;
+      const target = Math.max(0, y - stripH.current - 6);
+      if (scrollY.current > target + 1) {
+        scrollRef.current?.scrollTo({ y: target, animated: true });
+      }
+    }, 80);
+  };
+
+  const sectionAnchor = (id: string) => ({
+    onLayout: (event: LayoutChangeEvent) => {
+      offsets.current[id] = event.nativeEvent.layout.y;
+    },
+  });
+
+  const sectionCard = (section: GuideSection) => (
+    <View key={section.id} {...sectionAnchor(section.id)}>
+      <SectionCard
+        section={section}
+        expanded={openId === section.id}
+        onToggle={() => toggle(section.id)}
+        withSource={guide.id === "pro-tips"}
+      />
+    </View>
+  );
+
+  const sourceNote = (
+    <Text key="sources" style={styles.sourceNote}>
+      {sourceHosts.length > 0
+        ? `المحتوى مبني على مراجع ${sourceHosts.join(" و ")}`
+        : "المحتوى مبني على مراجع اللعبة الرسمية"}
+    </Text>
+  );
+
+  const chips = (
+    <SectionChips
+      key="chips"
+      items={chipItems}
+      activeId={activeChipId}
+      onSelect={selectSection}
+      pinned={!isBossGuide}
+      onHeight={(height) => {
+        barH.current = height;
+      }}
+    />
+  );
+
+  const children: React.ReactNode[] = [<GuideHeader key="header" guide={guide} />];
+  let stickyIndex = -1;
+
+  if (isBossGuide) {
+    const rulesSection = sideSections.find((section) => section.id === "rules") ?? null;
+    const generalSections = sideSections.filter((section) => section.id !== "rules");
+
+    children.push(chips);
+    if (rulesSection) children.push(sectionCard(rulesSection));
+
+    stickyIndex = children.length;
+    children.push(
       <BossStrip
         key="boss-strip"
         sections={bossSections}
@@ -436,142 +592,109 @@ export default function GuideDetailScreen() {
         }}
       />,
     );
-    const stripIndex = bossChildren.length - 1;
 
-    bossChildren.push(
-      <View
-        key="boss-body"
-        style={styles.stack}
-        onLayout={(event) => {
-          bodyY.current = event.nativeEvent.layout.y;
-        }}
-      >
+    children.push(
+      <View key="boss-body" {...sectionAnchor(selectedBoss?.id ?? "boss-body")}>
         {selectedBoss ? (
           <BossCard section={selectedBoss} />
         ) : (
           <Text style={styles.emptyText}>مفيش بوسز في الدليل ده.</Text>
         )}
-        {sideSections
-          .filter((section) => section.id !== "rules")
-          .map((section) => (
-            <SectionCard
-              key={section.id}
-              section={section}
-              expanded={openId === section.id}
-              onToggle={() => toggle(section.id)}
-            />
-          ))}
       </View>,
     );
 
-    bossChildren.push(
-      <Text key="sources" style={styles.sourceNote}>
-        {sourceHosts.length > 0
-          ? `المحتوى مبني على مراجع ${sourceHosts.join(" و ")}`
-          : "المحتوى مبني على مراجع اللعبة الرسمية"}
-      </Text>,
+    generalSections.forEach((section) => children.push(sectionCard(section)));
+    children.push(sourceNote);
+  } else if (isTimelineGuide) {
+    stickyIndex = children.length;
+    children.push(chips);
+
+    const prepSections = timelineRest.filter((section) => section.id === "prep");
+    prepSections.forEach((section) => children.push(sectionCard(section)));
+
+    children.push(
+      <View
+        key="timeline"
+        onLayout={(event) => {
+          timelineTop.current = event.nativeEvent.layout.y;
+          Object.entries(timelineY.current).forEach(([id, y]) => {
+            offsets.current[id] = timelineTop.current + y;
+          });
+        }}
+      >
+        {timelineSections.map((section, index) => (
+          <TimelineNode
+            key={section.id}
+            section={section}
+            last={index === timelineSections.length - 1}
+            onAnchor={(y) => {
+              timelineY.current[section.id] = y;
+              offsets.current[section.id] = timelineTop.current + y;
+            }}
+          />
+        ))}
+      </View>,
     );
 
-    return (
-      <ScreenContainer edges={["left", "right", "bottom"]}>
-        <ScrollView
-          ref={scrollRef}
-          stickyHeaderIndices={[stripIndex]}
-          onScroll={(event) => {
-            scrollY.current = event.nativeEvent.contentOffset.y;
-          }}
-          scrollEventThrottle={16}
-          contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
-        >
-          {bossChildren}
-        </ScrollView>
-      </ScreenContainer>
+    timelineRest
+      .filter((section) => section.id !== "prep")
+      .forEach((section) => children.push(sectionCard(section)));
+    children.push(sourceNote);
+  } else if (isHeroGuide) {
+    stickyIndex = children.length;
+    children.push(chips);
+
+    heroIntro.forEach((section) => children.push(sectionCard(section)));
+
+    children.push(
+      <View
+        key="hero-grid"
+        style={styles.heroGrid}
+        onLayout={(event) => {
+          gridTop.current = event.nativeEvent.layout.y;
+          Object.entries(gridY.current).forEach(([id, y]) => {
+            offsets.current[id] = gridTop.current + y;
+          });
+        }}
+      >
+        {heroSections.map((section) => (
+          <HeroCard
+            key={section.id}
+            section={section}
+            onAnchor={(y) => {
+              gridY.current[section.id] = y;
+              offsets.current[section.id] = gridTop.current + y;
+            }}
+            onPress={() => navigation.navigate("HeroGuide", { guideId: guide.id, heroId: section.id })}
+          />
+        ))}
+      </View>,
     );
+    children.push(sourceNote);
+  } else {
+    // أي دليل تاني (زي «نصايح المحترفين»): نفس الشكل العام — شريط أقسام
+    // بيلزق، وبعده الأقسام ككروت قابلة للفتح، مهما كان عددها.
+    stickyIndex = children.length;
+    children.push(chips);
+    guide.sections.forEach((section) => children.push(sectionCard(section)));
+    children.push(sourceNote);
   }
 
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
+        ref={scrollRef}
+        stickyHeaderIndices={stickyIndex >= 0 ? [stickyIndex] : undefined}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingHorizontal: 15,
+          paddingTop: SPACING.sm,
+          paddingBottom: 40,
+          gap: 10,
+        }}
       >
-        <GuideHeader guide={guide} />
-
-        {isTimelineGuide ? (
-          <View style={styles.stack}>
-            {otherSections
-              .filter((section) => section.id === "prep")
-              .map((section) => (
-                <SectionCard
-                  key={section.id}
-                  section={section}
-                  expanded={openId === section.id}
-                  onToggle={() => toggle(section.id)}
-                />
-              ))}
-            <View style={styles.timeline}>
-              {timelineSections.map((section, index) => (
-                <TimelineNode
-                  key={section.id}
-                  section={section}
-                  last={index === timelineSections.length - 1}
-                />
-              ))}
-            </View>
-            {otherSections
-              .filter((section) => section.id !== "prep")
-              .map((section) => (
-                <SectionCard
-                  key={section.id}
-                  section={section}
-                  expanded={openId === section.id}
-                  onToggle={() => toggle(section.id)}
-                />
-              ))}
-          </View>
-        ) : null}
-
-        {isHeroGuide ? (
-          <View style={styles.stack}>
-            {heroIntro.map((section) => (
-              <SectionCard
-                key={section.id}
-                section={section}
-                expanded={openId === section.id}
-                onToggle={() => toggle(section.id)}
-              />
-            ))}
-            <View style={styles.heroGrid}>
-              {heroSections.map((section) => (
-                <HeroCard
-                  key={section.id}
-                  section={section}
-                  onPress={() =>
-                    navigation.navigate("HeroGuide", { guideId: guide.id, heroId: section.id })
-                  }
-                />
-              ))}
-            </View>
-          </View>
-        ) : null}
-
-        {!isBossGuide && !isTimelineGuide && !isHeroGuide ? (
-          <View style={styles.stack}>
-            {guide.sections.map((section) => (
-              <SectionCard
-                key={section.id}
-                section={section}
-                expanded={openId === section.id}
-                onToggle={() => toggle(section.id)}
-              />
-            ))}
-          </View>
-        ) : null}
-
-        <Text style={styles.sourceNote}>
-          {sourceHosts.length > 0
-            ? `المحتوى مبني على مراجع ${sourceHosts.join(" و ")}`
-            : "المحتوى مبني على مراجع اللعبة الرسمية"}
-        </Text>
+        {children}
       </ScrollView>
     </ScreenContainer>
   );
@@ -732,6 +855,15 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: 2,
+    },
+    itemSource: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10.5,
+      lineHeight: 17,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 3,
     },
 
     // ---- شريط اختيار البوس (بيلزق فوق) ----

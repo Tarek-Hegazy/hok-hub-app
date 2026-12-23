@@ -14,7 +14,7 @@ import {
   normalizeGuideContent,
 } from "../lib/guideContent";
 
-const CACHE_KEY = "hokhub:guide-content:v2";
+const CACHE_KEY = "hokhub:guide-content:v3";
 const URL = `${SITE_ORIGIN}/data/guides/guide.json`;
 
 let memory: GuideContent | null = null;
