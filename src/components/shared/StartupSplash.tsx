@@ -28,7 +28,9 @@ export default function StartupSplash() {
   });
   useEffect(() => {
     if (fontReady) return;
-    const started = Date.now();
+    // من غير سقف زمني: السطرين مايظهروش غير لما الخط يبقى متحمّل فعلًا.
+    // السقف القديم (1.5 ثانية) كان بيخلي النص يظهر بخط النظام في الـcold start
+    // لأن تحميل الخط على الجهاز بياخد أطول من كده (طلب طارق ٢٣ ديسمبر).
     const timer = setInterval(() => {
       let loaded = false;
       try {
@@ -36,7 +38,7 @@ export default function StartupSplash() {
       } catch {
         loaded = false;
       }
-      if (loaded || Date.now() - started > 1500) {
+      if (loaded) {
         setFontReady(true);
         clearInterval(timer);
       }

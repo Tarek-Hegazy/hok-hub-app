@@ -442,22 +442,14 @@ function AppShell() {
   // — مش لما المحتوى يبقى جاهز. قبل كده كان بيتشال عند الجاهزية، يعني كان
   // بيغطي شاشة التحميل كلها وكان بيحصل قفزة من اللوجو للهوم على طول.
   // دلوقتي: سبليش نيتف → شاشة التحميل بتاعتنا → الهوم.
+  // السبليش النيتف بيفضل على الشاشة لحد ما الخطوط تبقى جاهزة: هو شاشة
+  // لوجو بس من غير نص، فمفيش أي كلام بيترسم بخط النظام في الـcold start.
+  // بعدها بنسلّم لشاشة التحميل بتاعتنا وهي بتترسم بالخط الصح من أول فريم.
   useEffect(() => {
     if (Platform.OS === "web") return;
-    // فريم واحد كفاية: أول فريم بيرسم شاشة التحميل بنفس الخلفية واللوجو،
-    // فالتسليم بينهم مايتشافش.
-    const raf = requestAnimationFrame(() => {
-      void SplashScreen.hideAsync().catch(() => undefined);
-    });
-    // سقف أمان: لو الفريم الأول اتأخر لأي سبب بنشيل السبليش بعد ثانيتين برضه.
-    const timer = setTimeout(() => {
-      void SplashScreen.hideAsync().catch(() => undefined);
-    }, 2000);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(timer);
-    };
-  }, []);
+    if (!(fontsLoaded || fontError || fontTimeout)) return;
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, [fontsLoaded, fontError, fontTimeout]);
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
   // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن. المراحل الفرعية دي
