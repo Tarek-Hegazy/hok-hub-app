@@ -263,6 +263,8 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                   البطل
                 </Text>
                 <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
                   style={{
                     color: hero ? theme.textPrimary : theme.textSecondary,
                     fontFamily: APP_FONT.bold,
@@ -275,6 +277,8 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                 </Text>
                 {hero ? (
                   <Text
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
                     style={{
                       color: theme.textMuted,
                       fontFamily: APP_FONT.regular,
