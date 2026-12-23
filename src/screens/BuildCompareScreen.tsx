@@ -536,7 +536,9 @@ export default function BuildCompareScreen() {
               </TouchableOpacity>
             }
           />
-          {pickCategories.length ? (
+          {/* الصف بيظهر على طول بشريحة «الكل» — عشان مايختفيش بصمت لو الداتا
+              وصلت من غير تصنيفات. */}
+          {(
             <View
               style={{
                 flexDirection: "row-reverse",
@@ -579,7 +581,7 @@ export default function BuildCompareScreen() {
                 );
               })}
             </View>
-          ) : null}
+          )}
           <FlatList
             contentContainerStyle={{
               padding: 15,

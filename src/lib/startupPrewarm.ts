@@ -55,7 +55,9 @@ async function fetchBuildCompareItems(): Promise<void> {
     fetchRows: async () => {
       const { data, error } = await supabase
         .from("equipment")
-        .select("id,name,image_url,cost,attributes");
+        // لازم `category` هنا كمان: الكاش ده هو نفسه اللي شاشة مقارنة البيلدات
+        // بتقراه، ومن غيره صف فلتر النوع كان بيختفي.
+        .select("id,name,image_url,cost,attributes,category");
       if (error) throw error;
       return data ?? [];
     },

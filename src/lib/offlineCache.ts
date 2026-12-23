@@ -46,7 +46,7 @@ export const CACHE_KEYS = {
   teams: (userId: string) => `teams:${userId}`,
   teamMessages: (userId: string, teamId: string) => `team-messages:${userId}:${teamId}`,
   communityEvents: "community-events",
-  buildCompareItems: "build-compare-items:v2",
+  buildCompareItems: "build-compare-items:v3",
   redeemCodes: "redeem-codes",
   // شرائح كاروسيل الرئيسية: نص خفيف (روابط + عناوين) عشان أول فتح أوفلاين
   // يعرض آخر شرائح معروفة بدل ما يرجع للشرائح المدمجة أو مكان فاضي.
