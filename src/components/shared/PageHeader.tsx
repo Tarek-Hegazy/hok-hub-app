@@ -6,7 +6,10 @@ import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, HEADER, headerTopBreathing } from "../../theme/layout";
+import { BORDER, HEADER, SPACING, headerTopBreathing } from "../../theme/layout";
+
+/** مسافة تحت السطر الفرعي في الهيدر — من توكن الثيم مش رقم عشوائي. */
+const SUBTITLE_GAP = SPACING.sm;
 
 interface Props {
   title: string;
@@ -43,7 +46,15 @@ export default function PageHeader({ title, subtitle, leading, right }: Props) {
 
   return (
     <View
-      style={[styles.bar, { paddingTop: topInset + breathing, height: HEADER.height + topInset + breathing }]}
+      style={[
+        styles.bar,
+        {
+          paddingTop: topInset + breathing,
+          // سطر فرعي = ارتفاع زيادة بتوكن الثيم (٨px) عشان الخط الفاصل ينزل
+          // والفراغ تحت آخر حبر يبان فعلاً (طلب طارق ٢٣ ديسمبر).
+          height: HEADER.height + topInset + breathing + (subtitle ? SUBTITLE_GAP : 0),
+        },
+      ]}
     >
       <View style={styles.row}>
         {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -107,8 +118,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.sectionSubtitle,
       textAlign: "right",
       writingDirection: "rtl",
-      // ٢px تحت السطر عشان مايلزقش في حد الهيدر (طلب طارق ٢٣ ديسمبر).
-      paddingBottom: 2,
+      // المسافة بتتحسب على ارتفاع الهيدر نفسه (تحت) — padding هنا جوه بار
+      // بارتفاع ثابت مش بيزح حاجة، وده اللي خلّى ٢px مش باينة خالص.
+      paddingBottom: 0,
     },
     leading: { flexDirection: "row-reverse", alignItems: "center" },
     right: { flexDirection: "row-reverse", alignItems: "center", gap: 8, alignSelf: "center" },
