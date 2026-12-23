@@ -19,6 +19,7 @@ import HeroesListScreen from "../screens/heroes/HeroesListScreen";
 import HeroRankingScreen from "../screens/heroes/HeroRankingScreen";
 import TierListScreen from "../screens/heroes/TierListScreen";
 import RedeemCodesScreen from "../screens/RedeemCodesScreen";
+import GuideScreen from "../screens/GuideScreen";
 import BuildCompareScreen from "../screens/BuildCompareScreen";
 import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
 import SpellsListScreen from "../screens/spells/SpellsListScreen";
@@ -173,6 +174,7 @@ export default function StackNavigator() {
             component={RedeemCodesScreen}
             options={{ title: "أكواد الاسترداد" }}
           />
+          <Stack.Screen name="Guide" component={GuideScreen} options={{ title: "الدليل" }} />
           <Stack.Screen
             name="BuildCompare"
             component={BuildCompareScreen}

@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
 import SectionTile from "../components/home/SectionTile";
+import { GUIDE_ART } from "../lib/guideContent";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
 import ToolCard from "../components/home/ToolCard";
@@ -95,6 +96,8 @@ const LIVE_TOURNAMENT_POLL_MS = 60_000;
 // نسخة مدمجة مطابقة لصفوف home_sections الحالية (نفس المفاتيح والعناوين
 // والمسارات). بتترسم من أول فريم عشان الرئيسية تطلع كاملة مرة واحدة — من غير
 // ما الكروت تظهر متأخرة — والداتا من الجدول بتستبدلها أول ما توصل.
+const GUIDE_TILE_ART = GUIDE_ART.tile;
+
 const DEFAULT_TOOL_SECTIONS = [
   { key: "tier", title: "تير ليست", route: "TierList", img: TOOL_ART.tier },
   { key: "codes", title: "أكواد الاسترداد", route: "RedeemCodes", img: TOOL_ART.codes },
@@ -568,6 +571,13 @@ export default function HomeScreen() {
               onPress={() => navigation.navigate(c.route as never)}
             />
           ))}
+          {/* باب «الدليل»: كارت صغير ثابت في آخر الصف، مش من home_sections —
+              عشان يفضل ظاهر مهما اتغيّرت صفوف الأدمن. */}
+          <ToolCard
+            title="الدليل"
+            imageSource={GUIDE_TILE_ART}
+            onPress={() => navigation.navigate("Guide" as never)}
+          />
         </View>
         {/* إخلاء المسؤولية: سطر واحد تحت آخر المحتوى، بنفس صياغة «عن التطبيق»
             بس مختصر. الأسماء اللاتينية معزولة بـU+2066/2069 عشان اتجاه النص. */}
