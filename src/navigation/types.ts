@@ -47,6 +47,8 @@ export type RootStackParamList = {
   TierList: undefined;
   RedeemCodes: undefined;
   Guide: undefined;
+  GuideDetail: { guideId: string };
+  HeroGuide: { guideId: string; heroId: string };
   NotificationsSettings: undefined;
   AdminPush: undefined;
   BuildCompare: undefined;

@@ -6,7 +6,7 @@
 // الكارت، والخط Cairo، وكل الألوان من الثيم (دارك ولايت).
 
 import React, { useMemo } from "react";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -14,26 +14,32 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
+import { useNavigation } from "@react-navigation/native";
+import { AppNavigationProp } from "../navigation/types";
 import { useGuideContent } from "../hooks/useGuideContent";
-import { GUIDE_HERO_ART, GuideCard, artForCard } from "../lib/guideContent";
-import { isolateNumbers } from "../lib/patchNotes";
+import {
+  GUIDE_HERO_ART,
+  GuideDetail,
+  artForGuide,
+  isolateGuideText,
+  kickerForGuide,
+  sectionCountLabel,
+} from "../lib/guideContent";
 
 const BAND_HEIGHT = 132;
 
 /** الأرقام والوقت (10:00) بيتعزلوا LTR، وإلا بيتقلبوا في النص العربي. */
-const LRI = "\u2066";
-const PDI = "\u2069";
 function isolate(text: string): string {
-  return isolateNumbers(text.replace(/\d{1,2}:\d{2}/g, (match) => `${LRI}${match}${PDI}`));
+  return isolateGuideText(text);
 }
 
-function GuideCardView({ card }: { card: GuideCard }) {
+function GuideCardView({ guide, onPress }: { guide: GuideDetail; onPress: () => void }) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const isHeroes = card.key === "heroes";
+  const isHeroes = guide.id === "starter-heroes";
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.card}>
       <View style={styles.band}>
         {isHeroes ? (
           <>
@@ -50,7 +56,7 @@ function GuideCardView({ card }: { card: GuideCard }) {
             </View>
           </>
         ) : (
-          <Image source={artForCard(card)} style={styles.bandImage} resizeMode="cover" />
+          <Image source={artForGuide(guide.id)} style={styles.bandImage} resizeMode="cover" />
         )}
         <LinearGradient
           pointerEvents="none"
@@ -60,7 +66,7 @@ function GuideCardView({ card }: { card: GuideCard }) {
         />
         <View style={styles.badge}>
           <Ionicons
-            name={isHeroes ? "people-outline" : card.key === "bosses" ? "flame-outline" : "map-outline"}
+            name={isHeroes ? "people-outline" : guide.id === "bosses" ? "flame-outline" : "map-outline"}
             size={17}
             color={theme.primary}
           />
@@ -69,20 +75,22 @@ function GuideCardView({ card }: { card: GuideCard }) {
 
       <View style={styles.body}>
         <View style={styles.textBlock}>
-          {card.kicker ? <Text style={styles.kicker}>{isolate(card.kicker)}</Text> : null}
-          <Text style={styles.title}>{card.title}</Text>
-          {card.line ? <Text style={styles.line}>{isolate(card.line)}</Text> : null}
+          {kickerForGuide(guide.id) ? (
+            <Text style={styles.kicker}>{isolate(kickerForGuide(guide.id))}</Text>
+          ) : null}
+          <Text style={styles.title}>{isolate(guide.title)}</Text>
+          {guide.subtitle ? <Text style={styles.line}>{isolate(guide.subtitle)}</Text> : null}
         </View>
       </View>
 
       <View style={styles.foot}>
-        {card.meta ? <Text style={styles.meta}>{card.meta}</Text> : <View />}
+        <Text style={styles.meta}>{sectionCountLabel(guide.sections.length)}</Text>
         <View style={styles.openRow}>
           <Text style={styles.open}>افتح</Text>
           <Ionicons name="chevron-back" size={12} color={theme.primary} />
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -90,6 +98,7 @@ export default function GuideScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { content } = useGuideContent();
+  const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
@@ -104,8 +113,12 @@ export default function GuideScreen() {
             </View>
           </View>
           <View style={styles.sectionBody}>
-            {content.cards.map((card) => (
-              <GuideCardView key={card.key} card={card} />
+            {content.guides.map((guide) => (
+              <GuideCardView
+                key={guide.id}
+                guide={guide}
+                onPress={() => navigation.navigate("GuideDetail", { guideId: guide.id })}
+              />
             ))}
           </View>
         </View>

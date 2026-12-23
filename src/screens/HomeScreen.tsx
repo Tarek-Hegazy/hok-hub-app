@@ -574,7 +574,7 @@ export default function HomeScreen() {
           {/* باب «الدليل»: كارت صغير ثابت في آخر الصف، مش من home_sections —
               عشان يفضل ظاهر مهما اتغيّرت صفوف الأدمن. */}
           <ToolCard
-            title="الدليل"
+            title="دليل اللاعب"
             imageSource={GUIDE_TILE_ART}
             onPress={() => navigation.navigate("Guide" as never)}
           />

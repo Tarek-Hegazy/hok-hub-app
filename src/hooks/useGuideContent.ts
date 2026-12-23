@@ -1,6 +1,7 @@
 // src/hooks/useGuideContent.ts
 //
-// بيقرا محتوى الدليل من الموقع (public/data/guides/guide.json) وبيحفظه في
+// بيقرا محتوى «دليل اللاعب» (الأدلة التفصيلية) من الموقع
+// (public/data/guides/guide.json) وبيحفظه في
 // التخزين، ولو مفيش نت بيرجع للنسخة المدمجة — نفس أسلوب الباتش نوتس:
 // تعديل المحتوى = كوميت واحد، من غير build جديد.
 
@@ -13,7 +14,7 @@ import {
   normalizeGuideContent,
 } from "../lib/guideContent";
 
-const CACHE_KEY = "hokhub:guide-content:v1";
+const CACHE_KEY = "hokhub:guide-content:v2";
 const URL = `${SITE_ORIGIN}/data/guides/guide.json`;
 
 let memory: GuideContent | null = null;
