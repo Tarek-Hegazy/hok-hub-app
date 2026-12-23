@@ -46,7 +46,9 @@ export default function StartupSplash() {
     return () => clearInterval(timer);
   }, [fontReady]);
   // فيد للنص بس — اللوجو ثابت مكانه من أول فريم.
-  const textFade = useRef(new Animated.Value(0)).current;
+  // لو الخط متحمّل أصلًا (زي ما الشاشة بتترسم تاني بعد الجاهزية) النص
+  // يظهر فورًا من غير فيد، عشان مايحصلش وميض وقت تسليم الشاشة.
+  const textFade = useRef(new Animated.Value(fontReady ? 1 : 0)).current;
   useEffect(() => {
     if (!fontReady) return;
     Animated.timing(textFade, {

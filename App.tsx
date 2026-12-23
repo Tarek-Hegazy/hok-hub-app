@@ -95,6 +95,14 @@ import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
 import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
+import {
+  onInitialNavigationSettled,
+  primeNotificationTap,
+} from "./src/lib/pendingNotificationTap";
+
+// إشعار فتح التطبيق بيتقرا هنا، قبل أي رسم: ده اللي بيمنع إن الهوم يظهر
+// والتنقل يحصل بعده بثانيتين.
+primeNotificationTap();
 import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import { runStartupPrewarm } from "./src/lib/startupPrewarm";
 import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
@@ -483,6 +491,16 @@ function AppShell() {
     };
   }, [ready]);
 
+  // شاشة الافتتاح بتفضل مغطية بعد الجاهزية لحد ما وجهة الإشعار تترسم:
+  // من غير كده التطبيق كان بيرسم الهوم فريم أو اتنين وبعدها يتنقل.
+  const [splashCovering, setSplashCovering] = useState(true);
+  useEffect(() => onInitialNavigationSettled(() => setSplashCovering(false)), []);
+  useEffect(() => {
+    // سقف أمان: لو التنقل الأول اتأخر لأي سبب، الشاشة ماتفضلش مغطية.
+    const timer = setTimeout(() => setSplashCovering(false), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   if (!ready) return <StartupSplash />;
 
   return (
@@ -494,6 +512,11 @@ function AppShell() {
         <AppContent />
       </ImageConfirmProvider>
       <UpdatePill />
+      {splashCovering ? (
+        <View style={StyleSheet.absoluteFill}>
+          <StartupSplash />
+        </View>
+      ) : null}
     </SafeAreaProvider>
   );
 }

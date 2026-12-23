@@ -29,7 +29,13 @@ import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
 import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
+import Toast from "react-native-toast-message";
 import { setCurrentScreen } from "../lib/errorLog";
+import {
+  consumePrimedTap,
+  markInitialNavigationSettled,
+  resolveNotificationDestination,
+} from "../lib/pendingNotificationTap";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   clearLastRoute,
@@ -286,8 +292,26 @@ export default function RootNavigator() {
   );
 
   const handleNotificationTap = useCallback(
-    (tap: NotificationTap) => {
+    async (tap: NotificationTap) => {
       if (!tap.target) return;
+      // الصلاحية قبل التنقل: إشعار شات فريق والمستخدم مش عضو (أو الفريق
+      // اتحل) كان بيفتح شاشة ميتة. بنروح لأقرب شاشة ليها صلاحية ومعاها سطر.
+      const destination = await resolveNotificationDestination(tap, session?.user?.id ?? null);
+      if (!destination.target) return;
+      // سطر صغير بيختفي لوحده بدل مودال: المستخدم بس يعرف ليه الشاشة اللي
+      // طلبها مش متاحة، ويكمّل من الشاشة اللي وصلها.
+      if (destination.notice)
+        Toast.show({
+          type: "info",
+          text1: destination.notice.title,
+          text2: destination.notice.message,
+        });
+      const resolvedTap: NotificationTap = {
+        ...tap,
+        target: destination.target,
+        params: { ...(tap.params ?? {}), ...(destination.target.params ?? {}) },
+      };
+      tap = resolvedTap;
 
       // الضغط ممكن ييجي والتطبيق لسه بيفتح (الملاح مش جاهز)، وكان النداء
       // بيضيع في صمت والتطبيق يفضل على آخر شاشة. بنعيد المحاولة لحد ما يبقى
@@ -321,7 +345,7 @@ export default function RootNavigator() {
       // الضغط بيفتح صفحة فاضية. دلوقتي بنجيب بياناته الأول، ولو مش موجود
       // بنعمل مزامنة للقايمة، ولو برضه مش موجود بنفتح قايمة الأبطال مع رسالة.
       const heroId =
-        tap.target.route === "HeroDetail" ? String(tap.params?.heroId ?? "").trim() : "";
+        tap.target?.route === "HeroDetail" ? String(tap.params?.heroId ?? "").trim() : "";
       if (!heroId || heroIsLocal(heroId)) {
         openTarget();
         return;
@@ -353,7 +377,7 @@ export default function RootNavigator() {
         );
       })();
     },
-    [dispatch, heroIsLocal, navigationRef],
+    [dispatch, heroIsLocal, navigationRef, session?.user?.id],
   );
 
   useEffect(() => {
@@ -391,6 +415,25 @@ export default function RootNavigator() {
       unsubscribe?.();
     };
   }, [session?.user.id, navigationReady, handleNotificationTap]);
+
+  // إشعار فتح التطبيق: بنتنقل للوجهة **قبل** ما شاشة الافتتاح تتشال، فالفلاش
+  // اللي كان بيحصل (هوم → تحويل بعد ~٣ ثواني) مابقاش موجود.
+  useEffect(() => {
+    if (!navigationReady) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const tap = await consumePrimedTap();
+        if (!cancelled && tap && session?.user?.id) await handleNotificationTap(tap);
+      } finally {
+        // فريم واحد: الوجهة تترسم تحت شاشة الافتتاح قبل ما نشيلها.
+        requestAnimationFrame(() => markInitialNavigationSettled());
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigationReady, session?.user?.id, handleNotificationTap]);
 
   // زرار رجوع النظام (أندرويد الفيزيائي / رجوع المتصفح): خطوة لورا، ولو إحنا
   // على الهوم بيطلع كونفيرم الخروج.

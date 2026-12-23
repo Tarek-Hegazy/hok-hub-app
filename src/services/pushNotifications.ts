@@ -14,6 +14,7 @@ import {
   fallbackTargetForKind,
   resolveNotificationTarget,
 } from "../lib/notificationRoutes";
+import { isTapAlreadyHandled } from "../lib/pendingNotificationTap";
 
 export interface NotificationTap {
   /** الوجهة اللي هنفتحها، أو null لو الإشعار مالوش وجهة معروفة. */
@@ -24,7 +25,9 @@ export interface NotificationTap {
 }
 
 interface NotificationResponseLike {
-  notification?: { request?: { content?: { data?: Record<string, unknown> } } };
+  notification?: {
+    request?: { identifier?: string; content?: { data?: Record<string, unknown> } };
+  };
 }
 
 interface NotificationsModuleLike {
@@ -75,7 +78,7 @@ function loadOptionalNotifications(): NotificationsModuleLike | null {
  * `notificationRoutes`. قبل كده الشرط كان `data.screen === "Community"` بس،
  * وأي إشعار تاني كان بيضغط عليه المستخدم ومفيش حاجة بتحصل.
  */
-function readNotificationTap(
+export function readNotificationTap(
   response: NotificationResponseLike | null | undefined,
 ): NotificationTap | null {
   const data = response?.notification?.request?.content?.data;
@@ -105,8 +108,14 @@ export async function initializePushNotifications(
   void loadNotificationPrefs().then((prefs) => syncNotificationPrefsToServer(prefs));
 
   const subscription = notifications.addNotificationResponseReceivedListener((response) => {
-    const tap = readNotificationTap(response);
-    if (tap) onNotificationTap(tap);
+    // نفس الضغطة اللي فتحت التطبيق بتوصل هنا كمان على أندرويد — بنتجاهلها لو
+    // اتعالجت خلاص عشان مايحصلش تنقل مرتين.
+    const identifier = response?.notification?.request?.identifier;
+    void isTapAlreadyHandled(identifier).then((handled) => {
+      if (handled) return;
+      const tap = readNotificationTap(response);
+      if (tap) onNotificationTap(tap);
+    });
   });
 
   // إشعار بيوصل والتطبيق مفتوح: بنعرضه بس لو نوعه مفعّل في التفضيلات.
@@ -153,16 +162,8 @@ export async function initializePushNotifications(
     // Push notification setup is optional and can be retried on the next launch.
   }
 
-  try {
-    const lastResponse = await notifications.getLastNotificationResponseAsync?.();
-    const tap = readNotificationTap(lastResponse);
-    if (tap) onNotificationTap(tap);
-  } catch (error) {
-    console.info(
-      "Could not read the last notification response:",
-      error instanceof Error ? error.message : error,
-    );
-  }
+  // الإشعار اللي فتح التطبيق بيتقرا بدري في lib/pendingNotificationTap (قبل
+  // أي رسم)، فمش بنقراه هنا تاني عشان مايحصلش تنقل مكرر.
 
   return () => subscription.remove();
 }
