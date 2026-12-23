@@ -107,6 +107,8 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.sectionSubtitle,
       textAlign: "right",
       writingDirection: "rtl",
+      // ٢px تحت السطر عشان مايلزقش في حد الهيدر (طلب طارق ٢٣ ديسمبر).
+      paddingBottom: 2,
     },
     leading: { flexDirection: "row-reverse", alignItems: "center" },
     right: { flexDirection: "row-reverse", alignItems: "center", gap: 8, alignSelf: "center" },

@@ -9,6 +9,7 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Pressable } from "react-native";
 import ToastAwareModal from "../shared/ToastAwareModal";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Spell } from "../../store/slices/spellsSlice";
@@ -26,7 +27,8 @@ interface Props {
 export default function SpellDetailModal({ item, onClose }: Props) {
   const { theme } = useTheme();
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { height: windowHeight } = useWindowDimensions();
+  const styles = useMemo(() => createStyles(theme, windowHeight), [theme, windowHeight]);
 
   if (!item) return null;
 
@@ -139,7 +141,10 @@ export default function SpellDetailModal({ item, onClose }: Props) {
   );
 }
 
-const createStyles = (theme: ThemeColors) =>
+// ارتفاع فعلي بالبكسل بدل نسبة: maxHeight بنسبة من أب ارتفاعه غير محدد
+// بيتحسب كأنه مش موجود، فالكارت كان بيطلع أطول من الشاشة ومش بيسكرول
+// (طلب طارق ٢٣ ديسمبر). ٩٣٪ من ارتفاع الشاشة + بادينج سفلي داخلي ٥٦.
+const createStyles = (theme: ThemeColors, windowHeight: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -150,6 +155,10 @@ const createStyles = (theme: ThemeColors) =>
     },
     modalSafeArea: {
       width: "100%",
+      // ارتفاع صريح بالبكسل: flex:1 جوه Modal على الويب مش بيورّث ارتفاع،
+      // فالـmaxHeight بنسبة كان بيتحسب كأنه مش موجود والكارت يطلع أطول من
+      // الشاشة من غير سكرول (٢٣ ديسمبر).
+      height: windowHeight,
       // flex: 1 ضروري: من غيره ارتفاع الحاوية بيبقى على قد المحتوى، فـ
       // maxHeight: "88%" على الكارت مش بيتحسب أصلًا (نسبة من ارتفاع غير
       // محدد) → الكارت بيطلع أطول من الشاشة وبيتقص بـoverflow، فالمحتوى
@@ -161,7 +170,8 @@ const createStyles = (theme: ThemeColors) =>
     modalContainer: {
       width: "100%",
       maxWidth: 440,
-      maxHeight: "88%",
+      // +٥٪ فوق الارتفاع القديم (٨٨٪ → ٩٣٪): مساحة أكبر للمحتوى الطويل (طلب طارق ٢٣ ديسمبر).
+      maxHeight: Math.round(windowHeight * 0.93),
       // عمود صريح + flexShrink على الكارت: من غير كده المحتوى الطويل بيطلع
       // بره الحد وبيتقص بـoverflow من غير ما يبقى قابل للسكرول.
       flexDirection: "column",
@@ -194,7 +204,9 @@ const createStyles = (theme: ThemeColors) =>
     // minHeight: 0 ضروري على الويب عشان الـScrollView ياخد ارتفاع محدود ويسكرول.
     scroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
     // paddingBottom أكبر عشان آخر كارت مايلزقش في حد المودال.
-    scrollContent: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 40 },
+    // بادينج سفلي داخلي أكبر (٤٠ → ٥٦): لو السكرول ما اشتغلش لأي سبب،
+    // الارتفاع الزيادة + البادينج بيعرضوا آخر المحتوى بدل ما يتقطع.
+    scrollContent: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 56 },
     header: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
     heroRow: {
       flexDirection: "row-reverse",
