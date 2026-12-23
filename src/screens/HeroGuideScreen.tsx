@@ -70,7 +70,7 @@ export default function HeroGuideScreen() {
             <View style={styles.chips}>
               {role ? (
                 <View style={styles.chip}>
-                  <Ionicons name="git-branch-outline" size={12} color={theme.primary} />
+                  <Ionicons name="map-outline" size={12} color={theme.primary} />
                   <Text style={styles.chipText}>{isolateGuideText(role)}</Text>
                 </View>
               ) : null}

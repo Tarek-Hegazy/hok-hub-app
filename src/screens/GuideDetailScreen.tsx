@@ -52,7 +52,7 @@ function iconForLabel(label: string): IconName {
   if (/حماية|البرج|الأبراج|الباليس/.test(label)) return "shield-outline";
   if (/البفات/.test(label)) return "leaf-outline";
   if (/اقتصاد|جولد|Gold|Firehawk/i.test(label)) return "cash-outline";
-  if (/أدوار|المسار|الروتيت|التبديل/.test(label)) return "git-branch-outline";
+  if (/أدوار|المسار|الروتيت|التبديل/.test(label)) return "map-outline";
   if (/إعدادات|البينجات|الكاميرا|الميني ماب|الفريم|الإشعارات|التصويب/.test(label)) return "settings-outline";
   if (/فايت|تحارب|الألتيميت/.test(label)) return "flash-outline";
   if (/السبيل|الأركانا|الأيتم|بناء/.test(label)) return "construct-outline";
