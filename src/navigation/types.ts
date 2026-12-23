@@ -56,6 +56,7 @@ export type RootStackParamList = {
   Counter: undefined;
   /** نتيجة المواجهة: بتستقبل أبطال التشكيلة بترتيب المسارات. */
   CounterResults: { heroIds: string[] };
+  CounterVersus: { myIds: string[]; enemyIds: string[] };
   ItemsList: undefined;
   SpellsList: undefined;
   EmblemsList: undefined;

@@ -74,7 +74,7 @@ export interface MatchupRow {
  * فشاشة النتايج بتجيبها لوحدها للـ121 بطل — استعلام واحد صغير.
  */
 export const MATCHUP_COLUMNS =
-  "id,lane,name,role,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds";
+  "id,lane,name,role,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds";
 
 function parseMaybeJson(value: unknown): unknown {
   if (typeof value !== "string") return value;
@@ -95,6 +95,7 @@ export async function fetchMatchupHeroes(): Promise<Hero[]> {
     const hero = { ...row, id: String(row.id) } as unknown as Hero;
     hero.goodAgainstHeroIds = idsOf(parseMaybeJson(row.goodAgainstHeroIds));
     hero.weakAgainstHeroIds = idsOf(parseMaybeJson(row.weakAgainstHeroIds));
+    hero.partnerHeroIds = idsOf(parseMaybeJson(row.partnerHeroIds));
     return hero;
   });
 }
@@ -196,4 +197,136 @@ export function worstHeroes(rows: MatchupRow[], count = 3): MatchupRow[] {
 /** عدد الأبطال اللي مالهومش أي علاقة مسجّلة بالتشكيلة — بيتقال في سطر الصدق. */
 export function countWithoutEvidence(rows: MatchupRow[]): number {
   return rows.filter((row) => row.evidence === 0).length;
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// وضع «فريقين»: مقارنة تشكيلتين. مفيش نتايج ماتشات في الداتا، فمفيش نسبة فوز
+// هنا خالص — الرقم مرجّح (advantage) مبني على العلاقات المسجّلة بس.
+
+export interface PairResult {
+  /** موجب = a بيغلب b، سالب = a بيخسر قدام b. */
+  score: number;
+  /** فيه أي علاقة مسجّلة بين الاتنين؟ */
+  evidence: number;
+  /** الطرفين قالوا في الاتجاهين — مش محسوبة في النتيجة. */
+  contradiction: boolean;
+}
+
+/** علاقة بطل واحد قدام بطل واحد بنفس قاعدة ±٣/±١. */
+export function pairScore(a: Hero, b: Hero): PairResult {
+  const aId = String(a.id);
+  const bId = String(b.id);
+  const aGood = idsOf(a.goodAgainstHeroIds);
+  const aWeak = idsOf(a.weakAgainstHeroIds);
+  const bGood = idsOf(b.goodAgainstHeroIds);
+  const bWeak = idsOf(b.weakAgainstHeroIds);
+
+  const beats = (aGood.includes(bId) ? 1 : 0) + (bWeak.includes(aId) ? 1 : 0);
+  const loses = (bGood.includes(aId) ? 1 : 0) + (aWeak.includes(bId) ? 1 : 0);
+
+  if (beats > 0 && loses > 0) return { score: 0, evidence: 1, contradiction: true };
+  if (beats > 0) return { score: beats === 2 ? 3 : 1, evidence: 1, contradiction: false };
+  if (loses > 0) return { score: loses === 2 ? -3 : -1, evidence: 1, contradiction: false };
+  return { score: 0, evidence: 0, contradiction: false };
+}
+
+/** شراكة مسجّلة بين بطلين (partnerHeroIds في اتجاه أو اتجاهين). */
+export function partnerScore(a: Hero, b: Hero): number {
+  const aId = String(a.id);
+  const bId = String(b.id);
+  const aPartners = idsOf(a.partnerHeroIds);
+  const bPartners = idsOf(b.partnerHeroIds);
+  if (aPartners.includes(bId) && bPartners.includes(aId)) return 2;
+  if (aPartners.includes(bId) || bPartners.includes(aId)) return 1;
+  return 0;
+}
+
+export interface PairEdge {
+  mine: Hero;
+  enemy: Hero;
+  score: number;
+}
+
+export interface TeamVerdict {
+  myRelation: number;
+  enemyRelation: number;
+  mySynergy: number;
+  enemySynergy: number;
+  myTotal: number;
+  enemyTotal: number;
+  /** myTotal − enemyTotal. */
+  gap: number;
+  favoured: "mine" | "enemy" | "even";
+  /** الأزواج اللي بيفرّقوا، الأقوى الأول، في اتجاه الطرف المرجّح. */
+  edges: PairEdge[];
+  /** كام زوج شركاء مسجّل جوه كل فريق. */
+  myPartnerPairs: number;
+  enemyPartnerPairs: number;
+  contradictions: number;
+  /** كام بطل من التشكيلة التانية عنده أي علاقة مسجّلة (٠..١٠). */
+  relationCoverage: number;
+}
+
+export function teamVerdict(mine: Hero[], enemy: Hero[]): TeamVerdict {
+  let myRelation = 0;
+  let enemyRelation = 0;
+  let contradictions = 0;
+  let relationCoverage = 0;
+  const edges: PairEdge[] = [];
+
+  for (const a of mine) {
+    for (const b of enemy) {
+      const forward = pairScore(a, b);
+      const backward = pairScore(b, a);
+      myRelation += forward.score;
+      enemyRelation += backward.score;
+      if (forward.contradiction || backward.contradiction) contradictions += 1;
+      if (forward.evidence > 0 || backward.evidence > 0) relationCoverage += 1;
+      if (forward.score !== 0) edges.push({ mine: a, enemy: b, score: forward.score });
+    }
+  }
+
+  const partnerPairs = (team: Hero[]) => {
+    let pairs = 0;
+    let synergy = 0;
+    for (let i = 0; i < team.length; i += 1) {
+      for (let j = i + 1; j < team.length; j += 1) {
+        const value = partnerScore(team[i], team[j]);
+        if (value > 0) {
+          pairs += 1;
+          synergy += value;
+        }
+      }
+    }
+    return { pairs, synergy };
+  };
+
+  const minePartners = partnerPairs(mine);
+  const enemyPartners = partnerPairs(enemy);
+
+  const myTotal = myRelation + minePartners.synergy;
+  const enemyTotal = enemyRelation + enemyPartners.synergy;
+  const gap = myTotal - enemyTotal;
+
+  const sorted = edges.sort((x, y) => {
+    if (Math.abs(y.score) !== Math.abs(x.score)) return Math.abs(y.score) - Math.abs(x.score);
+    return y.score - x.score;
+  });
+
+  return {
+    myRelation,
+    enemyRelation,
+    mySynergy: minePartners.synergy,
+    enemySynergy: enemyPartners.synergy,
+    myTotal,
+    enemyTotal,
+    gap,
+    favoured: gap > 0 ? "mine" : gap < 0 ? "enemy" : "even",
+    edges: sorted,
+    myPartnerPairs: minePartners.pairs,
+    enemyPartnerPairs: enemyPartners.pairs,
+    contradictions,
+    relationCoverage,
+  };
 }

@@ -5,7 +5,7 @@
 // أبطال المسار المقفول بيبقوا معتّمين عشان الخانة تفضل واضحة في الصف فوق.
 // «موافق» بيفتح بس لما الخمس مسارات يتملوا.
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -55,7 +55,21 @@ export default function CounterPickerScreen() {
 
   const heroes = useSelector((state: RootState) => state.heroes.data);
   const status = useSelector((state: RootState) => state.heroes.status);
-  const [slots, setSlots] = useState<Slots>(EMPTY_SLOTS);
+  // الفريقين في حالة واحدة: mine و enemy، كل واحد خمس خانات.
+  const [teams, setTeams] = useState<{ mine: Slots; enemy: Slots }>({
+    mine: EMPTY_SLOTS,
+    enemy: EMPTY_SLOTS,
+  });
+  const slots = teams.enemy;
+  const mySlots = teams.mine;
+  const [mode, setMode] = useState<"one" | "two">("one");
+  const [side, setSide] = useState<"mine" | "enemy">("mine");
+  // الجهة النشطة في ref كمان عشان الضغطة تستخدم آخر قيمة فورًا، مش قيمة render قديمة.
+  const sideRef = useRef<"mine" | "enemy">("mine");
+  const chooseSide = useCallback((next: "mine" | "enemy") => {
+    sideRef.current = next;
+    setSide(next);
+  }, []);
   const [laneFilter, setLaneFilter] = useState("كل المسارات");
   const [roleFilter, setRoleFilter] = useState("كل الأدوار");
 
@@ -80,13 +94,15 @@ export default function CounterPickerScreen() {
     return map;
   }, []);
 
-  const filledCount = useMemo(
-    () => COUNTER_LANES.filter((lane) => slots[lane.key]).length,
-    [slots],
-  );
+  const countFilled = (target: Slots) => COUNTER_LANES.filter((lane) => target[lane.key]).length;
+  const twoTeams = mode === "two";
+  const enemyFilled = countFilled(slots);
+  const mineFilled = countFilled(mySlots);
+  const activeSlots = twoTeams && side === "mine" ? mySlots : slots;
+  const filledCount = twoTeams && side === "mine" ? mineFilled : enemyFilled;
   const takenLanes = useMemo(
-    () => new Set(COUNTER_LANES.filter((lane) => slots[lane.key]).map((lane) => lane.key)),
-    [slots],
+    () => new Set(COUNTER_LANES.filter((lane) => activeSlots[lane.key]).map((lane) => lane.key)),
+    [activeSlots],
   );
 
   const filteredHeroes = useMemo(() => {
@@ -99,38 +115,78 @@ export default function CounterPickerScreen() {
   }, [heroes, laneFilter, laneKeyByLabel, roleFilter]);
 
   // الضغط على بطل بيملا خانة مساره — ولو المسار مليان بيستبدل اللي فيه.
-  const pickHero = useCallback((hero: Hero) => {
-    const laneKey = heroLane(hero);
-    if (!COUNTER_LANES.some((lane) => lane.key === laneKey)) return;
-    setSlots((current) => ({ ...current, [laneKey]: String(hero.id) }));
-  }, []);
+  const pickHero = useCallback(
+    (hero: Hero) => {
+      const laneKey = heroLane(hero);
+      if (!COUNTER_LANES.some((lane) => lane.key === laneKey)) return;
+      const target: "mine" | "enemy" = twoTeams ? sideRef.current : "enemy";
+      const other: "mine" | "enemy" = target === "mine" ? "enemy" : "mine";
+      const heroId = String(hero.id);
+      // البطل ماينفعش يبقى في الفريقين: لو كان متسجّل في الجهة التانية بيتشال منها.
+      setTeams((current) => {
+        const cleaned = { ...current[other] };
+        COUNTER_LANES.forEach((lane) => {
+          if (cleaned[lane.key] === heroId) cleaned[lane.key] = null;
+        });
+        return {
+          ...current,
+          [target]: { ...current[target], [laneKey]: heroId },
+          [other]: cleaned,
+        };
+      });
+    },
+    [twoTeams],
+  );
 
-  const clearSlot = useCallback((laneKey: string) => {
-    setSlots((current) => ({ ...current, [laneKey]: null }));
-  }, []);
+  const clearSlot = useCallback(
+    (laneKey: string, targetSide: "mine" | "enemy") => {
+      setTeams((current) => ({
+        ...current,
+        [targetSide]: { ...current[targetSide], [laneKey]: null },
+      }));
+    },
+    [],
+  );
 
   // لما الخمس مسارات يتملوا الضغط على أي بطل بيستبدل بطل مساره على طول،
   // فالتعتيم/التعطيل بيبقى في نص الطريق بس (وأنت لسه بتختار).
   const allFilled = filledCount === COUNTER_LANES.length;
   const nextLaneKey = useMemo(
-    () => COUNTER_LANES.find((lane) => !slots[lane.key])?.key ?? null,
-    [slots],
+    () => COUNTER_LANES.find((lane) => !activeSlots[lane.key])?.key ?? null,
+    [activeSlots],
   );
 
   const lineupIds = useMemo(
     () => COUNTER_LANES.map((lane) => slots[lane.key]).filter((id): id is string => Boolean(id)),
     [slots],
   );
+  const myLineupIds = useMemo(
+    () => COUNTER_LANES.map((lane) => mySlots[lane.key]).filter((id): id is string => Boolean(id)),
+    [mySlots],
+  );
+
+  const canSubmit = twoTeams
+    ? myLineupIds.length === COUNTER_LANES.length && lineupIds.length === COUNTER_LANES.length
+    : lineupIds.length === COUNTER_LANES.length;
 
   const submit = useCallback(() => {
-    if (lineupIds.length !== COUNTER_LANES.length) return;
+    if (!canSubmit) return;
+    if (twoTeams) {
+      navigation.navigate("CounterVersus", { myIds: myLineupIds, enemyIds: lineupIds });
+      return;
+    }
     navigation.navigate("CounterResults", { heroIds: lineupIds });
-  }, [lineupIds, navigation]);
+  }, [canSubmit, lineupIds, myLineupIds, navigation, twoTeams]);
 
-  const renderSlot = (lane: (typeof COUNTER_LANES)[number]) => {
-    const heroId = slots[lane.key];
+  const renderSlot = (
+    lane: (typeof COUNTER_LANES)[number],
+    target: Slots,
+    targetSide: "mine" | "enemy",
+  ) => {
+    const heroId = target[lane.key];
     const hero = heroId ? byId.get(heroId) : null;
-    const isNext = !hero && lane.key === nextLaneKey;
+    const isActiveRow = !twoTeams || targetSide === side;
+    const isNext = isActiveRow && !hero && lane.key === nextLaneKey;
     return (
       <View key={lane.key} style={[styles.slot, isNext && styles.slotNext]}>
         {hero ? (
@@ -140,7 +196,7 @@ export default function CounterPickerScreen() {
               {heroName(hero)}
             </Text>
             <Pressable
-              onPress={() => clearSlot(lane.key)}
+              onPress={() => clearSlot(lane.key, targetSide)}
               style={styles.slotClear}
               hitSlop={8}
               accessibilityRole="button"
@@ -163,13 +219,76 @@ export default function CounterPickerScreen() {
 
   return (
     <ScreenContainer withImage>
-      <CustomHeader title="اختار تيم الخصم" canGoBack={navigation.canGoBack()} />
-      <View style={styles.head}>
-        <Text style={styles.headTitle}>تيم الخصم</Text>
-        <Text style={styles.headSub}>اختار بطل واحد لكل مسار من الخمسة</Text>
+      <CustomHeader
+        title={twoTeams ? "اختار الفريقين" : "اختار تيم الخصم"}
+        canGoBack={navigation.canGoBack()}
+      />
+
+      <View style={styles.modeRow}>
+        {(["one", "two"] as const).map((option) => {
+          const active = mode === option;
+          const label = option === "one" ? "تيم واحد" : "فريقين";
+          return (
+            <TouchableOpacity
+              key={option}
+              style={[styles.modePill, active && styles.modePillActive]}
+              onPress={() => {
+                setMode(option);
+                chooseSide("mine");
+              }}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={label}
+            >
+              <Text style={[styles.modePillText, active && styles.modePillTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
-      <View style={styles.slotsRow}>{COUNTER_LANES.map(renderSlot)}</View>
+      {twoTeams ? (
+        <>
+          <Pressable
+            style={styles.sideHead}
+            onPress={() => chooseSide("mine")}
+            accessibilityRole="button"
+            accessibilityLabel="تيمك"
+          >
+            <Text style={[styles.headTitle, side === "mine" && styles.headTitleActive]}>تيمك</Text>
+            <Text style={styles.headSub}>
+              {arabicDigits(mineFilled)} / {arabicDigits(COUNTER_LANES.length)}
+            </Text>
+          </Pressable>
+          <View style={styles.slotsRow}>
+            {COUNTER_LANES.map((lane) => renderSlot(lane, mySlots, "mine"))}
+          </View>
+          <Pressable
+            style={styles.sideHead}
+            onPress={() => chooseSide("enemy")}
+            accessibilityRole="button"
+            accessibilityLabel="الخصم"
+          >
+            <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>الخصم</Text>
+            <Text style={styles.headSub}>
+              {arabicDigits(enemyFilled)} / {arabicDigits(COUNTER_LANES.length)}
+            </Text>
+          </Pressable>
+          <View style={styles.slotsRow}>
+            {COUNTER_LANES.map((lane) => renderSlot(lane, slots, "enemy"))}
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.head}>
+            <Text style={styles.headTitle}>تيم الخصم</Text>
+            <Text style={styles.headSub}>اختار بطل واحد لكل مسار من الخمسة</Text>
+          </View>
+          <View style={styles.slotsRow}>
+            {COUNTER_LANES.map((lane) => renderSlot(lane, slots, "enemy"))}
+          </View>
+        </>
+      )}
 
       <View style={styles.filters}>
         <FilterChipBar
@@ -217,7 +336,7 @@ export default function CounterPickerScreen() {
           renderItem={({ item }) => {
             const lane = heroLane(item);
             const dimmed =
-              !allFilled && takenLanes.has(lane) && slots[lane] !== String(item.id);
+              !allFilled && takenLanes.has(lane) && activeSlots[lane] !== String(item.id);
             return (
               <TouchableOpacity
                 style={[styles.cell, dimmed && styles.cellDim]}
@@ -225,7 +344,10 @@ export default function CounterPickerScreen() {
                 onPress={() => pickHero(item)}
                 disabled={dimmed}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: dimmed, selected: slots[lane] === String(item.id) }}
+                accessibilityState={{
+                  disabled: dimmed,
+                  selected: activeSlots[lane] === String(item.id),
+                }}
                 accessibilityLabel={heroName(item)}
               >
                 <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
@@ -240,21 +362,32 @@ export default function CounterPickerScreen() {
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>
         <View style={styles.count}>
-          <Text style={styles.countValue}>
-            {arabicDigits(filledCount)} / {arabicDigits(COUNTER_LANES.length)}
-          </Text>
-          <Text style={styles.countLabel}>مسارات مليانة</Text>
+          {twoTeams ? (
+            <>
+              <Text style={styles.countValue}>
+                {arabicDigits(mineFilled)} · {arabicDigits(enemyFilled)}
+              </Text>
+              <Text style={styles.countLabel}>تيمك · الخصم من {arabicDigits(COUNTER_LANES.length)}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.countValue}>
+                {arabicDigits(filledCount)} / {arabicDigits(COUNTER_LANES.length)}
+              </Text>
+              <Text style={styles.countLabel}>مسارات مليانة</Text>
+            </>
+          )}
         </View>
         <TouchableOpacity
-          style={[styles.confirm, allFilled && styles.confirmReady]}
+          style={[styles.confirm, canSubmit && styles.confirmReady]}
           onPress={submit}
-          disabled={!allFilled}
+          disabled={!canSubmit}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !allFilled }}
+          accessibilityState={{ disabled: !canSubmit }}
         >
           <Text
-            style={[styles.confirmText, allFilled && styles.confirmTextReady]}
+            style={[styles.confirmText, canSubmit && styles.confirmTextReady]}
           >
             موافق
           </Text>
@@ -266,6 +399,40 @@ export default function CounterPickerScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    modeRow: {
+      flexDirection: "row-reverse",
+      gap: 8,
+      paddingHorizontal: SPACING.lg,
+      paddingTop: SPACING.sm,
+    },
+    modePill: {
+      flex: 1,
+      height: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    modePillActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    modePillText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.body,
+      lineHeight: 19,
+      color: theme.textSecondary,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+    modePillTextActive: { color: theme.onPrimary },
+    sideHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: SPACING.lg,
+      paddingTop: SPACING.sm,
+    },
+    headTitleActive: { color: theme.primary },
     head: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.xs },
     headTitle: {
       fontFamily: APP_FONT.bold,
