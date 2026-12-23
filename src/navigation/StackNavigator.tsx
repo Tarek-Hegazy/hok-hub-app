@@ -64,6 +64,8 @@ const AdminAppUpdateScreen = React.lazy(() => import("../screens/admin/AdminAppU
 import FreeScreen from "../screens/FreeScreen";
 
 import ExploreMoreScreen from "../screens/ExploreMoreScreen";
+import CounterPickerScreen from "../screens/counter/CounterPickerScreen";
+import CounterResultsScreen from "../screens/counter/CounterResultsScreen";
 import LiveTournamentScreen from "../screens/LiveTournamentScreen";
 import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
@@ -329,6 +331,16 @@ export default function StackNavigator() {
           <Stack.Screen
             name="ExploreMore"
             component={ExploreMoreScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Counter"
+            component={CounterPickerScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="CounterResults"
+            component={CounterResultsScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen name="AdminPosts" options={{ headerShown: false }}>

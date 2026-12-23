@@ -58,6 +58,7 @@ import {
 import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
 import { LoadingBadge } from "../components/shared/ScreenSkeletons";
 import { subscribeContent } from "../lib/contentRefresh";
+import { COUNTER_TILE, withCounterTile } from "../lib/sectionExtras";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -71,6 +72,7 @@ const SECTION_ART: Record<string, ImageSourcePropType> = {
   emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
+  counter: require("../assets/images/cards/counter.webp"),
 };
 
 // نصوص الرئيسية اللي بيحررها الأدمن، والقيمة دي هي الافتراضي لو مفيش صف.
@@ -107,6 +109,7 @@ const DEFAULT_VISIBLE_SECTIONS = [
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList" },
   { key: "spells", title: "التعويذات", subtitle: "اختر تعويذاتك", route: "SpellsList" },
   { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList" },
+  { key: "counter", title: "كونتر التيم", subtitle: "مين يغلب تيم الخصم", route: "Counter" },
 ];
 
 // ذاكرة داخل الجلسة للرئيسية: أول ما الأقسام والكاروسيل يترسموا مرة، أي رجوع
@@ -364,13 +367,17 @@ export default function HomeScreen() {
     const rows = homeSections.filter(
       (section) => section.is_visible && section.scope === "home" && section.row === "tiles",
     );
-    if (rows.length === 0) return DEFAULT_VISIBLE_SECTIONS;
-    return rows.map((section) => ({
-      key: section.key,
-      title: section.title_ar,
-      subtitle: section.subtitle_ar ?? "",
-      route: section.route,
-    }));
+    const list =
+      rows.length === 0
+        ? DEFAULT_VISIBLE_SECTIONS
+        : rows.map((section) => ({
+            key: section.key,
+            title: section.title_ar,
+            subtitle: section.subtitle_ar ?? "",
+            route: section.route,
+          }));
+    // كارت «المواجهات» مالوش صف في home_sections لسه، فبيتضاف بعد «الأركانا».
+    return withCounterTile(list, () => ({ ...COUNTER_TILE }));
   }, [homeSections]);
 
   // تحديثات الأدمن بتوصل فورًا: أقسام/كاروسيل اتغيروا → نعيد القراءة.

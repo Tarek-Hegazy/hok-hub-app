@@ -1,0 +1,424 @@
+// src/screens/counter/CounterPickerScreen.tsx
+//
+// «المواجهات» — خطوة اختيار فريق الخصم: خمس خانات، خانة لكل مسار.
+// الضغط على بطل بيملا خانة مساره، ولو المسار مليان بيتستبدل البطل على طول.
+// أبطال المسار المقفول بيبقوا معتّمين عشان الخانة تفضل واضحة في الصف فوق.
+// «موافق» بيفتح بس لما الخمس مسارات يتملوا.
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { useDispatch, useSelector } from "react-redux";
+
+import { AppNavigationProp } from "../../navigation/types";
+import { AppDispatch, RootState } from "../../store/store";
+import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { APP_FONT, TYPE } from "../../theme/typography";
+import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import CustomHeader from "../../components/shared/CustomHeader";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import FilterChipBar from "../../components/shared/FilterChipBar";
+import {
+  COUNTER_LANES,
+  heroLane,
+  heroName,
+  heroRole,
+  arabicDigits,
+} from "../../lib/heroMatchups";
+
+type Slots = Record<string, string | null>;
+
+const EMPTY_SLOTS: Slots = COUNTER_LANES.reduce<Slots>((acc, lane) => {
+  acc[lane.key] = null;
+  return acc;
+}, {});
+
+export default function CounterPickerScreen() {
+  const navigation = useNavigation<AppNavigationProp>();
+  const insets = useSafeAreaInsets();
+  const dispatch = useDispatch<AppDispatch>();
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const heroes = useSelector((state: RootState) => state.heroes.data);
+  const status = useSelector((state: RootState) => state.heroes.status);
+  const [slots, setSlots] = useState<Slots>(EMPTY_SLOTS);
+  const [laneFilter, setLaneFilter] = useState("كل المسارات");
+  const [roleFilter, setRoleFilter] = useState("كل الأدوار");
+
+  useEffect(() => {
+    if (heroes.length === 0 && status === "idle") void dispatch(fetchHeroes(null));
+  }, [dispatch, heroes.length, status]);
+
+  const byId = useMemo(
+    () => new Map(heroes.map((hero) => [String(hero.id), hero] as const)),
+    [heroes],
+  );
+
+  const laneOptions = useMemo(() => ["كل المسارات", ...COUNTER_LANES.map((l) => l.label)], []);
+  const roleOptions = useMemo(() => {
+    const values = Array.from(new Set(heroes.map((hero) => heroRole(hero)).filter(Boolean)));
+    return ["كل الأدوار", ...values];
+  }, [heroes]);
+
+  const laneKeyByLabel = useMemo(() => {
+    const map = new Map<string, string>();
+    COUNTER_LANES.forEach((lane) => map.set(lane.label, lane.key));
+    return map;
+  }, []);
+
+  const filledCount = useMemo(
+    () => COUNTER_LANES.filter((lane) => slots[lane.key]).length,
+    [slots],
+  );
+  const takenLanes = useMemo(
+    () => new Set(COUNTER_LANES.filter((lane) => slots[lane.key]).map((lane) => lane.key)),
+    [slots],
+  );
+
+  const filteredHeroes = useMemo(() => {
+    const laneKey = laneFilter === "كل المسارات" ? null : laneKeyByLabel.get(laneFilter) ?? null;
+    return heroes.filter((hero) => {
+      if (laneKey && heroLane(hero) !== laneKey) return false;
+      if (roleFilter !== "كل الأدوار" && heroRole(hero) !== roleFilter) return false;
+      return true;
+    });
+  }, [heroes, laneFilter, laneKeyByLabel, roleFilter]);
+
+  // الضغط على بطل بيملا خانة مساره — ولو المسار مليان بيستبدل اللي فيه.
+  const pickHero = useCallback((hero: Hero) => {
+    const laneKey = heroLane(hero);
+    if (!COUNTER_LANES.some((lane) => lane.key === laneKey)) return;
+    setSlots((current) => ({ ...current, [laneKey]: String(hero.id) }));
+  }, []);
+
+  const clearSlot = useCallback((laneKey: string) => {
+    setSlots((current) => ({ ...current, [laneKey]: null }));
+  }, []);
+
+  // لما الخمس مسارات يتملوا الضغط على أي بطل بيستبدل بطل مساره على طول،
+  // فالتعتيم/التعطيل بيبقى في نص الطريق بس (وأنت لسه بتختار).
+  const allFilled = filledCount === COUNTER_LANES.length;
+  const nextLaneKey = useMemo(
+    () => COUNTER_LANES.find((lane) => !slots[lane.key])?.key ?? null,
+    [slots],
+  );
+
+  const lineupIds = useMemo(
+    () => COUNTER_LANES.map((lane) => slots[lane.key]).filter((id): id is string => Boolean(id)),
+    [slots],
+  );
+
+  const submit = useCallback(() => {
+    if (lineupIds.length !== COUNTER_LANES.length) return;
+    navigation.navigate("CounterResults", { heroIds: lineupIds });
+  }, [lineupIds, navigation]);
+
+  const renderSlot = (lane: (typeof COUNTER_LANES)[number]) => {
+    const heroId = slots[lane.key];
+    const hero = heroId ? byId.get(heroId) : null;
+    const isNext = !hero && lane.key === nextLaneKey;
+    return (
+      <View key={lane.key} style={[styles.slot, isNext && styles.slotNext]}>
+        {hero ? (
+          <>
+            <ImageWithFallback uri={hero.image_url ?? hero.full_image_url} style={styles.slotAvatar} />
+            <Text style={styles.slotName} numberOfLines={1}>
+              {heroName(hero)}
+            </Text>
+            <Pressable
+              onPress={() => clearSlot(lane.key)}
+              style={styles.slotClear}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`إزالة ${heroName(hero)}`}
+            >
+              <Ionicons name="close" size={12} color={theme.textSecondary} />
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <View style={styles.slotIconRing}>
+              <Ionicons name={lane.icon} size={17} color={isNext ? theme.primary : theme.textMuted} />
+            </View>
+            <Text style={[styles.slotLabel, isNext && styles.slotLabelNext]}>{lane.label}</Text>
+          </>
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <ScreenContainer withImage>
+      <CustomHeader title="اختار تيم الخصم" canGoBack={navigation.canGoBack()} />
+      <View style={styles.head}>
+        <Text style={styles.headTitle}>تيم الخصم</Text>
+        <Text style={styles.headSub}>اختار بطل واحد لكل مسار من الخمسة</Text>
+      </View>
+
+      <View style={styles.slotsRow}>{COUNTER_LANES.map(renderSlot)}</View>
+
+      <View style={styles.filters}>
+        <FilterChipBar
+          options={laneOptions}
+          value={laneFilter}
+          onChange={setLaneFilter}
+          scrollable
+          accessibilityLabel="تصفية حسب المسار"
+        />
+        <View style={{ height: SPACING.sm }} />
+        <FilterChipBar
+          options={roleOptions}
+          value={roleFilter}
+          onChange={setRoleFilter}
+          scrollable
+          accessibilityLabel="تصفية حسب الدور"
+        />
+      </View>
+
+      {filledCount > 0 ? (
+        <Text style={styles.hint}>
+          {allFilled
+            ? "كل المسارات مليانة — اضغط على أي بطل عشان تبدّل بطل مساره"
+            : "الأبطال الباهتين مساراتهم مليانة"}
+        </Text>
+      ) : null}
+
+      {heroes.length === 0 ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={theme.primary} />
+        </View>
+      ) : (
+        <FlatList
+          style={styles.list}
+          data={filteredHeroes}
+          keyExtractor={(item) => String(item.id)}
+          numColumns={4}
+          columnWrapperStyle={styles.column}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={16}
+          maxToRenderPerBatch={16}
+          windowSize={7}
+          removeClippedSubviews
+          renderItem={({ item }) => {
+            const lane = heroLane(item);
+            const dimmed =
+              !allFilled && takenLanes.has(lane) && slots[lane] !== String(item.id);
+            return (
+              <TouchableOpacity
+                style={[styles.cell, dimmed && styles.cellDim]}
+                activeOpacity={0.8}
+                onPress={() => pickHero(item)}
+                disabled={dimmed}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: dimmed, selected: slots[lane] === String(item.id) }}
+                accessibilityLabel={heroName(item)}
+              >
+                <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
+                <Text style={styles.cellName} numberOfLines={1}>
+                  {heroName(item)}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
+      )}
+
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>
+        <View style={styles.count}>
+          <Text style={styles.countValue}>
+            {arabicDigits(filledCount)} / {arabicDigits(COUNTER_LANES.length)}
+          </Text>
+          <Text style={styles.countLabel}>مسارات مليانة</Text>
+        </View>
+        <TouchableOpacity
+          style={[styles.confirm, allFilled && styles.confirmReady]}
+          onPress={submit}
+          disabled={!allFilled}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !allFilled }}
+        >
+          <Text
+            style={[styles.confirmText, allFilled && styles.confirmTextReady]}
+          >
+            موافق
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    head: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.xs },
+    headTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.section,
+      lineHeight: 24,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    headSub: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      lineHeight: 17,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 2,
+    },
+    slotsRow: {
+      flexDirection: "row-reverse",
+      gap: 7,
+      paddingHorizontal: SPACING.lg,
+      marginTop: SPACING.md,
+    },
+    slot: {
+      flex: 1,
+      height: 86,
+      borderRadius: RADIUS.md,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+    },
+    slotNext: { borderColor: theme.primary, backgroundColor: theme.goldWash },
+    slotIconRing: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: theme.goldRim,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    slotAvatar: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      borderWidth: 1.5,
+      borderColor: theme.primary,
+    },
+    slotName: {
+      maxWidth: 62,
+      fontFamily: APP_FONT.bold,
+      fontSize: 9.5,
+      lineHeight: 13,
+      color: theme.primary,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+    slotLabel: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9.5,
+      lineHeight: 13,
+      color: theme.textMuted,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+    slotLabelNext: { color: theme.primary, fontFamily: APP_FONT.bold },
+    slotClear: {
+      position: "absolute",
+      top: 4,
+      left: 4,
+      width: 17,
+      height: 17,
+      borderRadius: 9,
+      borderWidth: 1,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    filters: { paddingHorizontal: SPACING.lg, marginTop: SPACING.md },
+    hint: {
+      paddingHorizontal: SPACING.lg,
+      marginTop: SPACING.sm,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      lineHeight: 14,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    loading: { flex: 1, alignItems: "center", justifyContent: "center" },
+    list: { flex: 1, minHeight: 0, marginTop: SPACING.sm },
+    listContent: { paddingHorizontal: SPACING.md, paddingBottom: 96 },
+    column: { flexDirection: "row-reverse", gap: 8, marginBottom: 12 },
+    cell: { flex: 1, alignItems: "center" },
+    cellDim: { opacity: 0.32 },
+    cellImage: { width: 62, height: 62, borderRadius: 31 },
+    cellName: {
+      width: "100%",
+      marginTop: 4,
+      fontFamily: APP_FONT.regular,
+      fontSize: 10.5,
+      lineHeight: 15,
+      color: theme.textSecondary,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+    bottom: {
+      position: "absolute",
+      right: 0,
+      left: 0,
+      bottom: 0,
+      paddingTop: SPACING.sm,
+      paddingHorizontal: SPACING.lg,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: theme.backgroundSecondary,
+      borderTopWidth: 1,
+      borderTopColor: theme.goldHairline,
+    },
+    count: { flexDirection: "row-reverse", alignItems: "baseline", gap: 5 },
+    countValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.section,
+      color: theme.primary,
+    },
+    countLabel: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+    },
+    confirm: {
+      minWidth: 132,
+      height: MIN_TOUCH_TARGET,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.goldRim,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 22,
+    },
+    confirmReady: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
+    confirmText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textMuted,
+    },
+    confirmTextReady: { color: theme.onPrimaryFill },
+  });

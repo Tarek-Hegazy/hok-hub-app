@@ -17,6 +17,7 @@ import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
+import { COUNTER_TILE, withCounterTile } from "../lib/sectionExtras";
 import { getItem, setItem } from "../lib/offlineStore";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import useUiStrings from "../hooks/useUiStrings";
@@ -60,6 +61,13 @@ const EXPLORE_ITEMS = [
     img: require("../assets/images/cards/season.jpg"),
   },
   {
+    key: "counter",
+    title: "كونتر التيم",
+    subtitle: "مين يغلب تيم الخصم",
+    route: "Counter",
+    img: require("../assets/images/cards/counter.webp"),
+  },
+  {
     key: "vote",
     title: "تصويت الأبطال",
     subtitle: "صوّت لأبطالك",
@@ -76,6 +84,7 @@ const EXPLORE_ART: Record<string, ImageSourcePropType> = {
   emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
+  counter: require("../assets/images/cards/counter.webp"),
 };
 
 const HOME_SECTIONS_CACHE_KEY = "home:sections";
@@ -120,12 +129,20 @@ export default function ExploreMoreScreen() {
   const items = useMemo(() => {
     const fromDb = rows.filter((section) => section.scope === "explore" && section.is_visible);
     if (fromDb.length > 0) {
-      return fromDb.map((section) => ({
+      const list = fromDb.map((section) => ({
         key: section.key,
         title: section.title_ar,
         subtitle: section.subtitle_ar ?? "",
         route: section.route,
         img: EXPLORE_ART[section.key.replace("explore.", "")] ?? EXPLORE_ART.heroes,
+      }));
+      // كارت «المواجهات» مالوش صف في home_sections لسه، فبيتضاف بعد «الأركانا».
+      return withCounterTile(list, () => ({
+        key: "counter",
+        title: COUNTER_TILE.title,
+        subtitle: COUNTER_TILE.subtitle,
+        route: COUNTER_TILE.route,
+        img: EXPLORE_ART.counter,
       }));
     }
     return EXPLORE_ITEMS;

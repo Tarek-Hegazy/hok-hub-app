@@ -52,6 +52,10 @@ export type RootStackParamList = {
   NotificationsSettings: undefined;
   AdminPush: undefined;
   BuildCompare: undefined;
+  /** «المواجهات»: اختيار فريق الخصم (خمس مسارات). */
+  Counter: undefined;
+  /** نتيجة المواجهة: بتستقبل أبطال التشكيلة بترتيب المسارات. */
+  CounterResults: { heroIds: string[] };
   ItemsList: undefined;
   SpellsList: undefined;
   EmblemsList: undefined;
