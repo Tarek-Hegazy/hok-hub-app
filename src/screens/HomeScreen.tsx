@@ -1,7 +1,6 @@
 // src/screens/HomeScreen.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { sectionCaption } from "../lib/sectionCaptions";
 import { isAppActive } from "../lib/appLifecycle";
 import {
   View,
@@ -368,7 +367,7 @@ export default function HomeScreen() {
     return rows.map((section) => ({
       key: section.key,
       title: section.title_ar,
-      subtitle: sectionCaption(section.key, section.subtitle_ar ?? ""),
+      subtitle: section.subtitle_ar ?? "",
       route: section.route,
     }));
   }, [homeSections]);
