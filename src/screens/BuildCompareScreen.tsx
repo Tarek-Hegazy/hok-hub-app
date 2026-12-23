@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import PageHeader from "../components/shared/PageHeader";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
+import { Image as ExpoImage } from "expo-image";
 import { supabase } from "../lib/supabaseClient";
 import { CACHE_KEYS } from "../lib/offlineCache";
 import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion";
@@ -136,6 +137,17 @@ export default function BuildCompareScreen() {
       alive = false;
     };
   }, []);
+
+  // تسخين صور المعدات مرة واحدة بعد ما الصفوف توصل: البيكر بيفتح بعدها
+  // بصور من الكاش بدل ما ينزّل ٢٠٠ صورة في وش المستخدم أول مرة.
+  useEffect(() => {
+    const urls = items
+      .slice(0, 80)
+      .map((item) => item.image_url)
+      .filter((url): url is string => typeof url === "string" && /^https?:/i.test(url));
+    if (urls.length === 0) return;
+    void ExpoImage.prefetch(urls, "memory-disk").catch(() => undefined);
+  }, [items]);
 
   const totals = (build: (Item | null)[]) => {
     const map = new Map<string, { value: number; pct: boolean }>();
@@ -622,6 +634,7 @@ export default function BuildCompareScreen() {
                 <View>
                   <ImageWithFallback
                     uri={item.image_url}
+                    recyclingKey={String(item.id)}
                     style={{ width: 56, height: 56, borderRadius: 14 }}
                   />
                   {pick?.multi && draft.some((x) => x.id === item.id) ? (
