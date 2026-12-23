@@ -30,6 +30,7 @@ import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
 import ToolCard from "../components/home/ToolCard";
+import GuideRow from "../components/home/GuideRow";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { supabase } from "../lib/supabaseClient";
@@ -569,25 +570,7 @@ export default function HomeScreen() {
             />
           ))}
         </View>
-        {/* باب «دليل اللاعب»: صف عريض لوحده تحت صف الأدوات — نفس إحساس صفوف
-            شاشة الحساب (خلفية الكارت + هايرلاين ذهبي + أيقونة يمين + سهم
-            شمال). مش تايل صغير وسط الأدوات عشان يبان إنه باب مستقل. */}
-        <TouchableOpacity
-          style={styles.guideRow}
-          activeOpacity={0.9}
-          onPress={() => navigation.navigate("Guide" as never)}
-          accessibilityRole="button"
-          accessibilityLabel="دليل اللاعب"
-        >
-          <View style={styles.guideRowIcon}>
-            <Ionicons name="book-outline" size={17} color={theme.primary} />
-          </View>
-          <View style={styles.guideRowText}>
-            <Text style={styles.guideRowTitle}>دليل اللاعب</Text>
-            <Text style={styles.guideRowSub}>البوسز، خطة الماتش، وأبطال تبدأ بيهم</Text>
-          </View>
-          <Ionicons name="chevron-back" size={15} color={theme.primary} />
-        </TouchableOpacity>
+        <GuideRow onPress={() => navigation.navigate("Guide" as never)} />
         {/* إخلاء المسؤولية: سطر واحد تحت آخر المحتوى، بنفس صياغة «عن التطبيق»
             بس مختصر. الأسماء اللاتينية معزولة بـU+2066/2069 عشان اتجاه النص. */}
         <Text style={styles.unofficialNote}>
@@ -601,46 +584,6 @@ export default function HomeScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { paddingHorizontal: 15 },
-    guideRow: {
-      marginTop: 10,
-      minHeight: 54,
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      borderRadius: RADIUS.card,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.surface,
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 10,
-    },
-    guideRowIcon: {
-      width: 34,
-      height: 34,
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldBorder,
-      backgroundColor: theme.goldWash,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    guideRowText: { flex: 1, alignItems: "flex-end" },
-    guideRowTitle: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 14,
-      lineHeight: 22,
-      color: theme.textPrimary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    guideRowSub: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.caption,
-      lineHeight: 16,
-      color: theme.textSecondary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
     unofficialNote: {
       fontFamily: APP_FONT.regular,
       fontSize: 10,
