@@ -38,7 +38,7 @@ export interface GuideContent {
 
 /** صور كروت الدليل وهيدر الشاشة التفصيلية — من أصول اللعبة الرسمية المدمجة. */
 export const GUIDE_ART: Record<string, number> = {
-  bosses: require("../../src/assets/guides/bosses.jpg"),
+  bosses: require("../../src/assets/guides/bosses/overlord.webp"),
   beginner: require("../../src/assets/guides/beginner.jpg"),
   "starter-heroes": require("../../src/assets/guides/arthur.jpg"),
   tile: require("../../src/assets/guides/guide-tile.png"),

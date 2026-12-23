@@ -13,7 +13,7 @@
 //
 // الألوان والراديوس والمسافات من توكنز الثيم، والمحتوى كله من ملف الـJSON.
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -39,7 +39,7 @@ import {
 } from "../lib/guideContent";
 
 const HERO_HEIGHT = 168;
-const BOSS_BANNER = 168;
+const BOSS_BANNER = 104;
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -141,7 +141,55 @@ function SectionCard({
   );
 }
 
-/** كارت بوس: صورة كبيرة + توقيت الظهور رقم كبير + العناصر. */
+/**
+ * شريط اختيار البوس: صورة صغيرة + توقيت ظهوره تحت الصورة، والمختار عليه تحديد
+ * ذهبي واضح. الشريط ده بيلزق فوق الشاشة وانت بتنزل تقرا (sticky).
+ */
+function BossStrip({
+  sections,
+  selectedId,
+  onSelect,
+  onHeight,
+}: {
+  sections: GuideSection[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  onHeight: (height: number) => void;
+}) {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  return (
+    <View style={styles.strip} onLayout={(event) => onHeight(event.nativeEvent.layout.height)}>
+      <View style={styles.stripRow}>
+        {sections.map((section) => {
+          const art = bossArt(section.id);
+          const spawn = firstTime(section.badge) ?? firstTime(section.title);
+          const active = section.id === selectedId;
+          return (
+            <Pressable
+              key={section.id}
+              onPress={() => onSelect(section.id)}
+              style={[styles.stripItem, active ? styles.stripItemActive : null]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={section.title}
+            >
+              <View style={[styles.stripThumb, active ? styles.stripThumbActive : null]}>
+                {art ? <Image source={art} style={styles.stripImage} resizeMode="cover" /> : null}
+              </View>
+              {spawn ? (
+                <Text style={[styles.stripTime, active ? styles.stripTimeActive : null]}>{spawn}</Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** كارت البوس المختار: بانر قصير بالصورة والاسم، شرارات التوقيت، وبعدها كل عناصره. */
 function BossCard({ section }: { section: GuideSection }) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -156,29 +204,40 @@ function BossCard({ section }: { section: GuideSection }) {
         {art ? <Image source={art} style={styles.bossImage} resizeMode="cover" /> : null}
         <LinearGradient
           pointerEvents="none"
-          colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.30)", "rgba(0,0,0,0.82)"]}
-          locations={[0.3, 0.62, 1]}
+          colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.80)"]}
+          locations={[0.35, 0.66, 1]}
           style={styles.bossScrim}
         />
-        {spawn ? (
-          <View style={styles.spawnPill}>
-            <Text style={styles.spawnLabel}>يظهر</Text>
-            <Text style={styles.spawnTime}>{spawn}</Text>
-          </View>
-        ) : null}
-        <View style={styles.bossTitleBlock}>
-          <Text style={styles.bossTitle}>{isolateGuideText(name)}</Text>
+        <Text style={styles.bossTitle}>{isolateGuideText(name)}</Text>
+      </View>
+
+      {spawn || respawn ? (
+        <View style={styles.bossMeta}>
+          {spawn ? (
+            <View style={styles.bossChip}>
+              <Ionicons name="hourglass-outline" size={11} color={theme.primary} />
+              <Text style={styles.bossChipText}>{`يظهر \u2066${spawn}\u2069`}</Text>
+            </View>
+          ) : null}
           {respawn ? (
-            <View style={styles.respawnRow}>
-              <Ionicons name="timer-outline" size={11} color={theme.primary} />
-              <Text style={styles.respawnText}>{`ريسباون ${respawn}`}</Text>
+            <View style={styles.bossChip}>
+              <Ionicons name="repeat-outline" size={11} color={theme.primary} />
+              <Text style={styles.bossChipText}>{`ريسباون \u2066${respawn}\u2069`}</Text>
             </View>
           ) : null}
         </View>
-      </View>
+      ) : null}
+
       <View style={styles.bossBody}>
+        {section.intro ? (
+          <Text style={styles.bossIntro}>{isolateGuideText(section.intro)}</Text>
+        ) : null}
         {section.items.map((item, index) => (
-          <ItemRow key={`${section.id}-boss-${index}`} item={item} first={index === 0} />
+          <ItemRow
+            key={`${section.id}-boss-${index}`}
+            item={item}
+            first={index === 0 && !section.intro}
+          />
         ))}
       </View>
     </View>
@@ -300,6 +359,13 @@ export default function GuideDetailScreen() {
   const guide = guideById(content, guideId);
 
   const [openId, setOpenId] = useState<string>("");
+  const [bossId, setBossId] = useState<string>("");
+  // مقاسات الشريط والكارت للـsticky: عشان لما تبدّل بوس وانت نازل تحت،
+  // الشاشة ترجع لكارت البوس الجديد من غير سكرول يدوي.
+  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollY = useRef(0);
+  const bodyY = useRef(0);
+  const stripH = useRef(0);
 
   if (!guide) {
     return (
@@ -324,7 +390,6 @@ export default function GuideDetailScreen() {
   const isTimelineGuide = guide.id === "beginner";
   const isHeroGuide = guide.id === "starter-heroes";
 
-  const bossIds = guide.sections.filter((s) => bossArt(s.id) !== null).map((s) => s.id);
   const bossSections = guide.sections.filter((s) => bossArt(s.id) !== null);
   const sideSections = guide.sections.filter((s) => bossArt(s.id) === null);
 
@@ -335,43 +400,101 @@ export default function GuideDetailScreen() {
   const heroSections = guide.sections.filter((s) => heroArt(s.id) !== null);
   const heroIntro = guide.sections.filter((s) => heroArt(s.id) === null);
 
+  // ---- دليل البوسز: شريط اختيار ثابت فوق + كارت البوس المختار تحته ----
+  const rulesSection = sideSections.find((section) => section.id === "rules") ?? null;
+  // الافتراضي أول بوس في الدليل (الأوفرلورد).
+  const selectedBoss = bossSections.find((section) => section.id === bossId) ?? bossSections[0] ?? null;
+
+  const selectBoss = (id: string) => {
+    setBossId(id);
+    const target = Math.max(0, bodyY.current - stripH.current);
+    if (scrollY.current > target + 1) scrollRef.current?.scrollTo({ y: target, animated: true });
+  };
+
+  if (isBossGuide) {
+    const bossChildren: React.ReactNode[] = [<GuideHeader key="guide-header" guide={guide} />];
+
+    if (rulesSection) {
+      bossChildren.push(
+        <SectionCard
+          key={rulesSection.id}
+          section={rulesSection}
+          expanded={openId === rulesSection.id}
+          onToggle={() => toggle(rulesSection.id)}
+        />,
+      );
+    }
+
+    bossChildren.push(
+      <BossStrip
+        key="boss-strip"
+        sections={bossSections}
+        selectedId={selectedBoss?.id ?? ""}
+        onSelect={selectBoss}
+        onHeight={(height) => {
+          stripH.current = height;
+        }}
+      />,
+    );
+    const stripIndex = bossChildren.length - 1;
+
+    bossChildren.push(
+      <View
+        key="boss-body"
+        style={styles.stack}
+        onLayout={(event) => {
+          bodyY.current = event.nativeEvent.layout.y;
+        }}
+      >
+        {selectedBoss ? (
+          <BossCard section={selectedBoss} />
+        ) : (
+          <Text style={styles.emptyText}>مفيش بوسز في الدليل ده.</Text>
+        )}
+        {sideSections
+          .filter((section) => section.id !== "rules")
+          .map((section) => (
+            <SectionCard
+              key={section.id}
+              section={section}
+              expanded={openId === section.id}
+              onToggle={() => toggle(section.id)}
+            />
+          ))}
+      </View>,
+    );
+
+    bossChildren.push(
+      <Text key="sources" style={styles.sourceNote}>
+        {sourceHosts.length > 0
+          ? `المحتوى مبني على مراجع ${sourceHosts.join(" و ")}`
+          : "المحتوى مبني على مراجع اللعبة الرسمية"}
+      </Text>,
+    );
+
+    return (
+      <ScreenContainer edges={["left", "right", "bottom"]}>
+        <ScrollView
+          ref={scrollRef}
+          stickyHeaderIndices={[stripIndex]}
+          onScroll={(event) => {
+            scrollY.current = event.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
+          contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
+        >
+          {bossChildren}
+        </ScrollView>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
       >
         <GuideHeader guide={guide} />
-
-        {isBossGuide ? (
-          <View style={styles.stack}>
-            {sideSections
-              .filter((section) => section.id === "rules")
-              .map((section) => (
-                <SectionCard
-                  key={section.id}
-                  section={section}
-                  expanded={openId === section.id}
-                  onToggle={() => toggle(section.id)}
-                />
-              ))}
-            {bossSections.map((section) => (
-              <BossCard key={section.id} section={section} />
-            ))}
-            {sideSections
-              .filter((section) => section.id !== "rules")
-              .map((section) => (
-                <SectionCard
-                  key={section.id}
-                  section={section}
-                  expanded={openId === section.id}
-                  onToggle={() => toggle(section.id)}
-                />
-              ))}
-            {bossIds.length === 0 ? (
-              <Text style={styles.emptyText}>مفيش بوسز في الدليل ده.</Text>
-            ) : null}
-          </View>
-        ) : null}
 
         {isTimelineGuide ? (
           <View style={styles.stack}>
@@ -611,7 +734,50 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 2,
     },
 
-    // ---- كارت بوس ----
+    // ---- شريط اختيار البوس (بيلزق فوق) ----
+    strip: {
+      marginHorizontal: -15,
+      paddingHorizontal: 15,
+      paddingTop: 9,
+      paddingBottom: 9,
+      backgroundColor: theme.background,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.separator,
+    },
+    stripRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 6 },
+    stripItem: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: 4,
+      paddingHorizontal: 3,
+      borderRadius: RADIUS.chip,
+      borderWidth: BORDER.hairline,
+      borderColor: "transparent",
+    },
+    stripItemActive: { backgroundColor: theme.goldWash, borderColor: theme.goldBorder },
+    stripThumb: {
+      width: "100%",
+      height: 42,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      overflow: "hidden",
+      backgroundColor: theme.backgroundSecondary,
+    },
+    stripThumbActive: { borderWidth: 2, borderColor: theme.primary },
+    stripImage: { width: "100%", height: "100%" },
+    stripTime: {
+      marginTop: 4,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 10.5,
+      lineHeight: 15,
+      color: theme.textSecondary,
+      writingDirection: "ltr",
+      textAlign: "center",
+    },
+    stripTimeActive: { color: theme.primary },
+
+    // ---- كارت البوس المختار ----
     bossCard: {
       backgroundColor: theme.card,
       borderRadius: RADIUS.xl,
@@ -619,36 +785,13 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       overflow: "hidden",
     },
-    bossBanner: { height: BOSS_BANNER, backgroundColor: theme.backgroundSecondary },
-    bossImage: { width: "100%", height: "100%" },
+    bossBanner: {
+      height: BOSS_BANNER,
+      backgroundColor: theme.backgroundSecondary,
+      justifyContent: "flex-end",
+    },
+    bossImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
     bossScrim: { ...StyleSheet.absoluteFillObject },
-    spawnPill: {
-      position: "absolute",
-      top: 10,
-      left: 10,
-      minWidth: 58,
-      alignItems: "center",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldBorder,
-      backgroundColor: "rgba(10,8,6,0.72)",
-    },
-    spawnLabel: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 8.5,
-      color: theme.primary,
-      writingDirection: "rtl",
-    },
-    spawnTime: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 20,
-      lineHeight: 24,
-      color: theme.onImageBright,
-      writingDirection: "ltr",
-    },
-    bossTitleBlock: { position: "absolute", bottom: 8, right: 12, alignItems: "flex-end" },
     bossTitle: {
       fontFamily: APP_FONT.bold,
       fontSize: 19,
@@ -656,26 +799,49 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onImageBright,
       writingDirection: "rtl",
       textAlign: "right",
+      paddingHorizontal: 12,
+      paddingBottom: 6,
       textShadowColor: theme.textShadowInk,
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 8,
     },
-    respawnRow: { flexDirection: "row-reverse", alignItems: "center", gap: 3 },
-    respawnText: {
+    bossMeta: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingTop: 10,
+    },
+    bossChip: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.goldWash,
+    },
+    bossChipText: {
       fontFamily: APP_FONT.regular,
-      fontSize: 10.5,
-      color: theme.onImageBright,
+      fontSize: TYPE.caption,
+      color: theme.primary,
       writingDirection: "rtl",
-      textShadowColor: theme.textShadowInk,
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 6,
+    },
+    bossIntro: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 12.5,
+      lineHeight: 21,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      paddingTop: 10,
     },
     bossBody: {
       paddingHorizontal: 12,
       paddingBottom: 12,
-      paddingTop: 10,
-      borderTopWidth: BORDER.hairline,
-      borderTopColor: theme.separator,
+      paddingTop: 0,
       backgroundColor: theme.backgroundSecondary,
     },
 
