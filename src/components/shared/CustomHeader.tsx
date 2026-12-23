@@ -139,7 +139,7 @@ export default function CustomHeader({
               <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
             </TouchableOpacity>
           ) : null}
-          <Text style={styles.pageTitle} numberOfLines={1}>
+          <Text style={styles.pageTitle} numberOfLines={2}>
             {title}
           </Text>
         </View>
@@ -223,7 +223,7 @@ export default function CustomHeader({
                 </GradientText>
               </View>
             ) : (
-              <Text style={styles.title} numberOfLines={1}>
+              <Text style={styles.title} numberOfLines={2}>
                 {title}
               </Text>
             )}

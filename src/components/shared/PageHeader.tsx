@@ -48,11 +48,12 @@ export default function PageHeader({ title, subtitle, leading, right }: Props) {
       <View style={styles.row}>
         {leading ? <View style={styles.leading}>{leading}</View> : null}
         <View style={styles.textBlock}>
-          <Text numberOfLines={1} style={styles.title}>
+          {/* عنوان الصفحة بيلفّ سطرين بدل ما يتقطع (٢٣ ديسمبر). */}
+          <Text numberOfLines={2} style={styles.title}>
             {title}
           </Text>
           {subtitle ? (
-            <Text numberOfLines={1} style={styles.subtitle}>
+            <Text numberOfLines={2} style={styles.subtitle}>
               {subtitle}
             </Text>
           ) : null}
