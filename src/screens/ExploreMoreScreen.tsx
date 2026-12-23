@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, ImageSourcePropType } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { sectionCaption } from "../lib/sectionCaptions";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
@@ -27,7 +28,7 @@ const EXPLORE_ITEMS = [
   {
     key: "heroes",
     title: "الأبطال",
-    subtitle: "تعرف على جميع الأبطال",
+    subtitle: "تعرف على الأبطال",
     route: "HeroesList",
     img: require("../assets/images/cards/heroes.webp"),
   },
@@ -41,7 +42,7 @@ const EXPLORE_ITEMS = [
   {
     key: "spells",
     title: "التعويذات",
-    subtitle: "اختر تعويذتك المثالية",
+    subtitle: "اختر تعويذاتك",
     route: "SpellsList",
     img: require("../assets/images/cards/spells.jpg"),
   },
@@ -123,7 +124,7 @@ export default function ExploreMoreScreen() {
       return fromDb.map((section) => ({
         key: section.key,
         title: section.title_ar,
-        subtitle: section.subtitle_ar ?? "",
+        subtitle: sectionCaption(section.key, section.subtitle_ar ?? ""),
         route: section.route,
         img: EXPLORE_ART[section.key.replace("explore.", "")] ?? EXPLORE_ART.heroes,
       }));

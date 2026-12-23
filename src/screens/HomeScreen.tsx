@@ -1,6 +1,7 @@
 // src/screens/HomeScreen.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { sectionCaption } from "../lib/sectionCaptions";
 import { isAppActive } from "../lib/appLifecycle";
 import {
   View,
@@ -102,9 +103,9 @@ const DEFAULT_TOOL_SECTIONS = [
 ];
 
 const DEFAULT_VISIBLE_SECTIONS = [
-  { key: "heroes", title: "الأبطال", subtitle: "تعرف على جميع الأبطال", route: "HeroesList" },
+  { key: "heroes", title: "الأبطال", subtitle: "تعرف على الأبطال", route: "HeroesList" },
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList" },
-  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذتك المثالية", route: "SpellsList" },
+  { key: "spells", title: "التعويذات", subtitle: "اختر تعويذاتك", route: "SpellsList" },
   { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList" },
 ];
 
@@ -367,7 +368,7 @@ export default function HomeScreen() {
     return rows.map((section) => ({
       key: section.key,
       title: section.title_ar,
-      subtitle: section.subtitle_ar ?? "",
+      subtitle: sectionCaption(section.key, section.subtitle_ar ?? ""),
       route: section.route,
     }));
   }, [homeSections]);
