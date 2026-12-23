@@ -107,7 +107,21 @@ Deno.serve(async (req) => {
     .select("id, push_sent_at, push_sent_count")
     .eq("version", version)
     .maybeSingle();
-  if (readError) return json({ error: "read_failed", detail: readError.message }, 500);
+  if (readError) {
+    // الجدول لسه مش موجود (الـmigration ماتنفذتش) — رسالة واضحة بدل crash.
+    const message = readError.message ?? "";
+    if (/does not exist|schema cache|relation/i.test(message)) {
+      return json(
+        {
+          error: "table_missing",
+          hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين جرّب تاني.",
+          detail: message,
+        },
+        409,
+      );
+    }
+    return json({ error: "read_failed", detail: message }, 500);
+  }
 
   let updateId = existing?.id as string | undefined;
   if (!updateId) {
@@ -116,7 +130,20 @@ Deno.serve(async (req) => {
       .insert({ version, title_ar: title, points_ar: points, deeplink, created_by: callerId })
       .select("id")
       .maybeSingle();
-    if (insertError) return json({ error: "insert_failed", detail: insertError.message }, 500);
+    if (insertError) {
+      const message = insertError.message ?? "";
+      if (/does not exist|schema cache|relation/i.test(message)) {
+        return json(
+          {
+            error: "table_missing",
+            hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين جرّب تاني.",
+            detail: message,
+          },
+          409,
+        );
+      }
+      return json({ error: "insert_failed", detail: message }, 500);
+    }
     updateId = inserted?.id as string;
   } else if (existing?.push_sent_at && !payload.resend) {
     // نفس الإصدار اتبعت قبل كدا — مش بنبعت تاني بالغلط.

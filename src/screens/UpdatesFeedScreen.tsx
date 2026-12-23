@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import LoadErrorState from "../components/shared/LoadErrorState";
@@ -32,6 +33,7 @@ import { getHeroWorldIcon, localizedText } from "../components/heroes/heroData";
 import PatchSeasonHeroes from "../components/patch/PatchSeasonHeroes";
 import { patchSourceNote } from "../components/patch/PatchChangeCard";
 import { usePatchNotes } from "../hooks/usePatchNotes";
+import { useLatestAppUpdate } from "../hooks/useLatestAppUpdate";
 import {
   attachSeasonHeroes,
   changeCountLabel,
@@ -955,6 +957,7 @@ export default function UpdatesFeedScreen() {
     return named?.season_name ?? `الموسم ${seasonFilter}`;
   }, [allRows, seasonFilter]);
   const { seasons } = usePatchNotes();
+  const latestUpdate = useLatestAppUpdate();
   // القايمة الخفيفة فيها الاسم بس من غير مهارات، وأيقونة المهارة بتيجي من
   // تفاصيل البطل. فبنجيب تفاصيل أبطال الموسم مرة واحدة ونستخدمها في الربط.
   const heroDetails = useSelector((state: RootState) => state.heroes?.details ?? {});
@@ -1015,6 +1018,31 @@ export default function UpdatesFeedScreen() {
   const listHeader = useMemo(
     () => (
       <View>
+        {latestUpdate ? (
+          <View style={styles.appUpdateCard}>
+            <View style={styles.appUpdateHead}>
+              <View style={styles.appUpdateTitles}>
+                <Text style={styles.appUpdateKicker}>آخر تحديث</Text>
+                <Text style={styles.appUpdateTitle}>{latestUpdate.title}</Text>
+              </View>
+              {latestUpdate.version ? (
+                <View style={styles.appUpdateVersion}>
+                  <Text style={styles.appUpdateVersionText}>{latestUpdate.version}</Text>
+                </View>
+              ) : null}
+            </View>
+            {latestUpdate.points.length > 0 ? (
+              <View style={styles.appUpdatePoints}>
+                {latestUpdate.points.map((point, pointIndex) => (
+                  <View key={`app-update-point-${pointIndex}`} style={styles.appUpdatePoint}>
+                    <Ionicons name="checkmark-circle" size={13} color={theme.primary} />
+                    <Text style={styles.appUpdatePointText}>{point}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {seasonCards.map((season, index) => {
           const total = totalChanges(season);
           const published = season.publishedAt ? new Date(season.publishedAt) : null;
@@ -1066,7 +1094,7 @@ export default function UpdatesFeedScreen() {
         ) : null}
       </View>
     ),
-    [styles, seasonLabel, navigation, seasonCards],
+    [styles, seasonLabel, navigation, seasonCards, latestUpdate, theme],
   );
   const listEmpty = useMemo(() => {
     if (status === "failed") {
@@ -1153,6 +1181,71 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 2,
       writingDirection: "rtl",
       overflow: "hidden",
+    },
+    appUpdateCard: {
+      marginBottom: 12,
+      borderRadius: RADIUS.xl,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+    },
+    appUpdateHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingHorizontal: 13,
+      paddingTop: 11,
+      paddingBottom: 9,
+      backgroundColor: theme.surfaceElevated,
+    },
+    appUpdateTitles: { flex: 1, alignItems: "flex-end" },
+    appUpdateKicker: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9.5,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    appUpdateTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 15,
+      lineHeight: 23,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    appUpdateVersion: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.goldWash,
+    },
+    appUpdateVersionText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 10,
+      color: theme.primary,
+      writingDirection: "ltr",
+    },
+    appUpdatePoints: {
+      paddingHorizontal: 13,
+      paddingBottom: 11,
+      paddingTop: 9,
+      gap: 7,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.separator,
+    },
+    appUpdatePoint: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 7 },
+    appUpdatePointText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 12.5,
+      lineHeight: 20,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
     },
     seasonCard: {
       marginBottom: 12,
