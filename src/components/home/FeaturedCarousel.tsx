@@ -789,7 +789,9 @@ const createStyles = (
     bakedCtaHit: {
       position: "absolute",
       left: SPACING.lg,
-      bottom: 20,
+      // نفس مسافة الدوتس من تحت السلايد بالظبط (dotsOverlay.bottom = 8)،
+      // فالمسافة السفلية واحدة في السلايدات التلاتة (طلب طارق ٢٣ ديسمبر).
+      bottom: 8,
       borderRadius: RADIUS.pill,
     },
 
