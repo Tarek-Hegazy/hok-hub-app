@@ -24,7 +24,7 @@ export interface GuideContent {
 export const GUIDE_ART: Record<string, number> = {
   bosses: require("../../src/assets/guides/bosses.jpg"),
   beginner: require("../../src/assets/guides/beginner.jpg"),
-  tile: require("../../src/assets/guides/tile.jpg"),
+  tile: require("../../src/assets/guides/guide-tile.png"),
 };
 
 /** صور المهارات/الأبطال جوه كارت «هيروز تبدأ بيهم». */
