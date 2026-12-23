@@ -1,0 +1,411 @@
+[
+ {
+  "hero_slug": "dun",
+  "hero_name_en": "Dun",
+  "hero_id": "126",
+  "season": 17,
+  "kind": "Quality",
+  "kind_label_en": "Quality Upgrade",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Wind Slash",
+    "changes": [
+     {
+      "id": "s17-001",
+      "field_en": "Base Damage",
+      "before": "350–700 (+120% extra Physical Attack)",
+      "after": "220–440 (+55% extra Physical Attack), with the second phase dealing an extra 10% of the enemy hero's max Health as collision damage (deals 10% of his own max Health as collision damage to non-hero units)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Gale's Benediction",
+    "changes": [
+     {
+      "id": "s17-002",
+      "field_en": "Unruly Blade Cooldown Reduction",
+      "before": "1s",
+      "after": "4% (+0.8% per skill level)",
+      "direction": null,
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 3,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "Unruly Blade",
+    "changes": [
+     {
+      "id": "s17-003",
+      "field_en": "Cooldown",
+      "before": "16s (-1.5s per skill level)",
+      "after": "15s (-1.5s per skill level)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-004",
+      "field_en": "Phase 1 Base Damage",
+      "before": "360–720 (+10% extra Health)",
+      "after": "370–740 (+100% extra Physical Attack) + 7.5% of the enemy hero's max Health as collision damage (deals 7.5% of his own max Health as collision damage to non-hero units)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-005",
+      "field_en": "Phase 2 Base Damage",
+      "before": "360–720 (+10% extra Health)",
+      "after": "370–740 (+100% extra Physical Attack) + 5% of the enemy hero's max Health as collision damage (deals 5% of his own max Health as collision damage to non-hero units)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-006",
+      "field_en": "Phase 1 Stun Duration",
+      "before": "1s",
+      "after": "0.75s",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-007",
+      "field_en": "Phase 2 Launch (New)",
+      "before": null,
+      "after": "0.5s",
+      "direction": null,
+      "is_new": true,
+      "note_en": null
+     },
+     {
+      "id": "s17-008",
+      "field_en": "Range",
+      "before": "800",
+      "after": "900",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-009",
+      "field_en": "Phase 2 Effect Adjustments",
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "In Phase 2, Dun either pulls himself to the chain blade or recalls it with a quick tap, damaging and launching enemies in range. While pulling toward the chain blade, aim with the wheel to choose how he moves."
+     }
+    ]
+   }
+  ],
+  "changes": []
+ },
+ {
+  "hero_slug": "feyd",
+  "hero_name_en": "Feyd",
+  "hero_id": "542",
+  "season": 17,
+  "kind": "Quality",
+  "kind_label_en": "Quality Upgrade",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": null,
+    "skill_label": "Passive",
+    "skill_name_en": "Jade Carriage - View from Above",
+    "changes": [
+     {
+      "id": "s17-010",
+      "field_en": null,
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "Added a Jadeification grievous threshold for non-hero units along with Movement Speed bonus when moving on walls."
+     },
+     {
+      "id": "s17-011",
+      "field_en": "Non-Hero Unit Execution Threshold",
+      "before": null,
+      "after": "500–1,000 Health (increases with hero level)",
+      "direction": null,
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Jade Chase - Returning Strike",
+    "changes": [
+     {
+      "id": "s17-012",
+      "field_en": "Enhanced Melee Basic Attack Recovery",
+      "before": "155 (+31 per skill level) (+1.5% extra Health)",
+      "after": "145 (+29 per skill level) (+1.5% extra Health)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-013",
+      "field_en": "Cooldown",
+      "before": "6.5s (-0.3s per skill level)",
+      "after": "7.5s (-0.3s per skill level)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 3,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "Hardened Jade Seal",
+    "changes": [
+     {
+      "id": "s17-014",
+      "field_en": "Sweep Damage",
+      "before": "240 (+120 per skill level) (+70% extra Physical Attack)",
+      "after": "270 (+135 per skill level) (+80% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-015",
+      "field_en": "Hardened Jade Strike Single-Hit Damage",
+      "before": "140 (+70 per skill level) (+45% extra Physical Attack)",
+      "after": "160 (+80 per skill level) (+50% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-016",
+      "field_en": "Cooldown",
+      "before": "20s",
+      "after": "25s (-2.5s per skill level)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ],
+  "changes": []
+ },
+ {
+  "hero_slug": "zhuangzi",
+  "hero_name_en": "Zhuangzi",
+  "hero_id": "113",
+  "season": 17,
+  "kind": "Buff",
+  "kind_label_en": "Stats Buffed",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Kaleidoscope",
+    "changes": [
+     {
+      "id": "s17-018",
+      "field_en": "Base Damage",
+      "before": "400 (+80 per skill level) (+72% Magical Attack)",
+      "after": "415 (+83 per skill level) (+73% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Sleep Starts",
+    "changes": [
+     {
+      "id": "s17-019",
+      "field_en": "Base Damage",
+      "before": "250 (+50 per skill level) (+40% Magical Attack)",
+      "after": "260 (+52 per skill level) (+50% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s17-020",
+      "field_en": "Stack Damage",
+      "before": "125 (+25 per skill level) (+20% Magical Attack)",
+      "after": "130 (+26 per skill level) (+25% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "id": "s17-017",
+    "field_en": null,
+    "before": null,
+    "after": null,
+    "direction": null,
+    "is_new": false,
+    "note_en": "Increased skill damage"
+   }
+  ]
+ },
+ {
+  "hero_slug": "liu-bei",
+  "hero_name_en": "Liu Bei",
+  "hero_id": "170",
+  "season": 17,
+  "kind": "Buff",
+  "kind_label_en": "Stats Buffed",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Dual Shot",
+    "changes": [
+     {
+      "id": "s17-022",
+      "field_en": "Base Damage",
+      "before": "110 (+22 per skill level) (+22% Physical Attack)",
+      "after": "110 (+22 per skill level) (+30% Physical Attack)",
+      "direction": "flat",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "id": "s17-021",
+    "field_en": null,
+    "before": null,
+    "after": null,
+    "direction": null,
+    "is_new": false,
+    "note_en": "Increased skill damage"
+   }
+  ]
+ },
+ {
+  "hero_slug": "sima-yi",
+  "hero_name_en": "Sima Yi",
+  "hero_id": "137",
+  "season": 17,
+  "kind": "Adjust",
+  "kind_label_en": "Stats Adjusted",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Barren Lands",
+    "changes": [
+     {
+      "id": "s17-024",
+      "field_en": "Base Damage",
+      "before": "275 (+55 per skill level) (+55% Magical Attack)",
+      "after": "240 (+48 per skill level) (+45% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "Death Descends",
+    "changes": [
+     {
+      "id": "s17-025",
+      "field_en": "Base Damage",
+      "before": "530 (+265 per skill level) (+110% Magical Attack)",
+      "after": "500 (+250 per skill level) (+100% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "id": "s17-023",
+    "field_en": null,
+    "before": null,
+    "after": null,
+    "direction": null,
+    "is_new": false,
+    "note_en": "Adjusted skill damage"
+   }
+  ]
+ },
+ {
+  "hero_slug": "angela",
+  "hero_name_en": "Angela",
+  "hero_id": "142",
+  "season": 17,
+  "kind": "Adjust",
+  "kind_label_en": "Stats Adjusted",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Scorching Barrage",
+    "changes": [
+     {
+      "id": "s17-027",
+      "field_en": "Base Damage",
+      "before": "280 (+56 per skill level) (+30% Magical Attack)",
+      "after": "260 (+52 per skill level) (+25% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "id": "s17-026",
+    "field_en": null,
+    "before": null,
+    "after": null,
+    "direction": null,
+    "is_new": false,
+    "note_en": "Adjusted skill damage"
+   }
+  ]
+ }
+]

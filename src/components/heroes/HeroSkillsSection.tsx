@@ -15,9 +15,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import ImageWithFallback from "../shared/ImageWithFallback";
+import { PatchFieldRow } from "../patch/PatchChangeCard";
+import { usePatchNotes } from "../../hooks/usePatchNotes";
+import {
+  PatchFieldChange,
+  PatchSkillChange,
+  attachHeroData,
+  skillIndexForLabel,
+} from "../../lib/patchNotes";
 import { decodeUnicodeEscapes, getHeroSkills, getSkillTagPresentation } from "./heroData";
 import SkillDescriptionText from "./SkillDescriptionText";
 import { RADIUS, BORDER } from "../../theme/layout";
@@ -30,9 +38,11 @@ const NativeWebView = Platform.OS === "web" ? null : require("react-native-webvi
 
 interface Props {
   skills: Hero["skills"];
+  /** البطل صاحب الشاشة — بيستخدم لربط تعديلات الموسم بمهاراته. */
+  hero?: Hero;
 }
 
-export default function HeroSkillsSection({ skills }: Props) {
+export default function HeroSkillsSection({ skills, hero }: Props) {
   const { theme } = useTheme();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -198,6 +208,31 @@ export default function HeroSkillsSection({ skills }: Props) {
     if (width > 0 && Math.abs(width - rowWidth) > 1) setRowWidth(width);
   };
 
+  // تعديلات الموسم الحالي على مهارات البطل ده، مربوطة بأيقونة واسم المهارة
+  // اللي في التطبيق. مصدرها نفس ملفات الباتش نوتس بتاعة سجل التعديلات.
+  const { seasons: patchSeasons } = usePatchNotes();
+  const recentSeason = useMemo(() => {
+    if (!hero) return null;
+    const heroNameEn = (hero.name as { en?: string } | undefined)?.en;
+    for (const season of patchSeasons) {
+      const match = season.heroes.find(
+        (item) =>
+          String(item.heroId) === String(hero.id) ||
+          (!!heroNameEn && item.nameEn === heroNameEn),
+      );
+      if (!match) continue;
+      const filled = attachHeroData(match, hero);
+      const byIndex = new Map<number, PatchSkillChange>();
+      filled.skills.forEach((skill) => {
+        const index = skillIndexForLabel(skill.skillLabelEn, normalizedSkills);
+        if (index >= 0 && !byIndex.has(index)) byIndex.set(index, skill);
+      });
+      if (byIndex.size === 0) continue;
+      return { season, byIndex };
+    }
+    return null;
+  }, [hero, patchSeasons, normalizedSkills]);
+
   const skillListKey = normalizedSkills
     .map(
       (skill, index) =>
@@ -215,6 +250,7 @@ export default function HeroSkillsSection({ skills }: Props) {
 
   const safeIndex = Math.min(selectedIndex, normalizedSkills.length - 1);
   const selectedSkill = normalizedSkills[safeIndex];
+  const recentChanges = recentSeason?.byIndex.get(safeIndex)?.changes ?? [];
 
   const getSkillLabel = (skill: (typeof normalizedSkills)[number], index: number) => {
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
@@ -280,6 +316,23 @@ export default function HeroSkillsSection({ skills }: Props) {
             : ""}
         </Text>
       )}
+      {recentChanges.length > 0 ? (
+        <View style={styles.recentBox}>
+          <View style={styles.recentHead}>
+            <Text style={styles.recentTitle}>تعديلات حديثة</Text>
+            <Text style={styles.recentSeason}>
+              {recentSeason?.season.season ? `الموسم ${recentSeason.season.season}` : ""}
+            </Text>
+          </View>
+          {recentChanges.map((change: PatchFieldChange, index: number) => (
+            <PatchFieldRow
+              key={change.id ?? `${change.field}-${index}`}
+              change={change}
+              last={index === recentChanges.length - 1}
+            />
+          ))}
+        </View>
+      ) : null}
       {(selectedSkill.skillVideo || selectedSkill.defaultSkillVideo) && (
         <TouchableOpacity
           onPress={() => {
@@ -334,15 +387,25 @@ export default function HeroSkillsSection({ skills }: Props) {
                       ]}
                       onPress={() => setSelectedIndex(index)}
                     >
-                      <ImageWithFallback
-                        uri={skill.image_url || undefined}
-                        style={[
-                          styles.skillTabImage,
-                          { width: skillIconSize, height: skillIconSize },
-                          active && styles.skillTabImageActive,
-                        ]}
-                        contentFit="cover"
-                      />
+                      <View style={styles.skillIconWrap}>
+                        <ImageWithFallback
+                          uri={skill.image_url || undefined}
+                          style={[
+                            styles.skillTabImage,
+                            { width: skillIconSize, height: skillIconSize },
+                            active && styles.skillTabImageActive,
+                          ]}
+                          contentFit="cover"
+                        />
+                        {/* شارة التعديل: المهارة دي اتغيرت في الموسم الحالي */}
+                        {recentSeason?.byIndex.get(index) ? (
+                          <View style={styles.patchDot}>
+                            <Text style={styles.patchDotText}>
+                              {recentSeason.byIndex.get(index)?.changes.length}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
 
                       <View
                         style={[
@@ -517,6 +580,55 @@ const createStyles = (theme: ThemeColors) =>
     },
     tabsScroll: { width: "100%", flexGrow: 0, flexShrink: 1 },
 
+    skillIconWrap: { position: "relative" },
+    patchDot: {
+      position: "absolute",
+      top: -3,
+      right: -3,
+      minWidth: 16,
+      height: 16,
+      paddingHorizontal: 3,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primary,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    patchDotText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 9,
+      lineHeight: 12,
+      color: theme.onPrimaryFill,
+    },
+    recentBox: {
+      marginTop: 10,
+      paddingHorizontal: 11,
+      paddingTop: 9,
+      paddingBottom: 4,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.card,
+      backgroundColor: theme.card,
+    },
+    recentHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 2,
+    },
+    recentTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    recentSeason: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+    },
     skillTab: {
       // العرض الفعلي بييجي من قياس الصف (tabWidth)؛ ٦٤ قيمة ابتدائية.
       width: 64,

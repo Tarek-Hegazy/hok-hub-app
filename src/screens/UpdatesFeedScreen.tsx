@@ -25,10 +25,20 @@ import {
   normalizeHokFeedItems,
 } from "../store/slices/hokFeedSlice";
 import { ThemeColors } from "../theme/theme";
-import { TYPOGRAPHY } from "../theme/typography";
-import { RADIUS, SPACING } from "../theme/layout";
+import { APP_FONT, TYPE, TYPOGRAPHY } from "../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import { Hero } from "../store/slices/heroesSlice";
 import { getHeroWorldIcon, localizedText } from "../components/heroes/heroData";
+import PatchSeasonHeroes from "../components/patch/PatchSeasonHeroes";
+import { patchSourceNote } from "../components/patch/PatchChangeCard";
+import { usePatchNotes } from "../hooks/usePatchNotes";
+import {
+  attachSeasonHeroes,
+  changeCountLabel,
+  heroCountLabel,
+  totalChanges,
+} from "../lib/patchNotes";
+import { formatDate } from "../lib/format";
 
 type FeedObject = Record<string, unknown>;
 
@@ -943,6 +953,11 @@ export default function UpdatesFeedScreen() {
     const named = allRows.find((item) => item.season_id === seasonFilter && item.season_name);
     return named?.season_name ?? `الموسم ${seasonFilter}`;
   }, [allRows, seasonFilter]);
+  const { seasons } = usePatchNotes();
+  const seasonCards = useMemo(
+    () => seasons.map((season) => attachSeasonHeroes(season, heroes)),
+    [seasons, heroes],
+  );
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   // كان "loading" أو "idle" بس — يعني الفشل كان بيظهر كأنه «لا توجد تحديثات».
   const status =
@@ -1008,9 +1023,39 @@ export default function UpdatesFeedScreen() {
             <Text style={styles.seasonChipText}>كل التحديثات</Text>
           </Pressable>
         ) : null}
+        {seasonCards.map((season, index) => {
+          const total = totalChanges(season);
+          const published = season.publishedAt ? new Date(season.publishedAt) : null;
+          const title =
+            published && !Number.isNaN(published.getTime())
+              ? `تحديث ${formatDate(published)}`
+              : season.seasonName || "تحديث جديد";
+          const subtitle = [season.season ? `الموسم ${season.season}` : "", season.seasonName ?? ""]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <View key={`season-card-${season.season ?? index}`} style={styles.seasonCard}>
+              <View style={styles.seasonCardHead}>
+                <View style={styles.seasonCardTitles}>
+                  <Text style={styles.seasonCardTitle}>{title}</Text>
+                  {subtitle ? <Text style={styles.seasonCardSub}>{subtitle}</Text> : null}
+                </View>
+                <Text style={styles.patchTotalChip}>
+                  {[heroCountLabel(season.heroes.length), changeCountLabel(total)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Text>
+              </View>
+              <View style={styles.seasonCardBody}>
+                <PatchSeasonHeroes season={season} />
+              </View>
+              <Text style={styles.patchSourceNote}>{patchSourceNote}</Text>
+            </View>
+          );
+        })}
       </View>
     ),
-    [styles, seasonLabel, navigation],
+    [styles, seasonLabel, navigation, seasonCards],
   );
   const listEmpty = useMemo(() => {
     if (status === "failed") {
@@ -1084,6 +1129,66 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.primary,
       marginBottom: SPACING.sm,
+    },
+    patchTotalChip: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.primary,
+      backgroundColor: theme.goldWash,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 9,
+      paddingVertical: 2,
+      writingDirection: "rtl",
+      overflow: "hidden",
+    },
+    seasonCard: {
+      marginBottom: 12,
+      borderRadius: RADIUS.xl,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+    },
+    seasonCardHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      padding: 13,
+      backgroundColor: theme.surfaceElevated,
+    },
+    seasonCardTitles: { flexShrink: 1, alignItems: "flex-end" },
+    seasonCardTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    seasonCardSub: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    seasonCardBody: {
+      padding: 11,
+      gap: 9,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.separator,
+      backgroundColor: theme.backgroundSecondary,
+    },
+    patchSourceNote: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9.5,
+      lineHeight: 15,
+      color: theme.textMuted,
+      textAlign: "center",
+      writingDirection: "rtl",
+      paddingBottom: 8,
     },
     seasonChipText: {
       ...TYPOGRAPHY.caption,
