@@ -46,7 +46,7 @@ function statLook(theme: ThemeColors, key: string): { icon: keyof typeof Ionicon
     case "attackSpeed":
       return { icon: "flash-outline", color: theme.primary };
     case "critDamage":
-      return { icon: "trending-up-outline", color: theme.primaryLight };
+      return { icon: "trending-up-outline", color: theme.primary };
     default:
       return { icon: "ellipse-outline", color: theme.textSecondary };
   }

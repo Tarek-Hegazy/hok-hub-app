@@ -42,7 +42,7 @@ function AdviceLine({
 }) {
   const color =
     tone === "good"
-      ? theme.successBright
+      ? theme.success
       : tone === "bad"
         ? theme.dangerDeep
         : theme.textPrimary;
@@ -322,7 +322,7 @@ export default function BuildCompareScreen() {
         style={{
           flex: 1,
           textAlign: "right",
-          color: aWin ? theme.successBright : theme.textPrimary,
+          color: aWin ? theme.success : theme.textPrimary,
           fontFamily: APP_FONT.bold,
           fontSize: 13,
           writingDirection: "ltr",
@@ -346,7 +346,7 @@ export default function BuildCompareScreen() {
         style={{
           flex: 1,
           textAlign: "left",
-          color: bWin ? theme.successBright : theme.textPrimary,
+          color: bWin ? theme.success : theme.textPrimary,
           fontFamily: APP_FONT.bold,
           fontSize: 13,
           writingDirection: "ltr",

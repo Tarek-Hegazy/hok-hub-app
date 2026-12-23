@@ -364,7 +364,7 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                           justifyContent: "center",
                         }}
                       >
-                        <Ionicons name="close" size={10} color="#fff" />
+                        <Ionicons name="close" size={10} color={theme.cream} />
                       </View>
                     </>
                   ) : (
@@ -479,7 +479,7 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                         ) : null}
                         <Text
                           style={{
-                            color: theme.successBright,
+                            color: theme.success,
                             fontFamily: APP_FONT.bold,
                             fontSize: TYPE.body,
                             writingDirection: "ltr",
@@ -695,7 +695,7 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                     <View style={{ flex: 1.2, alignItems: "flex-start" }}>
                       <Text
                         style={{
-                          color: row.itemsDelta ? theme.successBright : theme.textPrimary,
+                          color: row.itemsDelta ? theme.success : theme.textPrimary,
                           fontFamily: APP_FONT.bold,
                           fontSize: TYPE.body,
                           writingDirection: "ltr",
@@ -835,6 +835,24 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
             maxToRenderPerBatch={16}
             windowSize={5}
             contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + 16 }}
+            ListEmptyComponent={
+              <Text
+                style={{
+                  color: theme.textSecondary,
+                  fontFamily: APP_FONT.regular,
+                  fontSize: TYPE.label,
+                  textAlign: "center",
+                  writingDirection: "rtl",
+                  paddingVertical: SPACING.lg,
+                }}
+              >
+                {search.trim()
+                  ? "مفيش بطل بالاسم ده"
+                  : heroStatus === "loading"
+                    ? "بنحمّل الأبطال…"
+                    : "قايمة الأبطال مش جاية، جرّب تفتح الشاشة تاني"}
+              </Text>
+            }
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={{ flex: 1, alignItems: "center", margin: 6 }}
@@ -934,6 +952,20 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
             windowSize={5}
             removeClippedSubviews
             contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16 }}
+            ListEmptyComponent={
+              <Text
+                style={{
+                  color: theme.textSecondary,
+                  fontFamily: APP_FONT.regular,
+                  fontSize: TYPE.label,
+                  textAlign: "center",
+                  writingDirection: "rtl",
+                  paddingVertical: SPACING.lg,
+                }}
+              >
+                {pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية، جرّب تفتح الشاشة تاني"}
+              </Text>
+            }
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={{ flex: 1, alignItems: "center", margin: 6 }}

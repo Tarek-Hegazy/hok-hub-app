@@ -341,6 +341,15 @@ export default function CounterPickerScreen() {
           maxToRenderPerBatch={16}
           windowSize={7}
           removeClippedSubviews
+          ListEmptyComponent={
+            <Text style={styles.emptyList}>
+              {status === "loading"
+                ? "بنحمّل الأبطال…"
+                : status === "failed"
+                  ? "قايمة الأبطال مش جاية، جرّب تفتح الشاشة تاني"
+                  : "مفيش أبطال في الفلاتر دي"}
+            </Text>
+          }
           renderItem={({ item }) => {
             const lane = heroLane(item);
             const dimmed =
@@ -477,6 +486,14 @@ const createStyles = (theme: ThemeColors) =>
       gap: 5,
     },
     slotNext: { borderColor: theme.primary, backgroundColor: theme.goldWash },
+    emptyList: {
+      color: theme.textSecondary,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      textAlign: "center",
+      writingDirection: "rtl",
+      paddingVertical: SPACING.lg,
+    },
     laneIcon: { width: 30, height: 23 },
     // نسخة اللعبة الأساسية غامقة (#242424) ونسخة -active بيضا، فبنختار حسب الثيم
     // وبندى الخانة المختارة وضوح كامل والباقي شفاف شوية.
