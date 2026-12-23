@@ -32,6 +32,7 @@ import VideoPlayerModal from "../../components/heroes/VideoPlayerModal";
 import HeroAdvancedTipsSection from "../../components/heroes/HeroAdvancedTipsSection";
 import HeroHeader from "../../components/heroes/HeroHeader";
 import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
+import HeroStatsSection from "../../components/heroes/HeroStatsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { getHeroVideos, localizedText } from "../../components/heroes/heroData";
@@ -363,6 +364,8 @@ export default function HeroDetailScreen() {
               <HeroComboSection hero={hero} />
               <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
               <HeroPatchHistorySection hero={hero} history={hero.patch_history} />
+              {/* «الستات» آخر تاب نظرة عامة: ظاهرة على طول مش أكورديون. */}
+              <HeroStatsSection baseStats={hero.base_stats} />
             </>
           )}
 
