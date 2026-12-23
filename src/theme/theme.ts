@@ -36,6 +36,8 @@ export interface ThemeColors {
   // Text
   textPrimary: string;
   textSecondary: string;
+  /** نص القراءة الطويل: بين الأساسي والثانوي، عشان الفقرات ماتبانش باهتة. */
+  textBody: string;
   textMuted: string;
   textHighlight: string;
   /** Muted warm body copy under section heads. */
@@ -224,6 +226,7 @@ export const darkColors: ThemeColors = {
   textPrimary: "#FFFFFF",
 
   textSecondary: "#C0C0C0",
+  textBody: "#E2E2E2",
 
   textMuted: "#949494",
   textHighlight: "#E7C27A",
@@ -364,6 +367,7 @@ export const lightColors: ThemeColors = {
 
   textPrimary: "#1A2230",
   textSecondary: "#596273",
+  textBody: "#3A4350",
   textMuted: "#5D6878",
   textHighlight: "#815820",
   sectionSubtitle: "#6B5B44",

@@ -13,11 +13,12 @@
 //
 // الألوان والراديوس والمسافات من توكنز الثيم، والمحتوى كله من ملف الـJSON.
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   LayoutChangeEvent,
   Pressable,
+  Animated,
   ScrollView,
   StyleSheet,
   Text,
@@ -162,6 +163,12 @@ function SectionCard({
         <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={15} color={theme.primary} />
       </Pressable>
 
+      {!expanded && section.intro ? (
+        <Text style={styles.sectionTeaser} numberOfLines={1}>
+          {isolateGuideText(section.intro)}
+        </Text>
+      ) : null}
+
       {expanded ? (
         <View style={styles.sectionBody}>
           {section.intro ? (
@@ -287,10 +294,12 @@ function BossCard({ section }: { section: GuideSection }) {
 /** نقطة على تايم لاين الماتش. */
 function TimelineNode({
   section,
+  index,
   last,
   onAnchor,
 }: {
   section: GuideSection;
+  index: number;
   last: boolean;
   onAnchor: (y: number) => void;
 }) {
@@ -311,6 +320,9 @@ function TimelineNode({
       </View>
       <View style={styles.timelineCard}>
         <View style={styles.timelineHead}>
+          <View style={styles.stageMark}>
+            <Text style={styles.stageMarkText}>{`\u2066${String(index + 1).padStart(2, "0")}\u2069`}</Text>
+          </View>
           {time ? (
             <View style={styles.timePill}>
               <Text style={styles.timePillText}>{isolateGuideText(time)}</Text>
@@ -424,6 +436,12 @@ export default function GuideDetailScreen() {
   const guide = guideById(content, guideId);
 
   const [openId, setOpenId] = useState<string>("");
+  const touchedOpen = useRef(false);
+  // شريط الأقسام بيختفي وانت نازل ويرجع أول ما تطلع — مساحة قراية أكتر.
+  const [chipsHidden, setChipsHidden] = useState(false);
+  const [barHeight, setBarHeight] = useState(0);
+  const chipsAnim = useRef(new Animated.Value(1)).current;
+  const lastScrollY = useRef(0);
   const [bossId, setBossId] = useState<string>("");
   // القسم اللي انت واقف فيه (بيتحدث وانت بتنزل) — بيحدد الـchip المحدد.
   const [activeId, setActiveId] = useState<string>("");
@@ -441,6 +459,28 @@ export default function GuideDetailScreen() {
   const gridTop = useRef(0);
   const gridY = useRef<Record<string, number>>({});
 
+  const stageIds = ["early", "early-b", "mid", "mid-b", "late", "endgame"];
+  const firstPlainId = useMemo(() => {
+    if (!guide) return "";
+    if (guide.id === "beginner") {
+      return guide.sections.find((section) => section.id !== "prep" && !stageIds.includes(section.id))?.id ?? "";
+    }
+    if (guide.id === "starter-heroes" || guide.id === "bosses") return "";
+    return guide.sections[0]?.id ?? "";
+  }, [guide]);
+
+  useEffect(() => {
+    if (!touchedOpen.current && firstPlainId) setOpenId(firstPlainId);
+  }, [firstPlainId]);
+
+  useEffect(() => {
+    Animated.timing(chipsAnim, {
+      toValue: chipsHidden ? 0 : 1,
+      duration: 180,
+      useNativeDriver: false,
+    }).start();
+  }, [chipsHidden, chipsAnim]);
+
   if (!guide) {
     return (
       <ScreenContainer edges={["left", "right", "bottom"]}>
@@ -451,7 +491,10 @@ export default function GuideDetailScreen() {
     );
   }
 
-  const toggle = (id: string) => setOpenId((current) => (current === id ? "" : id));
+  const toggle = (id: string) => {
+    touchedOpen.current = true;
+    setOpenId((current) => (current === id ? "" : id));
+  };
   const sourceHosts = Array.from(
     new Set(
       guide.sources
@@ -469,7 +512,7 @@ export default function GuideDetailScreen() {
   // الافتراضي أول بوس في الدليل (الأوفرلورد).
   const selectedBoss = bossSections.find((section) => section.id === bossId) ?? bossSections[0] ?? null;
 
-  const timelineIds = ["early", "mid", "late", "endgame"];
+  const timelineIds = stageIds;
   const timelineSections = guide.sections.filter((section) => timelineIds.includes(section.id));
   const timelineRest = guide.sections.filter((section) => !timelineIds.includes(section.id));
   const heroSections = guide.sections.filter((section) => heroArt(section.id) !== null);
@@ -479,21 +522,26 @@ export default function GuideDetailScreen() {
   // فوق)، وفي باقي الأدلة بيمسك كل قسم. اللابل من شارة القسم لو قصيرة،
   // وإلا من عنوانه — من غير أي نص جديد.
   const chipSections: GuideSection[] = isBossGuide ? sideSections : guide.sections;
-  const chipItems = chipSections.map((section) => ({
+  const chipItems = chipSections
+    .map((section) => ({
     id: section.id,
     // الليبل القصير اللي بيفهم منه المستخدم القسم: الشارة لو مختصرة ومش شكل "دور · صعوبة"،
     // وإلا عنوان القسم نفسه (زي أسماء الأبطال).
-    label:
-      section.badge && !section.badge.includes("·") && section.badge.length <= 14
-        ? section.badge
-        : section.title,
-  }));
+      label:
+        section.badge && !section.badge.includes("·") && section.badge.length <= 14
+          ? section.badge
+          : section.title,
+    }))
+    // لو كارتين ليهم نفس الشارة (بعد تقسيم مرحلة)، الشيب بيظهر مرة واحدة
+    // وبيوديك على أول كارت منهم.
+    .filter((item, index, all) => all.findIndex((other) => other.label === item.label) === index);
   const chipIds = new Set(chipItems.map((item) => item.id));
   const activeChipId = activeId || chipItems[0]?.id || "";
 
   // الشريط اللي بيلزق فوق في الشاشة دي: صف البوسز في دليل البوسز، وشريط
   // الأقسام في باقي الأدلة (شريط واحد بس بيلزق عشان الشاشة ماتتزحمش).
-  const pinnedHeight = () => (isBossGuide ? stripH.current : barH.current);
+  const pinnedHeight = () =>
+    isBossGuide ? stripH.current : chipsHidden ? 0 : barH.current;
 
   const jumpTo = (id: string) => {
     const y = offsets.current[id];
@@ -509,6 +557,12 @@ export default function GuideDetailScreen() {
   const onScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
     const y = event.nativeEvent.contentOffset.y;
     scrollY.current = y;
+    if (!isBossGuide) {
+      const dy = y - lastScrollY.current;
+      if (dy > 8 && y > 140 && !chipsHidden) setChipsHidden(true);
+      else if (dy < -8 && chipsHidden) setChipsHidden(false);
+    }
+    lastScrollY.current = y;
     const probe = y + pinnedHeight() + 28;
     let current = "";
     for (const section of guide.sections) {
@@ -558,16 +612,29 @@ export default function GuideDetailScreen() {
   );
 
   const chips = (
-    <SectionChips
+    <Animated.View
       key="chips"
-      items={chipItems}
-      activeId={activeChipId}
-      onSelect={selectSection}
-      pinned={!isBossGuide}
-      onHeight={(height) => {
-        barH.current = height;
-      }}
-    />
+      style={
+        barHeight > 0
+          ? {
+              height: chipsAnim.interpolate({ inputRange: [0, 1], outputRange: [0, barHeight] }),
+              opacity: chipsAnim,
+              overflow: "hidden",
+            }
+          : undefined
+      }
+    >
+      <SectionChips
+        items={chipItems}
+        activeId={activeChipId}
+        onSelect={selectSection}
+        pinned={!isBossGuide}
+        onHeight={(height) => {
+          barH.current = height;
+          setBarHeight(height);
+        }}
+      />
+    </Animated.View>
   );
 
   const children: React.ReactNode[] = [<GuideHeader key="header" guide={guide} />];
@@ -626,6 +693,7 @@ export default function GuideDetailScreen() {
           <TimelineNode
             key={section.id}
             section={section}
+            index={index}
             last={index === timelineSections.length - 1}
             onAnchor={(y) => {
               timelineY.current[section.id] = y;
@@ -691,7 +759,7 @@ export default function GuideDetailScreen() {
           paddingHorizontal: 15,
           paddingTop: SPACING.sm,
           paddingBottom: 40,
-          gap: 10,
+          gap: 15,
         }}
       >
         {children}
@@ -806,6 +874,34 @@ const createStyles = (theme: ThemeColors) =>
       borderTopColor: theme.separator,
       backgroundColor: theme.backgroundSecondary,
     },
+    sectionTeaser: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 17,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      paddingHorizontal: 12,
+      paddingBottom: 10,
+      marginTop: -2,
+    },
+    stageMark: {
+      minWidth: 24,
+      height: 22,
+      paddingHorizontal: 5,
+      borderRadius: 6,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldBorder,
+      backgroundColor: theme.goldWash,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    stageMarkText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10.5,
+      lineHeight: 14,
+      color: theme.primary,
+    },
     sectionIntro: {
       fontFamily: APP_FONT.regular,
       fontSize: 12.5,
@@ -841,17 +937,17 @@ const createStyles = (theme: ThemeColors) =>
     itemTextBlock: { flex: 1, alignItems: "flex-end" },
     itemLabel: {
       fontFamily: APP_FONT.bold,
-      fontSize: 12.5,
-      lineHeight: 20,
+      fontSize: 13.5,
+      lineHeight: 21,
       color: theme.textPrimary,
       writingDirection: "rtl",
       textAlign: "right",
     },
     itemText: {
       fontFamily: APP_FONT.regular,
-      fontSize: 12.5,
-      lineHeight: 21,
-      color: theme.textSecondary,
+      fontSize: 13.5,
+      lineHeight: 22,
+      color: theme.textBody,
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: 2,
