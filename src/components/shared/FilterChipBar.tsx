@@ -18,6 +18,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import FitText from "./FitText";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
@@ -68,9 +69,11 @@ export default function FilterChipBar({
           accessibilityState={{ selected: active }}
           style={[styles.chip, index > 0 && styles.chipDivider, active && styles.chipActive]}
         >
-          <Text numberOfLines={1} style={[styles.chipText, active && styles.chipTextActive]}>
-            {option}
-          </Text>
+          <FitText
+            label={option}
+            style={[styles.chipText, active && styles.chipTextActive]}
+            minScale={0.6}
+          />
         </Pressable>
       );
     });

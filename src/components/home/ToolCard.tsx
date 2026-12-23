@@ -6,6 +6,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import FitText from "../shared/FitText";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
@@ -35,9 +36,7 @@ export default function ToolCard({ title, imageSource, onPress }: Props) {
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.textWrap}>
-        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-          {title}
-        </Text>
+        <FitText label={title} style={styles.title} minScale={0.6} />
       </View>
     </TouchableOpacity>
   );

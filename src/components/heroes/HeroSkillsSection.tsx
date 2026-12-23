@@ -353,7 +353,7 @@ export default function HeroSkillsSection({ skills }: Props) {
                       >
                         <Text
                           numberOfLines={1}
-                          ellipsizeMode="tail"
+                          ellipsizeMode="clip"
                           style={[styles.skillBadgeText, active && styles.skillBadgeTextActive]}
                         >
                           {decodeUnicodeEscapes(

@@ -1,6 +1,7 @@
 // تاج الفرقة: شارة صغيرة بجانب اسم اللاعب أو اسم الفريق.
 import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import FitText from "./FitText";
 import { useTheme } from "../../context/ThemeContext";
 import { CHIP_COMPACT } from "../../theme/chips";
 import { ThemeColors } from "../../theme/theme";
@@ -17,9 +18,7 @@ export default function TeamTagBadge({ tag, compact = false }: Props) {
   if (!clean) return null;
   return (
     <View style={styles.badge} accessibilityLabel={`تاج الفرقة ${clean}`}>
-      <Text style={styles.text} numberOfLines={1}>
-        {clean}
-      </Text>
+      <FitText label={clean} style={styles.text} minScale={0.6} />
     </View>
   );
 }

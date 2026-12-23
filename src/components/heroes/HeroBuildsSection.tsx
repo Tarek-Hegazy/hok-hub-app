@@ -67,7 +67,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
               >
                 <Text
                   numberOfLines={1}
-                  ellipsizeMode="tail"
+                  ellipsizeMode="clip"
                   style={[styles.tabText, isActive && styles.tabTextActive]}
                 >
                   {localizedText(build.name)}
