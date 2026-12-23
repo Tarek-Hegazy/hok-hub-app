@@ -13,28 +13,17 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS, TAB_BAR_HEIGHT } from "../theme/layout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { displayAttributeName } from "../lib/attributeNames";
+import {
+  BuildItem,
+  computeBuildTotals,
+  itemCategories,
+  localized,
+} from "../lib/buildTotals";
+import BuildSimulatorTab from "./build/BuildSimulatorTab";
 
-type LocalizedName = string | { ar?: string; en?: string } | null;
-type ItemAttribute = { name?: LocalizedName; value?: string | number | null };
-type Item = {
-  id: string;
-  name: LocalizedName;
-  image_url?: string;
-  cost?: number;
-  attributes?: ItemAttribute[];
-  /** تصنيفات المعدة من نفس الجدول اللي شاشة المعدات بتقرأ منه: [{ ar }] */
-  category?: unknown;
-};
-const ar = (v: LocalizedName | undefined) => (typeof v === "string" ? v : (v?.ar ?? v?.en ?? ""));
-
-/** تصنيفات المعدة بالعربي — نفس منطق شاشة المعدات بالظبط. */
-const itemCategories = (field: unknown): string[] => {
-  if (!Array.isArray(field)) return [];
-  return (field as { ar?: unknown }[])
-    .filter((entry) => entry && typeof entry === "object" && typeof (entry as { ar?: unknown }).ar === "string")
-    .map((entry) => (entry as { ar: string }).ar);
-};
+// المعدات نفس نوعها المشترك مع «محاكي البيلد»: نفس الحقول ونفس حساب المجاميع.
+type Item = BuildItem;
+const ar = localized;
 
 /**
  * سطر في كارت النصيحة: عنوان صغير فوق القيمة.
@@ -109,6 +98,8 @@ export default function BuildCompareScreen() {
   // فلتر نوع المعدة جوه بيكر المقارنة — نفس شرائح شاشة المعدات، عشان يوصل
   // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
   const [pickCategory, setPickCategory] = useState<string | null>(null);
+  // تابين في نفس الشاشة: المقارنة (اللي كانت موجودة) والمحاكي الجديد.
+  const [tab, setTab] = useState<"compare" | "sim">("compare");
 
   useEffect(() => {
     // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
@@ -125,7 +116,7 @@ export default function BuildCompareScreen() {
         fetchRows: async () => {
           const { data } = await supabase
             .from("equipment")
-            .select("id,name,image_url,cost,attributes,category");
+            .select("id,name,image_url,cost,attributes,category,passives,short_description");
           // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
           return (data as Item[]) || [];
         },
@@ -149,25 +140,9 @@ export default function BuildCompareScreen() {
     void ExpoImage.prefetch(urls, "memory-disk").catch(() => undefined);
   }, [items]);
 
-  const totals = (build: (Item | null)[]) => {
-    const map = new Map<string, { value: number; pct: boolean }>();
-    let cost = 0;
-    build.forEach((item) => {
-      if (!item) return;
-      cost += item.cost || 0;
-      (item.attributes || []).forEach((attr) => {
-        const name = displayAttributeName(ar(attr.name));
-        const raw = String(attr.value || "");
-        const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
-        const cur = map.get(name) || { value: 0, pct: raw.includes("%") };
-        cur.value += num;
-        map.set(name, cur);
-      });
-    });
-    return { map, cost };
-  };
-  const ta = useMemo(() => totals(a), [a]);
-  const tb = useMemo(() => totals(b), [b]);
+  // المجاميع من lib/buildTotals — نفس الدالة اللي المحاكي بيستخدمها.
+  const ta = useMemo(() => computeBuildTotals(a), [a]);
+  const tb = useMemo(() => computeBuildTotals(b), [b]);
 
   // مفيش حالة «البيانات لسه بتتحمل» ولا «محتاج نت» على الشاشة دي: كل خانة
   // فاضية بتعرض «+» كإجراء (تفتح بيكر المعدات) بدل أي رسالة انتظار.
@@ -467,6 +442,58 @@ export default function BuildCompareScreen() {
 
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
+      {/* التابين بنفس شكل شرائح التطبيق: المختار ذهبي مليان، والتاني إطار. */}
+      <View
+        style={{
+          flexDirection: "row-reverse",
+          gap: 8,
+          paddingHorizontal: 15,
+          paddingTop: 4,
+          paddingBottom: 8,
+        }}
+      >
+        {(
+          [
+            { key: "compare", label: "قارن بيلدين" },
+            { key: "sim", label: "محاكي" },
+          ] as const
+        ).map((t) => {
+          const active = tab === t.key;
+          return (
+            <TouchableOpacity
+              key={t.key}
+              onPress={() => setTab(t.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={t.label}
+              style={{
+                flex: 1,
+                minHeight: 38,
+                borderWidth: 1,
+                borderColor: active ? theme.primary : theme.border,
+                borderRadius: RADIUS.pill,
+                backgroundColor: active ? theme.primaryFill : theme.surface,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: active ? APP_FONT.bold : APP_FONT.medium,
+                  fontSize: 13,
+                  color: active ? theme.onPrimaryFill : theme.textSecondary,
+                  writingDirection: "rtl",
+                }}
+              >
+                {t.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {tab === "sim" ? (
+        <BuildSimulatorTab items={items} />
+      ) : (
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: SCREEN_PADDING,
@@ -531,6 +558,7 @@ export default function BuildCompareScreen() {
             </Text>
         ) : null}
       </ScrollView>
+      )}
       <Modal visible={!!pick} animationType="slide" onRequestClose={() => setPick(null)}>
         <View style={{ flex: 1, backgroundColor: theme.background }}>
           {/* نفس هيدر التطبيق الموحّد (PageHeader): سهم رجوع، عنوان بنفس مقاس
