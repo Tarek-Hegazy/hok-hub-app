@@ -39,6 +39,7 @@ import {
   totalChanges,
 } from "../lib/patchNotes";
 import { formatDate } from "../lib/format";
+import { prefetchHeroDetails } from "../store/slices/heroesSlice";
 
 type FeedObject = Record<string, unknown>;
 
@@ -954,10 +955,20 @@ export default function UpdatesFeedScreen() {
     return named?.season_name ?? `الموسم ${seasonFilter}`;
   }, [allRows, seasonFilter]);
   const { seasons } = usePatchNotes();
-  const seasonCards = useMemo(
-    () => seasons.map((season) => attachSeasonHeroes(season, heroes)),
-    [seasons, heroes],
-  );
+  // القايمة الخفيفة فيها الاسم بس من غير مهارات، وأيقونة المهارة بتيجي من
+  // تفاصيل البطل. فبنجيب تفاصيل أبطال الموسم مرة واحدة ونستخدمها في الربط.
+  const heroDetails = useSelector((state: RootState) => state.heroes?.details ?? {});
+  useEffect(() => {
+    const missing = seasons
+      .flatMap((season) => season.heroes.map((hero) => hero.heroId))
+      .filter((id): id is string => !!id && !heroDetails[id]);
+    if (missing.length === 0) return;
+    void dispatch(prefetchHeroDetails([...new Set(missing)]));
+  }, [seasons, heroDetails, dispatch]);
+  const seasonCards = useMemo(() => {
+    const enriched = heroes.map((hero) => heroDetails[String(hero.id)] ?? hero);
+    return seasons.map((season) => attachSeasonHeroes(season, enriched));
+  }, [seasons, heroes, heroDetails]);
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   // كان "loading" أو "idle" بس — يعني الفشل كان بيظهر كأنه «لا توجد تحديثات».
   const status =

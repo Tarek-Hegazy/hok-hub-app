@@ -31,7 +31,12 @@ import RecoveryCodeScreen from "../screens/auth/RecoveryCodeScreen";
 import { supabase } from "../lib/supabaseClient";
 import { setCurrentScreen } from "../lib/errorLog";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { readLastRoute, saveLastRoute } from "../lib/lastRoute";
+import {
+  clearLastRoute,
+  consumeWarmReload,
+  readLastRoute,
+  saveLastRoute,
+} from "../lib/lastRoute";
 import { FIRST_RUN_DONE_KEY } from "../components/shared/FirstRunPreload";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
@@ -426,6 +431,13 @@ export default function RootNavigator() {
         firstRunDone = null;
       }
       if (firstRunDone !== "1") return;
+      // cold start (التطبيق كان مقفول أو النظام قتله): بنفتح على الرئيسية دايمًا
+      // ونمسح آخر شاشة. الاسترجاع مسموح بس لما يكون فيه reload من جوه التطبيق.
+      const warm = await consumeWarmReload();
+      if (!warm) {
+        await clearLastRoute();
+        return;
+      }
       const saved = await readLastRoute();
       if (!saved) return;
       const current = navigationRef.getCurrentRoute?.();

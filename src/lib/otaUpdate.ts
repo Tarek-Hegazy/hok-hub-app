@@ -17,6 +17,7 @@
 // مهم: expo-updates مابيدعمش استكمال تنزيل من نص الملف. اللي بنعمله إننا
 // بنضمن إن المحاولة بتبدأ تاني لوحدها في أول فرصة، مش استكمال بايتات.
 
+import { markWarmReload } from "./lastRoute";
 import { AppState, Platform } from "react-native";
 import * as Updates from "expo-updates";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -108,6 +109,7 @@ export async function applyUpdateNow(): Promise<void> {
   if (reloading) return;
   reloading = true;
   try {
+    await markWarmReload();
     await Updates.reloadAsync();
   } catch {
     reloading = false;

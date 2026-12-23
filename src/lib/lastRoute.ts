@@ -65,6 +65,37 @@ export async function readLastRoute(): Promise<LastRoute | null> {
   }
 }
 
+const WARM_KEY = "hokhub:warm-reload:v1";
+// علامة «التطبيق كان حي» بتصلح لمدة دقيقتين بس: لو العملية اتقتلت بعد كده
+// (أو المستخدم قفل التطبيق) الفتحة الجاية بتتحسب cold start.
+const WARM_TTL_MS = 120000;
+
+/** بتتنده قبل أي reload من جوه التطبيق نفسه (تحديث OTA أو زرار إعادة التشغيل). */
+export async function markWarmReload(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(WARM_KEY, String(Date.now()));
+  } catch {
+    // التخزين مش متاح: الفتحة الجاية هتتحسب cold start، وده الأأمن.
+  }
+}
+
+/**
+ * بتقرأ علامة الـreload وتمسحها في نفس اللحظة. أي فتحة مش جاية من reload
+ * جوه التطبيق (cold start، أو النظام قتل التطبيق) مش هتلاقي علامة،
+ * وبالتالي مش هتسترجع آخر شاشة.
+ */
+export async function consumeWarmReload(): Promise<boolean> {
+  try {
+    const raw = await AsyncStorage.getItem(WARM_KEY);
+    if (!raw) return false;
+    await AsyncStorage.removeItem(WARM_KEY);
+    const at = Number(raw);
+    return Number.isFinite(at) && Date.now() - at < WARM_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
 export async function clearLastRoute(): Promise<void> {
   try {
     await AsyncStorage.removeItem(KEY);

@@ -10,6 +10,7 @@ import * as Updates from "expo-updates";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { markWarmReload } from "../lib/lastRoute";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
@@ -184,6 +185,7 @@ export default function AboutScreen() {
       }
       setUpdateState("downloading");
       await Updates.fetchUpdateAsync();
+      await markWarmReload();
       await Updates.reloadAsync();
     } catch {
       setUpdateState("error");
