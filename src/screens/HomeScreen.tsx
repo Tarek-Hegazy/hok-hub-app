@@ -469,8 +469,13 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* باب «دليل اللاعب»: تحت الكاروسيل على طول وفوق «استكشف الأقسام». */}
-        <GuideRow onPress={() => navigation.navigate("Guide" as never)} />
+        {/* باب «دليل اللاعب»: تحت الكاروسيل على طول وفوق «استكشف الأقسام».
+            المسافات بنفس إيقاع الرئيسية: ١٥px فوق و١٥px تحت (HOME_CAROUSEL_GAP).
+            الكارت جواه marginTop ١٠، فالهولد بياخد HOME_SECTIONS_GAP (٥) عشان
+            الإجمالي من فوق يطلع ١٥ بالظبط زي باقي البلوكات. */}
+        <View style={{ marginTop: HOME_SECTIONS_GAP, marginBottom: HOME_CAROUSEL_GAP }}>
+          <GuideRow onPress={() => navigation.navigate("Guide" as never)} />
+        </View>
 
         {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
               بيرتب محتواها من لوحة الإدارة. */}
