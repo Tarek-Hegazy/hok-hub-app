@@ -127,12 +127,16 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
   // نفس حسابات شاشة المقارنة: الخانة من عرض الشاشة نفسه، مش نسبة.
   const SCREEN_PADDING = 15;
   const CARD_PADDING = SPACING.md;
-  const SLOT_GAP = 6;
+  const SLOT_GAP = 4;
+  const SLOT_COUNT = MAX_ITEMS;
   // الخانة بتتحسب من عرض كارت المعدات نفسه (بعد بادينج الشاشة والكارت)،
   // وإلا ٣ خانات بتعدّي عرض الكارت وتنزل ٢ في السطر.
+  // الست خانات في صف واحد (قرار طارق، ٢٤ ديسمبر): الشاشة تعرض داتا أكتر،
+  // وشاشة المقارنة أصلًا شايلة بيلدين في نفس المساحة.
   const slotSize = Math.floor(
-    (screenWidth - SCREEN_PADDING * 2 - CARD_PADDING * 2 - SLOT_GAP * 2) / 3,
-  ) - 2;
+    (screenWidth - SCREEN_PADDING * 2 - CARD_PADDING * 2 - SLOT_GAP * (SLOT_COUNT - 1)) /
+      SLOT_COUNT,
+  );
 
   const totals = useMemo(() => computeBuildTotals(build), [build]);
   const filled = build.filter(Boolean).length;
@@ -210,18 +214,10 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
     </Text>
   );
 
-  return (
-    <View style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: SCREEN_PADDING,
-          paddingTop: 6,
-          paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24,
-          gap: 10,
-        }}
-      >
-        {/* ١. البطل */}
-        {card(
+  // كارت البطل بره السكرول: بيفضل مثبّت فوق وانت بتنزل في المعدات
+  // والستات، فمش بتوه عن البطل اللي بتظبط بيلده.
+  const heroCard = card(
+
           <>
             <TouchableOpacity
               onPress={() => {
@@ -294,8 +290,21 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
               <Ionicons name="chevron-back" size={18} color={theme.textMuted} />
             </TouchableOpacity>
           </>,
-        )}
+        );
 
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingHorizontal: SCREEN_PADDING, paddingTop: 6, paddingBottom: 8 }}>
+        {heroCard}
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_PADDING,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24,
+          gap: 10,
+        }}
+      >
         {/* ٢. المعدات */}
         {card(
           <>
@@ -312,7 +321,7 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                 {`\u2066${arabicDigits(filled)}\u2069 من \u2066${arabicDigits(MAX_ITEMS)}\u2069`}
               </Text>
             </View>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SLOT_GAP, justifyContent: "flex-start" }}>
+            <View style={{ flexDirection: "row", gap: SLOT_GAP, justifyContent: "space-between" }}>
               {build.map((item, i) => (
                 <TouchableOpacity
                   key={i}
@@ -345,17 +354,17 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                       <View
                         style={{
                           position: "absolute",
-                          top: 2,
-                          left: 2,
-                          width: 18,
-                          height: 18,
-                          borderRadius: 9,
+                          top: 1,
+                          left: 1,
+                          width: 15,
+                          height: 15,
+                          borderRadius: 8,
                           backgroundColor: "rgba(0,0,0,0.55)",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <Ionicons name="close" size={12} color="#fff" />
+                        <Ionicons name="close" size={10} color="#fff" />
                       </View>
                     </>
                   ) : (
