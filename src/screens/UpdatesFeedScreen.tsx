@@ -1004,25 +1004,6 @@ export default function UpdatesFeedScreen() {
   const listHeader = useMemo(
     () => (
       <View>
-        <Text style={styles.intro}>
-          {seasonLabel
-            ? `تحديثات ${seasonLabel}`
-            : "\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}
-        </Text>
-        {seasonLabel ? (
-          <Pressable
-            onPress={() => {
-              setSeasonFilter(null);
-              // بنشيل الفلتر من الـparams كمان، عشان الرجوع للشاشة مايرجّعش الفلتر.
-              navigation.setParams({ seasonId: undefined } as never);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="كل التحديثات"
-            style={styles.seasonChip}
-          >
-            <Text style={styles.seasonChipText}>كل التحديثات</Text>
-          </Pressable>
-        ) : null}
         {seasonCards.map((season, index) => {
           const total = totalChanges(season);
           const published = season.publishedAt ? new Date(season.publishedAt) : null;
@@ -1053,6 +1034,25 @@ export default function UpdatesFeedScreen() {
             </View>
           );
         })}
+        <Text style={styles.intro}>
+          {seasonLabel
+            ? `تحديثات ${seasonLabel}`
+            : "\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}
+        </Text>
+        {seasonLabel ? (
+          <Pressable
+            onPress={() => {
+              setSeasonFilter(null);
+              // بنشيل الفلتر من الـparams كمان، عشان الرجوع للشاشة مايرجّعش الفلتر.
+              navigation.setParams({ seasonId: undefined } as never);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="كل التحديثات"
+            style={styles.seasonChip}
+          >
+            <Text style={styles.seasonChipText}>كل التحديثات</Text>
+          </Pressable>
+        ) : null}
       </View>
     ),
     [styles, seasonLabel, navigation, seasonCards],
