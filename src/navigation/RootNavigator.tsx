@@ -69,7 +69,7 @@ const createBannedStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
     },
     title: { fontSize: 24, fontFamily: APP_FONT.bold, color: theme.error },
-    text: { fontSize: 16, color: theme.textSecondary, textAlign: "center" },
+    text: { fontFamily: APP_FONT.regular, fontSize: 16, color: theme.textSecondary, textAlign: "center" },
     button: {
       backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.md,
@@ -78,7 +78,7 @@ const createBannedStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    buttonText: { fontSize: 16, color: theme.onPrimaryFill },
+    buttonText: { fontFamily: APP_FONT.semibold, fontSize: 16, color: theme.onPrimaryFill },
   });
 import { consumeHeroesVotingRedirect } from "../services/postAuthRedirect";
 import { subscribeToAuthDeepLinks } from "../services/authDeepLink";

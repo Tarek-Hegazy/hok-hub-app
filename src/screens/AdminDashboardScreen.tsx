@@ -13,6 +13,7 @@ import { AppNavigationProp } from "../navigation/types";
 import CustomHeader from "../components/shared/CustomHeader";
 import AdminCard from "../components/admin/AdminCard";
 import usePermissionMap from "../hooks/usePermissionMap";
+import { APP_FONT } from "../theme/typography";
 
 // كل كارت في اللوحة محكوم بمفتاحه: القسم بيظهر بس لو المفتاح مفعّل للحساب
 // (شخصي أو من نوع الحساب عبر effective_permission). المفتاح اللي مش موجود في
@@ -270,6 +271,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     emptyText: {
+      fontFamily: APP_FONT.regular,
       color: theme.textSecondary,
       fontSize: 12.5,
       textAlign: "right",

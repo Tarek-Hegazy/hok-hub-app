@@ -95,8 +95,8 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1,
       borderColor: theme.goldBorder,
       color: theme.primary,
+      fontFamily: APP_FONT.semibold,
       fontSize: 13,
-      fontWeight: "700",
       writingDirection: "rtl",
     },
     helper: {

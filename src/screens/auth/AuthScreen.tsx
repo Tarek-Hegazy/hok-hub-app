@@ -141,12 +141,13 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
     },
     captchaRetryText: {
+      fontFamily: APP_FONT.semibold,
       fontSize: 13,
-      fontWeight: "700",
       color: theme.primary,
       writingDirection: "rtl",
     },
     formError: {
+      fontFamily: APP_FONT.regular,
       marginBottom: 10,
       fontSize: 13,
       color: theme.error,

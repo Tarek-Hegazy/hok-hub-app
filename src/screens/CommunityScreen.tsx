@@ -990,7 +990,7 @@ export default function CommunityScreen({ route }: Props) {
               multiline
               maxLength={100}
             />
-            <Text style={{ color: theme.textMuted, textAlign: "left", fontSize: TYPE.label }}>
+            <Text style={{ fontFamily: APP_FONT.regular, color: theme.textMuted, textAlign: "left", fontSize: TYPE.label }}>
               {entryText.length}/100
             </Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>
@@ -1293,6 +1293,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
     },
     featBody: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 11 },
     featDesc: {
+      fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,
       lineHeight: 18,
       color: theme.textSecondary,
@@ -1313,7 +1314,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       marginTop: 6,
       flexWrap: "nowrap",
     },
-    featDot: { fontSize: TYPE.label, color: theme.textMuted },
+    featDot: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.textMuted },
     entriesCount: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
     featTime: {
       fontSize: TYPE.label,
@@ -1401,6 +1402,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       marginTop: 3,
     },
     evDesc: {
+      fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
       lineHeight: 16,
       color: theme.textSecondary,
@@ -1424,7 +1426,7 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       fontFamily: APP_FONT.semibold,
       color: theme.textSecondary,
     },
-    evSep: { fontSize: TYPE.caption, color: theme.textMuted },
+    evSep: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted },
     chev: { alignSelf: "center" },
     sectionHead: {
       flexDirection: "row-reverse",

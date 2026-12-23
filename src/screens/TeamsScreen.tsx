@@ -1153,6 +1153,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     searchInput: {
       flex: 1,
+      fontFamily: APP_FONT.regular,
       fontSize: TYPE.body,
       color: theme.textPrimary,
       textAlign: "right",
@@ -1231,7 +1232,7 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.semibold,
       color: theme.textMuted,
     },
-    metaSep: { fontSize: TYPE.caption, color: theme.textMuted },
+    metaSep: { fontFamily: APP_FONT.regular, fontSize: TYPE.caption, color: theme.textMuted },
     roleChipWant: {
       backgroundColor: theme.primaryFill + "26",
     },

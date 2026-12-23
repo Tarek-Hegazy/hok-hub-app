@@ -583,6 +583,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { paddingHorizontal: 15 },
     unofficialNote: {
+      fontFamily: APP_FONT.regular,
       fontSize: 10,
       lineHeight: 17,
       color: theme.textMuted,
