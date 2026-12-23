@@ -14,10 +14,12 @@ import {
   TouchableOpacity,
   Pressable,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { LANE_ART } from "../../lib/laneIcons";
 import { useDispatch, useSelector } from "react-redux";
 
 import { AppNavigationProp } from "../../navigation/types";
@@ -50,7 +52,7 @@ export default function CounterPickerScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
-  const { theme } = useTheme();
+  const { theme, mode: themeMode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const heroes = useSelector((state: RootState) => state.heroes.data);
@@ -207,8 +209,14 @@ export default function CounterPickerScreen() {
           </>
         ) : (
           <>
-            <View style={styles.slotIconRing}>
-              <Ionicons name={lane.icon} size={17} color={isNext ? theme.primary : theme.textMuted} />
+            <View style={[styles.slotIconRing, themeMode === "light" && styles.slotIconRingLight]}>
+              <Image
+                source={
+                  themeMode === "light" ? LANE_ART[lane.art].base : LANE_ART[lane.art].active
+                }
+                style={[styles.laneIcon, !isNext && styles.laneIconDim]}
+                resizeMode="contain"
+              />
             </View>
             <Text style={[styles.slotLabel, isNext && styles.slotLabelNext]}>{lane.label}</Text>
           </>
@@ -469,6 +477,11 @@ const createStyles = (theme: ThemeColors) =>
       gap: 5,
     },
     slotNext: { borderColor: theme.primary, backgroundColor: theme.goldWash },
+    laneIcon: { width: 30, height: 23 },
+    // نسخة اللعبة الأساسية غامقة (#242424) ونسخة -active بيضا، فبنختار حسب الثيم
+    // وبندى الخانة المختارة وضوح كامل والباقي شفاف شوية.
+    laneIconDim: { opacity: 0.5 },
+    slotIconRingLight: { backgroundColor: "transparent" },
     slotIconRing: {
       width: 34,
       height: 34,
