@@ -469,6 +469,9 @@ export default function HomeScreen() {
           )}
         </View>
 
+        {/* باب «دليل اللاعب»: تحت الكاروسيل على طول وفوق «استكشف الأقسام». */}
+        <GuideRow onPress={() => navigation.navigate("Guide" as never)} />
+
         {/* بانر الشاشة الحرّة: فوق كارت المباشر، وبيفتح الشاشة اللي الأدمن
               بيرتب محتواها من لوحة الإدارة. */}
         {freeBanner ? (
@@ -570,7 +573,6 @@ export default function HomeScreen() {
             />
           ))}
         </View>
-        <GuideRow onPress={() => navigation.navigate("Guide" as never)} />
         {/* إخلاء المسؤولية: سطر واحد تحت آخر المحتوى، بنفس صياغة «عن التطبيق»
             بس مختصر. الأسماء اللاتينية معزولة بـU+2066/2069 عشان اتجاه النص. */}
         <Text style={styles.unofficialNote}>
