@@ -297,23 +297,25 @@ const createStyles = (theme: ThemeColors) =>
     },
     row: {
       // البادج (S/A/B) على الشمال والصور على يمينه — عكس اللي كان.
+      // الحرف بياخد ارتفاع الكارت كله (24 ديسمبر)، فالصف مبقاش فيه بادينج
+      // والحشو اتنقل جوه المحتوى.
       flexDirection: "row",
-      alignItems: "flex-start",
+      alignItems: "stretch",
       marginBottom: 12,
       backgroundColor: theme.surface,
       borderRadius: RADIUS.card,
       borderWidth: 1,
       borderColor: theme.border,
-      padding: 10,
+      padding: 0,
+      overflow: "hidden",
     },
     badge: {
-      width: 30,
-      height: 30,
-      alignSelf: "center",
-      borderRadius: RADIUS.chip,
+      width: 34,
+      alignSelf: "stretch",
+      borderTopLeftRadius: RADIUS.card,
+      borderBottomLeftRadius: RADIUS.card,
       alignItems: "center",
       justifyContent: "center",
-      marginRight: 10,
     },
     badgeText: {
       fontFamily: APP_FONT.bold,
@@ -323,12 +325,12 @@ const createStyles = (theme: ThemeColors) =>
       textAlignVertical: "center",
       transform: [{ translateY: 2.375 }],
     },
-    rowCompact: { paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
-    badgeCompact: { width: 24, height: 24, alignSelf: "center", borderRadius: RADIUS.chip },
+    rowCompact: { padding: 0, alignItems: "stretch" },
+    badgeCompact: { width: 26, alignSelf: "stretch", borderTopLeftRadius: RADIUS.card, borderBottomLeftRadius: RADIUS.card },
     badgeTextCompact: { fontSize: 13, lineHeight: 15 },
     stripScroll: { flex: 1 },
     // الشريط الأفقي بيتسحب ناحية الشمال (اتجاه طبيعي) بدل ما يتسحب بالعكس.
-    strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 4 },
+    strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 10, paddingVertical: 10 },
     heroStrip: { width: 46, alignItems: "center" },
     imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
     nameStrip: {
@@ -340,7 +342,7 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 2,
       writingDirection: "rtl",
     },
-    grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+    grid: { flex: 1, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, padding: 10 },
     hero: { width: 56, alignItems: "center" },
     img: { width: 52, height: 52, borderRadius: RADIUS.md },
     name: {

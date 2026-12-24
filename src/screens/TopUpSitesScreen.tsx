@@ -1,15 +1,17 @@
 // src/screens/TopUpSitesScreen.tsx
 //
-// شاشة «الشحن» الداخلية: تابين — مواقع معتمدة (الافتراضي) وموزعين معتمدين.
-// الزرار بيفتح الموقع الرسمي في المتصفح الخارجي (Linking.openURL) — ممنوع
-// أي WebView جوه التطبيق، ومفيش أي دفع جوه التطبيق.
+// صفحة «الشحن»: المواقع المعتمدة فوق كصفوف كبيرة — كل صف بيفتح الموقع في
+// المتصفح الخارجي (Linking.openURL). مفيش أي WebView جوه التطبيق، ومفيش أي
+// دفع جوه التطبيق.
 //
-// تاب الموزعين فاضي عن قصد: نظام إضافة العروض (owner shop) تحت التطوير ومش
-// بيتفتح لحد.
+// الموزعين في صف واحد بدل تاب فاضي، والشرح جوه أكونورديون مقفول عشان ميوكلش
+// نص الشاشة قبل ما حد يحتاجه.
+//
+// من غير لوجوهات: شروط Midasbuy بتمنع استخدام العلامة، فالاسم بيتكتب نص عادي.
 
 import React, { useMemo, useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -17,8 +19,7 @@ import CustomHeader from "../components/shared/CustomHeader";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
-import type { RootStackParamList } from "../navigation/types";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import {
   TENcent_DISCLAIMER,
   TOP_UP_DISTRIBUTORS,
@@ -26,15 +27,29 @@ import {
   type TopUpSite,
 } from "../lib/topUpLinks";
 
-type TabKey = "sites" | "distributors";
+const HELP_ROWS: { id: string; title: string; lines: string[] }[] = [
+  {
+    id: "how",
+    title: "إزاي بيتم الشحن؟",
+    lines: [
+      "اختار الموقع المعتمد اللي يناسبك.",
+      "بتتفتح صفحة الموقع في المتصفح بره التطبيق.",
+      "بتدخل ID بتاعك وتشحن من عندهم — مفيش أي دفع جوه التطبيق.",
+    ],
+  },
+  {
+    id: "pick",
+    title: "إزاي بنختار المواقع؟",
+    lines: ["موقع رسمي أو موزّع معتمد بس، وبنراجع أي موزّع قبل ما يظهر هنا."],
+  },
+];
 
 export default function TopUpSitesScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation();
-  const route = useRoute<RouteProp<RootStackParamList, "TopUpSites">>();
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<TabKey>(route.params?.initialTab ?? "sites");
+  const [openHelp, setOpenHelp] = useState<string | null>(null);
 
   const openSite = (url: string) => {
     // المتصفح الخارجي بس — مفيش أي عرض جوه التطبيق.
@@ -42,105 +57,128 @@ export default function TopUpSitesScreen() {
   };
 
   const renderSite = (site: TopUpSite) => (
-    <View key={site.id} style={styles.card}>
-      <View style={styles.cardHead}>
-        <View style={styles.cardInfo}>
-          <Text style={styles.cardTitle}>{site.name}</Text>
-          <Text style={styles.cardSub}>{site.description}</Text>
-        </View>
-        <View style={styles.verified}>
-          <Text style={styles.verifiedText}>موثّق</Text>
-        </View>
+    <TouchableOpacity
+      key={site.id}
+      style={styles.row}
+      activeOpacity={0.9}
+      onPress={() => openSite(site.url)}
+      accessibilityRole="button"
+      accessibilityLabel={`تصفح ${site.name} في المتصفح`}
+    >
+      <View style={styles.rowIcon}>
+        <Ionicons name="globe-outline" size={18} color={theme.primary} />
       </View>
-
-      {site.payments.length > 0 ? (
-        <View style={styles.badges}>
-          {site.payments.map((payment) => (
-            <View key={payment} style={styles.badge}>
-              <Text style={styles.badgeText}>{payment}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      <TouchableOpacity
-        style={styles.browse}
-        activeOpacity={0.9}
-        onPress={() => openSite(site.url)}
-        accessibilityRole="button"
-        accessibilityLabel={`تصفح ${site.name} في المتصفح`}
-      >
-        <Text style={styles.browseText}>تصفح الآن</Text>
-        <Ionicons name="open-outline" size={15} color={theme.onPrimaryFill} />
-      </TouchableOpacity>
-    </View>
+      <View style={styles.rowBody}>
+        <Text style={styles.rowTitle}>{site.name}</Text>
+        <Text style={styles.rowSub}>{site.description}</Text>
+        {site.payments.length > 0 ? (
+          <Text style={styles.rowPayments}>الدفع: {site.payments.join(" · ")}</Text>
+        ) : null}
+      </View>
+      <Ionicons name="open-outline" size={16} color={theme.textMuted} />
+    </TouchableOpacity>
   );
+
+  const renderDistributors = () => {
+    if (TOP_UP_DISTRIBUTORS.length === 0) {
+      return (
+        <TouchableOpacity
+          style={styles.row}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate("Contact" as never)}
+          accessibilityRole="button"
+          accessibilityLabel="اقترح موزّع معتمد"
+        >
+          <View style={styles.rowIcon}>
+            <Ionicons name="bag-handle-outline" size={18} color={theme.primary} />
+          </View>
+          <View style={styles.rowBody}>
+            <Text style={styles.rowTitle}>مفيش موزّع معتمد لحد دلوقتي</Text>
+            <Text style={styles.rowSub}>بنراجع كل طلب واحد واحد قبل ما يظهر هنا — تقدر تقترح موزّع.</Text>
+          </View>
+          <Ionicons name="chevron-back-outline" size={16} color={theme.textMuted} />
+        </TouchableOpacity>
+      );
+    }
+    return TOP_UP_DISTRIBUTORS.map((item) => (
+      <TouchableOpacity
+        key={item.id}
+        style={styles.row}
+        activeOpacity={0.9}
+        onPress={() => openSite(item.url)}
+        accessibilityRole="button"
+        accessibilityLabel={`تصفح ${item.name} في المتصفح`}
+      >
+        <View style={styles.rowIcon}>
+          <Ionicons name="bag-handle-outline" size={18} color={theme.primary} />
+        </View>
+        <View style={styles.rowBody}>
+          <Text style={styles.rowTitle}>{item.name}</Text>
+          <Text style={styles.rowSub}>{item.description}</Text>
+        </View>
+        <Ionicons name="open-outline" size={16} color={theme.textMuted} />
+      </TouchableOpacity>
+    ));
+  };
 
   return (
     <View style={styles.screen}>
       <CustomHeader title="الشحن" canGoBack />
 
-      <View style={styles.segment}>
-        <TouchableOpacity
-          style={[styles.segmentItem, tab === "sites" && styles.segmentItemActive]}
-          onPress={() => setTab("sites")}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: tab === "sites" }}
-        >
-          <Text style={[styles.segmentText, tab === "sites" && styles.segmentTextActive]}>
-            مواقع معتمدة
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.segmentItem, tab === "distributors" && styles.segmentItemActive]}
-          onPress={() => setTab("distributors")}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: tab === "distributors" }}
-        >
-          <Text style={[styles.segmentText, tab === "distributors" && styles.segmentTextActive]}>
-            موزعين معتمدين
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.hint}>اشحن شداتك من مصادر معتمدة، من غير ما تسيب التطبيق.</Text>
 
-      {tab === "sites" ? (
-        <ScrollView
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 }]}
-          showsVerticalScrollIndicator={false}
-        >
-          <Text style={styles.hint}>الزرار بيفتح الموقع في المتصفح — مفيش شراء جوه التطبيق.</Text>
-          {TOP_UP_SITES.map(renderSite)}
-          <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
-        </ScrollView>
-      ) : (
-        <View style={[styles.emptyWrap, { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 }]}>
-          {TOP_UP_DISTRIBUTORS.length === 0 ? (
-            <>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="bag-handle-outline" size={26} color={theme.primary} />
-              </View>
-              <Text style={styles.emptyTitle}>مفيش موزّع معتمد لسه</Text>
-              <Text style={styles.emptySub}>
-                بنراجع أي موزّع قبل ما يظهر هنا — الأمان أهم من السرعة.
-              </Text>
-              <Text style={styles.emptyNote}>
-                نظام الموزعين (إضافة وتعديل العروض) تحت التطوير، ومش هيتفتح لحد قبل ما نتأكد إنه آمن.
-              </Text>
-              <TouchableOpacity
-                style={styles.emptyAction}
-                activeOpacity={0.9}
-                onPress={() => navigation.navigate("Contact" as never)}
-                accessibilityRole="button"
-                accessibilityLabel="اقترح موزّع معتمد"
-              >
-                <Ionicons name="chatbubble-ellipses-outline" size={16} color={theme.onPrimaryFill} />
-                <Text style={styles.emptyActionText}>اقترح موزّع معتمد</Text>
-              </TouchableOpacity>
-            </>
-          ) : null}
-          <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
+        {TOP_UP_SITES.map(renderSite)}
+
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>موزعين معتمدين</Text>
         </View>
-      )}
+        {renderDistributors()}
+
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>مساعدة</Text>
+        </View>
+
+        {HELP_ROWS.map((item) => {
+          const isOpen = openHelp === item.id;
+          return (
+            <View key={item.id} style={styles.helpWrap}>
+              <TouchableOpacity
+                style={styles.helpRow}
+                activeOpacity={0.85}
+                onPress={() => setOpenHelp(isOpen ? null : item.id)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isOpen }}
+                accessibilityLabel={item.title}
+              >
+                <Text style={styles.helpTitle}>{item.title}</Text>
+                <Ionicons
+                  name={isOpen ? "chevron-up-outline" : "chevron-down-outline"}
+                  size={16}
+                  color={theme.textMuted}
+                />
+              </TouchableOpacity>
+              {isOpen ? (
+                <View style={styles.helpBody}>
+                  {item.lines.map((line) => (
+                    <Text key={line} style={styles.helpLine}>
+                      {line}
+                    </Text>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+
+        <Text style={styles.disclaimer}>{TENcent_DISCLAIMER}</Text>
+      </ScrollView>
     </View>
   );
 }
@@ -148,122 +186,108 @@ export default function TopUpSitesScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
-    segment: {
+    content: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: 8 },
+    hint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11.5,
+      lineHeight: 18,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    row: {
       flexDirection: "row-reverse",
-      marginHorizontal: SPACING.md,
-      marginTop: SPACING.sm,
-      padding: 4,
-      borderRadius: RADIUS.pill,
-      backgroundColor: theme.surfaceElevated,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      gap: 4,
-    },
-    segmentItem: {
-      flex: 1,
-      paddingVertical: 9,
-      borderRadius: RADIUS.pill,
       alignItems: "center",
-    },
-    segmentItemActive: { backgroundColor: theme.selectedFill },
-    segmentText: { fontFamily: APP_FONT.semibold, fontSize: 13, color: theme.sectionSubtitle },
-    segmentTextActive: { color: theme.onSelectedFill },
-    list: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: 12 },
-    hint: { fontFamily: APP_FONT.regular, fontSize: 11.5, color: theme.textMuted, textAlign: "right" },
-    card: {
+      gap: 11,
+      padding: 12,
+      minHeight: MIN_TOUCH_TARGET + 12,
       borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
-      padding: 13,
     },
-    cardHead: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
-    cardInfo: { flex: 1, minWidth: 0 },
-    cardTitle: { fontFamily: APP_FONT.bold, fontSize: 14.5, color: theme.textPrimary, textAlign: "right" },
-    cardSub: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 11.5,
-      lineHeight: 18,
-      color: theme.sectionSubtitle,
-      textAlign: "right",
-      marginTop: 2,
-    },
-    verified: {
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.primaryFill + "1A",
-    },
-    verifiedText: { fontFamily: APP_FONT.semibold, fontSize: 10, color: theme.primary },
-    badges: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginTop: 10 },
-    badge: {
-      paddingHorizontal: 9,
-      paddingVertical: 3,
-      borderRadius: RADIUS.pill,
+    rowIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 11,
+      alignItems: "center",
+      justifyContent: "center",
       backgroundColor: theme.surfaceElevated,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    badgeText: { fontFamily: APP_FONT.regular, fontSize: 10.5, color: theme.sectionSubtitle },
-    browse: {
-      marginTop: 12,
-      minHeight: 44,
-      borderRadius: 12,
-      backgroundColor: theme.primaryFill,
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
+    rowBody: { flex: 1, minWidth: 0 },
+    rowTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13.5,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
-    browseText: { fontFamily: APP_FONT.bold, fontSize: 13.5, color: theme.onPrimaryFill },
-    emptyWrap: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 28,
-      gap: 8,
+    rowSub: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 11,
+      lineHeight: 17,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 2,
     },
-    emptyIcon: {
-      width: 62,
-      height: 62,
-      borderRadius: 20,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.card,
+    rowPayments: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10,
+      lineHeight: 16,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 4,
+    },
+    sectionHead: { marginTop: 10, paddingHorizontal: 2 },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12.5,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    helpWrap: {
+      borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      overflow: "hidden",
     },
-    emptyTitle: { fontFamily: APP_FONT.bold, fontSize: 15, color: theme.textPrimary, textAlign: "center" },
-    emptySub: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 12,
-      lineHeight: 20,
-      color: theme.sectionSubtitle,
-      textAlign: "center",
-    },
-    emptyAction: {
+    helpRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 6,
-      marginTop: 14,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      borderRadius: RADIUS.pill,
-      backgroundColor: theme.primaryFill,
+      justifyContent: "space-between",
+      gap: 10,
+      paddingHorizontal: 12,
+      minHeight: MIN_TOUCH_TARGET,
     },
-    emptyActionText: { fontFamily: APP_FONT.bold, fontSize: 13, color: theme.onPrimaryFill },
-    emptyNote: {
+    helpTitle: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 12,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      flex: 1,
+    },
+    helpBody: {
+      paddingHorizontal: 12,
+      paddingBottom: 12,
+      paddingTop: 2,
+      gap: 6,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.goldHairline,
+    },
+    helpLine: {
       fontFamily: APP_FONT.regular,
       fontSize: 11,
       lineHeight: 19,
-      color: theme.textMuted,
-      textAlign: "center",
-      marginTop: 6,
-      paddingTop: 10,
-      borderTopWidth: BORDER.hairline,
-      borderTopColor: theme.goldHairline,
+      color: theme.sectionSubtitle,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     disclaimer: {
       fontFamily: APP_FONT.regular,

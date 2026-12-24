@@ -21,7 +21,7 @@ const DEFAULTS: { key: string; scope: string; label: string; value: string }[] =
   { key: "tab.home", scope: "tabs", label: "اسم تاب الرئيسية", value: "الرئيسية" },
   { key: "tab.events", scope: "tabs", label: "اسم تاب الأحداث", value: "الأحداث" },
   { key: "tab.teams", scope: "tabs", label: "اسم تاب الفرق", value: "الفرق" },
-  { key: "tab.charge", scope: "tabs", label: "اسم تاب الشحن", value: "الشحن" },
+  { key: "tab.topup", scope: "tabs", label: "اسم تاب الشحن", value: "الشحن" },
   { key: "tab.profile", scope: "tabs", label: "اسم تاب الحساب", value: "الحساب" },
   {
     key: "home.sections_title",
