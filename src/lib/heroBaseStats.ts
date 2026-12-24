@@ -211,14 +211,36 @@ const ITEM_ATTR_TO_STAT: { match: RegExp; key: string; percent?: boolean }[] = [
   { match: /استعادة الصحة/, key: "hpRegen5s" },
   { match: /استعادة المانا|استعادة المورد/, key: "resourceRegen" },
   { match: /سرعة الهجوم/, key: "attackSpeed", percent: true },
-  { match: /حرجة/, key: "critDamage", percent: true },
+  // معدل الحرجة وضرر الحرجة سمتين مختلفتين: كل واحدة ليها سطرها واسمها.
+  { match: /معدل الضربة الحرجة|^معدل حرجة/, key: "critRate", percent: true },
+  { match: /ضرر الضربة الحرجة|ضرر حرجة/, key: "critDamage", percent: true },
 ];
+
+/**
+ * سمات زيادتها نسبة مئوية لكن ستات البطل الأساسية بتاعتها مطلقة (سرعة الحركة
+ * 370 مثلًا)، فالنسبة مش بتتجمع على الرقم — بتتعرض كمجموع لوحده زي ما المصدر
+ * بيعمل، لأن القيمة اللي النسبة بتتقاس عليها بتتغير بالليفل والمعدات.
+ */
+const PERCENT_DELTA_ONLY = new Set<string>();
+
+/** نسبة على سمة ليها أساس ثابت (سرعة الحركة): بتتعرض في سطر مستقل. */
+const PERCENT_ROW_KEYS: Record<string, string> = { movementSpeed: "movementSpeedPct" };
+const PERCENT_ROW_META: Record<string, { label: string }> = {
+  movementSpeedPct: { label: "سرعة الحركة %" },
+};
+
+/** ستات مالهاش سطر أساسي في الداتا لكن المعدات بتضيف عليها (معدل الحرجة = 0%). */
+const EXTRA_STAT_ROWS: Record<string, { label: string; percent?: boolean }> = {
+  critRate: { label: "معدل الضربة الحرجة", percent: true },
+};
 
 export type HeroWithItemsRow = HeroStatRow & {
   /** زيادة المعدات على الستات دي */
   itemsDelta: number;
-  /** إجمالي بعد المعدات — للستات اللي بتتجمع جمع عادي */
+  /** إجمالي بعد المعدات — الأساسي + زيادة المعدات */
   total: number;
+  /** الزيادة نسبة مئوية على ستات مطلقة، فمبتتجمعش على الرقم */
+  deltaOnly?: boolean;
 };
 
 /** بيحسب ستات البطل + المعدات: كل سطر فيه الأساسي وزيادة المعدات والإجمالي. */
@@ -228,19 +250,120 @@ export function applyItemsToHero(
 ): HeroWithItemsRow[] {
   const itemTotals = computeBuildTotals(build).map;
   // بنلف على خريطة سمات المعدات بالعربي ونحوّلها لمفاتيح ستات البطل.
+  // الجزء الثابت بيتجمع على ستات البطل، والجزء النسبة بيتعرض في سطر لوحده —
+  // خلطهم كان بيخلي البوت (+50 سرعة حركة) يتجمع كأنه 50%.
   const deltas = new Map<string, number>();
+  const percentDeltas = new Map<string, number>();
   itemTotals.forEach((value, label) => {
     const rule = ITEM_ATTR_TO_STAT.find((r) => r.match.test(label));
     if (!rule) return;
-    deltas.set(rule.key, (deltas.get(rule.key) || 0) + value.value);
+    const flatPart = value.flat ?? (value.pct ? 0 : value.value);
+    const pctPart = value.pct ? value.value : 0;
+    if (flatPart) deltas.set(rule.key, (deltas.get(rule.key) || 0) + flatPart);
+    if (pctPart) {
+      const key = PERCENT_ROW_KEYS[rule.key] ?? rule.key;
+      percentDeltas.set(key, (percentDeltas.get(key) || 0) + pctPart);
+    }
   });
 
-  return stats.rows.map((row) => {
+  const rows: HeroWithItemsRow[] = stats.rows.map((row) => {
     const delta = deltas.get(row.key) || 0;
+    const deltaOnly = PERCENT_DELTA_ONLY.has(row.key);
     return {
       ...row,
       itemsDelta: delta,
-      total: row.percent ? row.base : row.base + delta,
+      total: deltaOnly ? row.base : row.base + delta,
+      deltaOnly,
     };
   });
+
+  // سمة زي معدل الحرجة مالهاش سطر أساسي في الداتا (أساسها صفر)، فبنطلّع لها
+  // سطر لما المعدات تضيف عليها، عشان كل زيادة تبقى ظاهرة في السطر الصح.
+  // سطور النسب (سرعة الحركة %) — رقم لوحده، مش متجمع على الأساس الثابت.
+  Object.entries(PERCENT_ROW_META).forEach(([key, meta]) => {
+    const delta = percentDeltas.get(key) || 0;
+    if (!delta) return;
+    rows.push({
+      key,
+      label: meta.label,
+      base: 0,
+      itemsDelta: delta,
+      total: delta,
+      percent: true,
+    } as HeroWithItemsRow);
+  });
+
+  const known = new Set(stats.rows.map((row) => row.key));
+  Object.entries(EXTRA_STAT_ROWS).forEach(([key, meta]) => {
+    if (known.has(key)) return;
+    const delta = deltas.get(key) || 0;
+    if (!delta) return;
+    rows.push({
+      key,
+      label: meta.label,
+      base: 0,
+      reductionPct: null,
+      percent: meta.percent,
+      itemsDelta: delta,
+      total: delta,
+    });
+  });
+
+  return rows;
+}
+
+/**
+ * خريطة سمات الأركانا (زي ما بتطلع من نص الفائدة بالعربي) → مفتاح ستات البطل.
+ * اللي مش موجود هنا (اختراق، حرجة، سرقة حياة، تقليل تهدئة) مالوش سطر في ستات
+ * البطل الأساسية، فبيتعرض كمجموع لوحده بدل ما يتحسب غلط.
+ */
+const ARCANA_ATTR_TO_STAT: { match: RegExp; key: string }[] = [
+  { match: /هجوم بدني/, key: "physicalAttack" },
+  { match: /هجوم سحري/, key: "magicAttack" },
+  { match: /دفاع بدني/, key: "physicalArmor" },
+  { match: /دفاع سحري/, key: "magicDefense" },
+  { match: /صحة قصوى/, key: "maxHp" },
+  { match: /سرعة حركة/, key: "movementSpeed" },
+  { match: /سرعة هجوم/, key: "attackSpeed" },
+];
+
+export type HeroWithArcanaRow = HeroStatRow & {
+  /** زيادة الأركانا على الستات دي */
+  arcanaDelta: number;
+  /** الأساسي + الأركانا */
+  total: number;
+  /** الزيادة نسبة على ستات مطلقة (سرعة حركة)، فبتتعرض كمجموع بس */
+  deltaOnly?: boolean;
+};
+
+/** بيحسب ستات البطل الأساسية + مجموع الأركانا عليها. */
+export function applyArcanaToHero(
+  stats: HeroBaseStats,
+  totals: Map<string, { value: number; pct: boolean }>,
+): { rows: HeroWithArcanaRow[]; leftovers: { label: string; value: number; pct: boolean }[] } {
+  const deltas = new Map<string, number>();
+  const used = new Set<string>();
+  totals.forEach((stat, label) => {
+    const rule = ARCANA_ATTR_TO_STAT.find((r) => r.match.test(label));
+    if (!rule) return;
+    used.add(label);
+    deltas.set(rule.key, (deltas.get(rule.key) || 0) + stat.value);
+  });
+
+  const rows = stats.rows.map((row) => {
+    const delta = deltas.get(row.key) || 0;
+    const deltaOnly = PERCENT_DELTA_ONLY.has(row.key);
+    return {
+      ...row,
+      arcanaDelta: delta,
+      total: deltaOnly ? row.base : row.base + delta,
+      deltaOnly,
+    };
+  });
+
+  const leftovers = [...totals.entries()]
+    .filter(([label]) => !used.has(label))
+    .map(([label, stat]) => ({ label, value: stat.value, pct: stat.pct }));
+
+  return { rows, leftovers };
 }
