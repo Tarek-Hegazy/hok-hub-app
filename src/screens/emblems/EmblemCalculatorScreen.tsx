@@ -2,7 +2,7 @@
 //
 // «حاسبة الأركانا» — صفحة أركانا كاملة: الشعار + قطع الأركانا، والمجاميع.
 //
-// كل رقم هنا من بيانات اللعبة: سمات الشعار من `emblems.attributes`، وكل قطعة
+// كل رقم هنا من بيانات اللعبة: كل قطعة
 // أركانا من `talents.benefits` (النص بيتقرا رقم + اسم سمة، زي شاشة المعدات).
 // الحد اللي فوقه فاقد هو «العدد المقترح» المسجّل في بيانات الأركانا نفسها
 // (١٠ قطع للصفحة)، وبيتقال في الواجهة إنه من هناك — مش رقم من دماغي.
@@ -15,7 +15,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 
 import { AppDispatch, RootState } from "../../store/store";
-import { Emblem, fetchEmblems } from "../../store/slices/emblemsSlice";
 import { Talent, fetchTalents } from "../../store/slices/talentsSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -50,12 +49,11 @@ const COLOR_LABEL: Record<string, string> = {
 };
 
 type PageState = {
-  emblemId: string | null;
   /** talentId → عدد القطع. */
   picks: Record<string, number>;
 };
 
-const EMPTY_PAGE: PageState = { emblemId: null, picks: {} };
+const EMPTY_PAGE: PageState = { picks: {} };
 
 interface StatTotal {
   value: number;
@@ -104,8 +102,6 @@ export default function EmblemCalculatorScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
 
-  const emblems = useSelector((state: RootState) => state.emblems.data);
-  const emblemStatus = useSelector((state: RootState) => state.emblems.status);
   const talents = useSelector((state: RootState) => state.talents.data);
   const talentStatus = useSelector((state: RootState) => state.talents.status);
 
@@ -151,9 +147,8 @@ export default function EmblemCalculatorScreen() {
   }, [heroId]);
 
   useEffect(() => {
-    if (emblems.length === 0 && emblemStatus === "idle") void dispatch(fetchEmblems(null));
     if (talents.length === 0 && talentStatus === "idle") void dispatch(fetchTalents(null));
-  }, [dispatch, emblems.length, emblemStatus, talents.length, talentStatus]);
+  }, [dispatch, talents.length, talentStatus]);
 
   const arcana = useMemo(
     () => talents.filter((talent) => Boolean(talent.arcana_color)),
@@ -162,10 +157,6 @@ export default function EmblemCalculatorScreen() {
   const arcanaById = useMemo(
     () => new Map(arcana.map((talent) => [String(talent.id), talent] as const)),
     [arcana],
-  );
-  const emblemById = useMemo(
-    () => new Map(emblems.map((emblem) => [String(emblem.id), emblem] as const)),
-    [emblems],
   );
 
 
@@ -198,13 +189,6 @@ export default function EmblemCalculatorScreen() {
       map.set(name, current);
     };
 
-    const emblem = state.emblemId ? emblemById.get(state.emblemId) : null;
-    (emblem?.attributes ?? []).forEach((attribute) => {
-      const parsed = parseAttributeValue(attribute.value);
-      if (!parsed) return;
-      add(displayAttributeName(attribute.name), parsed.value, parsed.pct);
-    });
-
     Object.entries(state.picks).forEach(([id, count]) => {
       const talent = arcanaById.get(id);
       if (!talent || count <= 0) return;
@@ -216,22 +200,10 @@ export default function EmblemCalculatorScreen() {
     return map;
   };
 
-  const activeTotals = useMemo(() => totals(page), [page, emblemById, arcanaById]);
-  const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
+  const activeTotals = useMemo(() => totals(page), [page, arcanaById]);
 
   const formatStat = (stat: StatTotal) =>
     `${stat.value > 0 ? "+" : ""}${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
-
-  const emblemItems = useMemo(
-    () =>
-      emblems
-        .map((emblem) => ({
-          label: localizedText(emblem.name, "شعار"),
-          value: String(emblem.id),
-        }))
-        .sort((x, y) => x.label.localeCompare(y.label, "ar")),
-    [emblems],
-  );
 
   const arcanaItems = useMemo(
     () =>
@@ -390,18 +362,6 @@ export default function EmblemCalculatorScreen() {
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* البيكر بيقرا أول عنصر، فبيتفتح بس لما الداتا توصل. */}
-        {emblemItems.length > 0 ? (
-          <CustomPicker
-            placeholder="اختار الشعار"
-            modalTitle="اختار الشعار"
-            items={emblemItems}
-            selectedValue={page.emblemId}
-            onValueChange={(value) => setPage((current) => ({ ...current, emblemId: value }))}
-          />
-        ) : (
-          <Text style={styles.empty}>بنجيب الشعارات…</Text>
-        )}
-
         {/* الموديل ظاهر على الشاشة: ٣ ألوان × ١٠ = ٣٠، وكل لون بيقول ناقص كام. */}
         <View style={styles.colorCapsRow}>
           {(
@@ -510,11 +470,6 @@ export default function EmblemCalculatorScreen() {
                 </View>
               );
             })}
-            {emblem ? (
-              <Text style={styles.sourceLine}>
-                {`الشعار: ${localizedText(emblem.name, "")} · ${arabicDigits((emblem.attributes ?? []).length)} سمة من بياناته`}
-              </Text>
-            ) : null}
           </View>
         ) : (
           <Text style={styles.empty}>ضيف قطع أركانا عشان تطلع المجاميع.</Text>
@@ -591,7 +546,7 @@ export default function EmblemCalculatorScreen() {
         )}
 
         <Text style={styles.honest}>
-          {`الصفحة فيها 3 ألوان، وكل لون ${arabicDigits(PER_COLOR_CAP)} خانات، فالمجموع ${arabicDigits(PAGE_CAP)} خانة. والمجموع = سمة الشعار + مجموع قيم القطع اللي حطيتها.`}
+          {`الصفحة فيها 3 ألوان، وكل لون ${arabicDigits(PER_COLOR_CAP)} خانات، فالمجموع ${arabicDigits(PAGE_CAP)} خانة. والمجموع = مجموع قيم القطع اللي حطيتها.`}
         </Text>
       </ScrollView>
 
