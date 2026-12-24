@@ -15,9 +15,12 @@ name: Hero data sync (Camp)
 on:
   # مفيش trigger على الدمج: أول تشغيل بعد الدمج بيبقى يدوي (workflow_dispatch)
   # للتحقق، وبعدها الجدول بياخد شغله لوحده.
-  # الاثنين 04:00 UTC = 06:00 القاهرة.
+  # الاثنين 04:00 UTC = 06:00 القاهرة (الأبطال — أسبوعي).
+  # وكل يوم 04:00 UTC (المعدات والأركانا والتعويذات — يومي: 3 طلبات صغيرة،
+  # والمعدات بتتغير مع كل باتش).
   schedule:
     - cron: "0 4 * * 1"
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -40,6 +43,9 @@ concurrency:
 jobs:
   sync:
     name: Camp → Supabase
+    # الأبطال أسبوعي (120 طلب)، فبيتشغل على كرون الاثنين بس — والزرار اليدوي
+    # بيشغل الاتنين على طول.
+    if: github.event_name != 'schedule' || github.event.schedule == '0 4 * * 1'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 

@@ -624,9 +624,10 @@ class Sync:
                         "attributes": parse_attributes(source["description"]),
                         "passives": parse_passives(source["passives"]),
                         "source_description": (source["description"] or "").strip() or None,
-                        # مكوّنات (لفل 1 و2) بتدخل مخفية: القايمة بتعرض المعدات
-                        # الكاملة زي ما هي دلوقتي، والظهور قرار تحريري بعد كده.
-                        "is_visible": source.get("level") == 3,
+                        # كل صف جديد بيدخل مخفي. الاسم العربي لسه مش موجود
+                        # (مفيش ترجمة آلية ومش بنكتب صيني)، والظهور قرار تحريري
+                        # لطارق: يكتب العربي وبعدها يفعّل الصف من اللوحة.
+                        "is_visible": False,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -760,7 +761,8 @@ class Sync:
                         "max_level": source["level"],
                         "quantity": 10,
                         "benefits": localize(source["stat"]),
-                        "is_visible": True,
+                        # مخفي لحد ما طارق يكتب الاسم العربي (نفس قاعدة المعدات).
+                        "is_visible": False,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -887,7 +889,8 @@ class Sync:
                         "image_url": source["icon"],
                         "cooldown": source["cooldown"],
                         "description": localize(source["description"]),
-                        "is_visible": True,
+                        # مخفي لحد ما طارق يكتب الاسم العربي (نفس قاعدة المعدات).
+                        "is_visible": False,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
