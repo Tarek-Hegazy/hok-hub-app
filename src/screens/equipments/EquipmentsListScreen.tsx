@@ -13,7 +13,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
-import { RADIUS } from "../../theme/layout";
+import { RADIUS, SPACING } from "../../theme/layout";
 import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
@@ -370,13 +370,15 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       paddingHorizontal: 15,
       paddingTop: 2,
-      paddingBottom: 12,
+      paddingBottom: SPACING.xs,
     },
     sectionHead: {
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 14,
+      // الفراغ بين الفلتر وعنوان القسم = SPACING.xs (فوق) + SPACING.sm (تحت)
+      // = 12، نفس القيمة في شاشة الأركانا.
+      marginTop: SPACING.sm,
       marginBottom: 9,
       paddingHorizontal: 15,
     },

@@ -152,6 +152,10 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
     // حشو صغير على طرفي المحتوى جوه السكرول، عشان أول وآخر شريط يبقوا
     // كاملين مش مقصوصين على حرف الإطار.
     scrollRow: {
+      // flexGrow: 1 ضروري: من غيره الحاوية بتاخد عرض المحتوى بس وبتتقفل على
+      // الشمال، فالشيبس بتتجمّع على الشمال ويفضل فراغ ميت على اليمين.
+      // بالـflexGrow الحاوية بتاخد عرض الشريط كله، وrow-reverse بيرصّ من اليمين.
+      flexGrow: 1,
       flexDirection: "row-reverse",
       alignItems: "stretch",
       paddingHorizontal: scrollable ? 4 : 0,

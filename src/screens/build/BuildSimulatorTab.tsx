@@ -33,6 +33,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import PageHeader from "../../components/shared/PageHeader";
+import FilterChipBar from "../../components/shared/FilterChipBar";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { arabicDigits, heroName, heroRole } from "../../lib/heroMatchups";
 import { supabase } from "../../lib/supabaseClient";
@@ -837,7 +838,7 @@ export default function BuildSimulatorTab({
               </TouchableOpacity>
             }
           />
-          <View style={{ paddingHorizontal: SCREEN_PADDING, paddingBottom: SPACING.sm }}>
+          <View style={{ paddingHorizontal: SCREEN_PADDING, paddingTop: SPACING.sm, paddingBottom: SPACING.xs }}>
             <View
               style={{
                 flexDirection: "row-reverse",
@@ -952,45 +953,18 @@ export default function BuildSimulatorTab({
           />
           <View
             style={{
-              flexDirection: "row-reverse",
-              flexWrap: "wrap",
-              gap: 8,
               paddingHorizontal: SCREEN_PADDING,
-              paddingBottom: 10,
+              paddingTop: SPACING.sm,
+              paddingBottom: SPACING.xs,
             }}
           >
-            {[null, ...pickCategories].map((category) => {
-              const active = pickCategory === category;
-              return (
-                <TouchableOpacity
-                  key={category ?? "all"}
-                  onPress={() => setPickCategory(category)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  style={{
-                    borderWidth: BORDER.hairline,
-                    borderColor: active ? theme.primary : theme.border,
-                    borderRadius: RADIUS.pill,
-                    backgroundColor: active ? theme.primaryFill : theme.surface,
-                    paddingHorizontal: 14,
-                    paddingVertical: 6,
-                    minHeight: 34,
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: active ? APP_FONT.bold : APP_FONT.medium,
-                      fontSize: TYPE.label,
-                      color: active ? theme.onPrimaryFill : theme.textSecondary,
-                      writingDirection: "rtl",
-                    }}
-                  >
-                    {category ?? "الكل"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+            <FilterChipBar
+              options={["الكل", ...pickCategories.filter((category) => category !== "الكل")]}
+              value={pickCategory ?? "الكل"}
+              onChange={(next) => setPickCategory(next === "الكل" ? null : next)}
+              scrollable
+              accessibilityLabel="تصفية المعدات حسب التصنيف"
+            />
           </View>
           <FlatList
             data={pickItems}

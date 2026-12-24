@@ -120,6 +120,7 @@ export default function CounterResultsScreen() {
     <ScreenContainer withImage>
       <CustomHeader
         title="كونتر التيم"
+        flush
         canGoBack
         rightIcon="create-outline"
         onRightIconPress={() => navigation.goBack()}
@@ -127,7 +128,7 @@ export default function CounterResultsScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + SPACING.huge + MIN_TOUCH_TARGET },
+          { paddingBottom: insets.bottom + MIN_TOUCH_TARGET + SPACING.md },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -235,7 +236,7 @@ export default function CounterResultsScreen() {
         </Text>
       </ScrollView>
 
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.xs }]}>
         <TouchableOpacity
           style={styles.again}
           onPress={() => navigation.goBack()}
@@ -407,7 +408,7 @@ const createStyles = (theme: ThemeColors) =>
       right: 0,
       left: 0,
       bottom: 0,
-      paddingTop: SPACING.sm,
+      paddingTop: SPACING.xs,
       paddingHorizontal: SPACING.lg,
       backgroundColor: theme.backgroundSecondary,
       borderTopWidth: 1,

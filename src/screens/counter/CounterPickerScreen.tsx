@@ -213,7 +213,9 @@ export default function CounterPickerScreen() {
             <View style={[styles.slotIconRing, themeMode === "light" && styles.slotIconRingLight]}>
               <Image
                 source={
-                  themeMode === "light" ? LANE_ART[lane.art].base : LANE_ART[lane.art].active
+                  themeMode === "light" || isNext
+                    ? LANE_ART[lane.art].base
+                    : LANE_ART[lane.art].active
                 }
                 style={[styles.laneIcon, !isNext && styles.laneIconDim]}
                 resizeMode="contain"
@@ -427,7 +429,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     modeRow: {
       flexDirection: "row-reverse",
-      gap: 8,
+      gap: SPACING.xs,
       paddingHorizontal: SPACING.lg,
       paddingTop: SPACING.sm,
     },
@@ -494,7 +496,7 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       gap: 5,
     },
-    slotNext: { borderColor: theme.primary, backgroundColor: theme.goldWash },
+    slotNext: { borderColor: theme.primary, backgroundColor: theme.selectedFill },
     emptyList: {
       color: theme.textSecondary,
       fontFamily: APP_FONT.regular,
@@ -542,7 +544,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
       writingDirection: "rtl",
     },
-    slotLabelNext: { color: theme.primary, fontFamily: APP_FONT.bold },
+    slotLabelNext: { color: theme.onSelectedFill, fontFamily: APP_FONT.bold },
     slotClear: {
       position: "absolute",
       top: 4,

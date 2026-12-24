@@ -58,7 +58,6 @@ import {
 import FeaturedCarousel, { CAROUSEL_HEIGHT } from "../components/home/FeaturedCarousel";
 import { LoadingBadge } from "../components/shared/ScreenSkeletons";
 import { subscribeContent } from "../lib/contentRefresh";
-import { COUNTER_TILE, withCounterTile } from "../lib/sectionExtras";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
 import { fetchHokFeed } from "../store/slices/hokFeedSlice";
@@ -109,7 +108,6 @@ const DEFAULT_VISIBLE_SECTIONS = [
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList" },
   { key: "spells", title: "التعويذات", subtitle: "اختر تعويذاتك", route: "SpellsList" },
   { key: "emblems", title: "الأركانا", subtitle: "خصص قدراتك", route: "EmblemsList" },
-  { key: "counter", title: "كونتر التيم", subtitle: "مين يغلب تيم الخصم", route: "Counter" },
 ];
 
 // ذاكرة داخل الجلسة للرئيسية: أول ما الأقسام والكاروسيل يترسموا مرة، أي رجوع
@@ -376,8 +374,8 @@ export default function HomeScreen() {
             subtitle: section.subtitle_ar ?? "",
             route: section.route,
           }));
-    // كارت «المواجهات» مالوش صف في home_sections لسه، فبيتضاف بعد «الأركانا».
-    return withCounterTile(list, () => ({ ...COUNTER_TILE }));
+    // مفيش أي كارت ثابت هنا: الشبكة كلها من home_sections (ظهور + ترتيب).
+    return list;
   }, [homeSections]);
 
   // تحديثات الأدمن بتوصل فورًا: أقسام/كاروسيل اتغيروا → نعيد القراءة.

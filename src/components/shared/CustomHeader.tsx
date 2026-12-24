@@ -46,6 +46,9 @@ interface CustomHeaderProps {
 
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightIconPress?: () => void;
+
+  /** شاشة عايزة الهيدر يلزق في أعلى الشاشة: من غير مساحة التنفس اللي فوقه. */
+  flush?: boolean;
 }
 
 /** مسافة زيادة فوق هيدر الرئيسية فقط (مش على باقي الشاشات). */
@@ -71,11 +74,12 @@ export default function CustomHeader({
 
   rightIcon,
   onRightIconPress,
+  flush = false,
 }: CustomHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const breathing = headerTopBreathing(windowHeight);
+  const breathing = flush ? 0 : headerTopBreathing(windowHeight);
   // لما شريط «لا يوجد اتصال» يظهر، هو بيحجز مساحة شريط الحالة — فالهيدر بياخد
   // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
   const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());

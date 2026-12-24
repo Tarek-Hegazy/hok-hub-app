@@ -210,9 +210,9 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
-      // الفراغ اللي كان بيبان أكبر من باقي الشاشات جاي من هنا: كان
-      // SPACING.sm فوق عنوان القسم، فبيتضاف على paddingTop بتاع السكرول.
-      marginTop: 0,
+      // نفس فراغ شاشة المعدات بالظبط: SPACING.xs فوق + SPACING.sm في
+      // paddingTop بتاع السكرول = 12.
+      marginTop: SPACING.xs,
       marginBottom: SPACING.sm,
     },
     sectionTextBlock: { flexShrink: 1, alignItems: "flex-end" },

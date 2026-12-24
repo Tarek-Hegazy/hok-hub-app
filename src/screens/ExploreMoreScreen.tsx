@@ -17,7 +17,6 @@ import { SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
-import { COUNTER_TILE, withCounterTile } from "../lib/sectionExtras";
 import { getItem, setItem } from "../lib/offlineStore";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import useUiStrings from "../hooks/useUiStrings";
@@ -136,14 +135,8 @@ export default function ExploreMoreScreen() {
         route: section.route,
         img: EXPLORE_ART[section.key.replace("explore.", "")] ?? EXPLORE_ART.heroes,
       }));
-      // كارت «المواجهات» مالوش صف في home_sections لسه، فبيتضاف بعد «الأركانا».
-      return withCounterTile(list, () => ({
-        key: "counter",
-        title: COUNTER_TILE.title,
-        subtitle: COUNTER_TILE.subtitle,
-        route: COUNTER_TILE.route,
-        img: EXPLORE_ART.counter,
-      }));
+      // كل كارت هنا من home_sections (ظهور + ترتيب)، مفيش كارت ثابت في الكود.
+      return list;
     }
     return EXPLORE_ITEMS;
   }, [rows]);
