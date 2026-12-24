@@ -1,19 +1,17 @@
-// supabase/functions/live-tournament-push/index.ts
-//
-// إشعار «البطولة المباشرة» لكل المستخدمين.
-//
-// إزاي بيشتغل: pg_cron بينده الدالة كل ٥ دقايق (نفس نمط daily-push). الدالة
-// بتقرأ صف live_tournament الوحيد اللي بيكتبه live_poll_collect:
-// - لو مفيش بث شغال → مفيش إرسال.
-// - لو البث اتشتغل قبل كده لنفس الـvideo_id → مفيش إرسال تاني (notified_video_id).
-// - لو ده بث جديد → إشعار واحد لكل الأجهزة اللي مفعّلة توجل «البطولات والبث المباشر».
-//
-// النشر: supabase functions deploy live-tournament-push
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const NOTIFICATION_IMAGE_URL = "https://hok-hub-app.vercel.app/logo.png";
+const MAX_LIVE_TOURNAMENT_MS = 24 * 60 * 60 * 1000;
+
+type Phase = "upcoming" | "live";
+type TournamentRow = {
+  video_id: string | null;
+  title: string | null;
+  tournament_name: string | null;
+  scheduled_start_at: string | null;
+  ended_at: string | null;
+};
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +24,29 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...CORS, "Content-Type": "application/json" },
   });
+
+function getPhase(row: TournamentRow, nowMs = Date.now()): Phase | "ended" | null {
+  const startMs = row.scheduled_start_at ? Date.parse(row.scheduled_start_at) : NaN;
+  if (!Number.isFinite(startMs)) return null;
+  if (nowMs < startMs) return "upcoming";
+
+  const reportedEndMs = row.ended_at ? Date.parse(row.ended_at) : NaN;
+  const endMs = Number.isFinite(reportedEndMs) && reportedEndMs > startMs
+    ? reportedEndMs
+    : startMs + MAX_LIVE_TOURNAMENT_MS;
+  return nowMs < endMs ? "live" : "ended";
+}
+
+function formatCountdown(startAt: string, nowMs = Date.now()): string {
+  const startMs = Date.parse(startAt);
+  if (!Number.isFinite(startMs)) return "";
+  const hoursLeft = Math.max(1, Math.ceil((startMs - nowMs) / (60 * 60 * 1000)));
+  const days = Math.floor(hoursLeft / 24);
+  const hours = hoursLeft % 24;
+  if (days > 0 && hours > 0) return `${days} يوم و${hours} ساعة`;
+  if (days > 0) return `${days} يوم`;
+  return `${hoursLeft} ساعة`;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -42,19 +63,23 @@ Deno.serve(async (req) => {
 
   const { data: row, error: rowError } = await admin
     .from("live_tournament")
-    .select("is_live, video_id, title, tournament_name, notified_video_id")
+    .select("video_id, title, tournament_name, scheduled_start_at, ended_at")
     .eq("id", 1)
     .maybeSingle();
 
   if (rowError) return json({ error: rowError.message }, 500);
-  if (!row?.is_live || !row.video_id) return json({ skipped: "not_live" });
-  if (row.notified_video_id === row.video_id) return json({ skipped: "already_notified" });
+  if (!row?.video_id) return json({ skipped: "no_event" });
 
-  const tournament = (row.tournament_name ?? "").trim();
-  const title = "بطولة مباشرة الآن 🏆";
-  const body = tournament
-    ? `بث مباشر لـ${tournament} — ادخل شوف`
-    : (row.title ?? "").trim() || "البث شغال دلوقتي — ادخل شوف";
+  const phase = getPhase(row as TournamentRow);
+  if (!phase) return json({ skipped: "missing_start_time" });
+  if (phase === "ended") return json({ skipped: "ended" });
+
+  const tournament = (row.tournament_name ?? "").trim() || (row.title ?? "").trim() || "بطولة Honor of Kings";
+  const upcoming = phase === "upcoming";
+  const title = upcoming ? "بطولة قريبًا 🏆" : "بدأ البث 🏆";
+  const body = upcoming
+    ? `${tournament} — هيبدأ بعد ${formatCountdown(row.scheduled_start_at)}`
+    : `بدأ بث ${tournament} — ادخل شوف`;
 
   const { data: tokens, error: tokenError } = await admin
     .from("device_tokens")
@@ -64,8 +89,6 @@ Deno.serve(async (req) => {
 
   const rows = tokens ?? [];
   const userIds = [...new Set(rows.map((r: Record<string, unknown>) => String(r.user_id)))];
-
-  // التوجل اللي بيحكم: «البطولات والبث المباشر» في مجموعة المجتمع.
   const muted = new Set<string>();
   for (let i = 0; i < userIds.length; i += 200) {
     const { data: prefRows } = await admin
@@ -77,9 +100,20 @@ Deno.serve(async (req) => {
     });
   }
 
-  const targets = rows
+  const targets = [...new Set(rows
     .filter((r: Record<string, unknown>) => !muted.has(String(r.user_id)))
-    .map((r: Record<string, unknown>) => String(r.token));
+    .map((r: Record<string, unknown>) => String(r.token)))];
+  if (targets.length === 0) return json({ skipped: "no_targets", phase });
+
+  // The unique (video_id, phase) row is an atomic, persistent claim. Only the
+  // invocation that inserts it sends. sent_at is set only after Expo accepts
+  // at least one ticket; a total send failure deletes the claim for retry.
+  const { data: claimed, error: claimError } = await admin.rpc("claim_live_tournament_push", {
+    p_video_id: row.video_id,
+    p_phase: phase,
+  });
+  if (claimError) return json({ error: claimError.message }, 500);
+  if (!claimed) return json({ skipped: "already_claimed", phase, video_id: row.video_id });
 
   let sent = 0;
   let failed = 0;
@@ -90,7 +124,7 @@ Deno.serve(async (req) => {
       title,
       body,
       sound: "default",
-      data: { type: "tournaments", deeplink: "LiveTournament" },
+      data: { type: "tournaments", phase, deeplink: "LiveTournament" },
       richContent: { image: NOTIFICATION_IMAGE_URL },
     }));
     try {
@@ -114,12 +148,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  // بنسجّل الفيديو ده كـ«اتبلّغ» حتى لو الإرسال فشل جزئيًا، عشان مايبعتش
-  // نفس الإشعار كل ٥ دقايق طول البث.
-  await admin
-    .from("live_tournament")
-    .update({ notified_video_id: row.video_id })
-    .eq("id", 1);
+  const { error: finishError } = await admin.rpc("complete_live_tournament_push", {
+    p_video_id: row.video_id,
+    p_phase: phase,
+    p_succeeded: sent > 0,
+  });
+  if (finishError) return json({ error: finishError.message, sent, failed }, 500);
 
-  return json({ sent, failed, video_id: row.video_id });
+  return json({ sent, failed, phase, video_id: row.video_id });
 });
