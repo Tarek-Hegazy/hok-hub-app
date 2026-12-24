@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { AppDispatch, RootState } from "../../store/store";
 import { Equipment, fetchEquipment } from "../../store/slices/equipmentSlice";
@@ -56,6 +57,10 @@ interface CounterItem {
 export default function EquipmentCounterScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  // الصف بتاع المعدات المختارة بيلزق تحت الهيدر: بنقيس مكانه في المحتوى،
+  // وأول ما السكرول يعدّيه بنشغّل الظل/السكريم.
+  const [slotsY, setSlotsY] = useState(0);
+  const [slotsStuck, setSlotsStuck] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
   const equipment = useSelector((state: RootState) => state.equipment.data);
@@ -156,7 +161,16 @@ export default function EquipmentCounterScreen() {
   return (
     <ScreenContainer bare>
       <CustomHeader title="كونتر المعدات" canGoBack />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={build.length > 0 ? [2] : undefined}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          const next = event.nativeEvent.contentOffset.y > slotsY - 1;
+          setSlotsStuck((current) => (current === next ? current : next));
+        }}
+      >
         <Text style={styles.lead}>
           {`حط بيلد الخصم (لحد ${arabicDigits(MAX_ITEMS)} معدات)، والشاشة تقول إيه اللي بيانات اللعبة بتقول إنه بيكسره.`}
         </Text>
@@ -172,7 +186,17 @@ export default function EquipmentCounterScreen() {
         </TouchableOpacity>
 
         {build.length > 0 ? (
-          <View style={styles.buildGrid}>
+          <View
+            style={[styles.slotsBar, slotsStuck ? styles.slotsBarStuck : null]}
+            onLayout={(event) => setSlotsY(event.nativeEvent.layout.y)}
+          >
+            {slotsStuck ? (
+              <LinearGradient
+                pointerEvents="none"
+                colors={["rgba(204,156,83,0.20)", "rgba(204,156,83,0)"]}
+                style={styles.slotsScrim}
+              />
+            ) : null}
             {build.map((item) => (
               <TouchableOpacity
                 key={item.id}
@@ -346,10 +370,32 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
-    buildGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 2 },
-    buildCell: { width: "25%", alignItems: "center", paddingBottom: SPACING.sm },
-    buildArtWrap: { width: 56, height: 56 },
-    buildArt: { width: 56, height: 56, borderRadius: 28 },
+    // صف واحد بـ٦ خانات: 6×56 + 5×4 = 356 جوّه 362 متاحين على 390.
+    slotsBar: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      gap: 4,
+      marginHorizontal: -(SPACING.md + 2),
+      paddingHorizontal: SPACING.md + 2,
+      paddingTop: SPACING.xs,
+      paddingBottom: SPACING.sm,
+      backgroundColor: theme.background,
+    },
+    slotsBarStuck: {
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.goldHairline,
+      shadowColor: "#000000",
+      shadowOpacity: 0.5,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 8,
+      zIndex: 3,
+    },
+    // سكريم رفيع تحت الشريط لما يلزق، عشان يبان إن تحته محتوى بيمر.
+    slotsScrim: { position: "absolute", left: 0, right: 0, bottom: -18, height: 18 },
+    buildCell: { width: 56, alignItems: "center" },
+    buildArtWrap: { width: 50, height: 50 },
+    buildArt: { width: 50, height: 50, borderRadius: 25 },
     removeBadge: {
       position: "absolute",
       top: -4,
@@ -364,10 +410,10 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
     },
     buildName: {
-      marginTop: 5,
+      marginTop: 4,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
-      lineHeight: 14,
+      lineHeight: 13,
       color: theme.textSecondary,
       textAlign: "center",
       writingDirection: "rtl",
