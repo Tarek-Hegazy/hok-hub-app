@@ -306,8 +306,8 @@ def _source_label(source: str) -> str:
         "cn_official": "موقع اللعبة الرسمي",
         "hokmeta_pages": "صفحة المواجهات في hokmeta",
         "hokmeta_api": "بيانات hokmeta اللي عندنا",
-        "admin": "تعديل طارق بنفسه في لوحة الإدارة",
-        "editorial": "بذرة قديمة في قايمة المحرّر (مش تعديل طارق)",
+        "admin": "تعديل محفوظ من لوحة الإدارة",
+        "editorial": "قايمة المواجهات القديمة",
         "legacy": "بيانات قديمة محفوظة من قبل الدمج",
     }.get(source, source)
 
@@ -411,7 +411,7 @@ def admin_flips(conflicts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def level_of(tags: Set[str]) -> str:
     """A = مصدرين مستقلين متفقين، B = مصدر واحد ولا حاجة بتناقضه."""
-    independent = {t for t in tags if t not in ("legacy",)}
+    independent = {t for t in tags if t not in ("legacy", "editorial")}
     return "A" if len(independent) >= 2 else "B"
 
 
@@ -610,17 +610,27 @@ def collect_sources(
             if target:
                 add(hero_id, target, "hokmeta_api")
 
-    # 4) قايمة المحرّر: بذرة قديمة بأقل سلطة، إلا الصف اللي طارق حفظه بنفسه
-    # (admin_edited_at متسجل) — ده بيدخل كـadmin فوق كل حاجة.
+    # 4) قايمة المحرّر:
+    #   - الصف اللي اتحفظ من لوحة الإدارة (admin_edited_at متسجل) = مصدر كامل
+    #     بأعلى سلطة، وبيضيف علاقاته زي ما هي.
+    #   - البذرة القديمة (من غير ختم) = بتأكد بس. علاقة موجودة في مصدر مسحوب
+    #     بتتوسم editorial، والعلاقة اللي مالهاش أي مصدر تاني بتتسقط ومابتظهرش.
     admin_edges = 0
+    seed_only_dropped = 0
     for hero_id, entry in editorial.items():
         counter_ids = entry.get("ids") or []
-        tag = "admin" if entry.get("admin") else "editorial"
+        is_admin = bool(entry.get("admin"))
         for counter_id in counter_ids:
-            before = len(sources.get((hero_id, str(counter_id)), ()))
-            add(hero_id, str(counter_id), tag)
-            if tag == "admin" and len(sources.get((hero_id, str(counter_id)), ())) > before:
-                admin_edges += 1
+            key = (hero_id, str(counter_id))
+            if is_admin:
+                before = len(sources.get(key, ()))
+                add(hero_id, str(counter_id), "admin")
+                if len(sources.get(key, ())) > before:
+                    admin_edges += 1
+            elif key in sources:
+                add(hero_id, str(counter_id), "editorial")
+            else:
+                seed_only_dropped += 1
 
     for tags in sources.values():
         for tag in tags:
@@ -635,4 +645,5 @@ def collect_sources(
             elif tag == "editorial":
                 report["editorial"] += 1
     report["adminEdges"] = admin_edges
+    report["seedOnlyDropped"] = seed_only_dropped
     return sources, report
