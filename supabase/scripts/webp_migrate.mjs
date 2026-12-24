@@ -92,9 +92,9 @@ async function toWebp(buffer, width, dir, name) {
   const dst = join(dir, `${name}.webp`);
   await writeFile(src, buffer);
   try {
-    await execFileAsync("cwebp", ["-quiet", "-q", "80", "-resize", String(width), "0", src, "-o", dst]);
+    await execFileAsync("cwebp", ["-quiet", "-q", "82", "-resize", String(width), "0", src, "-o", dst]);
   } catch {
-    await execFileAsync("convert", [src, "-resize", `${width}x>`, "-quality", "80", dst]);
+    await execFileAsync("convert", [src, "-resize", `${width}x>`, "-quality", "82", dst]);
   }
   return readFile(dst);
 }
@@ -148,6 +148,12 @@ try {
             continue;
           }
           const webp = await toWebp(original, col.width, tmp, `${table}-${row.id}`);
+          // صورة صغيرة أو محسّنة أصلًا: WebP ممكن يطلع أكبر من الأصل. ساعتها
+          // بنسيب الأصل شغال (fallback) بدل ما نكبر الحجم على المستخدم.
+          if (webp.length >= original.length) {
+            skipped += 1;
+            continue;
+          }
           before += original.length;
           after += webp.length;
           if (!DRY) {
