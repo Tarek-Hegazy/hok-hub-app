@@ -16,7 +16,7 @@ import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
-import PageHeader from "../components/shared/PageHeader";
+import CustomHeader from "../components/shared/CustomHeader";
 import useUiStrings from "../hooks/useUiStrings";
 import { TOP_UP_SITES } from "../lib/topUpLinks";
 
@@ -41,19 +41,7 @@ export default function StoreScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <PageHeader
-        title={strings["store.title"]}
-        leading={
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
-          </TouchableOpacity>
-        }
-      />
+      <CustomHeader title={strings["store.title"]} canGoBack />
 
       <ScrollView
         contentContainerStyle={[

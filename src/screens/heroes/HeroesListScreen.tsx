@@ -375,7 +375,7 @@ export default function HeroesListScreen() {
 
   if (allHeroes.length === 0) {
     return (
-      <ScreenContainer withImage>
+      <ScreenContainer withImage bare>
         <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
         {status === "failed" ? (
           <LoadErrorState
@@ -396,7 +396,8 @@ export default function HeroesListScreen() {
   }
 
   return (
-    <ScreenContainer withImage edges={["left", "right", "bottom"]}>
+    <ScreenContainer withImage bare edges={["left", "right", "bottom"]}>
+      <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
       {showVoteTip && isConnected === true ? (
         <View style={styles.tip}>
           <Text style={styles.tipText}>اضغط على القلب بجانب أي بطل للتصويت لأفضل بطل في دوره.</Text>

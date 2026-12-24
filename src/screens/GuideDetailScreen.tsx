@@ -28,6 +28,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import CustomHeader from "../components/shared/CustomHeader";
 import SectionChips from "../components/shared/SectionChips";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
@@ -780,6 +781,7 @@ export default function GuideDetailScreen() {
 
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
+      <CustomHeader title="دليل اللاعب" canGoBack />
       <ScrollView
         ref={scrollRef}
         stickyHeaderIndices={stickyIndex >= 0 ? [stickyIndex] : undefined}

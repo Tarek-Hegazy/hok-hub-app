@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import { useNavigation } from "@react-navigation/native";
+import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import SpellDetailModal from "../../components/spells/SpellDetailModal";
@@ -97,6 +99,7 @@ export default function SpellsListScreen() {
     // من غير "top": الهيدر الأصلي حجز مساحة شريط الحالة، فكانت بتتحجز تاني
     // وبتعمل فراغ كبير. نفس اللي بتعمله شاشة «عن التطبيق».
     <ScreenContainer edges={["left", "right", "bottom"]}>
+      <CustomHeader title="التعويذات" canGoBack />
       <SpellDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
       <ScrollView
         contentContainerStyle={[

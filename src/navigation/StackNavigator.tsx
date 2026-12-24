@@ -177,7 +177,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="HeroesList"
             component={HeroesListScreen}
-            options={{ title: "الأبطال" }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="TierList"
@@ -193,7 +193,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="GuideDetail"
             component={GuideDetailScreen}
-            options={{ title: "دليل اللاعب" }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="HeroGuide"
@@ -223,7 +223,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="SpellsList"
             component={SpellsListScreen}
-            options={{ title: "التعويذات" }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="EmblemsList"
