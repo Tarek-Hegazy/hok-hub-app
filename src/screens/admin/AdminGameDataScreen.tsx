@@ -110,6 +110,12 @@ const durationLabel = (run: LastRun | null | undefined) => {
 const POLL_MS = 4000;
 const TIMEOUT_MS = 8 * 60 * 1000;
 
+// التشغيل الجاري بيتسجل على مستوى الموديول مش الشاشة: السحب بياخد ثواني،
+// ولو المستخدم طلع من الشاشة ورجع أثناء التشغيل لازم يلاقي «شغال» مش
+// «مفيش جديد». الإلغاء بيحصل بس لما التشغيل يخلص أو يعدّي السقف.
+type PendingRun = { mode: "check" | "apply"; startedAt: number; baselineId: number };
+let pendingRun: PendingRun | null = null;
+
 export default function AdminGameDataScreen() {
   const { theme } = useTheme();
   const styles = createStyles(theme);
@@ -143,11 +149,6 @@ export default function AdminGameDataScreen() {
     return next;
   }, []);
 
-  useEffect(() => {
-    load().finally(() => setLoading(false));
-    return () => stopPolling();
-  }, [load, stopPolling]);
-
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
@@ -155,11 +156,12 @@ export default function AdminGameDataScreen() {
   };
 
   const waitForRun = useCallback(
-    (previousId: number, mode: "check" | "apply") => {
+    (previousId: number, mode: "check" | "apply", startedAt: number) => {
       stopPolling();
-      const startedAt = Date.now();
+      setBusy(mode);
+      setElapsed(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
       tickRef.current = setInterval(() => {
-        setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+        setElapsed(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
       }, 1000);
       pollRef.current = setInterval(async () => {
         const next = await load();
@@ -168,6 +170,7 @@ export default function AdminGameDataScreen() {
         const timedOut = Date.now() - startedAt > TIMEOUT_MS;
         if (!done && !timedOut) return;
         stopPolling();
+        pendingRun = null;
         setBusy(null);
         if (!done) {
           setNotice("الطلب اتبعت، بس لسه ما خلصش. اضغط «فحص» بعد شوية تشوف النتيجة.");
@@ -179,6 +182,18 @@ export default function AdminGameDataScreen() {
     [load, stopPolling],
   );
 
+  useEffect(() => {
+    void load().finally(() => setLoading(false));
+    // رجوع للشاشة أثناء تشغيل جاري: بنكمّل من نفس نقطة البداية بدل ما نبدأ من
+    // الصفر أو نعرض «مفيش جديد» والتشغيل لسه شغال.
+    const pending = pendingRun;
+    if (pending && Date.now() - pending.startedAt < TIMEOUT_MS) {
+      setNotice(pending.mode === "check" ? "بيفحص المصدر…" : "السحب شغال على السيرفر…");
+      waitForRun(pending.baselineId, pending.mode, pending.startedAt);
+    }
+    return () => stopPolling();
+  }, [load, stopPolling, waitForRun]);
+
   const request = async (mode: "check" | "apply") => {
     setBusy(mode);
     setNotice(null);
@@ -188,12 +203,14 @@ export default function AdminGameDataScreen() {
     const { data, error: rpcError } = await supabase.rpc("game_data_request", { p_mode: mode });
     if (rpcError) {
       setBusy(null);
+      pendingRun = null;
       setNotice(userErrorMessage(rpcError, "تعذر تشغيل الطلب"));
       return;
     }
     const result = data as { ok?: boolean; error?: string } | null;
     if (!result?.ok) {
       setBusy(null);
+      pendingRun = null;
       setNotice(
         result?.error === "missing_token"
           ? "توكن GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
@@ -202,7 +219,9 @@ export default function AdminGameDataScreen() {
       return;
     }
     setNotice(mode === "check" ? "بيفحص المصدر…" : "السحب اشتغل على السيرفر…");
-    waitForRun(previousId, mode);
+    const startedAt = Date.now();
+    pendingRun = { mode, startedAt, baselineId: previousId };
+    waitForRun(previousId, mode, startedAt);
   };
 
   const lastRun = status?.lastRun ?? null;
@@ -262,6 +281,11 @@ export default function AdminGameDataScreen() {
               >
                 {status?.summary ?? "مفيش بيانات من السيرفر."}
               </Text>
+              {busy ? (
+                <Text style={[styles.cardLine, { color: theme.primary }]}>
+                  فيه تشغيل شغال دلوقتي — النتيجة هتظهر هنا لوحدها.
+                </Text>
+              ) : null}
               {lastRun ? (
                 <>
                   <Text style={styles.cardLine}>
