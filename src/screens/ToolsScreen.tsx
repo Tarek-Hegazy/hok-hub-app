@@ -164,7 +164,11 @@ export default function ToolsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.grid}>
-          {TOOLS.map((tool) => (
+          {TOOLS.map((tool) => {
+            // محاكي البيلد هو الكارت اللي العنوان فيه على الصورة (اتجاه اتوافق
+            // عليه ٢٥ ديسمبر) — الباقي على نفس الشكل لحد ما يتعمّم.
+            const floatingTitle = tool.key === "sim";
+            return (
             <TouchableOpacity
               key={tool.key}
               activeOpacity={0.9}
@@ -176,20 +180,34 @@ export default function ToolsScreen() {
               {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
                   مدورة، والصورة محبوسة جوه حدوده. */}
               <View style={styles.card}>
-                <ToolArtMark tool={tool.key as ToolArtKey} />
+                <View style={styles.artWrap}>
+                  <ToolArtMark tool={tool.key as ToolArtKey} />
+                  {/* العنوان على الصورة نفسها (زي كروت الأقسام): الكارت بيقصر
+                      ومفيش شريط عنوان لوحده تحت الصورة. */}
+                  {floatingTitle ? (
+                    <View pointerEvents="none" style={styles.artTitleWrap}>
+                      <Text style={styles.artTitle} numberOfLines={1}>
+                        {tool.title}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
                 {/* هايلايت داخلي رفيع من فوق = إحساس بالعمق من غير شادو تقيل. */}
                 <View pointerEvents="none" style={styles.cardInnerLight} />
                 <View style={styles.cardText}>
-                  <Text style={styles.cardTitle} numberOfLines={1}>
-                    {tool.title}
-                  </Text>
+                  {floatingTitle ? null : (
+                    <Text style={styles.cardTitle} numberOfLines={1}>
+                      {tool.title}
+                    </Text>
+                  )}
                   <Text style={styles.cardSubtitle} numberOfLines={2}>
                     {tool.subtitle}
                   </Text>
                 </View>
               </View>
             </TouchableOpacity>
-          ))}
+            );
+          })}
         </View>
       </ScrollView>
     </View>
@@ -221,6 +239,27 @@ const createStyles = (theme: ThemeColors) =>
       height: 1,
       backgroundColor: theme.goldHairline,
     },
+    artWrap: { position: "relative" },
+
+    artTitleWrap: {
+      position: "absolute",
+      left: 10,
+      right: 10,
+      bottom: 10,
+      alignItems: "flex-end",
+    },
+
+    artTitle: {
+      color: theme.goldBright,
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label + 2,
+      textAlign: "right",
+      writingDirection: "rtl",
+      textShadowColor: "rgba(0,0,0,0.55)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 6,
+    },
+
     cardText: {
       paddingHorizontal: SPACING.sm,
       paddingTop: SPACING.xs + 2,

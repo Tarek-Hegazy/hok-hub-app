@@ -223,6 +223,9 @@ const ITEM_ATTR_TO_STAT: { match: RegExp; key: string; percent?: boolean }[] = [
  */
 const PERCENT_DELTA_ONLY = new Set<string>();
 
+/** ستات أساسها نسبة مئوية: زيادة المعدة بتتجمع على السطر نفسه مش في سطر منفصل. */
+const PERCENT_STAT_KEYS = new Set<string>(["attackSpeed", "critRate", "critDamage"]);
+
 /** نسبة على سمة ليها أساس ثابت (سرعة الحركة): بتتعرض في سطر مستقل. */
 const PERCENT_ROW_KEYS: Record<string, string> = { movementSpeed: "movementSpeedPct" };
 const PERCENT_ROW_META: Record<string, { label: string }> = {
@@ -261,8 +264,15 @@ export function applyItemsToHero(
     const pctPart = value.pct ? value.value : 0;
     if (flatPart) deltas.set(rule.key, (deltas.get(rule.key) || 0) + flatPart);
     if (pctPart) {
-      const key = PERCENT_ROW_KEYS[rule.key] ?? rule.key;
-      percentDeltas.set(key, (percentDeltas.get(key) || 0) + pctPart);
+      // سرعة الهجوم ومعدل/ضرر الحرجة أساسها نسبة أصلًا، فزيادة المعدة النسبة
+      // بتتجمع على السطر نفسه (كانت بتضيع في خريطة منفصلة والسطر يفضل على
+      // الأساسي 10% رغم إن المعدات بتضيف +125%).
+      if (PERCENT_STAT_KEYS.has(rule.key)) {
+        deltas.set(rule.key, (deltas.get(rule.key) || 0) + pctPart);
+      } else {
+        const key = PERCENT_ROW_KEYS[rule.key] ?? rule.key;
+        percentDeltas.set(key, (percentDeltas.get(key) || 0) + pctPart);
+      }
     }
   });
 

@@ -33,7 +33,9 @@ const MAP: Record<string, string> = {
   "Magical Defense": "دفاع سحري",
   "Crit Rate": "معدل الضربة الحرجة",
   "Crit Damage": "ضرر الضربة الحرجة",
-  Lifesteal: "سرقة الحياة",
+  // «Lifesteal» العامة في داتا اللعبة = الجسدية، فبتتكتب بنفس الاسم عشان
+  // السمة متطلعش مرتين تحت اسمين (طارق: سمة واحدة، سطر واحد).
+  Lifesteal: "سرقة الحياة الجسدية",
   "Physical Lifesteal": "سرقة الحياة الجسدية",
   "Magical Lifesteal": "سرقة الحياة السحرية",
   Resistance: "مقاومة",
@@ -43,9 +45,6 @@ const MAP: Record<string, string> = {
   "Health Regen": "استعادة الصحة",
   "Cooldown Reduction": "تقليل وقت التهدئة",
   "Critical Rate": "معدل الضربة الحرجة",
-  "Physical Lifesteal": "سرقة الحياة الجسدية",
-  "Magical Lifesteal": "سرقة الحياة السحرية",
-  "Max Mana": "المانا القصوى",
   "Mana Regeneration": "استعادة المانا",
 };
 

@@ -35,6 +35,24 @@ const nameOf = (value: Equipment["name"]): string =>
 
 const itemName = (item: Equipment): string => nameOf(item.name) || "معدة";
 
+/** مرجع معدة في countered_by: نص (id) أو كائن { name, description }. */
+const parseItemRef = (ref: unknown): { id: string; name: string } => {
+  if (typeof ref === "string") return { id: ref, name: "" };
+  if (ref && typeof ref === "object") {
+    const obj = ref as { id?: unknown; item_id?: unknown; name?: unknown };
+    const id = typeof obj.id === "string" ? obj.id : typeof obj.item_id === "string" ? obj.item_id : "";
+    const rawName = obj.name as unknown;
+    const name =
+      typeof rawName === "string"
+        ? rawName
+        : rawName && typeof rawName === "object"
+          ? String((rawName as { ar?: string; en?: string }).ar ?? (rawName as { en?: string }).en ?? "")
+          : "";
+    return { id, name };
+  }
+  return { id: "", name: "" };
+};
+
 const attributeLine = (item: Equipment): string =>
   (item.attributes ?? [])
     .map((attribute) => {
@@ -107,13 +125,29 @@ export default function EquipmentCounterScreen() {
         effects.set(key, set);
       });
 
-      (countered.items ?? []).forEach((id) => {
-        const counter = byId.get(String(id));
+      (countered.items ?? []).forEach((ref) => {
+        // بعض الصفوف بتحط كائن { name, description } بدل id المعدة، وكان
+        // بيتحول نص «[object Object]» ويظهر كعنوان. بنقرا الاسم من الكائن
+        // وبنحاول نطابقه بمعدة عندنا (بالاسم الإنجليزي) عشان الصورة والاسم
+        // العربي.
+        const parsed = parseItemRef(ref);
+        const counter =
+          byId.get(parsed.id) ??
+          (parsed.name
+            ? equipment.find(
+                (item) =>
+                  nameOf(item.name).trim() === parsed.name ||
+                  String((item.name as { en?: string }).en ?? "").toLowerCase() ===
+                    parsed.name.toLowerCase(),
+              )
+            : undefined);
+        const key = parsed.id || parsed.name;
+        if (!key) return;
         const entry =
-          items.get(String(id)) ??
+          items.get(key) ??
           ({
-            id: String(id),
-            name: counter ? itemName(counter) : String(id),
+            id: key,
+            name: counter ? itemName(counter) : parsed.name || parsed.id,
             image: counter?.image_url ?? null,
             answers: [],
             reasons: [],
@@ -122,11 +156,19 @@ export default function EquipmentCounterScreen() {
         ownerEffects.forEach((effect) => {
           if (!entry.reasons.includes(effect)) entry.reasons.push(effect);
         });
-        items.set(String(id), entry);
+        items.set(key, entry);
       });
 
       (countered.heroes ?? []).forEach((hero) => {
-        const key = String(hero.name ?? "");
+        // hero.name ممكن يكون كائن { ar, en } — قبل كده كان بيتحول نص
+        // «[object Object]» ويظهر في العنوان.
+        const rawName = hero.name as unknown;
+        const key =
+          typeof rawName === "string"
+            ? rawName
+            : rawName && typeof rawName === "object"
+              ? String((rawName as { ar?: string; en?: string }).ar ?? (rawName as { en?: string }).en ?? "")
+              : "";
         if (!key) return;
         const set = heroes.get(key) ?? new Set<string>();
         set.add(ownerName);

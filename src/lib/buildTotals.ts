@@ -63,12 +63,24 @@ export function computeBuildTotals(build: (BuildItem | null)[]): Totals {
   build.forEach((item) => {
     if (!item) return;
     cost += item.cost || 0;
+    // نفس المعدة بتحط نفس السمة مرتين (اسم عام + اسم محدد بنفس القيمة) في
+    // بعض صفوف المصدر: بنحسبها مرة واحدة للمعدة الواحدة، ومعدتين مختلفتين
+    // بيتجمعوا عادي.
+    const perItem = new Map<string, { value: number; pct: boolean }>();
     (item.attributes || []).forEach((attr) => {
       const name = displayAttributeName(localized(attr.name));
       const raw = String(attr.value || "");
       const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
-      if (raw.includes("%")) pct.set(name, (pct.get(name) || 0) + num);
-      else flat.set(name, (flat.get(name) || 0) + num);
+      const isPct = raw.includes("%");
+      const key = `${name}|${isPct ? "pct" : "flat"}`;
+      const existing = perItem.get(key);
+      if (existing) existing.value = Math.max(existing.value, num);
+      else perItem.set(key, { value: num, pct: isPct });
+    });
+    perItem.forEach((entry, key) => {
+      const name = key.slice(0, key.lastIndexOf("|"));
+      if (entry.pct) pct.set(name, (pct.get(name) || 0) + entry.value);
+      else flat.set(name, (flat.get(name) || 0) + entry.value);
     });
   });
 
