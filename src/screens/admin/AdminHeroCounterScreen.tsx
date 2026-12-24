@@ -43,6 +43,7 @@ interface GuideRow {
   tips: string | null;
   counter_hero_ids: string[] | null;
   is_visible: boolean;
+  admin_edited_at?: string | null;
 }
 
 const heroName = (hero: HeroRow | undefined): string =>
@@ -70,9 +71,7 @@ export default function AdminHeroCounterScreen() {
   const load = useCallback(async () => {
     const [heroesResult, guidesResult] = await Promise.all([
       supabase.from("heroes").select("id,name,image_url").order("id", { ascending: true }),
-      supabase
-        .from("hero_counter_guides")
-        .select("hero_id,tips,counter_hero_ids,is_visible"),
+      supabase.from("hero_counter_guides").select("hero_id,tips,counter_hero_ids,is_visible"),
     ]);
     if (heroesResult.error || guidesResult.error) {
       setError(heroesResult.error?.message ?? guidesResult.error?.message ?? "خطأ قراءة");
@@ -117,13 +116,16 @@ export default function AdminHeroCounterScreen() {
   const save = async () => {
     if (!openHero || saving) return;
     setSaving(openHero);
+    const now = new Date().toISOString();
     const payload = {
       hero_id: openHero,
       tips: draftTips.trim() ? draftTips.trim() : null,
-      // قايمة فاضية بتتخزن null عشان الشاشة ترجع للمحرّك.
       counter_hero_ids: draftCounters.length > 0 ? draftCounters : null,
       is_visible: draftVisible,
-      updated_at: new Date().toISOString(),
+      updated_at: now,
+      // ختم إن ده تعديل طارق بنفسه: من اللحظة دي علاقاته بتغلب كل المصادر
+      // المسحوبة في دمج المواجهات. من غير الختم الصف بيتعامل كبذرة قديمة.
+      admin_edited_at: now,
     };
     const { error: saveError } = await supabase
       .from("hero_counter_guides")
@@ -163,9 +165,7 @@ export default function AdminHeroCounterScreen() {
           />
 
           <Text style={styles.label}>مين يغلبه</Text>
-          <Text style={styles.hint}>
-            سيبها فاضية والشاشة هتكمل على محرّك المواجهات زي ما هو.
-          </Text>
+          <Text style={styles.hint}>سيبها فاضية والشاشة هتكمل على محرّك المواجهات زي ما هو.</Text>
           <View style={styles.counterList}>
             {draftCounters.length === 0 ? (
               <Text style={styles.hint}>مفيش أبطال مختارين.</Text>
@@ -211,7 +211,9 @@ export default function AdminHeroCounterScreen() {
             onPress={() => setDraftVisible((current) => !current)}
           >
             <View style={[styles.checkbox, draftVisible && styles.checkboxOn]}>
-              {draftVisible ? <Ionicons name="checkmark" size={13} color={theme.onSelectedFill} /> : null}
+              {draftVisible ? (
+                <Ionicons name="checkmark" size={13} color={theme.onSelectedFill} />
+              ) : null}
             </View>
             <Text style={styles.switchLabel}>ظاهر في التطبيق</Text>
           </TouchableOpacity>
@@ -298,8 +300,8 @@ export default function AdminHeroCounterScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.intro}>
-            لكل بطل: نصايح اللعب ضده، ومين يغلبه. القايمة الفاضية معناها إن الشاشة بتكمل على
-            محرّك المواجهات.
+            لكل بطل: نصايح اللعب ضده، ومين يغلبه. القايمة الفاضية معناها إن الشاشة بتكمل على محرّك
+            المواجهات.
           </Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {heroes.map((hero) => {

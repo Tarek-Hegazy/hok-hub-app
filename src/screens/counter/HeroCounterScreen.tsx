@@ -2,15 +2,21 @@
 //
 // «كونتر الهيرو» — بطل واحد داخل، ومين يغلبه بره.
 //
-// **مصدر واحد للقايمتين**: نفس العمودين اللي صفحة تفاصيل البطل بتقرا منهم
-// (`weakAgainstHeroIds` = مين يغلبه، `goodAgainstHeroIds` = مين يغلبه هو).
-// قبل كده الشاشة دي كانت بتقرا قايمة المحرّر في `hero_counter_guides` والصفحة
-// التانية كانت بتقرا المحرّك، فكانوا بيعرضوا قايمتين مختلفين لنفس البطل —
-// وده كان بيناقض نفسه على الشاشة. دلوقتي الاتنين بيقروا نفس الصفوف
-// بالحرف، والقايمة بتتحدّث لوحدها من سحب بيانات اللعبة.
+// الحساب مش جديد: نفس محرّك المواجهات (`scoreHeroes`) اللي شاشة «كونتر التيم»
+// بتستخدمه، بس بتشكيلة من بطل واحد. كل صف بيقول الدليل اللي جابه:
+//   +٣ = الطرفين متفقين (البطل قاله، والخصم حاططه في «ضعيف ضده»)
+//   +١ = طرف واحد قالها
+// ومفيش أي رقم غير كده: اللي مالهوش علاقة مسجّلة بيتقال في سطر تحت.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, RouteProp } from "@react-navigation/native";
@@ -31,19 +37,20 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import SectionHead from "../../components/shared/SectionHead";
 import {
+  MatchupRow,
   arabicDigits,
   fetchMatchupHeroes,
   heroLane,
   heroName,
   heroRole,
-  relationsFor,
+  scoreHeroes,
 } from "../../lib/heroMatchups";
 
 type Route = RouteProp<RootStackParamList, "HeroCounter">;
 
-/** أعمدة المواجهات بتيجي مصفوفة ids — بنقراها كنصوص مهما كان شكلها. */
-function idsOf(value: unknown): string[] {
-  return Array.isArray(value) ? value.map((entry) => String(entry)) : [];
+/** ليه الصف ده موجود: نفس قاعدة النقط في المحرّك. */
+function evidenceLabel(score: number): string {
+  return Math.abs(score) >= 3 ? "الطرفين متفقين" : "دليل من طرف واحد";
 }
 
 export default function HeroCounterScreen() {
@@ -59,9 +66,9 @@ export default function HeroCounterScreen() {
   // «إزاي تلعب ضده» مش من محرّك المواجهات: نقاط الضعف ونص أسلوب اللعب
   // مسجّلين في جدول الأبطال نفسه (weaknesses وplaystyle_tips) لكل الـ121.
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
-  // دليل المحرّر من جدول hero_counter_guides — **النصايح بس**. قايمة المواجهات
-  // بقت من بيانات اللعبة نفسها (فوق)، عشان مايبقاش فيه مصدرين بيتناقضوا.
-  const [guide, setGuide] = useState<{ tips: string; counterIds: string[] } | null>(null);
+  // دليل المحرّر من جدول hero_counter_guides: النصايح المكتوبة بس. قايمة
+  // المواجهات بقت من أعمدة الأبطال وحدها (شوف beats تحت).
+  const [guide, setGuide] = useState<{ tips: string } | null>(null);
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -101,26 +108,22 @@ export default function HeroCounterScreen() {
         ? (row.weaknesses as unknown[]).map((entry) => String(entry)).filter(Boolean)
         : [];
       const tipsRaw = row.playstyle_tips as { ar?: string } | string | null | undefined;
-      const tips =
-        typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
+      const tips = typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
       setNotes({ weaknesses: list, tips });
 
+      // hero_counter_guides بقى للنصايح المكتوبة بس — قايمة الكونتر اتشالت
+      // من الشاشة، والمصدر الوحيد هو أعمدة الأبطال اللي السحب بيكتبها.
       const { data: guideRow } = await supabase
         .from("hero_counter_guides")
-        .select("tips,is_visible,counter_hero_ids")
+        .select("tips,is_visible")
         .eq("hero_id", heroId)
         .maybeSingle();
       if (!alive) return;
-      const guideData = guideRow as
-        | { tips?: string | null; is_visible?: boolean; counter_hero_ids?: string[] | null }
-        | null;
-      const counterIds = Array.isArray(guideData?.counter_hero_ids)
-        ? (guideData!.counter_hero_ids as string[]).map((id) => String(id)).filter(Boolean)
-        : [];
+      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
       if (!guideData || guideData.is_visible === false) {
         setGuide(null);
       } else {
-        setGuide({ tips: (guideData.tips ?? "").trim(), counterIds });
+        setGuide({ tips: (guideData.tips ?? "").trim() });
       }
     })();
     return () => {
@@ -143,51 +146,70 @@ export default function HeroCounterScreen() {
     return source.find((hero) => String(hero.id) === wanted) ?? source[0];
   }, [source, heroId]);
 
-  // القايمتين من نفس الصفوف اللي صفحة البطل بتقراها — مفيش حساب تاني هنا.
-  const byId = useMemo(
-    () => new Map(source.map((hero) => [String(hero.id), hero] as const)),
-    [source],
-  );
-  // القايمتين من نفس الحساب المشترك (relationsFor) اللي صفحة البطل بتستخدمه:
-  // البطل بيغلب X لو X حاططه في «ضعيف ضده» أو البطل حاطط X في «بيغلبه»،
-  // والقوة 3 لو الطرفين متفقين و1 لو طرف واحد.
-  const relations = useMemo(
-    () => (selected ? relationsFor(selected, source) : { beats: [], loses: [] }),
-    [selected, source],
-  );
-  // التسمية بالمعنى: «يغلبه» = اللي بيغلبوه (relations.loses)،
-  // و«البطل يغلب» = اللي هو بيغلبهم (relations.beats).
-  const beats = relations.loses;
-  const beaten = relations.beats;
+  const rows = useMemo(() => {
+    if (!selected || source.length === 0) return [] as MatchupRow[];
+    return scoreHeroes(source, [selected]);
+  }, [source, selected]);
 
-  // الشركاء: من عمود partnerHeroIds بس (مصدره HoK Camp) — مفيش أي مصدر تاني
-  // بيعدّله، والقايمة بتتعرض زي ما هي في الداتا.
-  const partners = useMemo(() => {
-    const ids = selected?.partnerHeroIds ?? [];
-    if (!selected || ids.length === 0) return [] as Hero[];
-    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
-    return ids
-      .map((id) => byId.get(String(id)))
-      .filter((hero): hero is Hero => Boolean(hero));
-  }, [selected, source]);
-
+  // اللي بيغلبوه: نتيجة موجبة للبطل التاني في مواجهة البطل المختار.
+  const engineBeats = useMemo(
+    () =>
+      rows
+        .filter((row) => row.score > 0)
+        .sort((a, b) => b.score - a.score || b.evidence - a.evidence)
+        .slice(0, 10),
+    [rows],
+  );
+  // مصدر واحد للشاشتين: نفس الأعمدة اللي السحب بيكتبها (goodAgainst/weakAgainst)
+  // ونفس محرّك الحساب. قايمة المحرّر اتشالت من هنا خلاص — هي اللي كانت بتخلي
+  // شاشة الكونتر وصفحة البطل يعرضوا قايمتين مختلفين لنفس البطل.
+  const beats = engineBeats;
+  // اللي البطل المختار بيغلبهم: نتيجة سالبة للبطل التاني.
+  const beaten = useMemo(
+    () =>
+      rows
+        .filter((row) => row.score < 0)
+        .sort((a, b) => a.score - b.score || b.evidence - a.evidence)
+        .slice(0, 10),
+    [rows],
+  );
+  const noEvidence = rows.filter((row) => row.evidence === 0).length;
 
   const loading = !pool && heroes.length === 0;
 
-  const row = (hero: Hero, tone: "good" | "bad", strength: number) => (
-    <View key={`${tone}-${hero.id}`} style={styles.row}>
-      <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
-      <View style={styles.rowText}>
-        <HeroName hero={hero} style={styles.rowName} enStyle={styles.rowNameEn} numberOfLines={1} />
-        <Text style={styles.rowMeta} numberOfLines={1}>
-          {[heroLane(hero), heroRole(hero)].filter(Boolean).join(" · ")}
-        </Text>
+  const row = (entry: MatchupRow, tone: "good" | "bad") => {
+    const hero = entry.hero;
+    const points = Math.abs(entry.score);
+    // السبب محسوب في السحب ومخزّن مع الصف، فالشاشة بتعرضه فورًا من غير أي
+    // حساب وقت العرض. لو العلاقة دي مالهاش سبب مسجّل بنسيب السطر فاضي.
+    const reason = selected?.matchupReasons?.[String(hero.id)]?.ar ?? "";
+    return (
+      <View key={`${tone}-${hero.id}`} style={styles.row}>
+        <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
+        <View style={styles.rowText}>
+          <HeroName
+            hero={hero}
+            style={styles.rowName}
+            enStyle={styles.rowNameEn}
+            numberOfLines={1}
+          />
+          <Text style={styles.rowMeta} numberOfLines={1}>
+            {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+          {reason ? (
+            <Text style={styles.rowReason} numberOfLines={3}>
+              {reason}
+            </Text>
+          ) : null}
+        </View>
+        <View style={[styles.points, tone === "good" ? styles.pointsGood : styles.pointsBad]}>
+          <Text style={styles.pointsText}>{arabicDigits(points)}</Text>
+        </View>
       </View>
-      <View style={styles.strengthBox}>
-        <Text style={styles.strengthValue}>{arabicDigits(strength)}</Text>
-      </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <ScreenContainer bare>
@@ -218,22 +240,21 @@ export default function HeroCounterScreen() {
           <Ionicons name="chevron-back" size={14} color={theme.primary} />
         </TouchableOpacity>
       ) : null}
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={theme.primary} />
           </View>
         ) : !selected ? (
-          <LoadErrorState message="تعذر تحميل الأبطال." onRetry={() => void dispatch(fetchHeroes(null))} />
+          <LoadErrorState
+            message="تعذر تحميل الأبطال."
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
         ) : (
           <>
             <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
             {beats.length > 0 ? (
-              <View style={styles.card}>{beats.map((entry) => row(entry.hero, "good", entry.strength))}</View>
+              <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
             ) : (
               <Text style={styles.empty}>
                 مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
@@ -242,7 +263,7 @@ export default function HeroCounterScreen() {
 
             <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
             {beaten.length > 0 ? (
-              <View style={styles.card}>{beaten.map((entry) => row(entry.hero, "bad", entry.strength))}</View>
+              <View style={styles.card}>{beaten.map((entry) => row(entry, "bad"))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
             )}
@@ -280,8 +301,10 @@ export default function HeroCounterScreen() {
             ) : null}
 
             <Text style={styles.honest}>
-              نفس القايمة اللي في صفحة {heroName(selected)}: مين بيغلبه ومين بيغلبه هو، من
-              بيانات المواجهات المسجّلة — بتتحدّث لوحدها مع بيانات اللعبة.
+              {`${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
+            </Text>
+            <Text style={styles.honest}>
+              الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.
             </Text>
           </>
         )}
@@ -337,23 +360,6 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.caption + 1,
       color: theme.primary,
-      writingDirection: "rtl",
-    },
-    pickButton: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      minHeight: 44,
-      borderRadius: RADIUS.md,
-      backgroundColor: theme.primaryFill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.primary,
-    },
-    pickLabel: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.body,
-      color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
     heroCard: {
@@ -412,22 +418,6 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    strengthBox: {
-      width: 26,
-      height: 26,
-      borderRadius: 13,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.surface,
-    },
-    strengthValue: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.caption + 1,
-      color: theme.primary,
-      writingDirection: "ltr",
-    },
     rowMeta: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption + 1,
@@ -435,6 +425,15 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
       marginTop: 2,
+    },
+    rowReason: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 3,
+      lineHeight: TYPE.caption * 1.6,
     },
     points: {
       minWidth: 34,

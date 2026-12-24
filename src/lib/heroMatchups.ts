@@ -76,7 +76,7 @@ export interface MatchupRow {
  * فشاشة النتايج بتجيبها لوحدها للـ121 بطل — استعلام واحد صغير.
  */
 export const MATCHUP_COLUMNS =
-  "id,lane,name,role,tier,stats,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds";
+  "id,lane,name,role,tier,stats,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds,matchupReasons";
 
 function parseMaybeJson(value: unknown): unknown {
   if (typeof value !== "string") return value;
@@ -88,10 +88,19 @@ function parseMaybeJson(value: unknown): unknown {
 }
 
 export async function fetchMatchupHeroes(): Promise<Hero[]> {
-  const { data, error } = await supabase
+  // عمود matchupReasons بيتضاف بميجريشن. لو لسه مش موجود بنجيب الأعمدة القديمة
+  // بدل ما الشاشة تفضل فاضية، والسبب بيظهر أول ما العمود يبقى موجود.
+  let response = await supabase
     .from("heroes")
     .select(MATCHUP_COLUMNS)
     .order("id", { ascending: true });
+  if (response.error) {
+    response = await supabase
+      .from("heroes")
+      .select(MATCHUP_COLUMNS.replace(",matchupReasons", ""))
+      .order("id", { ascending: true });
+  }
+  const { data, error } = response;
   if (error || !Array.isArray(data)) return [];
   return (data as unknown as Record<string, unknown>[]).map((row) => {
     const hero = { ...row, id: String(row.id) } as unknown as Hero;
@@ -237,7 +246,6 @@ export function worstHeroes(rows: MatchupRow[], count = 3): MatchupRow[] {
 export function countWithoutEvidence(rows: MatchupRow[]): number {
   return rows.filter((row) => row.evidence === 0).length;
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // وضع «فريقين»: مقارنة تشكيلتين. مفيش نتايج ماتشات في الداتا، فمفيش نسبة فوز
