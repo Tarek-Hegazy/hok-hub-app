@@ -16,7 +16,7 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
-import PageHeader from "../components/shared/PageHeader";
+import CustomHeader from "../components/shared/CustomHeader";
 import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
@@ -211,21 +211,9 @@ export default function AboutScreen() {
 
   return (
     <View style={styles.root}>
-      {/* هيدر موحّد زي باقي الشاشات — قبل كده كانت بتاخد هيدر الـnavigator
-          وكان شكله مختلف عن التطبيق كله. */}
-      <PageHeader
-        title="عن التطبيق"
-        leading={
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="chevron-forward" size={26} color={theme.primary} />
-          </TouchableOpacity>
-        }
-      />
+      {/* نفس CustomHeader بتاع الشاشات الموحّدة — الأرقام بقت واحدة بالبناء
+          مش بالتشابه: نفس الهيدر، نفس سهم الرجوع، نفس فراغ العنوان. */}
+      <CustomHeader title="عن التطبيق" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
