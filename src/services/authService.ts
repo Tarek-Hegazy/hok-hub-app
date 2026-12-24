@@ -151,6 +151,15 @@ export const signOut = async () => {
   // الدخول بحساب تاني على نفس الجهاز مايعرضش بيانات اللي قبله.
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData.session?.user.id;
+
+  // وقبل ما الجلسة تروح: بنفكّ توكن الإشعارات بتاع الجهاز عن الحساب ده، عشان
+  // جهاز خارج من الحساب مايستقبلش رسايله تاني، والجهاز اللي داخل بحساب تاني
+  // مايستقبلش رسايل اللي قبله. (أفضل جهد — مابيوقفش الخروج.)
+  if (userId) {
+    const { unbindDeviceTokenForCurrentUser } = await import("../lib/pushRegistration");
+    await unbindDeviceTokenForCurrentUser().catch(() => undefined);
+  }
+
   const { error } = await supabase.auth.signOut();
   if (userId) {
     const { purgeUserCache } = await import("../lib/offlineCache");
