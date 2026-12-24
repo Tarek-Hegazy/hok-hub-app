@@ -1187,7 +1187,7 @@ const createStyles = (theme: ThemeColors) =>
     heroImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
     heroNameEn: {
       fontFamily: APP_FONT.regular,
-      fontSize: 10,
+      fontSize: 8.5,
       color: theme.onImageBright,
       opacity: 0.72,
     },
