@@ -42,7 +42,9 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
+import html as html_module
 import json
 import os
 import re
@@ -83,6 +85,63 @@ ITEM_ICON = "https://camp.honorofkings.com/social/game/BattleEquip/{}.png"
 ARCANA_ICON = "https://res.sgameglobal.com/social/game/Symbol/{}.png"
 # مفيش CDN رسمي لأيقونات التعويذات (اتجربت مسارات sgameglobal و camp ورجّعت 404).
 SPELL_ICON = "https://hub-game.com/hok/images/summoners/{}.webp"
+
+# hub-game: نفس الموقع اللي بياخد منه التعويذات. صفحة المحاكي بتعرض كل المعدات
+# (115) بالاسم والسعر وسطر السمات في صفحة واحدة — بتتقري **للكمال والتحقق بس**:
+# اللي ناقص في المصدر الأول بيتضاف منها، واللي المصدرين مختلفين فيه بيفضل رأي
+# المصدر الأول ويتسجل الخلاف للمراجعة.
+HUBGAME_ITEMS_URL = "https://hub-game.com/hok/en/items/simulator"
+
+# أسماء السمات الموحّدة: المصدر بيكتب اختصارات (PATK/HP/CDR) والقاعدة والتطبيق
+# بالأسماء الكاملة. أي اختصار جديد لازم يتضاف هنا، واللي مش هنا بيتسجل في
+# details.unknownStatLabels ويدخل باسمه الخام بدل ما يتخمّن.
+CANONICAL_STATS = {
+    "HP": "Max Health",
+    "Max HP": "Max Health",
+    "MP": "Max Mana",
+    "Max MP": "Max Mana",
+    "PATK": "Physical Attack",
+    "MATK": "Magical Attack",
+    "PDEF": "Physical Defense",
+    "MDEF": "Magical Defense",
+    "ASPD": "Attack Speed",
+    "MSPD": "Movement Speed",
+    "CDR": "Cooldown Reduction",
+    "Crit Rate": "Critical Rate",
+    "Critical Rate": "Critical Rate",
+    "Physical Lifesteal": "Physical Lifesteal",
+    "Magical Lifesteal": "Magical Lifesteal",
+    "Lifesteal": "Lifesteal",
+    "Resistance": "Resistance",
+    "Mana Regeneration": "Mana Regeneration",
+    "Health Regen": "Health Regen",
+    "Physical Attack": "Physical Attack",
+    "Magical Attack": "Magical Attack",
+    "Physical Defense": "Physical Defense",
+    "Magical Defense": "Magical Defense",
+    "Attack Speed": "Attack Speed",
+    "Movement Speed": "Movement Speed",
+    "Cooldown Reduction": "Cooldown Reduction",
+}
+
+# بصمة السمات بالصيني — بتُستخدم لمطابقة id المعدة في الكتالوج الرسمي
+# (ids بس، من غير أي نص أو رقم بيتكتب في القاعدة).
+CN_STAT_TOKENS = {
+    "Physical Attack": ("物理攻击", "物理"),
+    "Magical Attack": ("法术攻击", "法术"),
+    "Max Health": ("最大生命", "生命值"),
+    "Max Mana": ("最大法力", "法力"),
+    "Physical Defense": ("物理防御",),
+    "Magical Defense": ("法术防御",),
+    "Attack Speed": ("攻击速度",),
+    "Movement Speed": ("移速", "移动速度"),
+    "Cooldown Reduction": ("冷却缩减", "减冷却"),
+    "Critical Rate": ("暴击率",),
+    "Physical Lifesteal": ("物理吸血",),
+    "Magical Lifesteal": ("法术吸血",),
+}
+
+HERO_ALIASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_aliases.json")
 
 # نوع المعدة في المصدر ← فئة التطبيق. القيم دي بتتعلم من الصفوف المطابقة
 # الموجودة أصلًا في القاعدة (أغلبية)، والدول دي احتياطي لو مفيش صفوف كفاية.
@@ -273,6 +332,217 @@ def fetch_items() -> List[Dict[str, Any]]:
     return rows
 
 
+# --------------------------------------------------------------------------
+# hub-game (معدات) — كمال وتحقق
+# --------------------------------------------------------------------------
+CN_ATTR_RE = re.compile(r"([+\-]?\d+(?:\.\d+)?%?)\s*([\u4e00-\u9fff]+)")
+
+
+def fetch_hubgame_items() -> List[Dict[str, Any]]:
+    """معدات hub-game (115) من صفحة المحاكي: الاسم + السعر + سطر السمات.
+
+    الصفحة بتعرض كل معدة كـ: الاسم / السعر / G / سطر السمات. أي فشل هنا
+    مابيوقفش السحب — بترجع [] والمصدر الأول بيكمّل لوحده.
+    """
+    try:
+        html_text = http_get(HUBGAME_ITEMS_URL)
+    except Exception as exc:  # noqa: BLE001 - مصدر مساعد
+        print(f"⚠️ تعذر قراءة معدات hub-game: {exc}")
+        return []
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html_text, flags=re.S)
+    text = re.sub(r"<[^>]+>", "\n", text)
+    text = html_module.unescape(text)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    rows: List[Dict[str, Any]] = []
+    seen: set = set()
+    index = 0
+    while index + 2 < len(lines):
+        name, gold, unit = lines[index], lines[index + 1], lines[index + 2]
+        if unit != "G" or not re.fullmatch(r"[\d,]+", gold) or not name[:1].isalpha():
+            index += 1
+            continue
+        stats = ""
+        if index + 3 < len(lines) and lines[index + 3].startswith("+"):
+            stats = lines[index + 3]
+            index += 4
+        else:
+            index += 3
+        key = norm_name(name)
+        if not key or key in seen or (not stats and not int(gold.replace(",", ""))):
+            continue
+        seen.add(key)
+        rows.append({"name_en": name, "gold": int(gold.replace(",", "")), "description": stats})
+    if len(rows) < 80:
+        print(f"⚠️ hub-game رجّع {len(rows)} معدة — أقل من المتوقع، مش هيتضاف منها حاجة")
+        return []
+    return rows
+
+
+def fetch_official_item_catalog() -> List[Dict[str, Any]]:
+    """الكتالوج الرسمي (صيني) — **ids وسمات للمطابقة بس**.
+
+    ممنوع أي نص أو رقم منه يتكتب في القاعدة (السيرفر الصيني بيسبق العالمي).
+    اللي بناخده هنا: id المعدة لما نطابقها بسعرها وسماتها.
+    """
+    try:
+        data = http_get_json(WATCH_ITEMS_URL)
+    except Exception as exc:  # noqa: BLE001 - مساعد
+        print(f"⚠️ تعذر قراءة كتالوج المعدات الرسمي: {exc}")
+        return []
+    rows: List[Dict[str, Any]] = []
+    for entry in data if isinstance(data, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        total = entry.get("total_price")
+        try:
+            gold = int(str(total))
+        except (TypeError, ValueError):
+            continue
+        rows.append(
+            {
+                "item_id": str(entry.get("item_id") or "").strip(),
+                "gold": gold,
+                "signature": cn_signature(str(entry.get("des1") or "")),
+            }
+        )
+    return [row for row in rows if row["item_id"]]
+
+
+def cn_signature(des: str) -> Tuple[Tuple[str, str], ...]:
+    """بصمة سمات الكتالوج الرسمي: (رمز السمة الصيني، الرقم)."""
+    pairs = []
+    for value, token in CN_ATTR_RE.findall(des or ""):
+        pairs.append((token.strip(), value.lstrip("+")))
+    return tuple(sorted(pairs))
+
+
+def stat_tokens_for(attributes: Optional[List[Dict[str, Any]]]) -> Tuple[Tuple[str, str], ...]:
+    """بصمة سمات صف عندنا بنفس شكل بصمة الكتالوج الرسمي."""
+    pairs: List[Tuple[str, str]] = []
+    for attr in attributes or []:
+        if not isinstance(attr, dict):
+            continue
+        name = attr.get("name")
+        label = canonical_stat((name or {}).get("en") or "") if isinstance(name, dict) else ""
+        tokens = CN_STAT_TOKENS.get(label)
+        value = str(attr.get("value") or "").lstrip("+")
+        if not tokens or not value:
+            continue
+        pairs.append((tokens, value))
+    return tuple(sorted(pairs))
+
+
+def resolve_official_id(
+    gold: Optional[int],
+    attributes: Optional[List[Dict[str, Any]]],
+    catalog: List[Dict[str, Any]],
+) -> Tuple[Optional[str], str]:
+    """id المعدة من الكتالوج الرسمي بمطابقة السعر + بصمة السمات.
+
+    بيرجع (id, طريقة). المطابقة الغامضة (أكتر من صف بنفس السعر والبصمة) بترجع
+    فاضي بدل ما تخمّن.
+    """
+    if gold is None or not attributes:
+        return None, "no-data"
+    wanted = []
+    for token_group, value in stat_tokens_for(attributes):
+        wanted.append((set(token_group), value))
+    if not wanted:
+        return None, "no-tokens"
+    hits = []
+    for entry in catalog:
+        if entry["gold"] != int(gold):
+            continue
+        sig = entry["signature"]
+        if len(sig) != len(wanted):
+            continue
+        pool = list(sig)
+        ok = True
+        for tokens, value in wanted:
+            found = None
+            for candidate in pool:
+                if candidate[1] == value and candidate[0] in tokens:
+                    found = candidate
+                    break
+            if not found:
+                ok = False
+                break
+            pool.remove(found)
+        if ok:
+            hits.append(entry["item_id"])
+    if len(hits) == 1:
+        return hits[0], "gold+stats"
+    if len(hits) > 1:
+        return None, f"ambiguous:{','.join(sorted(hits))}"
+    return None, "no-match"
+
+
+def load_hero_aliases() -> Dict[str, List[str]]:
+    """أسماء بديلة للأبطال (اسم المصدر ← id بتاعنا) عشان مطابقة المواجهات."""
+    try:
+        with open(HERO_ALIASES_PATH, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    aliases = data.get("aliases") if isinstance(data, dict) else None
+    return {str(k): [str(v) for v in values] for k, values in (aliases or {}).items()}
+
+
+def ignored_matchup_names() -> set:
+    """أسماء في المصدر مش أبطال أصلًا (زي «Data unavailable») — تتخطى بصمت."""
+    try:
+        with open(HERO_ALIASES_PATH, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return set()
+    names = data.get("ignore") if isinstance(data, dict) else None
+    return {norm_name(str(name)) for name in (names or [])}
+
+
+def merge_attributes(
+    current: Any, desired: Optional[List[Dict[str, Any]]]
+) -> Optional[List[Dict[str, Any]]]:
+    """سمات المصدر بتحل محل سمات الصف لما تختلف، مع الاحتفاظ بالاسم العربي.
+
+    القاعدة القديمة كانت «املا الفاضي بس»، وهي اللي خلّت قيم قديمة غلط تفضل
+    في القاعدة للأبد. الرقم حقيقة من المصدر مش تحرير، فبيتكتب؛ الاسم العربي
+    المكتوب في الصف بيتنقل على السمة الجديدة لو الاسم واحد.
+    """
+    if not desired:
+        return None
+    arabic: Dict[str, str] = {}
+    for attr in current or []:
+        if not isinstance(attr, dict):
+            continue
+        name = attr.get("name")
+        if not isinstance(name, dict):
+            continue
+        label = canonical_stat(name.get("en") or name.get("ar") or "")
+        if label and name.get("ar"):
+            arabic.setdefault(label, str(name["ar"]))
+    merged: List[Dict[str, Any]] = []
+    for attr in desired:
+        label = attr["name"]["en"]
+        name: Dict[str, str] = {"en": label}
+        if label in arabic:
+            name["ar"] = arabic[label]
+        merged.append({"name": name, "value": attr["value"]})
+
+    def signature(seq: Any) -> List[Tuple[str, str]]:
+        out = []
+        for attr in seq or []:
+            if not isinstance(attr, dict):
+                continue
+            name = attr.get("name")
+            label = canonical_stat((name or {}).get("en") or (name or {}).get("ar") or "") if isinstance(name, dict) else ""
+            out.append((label, str(attr.get("value") or "")))
+        return out
+
+    if signature(current) == signature(merged):
+        return None
+    return merged
+
+
 ARCANA_CARD_RE = re.compile(
     r"Symbol/(\d+)\.png.*?<h2[^>]*>Lvl\s*(\d+):\s*([^<]+)</h2>"
     r".*?leading-relaxed[^>]*>([^<]*)</p>",
@@ -395,6 +665,15 @@ def watchlist_ids(url: str, id_key: str, extra_filter=None) -> set:
 # تحويل بيانات المصدر لصفوف الجداول
 # --------------------------------------------------------------------------
 STAT_RE = re.compile(r"([A-Za-z][A-Za-z ./'-]*?)\s*([+\-]?[\d,]+(?:\.\d+)?%?)")
+# بعض المصادر بتكتب القيمة الأول («+40 Physical Attack») والتانية الاسم الأول
+# («HP +1,350»). الاتنين مقبولين، واللي بيتحفظ في القاعدة شكل واحد.
+VALUE_FIRST_RE = re.compile(r"([+\-]?[\d,]+(?:\.\d+)?%?)\s*([A-Za-z][A-Za-z ./'-]*)")
+
+
+def canonical_stat(label: str) -> str:
+    """الاختصار ← الاسم الكامل (`PDEF` ← `Physical Defense`)."""
+    clean = (label or "").strip()
+    return CANONICAL_STATS.get(clean, clean)
 
 
 def parse_attributes(description: Optional[str]) -> Optional[List[Dict[str, Any]]]:
@@ -411,11 +690,18 @@ def parse_attributes(description: Optional[str]) -> Optional[List[Dict[str, Any]
     first_line = description.strip().splitlines()[0]
     attributes: List[Dict[str, Any]] = []
     for match in STAT_RE.finditer(first_line):
-        label = match.group(1).strip(" ,")
+        label = canonical_stat(match.group(1).strip(" ,"))
         value = match.group(2).replace(",", "").strip()
         if not label or not value or not any(ch.isdigit() for ch in value):
             continue
         attributes.append({"name": {"en": label}, "value": value})
+    if not attributes:
+        for match in VALUE_FIRST_RE.finditer(first_line):
+            value = match.group(1).replace(",", "").strip()
+            label = canonical_stat(match.group(2).strip(" ,"))
+            if not label or not value or not any(ch.isdigit() for ch in value):
+                continue
+            attributes.append({"name": {"en": label}, "value": value})
     return attributes or None
 
 
@@ -682,6 +968,17 @@ def merge_localized(current: Any, english: Optional[str]) -> Optional[Dict[str, 
     return None
 
 
+def unknown_stat_labels(rows: List[Dict[str, Any]]) -> List[str]:
+    """أسماء سمات جت من المصدر ولسه مش في CANONICAL_STATS — للمراجعة."""
+    seen: set = set()
+    for row in rows:
+        for attr in parse_attributes(row.get("description")) or []:
+            label = (attr.get("name") or {}).get("en") or ""
+            if label and label not in CANONICAL_STATS.values():
+                seen.add(label)
+    return sorted(seen)
+
+
 # --------------------------------------------------------------------------
 # تنفيذ السحب
 # --------------------------------------------------------------------------
@@ -726,51 +1023,87 @@ class Sync:
 
     # -- مواجهات الأبطال ---------------------------------------------------
     def sync_matchups(self) -> Dict[str, Any]:
-        """بيملا goodAgainstHeroIds / weakAgainstHeroIds من المصدر العالمي.
+        """مواجهات الأبطال: مصدر واحد، ids مش أسماء، وكل شاشة بتقرا نفس الصف.
 
-        الدمج مش الاستبدال: العلاقات اللي موجودة أصلًا بتفضل، والمصدر بيضيف
-        اللي ناقص. التكرار مابيتكررش (نفس الـid مرة واحدة)، والاسم اللي مالوش
-        صف في القاعدة بيتسجل في `unmapped` بدل ما يتخمّن.
+        المصدر (hokmeta) بيقول في صفحة المواجهات إن أرقامه من إحصاءات رانك
+        Camp HOK — أقرب حاجة رسمية للمواجهات، وCamp نفسه مابينشرش مواجهات.
+        كل اسم بيتحوّل لـid البطل في القاعدة: id اللعبة ← الاسم المطابق ←
+        الاسم البديل ← أقرب اسم. العلاقة بتتكتب ids، والشاشة بتعرض الاسم
+        العربي والصورة من الـid.
+
+        الكتابة **استبدال** لما المصدر عنده بيانات للبطل: العلاقة اللي المصدر
+        شالها بتتشال من القاعدة كمان، وإلا الصفوف القديمة تفضل للأبد ومحدش
+        يقدر يصحّحها. البطل اللي المصدر مالوش عنه بيانات (5 أبطال جداد) بيتساب
+        زي ما هو.
         """
         source = fetch_hero_matchups()
         if not source:
             return {"error": "empty source"}
         rows = self.read_table("heroes", "id,name,goodAgainstHeroIds,weakAgainstHeroIds")
         by_id = {str(row["id"]): row for row in rows}
-        by_name = {norm_name((row.get("name") or {}).get("en")): row for row in rows}
+        aliases = load_hero_aliases()
+        ignore = ignored_matchup_names()
 
-        def pick(hero: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-            return by_id.get(str(hero.get("tencentId") or "")) or by_name.get(
-                norm_name(hero.get("name"))
-            )
+        index: Dict[str, str] = {}
+        for row in rows:
+            hero_id = str(row["id"])
+            names = [(row.get("name") or {}).get("en") or ""]
+            names += aliases.get(hero_id, [])
+            for name in names:
+                key = norm_name(name)
+                if key:
+                    index.setdefault(key, hero_id)
 
-        # اسم البطل في المصدر ← id بتاعنا، عشان العلاقات (المكتوبة أسماء) تتحول ids.
-        name_to_id: Dict[str, str] = {}
+        fuzzy_log: List[Dict[str, str]] = []
+        resolved: List[Optional[str]] = []
         for hero in source:
-            row = pick(hero)
-            if row:
-                name_to_id[norm_name(hero.get("name"))] = str(row["id"])
+            tencent = str(hero.get("tencentId") or "").strip()
+            if tencent and tencent in by_id:
+                resolved.append(tencent)
+                continue
+            key = norm_name(hero.get("name"))
+            if key in index:
+                resolved.append(index[key])
+                continue
+            close = difflib.get_close_matches(key, list(index), n=1, cutoff=0.9) if key else []
+            if close:
+                fuzzy_log.append({"source": str(hero.get("name")), "matched": close[0]})
+                resolved.append(index[close[0]])
+            else:
+                resolved.append(None)
 
+        name_to_id: Dict[str, str] = {}
+        unmatched_heroes: List[str] = []
+        for hero, hero_id in zip(source, resolved):
+            if hero_id:
+                name_to_id[norm_name(hero.get("name"))] = hero_id
+            else:
+                unmatched_heroes.append(str(hero.get("name")))
+
+        unmapped: set = set()
         updated = 0
         added = 0
-        unmapped: set = set()
-        unmatched_heroes: List[str] = []
+        removed = 0
+        changed: List[Dict[str, Any]] = []
 
-        for hero in source:
-            row = pick(hero)
-            if not row:
-                unmatched_heroes.append(str(hero.get("name")))
+        for hero, hero_id in zip(source, resolved):
+            if not hero_id:
                 continue
+            row = by_id[hero_id]
 
             def mapped(names: Any) -> List[str]:
-                result = []
+                result: List[str] = []
                 for name in names or []:
-                    target = name_to_id.get(norm_name(name))
-                    if target:
-                        result.append(target)
-                    else:
+                    key = norm_name(name)
+                    if not key or key in ignore:
+                        continue
+                    target = name_to_id.get(key)
+                    if not target:
                         unmapped.add(str(name))
-                return result
+                        continue
+                    if target not in result:
+                        result.append(target)
+                return sorted(result, key=lambda value: (len(value), value))
 
             changes: Dict[str, Any] = {}
             for column, incoming in (
@@ -783,20 +1116,35 @@ class Sync:
                         current = json.loads(current)
                     except ValueError:
                         current = []
-                current_ids = {str(x) for x in current if str(x).strip()}
-                merged = sorted(current_ids | set(incoming), key=lambda v: (len(v), v))
-                if merged != sorted(current_ids, key=lambda v: (len(v), v)):
-                    changes[column] = merged
-                    added += len(set(incoming) - current_ids)
+                current_ids = sorted(
+                    {str(x) for x in current if str(x).strip()}, key=lambda value: (len(value), value)
+                )
+                if not incoming:
+                    # المصدر مالوش بيانات للبطل ده — اللي موجود بيتساب زي ما هو.
+                    continue
+                if incoming == current_ids:
+                    continue
+                changes[column] = incoming
+                added += len(set(incoming) - set(current_ids))
+                removed += len(set(current_ids) - set(incoming))
             if changes:
-                self.update_row("heroes", row["id"], changes)
+                # نسخة من اللي كان قبل الكتابة، عشان أي استبدال يبقى قابل للرجوع
+                # من سجل التشغيل نفسه.
+                before = {
+                    column: [str(x) for x in (row.get(column) or [])] for column in changes
+                }
+                self.update_row("heroes", hero_id, changes)
                 updated += 1
+                changed.append({"id": hero_id, "before": before, "after": changes})
 
         return {
             "sourceHeroes": len(source),
             "matched": len(name_to_id),
             "updated": updated,
             "addedRelations": added,
+            "removedRelations": removed,
+            "changed": changed,
+            "fuzzyMatches": fuzzy_log,
             "unmatchedHeroes": unmatched_heroes,
             "unmappedNames": sorted(unmapped),
         }
@@ -971,6 +1319,57 @@ class Sync:
         return {"checked": len(pool), "found": findings, "hiddenNow": [f["hidden"] for f in findings] if self.apply else []}
 
     # -- المعدات -----------------------------------------------------------
+    def hubgame_extras(
+        self, existing: List[Dict[str, Any]], db_rows: List[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
+        """معدات hub-game اللي المصدر الأول ناقصها — بمعرّف لعبة حقيقي.
+
+        المصدر الأول (hokmeta) ناقصه 5 معدات موجودة في اللعبة (منهم 3 في
+        الكتالوج الرسمي بالأسعار والسمات نفسها). بنجيبها من hub-game، وبنطابق
+        id اللعبة من الكتالوج الرسمي بالسعر + بصمة السمات؛ اللي مابيتطابقش
+        بيتسجل في التقرير بدل ما يدخل بمعرّف مخترع.
+        """
+        rows = fetch_hubgame_items()
+        if not rows:
+            return []
+        # المقارنة مع قايمة المصدر (بعد الملحقات) بس — مش مع القاعدة. عشان
+        # المعدات دي تفضل جزء من المصدر في كل تشغيل، وإلا تتحسب «غايبة عن
+        # المصدر» وتتخفي بعد تشغيلين.
+        known = {norm_name(row["name_en"]) for row in existing}
+        extras = [row for row in rows if norm_name(row["name_en"]) not in known]
+        if not extras:
+            return []
+        catalog = fetch_official_item_catalog()
+        out: List[Dict[str, Any]] = []
+        unresolved: List[Dict[str, Any]] = []
+        for row in extras:
+            attributes = parse_attributes(row["description"])
+            source_id, how = resolve_official_id(row["gold"], attributes, catalog)
+            if not source_id:
+                unresolved.append({"name": row["name_en"], "gold": row["gold"], "why": how})
+                continue
+            out.append(
+                {
+                    "source_id": source_id,
+                    "name_en": row["name_en"],
+                    "name_zh": None,
+                    "gold": row["gold"],
+                    "type": None,
+                    "level": None,
+                    "description": row["description"],
+                    "passives": [],
+                    "icon": ITEM_ICON.format(source_id),
+                }
+            )
+        self.report["hubgameExtras"] = {
+            "candidates": len(extras),
+            "added": [row["name_en"] for row in out],
+            "unresolved": unresolved,
+        }
+        if unresolved:
+            print(f"  ⚠️ معدات في hub-game من غير id رسمي مطابق: {unresolved}")
+        return out
+
     def sync_items(
         self, category_map: Dict[str, Dict[str, str]], official_ids: Optional[set] = None
     ) -> Dict[str, Any]:
@@ -999,6 +1398,12 @@ class Sync:
         translated: List[Dict[str, str]] = []
         needs_translation: List[str] = []
 
+        extras = self.hubgame_extras(source_rows, db_rows)
+        if extras:
+            source_rows = source_rows + extras
+
+        attributes_fixed: List[Dict[str, Any]] = []
+        price_fixed: List[Dict[str, Any]] = []
         plan = build_match_plan(source_rows, db_rows, by_source_id, by_name)
         for source in source_rows:
             matched = plan.get(source["source_id"])
@@ -1056,10 +1461,15 @@ class Sync:
             claimed.add(id(row))
             # البصمة مطابقة = مفيش كتابة. بس لو الصف لسه من غير اسم عربي
             # (اتضاف قبل ما القاموس يغطيه) بنكمّل عشان الترجمة تتطبق عليه.
+            desired_attributes = parse_attributes(source["description"])
+            merged_attributes = merge_attributes(row.get("attributes"), desired_attributes)
+            price_wrong = source["gold"] is not None and row.get("cost") != source["gold"]
             if (
                 row.get("source_id") == source["source_id"]
                 and row.get("source_hash") == source_hash
                 and (row.get("name") or {}).get("ar")
+                and merged_attributes is None
+                and not price_wrong
             ):
                 unchanged += 1
                 continue
@@ -1099,28 +1509,35 @@ class Sync:
                     translated.append({"id": row["id"], "en": source["name_en"], "ar": arabic, "how": ar_how})
                 else:
                     needs_translation.append(source["name_en"])
-            for key, desired in (
-                ("cost", source["gold"]),
-                ("image_url", source["icon"]),
-                ("item_level", str(source["level"]) if source["level"] is not None else None),
-            ):
-                if desired is None:
-                    continue
-                current_value = row.get(key)
+            # السعر والمستوى والإحصاءات حقائق من المصدر: بتتصلح لما تختلف، مش
+            # بس لما تكون فاضية. القاعدة القديمة (املا الفاضي بس) هي اللي خلّت
+            # قيم قديمة غلط تفضل في القاعدة من غير ما حد ياخد باله.
+            if price_wrong:
+                changes["cost"] = source["gold"]
+                price_fixed.append({"id": row["id"], "from": row.get("cost"), "to": source["gold"]})
+            if source["level"] is not None and str(row.get("item_level") or "") != str(source["level"]):
+                changes["item_level"] = str(source["level"])
+            if merged_attributes is not None:
+                changes["attributes"] = merged_attributes
+                attributes_fixed.append(
+                    {
+                        "id": row["id"],
+                        "from": [f"{(a.get('name') or {}).get('en')}={a.get('value')}" for a in (row.get("attributes") or [])],
+                        "to": [f"{(a.get('name') or {}).get('en')}={a.get('value')}" for a in merged_attributes],
+                    }
+                )
+            if source["icon"]:
+                current_value = row.get("image_url")
                 if current_value in (None, ""):
-                    changes[key] = desired
-                elif key == "image_url" and not is_official_icon(current_value) and is_official_icon(desired):
+                    changes["image_url"] = source["icon"]
+                elif not is_official_icon(current_value) and is_official_icon(source["icon"]):
                     # أيقونة مستضافة عند طرف تالت (hotlink) بتتبدل بأيقونة
                     # الـCDN الرسمي، عشان ماتبقاش معتمدة على موقع حد تاني.
-                    changes[key] = desired
+                    changes["image_url"] = source["icon"]
             if not row.get("category"):
                 category = pick_category(source, category_map)
                 if category:
                     changes["category"] = [category]
-            if not row.get("attributes"):
-                parsed = parse_attributes(source["description"])
-                if parsed:
-                    changes["attributes"] = parsed
             if not row.get("passives"):
                 parsed = parse_passives(source["passives"])
                 if parsed:
@@ -1159,6 +1576,9 @@ class Sync:
             "inDbNotInSource": unmatched_db,
             "stale": stale,
             "duplicates": duplicates,
+            "attributesFixed": attributes_fixed,
+            "priceFixed": price_fixed,
+            "unknownStatLabels": unknown_stat_labels(source_rows),
         }
 
     # -- الأركانا ----------------------------------------------------------
@@ -1635,6 +2055,18 @@ def main() -> int:
             print(f"  محتاج ترجمة (داخل مخفي): {result['needsTranslation']}")
         if result.get("inDbNotInSource"):
             print(f"  في القاعدة ومش في المصدر (مش بيتلمس): {result['inDbNotInSource']}")
+        if result.get("attributesFixed"):
+            fixed = result["attributesFixed"]
+            print(f"  ✅ اتصلحت سمات {len(fixed)} صف — أول 3: " + " | ".join(
+                f"{f['id']}: {' / '.join(f['from']) or 'فاضي'} → {' / '.join(f['to'])}" for f in fixed[:3]
+            ))
+        if result.get("priceFixed"):
+            fixed = result["priceFixed"]
+            print(f"  ✅ اتصلح سعر {len(fixed)} صف — " + ", ".join(
+                f"{f['id']}: {f['from']} → {f['to']}" for f in fixed[:8]
+            ))
+        if result.get("unknownStatLabels"):
+            print(f"  ⚠️ أسماء سمات مش في القاموس الموحّد: {result['unknownStatLabels']}")
         if stale and stale["hiddenNow"]:
             print(f"  ⚠️ اتخفت (غايب عن المصدر في تشغيلين ورا بعض): {stale['hiddenNow']}")
         elif stale and stale["grace"]:
@@ -1655,8 +2087,14 @@ def main() -> int:
             f"متطابق: {matchups.get('matched')} | اتحدث: {matchups.get('updated')} | "
             f"علاقات جديدة: {matchups.get('addedRelations')}"
         )
+        if matchups.get("removedRelations"):
+            print(f"  علاقات اتشالت (المصدر شالها): {matchups['removedRelations']}")
+        if matchups.get("fuzzyMatches"):
+            print(f"  مطابقة تقريبية: {matchups['fuzzyMatches']}")
         if matchups.get("unmappedNames"):
             print(f"  أسماء مش في القاعدة (اتخطت): {matchups['unmappedNames']}")
+        if matchups.get("unmatchedHeroes"):
+            print(f"  أبطال المصدر اللي مالهمش صف عندنا: {matchups['unmatchedHeroes']}")
     except Exception as exc:  # noqa: BLE001
         print(f"❌ مواجهات الأبطال: {exc}")
         details["matchups"] = {"error": str(exc)}
@@ -1698,6 +2136,8 @@ def main() -> int:
         print(f"❌ الترجمة: {exc}")
         details["translation"] = {"error": str(exc)}
 
+    if sync.report:
+        details["aux"] = sync.report
     details["apply"] = apply
     if not args.no_log:
         sync.log_run(status == 0, details, started_at, found, added)

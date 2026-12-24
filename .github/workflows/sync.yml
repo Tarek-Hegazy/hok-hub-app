@@ -130,6 +130,14 @@ jobs:
             python sync/sync_game_data.py
           fi
 
+      # فحص التطابق بعد السحب: أي صف مش مطابق للمصدر بيفشّل التشغيل، عشان
+      # الداتا الغلط ما توصلش للتطبيق من غير ما حد ياخد باله.
+      - name: Verify data against sources
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python sync/verify_data.py
+
       # صور جديدة؟ بتتحول WebP داخلي في bucket `images` بعد السحب. أي فشل هنا
       # مابيفشّلش السحب: الصف بيفضل على لينك المصدر الأصلي (fallback).
       - name: Setup Node 20

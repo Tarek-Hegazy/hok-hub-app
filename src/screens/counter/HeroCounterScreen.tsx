@@ -2,11 +2,12 @@
 //
 // «كونتر الهيرو» — بطل واحد داخل، ومين يغلبه بره.
 //
-// الحساب مش جديد: نفس محرّك المواجهات (`scoreHeroes`) اللي شاشة «كونتر التيم»
-// بتستخدمه، بس بتشكيلة من بطل واحد. كل صف بيقول الدليل اللي جابه:
-//   +٣ = الطرفين متفقين (البطل قاله، والخصم حاططه في «ضعيف ضده»)
-//   +١ = طرف واحد قالها
-// ومفيش أي رقم غير كده: اللي مالهوش علاقة مسجّلة بيتقال في سطر تحت.
+// **مصدر واحد للقايمتين**: نفس العمودين اللي صفحة تفاصيل البطل بتقرا منهم
+// (`weakAgainstHeroIds` = مين يغلبه، `goodAgainstHeroIds` = مين يغلبه هو).
+// قبل كده الشاشة دي كانت بتقرا قايمة المحرّر في `hero_counter_guides` والصفحة
+// التانية كانت بتقرا المحرّك، فكانوا بيعرضوا قايمتين مختلفين لنفس البطل —
+// وده اللي طارق سمّاه «غلط كبير أوي». دلوقتي الاتنين بيقروا نفس الصفوف
+// بالحرف، والقايمة بتتحدّث لوحدها من سحب بيانات اللعبة.
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -30,20 +31,18 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import SectionHead from "../../components/shared/SectionHead";
 import {
-  MatchupRow,
   arabicDigits,
   fetchMatchupHeroes,
   heroLane,
   heroName,
   heroRole,
-  scoreHeroes,
 } from "../../lib/heroMatchups";
 
 type Route = RouteProp<RootStackParamList, "HeroCounter">;
 
-/** ليه الصف ده موجود: نفس قاعدة النقط في المحرّك. */
-function evidenceLabel(score: number): string {
-  return Math.abs(score) >= 3 ? "الطرفين متفقين" : "دليل من طرف واحد";
+/** أعمدة المواجهات بتيجي مصفوفة ids — بنقراها كنصوص مهما كان شكلها. */
+function idsOf(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((entry) => String(entry)) : [];
 }
 
 export default function HeroCounterScreen() {
@@ -59,12 +58,9 @@ export default function HeroCounterScreen() {
   // «إزاي تلعب ضده» مش من محرّك المواجهات: نقاط الضعف ونص أسلوب اللعب
   // مسجّلين في جدول الأبطال نفسه (weaknesses وplaystyle_tips) لكل الـ121.
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
-  // دليل المحرّر من جدول hero_counter_guides: نصايحه وقايمته بيكتبها بنفسه من
-  // لوحة الإدارة. لو مفيش صف (أو الصف مخفي) الشاشة بتكمل على المحرّك
-  // والبيانات المسجّلة في جدول الأبطال، زي الأول بالظبط.
-  const [guide, setGuide] = useState<{ tips: string; counterHeroIds: string[] | null } | null>(
-    null,
-  );
+  // دليل المحرّر من جدول hero_counter_guides — **النصايح بس**. قايمة المواجهات
+  // بقت من بيانات اللعبة نفسها (فوق)، عشان مايبقاش فيه مصدرين بيتناقضوا.
+  const [guide, setGuide] = useState<{ tips: string } | null>(null);
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -110,23 +106,15 @@ export default function HeroCounterScreen() {
 
       const { data: guideRow } = await supabase
         .from("hero_counter_guides")
-        .select("tips,counter_hero_ids,is_visible")
+        .select("tips,is_visible")
         .eq("hero_id", heroId)
         .maybeSingle();
       if (!alive) return;
-      const guideData = guideRow as
-        | { tips?: string | null; counter_hero_ids?: string[] | null; is_visible?: boolean }
-        | null;
-      if (!guideData || guideData.is_visible === false) {
+      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
+      if (!guideData || guideData.is_visible === false || !(guideData.tips ?? "").trim()) {
         setGuide(null);
       } else {
-        setGuide({
-          tips: (guideData.tips ?? "").trim(),
-          counterHeroIds:
-            Array.isArray(guideData.counter_hero_ids) && guideData.counter_hero_ids.length > 0
-              ? guideData.counter_hero_ids.map((id: string) => String(id))
-              : null,
-        });
+        setGuide({ tips: (guideData.tips ?? "").trim() });
       }
     })();
     return () => {
@@ -149,68 +137,39 @@ export default function HeroCounterScreen() {
     return source.find((hero) => String(hero.id) === wanted) ?? source[0];
   }, [source, heroId]);
 
-  const rows = useMemo(() => {
-    if (!selected || source.length === 0) return [] as MatchupRow[];
-    return scoreHeroes(source, [selected]);
-  }, [source, selected]);
-
-  // اللي بيغلبوه: نتيجة موجبة للبطل التاني في مواجهة البطل المختار.
-  const engineBeats = useMemo(
-    () =>
-      rows
-        .filter((row) => row.score > 0)
-        .sort((a, b) => b.score - a.score || b.evidence - a.evidence)
-        .slice(0, 10),
-    [rows],
+  // القايمتين من نفس الصفوف اللي صفحة البطل بتقراها — مفيش حساب تاني هنا.
+  const byId = useMemo(
+    () => new Map(source.map((hero) => [String(hero.id), hero] as const)),
+    [source],
   );
-  // قايمة المحرّر (لو موجودة) هي اللي تظهر، بترتيبها، والدليل بيقول إنها منه.
-  const editorBeats = useMemo(() => {
-    if (!guide?.counterHeroIds) return null;
-    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
-    return guide.counterHeroIds
-      .map((id) => byId.get(id))
-      .filter((hero): hero is Hero => Boolean(hero))
-      .map((hero) => ({ hero, score: 3, evidence: 1, contradictions: 0, beats: [], loses: [] }) as MatchupRow);
-  }, [guide, source]);
-  const beats = editorBeats ?? engineBeats;
-  // اللي البطل المختار بيغلبهم: نتيجة سالبة للبطل التاني.
+  const beats = useMemo(
+    () =>
+      idsOf(selected?.weakAgainstHeroIds)
+        .map((id) => byId.get(id))
+        .filter((hero): hero is Hero => Boolean(hero)),
+    [selected, byId],
+  );
   const beaten = useMemo(
     () =>
-      rows
-        .filter((row) => row.score < 0)
-        .sort((a, b) => a.score - b.score || b.evidence - a.evidence)
-        .slice(0, 10),
-    [rows],
+      idsOf(selected?.goodAgainstHeroIds)
+        .map((id) => byId.get(id))
+        .filter((hero): hero is Hero => Boolean(hero)),
+    [selected, byId],
   );
-  const noEvidence = rows.filter((row) => row.evidence === 0).length;
 
   const loading = !pool && heroes.length === 0;
 
-  const row = (entry: MatchupRow, tone: "good" | "bad") => {
-    const hero = entry.hero;
-    const points = Math.abs(entry.score);
-    return (
-      <View key={`${tone}-${hero.id}`} style={styles.row}>
-        <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
-        <View style={styles.rowText}>
-          <HeroName hero={hero} style={styles.rowName} enStyle={styles.rowNameEn} numberOfLines={1} />
-          <Text style={styles.rowMeta} numberOfLines={1}>
-            {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </View>
-        <View
-          style={[
-            styles.points,
-            tone === "good" ? styles.pointsGood : styles.pointsBad,
-          ]}
-        >
-          <Text style={styles.pointsText}>{arabicDigits(points)}</Text>
-        </View>
+  const row = (hero: Hero, tone: "good" | "bad") => (
+    <View key={`${tone}-${hero.id}`} style={styles.row}>
+      <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
+      <View style={styles.rowText}>
+        <HeroName hero={hero} style={styles.rowName} enStyle={styles.rowNameEn} numberOfLines={1} />
+        <Text style={styles.rowMeta} numberOfLines={1}>
+          {[heroLane(hero), heroRole(hero)].filter(Boolean).join(" · ")}
+        </Text>
       </View>
-    );
-  };
+    </View>
+  );
 
   return (
     <ScreenContainer bare>
@@ -263,11 +222,9 @@ export default function HeroCounterScreen() {
           <LoadErrorState message="تعذر تحميل الأبطال." onRetry={() => void dispatch(fetchHeroes(null))} />
         ) : (
           <>
-            <SectionHead
-              title={`يغلبه (${arabicDigits(beats.length)})${editorBeats ? " · من الدليل" : ""}`}
-            />
+            <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
             {beats.length > 0 ? (
-              <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
+              <View style={styles.card}>{beats.map((hero) => row(hero, "good"))}</View>
             ) : (
               <Text style={styles.empty}>
                 مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
@@ -276,7 +233,7 @@ export default function HeroCounterScreen() {
 
             <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
             {beaten.length > 0 ? (
-              <View style={styles.card}>{beaten.map((entry) => row(entry, "bad"))}</View>
+              <View style={styles.card}>{beaten.map((hero) => row(hero, "bad"))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
             )}
@@ -314,12 +271,8 @@ export default function HeroCounterScreen() {
             ) : null}
 
             <Text style={styles.honest}>
-              {editorBeats
-                ? "قايمة «يغلبه» دي مكتوبة في دليل المحرّر، مش محسوبة من المحرّك."
-                : `${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
-            </Text>
-            <Text style={styles.honest}>
-              الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.
+              نفس القايمة اللي في صفحة {heroName(selected)}: مين بيغلبه ومين بيغلبه هو، من
+              بيانات المواجهات المسجّلة — بتتحدّث لوحدها مع بيانات اللعبة.
             </Text>
           </>
         )}
