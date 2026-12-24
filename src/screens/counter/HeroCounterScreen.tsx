@@ -9,7 +9,14 @@
 // ومفيش أي رقم غير كده: اللي مالهوش علاقة مسجّلة بيتقال في سطر تحت.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, RouteProp } from "@react-navigation/native";
@@ -101,8 +108,7 @@ export default function HeroCounterScreen() {
         ? (row.weaknesses as unknown[]).map((entry) => String(entry)).filter(Boolean)
         : [];
       const tipsRaw = row.playstyle_tips as { ar?: string } | string | null | undefined;
-      const tips =
-        typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
+      const tips = typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
       setNotes({ weaknesses: list, tips });
 
       // hero_counter_guides بقى للنصايح المكتوبة بس — قايمة الكونتر اتشالت
@@ -181,7 +187,12 @@ export default function HeroCounterScreen() {
       <View key={`${tone}-${hero.id}`} style={styles.row}>
         <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
         <View style={styles.rowText}>
-          <HeroName hero={hero} style={styles.rowName} enStyle={styles.rowNameEn} numberOfLines={1} />
+          <HeroName
+            hero={hero}
+            style={styles.rowName}
+            enStyle={styles.rowNameEn}
+            numberOfLines={1}
+          />
           <Text style={styles.rowMeta} numberOfLines={1}>
             {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
               .filter(Boolean)
@@ -193,12 +204,7 @@ export default function HeroCounterScreen() {
             </Text>
           ) : null}
         </View>
-        <View
-          style={[
-            styles.points,
-            tone === "good" ? styles.pointsGood : styles.pointsBad,
-          ]}
-        >
+        <View style={[styles.points, tone === "good" ? styles.pointsGood : styles.pointsBad]}>
           <Text style={styles.pointsText}>{arabicDigits(points)}</Text>
         </View>
       </View>
@@ -234,10 +240,7 @@ export default function HeroCounterScreen() {
           <Ionicons name="chevron-back" size={14} color={theme.primary} />
         </TouchableOpacity>
       ) : null}
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="اختار بطل"
@@ -253,12 +256,13 @@ export default function HeroCounterScreen() {
             <ActivityIndicator color={theme.primary} />
           </View>
         ) : !selected ? (
-          <LoadErrorState message="تعذر تحميل الأبطال." onRetry={() => void dispatch(fetchHeroes(null))} />
+          <LoadErrorState
+            message="تعذر تحميل الأبطال."
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
         ) : (
           <>
-            <SectionHead
-              title={`يغلبه (${arabicDigits(beats.length)})`}
-            />
+            <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
             {beats.length > 0 ? (
               <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
             ) : (

@@ -221,9 +221,9 @@ export const fetchHeroes = createAsyncThunk(
   // القديمة كانت بتجيب الجديد بس (gt updated_at) فاللي بيتحذف كان بيفضل على
   // الجهاز للأبد — الاستبدال الكامل بيقفل الباب ده.
   async (_lastSyncTimestamp: string | null, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
-      "heroes"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+    )["heroes"];
     const load = await loadVersionedDataset<Hero>({
       table: "heroes",
       // تعديلات النصوص في جدول تاني: أي تعديل فيه لازم يحرّك الإصدار كمان،
@@ -255,7 +255,9 @@ export const fetchHeroDetail = createAsyncThunk(
       .eq("id", heroId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    const hero = normalizeHero(data ? withWebpImages(data as unknown as Record<string, unknown>) : data);
+    const hero = normalizeHero(
+      data ? withWebpImages(data as unknown as Record<string, unknown>) : data,
+    );
     if (!hero) return { heroId, hero: null as Hero | null };
     const overrides = await fetchHeroOverrides();
     return { heroId, hero: applyHeroOverrides(hero, overrides?.[String(heroId)]) };
