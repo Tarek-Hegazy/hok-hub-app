@@ -253,9 +253,9 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       marginLeft: 8,
     },
-    chipActive: { backgroundColor: theme.primaryFill },
+    chipActive: { backgroundColor: theme.selectedFill },
     chipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onSelectedFill },
     list: { padding: SPACING.md, gap: 10 },
     card: {
       backgroundColor: theme.surface,

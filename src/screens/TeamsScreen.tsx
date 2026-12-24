@@ -983,7 +983,7 @@ const createStyles = (theme: ThemeColors) =>
     fieldOk: { ...TYPOGRAPHY.caption, color: theme.success, textAlign: "right" },
     fieldError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
     fieldHint: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "right" },
-    chipActive: { backgroundColor: theme.primaryFill + "21", borderColor: theme.primary + "6B" },
+    chipActive: { backgroundColor: theme.selectedFill + "21", borderColor: theme.primary + "6B" },
     chipText: { fontSize: TYPE.label, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     chipTextActive: { color: theme.primary },
     list: { paddingHorizontal: 15, paddingTop: 8, gap: 10, paddingBottom: 110 },
@@ -1202,7 +1202,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    tabButtonActive: { backgroundColor: theme.primaryFill + "24", borderColor: theme.primary + "80" },
+    tabButtonActive: { backgroundColor: theme.selectedFill + "24", borderColor: theme.primary + "80" },
     tabText: { fontSize: TYPE.body, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     tabTextActive: { color: theme.primary },
     editIcon: {

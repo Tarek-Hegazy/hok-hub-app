@@ -90,12 +90,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
     },
-    chipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    chipActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     chipText: {
       fontFamily: APP_FONT.medium,
       fontSize: 11,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onSelectedFill },
   });

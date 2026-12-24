@@ -441,7 +441,7 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    modePillActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    modePillActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     modePillText: {
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.body,
@@ -450,7 +450,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "center",
       writingDirection: "rtl",
     },
-    modePillTextActive: { color: theme.onPrimary },
+    modePillTextActive: { color: theme.onSelectedFill },
     sideHead: {
       flexDirection: "row-reverse",
       alignItems: "center",

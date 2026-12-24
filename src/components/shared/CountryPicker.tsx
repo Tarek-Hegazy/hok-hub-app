@@ -130,14 +130,14 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
       marginBottom: 8,
     },
-    rowActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    rowActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     rowText: {
       ...TYPOGRAPHY.body,
       color: theme.textPrimary,
       fontFamily: APP_FONT.semibold,
       textAlign: "right",
     },
-    rowTextActive: { color: theme.onPrimaryFill },
+    rowTextActive: { color: theme.onSelectedFill },
     closeButton: {
       marginHorizontal: 16,
       minHeight: 46,

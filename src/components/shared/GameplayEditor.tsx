@@ -228,13 +228,13 @@ const createStyles = (theme: ThemeColors) =>
       margin: 5,
     },
     roleChipSelected: {
-      backgroundColor: theme.primaryFill,
+      backgroundColor: theme.selectedFill,
       borderColor: theme.primary,
     },
     roleChipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
     // A filled chip needs the on-primary label; textPrimary is near-black in the
     // light theme and disappears on the gold fill.
-    roleChipTextSelected: { color: theme.onPrimaryFill },
+    roleChipTextSelected: { color: theme.onSelectedFill },
     ranksContainer: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",

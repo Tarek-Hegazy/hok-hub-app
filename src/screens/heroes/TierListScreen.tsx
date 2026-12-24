@@ -260,9 +260,9 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 7,
       backgroundColor: theme.surface,
     },
-    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    chipActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     chipText: { fontFamily: APP_FONT.medium, fontSize: 12, color: theme.textSecondary },
-    chipTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
+    chipTextActive: { color: theme.onSelectedFill, fontFamily: APP_FONT.bold },
     headRow: { flexDirection: "row-reverse", alignItems: "center", gap: 10, marginBottom: 15 },
     subtitle: {
       ...TYPOGRAPHY.bodySmall,

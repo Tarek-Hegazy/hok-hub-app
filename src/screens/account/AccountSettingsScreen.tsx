@@ -571,9 +571,9 @@ const createStyles = (theme: ThemeColors) =>
       gap: 3,
       paddingHorizontal: 4,
     },
-    tabActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    tabActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     tabLabel: { ...TYPOGRAPHY.caption, fontSize: 10.5, color: theme.textSecondary, flexShrink: 0 },
-    tabLabelActive: { color: theme.onPrimaryFill },
+    tabLabelActive: { color: theme.onSelectedFill },
     content: { padding: SPACING.lg, gap: SPACING.md },
     tabBody: { gap: SPACING.md },
     card: {

@@ -866,7 +866,7 @@ const createStyles = (
 
     dotActive: {
       width: 14,
-      backgroundColor: theme.primaryFill,
+      backgroundColor: theme.selectedFill,
     },
 
     // --- remote carousel rows from the database keep the original treatment ---

@@ -12,6 +12,15 @@ export interface ThemeColors {
    */
   primaryFill: string;
   onPrimaryFill: string;
+  /**
+   * Selected / active state (chips, filter pills, segmented controls, tabs).
+   * The ground and its label live together as one pair so a selected state can
+   * never pair a gold ground with an ink that only reads in one mode — that is
+   * exactly how «الاساسيات» ended up brown-on-brown. Any selected state takes
+   * both from here; changing the look of every selected control is one edit.
+   */
+  selectedFill: string;
+  onSelectedFill: string;
 
   // Tier colors use the existing HeroDetail palette as canonical: it was the
   // only source with distinct S/A/B/C values; list colors were generic status colors.
@@ -197,6 +206,8 @@ export const darkColors: ThemeColors = {
   onPrimary: "#1A1408",
   primaryFill: "#E7C27A",
   onPrimaryFill: "#1A1408",
+  selectedFill: "#E7C27A",
+  onSelectedFill: "#1A1408",
 
   nameAdmin: "#FF6675",
   nameAdminOnImage: "#E0564C",
@@ -350,6 +361,8 @@ export const lightColors: ThemeColors = {
 
   primaryFill: "#E7C27A",
   onPrimaryFill: "#1A1408",
+  selectedFill: "#E7C27A",
+  onSelectedFill: "#1A1408",
 
   accent: "#815820",
   onAccent: "#FFFFFF",

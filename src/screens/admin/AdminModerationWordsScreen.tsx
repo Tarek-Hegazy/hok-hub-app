@@ -219,9 +219,9 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    chipActive: { backgroundColor: theme.primaryFill },
+    chipActive: { backgroundColor: theme.selectedFill },
     chipText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onSelectedFill },
     count: { ...TYPOGRAPHY.caption, color: theme.textMuted, marginRight: "auto" },
     tags: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
     tag: {

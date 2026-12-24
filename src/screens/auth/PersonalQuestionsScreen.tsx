@@ -270,7 +270,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     genderSelected: {
-      backgroundColor: theme.primaryFill,
+      backgroundColor: theme.selectedFill,
       borderColor: theme.primary,
     },
     pickerField: {
@@ -295,7 +295,7 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
     },
     genderButtonTextSelected: {
-      color: theme.onPrimaryFill,
+      color: theme.onSelectedFill,
     },
     // ✨✨✨ الستايلات الجديدة هنا ✨✨✨
     buttonsContainer: {

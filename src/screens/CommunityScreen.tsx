@@ -1052,9 +1052,9 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.border,
     },
-    archiveFilterActive: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
+    archiveFilterActive: { backgroundColor: theme.selectedFill, borderColor: theme.primaryFill },
     archiveFilterText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    archiveFilterTextActive: { color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
+    archiveFilterTextActive: { color: theme.onSelectedFill, fontFamily: APP_FONT.bold },
     // مسافة فوق أول بوست عشان مايلزقش في خط الفاصل تحت الهيدر.
     list: { paddingHorizontal: 15, paddingTop: 12, paddingBottom: bottom + 90 },
     empty: { alignItems: "center", gap: 10, paddingVertical: 40 },
@@ -1207,9 +1207,9 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       justifyContent: "center",
       paddingVertical: 8,
     },
-    suggestionChipActive: { backgroundColor: theme.primaryFill },
+    suggestionChipActive: { backgroundColor: theme.selectedFill },
     suggestionText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    suggestionTextActive: { color: theme.onPrimaryFill },
+    suggestionTextActive: { color: theme.onSelectedFill },
     switchRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

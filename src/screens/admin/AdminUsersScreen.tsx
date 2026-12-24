@@ -353,10 +353,10 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primaryFill },
+    chipActive: { backgroundColor: theme.selectedFill, borderColor: theme.primaryFill },
     muteChip: { backgroundColor: theme.surface },
     chipText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onSelectedFill },
     banButton: {
       borderRadius: RADIUS.md,
       minHeight: MIN_TOUCH_TARGET,

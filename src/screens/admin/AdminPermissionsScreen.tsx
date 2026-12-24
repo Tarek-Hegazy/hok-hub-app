@@ -716,14 +716,14 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    modeChipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    modeChipActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     modeChipText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    modeChipTextActive: { color: theme.onPrimaryFill },
+    modeChipTextActive: { color: theme.onSelectedFill },
     sectionLabel: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
@@ -850,14 +850,14 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.surface,
     },
-    chipActive: { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+    chipActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     chipText: {
       fontFamily: APP_FONT.semibold,
       fontSize: TYPE.body,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { color: theme.onPrimaryFill },
+    chipTextActive: { color: theme.onSelectedFill },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

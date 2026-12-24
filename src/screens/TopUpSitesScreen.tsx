@@ -165,9 +165,9 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.pill,
       alignItems: "center",
     },
-    segmentItemActive: { backgroundColor: theme.primaryFill },
+    segmentItemActive: { backgroundColor: theme.selectedFill },
     segmentText: { fontFamily: APP_FONT.semibold, fontSize: 13, color: theme.sectionSubtitle },
-    segmentTextActive: { color: theme.onPrimaryFill },
+    segmentTextActive: { color: theme.onSelectedFill },
     list: { paddingHorizontal: SPACING.md, paddingTop: SPACING.sm, gap: 12 },
     hint: { fontFamily: APP_FONT.regular, fontSize: 11.5, color: theme.textMuted, textAlign: "right" },
     card: {

@@ -162,14 +162,14 @@ const createStyles = (theme: ThemeColors, width: number, scrollable?: boolean) =
       borderRightWidth: StyleSheet.hairlineWidth,
       borderRightColor: theme.goldHairline,
     },
-    chipActive: { backgroundColor: theme.primaryFill },
+    chipActive: { backgroundColor: theme.selectedFill },
     chipText: {
       fontFamily: APP_FONT.semibold,
       fontSize,
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: { fontFamily: APP_FONT.bold, color: theme.onPrimaryFill },
+    chipTextActive: { fontFamily: APP_FONT.bold, color: theme.onSelectedFill },
     trailing: { flexShrink: 0 },
   });
 };
