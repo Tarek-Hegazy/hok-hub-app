@@ -795,9 +795,11 @@ class Sync:
                         current = []
                 current_ids = [str(x) for x in current if str(x).strip()]
                 incoming = payload[column]
+                # بنكتب الأعمدة دايمًا: المقارنة كانت بتسيب قيم قديمة لو النوع
+                # رجع من القراءة مختلف، والشاشات بتقرأ الأعمدة دي مباشرة.
                 if sorted(current_ids) != sorted(incoming):
-                    changes[column] = incoming
                     changed_edges += len(set(incoming) ^ set(current_ids))
+                changes[column] = incoming
             if reasons_ready:
                 current_reasons = row.get("matchupReasons") or {}
                 if current_reasons != payload["matchupReasons"]:
@@ -805,6 +807,23 @@ class Sync:
             if changes:
                 self.update_row("heroes", hero_id, changes)
                 updated += 1
+
+        # فحص بعد الكتابة: بنقرأ صفين ونتأكد إن الأعمدة بقت بالعدد اللي حسبناه،
+        # عشان أي فشل كتابة يبان في تقرير السحب بدل ما يعدي صامت.
+        verify: Dict[str, Any] = {}
+        if self.apply:
+            try:
+                check = self.read_table("heroes", "id,goodAgainstHeroIds,weakAgainstHeroIds")
+                got = {str(r["id"]): r for r in check}
+                for hero_id in list(built["rows"])[:3]:
+                    want = built["rows"][hero_id]
+                    row_now = got.get(hero_id) or {}
+                    verify[hero_id] = {
+                        "good": [len(row_now.get("goodAgainstHeroIds") or []), len(want["goodAgainstHeroIds"])],
+                        "weak": [len(row_now.get("weakAgainstHeroIds") or []), len(want["weakAgainstHeroIds"])],
+                    }
+            except Exception as exc:  # noqa: BLE001
+                verify = {"error": str(exc)}
 
         return {
             "sourceHeroes": len(source),
@@ -820,6 +839,7 @@ class Sync:
             "collect": collect_report,
             "conflictSample": conflicts[:10],
             "adminFlips": hero_matchups.admin_flips(conflicts)[:40],
+            "verify": verify,
         }
 
     # -- الترجمة -----------------------------------------------------------

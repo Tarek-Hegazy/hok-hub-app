@@ -23,6 +23,14 @@ import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 HOKMETA_COUNTER_PAGE = "https://hokmeta.com/hero/{slug}/counters/"
+
+# hokmeta بيكتب بعض الأبطال باسم مختلف عن الاسم اللي عندنا — البديل هنا بيربطهم.
+NAME_ALIASES = {
+    "Master Luban": "لوبان السابع",
+}
+
+# قيم زبالة بتيجي في بيانات hokmeta مكان اسم بطل — بتتسقط مش بتتحسب.
+JUNK_NAMES = {"Data unavailable", "N/A", "Unknown"}
 CN_HERO_LIST = "https://pvp.qq.com/web201605/js/herolist.json"
 CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 
@@ -487,6 +495,15 @@ def collect_sources(
     by_id = {str(h["id"]): h for h in heroes}
     name_to_id: Dict[str, str] = {}
     slug_to_id: Dict[str, str] = {}
+    # أسماء hokmeta الإنجليزية اللي بتختلف عن الاسم اللي عندنا لنفس البطل.
+    ar_name_to_id: Dict[str, str] = {}
+    for hid, hero in by_id.items():
+        ar = (hero.get("name") or {}).get("ar") if isinstance(hero.get("name"), dict) else ""
+        if ar:
+            ar_name_to_id[str(ar)] = hid
+    for alias, ar in NAME_ALIASES.items():
+        if ar in ar_name_to_id:
+            name_to_id[alias] = ar_name_to_id[ar]
     for row in hokmeta_rows:
         hid = str(row.get("tencentId") or "").strip()
         if not hid or hid not in by_id:
@@ -545,10 +562,14 @@ def collect_sources(
         if hero_id not in by_id:
             continue
         for counter_name in row.get("counters") or []:
+            if str(counter_name) in JUNK_NAMES:
+                continue
             target = name_to_id.get(str(counter_name))
             if target:
                 add(target, hero_id, "hokmeta_api")
         for source_name in row.get("counteredBy") or []:
+            if str(source_name) in JUNK_NAMES:
+                continue
             target = name_to_id.get(str(source_name))
             if target:
                 add(hero_id, target, "hokmeta_api")
