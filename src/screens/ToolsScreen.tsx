@@ -43,7 +43,7 @@ const TOOLS: ToolCard[] = [
   {
     key: "hero",
     title: "كونتر الهيرو",
-    subtitle: "اختر بطل تعرف مين يهزمه وإزاي تلعب ضده.",
+    subtitle: "اختر بطل تعرف مين يغلبه وإزاي تلعب ضده.",
     route: "HeroCounter",
   },
   {
@@ -59,6 +59,12 @@ const TOOLS: ToolCard[] = [
     subtitle: "اختر فريقين تعرف مين نسبته أعلى وإيه النصايح.",
     route: "Counter",
     params: { mode: "two" },
+  },
+  {
+    key: "equip",
+    title: "كونتر المعدات",
+    subtitle: "اختر بيلد تعرف إيه اللي بيكسره.",
+    route: "EquipmentCounter",
   },
   {
     key: "sim",
@@ -142,6 +148,9 @@ export default function ToolsScreen() {
       case "versus":
         // فريقين: تلاتة فوق وتلاتة تحت.
         return [[hero(7), hero(8), hero(9)], [hero(10), hero(11), hero(12)]];
+      case "equip":
+        // معدات بتكسّر معدات.
+        return [[item(6), item(7)], [item(8), item(9)]];
       case "sim":
         // بطل + معدات.
         return [[hero(13), item(0), item(1)]];
