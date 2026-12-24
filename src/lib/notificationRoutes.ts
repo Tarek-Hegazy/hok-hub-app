@@ -98,9 +98,10 @@ const ENTRIES: Entry[] = [
   { target: { kind: "tab", route: "Community" }, aliases: ["community", "المجتمع"] },
   // أسماء التابات الحقيقية في TabNavigator — "Teams"/"Home" مش موجودين.
   { target: { kind: "tab", route: "الفرق" }, aliases: ["teams", "الفرق"] },
+  // الشحن بقى شاشة في الستاك (التاب بقى «الأدوات»).
   {
-    target: { kind: "tab", route: "الشحن" },
-    aliases: ["charge", "topup", "store", "شحن", "الشحن"],
+    target: { kind: "stack", route: "Store" },
+    aliases: ["charge", "store", "شحن", "الشحن"],
   },
     { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
   // تاب «الحساب» في الشريط السفلي (ProfileScreen) — الاسم الحقيقي في TabNavigator.
@@ -207,7 +208,7 @@ export function fallbackTargetForKind(kind: unknown): NotificationTarget {
       return { kind: "stack", route: "RedeemCodes" };
     case "partners":
     case "store":
-      return { kind: "tab", route: "الشحن" };
+      return { kind: "stack", route: "Store" };
     case "tournaments":
       return { kind: "stack", route: "LiveTournament" };
     case "heroes":

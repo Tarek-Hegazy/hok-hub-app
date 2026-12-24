@@ -50,7 +50,7 @@ const DESTINATIONS: DestinationOption[] = [
   { key: "ranking", label: "ترتيب الأبطال", deeplink: "HeroRanking", kind: "events" },
   { key: "updates", label: "التحديثات", deeplink: "Updates", kind: "events" },
   { key: "community", label: "المجتمع", deeplink: "Community", kind: "events" },
-  { key: "charge", label: "الشحن", deeplink: "الشحن", kind: "partners" },
+  { key: "charge", label: "الشحن", deeplink: "Store", kind: "partners" },
 ];
 
 /** اسم عربي من عمود jsonb متعدد اللغات ({ ar, en }) أو من نص عادي. */

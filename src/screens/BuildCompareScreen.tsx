@@ -13,6 +13,8 @@ import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS, TAB_BAR_HEIGHT } from "../theme/layout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRoute, RouteProp } from "@react-navigation/native";
+import { RootStackParamList } from "../navigation/types";
 import {
   BuildItem,
   computeBuildTotals,
@@ -99,7 +101,9 @@ export default function BuildCompareScreen() {
   // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
   const [pickCategory, setPickCategory] = useState<string | null>(null);
   // تابين في نفس الشاشة: المقارنة (اللي كانت موجودة) والمحاكي الجديد.
-  const [tab, setTab] = useState<"compare" | "sim">("compare");
+  // المدخل من تاب «الأدوات» بيحدد التاب اللي تفتح عليه الشاشة.
+  const route = useRoute<RouteProp<RootStackParamList, "BuildCompare">>();
+  const [tab, setTab] = useState<"compare" | "sim">(route.params?.initialTab ?? "compare");
 
   // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
   // البصمة — لو نفسها مابننزّلش حاجة، ولو اتغيّرت بننزّل النسخة الجديدة

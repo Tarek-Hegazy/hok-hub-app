@@ -1,0 +1,554 @@
+// src/screens/emblems/EmblemCalculatorScreen.tsx
+//
+// «حاسبة الأركانا» — صفحة أركانا كاملة: الشعار + قطع الأركانا، والمجاميع.
+//
+// كل رقم هنا من بيانات اللعبة: سمات الشعار من `emblems.attributes`، وكل قطعة
+// أركانا من `talents.benefits` (النص بيتقرا رقم + اسم سمة، زي شاشة المعدات).
+// الحد اللي فوقه فاقد هو «العدد المقترح» المسجّل في بيانات الأركانا نفسها
+// (١٠ قطع للصفحة)، وبيتقال في الواجهة إنه من هناك — مش رقم من دماغي.
+//
+// صفحتين (أ و ب) بيتقارنوا جنب بعض، والفرق بيتحسب لكل سمة.
+
+import React, { useEffect, useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+import { Ionicons } from "@expo/vector-icons";
+
+import { AppDispatch, RootState } from "../../store/store";
+import { Emblem, fetchEmblems } from "../../store/slices/emblemsSlice";
+import { Talent, fetchTalents } from "../../store/slices/talentsSlice";
+import { useTheme } from "../../context/ThemeContext";
+import { ThemeColors } from "../../theme/theme";
+import { APP_FONT, TYPE } from "../../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import ScreenContainer from "../../components/shared/ScreenContainer";
+import CustomHeader from "../../components/shared/CustomHeader";
+import CustomPicker from "../../components/shared/CustomPicker";
+import SectionHead from "../../components/shared/SectionHead";
+import { displayAttributeName } from "../../lib/attributeNames";
+import { arabicDigits } from "../../lib/heroMatchups";
+import { localizedText } from "../../components/heroes/heroData";
+
+/** حد قطع الصفحة: من «العدد المقترح» في بيانات الأركانا (١٠ لكل قطعة). */
+const PAGE_CAP = 10;
+
+const COLOR_LABEL: Record<string, string> = {
+  red: "حمرا",
+  blue: "زرقا",
+  green: "خضرا",
+};
+
+type PageState = {
+  emblemId: string | null;
+  /** talentId → عدد القطع. */
+  picks: Record<string, number>;
+};
+
+const EMPTY_PAGE: PageState = { emblemId: null, picks: {} };
+
+interface StatTotal {
+  value: number;
+  pct: boolean;
+}
+
+/** «+2 هجوم بدني، +3.6 اختراق بدني» → [{name,value,pct}, ...] */
+function parseBenefits(text: string): { name: string; value: number; pct: boolean }[] {
+  if (!text) return [];
+  return text
+    .split(/[،,]/)
+    .map((part) => part.trim())
+    .map((part) => {
+      const match = part.match(/^([+\-\u2212]?[\d.]+)\s*(%?)\s*(.*)$/);
+      if (!match) return null;
+      const value = Number(match[1].replace("\u2212", "-"));
+      if (!Number.isFinite(value)) return null;
+      const name = displayAttributeName((match[3] || "").trim());
+      if (!name) return null;
+      return { name, value, pct: match[2] === "%" };
+    })
+    .filter((entry): entry is { name: string; value: number; pct: boolean } => Boolean(entry));
+}
+
+function parseAttributeValue(raw: string): { value: number; pct: boolean } | null {
+  const match = String(raw ?? "").match(/^([+\-\u2212]?[\d.]+)\s*(%?)/);
+  if (!match) return null;
+  const value = Number(match[1].replace("\u2212", "-"));
+  if (!Number.isFinite(value)) return null;
+  return { value, pct: match[2] === "%" };
+}
+
+export default function EmblemCalculatorScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const emblems = useSelector((state: RootState) => state.emblems.data);
+  const emblemStatus = useSelector((state: RootState) => state.emblems.status);
+  const talents = useSelector((state: RootState) => state.talents.data);
+  const talentStatus = useSelector((state: RootState) => state.talents.status);
+
+  const [side, setSide] = useState<"a" | "b">("a");
+  const [pageA, setPageA] = useState<PageState>(EMPTY_PAGE);
+  const [pageB, setPageB] = useState<PageState>(EMPTY_PAGE);
+
+  useEffect(() => {
+    if (emblems.length === 0 && emblemStatus === "idle") void dispatch(fetchEmblems(null));
+    if (talents.length === 0 && talentStatus === "idle") void dispatch(fetchTalents(null));
+  }, [dispatch, emblems.length, emblemStatus, talents.length, talentStatus]);
+
+  const arcana = useMemo(
+    () => talents.filter((talent) => Boolean(talent.arcana_color)),
+    [talents],
+  );
+  const arcanaById = useMemo(
+    () => new Map(arcana.map((talent) => [String(talent.id), talent] as const)),
+    [arcana],
+  );
+  const emblemById = useMemo(
+    () => new Map(emblems.map((emblem) => [String(emblem.id), emblem] as const)),
+    [emblems],
+  );
+
+  const page = side === "a" ? pageA : pageB;
+  const setPage = side === "a" ? setPageA : setPageB;
+
+  const usedPieces = useMemo(
+    () => Object.values(page.picks).reduce((sum, count) => sum + count, 0),
+    [page],
+  );
+
+  /** مجاميع صفحة: سمات الشعار + كل قطعة × عددها. */
+  const totals = (state: PageState): Map<string, StatTotal> => {
+    const map = new Map<string, StatTotal>();
+    const add = (name: string, value: number, pct: boolean) => {
+      const current = map.get(name) ?? { value: 0, pct };
+      current.value += value;
+      current.pct = current.pct || pct;
+      map.set(name, current);
+    };
+
+    const emblem = state.emblemId ? emblemById.get(state.emblemId) : null;
+    (emblem?.attributes ?? []).forEach((attribute) => {
+      const parsed = parseAttributeValue(attribute.value);
+      if (!parsed) return;
+      add(displayAttributeName(attribute.name), parsed.value, parsed.pct);
+    });
+
+    Object.entries(state.picks).forEach(([id, count]) => {
+      const talent = arcanaById.get(id);
+      if (!talent || count <= 0) return;
+      parseBenefits(localizedText(talent.benefits, "")).forEach((benefit) => {
+        add(benefit.name, benefit.value * count, benefit.pct);
+      });
+    });
+
+    return map;
+  };
+
+  const totalsA = useMemo(() => totals(pageA), [pageA, emblemById, arcanaById]);
+  const totalsB = useMemo(() => totals(pageB), [pageB, emblemById, arcanaById]);
+
+  const formatStat = (stat: StatTotal) =>
+    `${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
+
+  const emblemItems = useMemo(
+    () =>
+      emblems
+        .map((emblem) => ({
+          label: localizedText(emblem.name, "شعار"),
+          value: String(emblem.id),
+        }))
+        .sort((x, y) => x.label.localeCompare(y.label, "ar")),
+    [emblems],
+  );
+
+  const arcanaItems = useMemo(
+    () =>
+      arcana
+        .map((talent) => ({
+          label: `${localizedText(talent.name, "أركانا")} · ${COLOR_LABEL[talent.arcana_color ?? ""] ?? ""}`,
+          value: String(talent.id),
+        }))
+        .sort((x, y) => x.label.localeCompare(y.label, "ar")),
+    [arcana],
+  );
+
+  const addPiece = (talentId: string | null) => {
+    if (!talentId) return;
+    setPage((current) => ({
+      ...current,
+      picks: { ...current.picks, [talentId]: Math.min(PAGE_CAP, (current.picks[talentId] ?? 0) + 1) },
+    }));
+  };
+
+  const changePiece = (talentId: string, delta: number) => {
+    setPage((current) => {
+      const next = { ...current.picks };
+      const value = (next[talentId] ?? 0) + delta;
+      if (value <= 0) delete next[talentId];
+      else next[talentId] = Math.min(PAGE_CAP, value);
+      return { ...current, picks: next };
+    });
+  };
+
+  const compareRows = useMemo(() => {
+    const names = new Set([...totalsA.keys(), ...totalsB.keys()]);
+    return [...names]
+      .map((name) => {
+        const a = totalsA.get(name);
+        const b = totalsB.get(name);
+        return {
+          name,
+          a: a?.value ?? 0,
+          b: b?.value ?? 0,
+          pct: Boolean(a?.pct || b?.pct),
+          delta: (a?.value ?? 0) - (b?.value ?? 0),
+        };
+      })
+      .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+  }, [totalsA, totalsB]);
+
+  const bothPages = totalsA.size > 0 && totalsB.size > 0;
+  const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
+  const activeTotals = side === "a" ? totalsA : totalsB;
+
+  const stepper = (talent: Talent) => {
+    const id = String(talent.id);
+    const count = page.picks[id] ?? 0;
+    return (
+      <View key={id} style={styles.row}>
+        <View style={styles.stepper}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`زيادة ${localizedText(talent.name, "")}`}
+            style={styles.stepButton}
+            onPress={() => changePiece(id, 1)}
+          >
+            <Ionicons name="add" size={15} color={theme.primary} />
+          </TouchableOpacity>
+          <Text style={styles.stepCount}>{arabicDigits(count)}</Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`تقليل ${localizedText(talent.name, "")}`}
+            style={styles.stepButton}
+            onPress={() => changePiece(id, -1)}
+          >
+            <Ionicons name="remove" size={15} color={theme.textSecondary} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.rowText}>
+          <Text style={styles.rowName} numberOfLines={1}>
+            {localizedText(talent.name, "أركانا")}
+          </Text>
+          <Text style={styles.rowMeta} numberOfLines={2}>
+            {`${COLOR_LABEL[talent.arcana_color ?? ""] ?? ""} · ${localizedText(talent.benefits, "")}`}
+          </Text>
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <ScreenContainer bare>
+      <CustomHeader title="حاسبة الأركانا" canGoBack />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.sideRow}>
+          {(["a", "b"] as const).map((key) => {
+            const active = side === key;
+            return (
+              <TouchableOpacity
+                key={key}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={key === "a" ? "صفحة أ" : "صفحة ب"}
+                onPress={() => setSide(key)}
+                style={[
+                  styles.sideChip,
+                  active && { backgroundColor: theme.selectedFill, borderColor: theme.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.sideChipText,
+                    { color: active ? theme.onSelectedFill : theme.textSecondary },
+                  ]}
+                >
+                  {key === "a" ? "صفحة أ" : "صفحة ب"}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+          <View style={styles.capBox}>
+            <Text style={styles.capText}>
+              {`القطع ${arabicDigits(usedPieces)} من ${arabicDigits(PAGE_CAP)}`}
+            </Text>
+          </View>
+        </View>
+
+        {/* البيكر بيقرا أول عنصر، فبيتفتح بس لما الداتا توصل. */}
+        {emblemItems.length > 0 ? (
+          <CustomPicker
+            placeholder="اختار الشعار"
+            modalTitle="اختار الشعار"
+            items={emblemItems}
+            selectedValue={page.emblemId}
+            onValueChange={(value) => setPage((current) => ({ ...current, emblemId: value }))}
+          />
+        ) : (
+          <Text style={styles.empty}>بنجيب الشعارات…</Text>
+        )}
+
+        {usedPieces > PAGE_CAP ? (
+          <Text style={styles.wasted}>
+            {`${arabicDigits(usedPieces - PAGE_CAP)} قطعة زيادة فوق الحد — الباقي فاقد.`}
+          </Text>
+        ) : null}
+
+        <SectionHead title="قطع الأركانا" />
+        {Object.keys(page.picks).length > 0 ? (
+          <View style={styles.card}>
+            {Object.keys(page.picks)
+              .map((id) => arcanaById.get(id))
+              .filter((talent): talent is Talent => Boolean(talent))
+              .map(stepper)}
+          </View>
+        ) : (
+          <Text style={styles.empty}>مفيش قطع لسه — ضيف أركانا من تحت.</Text>
+        )}
+
+        {arcanaItems.length > 0 ? (
+          <CustomPicker
+            placeholder="أضف أركانا"
+            modalTitle="أضف أركانا"
+            items={arcanaItems}
+            selectedValue={null}
+            onValueChange={addPiece}
+          />
+        ) : null}
+
+        <SectionHead title={side === "a" ? "مجاميع صفحة أ" : "مجاميع صفحة ب"} />
+        {activeTotals.size > 0 ? (
+          <View style={styles.card}>
+            {[...activeTotals.entries()].map(([name, stat]) => (
+              <View key={name} style={styles.totalRow}>
+                <Text style={styles.totalValue}>{formatStat(stat)}</Text>
+                <Text style={styles.totalName}>{name}</Text>
+              </View>
+            ))}
+            {emblem ? (
+              <Text style={styles.sourceLine}>
+                {`الشعار: ${localizedText(emblem.name, "")} · ${arabicDigits((emblem.attributes ?? []).length)} سمة من بياناته`}
+              </Text>
+            ) : null}
+          </View>
+        ) : (
+          <Text style={styles.empty}>اختار شعار أو ضيف قطع عشان تطلع مجاميع.</Text>
+        )}
+
+        {bothPages ? (
+          <>
+            <SectionHead title="أ قدام ب" />
+            <View style={styles.card}>
+              {compareRows.map((row) => (
+                <View key={row.name} style={styles.compareRow}>
+                  <Text style={styles.compareName} numberOfLines={1}>
+                    {row.name}
+                  </Text>
+                  <View style={styles.compareValues}>
+                    <Text style={styles.compareValue}>
+                      {`أ ${arabicDigits(Math.round(row.a * 10) / 10)}${row.pct ? "%" : ""}`}
+                    </Text>
+                    <Text style={styles.compareValue}>
+                      {`ب ${arabicDigits(Math.round(row.b * 10) / 10)}${row.pct ? "%" : ""}`}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.compareDelta,
+                        { color: row.delta === 0 ? theme.textMuted : theme.primary },
+                      ]}
+                    >
+                      {row.delta === 0
+                        ? "زي بعض"
+                        : `${row.delta > 0 ? "أ أعلى" : "ب أعلى"} ${arabicDigits(Math.abs(Math.round(row.delta * 10) / 10))}${row.pct ? "%" : ""}`}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        <Text style={styles.honest}>
+          {`الحد ${arabicDigits(PAGE_CAP)} قطع هو «العدد المقترح» المسجّل في بيانات الأركانا، والمجاميع = سمة الشعار + (قيمة القطعة × عددها).`}
+        </Text>
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
+
+const createStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      paddingHorizontal: SPACING.md + 2,
+      paddingTop: SPACING.xs,
+      paddingBottom: SPACING.xxxl,
+      gap: SPACING.sm,
+    },
+    sideRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    sideChip: {
+      flex: 1,
+      minHeight: 38,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    sideChipText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, writingDirection: "rtl" },
+    capBox: {
+      minHeight: 38,
+      paddingHorizontal: SPACING.sm + 2,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.goldWash,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    capText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    wasted: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label,
+      color: theme.error,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    card: {
+      borderRadius: RADIUS.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      overflow: "hidden",
+    },
+    row: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm + 2,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      minHeight: 56,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.goldHairline,
+    },
+    rowText: { flex: 1, alignItems: "flex-end" },
+    rowName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    rowMeta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption + 1,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 2,
+      lineHeight: 16,
+    },
+    stepper: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
+    stepButton: {
+      width: 36,
+      height: 36,
+      borderRadius: RADIUS.sm,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    stepCount: {
+      minWidth: 22,
+      textAlign: "center",
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+    },
+    totalRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm - 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.goldHairline,
+    },
+    totalName: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      flex: 1,
+    },
+    totalValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    sourceLine: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption + 1,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      padding: SPACING.sm,
+    },
+    compareRow: {
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm - 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.goldHairline,
+      gap: 4,
+    },
+    compareName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    compareValues: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    compareValue: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
+    compareDelta: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, writingDirection: "rtl" },
+    empty: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      lineHeight: 20,
+      paddingHorizontal: SPACING.xs,
+    },
+    honest: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption + 1,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+      lineHeight: 18,
+    },
+  });

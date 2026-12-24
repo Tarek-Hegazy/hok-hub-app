@@ -16,13 +16,13 @@ import {
   ActivityIndicator,
   Image,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LANE_ART } from "../../lib/laneIcons";
 import { useDispatch, useSelector } from "react-redux";
 
-import { AppNavigationProp } from "../../navigation/types";
+import { AppNavigationProp, RootStackParamList } from "../../navigation/types";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
@@ -66,7 +66,9 @@ export default function CounterPickerScreen() {
   const mySlots = teams.mine;
   const teamsRef = useRef(teams);
   teamsRef.current = teams;
-  const [mode, setMode] = useState<"one" | "two">("one");
+  // المدخل من تاب «الأدوات» بيحدد الوضع: كونتر التيم (one) ولا المواجهة (two).
+  const route = useRoute<RouteProp<RootStackParamList, "Counter">>();
+  const [mode, setMode] = useState<"one" | "two">(route.params?.mode ?? "one");
   const [side, setSide] = useState<"mine" | "enemy">("mine");
   // الجهة النشطة في ref كمان عشان الضغطة تستخدم آخر قيمة فورًا، مش قيمة render قديمة.
   const sideRef = useRef<"mine" | "enemy">("mine");

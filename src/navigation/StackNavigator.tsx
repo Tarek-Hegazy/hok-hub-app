@@ -69,6 +69,11 @@ import ExploreMoreScreen from "../screens/ExploreMoreScreen";
 import CounterPickerScreen from "../screens/counter/CounterPickerScreen";
 import CounterResultsScreen from "../screens/counter/CounterResultsScreen";
 import CounterVersusScreen from "../screens/counter/CounterVersusScreen";
+import HeroCounterScreen from "../screens/counter/HeroCounterScreen";
+import EquipmentCounterScreen from "../screens/counter/EquipmentCounterScreen";
+import EmblemCalculatorScreen from "../screens/emblems/EmblemCalculatorScreen";
+import StoreScreen from "../screens/StoreScreen";
+import PatchArchiveScreen from "../screens/PatchArchiveScreen";
 import LiveTournamentScreen from "../screens/LiveTournamentScreen";
 import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
@@ -354,6 +359,28 @@ export default function StackNavigator() {
             component={CounterVersusScreen}
             options={{ headerShown: false }}
           />
+          <Stack.Screen
+            name="HeroCounter"
+            component={HeroCounterScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="EquipmentCounter"
+            component={EquipmentCounterScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="EmblemCalculator"
+            component={EmblemCalculatorScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="PatchArchive"
+            component={PatchArchiveScreen}
+            options={{ headerShown: false }}
+          />
+          {/* صفحة الشحن بقت شاشة في الستاك: بتتفتح من صف «شحن» في «عرض المزيد». */}
+          <Stack.Screen name="Store" component={StoreScreen} options={{ headerShown: false }} />
           <Stack.Screen name="AdminPosts" options={{ headerShown: false }}>
             {() => (
               <AdminRouteGuard permissionKey="posts.moderate">

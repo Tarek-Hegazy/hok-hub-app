@@ -13,7 +13,8 @@ export type OnboardingNavigationProp = NativeStackNavigationProp<OnboardingStack
 export type AppTabParamList = {
   الرئيسية: undefined;
   Community: { eventId?: string } | undefined;
-  الشحن: undefined;
+  /** تاب «الأدوات»: مداخل أدوات المحترفين. الشحن بقى صف في «عرض المزيد». */
+  الأدوات: undefined;
   الفرق: undefined;
   الحساب: undefined;
 };
@@ -51,9 +52,20 @@ export type RootStackParamList = {
   HeroGuide: { guideId: string; heroId: string };
   NotificationsSettings: undefined;
   AdminPush: undefined;
-  BuildCompare: undefined;
+  /** الشاشة نفسها فيها تابين (مقارنة / محاكي)، والمدخل بيفتح على التاب المطلوب. */
+  BuildCompare: { initialTab?: "compare" | "sim" } | undefined;
+  /** صفحة الشحن — بقت شاشة في الستاك، بتتفتح من صف «شحن» في استكشف المزيد. */
+  Store: undefined;
+  /** كونتر الهيرو: بطل واحد، مين يغلبه. */
+  HeroCounter: { heroId?: string } | undefined;
+  /** كونتر المعدات: بيلد داخل، إيه اللي يكسر أرقامه. */
+  EquipmentCounter: { heroId?: string } | undefined;
+  /** حاسبة الأركانا: صفحة أركانا كاملة بمجاميعها وفاقدها. */
+  EmblemCalculator: undefined;
+  /** أرشيف الباتشات: كل المواسم من ملفات الموقع. */
+  PatchArchive: undefined;
   /** «المواجهات»: اختيار فريق الخصم (خمس مسارات). */
-  Counter: undefined;
+  Counter: { mode?: "one" | "two" } | undefined;
   /** نتيجة المواجهة: بتستقبل أبطال التشكيلة بترتيب المسارات. */
   CounterResults: { heroIds: string[] };
   CounterVersus: { myIds: string[]; enemyIds: string[] };

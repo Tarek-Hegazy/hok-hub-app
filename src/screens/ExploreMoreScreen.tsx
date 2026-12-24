@@ -84,6 +84,13 @@ const EXPLORE_ART: Record<string, ImageSourcePropType> = {
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
   counter: require("../assets/images/cards/counter.webp"),
+  // «شحن»: لحد ما طارق يبعت صورة الكارت، بنستخدم فن الأكواد الموجود
+  // (نفس عيلة الكروت) — مش صورة جديدة ومش اختراع.
+  store: require("../assets/images/cards/codes.webp"),
+  // تير ليست وأكواد الاسترداد نزلوا من الرئيسية لأرشيف «عرض المزيد».
+  tier: require("../assets/images/cards/tier.jpg"),
+  codes: require("../assets/images/cards/codes.webp"),
+  patches: require("../assets/images/cards/season.jpg"),
 };
 
 const HOME_SECTIONS_CACHE_KEY = "home:sections";

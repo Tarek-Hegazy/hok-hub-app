@@ -5,7 +5,7 @@ import CommunityScreen from "../screens/CommunityScreen"; // <-- ضيف السط
 import ChatScreen from "../screens/TeamsScreen"; // <-- وضيف السطر ده
 import ProfileScreen from "../screens/ProfileScreen";
 import CustomTabBar from "./CustomTabBar"; // <-- 1. استيراد المكون الجديد
-import StoreScreen from "../screens/StoreScreen";
+import ToolsScreen from "../screens/ToolsScreen";
 import { AppTabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -18,7 +18,7 @@ export default function TabNavigator() {
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="الرئيسية" component={HomeScreen} />
-      <Tab.Screen name="الشحن" component={StoreScreen} />
+      <Tab.Screen name="الأدوات" component={ToolsScreen} />
       <Tab.Screen name="Community" component={CommunityScreen} />
       <Tab.Screen name="الفرق" component={ChatScreen} />
       <Tab.Screen name="الحساب" component={ProfileScreen} />
