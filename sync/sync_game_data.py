@@ -1099,6 +1099,57 @@ class Sync:
             "inDbNotInSource": unmatched_db,
         }
 
+    # -- أسماء الوصفة -------------------------------------------------------
+    def sync_recipe_components(self) -> Dict[str, Any]:
+        """اسْم المعدة عربي واحد في كل مكان.
+
+        قسم «الوصفة» في شاشة المعدة بيقرا من جدول `recipe_components`، مش من
+        صفوف `equipment`. فلو الاسمين اختلفوا، نفس المعدة بتظهر باسمين. المعدة
+        في `equipment` هي المرجع، وده بيمرّر الاسم العربي (والأيقونة والوصف لو
+        موجودين عند المعدة) على صف الوصفة المشترك. بيشتغل كل سحب، فإعادة
+        التسمية بعد كده بتوصل للمكانين.
+        """
+        db_rows = self.read_table("equipment", "id,name,image_url,short_description")
+        components = self.read_table(
+            "recipe_components", "id,name,image_url,short_description,attributes"
+        )
+        if not components:
+            return {"checked": 0, "updated": 0, "changes": []}
+        by_id = {row["id"]: row for row in db_rows}
+        updates: List[Dict[str, Any]] = []
+        changes_log: List[Dict[str, str]] = []
+
+        for component in components:
+            item = by_id.get(component["id"])
+            if not item:
+                continue
+            changes: Dict[str, Any] = {}
+            item_name = item.get("name") or {}
+            component_name = dict(component.get("name") or {})
+            if item_name.get("ar") and component_name.get("ar") != item_name["ar"]:
+                component_name["ar"] = item_name["ar"]
+                if not component_name.get("en") and item_name.get("en"):
+                    component_name["en"] = item_name["en"]
+                changes["name"] = component_name
+                changes_log.append(
+                    {
+                        "id": component["id"],
+                        "from": (component.get("name") or {}).get("ar") or "",
+                        "to": item_name["ar"],
+                    }
+                )
+            if item.get("image_url") and component.get("image_url") != item["image_url"]:
+                changes["image_url"] = item["image_url"]
+            if item.get("short_description") and component.get("short_description") != item["short_description"]:
+                changes["short_description"] = item["short_description"]
+            if changes:
+                updates.append({"id": component["id"], "changes": changes})
+
+        for entry in updates:
+            self.update_row("recipe_components", entry["id"], entry["changes"])
+
+        return {"checked": len(components), "updated": len(updates), "changes": changes_log}
+
     # -- السجل -------------------------------------------------------------
     def log_run(self, ok: bool, details: Dict[str, Any], started_at: str, found: int, added: int) -> None:
         """تسجيل كل تشغيل — حتى وضع الفحص، عشان لوحة الأدمن تشوفه."""
@@ -1208,6 +1259,21 @@ def main() -> int:
             print(f"  في القاعدة ومش في المصدر (مش بيتلمس): {result['inDbNotInSource']}")
         if pending:
             print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
+
+    # أسماء قسم الوصفة بتتظبط على اسم المعدة بعد ما المعدات تتكتب.
+    try:
+        recipe_result = sync.sync_recipe_components()
+        details["recipeComponents"] = recipe_result
+        print(
+            f"\n=== وصفة المعدات ===\nمتطابق: {recipe_result['checked']} | "
+            f"اتظبط: {recipe_result['updated']}"
+        )
+        for change in recipe_result["changes"][:8]:
+            print(f"  {change['id']}: {change['from']} → {change['to']}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ وصفة المعدات: {exc}")
+        details["recipeComponents"] = {"error": str(exc)}
+        status = 1
 
     details["apply"] = apply
     if not args.no_log:
