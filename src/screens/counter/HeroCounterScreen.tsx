@@ -156,6 +156,17 @@ export default function HeroCounterScreen() {
         .filter((hero): hero is Hero => Boolean(hero)),
     [selected, byId],
   );
+  // الشركاء: من عمود partnerHeroIds بس (مصدره HoK Camp) — مفيش أي مصدر تاني
+  // بيعدّله، والقايمة بتتعرض زي ما هي في الداتا.
+  const partners = useMemo(() => {
+    const ids = selected?.partnerHeroIds ?? [];
+    if (!selected || ids.length === 0) return [] as Hero[];
+    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
+    return ids
+      .map((id) => byId.get(String(id)))
+      .filter((hero): hero is Hero => Boolean(hero));
+  }, [selected, source]);
+
 
   const loading = !pool && heroes.length === 0;
 
@@ -236,6 +247,30 @@ export default function HeroCounterScreen() {
               <View style={styles.card}>{beaten.map((hero) => row(hero, "bad"))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
+            )}
+
+            <SectionHead title={`شركاء (${arabicDigits(partners.length)})`} />
+            {partners.length > 0 ? (
+              <View style={styles.card}>
+                {partners.map((partner) => (
+                  <View key={`partner-${partner.id}`} style={styles.row}>
+                    <ImageWithFallback uri={partner.image_url} style={styles.portrait} />
+                    <View style={styles.rowText}>
+                      <HeroName
+                        hero={partner}
+                        style={styles.rowName}
+                        enStyle={styles.rowNameEn}
+                        numberOfLines={1}
+                      />
+                      <Text style={styles.rowMeta} numberOfLines={1}>
+                        {[heroLane(partner), heroRole(partner)].filter(Boolean).join(" · ")}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.empty}>مفيش شركاء مسجّلين لـ{heroName(selected)} في الداتا.</Text>
             )}
 
             {notes && notes.weaknesses.length > 0 ? (
