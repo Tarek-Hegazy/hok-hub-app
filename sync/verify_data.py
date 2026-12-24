@@ -99,10 +99,14 @@ def compare_items(db_rows: List[Dict[str, Any]]) -> Tuple[List[str], List[str], 
             problems.append(f"معدة في المصدر ومش في القاعدة: {entry['name_en']}")
             continue
         matched += 1
-        compare_row(
-            entry["name_en"], row, entry["gold"], game.parse_attributes(entry["description"]), "المصدر"
-        )
         other = secondary_by_name.get(key)
+        # نفس اللي السحب بيكتبه: إحصاءات المصدر الأول + اللي التاني بيقوله
+        # وهو ساكت عنه.
+        wanted = game.merge_source_attributes(
+            game.parse_attributes(entry["description"]),
+            game.parse_attributes(other["description"]) if other else None,
+        )
+        compare_row(entry["name_en"], row, entry["gold"], wanted, "المصدر")
         if other:
             mine = stat_map(game.parse_attributes(entry["description"]))
             theirs = stat_map(game.parse_attributes(other["description"]))

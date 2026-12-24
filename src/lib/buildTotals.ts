@@ -41,14 +41,24 @@ export const itemCategories = (field: unknown): string[] => {
     .map((entry) => (entry as { ar: string }).ar);
 };
 
+export type StatTotal = {
+  /** مجموع النسبة المئوية (أو الرقم الثابت لو السمة ثابتة بس). */
+  value: number;
+  pct: boolean;
+  /** الجزء الثابت لما السمة ليها الجزئين: البوت بيضيف +50 سرعة حركة ثابتة،
+   * ومعدة تانية بتضيف +7.5%. خلطهم في رقم واحد كان بيطلّع «65%» بدل «50 + 7.5%». */
+  flat?: number;
+};
+
 export type Totals = {
-  map: Map<string, { value: number; pct: boolean }>;
+  map: Map<string, StatTotal>;
   cost: number;
 };
 
-/** مجاميع البيلد: خريطة سمة → (قيمة، نسبة؟) + إجمالي الذهب. */
+/** مجاميع البيلد: خريطة سمة → (قيمة، نسبة؟، ثابت؟) + إجمالي الذهب. */
 export function computeBuildTotals(build: (BuildItem | null)[]): Totals {
-  const map = new Map<string, { value: number; pct: boolean }>();
+  const flat = new Map<string, number>();
+  const pct = new Map<string, number>();
   let cost = 0;
   build.forEach((item) => {
     if (!item) return;
@@ -57,18 +67,32 @@ export function computeBuildTotals(build: (BuildItem | null)[]): Totals {
       const name = displayAttributeName(localized(attr.name));
       const raw = String(attr.value || "");
       const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
-      const cur = map.get(name) || { value: 0, pct: raw.includes("%") };
-      cur.value += num;
-      map.set(name, cur);
+      if (raw.includes("%")) pct.set(name, (pct.get(name) || 0) + num);
+      else flat.set(name, (flat.get(name) || 0) + num);
     });
+  });
+
+  const map = new Map<string, StatTotal>();
+  const names = new Set([...flat.keys(), ...pct.keys()]);
+  names.forEach((name) => {
+    const flatValue = flat.get(name) || 0;
+    const pctValue = pct.get(name);
+    if (pctValue === undefined) {
+      map.set(name, { value: flatValue, pct: false });
+    } else if (!flatValue) {
+      map.set(name, { value: pctValue, pct: true });
+    } else {
+      map.set(name, { value: pctValue, pct: true, flat: flatValue });
+    }
   });
   return { map, cost };
 }
 
 /** قيمة سمة في نص واحد، زي ما شاشة المقارنة بتعرضها. */
-export function formatStat(v?: { value: number; pct: boolean }): string {
+export function formatStat(v?: StatTotal): string {
   if (!v) return "0";
-  return `${v.value}${v.pct ? "%" : ""}`;
+  const main = `${v.value}${v.pct ? "%" : ""}`;
+  return v.flat ? `${v.flat} + ${main}` : main;
 }
 
 /**

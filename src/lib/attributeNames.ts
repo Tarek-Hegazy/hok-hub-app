@@ -38,6 +38,13 @@ const MAP: Record<string, string> = {
   "Magical Lifesteal": "سرقة الحياة السحرية",
   Resistance: "مقاومة",
   "Max HP": "الصحة القصوى",
+  "Max Health": "الصحة القصوى",
+  "Max Mana": "المانا القصوى",
+  "Health Regen": "استعادة الصحة",
+  "Cooldown Reduction": "تقليل وقت التهدئة",
+  "Critical Rate": "معدل الضربة الحرجة",
+  "Physical Lifesteal": "سرقة الحياة الجسدية",
+  "Magical Lifesteal": "سرقة الحياة السحرية",
   "Max Mana": "المانا القصوى",
   "Mana Regeneration": "استعادة المانا",
 };

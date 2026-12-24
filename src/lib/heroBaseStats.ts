@@ -221,7 +221,13 @@ const ITEM_ATTR_TO_STAT: { match: RegExp; key: string; percent?: boolean }[] = [
  * 370 مثلًا)، فالنسبة مش بتتجمع على الرقم — بتتعرض كمجموع لوحده زي ما المصدر
  * بيعمل، لأن القيمة اللي النسبة بتتقاس عليها بتتغير بالليفل والمعدات.
  */
-const PERCENT_DELTA_ONLY = new Set(["movementSpeed"]);
+const PERCENT_DELTA_ONLY = new Set<string>();
+
+/** نسبة على سمة ليها أساس ثابت (سرعة الحركة): بتتعرض في سطر مستقل. */
+const PERCENT_ROW_KEYS: Record<string, string> = { movementSpeed: "movementSpeedPct" };
+const PERCENT_ROW_META: Record<string, { label: string }> = {
+  movementSpeedPct: { label: "سرعة الحركة %" },
+};
 
 /** ستات مالهاش سطر أساسي في الداتا لكن المعدات بتضيف عليها (معدل الحرجة = 0%). */
 const EXTRA_STAT_ROWS: Record<string, { label: string; percent?: boolean }> = {
@@ -244,11 +250,20 @@ export function applyItemsToHero(
 ): HeroWithItemsRow[] {
   const itemTotals = computeBuildTotals(build).map;
   // بنلف على خريطة سمات المعدات بالعربي ونحوّلها لمفاتيح ستات البطل.
+  // الجزء الثابت بيتجمع على ستات البطل، والجزء النسبة بيتعرض في سطر لوحده —
+  // خلطهم كان بيخلي البوت (+50 سرعة حركة) يتجمع كأنه 50%.
   const deltas = new Map<string, number>();
+  const percentDeltas = new Map<string, number>();
   itemTotals.forEach((value, label) => {
     const rule = ITEM_ATTR_TO_STAT.find((r) => r.match.test(label));
     if (!rule) return;
-    deltas.set(rule.key, (deltas.get(rule.key) || 0) + value.value);
+    const flatPart = value.flat ?? (value.pct ? 0 : value.value);
+    const pctPart = value.pct ? value.value : 0;
+    if (flatPart) deltas.set(rule.key, (deltas.get(rule.key) || 0) + flatPart);
+    if (pctPart) {
+      const key = PERCENT_ROW_KEYS[rule.key] ?? rule.key;
+      percentDeltas.set(key, (percentDeltas.get(key) || 0) + pctPart);
+    }
   });
 
   const rows: HeroWithItemsRow[] = stats.rows.map((row) => {
@@ -264,6 +279,20 @@ export function applyItemsToHero(
 
   // سمة زي معدل الحرجة مالهاش سطر أساسي في الداتا (أساسها صفر)، فبنطلّع لها
   // سطر لما المعدات تضيف عليها، عشان كل زيادة تبقى ظاهرة في السطر الصح.
+  // سطور النسب (سرعة الحركة %) — رقم لوحده، مش متجمع على الأساس الثابت.
+  Object.entries(PERCENT_ROW_META).forEach(([key, meta]) => {
+    const delta = percentDeltas.get(key) || 0;
+    if (!delta) return;
+    rows.push({
+      key,
+      label: meta.label,
+      base: 0,
+      itemsDelta: delta,
+      total: delta,
+      percent: true,
+    } as HeroWithItemsRow);
+  });
+
   const known = new Set(stats.rows.map((row) => row.key));
   Object.entries(EXTRA_STAT_ROWS).forEach(([key, meta]) => {
     if (known.has(key)) return;

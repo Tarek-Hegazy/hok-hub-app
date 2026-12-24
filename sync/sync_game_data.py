@@ -141,6 +141,27 @@ CN_STAT_TOKENS = {
     "Magical Lifesteal": ("法术吸血",),
 }
 
+# الاسم العربي لكل سمة موحّدة. بيتكتب مع كل سمة في القاعدة، عشان الصف يبقى
+# مقروء من غير كود، وعشان كل الشاشات تجمّع بنفس المفتاح: سمة واحدة = مفتاح واحد.
+CANONICAL_STATS_AR = {
+    "Max Health": "الصحة القصوى",
+    "Max Mana": "المانا القصوى",
+    "Physical Attack": "هجوم جسدي",
+    "Magical Attack": "هجوم سحري",
+    "Physical Defense": "دفاع جسدي",
+    "Magical Defense": "دفاع سحري",
+    "Attack Speed": "سرعة الهجوم",
+    "Movement Speed": "سرعة الحركة",
+    "Cooldown Reduction": "تقليل وقت التهدئة",
+    "Critical Rate": "معدل الضربة الحرجة",
+    "Physical Lifesteal": "سرقة الحياة الجسدية",
+    "Magical Lifesteal": "سرقة الحياة السحرية",
+    "Lifesteal": "سرقة الحياة",
+    "Resistance": "مقاومة",
+    "Mana Regeneration": "استعادة المانا",
+    "Health Regen": "استعادة الصحة",
+}
+
 HERO_ALIASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_aliases.json")
 
 # نوع المعدة في المصدر ← فئة التطبيق. القيم دي بتتعلم من الصفوف المطابقة
@@ -524,18 +545,26 @@ def merge_attributes(
     for attr in desired:
         label = attr["name"]["en"]
         name: Dict[str, str] = {"en": label}
-        if label in arabic:
-            name["ar"] = arabic[label]
+        # الاسم العربي الموحّد هو اللي بيتكتب، مش صيغة الصف القديمة: سمة واحدة
+        # بمفتاح واحد في كل الشاشات («Max Health» و«الصحة القصوى» كانوا سطرين
+        # في المجاميع).
+        arabic_label = CANONICAL_STATS_AR.get(label) or arabic.get(label)
+        if arabic_label:
+            name["ar"] = arabic_label
         merged.append({"name": name, "value": attr["value"]})
 
-    def signature(seq: Any) -> List[Tuple[str, str]]:
+    def signature(seq: Any) -> List[Tuple[str, str, str]]:
         out = []
         for attr in seq or []:
             if not isinstance(attr, dict):
                 continue
             name = attr.get("name")
-            label = canonical_stat((name or {}).get("en") or (name or {}).get("ar") or "") if isinstance(name, dict) else ""
-            out.append((label, str(attr.get("value") or "")))
+            if isinstance(name, dict):
+                label = canonical_stat(name.get("en") or name.get("ar") or "")
+                arabic_value = str(name.get("ar") or "")
+            else:
+                label, arabic_value = canonical_stat(str(name or "")), ""
+            out.append((label, str(attr.get("value") or ""), arabic_value))
         return out
 
     if signature(current) == signature(merged):
@@ -687,7 +716,19 @@ def parse_attributes(description: Optional[str]) -> Optional[List[Dict[str, Any]
     """
     if not description:
         return None
-    first_line = description.strip().splitlines()[0]
+    attributes: List[Dict[str, Any]] = []
+    # سطر الإحصاءات ممكن يكون أكتر من سطر (المصدر بيكتب «PATK +35» وبعده
+    # «CDR +7.5%»)، وأول سطر مافيهوش أرقام = بداية الوصف مش إحصاءات.
+    for line in description.strip().splitlines():
+        parsed_line = _parse_stat_line(line.strip())
+        if not parsed_line:
+            break
+        attributes.extend(parsed_line)
+    return attributes or None
+
+
+def _parse_stat_line(first_line: str) -> List[Dict[str, Any]]:
+    """إحصاءات سطر واحد. فاضي = السطر ده مش إحصاءات."""
     attributes: List[Dict[str, Any]] = []
     for match in STAT_RE.finditer(first_line):
         label = canonical_stat(match.group(1).strip(" ,"))
@@ -702,7 +743,7 @@ def parse_attributes(description: Optional[str]) -> Optional[List[Dict[str, Any]
             if not label or not value or not any(ch.isdigit() for ch in value):
                 continue
             attributes.append({"name": {"en": label}, "value": value})
-    return attributes or None
+    return attributes
 
 
 def parse_passives(passives: Optional[List[str]]) -> Optional[List[Dict[str, Any]]]:
@@ -966,6 +1007,26 @@ def merge_localized(current: Any, english: Optional[str]) -> Optional[Dict[str, 
     if current is None:
         return {"en": english}
     return None
+
+
+def merge_source_attributes(
+    primary: Optional[List[Dict[str, Any]]], secondary: Optional[List[Dict[str, Any]]]
+) -> Optional[List[Dict[str, Any]]]:
+    """إحصاءات المصدر الأساسي + اللي المصدر التاني بيقوله وهو ساكت عنه.
+
+    المصدر الأول بيكتب اسم السمة من غير رقم في 14 معدة («Attack Speed»
+    لوحدها)، وبيسيب إحصاءات سطرها التاني في كام معدة. القيمة اللي المصدر
+    الأول بيقولها هي اللي بتتكتب، والتاني بيكمّل الناقص بس — مش بيغلب.
+    """
+    if not primary and not secondary:
+        return None
+    out = [dict(attr) for attr in (primary or [])]
+    known = {attr["name"]["en"] for attr in out}
+    for attr in secondary or []:
+        if attr["name"]["en"] not in known:
+            out.append(dict(attr))
+            known.add(attr["name"]["en"])
+    return out or None
 
 
 def unknown_stat_labels(rows: List[Dict[str, Any]]) -> List[str]:
@@ -1320,7 +1381,10 @@ class Sync:
 
     # -- المعدات -----------------------------------------------------------
     def hubgame_extras(
-        self, existing: List[Dict[str, Any]], db_rows: List[Dict[str, Any]]
+        self,
+        existing: List[Dict[str, Any]],
+        db_rows: List[Dict[str, Any]],
+        rows: Optional[List[Dict[str, Any]]] = None,
     ) -> List[Dict[str, Any]]:
         """معدات hub-game اللي المصدر الأول ناقصها — بمعرّف لعبة حقيقي.
 
@@ -1329,7 +1393,8 @@ class Sync:
         id اللعبة من الكتالوج الرسمي بالسعر + بصمة السمات؛ اللي مابيتطابقش
         بيتسجل في التقرير بدل ما يدخل بمعرّف مخترع.
         """
-        rows = fetch_hubgame_items()
+        if rows is None:
+            rows = fetch_hubgame_items()
         if not rows:
             return []
         # المقارنة مع قايمة المصدر (بعد الملحقات) بس — مش مع القاعدة. عشان
@@ -1398,7 +1463,11 @@ class Sync:
         translated: List[Dict[str, str]] = []
         needs_translation: List[str] = []
 
-        extras = self.hubgame_extras(source_rows, db_rows)
+        hub_rows = fetch_hubgame_items()
+        hub_attributes = {
+            norm_name(row["name_en"]): parse_attributes(row["description"]) for row in hub_rows
+        }
+        extras = self.hubgame_extras(source_rows, db_rows, hub_rows)
         if extras:
             source_rows = source_rows + extras
 
@@ -1440,7 +1509,10 @@ class Sync:
                         "image_url": source["icon"],
                         "item_level": str(source["level"]) if source["level"] is not None else None,
                         "category": [category] if category else None,
-                        "attributes": parse_attributes(source["description"]),
+                        "attributes": merge_source_attributes(
+                            parse_attributes(source["description"]),
+                            hub_attributes.get(norm_name(source["name_en"])),
+                        ),
                         "passives": parse_passives(source["passives"]),
                         "source_description": (source["description"] or "").strip() or None,
                         # الصف بيظهر أول ما يبقى له اسم عربي. لو القاموس
@@ -1461,7 +1533,11 @@ class Sync:
             claimed.add(id(row))
             # البصمة مطابقة = مفيش كتابة. بس لو الصف لسه من غير اسم عربي
             # (اتضاف قبل ما القاموس يغطيه) بنكمّل عشان الترجمة تتطبق عليه.
-            desired_attributes = parse_attributes(source["description"])
+            # إحصاءات المصدر الأول + اللي المصدر التاني بيقوله وهو ساكت عنه.
+            desired_attributes = merge_source_attributes(
+                parse_attributes(source["description"]),
+                hub_attributes.get(norm_name(source["name_en"])),
+            )
             merged_attributes = merge_attributes(row.get("attributes"), desired_attributes)
             price_wrong = source["gold"] is not None and row.get("cost") != source["gold"]
             if (
