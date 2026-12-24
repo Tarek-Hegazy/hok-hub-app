@@ -34,7 +34,7 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import PageHeader from "../../components/shared/PageHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import { COUNTER_LANES, arabicDigits, heroLane, heroName, heroRole } from "../../lib/heroMatchups";
+import { arabicDigits, heroName, heroRole } from "../../lib/heroMatchups";
 import { supabase } from "../../lib/supabaseClient";
 import { applyItemsToHero, readHeroBaseStats, HeroStatsResult } from "../../lib/heroBaseStats";
 import {
@@ -66,7 +66,50 @@ const styles = {
   },
 };
 
-export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
+// زرار إعادة المحاولة: نفس شكل Retry اللي في LoadErrorState المشترك، لكن
+// نسخة مدمجة تنفع جوه مودال البيكر (مش شاشة كاملة).
+function RetryButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const { theme } = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={{
+        flexDirection: "row-reverse",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+        minHeight: 40,
+        paddingHorizontal: SPACING.md,
+        borderRadius: RADIUS.md,
+        borderWidth: BORDER.hairline,
+        borderColor: theme.primary,
+        backgroundColor: theme.primaryFill,
+      }}
+    >
+      <Ionicons name="refresh-outline" size={16} color={theme.onPrimaryFill} />
+      <Text
+        style={{
+          color: theme.onPrimaryFill,
+          fontFamily: APP_FONT.bold,
+          fontSize: TYPE.label,
+          writingDirection: "rtl",
+        }}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+export default function BuildSimulatorTab({
+  items,
+  onRetryItems,
+}: {
+  items: BuildItem[];
+  onRetryItems?: () => void;
+}) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
@@ -163,11 +206,6 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
       pickCategory ? items.filter((item) => itemCategories(item.category).includes(pickCategory)) : items,
     [items, pickCategory],
   );
-
-  const laneLabel = (h: Hero) => {
-    const key = heroLane(h);
-    return COUNTER_LANES.find((lane) => lane.key === key)?.label ?? "";
-  };
 
   const addItem = useCallback((item: BuildItem, index: number | null) => {
     setBuild((prev) => {
@@ -287,7 +325,7 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
                       writingDirection: "rtl",
                     }}
                   >
-                    {[heroRole(hero), laneLabel(hero)].filter(Boolean).join(" · ")}
+                    {heroRole(hero)}
                   </Text>
                 ) : null}
               </View>
@@ -840,22 +878,29 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
             windowSize={5}
             contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + 16 }}
             ListEmptyComponent={
-              <Text
-                style={{
-                  color: theme.textSecondary,
-                  fontFamily: APP_FONT.regular,
-                  fontSize: TYPE.label,
-                  textAlign: "center",
-                  writingDirection: "rtl",
-                  paddingVertical: SPACING.lg,
-                }}
-              >
-                {search.trim()
-                  ? "مفيش بطل بالاسم ده"
-                  : heroStatus === "loading"
-                    ? "بنحمّل الأبطال…"
-                    : "قايمة الأبطال مش جاية، جرّب تفتح الشاشة تاني"}
-              </Text>
+              <View style={{ alignItems: "center", gap: SPACING.sm, paddingVertical: SPACING.lg }}>
+                <Text
+                  style={{
+                    color: theme.textSecondary,
+                    fontFamily: APP_FONT.regular,
+                    fontSize: TYPE.label,
+                    textAlign: "center",
+                    writingDirection: "rtl",
+                  }}
+                >
+                  {search.trim()
+                    ? "مفيش بطل بالاسم ده"
+                    : heroStatus === "loading"
+                      ? "بنحمّل الأبطال…"
+                      : "قايمة الأبطال مش جاية"}
+                </Text>
+                {!search.trim() && heroStatus !== "loading" ? (
+                  <RetryButton
+                    label="إعادة المحاولة"
+                    onPress={() => void dispatch(fetchHeroes(null))}
+                  />
+                ) : null}
+              </View>
             }
             renderItem={({ item }) => (
               <TouchableOpacity
@@ -957,18 +1002,22 @@ export default function BuildSimulatorTab({ items }: { items: BuildItem[] }) {
             removeClippedSubviews
             contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16 }}
             ListEmptyComponent={
-              <Text
-                style={{
-                  color: theme.textSecondary,
-                  fontFamily: APP_FONT.regular,
-                  fontSize: TYPE.label,
-                  textAlign: "center",
-                  writingDirection: "rtl",
-                  paddingVertical: SPACING.lg,
-                }}
-              >
-                {pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية، جرّب تفتح الشاشة تاني"}
-              </Text>
+              <View style={{ alignItems: "center", gap: SPACING.sm, paddingVertical: SPACING.lg }}>
+                <Text
+                  style={{
+                    color: theme.textSecondary,
+                    fontFamily: APP_FONT.regular,
+                    fontSize: TYPE.label,
+                    textAlign: "center",
+                    writingDirection: "rtl",
+                  }}
+                >
+                  {pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية"}
+                </Text>
+                {!pickCategory && onRetryItems ? (
+                  <RetryButton label="إعادة المحاولة" onPress={onRetryItems} />
+                ) : null}
+              </View>
             }
             renderItem={({ item }) => (
               <TouchableOpacity

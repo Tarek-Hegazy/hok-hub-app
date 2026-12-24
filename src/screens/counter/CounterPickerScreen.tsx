@@ -33,6 +33,7 @@ import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import FilterChipBar from "../../components/shared/FilterChipBar";
+import LoadErrorState from "../../components/shared/LoadErrorState";
 import {
   COUNTER_LANES,
   heroLane,
@@ -325,9 +326,17 @@ export default function CounterPickerScreen() {
       ) : null}
 
       {heroes.length === 0 ? (
-        <View style={styles.loading}>
-          <ActivityIndicator color={theme.primary} />
-        </View>
+        // فشل التحميل كان بيسيب سبينر بيلف للأبد من غير أي إجراء.
+        status === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل الأبطال."
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
+        ) : (
+          <View style={styles.loading}>
+            <ActivityIndicator color={theme.primary} />
+          </View>
+        )
       ) : (
         <FlatList
           style={styles.list}

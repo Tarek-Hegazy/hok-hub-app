@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -101,33 +101,31 @@ export default function BuildCompareScreen() {
   // تابين في نفس الشاشة: المقارنة (اللي كانت موجودة) والمحاكي الجديد.
   const [tab, setTab] = useState<"compare" | "sim">("compare");
 
-  useEffect(() => {
-    // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
-    // البصمة — لو نفسها مابننزّلش حاجة، ولو اتغيّرت بننزّل النسخة الجديدة
-    // كاملة وبنستبدل القديمة (مش بنلمّ عليها).
-    let alive = true;
-    void (async () => {
-      const cached = await readVersionedCache<Item>(CACHE_KEYS.buildCompareItems);
-      if (!alive) return;
-      if (cached?.rows.length) setItems(cached.rows);
-      const result = await refreshVersionedCache<Item>({
-        key: CACHE_KEYS.buildCompareItems,
-        table: "equipment",
-        fetchRows: async () => {
-          const { data } = await supabase
-            .from("equipment")
-            .select("id,name,image_url,cost,attributes,category,passives,short_description");
-          // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
-          return (data as Item[]) || [];
-        },
-      });
-      if (!alive || !result.changed) return;
-      setItems(result.rows);
-    })();
-    return () => {
-      alive = false;
-    };
+  // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
+  // البصمة — لو نفسها مابننزّلش حاجة، ولو اتغيّرت بننزّل النسخة الجديدة
+  // كاملة وبنستبدل القديمة (مش بنلمّ عليها).
+  // دالة قابلة للنداء تاني عشان زرار «إعادة المحاولة» في المحاكي.
+  const loadItems = useCallback(async () => {
+    const cached = await readVersionedCache<Item>(CACHE_KEYS.buildCompareItems);
+    if (cached?.rows.length) setItems(cached.rows);
+    const result = await refreshVersionedCache<Item>({
+      key: CACHE_KEYS.buildCompareItems,
+      table: "equipment",
+      fetchRows: async () => {
+        const { data } = await supabase
+          .from("equipment")
+          .select("id,name,image_url,cost,attributes,category,passives,short_description");
+        // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
+        return (data as Item[]) || [];
+      },
+    });
+    if (!result.changed) return;
+    setItems(result.rows);
   }, []);
+
+  useEffect(() => {
+    void loadItems();
+  }, [loadItems]);
 
   // تسخين صور المعدات مرة واحدة بعد ما الصفوف توصل: البيكر بيفتح بعدها
   // بصور من الكاش بدل ما ينزّل ٢٠٠ صورة في وش المستخدم أول مرة.
@@ -492,7 +490,7 @@ export default function BuildCompareScreen() {
         })}
       </View>
       {tab === "sim" ? (
-        <BuildSimulatorTab items={items} />
+        <BuildSimulatorTab items={items} onRetryItems={() => void loadItems()} />
       ) : (
       <ScrollView
         contentContainerStyle={{
