@@ -1,16 +1,22 @@
 // plugins/withDarkWindowBackground.js
 //
-// الوميض الأبيض عند فتح التطبيق (خصوصًا بعد إعادة التشغيل): أندرويد بيرسم
-// خلفية النافذة (windowBackground) قبل ما شاشة البداية تظهر، ولونها الافتراضي
-// أبيض — فبتلمع لمحة بيضا في الدارك. نفس الكلام على أندرويد ١٢+ اللي بيرسم
-// شاشة بداية من النظام بلون windowSplashScreenBackground.
+// الوميض عند فتح التطبيق: أندرويد بيرسم خلفية النافذة (windowBackground) قبل
+// ما شاشة البداية تظهر، وأندرويد ١٢+ بيرسم شاشة بداية من النظام
+// (windowSplashScreenBackground). لو اللونين ثابتين، الجهاز بيلوّن مرتين:
+// لون من النظام ثم لون التطبيق.
 //
-// الإصلاح: الاتنين بلون خلفية التطبيق (#111111) في ثيم AppTheme. ده تغيير
-// native، فبيتنفّذ وقت الـprebuild/البناء — مش OTA.
+// كانوا #111111 ثابتين — فكانت شاشة البداية سودة على جهاز لايت كمان.
+// دلوقتي بيتحايلوا على نفس اللون اللي إضافة expo-splash-screen بتكتبه:
+//   values/colors.xml        splashscreen_background = #F6F0E4  (لايت)
+//   values-night/colors.xml  splashscreen_background = #111111  (دارك)
+// فاللون بيتبع ثيم الجهاز زي شاشة البداية بالظبط، ومن غير ما اللون يتكرر
+// في مكانين ويتفرّقوا بعد أول تعديل.
+//
+// ده تغيير native — بيتنفّذ وقت الـprebuild/البناء، مش OTA.
 
 const { withAndroidStyles } = require("@expo/config-plugins");
 
-const DARK = "#FF111111";
+const SPLASH_COLOR = "@color/splashscreen_background";
 
 const setItem = (style, name, value) => {
   if (!Array.isArray(style.item)) style.item = [];
@@ -24,9 +30,9 @@ module.exports = function withDarkWindowBackground(config) {
     const styles = cfg.modResults.resources.style ?? [];
     const appTheme = styles.find((style) => style.$?.name === "AppTheme");
     if (!appTheme) return cfg;
-    setItem(appTheme, "android:windowBackground", DARK);
+    setItem(appTheme, "android:windowBackground", SPLASH_COLOR);
     // أندرويد ١٢+ (API 31): شاشة البداية اللي بيرسمها النظام.
-    setItem(appTheme, "android:windowSplashScreenBackground", DARK);
+    setItem(appTheme, "android:windowSplashScreenBackground", SPLASH_COLOR);
     return cfg;
   });
 };
