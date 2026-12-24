@@ -209,6 +209,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminFreeScreen")}
             />
           ) : null}
+          {show("spells.edit") ? (
+            <AdminCard
+              title="تصنيف التعويذات"
+              subtitle="تحديد تصنيف كل تعويذة: هجوم / دفاع / تحكم / دعم"
+              icon="flash-outline"
+              onPress={() => navigation.navigate("AdminSpellCategories")}
+            />
+          ) : null}
           {show("ui.edit_tierlist") ? (
             <AdminCard
               title="تعديل التير ليست"

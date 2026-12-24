@@ -16,6 +16,31 @@ import { RADIUS, BORDER, SPACING } from "../../theme/layout";
 
 const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
+// تصنيف التعويذة جاي من عمود spells.category (بيتظبط من لوحة الإدارة).
+// الترتيب هنا هو ترتيب العرض، واللي ملوش تصنيف بينزل في الآخر.
+const SPELL_GROUPS: { key: string; label: string }[] = [
+  { key: "attack", label: "هجوم" },
+  { key: "defense", label: "دفاع" },
+  { key: "control", label: "تحكم" },
+  { key: "support", label: "دعم" },
+];
+const UNCATEGORIZED_KEY = "none";
+const UNCATEGORIZED_LABEL = "غير مصنف";
+
+const groupSpells = (list: Spell[]) => {
+  const buckets = new Map<string, Spell[]>();
+  SPELL_GROUPS.forEach((group) => buckets.set(group.key, []));
+  buckets.set(UNCATEGORIZED_KEY, []);
+  list.forEach((item) => {
+    const key = String(item.category ?? "").trim().toLowerCase();
+    const bucket = buckets.has(key) ? key : UNCATEGORIZED_KEY;
+    buckets.get(bucket)!.push(item);
+  });
+  return [...SPELL_GROUPS, { key: UNCATEGORIZED_KEY, label: UNCATEGORIZED_LABEL }]
+    .map((group) => ({ ...group, items: buckets.get(group.key) ?? [] }))
+    .filter((group) => group.items.length > 0);
+};
+
 export default function SpellsListScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -66,6 +91,8 @@ export default function SpellsListScreen() {
     );
   }
 
+  const groupedSpells = useMemo(() => groupSpells(spells), [spells]);
+
   return (
     // من غير "top": الهيدر الأصلي حجز مساحة شريط الحالة، فكانت بتتحجز تاني
     // وبتعمل فراغ كبير. نفس اللي بتعمله شاشة «عن التطبيق».
@@ -81,29 +108,37 @@ export default function SpellsListScreen() {
         {status === "failed" ? (
           <Text style={styles.refreshMessage}>تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.</Text>
         ) : null}
-        <View style={styles.listContainer}>
-          {spells.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              activeOpacity={0.85}
-              style={styles.spellRow}
-              onPress={() => setSelectedItem(item)}
-            >
-              {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
-                  اليمين، فالنص على اليمين والصورة على الشمال (عكس اللي كان). */}
-              <View style={styles.spellInfo}>
-                <Text style={styles.spellName} numberOfLines={2}>
-                  {item.name?.ar || item.name?.en || "تعويذة"}
-                </Text>
-                <Text style={styles.spellDescription} numberOfLines={2}>
-                  {item.summary?.ar || item.summary?.en || ""}
-                </Text>
-                <Text style={styles.spellHint}>اضغط لعرض التفاصيل</Text>
-              </View>
-              <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
-            </TouchableOpacity>
-          ))}
-        </View>
+        {groupedSpells.map((group) => (
+          <View key={group.key} style={styles.group}>
+            <View style={styles.groupHead}>
+              <Text style={styles.groupTitle}>{group.label}</Text>
+              <View style={styles.groupLine} />
+              <Text style={styles.groupCount}>{group.items.length}</Text>
+            </View>
+            {group.items.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.85}
+                style={styles.spellRow}
+                onPress={() => setSelectedItem(item)}
+                accessibilityRole="button"
+                accessibilityLabel={item.name?.ar || item.name?.en || "تعويذة"}
+              >
+                {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
+                    اليمين، فالنص على اليمين والصورة على الشمال (عكس اللي كان). */}
+                <View style={styles.spellInfo}>
+                  <Text style={styles.spellName} numberOfLines={1}>
+                    {item.name?.ar || item.name?.en || "تعويذة"}
+                  </Text>
+                  <Text style={styles.spellDescription} numberOfLines={1}>
+                    {item.summary?.ar || item.summary?.en || ""}
+                  </Text>
+                </View>
+                <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
       </ScrollView>
     </ScreenContainer>
   );
@@ -137,7 +172,11 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 8,
     },
     scrollContent: { paddingHorizontal: 10, flexGrow: 1, paddingBottom: 20 },
-    listContainer: { gap: 10 },
+    group: { gap: 8, marginBottom: 14 },
+    groupHead: { flexDirection: "row-reverse", alignItems: "center", gap: 8, paddingHorizontal: 4 },
+    groupTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, writingDirection: "rtl" },
+    groupLine: { flex: 1, height: BORDER.hairline, backgroundColor: theme.goldHairline },
+    groupCount: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
     spellRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -145,12 +184,12 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      padding: 12,
-      minHeight: 88,
+      padding: 9,
+      minHeight: 60,
     },
     spellImage: {
-      width: 60,
-      height: 60,
+      width: 36,
+      height: 36,
       borderRadius: RADIUS.pill,
       borderWidth: BORDER.focus,
       borderColor: theme.primary,
@@ -167,13 +206,6 @@ const createStyles = (theme: ThemeColors) =>
       ...TYPOGRAPHY.chip,
       color: theme.textSecondary,
       marginTop: 2,
-      textAlign: "right",
-      writingDirection: "rtl",
-    },
-    spellHint: {
-      ...TYPOGRAPHY.chip,
-      color: theme.primary,
-      marginTop: 4,
       textAlign: "right",
       writingDirection: "rtl",
     },

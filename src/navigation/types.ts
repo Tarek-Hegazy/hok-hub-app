@@ -83,6 +83,7 @@ export type RootStackParamList = {
   AdminUiStrings: undefined;
   AdminAppUpdate: undefined;
   AdminTierList: undefined;
+  AdminSpellCategories: undefined;
   AdminCarousel: undefined;
   AdminFreeScreen: undefined;
   FreeScreen: undefined;

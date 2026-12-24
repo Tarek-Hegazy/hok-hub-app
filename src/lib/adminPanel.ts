@@ -19,6 +19,7 @@ export const ADMIN_CARD_KEYS = [
   "ui.edit_carousel",
   "ui.edit_free_screen",
   "ui.edit_tierlist",
+  "spells.edit",
   "permissions.manage",
   "ui.edit_sections",
   "ui.edit_strings",

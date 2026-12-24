@@ -13,6 +13,8 @@ export interface Spell {
   cooldown: string | null;
   summary: LocalizedText | null;
   description: LocalizedText | null;
+  /** تصنيف التعويذة: attack / defense / control / support — بيتظبط من لوحة الإدارة. */
+  category?: string | null;
   use_cases?: string[] | null;
   avoid_cases?: string[] | null;
   recommended_roles?: string[] | null;
