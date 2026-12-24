@@ -1208,6 +1208,7 @@ class Sync:
             "collect": collect_report,
             "conflictSample": conflicts[:10],
             "adminFlips": hero_matchups.admin_flips(conflicts)[:40],
+            "agreement": hero_matchups.agreement_stats(final, conflicts),
             "verify": verify,
         }
 

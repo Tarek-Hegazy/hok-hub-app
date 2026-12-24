@@ -39,9 +39,9 @@ CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 # "admin" هي الصفوف اللي اتحفظت من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
 # مسحوب. لو هو قال إن بطل ضعيف قدام بطل، ده الجواب ومفيش نقاش.
 SOURCE_RANK = {
-    "admin": 5,        # علاقة محفوظة من لوحة الإدارة (متوسمة بوقت الحفظ)
+    "admin": 6,        # علاقة محفوظة من لوحة الإدارة (كلمة طارق نفسه فوق أي مصدر)
+    "hokstats": 5,     # الحكم عند التعارض (قرار ٢٥ ديسمبر): بيدي الاتجاهين لكل بطل
     "cn_official": 4,
-    "hokstats": 3,     # مجمّع بيدي الاتجاهين لكل بطل (Strong against / Countered by)
     "hokmeta_pages": 2,
     "hokmeta_api": 1,
     "editorial": 0,    # بذرة من وكيل قديم — مابتغلبش أي مصدر مسحوب
@@ -336,6 +336,11 @@ def parse_cn_hero_relations(raw_bytes: bytes) -> Dict[str, List[str]]:
 # --------------------------------------------------------------------------
 # الدمج
 # --------------------------------------------------------------------------
+def _top_source(tags: Iterable[str]) -> str:
+    """المصدر الأعلى سلطة في وسم العلاقة — بيتسجل مع كل تعارض."""
+    return max(tags, key=lambda t: (SOURCE_RANK.get(t, 0), t)) if tags else ""
+
+
 def merge_edges(
     sources: Dict[Tuple[str, str], Set[str]],
 ) -> Tuple[Dict[Tuple[str, str], Set[str]], List[Dict[str, Any]]]:
@@ -361,18 +366,52 @@ def merge_edges(
         }
         if a > b:
             drop.add(reverse)
+            entry["decidedBy"] = _top_source(tags)
         elif b > a:
             drop.add((loser, winner))
             entry["kept"], entry["dropped"] = [winner, loser], [loser, winner]
             entry["keptSources"], entry["droppedSources"] = sorted(sources[reverse]), sorted(tags)
+            entry["decidedBy"] = _top_source(sources[reverse])
         else:
-            drop.add((loser, winner))
-            drop.add(reverse)
-            entry["kept"] = []
+            # تعادل في السلطة: بنفصل بالعدد، وبعد كده بالترتيب الثابت — مفيش
+            # اتجاهين بيتسابوا، عشان العلاقة ماتضيعش من الاتنين.
+            keep_reverse = len(sources[reverse]) > len(tags) or (
+                len(sources[reverse]) == len(tags) and reverse < (loser, winner)
+            )
+            if keep_reverse:
+                drop.add((loser, winner))
+                entry["kept"], entry["dropped"] = [winner, loser], [loser, winner]
+                entry["keptSources"], entry["droppedSources"] = sorted(sources[reverse]), sorted(tags)
+                entry["decidedBy"] = _top_source(sources[reverse])
+            else:
+                drop.add(reverse)
+                entry["decidedBy"] = _top_source(tags)
+            entry["tieBreak"] = True
         conflicts.append(entry)
 
     final = {key: tags for key, tags in sources.items() if key not in drop}
     return final, conflicts
+
+
+def agreement_stats(
+    final: Dict[Tuple[str, str], Set[str]],
+    conflicts: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """اتفاق hokstats مع باقي المصادر: كام علاقة، كام واحدة حسمها، وكام لسه مختلفة."""
+    stats_hok = [k for k, tags in final.items() if "hokstats" in tags]
+    decided = [c for c in conflicts if c.get("decidedBy") == "hokstats"]
+    contested = [c for c in conflicts if c.get("kept")]
+    unresolved = [c for c in conflicts if not c.get("kept")]
+    return {
+        "relations": len(final),
+        "hokstatsRelations": len(stats_hok),
+        "hokstatsShare": round(100.0 * len(stats_hok) / len(final), 1) if final else 0.0,
+        "contested": len(conflicts),
+        "decidedByHokstats": len(decided),
+        "decidedByOther": len(contested) - len(decided),
+        "unresolved": len(unresolved),
+        "unresolvedSample": unresolved[:10],
+    }
 
 
 def admin_flips(conflicts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
