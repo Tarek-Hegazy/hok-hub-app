@@ -30,7 +30,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import PageHeader from "../../components/shared/PageHeader";
+import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import HeroName from "../../components/heroes/HeroName";
 import FilterChipBar from "../../components/shared/FilterChipBar";
@@ -254,20 +254,7 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
 
   return (
     <ScreenContainer withImage bare>
-      <PageHeader
-        title={twoTeams ? "المواجهة" : "كونتر التيم"}
-        subtitle={twoTeams ? "تيمك وتيم الخصم" : "اختر تيم الخصم"}
-        leading={
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
-          </TouchableOpacity>
-        }
-      />
+      <CustomHeader title={twoTeams ? "المواجهة" : "كونتر التيم"} canGoBack />
 
       {twoTeams ? (
         <>

@@ -36,6 +36,7 @@ import {
   heroLane,
   heroName,
   heroRole,
+  relationsFor,
 } from "../../lib/heroMatchups";
 
 type Route = RouteProp<RootStackParamList, "HeroCounter">;
@@ -60,7 +61,7 @@ export default function HeroCounterScreen() {
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
   // دليل المحرّر من جدول hero_counter_guides — **النصايح بس**. قايمة المواجهات
   // بقت من بيانات اللعبة نفسها (فوق)، عشان مايبقاش فيه مصدرين بيتناقضوا.
-  const [guide, setGuide] = useState<{ tips: string } | null>(null);
+  const [guide, setGuide] = useState<{ tips: string; counterIds: string[] } | null>(null);
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -106,15 +107,20 @@ export default function HeroCounterScreen() {
 
       const { data: guideRow } = await supabase
         .from("hero_counter_guides")
-        .select("tips,is_visible")
+        .select("tips,is_visible,counter_hero_ids")
         .eq("hero_id", heroId)
         .maybeSingle();
       if (!alive) return;
-      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
-      if (!guideData || guideData.is_visible === false || !(guideData.tips ?? "").trim()) {
+      const guideData = guideRow as
+        | { tips?: string | null; is_visible?: boolean; counter_hero_ids?: string[] | null }
+        | null;
+      const counterIds = Array.isArray(guideData?.counter_hero_ids)
+        ? (guideData!.counter_hero_ids as string[]).map((id) => String(id)).filter(Boolean)
+        : [];
+      if (!guideData || guideData.is_visible === false) {
         setGuide(null);
       } else {
-        setGuide({ tips: (guideData.tips ?? "").trim() });
+        setGuide({ tips: (guideData.tips ?? "").trim(), counterIds });
       }
     })();
     return () => {
@@ -142,24 +148,33 @@ export default function HeroCounterScreen() {
     () => new Map(source.map((hero) => [String(hero.id), hero] as const)),
     [source],
   );
-  const beats = useMemo(
-    () =>
-      idsOf(selected?.weakAgainstHeroIds)
-        .map((id) => byId.get(id))
-        .filter((hero): hero is Hero => Boolean(hero)),
-    [selected, byId],
+  // القايمتين من نفس الحساب المشترك (relationsFor) اللي صفحة البطل بتستخدمه:
+  // البطل بيغلب X لو X حاططه في «ضعيف ضده» أو البطل حاطط X في «بيغلبه»،
+  // والقوة 3 لو الطرفين متفقين و1 لو طرف واحد.
+  const relations = useMemo(
+    () => (selected ? relationsFor(selected, source) : { beats: [], loses: [] }),
+    [selected, source],
   );
-  const beaten = useMemo(
-    () =>
-      idsOf(selected?.goodAgainstHeroIds)
-        .map((id) => byId.get(id))
-        .filter((hero): hero is Hero => Boolean(hero)),
-    [selected, byId],
-  );
+  // التسمية بالمعنى: «يغلبه» = اللي بيغلبوه (relations.loses)،
+  // و«البطل يغلب» = اللي هو بيغلبهم (relations.beats).
+  const beats = relations.loses;
+  const beaten = relations.beats;
+
+  // الشركاء: من عمود partnerHeroIds بس (مصدره HoK Camp) — مفيش أي مصدر تاني
+  // بيعدّله، والقايمة بتتعرض زي ما هي في الداتا.
+  const partners = useMemo(() => {
+    const ids = selected?.partnerHeroIds ?? [];
+    if (!selected || ids.length === 0) return [] as Hero[];
+    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
+    return ids
+      .map((id) => byId.get(String(id)))
+      .filter((hero): hero is Hero => Boolean(hero));
+  }, [selected, source]);
+
 
   const loading = !pool && heroes.length === 0;
 
-  const row = (hero: Hero, tone: "good" | "bad") => (
+  const row = (hero: Hero, tone: "good" | "bad", strength: number) => (
     <View key={`${tone}-${hero.id}`} style={styles.row}>
       <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
       <View style={styles.rowText}>
@@ -167,6 +182,9 @@ export default function HeroCounterScreen() {
         <Text style={styles.rowMeta} numberOfLines={1}>
           {[heroLane(hero), heroRole(hero)].filter(Boolean).join(" · ")}
         </Text>
+      </View>
+      <View style={styles.strengthBox}>
+        <Text style={styles.strengthValue}>{arabicDigits(strength)}</Text>
       </View>
     </View>
   );
@@ -204,16 +222,7 @@ export default function HeroCounterScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="اختار بطل"
-          style={styles.pickButton}
-          onPress={() => setPickerOpen(true)}
-        >
-          <Ionicons name="grid-outline" size={16} color={theme.onPrimaryFill} />
-          <Text style={styles.pickLabel}>اختار بطل</Text>
-        </TouchableOpacity>
-
+        
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={theme.primary} />
@@ -224,7 +233,7 @@ export default function HeroCounterScreen() {
           <>
             <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
             {beats.length > 0 ? (
-              <View style={styles.card}>{beats.map((hero) => row(hero, "good"))}</View>
+              <View style={styles.card}>{beats.map((entry) => row(entry.hero, "good", entry.strength))}</View>
             ) : (
               <Text style={styles.empty}>
                 مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
@@ -233,7 +242,7 @@ export default function HeroCounterScreen() {
 
             <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
             {beaten.length > 0 ? (
-              <View style={styles.card}>{beaten.map((hero) => row(hero, "bad"))}</View>
+              <View style={styles.card}>{beaten.map((entry) => row(entry.hero, "bad", entry.strength))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
             )}
@@ -402,6 +411,22 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+    strengthBox: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    strengthValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.primary,
+      writingDirection: "ltr",
     },
     rowMeta: {
       fontFamily: APP_FONT.regular,

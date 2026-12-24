@@ -23,7 +23,7 @@ import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import CustomPicker from "../../components/shared/CustomPicker";
+import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ArcanaPickerModal from "../../components/shared/ArcanaPickerModal";
 import SectionHead from "../../components/shared/SectionHead";
 import { displayAttributeName } from "../../lib/attributeNames";
@@ -34,7 +34,7 @@ import {
   HeroStatsResult,
   readHeroBaseStats,
 } from "../../lib/heroBaseStats";
-import { arabicDigits } from "../../lib/heroMatchups";
+import { arabicDigits, heroName } from "../../lib/heroMatchups";
 import { localizedText } from "../../components/heroes/heroData";
 
 /** حد كل لون: «العدد المقترح» المسجّل في بيانات الأركانا = ١٠ لكل لون.
@@ -111,6 +111,7 @@ export default function EmblemCalculatorScreen() {
   const heroes = useSelector((state: RootState) => state.heroes.data);
   const heroStatus = useSelector((state: RootState) => state.heroes.status);
   const [heroId, setHeroId] = useState<string | null>(null);
+  const [heroPickerOpen, setHeroPickerOpen] = useState(false);
   const [heroStats, setHeroStats] = useState<{ loading: boolean; result: HeroStatsResult | null }>({
     loading: false,
     result: null,
@@ -328,15 +329,9 @@ export default function EmblemCalculatorScreen() {
     );
   };
 
-  const heroItems = useMemo(
-    () =>
-      heroes
-        .map((hero: Hero) => ({
-          value: String(hero.id),
-          label: localizedText(hero.name, "") || String(hero.id),
-        }))
-        .filter((entry) => Boolean(entry.label)),
-    [heroes],
+  const selectedHero = useMemo(
+    () => heroes.find((hero: Hero) => String(hero.id) === heroId) ?? null,
+    [heroes, heroId],
   );
 
   const heroApplied = useMemo(
@@ -476,15 +471,30 @@ export default function EmblemCalculatorScreen() {
         )}
 
         <SectionHead title="تطبيق على بطل" />
-        {heroItems.length > 0 ? (
-          <CustomPicker
-            placeholder="اختار بطل"
-            modalTitle="اختار بطل"
-            items={heroItems}
-            selectedValue={heroId}
-            onValueChange={setHeroId}
-          />
+        {heroes.length > 0 ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`تصفية: ${heroName(selectedHero) || "اختار بطل"}`}
+            onPress={() => setHeroPickerOpen(true)}
+            style={styles.heroPickerButton}
+          >
+            <Text style={styles.heroPickerText} numberOfLines={1}>
+              {heroName(selectedHero) || "اختار بطل"}
+            </Text>
+            <Ionicons name="chevron-down" size={18} color={theme.primary} />
+          </TouchableOpacity>
         ) : null}
+        {/* نفس شاشة اختيار البطل اللي في «كونتر الهيرو» بالحرف — مكوّن واحد. */}
+        <HeroPickerModal
+          visible={heroPickerOpen}
+          heroes={heroes}
+          selectedId={heroId}
+          onClose={() => setHeroPickerOpen(false)}
+          onPick={(id) => {
+            setHeroId(id);
+            setHeroPickerOpen(false);
+          }}
+        />
         {!heroId ? (
           <Text style={styles.empty}>
             اختار بطل عشان نشوف ستاته الأساسية والمجاميع متضافة عليها.
@@ -782,6 +792,26 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,
       color: theme.textPrimary,
+    },
+    heroPickerButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 44,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      gap: SPACING.sm,
+    },
+    heroPickerText: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     totalGroup: { gap: 2 },
     totalGroupTitle: {

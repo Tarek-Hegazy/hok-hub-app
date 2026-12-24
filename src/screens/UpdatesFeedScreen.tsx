@@ -666,6 +666,22 @@ function PatchFeedContent({
     group.heroes.set(heroKey, hero);
     groups.set(groupLabel, group);
   });
+  // «تعديلات أخرى» = المجموعة اللي بتلم أي تعديل من غير فئة. أي بطل اتلم هناك
+  // وموجود كمان تحت فئة مسمّاة، بنشيله من «تعديلات أخرى» (التكرار اللي طارق
+  // شافه). اللي مالوش أي فئة تانية بيفضل مكانه — مفيش تعديل بيضيع.
+  const fallbackGroup = groups.get("تعديلات أخرى");
+  if (fallbackGroup && groups.size > 1) {
+    const categorized = new Set<string>();
+    groups.forEach((group, label) => {
+      if (label === "تعديلات أخرى") return;
+      group.heroes.forEach((_value, key) => categorized.add(key));
+    });
+    fallbackGroup.heroes.forEach((_value, key) => {
+      if (categorized.has(key)) fallbackGroup.heroes.delete(key);
+    });
+    if (fallbackGroup.heroes.size === 0) groups.delete("تعديلات أخرى");
+  }
+
   const groupedEntries = [...groups.values()];
   const fallbackText = genericTextFrom(payload);
 
@@ -943,6 +959,10 @@ export default function UpdatesFeedScreen() {
   useEffect(() => {
     setSeasonFilter(typeof seasonParam === "string" && seasonParam ? seasonParam : null);
   }, [seasonParam]);
+
+  // المواسم في شاشة «التحديثات والباتشات»: الأحدث مفتوح افتراضيًا والباقي صفوف
+  // مقفولة بتتفتح وتتقفل بالضغط. المفتاح = رقم الموسم أو اسمه.
+  const [openSeasons, setOpenSeasons] = useState<Record<string, boolean>>({});
   const allRows = useMemo(
     () => normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
     [feedState?.data],
@@ -1055,7 +1075,18 @@ export default function UpdatesFeedScreen() {
             .join(" · ");
           return (
             <View key={`season-card-${season.season ?? index}`} style={styles.seasonCard}>
-              <View style={styles.seasonCardHead}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={title}
+                onPress={() =>
+                  setOpenSeasons((current) => {
+                    const key = String(season.season ?? index);
+                    const isOpen = current[key] ?? index === 0;
+                    return { ...current, [key]: !isOpen };
+                  })
+                }
+                style={styles.seasonCardHead}
+              >
                 <View style={styles.seasonCardTitles}>
                   <Text style={styles.seasonCardTitle}>{title}</Text>
                   {subtitle ? <Text style={styles.seasonCardSub}>{subtitle}</Text> : null}
@@ -1065,11 +1096,24 @@ export default function UpdatesFeedScreen() {
                     .filter(Boolean)
                     .join(" · ")}
                 </Text>
-              </View>
-              <View style={styles.seasonCardBody}>
-                <PatchSeasonHeroes season={season} />
-              </View>
-              <Text style={styles.patchSourceNote}>{patchSourceNote}</Text>
+                <Ionicons
+                  name={
+                    (openSeasons[String(season.season ?? index)] ?? index === 0)
+                      ? "chevron-up"
+                      : "chevron-down"
+                  }
+                  size={16}
+                  color={theme.primary}
+                />
+              </Pressable>
+              {(openSeasons[String(season.season ?? index)] ?? index === 0) ? (
+                <>
+                  <View style={styles.seasonCardBody}>
+                    <PatchSeasonHeroes season={season} />
+                  </View>
+                  <Text style={styles.patchSourceNote}>{patchSourceNote}</Text>
+                </>
+              ) : null}
             </View>
           );
         })}

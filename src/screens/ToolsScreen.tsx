@@ -24,7 +24,7 @@ import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
-import ToolArt from "../components/tools/ToolArt";
+import ToolArtMark, { ToolArtKey } from "../components/tools/ToolArtMark";
 import PageHeader from "../components/shared/PageHeader";
 import useUiStrings from "../hooks/useUiStrings";
 
@@ -64,7 +64,7 @@ const TOOLS: ToolCard[] = [
   },
   {
     key: "sim",
-    title: "محاكاة البيلد",
+    title: "محاكي البيلد",
     subtitle: "اختر بطل ومعدات تعرف تأثيرها عليه.",
     route: "BuildSimulator",
   },
@@ -176,7 +176,7 @@ export default function ToolsScreen() {
               {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
                   مدورة، والصورة محبوسة جوه حدوده. */}
               <View style={styles.card}>
-                <ToolArt rows={artFor(tool.key)} fill />
+                <ToolArtMark tool={tool.key as ToolArtKey} />
                 {/* هايلايت داخلي رفيع من فوق = إحساس بالعمق من غير شادو تقيل. */}
                 <View pointerEvents="none" style={styles.cardInnerLight} />
                 <View style={styles.cardText}>

@@ -936,18 +936,27 @@ export default function BuildSimulatorTab({
         visible={!!itemPicker}
         items={items}
         categories={pickCategories}
-        selectedIds={[]}
-        max={1}
-        mode="single"
+        // نفس سلوك «مقارنة البيلدات» و«كونتر المعدات»: اختيار متعدد والشيت
+        // بيفضل مفتوح، والعدّاد بيوري المختار من الحد الأقصى.
+        selectedIds={build.filter(Boolean).map((item) => String((item as BuildItem).id))}
+        max={MAX_ITEMS}
+        mode="multi"
         title="اختار معدة"
         emptyLabel={pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية"}
         onClose={() => setItemPicker(null)}
-        onPick={(id) => {
+        onToggle={(id) => {
           const item = items.find((entry) => String(entry.id) === id);
           if (!item) return;
-          addItem(item, itemPicker?.index ?? null);
-          setItemPicker(null);
+          const already = build.findIndex((entry) => entry && String(entry.id) === id);
+          if (already >= 0) {
+            removeItem(already);
+            return;
+          }
+          const at = itemPicker?.index ?? null;
+          const target = at !== null && !build[at] ? at : null;
+          addItem(item, target);
         }}
+        onConfirm={() => setItemPicker(null)}
         onRetry={onRetryItems}
       />
     </View>

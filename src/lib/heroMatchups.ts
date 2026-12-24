@@ -270,6 +270,36 @@ export function pairScore(a: Hero, b: Hero): PairResult {
   return { score: 0, evidence: 0, contradiction: false };
 }
 
+/**
+ * قايمتي المواجهة لبطل واحد، بنفس قاعدة ±٣/±١ اللي في pairScore — عشان
+ * شاشة «كونتر الهيرو» وصفحة البطل يقرأوا نفس الحساب بالحرف:
+ * البطل بيغلب X لو X حاططه في «ضعيف ضده» أو البطل حاطط X في «بيغلبه».
+ * 3 = الطرفين متفقين، 1 = طرف واحد. المتضارب (٠) مش بيتعرض في القايمتين.
+ */
+export interface RelationRow {
+  hero: Hero;
+  strength: number;
+}
+
+export function relationsFor(
+  selected: Hero,
+  allHeroes: Hero[],
+): { beats: RelationRow[]; loses: RelationRow[] } {
+  const beats: RelationRow[] = [];
+  const loses: RelationRow[] = [];
+  const selectedId = String(selected.id);
+  for (const hero of allHeroes) {
+    if (String(hero.id) === selectedId) continue;
+    const result = pairScore(selected, hero);
+    if (result.score > 0) beats.push({ hero, strength: result.score });
+    else if (result.score < 0) loses.push({ hero, strength: -result.score });
+  }
+  const byStrength = (a: RelationRow, b: RelationRow) => b.strength - a.strength;
+  beats.sort(byStrength);
+  loses.sort(byStrength);
+  return { beats, loses };
+}
+
 /** شراكة مسجّلة بين بطلين (partnerHeroIds في اتجاه أو اتجاهين). */
 export function partnerScore(a: Hero, b: Hero): number {
   const aId = String(a.id);

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
-import PageHeader from "../components/shared/PageHeader";
+import CustomHeader from "../components/shared/CustomHeader";
 import ImageWithFallback from "../components/shared/ImageWithFallback";
 import { Image as ExpoImage } from "expo-image";
 import { supabase } from "../lib/supabaseClient";
@@ -441,7 +441,8 @@ export default function BuildCompareScreen() {
       ];
 
   return (
-    <ScreenContainer edges={["left", "right", "bottom"]}>
+    <ScreenContainer bare>
+      <CustomHeader title="مقارنة البيلدات" canGoBack />
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: SCREEN_PADDING,
