@@ -70,7 +70,10 @@ export function computeBuildTotals(build: (BuildItem | null)[]): Totals {
     (item.attributes || []).forEach((attr) => {
       const name = displayAttributeName(localized(attr.name));
       const raw = String(attr.value || "");
-      const num = parseFloat(raw.replace(/[^0-9.-]/g, "")) || 0;
+      // «+100/5s» كانت بتتحول 1005 لأننا كنا بنشيل كل حاجة غير الأرقام،
+      // فبناخد أول رقم في النص بس. نفس الإصلاح اللي كان على فرع المقارنة.
+      const first = raw.match(/-?\d+(?:\.\d+)?/);
+      const num = first ? parseFloat(first[0]) : 0;
       const isPct = raw.includes("%");
       const key = `${name}|${isPct ? "pct" : "flat"}`;
       const existing = perItem.get(key);
