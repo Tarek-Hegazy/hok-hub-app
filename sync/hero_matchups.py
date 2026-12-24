@@ -159,7 +159,7 @@ def build_reason(
 
     if W["physical_immunity"] and not L["magic_damage"]:
         candidates.append(("physical_immunity", "مناعة من الضرر الجسدي في كيت الفايز", [
-            "مناعة من الضرر الجسدي بتلغي ضرر {l} كله.",
+            "مناعة {w} من الضرر الجسدي بتلغي ضرر {l} كله.",
             "بيتصدى للضرر الجسدي، و{l} مابيضربش غيره.",
         ]))
     if W["cleanse"] and L["hard_cc"] and not W["hard_cc"]:
@@ -178,20 +178,20 @@ def build_reason(
         ]))
     if W["true_damage"] and (L["tank"] or L["shield"] or L["hp"] >= 3450):
         candidates.append(("true_damage", "ضرر حقيقي بيتجاوز دروع الخاسر", [
-            f"ضرر حقيقي بيتجاوز دروع {l_name}.",
+            f"{w_name} بيضرب ضرر حقيقي بيتجاوز دروع {l_name}.",
             f"دروع {l_name} مابتحميهوش من الضرر الحقيقي.",
         ]))
     if W["untargetable"] and (L["marks"] or L["burst"] or L["hard_cc"]):
         skill = _skill(winner, {TAG_IMMUNITY}, "غير قابل")
         head = f"{skill} " if skill else "الحصانة "
         candidates.append(("untargetable", "غير قابل للاستهداف يقطع هدف الخاسر", [
-            f"{head}بتخليه غير قابل للاستهداف.",
+            f"{head}بتخلي {w_name} غير قابل للاستهداف.",
             f"بيختفي عن الاستهداف فيقطع هدف {l_name}.",
         ]))
     if W["heal_reduction"] and L["sustain"]:
         candidates.append(("heal_reduction", "تقليل شفاء ضد بطل قيمته في الاستعادة", [
             f"تقليل الشفاء بيقفل استنزاف {l_name}.",
-            "بيقطع استعادة {l} في نص التبادل.",
+            "{w} بيقطع استعادة {l} في نص التبادل.",
         ]))
     if W["dash"] and L["ranged"] and not L["dash"]:
         skill = _skill(winner, {"الحركة"}, "اندفاع")
@@ -205,17 +205,17 @@ def build_reason(
         head = f"{skill} " if skill else "التحكم "
         candidates.append(("cc_squishy", "تحكم صلب على بطل هش", [
             f"{head}بتقفل {l_name} قبل ما يطلع ضرره.",
-            f"{l_name} بيموت من أول تحكم.",
+            f"{l_name} بيموت من أول تحكم من {w_name}.",
         ]))
     if W["ranged"] and not L["ranged"] and not L["dash"]:
         candidates.append(("range_vs_melee", "مدى أطول ضد بطل قريب بلا اندفاع", [
-            f"بيلعب من بره مدى {l_name}.",
+            f"{w_name} بيلعب من بره مدى {l_name}.",
             f"{l_name} مابيوصلوش غير وهو بيتاكل.",
         ]))
     if W["sustain"] and not L["sustain"] and not L["heal_reduction"]:
         candidates.append(("sustain", "استعادة في تبادل طويل ضد بطل بلا استعادة", [
-            f"استعادته بتكسبه التبادل الطويل.",
-            f"{l_name} مابيعوضش اللي بيخسره، فبينزل الأول.",
+            f"{w_name} استعادته بتكسبه التبادل الطويل.",
+            f"{w_name} بيكسب التبادل الطويل، و{l_name} مابيعوضش.",
         ]))
     if W["shield"] and L["burst"] and L["hp"] < 3400:
         skill = _skill(winner, {TAG_SHIELD}, "درع")
@@ -226,14 +226,14 @@ def build_reason(
         ]))
     if "بداية الجيم" in W["strengths"] and "نهاية الجيم" in L["strengths"]:
         candidates.append(("early_pressure", "ضغط بدري ضد بطل بيتقوى متأخر", [
-            "بيضغط بدري و{l} بيتقوى متأخر.",
-            "بياخد من {l} وقت التطور كله.",
+            "{w} بيضغط بدري و{l} بيتقوى متأخر.",
+            "{w} بياخد من {l} وقت التطور كله.",
         ]))
 
     if candidates:
         mechanism, basis, variants = candidates[seed % len(candidates)]
         text = variants[(seed // len(candidates)) % len(variants)]
-        text = text.replace("{l}", l_name)
+        text = text.replace("{l}", l_name).replace("{w}", w_name)
         return {"ar": _sanitize(text), "basis": basis, "mechanism": mechanism}
 
     label = _source_label(sources[0]) if sources else "المصدر"
