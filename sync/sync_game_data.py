@@ -134,6 +134,72 @@ def localize(value: Optional[str]) -> Optional[Dict[str, str]]:
     return {"en": text} if text else None
 
 
+GLOSSARY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arabic_glossary.json")
+
+# كلمات إنجليزية مالهاش ترجمة لازم (أدوات ربط) — بتتشال قبل التوليد.
+SKIP_WORDS = {"of", "the", "all", "and", "a", "an"}
+
+
+def load_glossary() -> Dict[str, Any]:
+    with open(GLOSSARY_PATH, encoding="utf-8") as handle:
+        data = json.load(handle)
+    for key in ("items", "arcana", "spells", "terms"):
+        data.setdefault(key, {})
+    return data
+
+
+def _clean_words(name: str) -> List[str]:
+    without_possessive = re.sub(r"['\u2019]s\b", "", name or "")
+    return [w.lower() for w in re.findall(r"[A-Za-z]+", without_possessive)]
+
+
+def compose_arabic(name_en: str, terms: Dict[str, str], adjectives: Optional[set] = None) -> Optional[str]:
+    """توليد اسم عربي من مفردات القاموس. بيرجع None لو فيه كلمة مش معروفة.
+
+    الإنجليزي بيحط الصفة قبل الاسم (Vampiric Scythe)، والعربي العكس
+    (منجل مصّاص) — فلو أول كلمة صفة والتانية اسم بنقلبهم.
+    """
+    adjectives = adjectives or set()
+    parts = [p.strip() for p in re.split(r"\s+-\s+|\s+—\s+", name_en) if p.strip()]
+    out_parts: List[str] = []
+    for part in parts or [name_en]:
+        words = [w for w in _clean_words(part) if w not in SKIP_WORDS]
+        if not words:
+            return None
+        translated = []
+        for word in words:
+            arabic = terms.get(word)
+            if not arabic:
+                return None
+            translated.append(arabic)
+        if len(words) == 2 and words[0] in adjectives and words[1] not in adjectives:
+            translated.reverse()
+        # أسماء المعدات في التطبيق بتاخد «ال» التعريف على أول كلمة.
+        if translated and not translated[0].startswith("ال"):
+            translated[0] = "ال" + translated[0]
+        out_parts.append(" ".join(translated))
+    return " - ".join(out_parts) if out_parts else None
+
+
+def translate_name(
+    category: str,
+    name_en: str,
+    glossary: Dict[str, Any],
+    db_arabic: Dict[str, str],
+) -> Tuple[Optional[str], str]:
+    """الاسم العربي لاسم إنجليزي: قاموس القاعدة ← قاموس الملف ← توليد من المفردات."""
+    key = norm_name(name_en)
+    if db_arabic.get(key):
+        return db_arabic[key], "db"
+    direct = glossary.get(category, {}).get(name_en)
+    if direct:
+        return direct, "glossary"
+    composed = compose_arabic(name_en, glossary.get("terms", {}), set(glossary.get("adjectives") or []))
+    if composed:
+        return composed, "composed"
+    return None, ""
+
+
 def digest(payload: Any) -> str:
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
@@ -544,6 +610,7 @@ class Sync:
         self.apply = apply
         self.now = datetime.now(timezone.utc).isoformat()
         self.report: Dict[str, Any] = {}
+        self.glossary = load_glossary()
 
     # -- helpers -----------------------------------------------------------
     def read_table(self, table: str, columns: str) -> List[Dict[str, Any]]:
@@ -590,6 +657,14 @@ class Sync:
         unchanged = 0
         used_ids = {r["id"] for r in db_rows}
 
+        db_arabic = {
+            norm_name((r.get("name") or {}).get("en")): (r.get("name") or {}).get("ar")
+            for r in db_rows
+            if (r.get("name") or {}).get("ar")
+        }
+        translated: List[Dict[str, str]] = []
+        needs_translation: List[str] = []
+
         plan = build_match_plan(source_rows, db_rows, by_source_id, by_name)
         for source in source_rows:
             matched = plan.get(source["source_id"])
@@ -613,10 +688,15 @@ class Sync:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
                 category = pick_category(source, category_map)
+                arabic, ar_how = translate_name("items", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
                 inserts.append(
                     {
                         "id": row_id,
-                        "name": {"en": source["name_en"]},
+                        "name": {"en": source["name_en"], "ar": arabic} if arabic else {"en": source["name_en"]},
                         "cost": source["gold"],
                         "image_url": source["icon"],
                         "item_level": str(source["level"]) if source["level"] is not None else None,
@@ -624,10 +704,10 @@ class Sync:
                         "attributes": parse_attributes(source["description"]),
                         "passives": parse_passives(source["passives"]),
                         "source_description": (source["description"] or "").strip() or None,
-                        # كل صف جديد بيدخل مخفي. الاسم العربي لسه مش موجود
-                        # (مفيش ترجمة آلية ومش بنكتب صيني)، والظهور قرار تحريري
-                        # لطارق: يكتب العربي وبعدها يفعّل الصف من اللوحة.
-                        "is_visible": False,
+                        # الصف بيظهر أول ما يبقى له اسم عربي. لو القاموس
+                        # مغطّاش الاسم، بيدخل مخفي وبيتسجل في needsTranslation
+                        # لحد ما الترجمة تتضاف — مفيش صف بيتعرض بالإنجليزي.
+                        "is_visible": bool(arabic),
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -636,7 +716,13 @@ class Sync:
                 continue
 
             claimed.add(id(row))
-            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+            # البصمة مطابقة = مفيش كتابة. بس لو الصف لسه من غير اسم عربي
+            # (اتضاف قبل ما القاموس يغطيه) بنكمّل عشان الترجمة تتطبق عليه.
+            if (
+                row.get("source_id") == source["source_id"]
+                and row.get("source_hash") == source_hash
+                and (row.get("name") or {}).get("ar")
+            ):
                 unchanged += 1
                 continue
 
@@ -664,6 +750,17 @@ class Sync:
                         "to": source["name_en"],
                     }
                 )
+            if not (row.get("name") or {}).get("ar"):
+                arabic, ar_how = translate_name("items", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    merged = dict(changes.get("name") or row.get("name") or {})
+                    merged["ar"] = arabic
+                    merged.setdefault("en", source["name_en"])
+                    changes["name"] = merged
+                    changes["is_visible"] = True
+                    translated.append({"id": row["id"], "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
             for key, desired in (
                 ("cost", source["gold"]),
                 ("image_url", source["icon"]),
@@ -711,6 +808,8 @@ class Sync:
             "unchanged": unchanged,
             "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
             "renames": renames,
+            "translated": translated,
+            "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
         }
 
@@ -728,6 +827,13 @@ class Sync:
         unchanged = 0
         used_ids = {r["id"] for r in db_rows}
         color_by_prefix = self._learn_arcana_colors(source_rows, db_rows, by_name)
+        db_arabic = {
+            norm_name((r.get("name") or {}).get("en")): (r.get("name") or {}).get("ar")
+            for r in db_rows
+            if (r.get("name") or {}).get("ar")
+        }
+        translated: List[Dict[str, str]] = []
+        needs_translation: List[str] = []
 
         for source in source_rows:
             row = by_source_id.get(source["source_id"])
@@ -751,18 +857,22 @@ class Sync:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
                 color = color_by_prefix.get(source["source_id"][:1])
+                arabic, ar_how = translate_name("arcana", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
                 inserts.append(
                     {
                         "id": row_id,
-                        "name": {"en": source["name_en"]},
+                        "name": {"en": source["name_en"], "ar": arabic} if arabic else {"en": source["name_en"]},
                         "icon_url": source["icon"],
                         "arcana_color": color,
                         "arcana_type": color,
                         "max_level": source["level"],
                         "quantity": 10,
                         "benefits": localize(source["stat"]),
-                        # مخفي لحد ما طارق يكتب الاسم العربي (نفس قاعدة المعدات).
-                        "is_visible": False,
+                        "is_visible": bool(arabic),
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -771,7 +881,13 @@ class Sync:
                 continue
 
             claimed.add(id(row))
-            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+            # البصمة مطابقة = مفيش كتابة. بس لو الصف لسه من غير اسم عربي
+            # (اتضاف قبل ما القاموس يغطيه) بنكمّل عشان الترجمة تتطبق عليه.
+            if (
+                row.get("source_id") == source["source_id"]
+                and row.get("source_hash") == source_hash
+                and (row.get("name") or {}).get("ar")
+            ):
                 unchanged += 1
                 continue
 
@@ -783,6 +899,17 @@ class Sync:
             name_patch = merge_localized(row.get("name"), source["name_en"])
             if name_patch:
                 changes["name"] = name_patch
+            if not (row.get("name") or {}).get("ar"):
+                arabic, ar_how = translate_name("arcana", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    merged = dict(changes.get("name") or row.get("name") or {})
+                    merged["ar"] = arabic
+                    merged.setdefault("en", source["name_en"])
+                    changes["name"] = merged
+                    changes["is_visible"] = True
+                    translated.append({"id": row["id"], "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
             if not row.get("icon_url"):
                 changes["icon_url"] = source["icon"]
             elif not is_official_icon(row.get("icon_url")):
@@ -821,6 +948,8 @@ class Sync:
             "updated": len(updates),
             "unchanged": unchanged,
             "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
+            "translated": translated,
+            "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
         }
 
@@ -860,6 +989,13 @@ class Sync:
         renames: List[Dict[str, str]] = []
         unchanged = 0
         used_ids = {r["id"] for r in db_rows}
+        db_arabic = {
+            norm_name((r.get("name") or {}).get("en")): (r.get("name") or {}).get("ar")
+            for r in db_rows
+            if (r.get("name") or {}).get("ar")
+        }
+        translated: List[Dict[str, str]] = []
+        needs_translation: List[str] = []
 
         for source in source_rows:
             row = by_source_id.get(source["source_id"]) or by_name.get(norm_name(source["name_en"]))
@@ -882,15 +1018,19 @@ class Sync:
                 if row_id in used_ids:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
+                arabic, ar_how = translate_name("spells", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
                 inserts.append(
                     {
                         "id": row_id,
-                        "name": {"en": source["name_en"]},
+                        "name": {"en": source["name_en"], "ar": arabic} if arabic else {"en": source["name_en"]},
                         "image_url": source["icon"],
                         "cooldown": source["cooldown"],
                         "description": localize(source["description"]),
-                        # مخفي لحد ما طارق يكتب الاسم العربي (نفس قاعدة المعدات).
-                        "is_visible": False,
+                        "is_visible": bool(arabic),
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -899,7 +1039,13 @@ class Sync:
                 continue
 
             claimed.add(id(row))
-            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+            # البصمة مطابقة = مفيش كتابة. بس لو الصف لسه من غير اسم عربي
+            # (اتضاف قبل ما القاموس يغطيه) بنكمّل عشان الترجمة تتطبق عليه.
+            if (
+                row.get("source_id") == source["source_id"]
+                and row.get("source_hash") == source_hash
+                and (row.get("name") or {}).get("ar")
+            ):
                 unchanged += 1
                 continue
 
@@ -911,6 +1057,17 @@ class Sync:
             name_patch = merge_localized(row.get("name"), source["name_en"])
             if name_patch:
                 changes["name"] = name_patch
+            if not (row.get("name") or {}).get("ar"):
+                arabic, ar_how = translate_name("spells", source["name_en"], self.glossary, db_arabic)
+                if arabic:
+                    merged = dict(changes.get("name") or row.get("name") or {})
+                    merged["ar"] = arabic
+                    merged.setdefault("en", source["name_en"])
+                    changes["name"] = merged
+                    changes["is_visible"] = True
+                    translated.append({"id": row["id"], "en": source["name_en"], "ar": arabic, "how": ar_how})
+                else:
+                    needs_translation.append(source["name_en"])
             for key, desired in (
                 ("image_url", source["icon"]),
                 ("cooldown", source["cooldown"]),
@@ -937,6 +1094,8 @@ class Sync:
             "unchanged": unchanged,
             "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
             "renames": renames,
+            "translated": translated,
+            "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
         }
 
@@ -1039,6 +1198,12 @@ def main() -> int:
             print(f"  جديد: {', '.join(result['addedNames'][:12])}")
         if result.get("renames"):
             print(f"  إعادة تسمية: {result['renames']}")
+        if result.get("translated"):
+            print(f"  ترجمة: {len(result['translated'])} صف — " + ", ".join(
+                f"{t['en']} → {t['ar']} ({t['how']})" for t in result["translated"][:6]
+            ))
+        if result.get("needsTranslation"):
+            print(f"  محتاج ترجمة (داخل مخفي): {result['needsTranslation']}")
         if result.get("inDbNotInSource"):
             print(f"  في القاعدة ومش في المصدر (مش بيتلمس): {result['inDbNotInSource']}")
         if pending:
