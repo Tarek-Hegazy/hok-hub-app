@@ -1,9 +1,3 @@
-// src/screens/LiveTournamentScreen.tsx
-//
-// «تفاصيل البطولة»: الفيديو شغال فوق، وتحته اسم البطولة والعنوان ووقت البداية.
-// الفيديو نفسه مش من عندنا — بنعرض video_id اللي البوت كتبه في live_tournament،
-// فلو الصف مش لايف أو مفيش video_id الشاشة بتقول كده بدل ما تعرض فاضي.
-
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,7 +8,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../context/ThemeContext";
@@ -24,11 +17,12 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import { LiveTournament, fetchLiveTournamentStrict, formatEventTime } from "../services/liveTournament";
 import {
-  LiveTournament,
-  fetchLiveTournamentStrict,
-  formatStartedAt,
-} from "../services/liveTournament";
+  formatTimeUntilStart,
+  getLiveTournamentState,
+  LiveTournamentState,
+} from "../services/liveTournamentState";
 
 declare const require: (moduleName: string) => {
   default: React.ComponentType<{ [key: string]: unknown }>;
@@ -45,16 +39,14 @@ export default function LiveTournamentScreen() {
 
   const [tournament, setTournament] = useState<LiveTournament | null>(null);
   const [loading, setLoading] = useState(true);
-  // الفشل كان بيبان كأنه «مفيش بطولة» — المستخدم مش بيفرق بين «مفيش بث» و
-  // «الطلب فشل». بقى فيه حالة فشل صريحة مع إعادة محاولة.
   const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState(Date.now());
   const isConnected = useNetworkStatus();
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      const row = await fetchLiveTournamentStrict();
-      setTournament(row);
+      setTournament(await fetchLiveTournamentStrict());
     } catch {
       setFailed(true);
     } finally {
@@ -66,12 +58,32 @@ export default function LiveTournamentScreen() {
     void load();
   }, [load]);
 
-  const startedAt = formatStartedAt(tournament?.started_at ?? null);
-  const videoId = tournament?.video_id ?? null;
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const state = tournament ? getLiveTournamentState(tournament, now) : null;
+  const videoId = state === "live" ? tournament?.video_id ?? null : null;
+  const startAt = formatEventTime(tournament?.scheduled_start_at ?? null);
+  const endAt = formatEventTime(tournament?.ended_at ?? null);
+
+  const statusLabel = (value: LiveTournamentState | null) => {
+    if (value === "upcoming") return "بطولة قريبًا";
+    if (value === "live") return "مباشر الآن";
+    if (value === "ended") return "انتهى";
+    return "حالة البث غير متاحة";
+  };
+
+  const statusColor = state === "live"
+    ? theme.error
+    : state === "upcoming"
+      ? theme.primary
+      : theme.textMuted;
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="تفاصيل البطولة" subtitle="بث مباشر" canGoBack />
+      <CustomHeader title="تفاصيل البطولة" subtitle="حالة البث" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
@@ -82,9 +94,6 @@ export default function LiveTournamentScreen() {
               src: `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`,
               allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
               allowFullScreen: true,
-              // المستند كله بيتبعت من غير Referer عشان صور الويكي، ويوتيوب بيرفض
-              // التشغيل من غير Referer (Error 153). السمة دي على الإطار نفسه
-              // بترجّع الـ Referer ليوتيوب وبس، من غير ما تأثر على الصور.
               referrerPolicy: "strict-origin-when-cross-origin",
               style: { width: "100%", height: "100%", border: 0, display: "block" },
             })
@@ -93,7 +102,13 @@ export default function LiveTournamentScreen() {
           ) : (
             <View style={styles.playerEmpty}>
               <Ionicons name="videocam-off-outline" size={26} color={theme.textMuted} />
-              <Text style={styles.playerEmptyText}>مفيش بث شغال دلوقتي</Text>
+              <Text style={styles.playerEmptyText}>
+                {state === "upcoming"
+                  ? `الفيديو هيبدأ ${formatTimeUntilStart(tournament?.scheduled_start_at ?? "", now)}`
+                  : state === "ended"
+                    ? "انتهى البث"
+                    : "مفيش بث شغال دلوقتي"}
+              </Text>
             </View>
           )}
         </View>
@@ -113,23 +128,34 @@ export default function LiveTournamentScreen() {
           />
         ) : tournament ? (
           <View style={styles.infoCard}>
-            <View style={styles.liveRow}>
-              <View style={styles.dot} />
-              <Text style={styles.liveText}>مباشر الآن</Text>
+            <View style={styles.statusRow}>
+              {state === "live" ? <View style={[styles.statusDot, { backgroundColor: statusColor }]} /> : null}
+              <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel(state)}</Text>
             </View>
-            <Text style={styles.name}>{tournament.tournament_name ?? "بطولة مباشرة"}</Text>
+            <Text style={styles.name}>{tournament.tournament_name ?? "بطولة Honor of Kings"}</Text>
             {!!tournament.title && <Text style={styles.title}>{tournament.title}</Text>}
-            {!!startedAt && (
+            {state === "upcoming" ? (
+              <Text style={styles.metaText}>
+                {`هيبدأ بعد ${formatTimeUntilStart(tournament.scheduled_start_at ?? "", now)}`}
+              </Text>
+            ) : null}
+            {!!startAt ? (
               <View style={styles.metaRow}>
                 <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
-                <Text style={styles.metaText}>بدأت {startedAt}</Text>
+                <Text style={styles.metaText}>{state === "upcoming" ? `موعد البداية ${startAt}` : `بدأ ${startAt}`}</Text>
               </View>
-            )}
+            ) : null}
+            {state === "ended" && endAt ? (
+              <View style={styles.metaRow}>
+                <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
+                <Text style={styles.metaText}>{`انتهى ${endAt}`}</Text>
+              </View>
+            ) : null}
           </View>
         ) : (
           <View style={styles.infoCard}>
             <Text style={styles.title}>مفيش بطولة مباشرة دلوقتي.</Text>
-            <Text style={styles.metaText}>أول ما بث يبدأ هيظهر هنا وفي الرئيسية.</Text>
+            <Text style={styles.metaText}>أول ما نعرف موعد بث جديد هيظهر هنا وفي الرئيسية.</Text>
           </View>
         )}
       </ScrollView>
@@ -149,12 +175,13 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    playerEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+    playerEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: SPACING.md },
     playerEmptyText: {
       fontFamily: APP_FONT.regular,
       fontSize: 12.5,
       color: theme.textMuted,
       writingDirection: "rtl",
+      textAlign: "center",
     },
     center: { paddingVertical: SPACING.xl, alignItems: "center" },
     infoCard: {
@@ -165,12 +192,11 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.lg,
       gap: SPACING.sm,
     },
-    liveRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
-    dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: theme.error },
-    liveText: {
+    statusRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    statusDot: { width: 9, height: 9, borderRadius: 5 },
+    statusText: {
       fontFamily: APP_FONT.bold,
       fontSize: 11,
-      color: theme.error,
       writingDirection: "rtl",
     },
     name: {
