@@ -73,6 +73,7 @@ SPELLS_URL = "https://hub-game.com/hok/en/spells"
 #     لسه موجود في اللعبة. ممنوع أي نص أو رقم ييجي من هنا — السيرفر الصيني بيسبق
 #     الإصدار العالمي، فأي id موجود فيه ولسه مش في مصدر عالمي بيفضل «معلّق» بلا صف.
 #   - أي كود بياخد نص من الكتالوج الصيني = باج.
+HERO_MATCHUP_URL = "https://hokmeta.com/api/heroes.json"
 WATCH_ITEMS_URL = "https://pvp.qq.com/web201605/js/item.json"
 WATCH_ARCANA_URL = "https://pvp.qq.com/web201605/js/ming.json"
 WATCH_SPELLS_URL = "https://pvp.qq.com/web201605/js/summoner.json"
@@ -355,6 +356,18 @@ def fetch_spells() -> List[Dict[str, Any]]:
     if len(rows) < 8:
         raise RuntimeError(f"صفحة التعويذات رجّعت {len(rows)} تعويذة — الشكل اتغير؟ اتوقف قبل الكتابة")
     return rows
+
+
+def fetch_hero_matchups() -> List[Dict[str, Any]]:
+    """مواجهات الأبطال من المصدر العالمي (hokmeta): مين بيغلب مين.
+
+    كل بطل عنده `counters` (أبطال بيغلبهم) و`counteredBy` (أبطال بيغلبوه)،
+    بأسماء إنجليزي + `tencentId` (id اللعبة). ده مصدر عالمي، ومابيتخدش أي حاجة
+    من الكتالوج الصيني.
+    """
+    data = http_get_json(HERO_MATCHUP_URL)
+    rows = data if isinstance(data, list) else (data.get("heroes") or [])
+    return [row for row in rows if isinstance(row, dict)]
 
 
 def watchlist_ids(url: str, id_key: str, extra_filter=None) -> set:
@@ -710,6 +723,83 @@ class Sync:
             return
         for start in range(0, len(rows), 100):
             self.client.table(table).insert(rows[start : start + 100]).execute()
+
+    # -- مواجهات الأبطال ---------------------------------------------------
+    def sync_matchups(self) -> Dict[str, Any]:
+        """بيملا goodAgainstHeroIds / weakAgainstHeroIds من المصدر العالمي.
+
+        الدمج مش الاستبدال: العلاقات اللي موجودة أصلًا بتفضل، والمصدر بيضيف
+        اللي ناقص. التكرار مابيتكررش (نفس الـid مرة واحدة)، والاسم اللي مالوش
+        صف في القاعدة بيتسجل في `unmapped` بدل ما يتخمّن.
+        """
+        source = fetch_hero_matchups()
+        if not source:
+            return {"error": "empty source"}
+        rows = self.read_table("heroes", "id,name,goodAgainstHeroIds,weakAgainstHeroIds")
+        by_id = {str(row["id"]): row for row in rows}
+        by_name = {norm_name((row.get("name") or {}).get("en")): row for row in rows}
+
+        def pick(hero: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            return by_id.get(str(hero.get("tencentId") or "")) or by_name.get(
+                norm_name(hero.get("name"))
+            )
+
+        # اسم البطل في المصدر ← id بتاعنا، عشان العلاقات (المكتوبة أسماء) تتحول ids.
+        name_to_id: Dict[str, str] = {}
+        for hero in source:
+            row = pick(hero)
+            if row:
+                name_to_id[norm_name(hero.get("name"))] = str(row["id"])
+
+        updated = 0
+        added = 0
+        unmapped: set = set()
+        unmatched_heroes: List[str] = []
+
+        for hero in source:
+            row = pick(hero)
+            if not row:
+                unmatched_heroes.append(str(hero.get("name")))
+                continue
+
+            def mapped(names: Any) -> List[str]:
+                result = []
+                for name in names or []:
+                    target = name_to_id.get(norm_name(name))
+                    if target:
+                        result.append(target)
+                    else:
+                        unmapped.add(str(name))
+                return result
+
+            changes: Dict[str, Any] = {}
+            for column, incoming in (
+                ("goodAgainstHeroIds", mapped(hero.get("counters"))),
+                ("weakAgainstHeroIds", mapped(hero.get("counteredBy"))),
+            ):
+                current = row.get(column) or []
+                if isinstance(current, str):
+                    try:
+                        current = json.loads(current)
+                    except ValueError:
+                        current = []
+                current_ids = {str(x) for x in current if str(x).strip()}
+                merged = sorted(current_ids | set(incoming), key=lambda v: (len(v), v))
+                if merged != sorted(current_ids, key=lambda v: (len(v), v)):
+                    changes[column] = merged
+                    added += len(set(incoming) - current_ids)
+            if changes:
+                self.update_row("heroes", row["id"], changes)
+                updated += 1
+
+        return {
+            "sourceHeroes": len(source),
+            "matched": len(name_to_id),
+            "updated": updated,
+            "addedRelations": added,
+            "unmatchedHeroes": unmatched_heroes,
+            "unmappedNames": sorted(unmapped),
+        }
 
     # -- الترجمة -----------------------------------------------------------
     def translate_table(self, table: str, rows: List[Dict[str, Any]], columns: List[str]) -> Dict[str, Any]:
@@ -1555,6 +1645,21 @@ def main() -> int:
             ))
         if pending:
             print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
+
+    # مواجهات الأبطال (مين بيغلب مين) — مصدر عالمي، دمج مش استبدال.
+    try:
+        matchups = sync.sync_matchups()
+        details["matchups"] = matchups
+        print(
+            f"\n=== مواجهات الأبطال ===\nأبطال المصدر: {matchups.get('sourceHeroes')} | "
+            f"متطابق: {matchups.get('matched')} | اتحدث: {matchups.get('updated')} | "
+            f"علاقات جديدة: {matchups.get('addedRelations')}"
+        )
+        if matchups.get("unmappedNames"):
+            print(f"  أسماء مش في القاعدة (اتخطت): {matchups['unmappedNames']}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ مواجهات الأبطال: {exc}")
+        details["matchups"] = {"error": str(exc)}
 
     # أسماء قسم الوصفة بتتظبط على اسم المعدة بعد ما المعدات تتكتب.
     try:

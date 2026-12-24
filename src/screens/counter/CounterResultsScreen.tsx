@@ -161,7 +161,7 @@ export default function CounterResultsScreen() {
           <Text style={styles.sectionCount}>{arabicDigits(COUNTER_LANES.length)} مسارات</Text>
         </View>
 
-        {perLane.map(({ laneKey, row }) => {
+        {perLane.map(({ laneKey, row, basis }) => {
           if (!row) {
             return (
               <View key={laneKey} style={styles.row}>
@@ -188,7 +188,11 @@ export default function CounterResultsScreen() {
                   </View>
                   <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
                 </View>
-                <Text style={styles.rowWhy}>{reasonFor(row, true)}</Text>
+                <Text style={styles.rowWhy}>
+                  {basis === "recommendation"
+                    ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
+                    : reasonFor(row, true)}
+                </Text>
               </View>
               {dots(row.evidence, false)}
             </View>
