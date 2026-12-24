@@ -75,17 +75,15 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
   const chooseSide = useCallback((next: "mine" | "enemy") => {
     sideRef.current = next;
     setSide(next);
-    // التركيز بيروح لأول خانة فاضية في الجهة اللي اتختارت.
-    setLaneFocus((current) => {
-      const target = next === "mine" ? teamsRef.current.mine : teamsRef.current.enemy;
-      const empty = COUNTER_LANES.find((lane) => !target[lane.key]);
-      return empty ? empty.key : null;
-    });
+    // تبديل الفريق مابيلمسش الكارت النشط ولا الفلتر — الاتنين ملك المستخدم.
   }, []);
-  // المسار المختار: هو اللي بيحرّك الفلتر والكارت المحدد في الاتجاهين
-  // (شيب ← كارت، وكارت ← شيب). بيبدأ على أول مسار (نفس الكارت المحدد من أول
-  // فتحة) عشان الشيب والكارت مايتناقضوش، و«كل المسارات» اختيار صريح منه.
-  const [laneFocus, setLaneFocus] = useState<string | null>(COUNTER_LANES[0]?.key ?? null);
+  // اتجاه واحد (قرار طارق ٢٤ ديسمبر):
+  //   • activeLane = الكارت النشط. ملك المستخدم لوحده: بيتغيّر بالضغط على
+  //     الكارت بس، والشيبس مايلمسوهوش.
+  //   • laneFilter = فلتر الشريط. بيتغيّر من الشيبس، والكارت بيكتب فيه
+  //     (كارت ← شريط)، مش العكس.
+  const [activeLane, setActiveLane] = useState<string | null>(COUNTER_LANES[0]?.key ?? null);
+  const [laneFilter, setLaneFilter] = useState<string | null>(null);
   // آخر بطل اتضغط عليه: بياخد إطار، والمسار بيروح لمساره على طول، والإطار
   // بيتنقل لأي بطل تختاره بعده.
   const [heroFocus, setHeroFocus] = useState<string | null>(null);
@@ -115,8 +113,8 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
   const activeSlots = twoTeams && side === "mine" ? mySlots : slots;
   const filledCount = twoTeams && side === "mine" ? mineFilled : enemyFilled;
   const filteredHeroes = useMemo(
-    () => (laneFocus ? heroes.filter((hero) => heroLane(hero) === laneFocus) : heroes),
-    [heroes, laneFocus],
+    () => (laneFilter ? heroes.filter((hero) => heroLane(hero) === laneFilter) : heroes),
+    [heroes, laneFilter],
   );
 
   // الضغط على بطل بيملا خانة مساره — ولو المسار مليان بيستبدل اللي فيه.
@@ -140,8 +138,9 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
         };
         return next;
       });
-      // المسار بيروح لمسار البطل اللي اتضغط، والإطار بيتنقل عليه.
-      setLaneFocus(laneKey);
+      // الشريط بيروح لمسار البطل اللي اتضغط (عشان القايمة تفضل متسقة)،
+      // والكارت النشط مايتغيّرش — هو ملك المستخدم.
+      setLaneFilter(laneKey);
       setHeroFocus(heroId);
     },
     [twoTeams],
@@ -160,10 +159,6 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
   // لما الخمس مسارات يتملوا الضغط على أي بطل بيستبدل بطل مساره على طول،
   // فالتعتيم/التعطيل بيبقى في نص الطريق بس (وأنت لسه بتختار).
   const allFilled = filledCount === COUNTER_LANES.length;
-  const nextLaneKey = useMemo(
-    () => COUNTER_LANES.find((lane) => !activeSlots[lane.key])?.key ?? null,
-    [activeSlots],
-  );
 
   const lineupIds = useMemo(
     () => COUNTER_LANES.map((lane) => slots[lane.key]).filter((id): id is string => Boolean(id)),
@@ -195,30 +190,34 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
     const heroId = target[lane.key];
     const hero = heroId ? byId.get(heroId) : null;
     const isActiveRow = !twoTeams || targetSide === side;
-    // الكارت المحدد = المسار اللي في الفلتر؛ ولو الفلتر «كل المسارات» بيرجع
-    // لأول خانة فاضية (الاختيار بيكمّل لوحده).
-    const focusKey = laneFocus ?? nextLaneKey;
-    // الخانة اللي انت واقف عليها بتتعلم سواء كانت فاضية أو مليانة — قبل كده
-    // كان التحديد بيظهر على الخانة الفاضية بس، فكارت مليان مالوش أي علامة.
-    const isFocused = isActiveRow && lane.key === focusKey;
+    // الكارت النشط = activeLane بس. مفيش أي اشتقاق من الفلتر، و«كل المسارات»
+    // مابيرجّعش الكارت للديفولت.
+    const isFocused = isActiveRow && lane.key === activeLane;
     return (
       <Pressable
         key={lane.key}
         style={[styles.slot, isFocused && styles.slotNext]}
         onPress={() => {
           if (twoTeams && targetSide !== side) chooseSide(targetSide);
-          setLaneFocus((current) => (current === lane.key ? null : lane.key));
+          // الكارت بيكتب في الشريط (اتجاه واحد)، ومابيتغيّرش من الشريط.
+          setActiveLane(lane.key);
+          setLaneFilter(lane.key);
         }}
         accessibilityRole="button"
         accessibilityState={{ selected: isFocused }}
         accessibilityLabel={`مسار ${lane.label}`}
       >
+        {isFocused ? (
+          <View style={styles.slotCheck}>
+            <Ionicons name="checkmark" size={11} color={theme.onPrimaryFill} />
+          </View>
+        ) : null}
         {hero ? (
           <>
             <ImageWithFallback uri={hero.image_url ?? hero.full_image_url} style={styles.slotAvatar} />
             <HeroName
               hero={hero}
-              style={styles.slotName}
+              style={[styles.slotName, isFocused && styles.slotNameActive]}
               enStyle={styles.slotNameEn}
               stacked
               numberOfLines={1}
@@ -276,9 +275,9 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
             style={styles.sideHead}
             onPress={() => chooseSide("mine")}
             accessibilityRole="button"
-            accessibilityLabel="تيمك"
+            accessibilityLabel="تيم 1"
           >
-            <Text style={[styles.headTitle, side === "mine" && styles.headTitleActive]}>تيمك</Text>
+            <Text style={[styles.headTitle, side === "mine" && styles.headTitleActive]}>تيم 1</Text>
             <Text style={[styles.headSub, styles.headCounter]}>
               {arabicDigits(mineFilled)} / {arabicDigits(COUNTER_LANES.length)}
             </Text>
@@ -290,9 +289,9 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
             style={styles.sideHead}
             onPress={() => chooseSide("enemy")}
             accessibilityRole="button"
-            accessibilityLabel="الخصم"
+            accessibilityLabel="تيم 2"
           >
-            <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>الخصم</Text>
+            <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>تيم 2</Text>
             <Text style={[styles.headSub, styles.headCounter]}>
               {arabicDigits(enemyFilled)} / {arabicDigits(COUNTER_LANES.length)}
             </Text>
@@ -304,7 +303,7 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
       ) : (
         <>
           <View style={styles.head}>
-            <Text style={styles.headTitle}>تيم الخصم</Text>
+            <Text style={styles.headTitle}>تيم 2</Text>
             <Text style={styles.headSub}>اختار بطل واحد لكل مسار من الخمسة</Text>
           </View>
           <View style={styles.slotsRow}>
@@ -316,10 +315,11 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
       <View style={styles.filters}>
         <FilterChipBar
           options={laneOptions}
-          value={laneFocus ? laneLabelByKey.get(laneFocus) ?? ALL_LANES : ALL_LANES}
+          value={laneFilter ? laneLabelByKey.get(laneFilter) ?? ALL_LANES : ALL_LANES}
           onChange={(label) => {
+            // الشريط بيغيّر الفلتر بس — الكارت النشط مايتلمسش.
             const lane = COUNTER_LANES.find((item) => item.label === label);
-            setLaneFocus(lane ? lane.key : null);
+            setLaneFilter(lane ? lane.key : null);
           }}
           scrollable
           accessibilityLabel="تصفية حسب المسار"
@@ -405,7 +405,7 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
               <Text style={styles.countValue}>
                 {arabicDigits(mineFilled)} · {arabicDigits(enemyFilled)}
               </Text>
-              <Text style={styles.countLabel}>تيمك · الخصم من {arabicDigits(COUNTER_LANES.length)}</Text>
+              <Text style={styles.countLabel}>تيم 1 · تيم 2 من {arabicDigits(COUNTER_LANES.length)}</Text>
             </>
           ) : (
             <>
@@ -487,7 +487,20 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       gap: 5,
     },
-    slotNext: { borderColor: theme.primary, backgroundColor: theme.selectedFill },
+    // الكارت النشط: دهبي ثابت من الثيم (مش لون صورة البطل جواه).
+    slotNext: { borderColor: theme.primary, borderWidth: 1.5, backgroundColor: theme.selectedFill },
+    slotCheck: {
+      position: "absolute",
+      top: 4,
+      left: 4,
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      backgroundColor: theme.primary,
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 2,
+    },
     emptyList: {
       color: theme.textSecondary,
       fontFamily: APP_FONT.regular,
@@ -519,6 +532,9 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.primary,
     },
     slotNameEn: { fontSize: 8 },
+    // على الكارت النشط (أرضية دهبي) الاسم لازم يبقى بلون النص فوق الدهبي،
+    // وإلا كان بيختفي لأن slotName لونه primary.
+    slotNameActive: { color: theme.onSelectedFill },
     cellNameEn: { fontSize: 8.5 },
     slotName: {
       maxWidth: 62,
