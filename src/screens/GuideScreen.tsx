@@ -27,7 +27,7 @@ import {
   sectionCountLabel,
 } from "../lib/guideContent";
 
-const THUMB = 132;
+const THUMB = 88;
 
 function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void }) {
   const { theme } = useTheme();
@@ -41,18 +41,32 @@ function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void 
           <Image source={artForGuide(guide.id)} style={styles.thumbImage} resizeMode="cover" />
         </View>
         <View style={styles.textBlock}>
-          {kicker ? <Text style={styles.kicker}>{isolateGuideText(kicker)}</Text> : null}
-          <Text style={styles.title}>{isolateGuideText(guide.title)}</Text>
-          <View style={styles.metaRow}>
-            <Ionicons name="list-outline" size={11} color={theme.textMuted} />
-            <Text style={styles.meta}>{sectionCountLabel(guide.sections.length)}</Text>
+          <View style={styles.headRow}>
+            <View style={styles.titleBlock}>
+              {kicker ? (
+                <Text style={styles.kicker} numberOfLines={1}>
+                  {isolateGuideText(kicker)}
+                </Text>
+              ) : null}
+              <Text style={styles.title} numberOfLines={1}>
+                {isolateGuideText(guide.title)}
+              </Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Ionicons name="list-outline" size={11} color={theme.textMuted} />
+              <Text style={styles.meta} numberOfLines={1}>
+                {sectionCountLabel(guide.sections.length)}
+              </Text>
+            </View>
           </View>
+          {guide.subtitle ? (
+            <Text style={styles.line} numberOfLines={2}>
+              {isolateGuideText(guide.subtitle)}
+            </Text>
+          ) : null}
         </View>
-        <Ionicons name="chevron-back" size={15} color={theme.primary} style={styles.chevron} />
+        <Ionicons name="chevron-back" size={14} color={theme.primary} />
       </View>
-      {guide.subtitle ? (
-        <Text style={styles.line}>{isolateGuideText(guide.subtitle)}</Text>
-      ) : null}
     </TouchableOpacity>
   );
 }
@@ -89,15 +103,15 @@ export default function GuideScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    list: { gap: 12 },
+    list: { gap: 10 },
     row: {
-      padding: 12,
+      padding: 11,
       borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
-    top: { flexDirection: "row-reverse", alignItems: "center", gap: 13 },
+    top: { flexDirection: "row-reverse", alignItems: "center", gap: 11 },
     thumb: {
       width: THUMB,
       height: THUMB,
@@ -108,19 +122,21 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.backgroundSecondary,
     },
     thumbImage: { width: "100%", height: "100%" },
-    textBlock: { flex: 1, alignItems: "flex-end" },
-    chevron: { marginRight: "auto" },
+    textBlock: { flex: 1, gap: 4 },
+    // الصف العلوي: العنوان على اليمين، والعدّاد والتصنيف على الشمال.
+    headRow: { flexDirection: "row-reverse", alignItems: "flex-end", gap: 8 },
+    titleBlock: { flex: 1, alignItems: "flex-end" },
     kicker: {
       fontFamily: APP_FONT.medium,
-      fontSize: 10,
+      fontSize: 9.5,
       color: theme.primary,
       writingDirection: "rtl",
       textAlign: "right",
     },
     title: {
       fontFamily: APP_FONT.bold,
-      fontSize: 17,
-      lineHeight: 26,
+      fontSize: 15.5,
+      lineHeight: 21,
       color: theme.textPrimary,
       writingDirection: "rtl",
       textAlign: "right",
@@ -128,8 +144,8 @@ const createStyles = (theme: ThemeColors) =>
     metaRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: 4,
-      marginTop: 6,
+      gap: 3,
+      paddingBottom: 2,
     },
     meta: {
       fontFamily: APP_FONT.regular,
@@ -140,12 +156,11 @@ const createStyles = (theme: ThemeColors) =>
     },
     line: {
       fontFamily: APP_FONT.regular,
-      fontSize: 12,
-      lineHeight: 19,
+      fontSize: 11.5,
+      lineHeight: 17,
       color: theme.textSecondary,
       writingDirection: "rtl",
       textAlign: "right",
-      marginTop: 9,
     },
     sourceNote: {
       fontFamily: APP_FONT.regular,
