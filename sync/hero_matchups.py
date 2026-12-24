@@ -65,13 +65,19 @@ def hero_profile(row: Dict[str, Any]) -> Dict[str, Any]:
                 tags.add(name)
         texts.append(_clean(skill.get("skillName")))
         texts.append(_clean(skill.get("skillDesc")))
-    blob = " ".join(texts + [_clean(x) for x in (row.get("strengths") or [])] +
-                    [_clean(x) for x in (row.get("weaknesses") or [])])
+    # القدرات بتتقري من المهارات + نقاط القوة بس. نقاط الضعف بتوصف اللي البطل
+    # بيتغلب بيه، فلو خلطناها كانت بتطلع قدرات مش موجودة (مثال: «ضعيف في بداية
+    # الجيم» كانت بتتحول لـ«بيضغط من بداية الجيم»).
+    strengths_text = " ".join(_clean(x) for x in (row.get("strengths") or []))
+    weaknesses_text = " ".join(_clean(x) for x in (row.get("weaknesses") or []))
+    blob = " ".join(texts + [strengths_text])
     stats = ((row.get("base_stats") or {}).get("stats") or {})
     roles = set((row.get("role") or {}).get("all") or [])
     return {
         "tags": tags,
         "blob": blob,
+        "strengths": strengths_text,
+        "weaknesses": weaknesses_text,
         "roles": roles,
         "ranged": stats.get("attack_range") == "ranged",
         "hp": stats.get("max_hp") or 0,
@@ -275,7 +281,7 @@ def build_reason(
             f"انفجار {l_name} بيقع على {skill} عند {w_name}، وبعدها بيبقى {l_name} بلا ضرر.",
         ]))
 
-    if "بداية الجيم" in W["blob"] and "نهاية الجيم" in L["blob"]:
+    if "بداية الجيم" in W["strengths"] and "نهاية الجيم" in L["strengths"]:
         candidates.append(("early_pressure", "ضغط بدري ضد بطل بيتقوى متأخر", [
             f"{w_name} بيضغط من بداية الجيم، و{l_name} بيتقوى في نهايته، فالضغط ده بيقفله قبل ما يوصل.",
             f"{l_name} محتاج وقت عشان يشتغل، و{w_name} بياخد منه الوقت ده في بداية الجيم.",
