@@ -31,6 +31,18 @@ import {
 
 type VersusRoute = RouteProp<RootStackParamList, "CounterVersus">;
 
+/**
+ * الفارق بالكلام بدل رقم سالب: «−٢» كان بيتقري «٢−» في العربي لأن علامة
+ * الطرح محايدة في سطر من اليمين للشمال. (24 ديسمبر)
+ */
+function gapPhrase(gap: number): string {
+  const n = Math.abs(gap);
+  if (n === 1) return "بفارق نقطة";
+  if (n === 2) return "بفارق نقطتين";
+  if (n >= 3 && n <= 10) return `بفارق ${arabicDigits(n)} نقاط`;
+  return `بفارق ${arabicDigits(n)} نقطة`;
+}
+
 function signed(value: number): string {
   if (value > 0) return `+${arabicDigits(value)}`;
   if (value < 0) return `−${arabicDigits(Math.abs(value))}`;
@@ -158,7 +170,8 @@ export default function CounterVersusScreen() {
                   <Text style={styles.verdictLabelText}>مرجّح</Text>
                 </View>
                 <Text style={styles.verdictHeadline}>
-                  {headline} {verdict.gap === 0 ? "" : signed(verdict.gap)}
+                  {headline}
+                  {verdict.gap === 0 ? "" : ` ${gapPhrase(verdict.gap)}`}
                 </Text>
               </View>
 
