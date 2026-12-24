@@ -191,7 +191,7 @@ def build_reason(
     if W["heal_reduction"] and L["sustain"]:
         candidates.append(("heal_reduction", "تقليل شفاء ضد بطل قيمته في الاستعادة", [
             f"تقليل الشفاء بيقفل استنزاف {l_name}.",
-            f"بيقطع استعادة {l} في نص التبادل.",
+            "بيقطع استعادة {l} في نص التبادل.",
         ]))
     if W["dash"] and L["ranged"] and not L["dash"]:
         skill = _skill(winner, {"الحركة"}, "اندفاع")
@@ -227,7 +227,7 @@ def build_reason(
     if "بداية الجيم" in W["strengths"] and "نهاية الجيم" in L["strengths"]:
         candidates.append(("early_pressure", "ضغط بدري ضد بطل بيتقوى متأخر", [
             "بيضغط بدري و{l} بيتقوى متأخر.",
-            f"بياخد من {l} وقت التطور كله.",
+            "بياخد من {l} وقت التطور كله.",
         ]))
 
     if candidates:
