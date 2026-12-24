@@ -19,6 +19,7 @@ import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { supabase } from "../../lib/supabaseClient";
 import { useTheme } from "../../context/ThemeContext";
+import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
@@ -192,9 +193,7 @@ export default function HeroCounterScreen() {
       <View key={`${tone}-${hero.id}`} style={styles.row}>
         <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
         <View style={styles.rowText}>
-          <Text style={styles.rowName} numberOfLines={1}>
-            {heroName(hero)}
-          </Text>
+          <HeroName hero={hero} style={styles.rowName} enStyle={styles.rowNameEn} numberOfLines={1} />
           <Text style={styles.rowMeta} numberOfLines={1}>
             {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
               .filter(Boolean)
@@ -228,9 +227,12 @@ export default function HeroCounterScreen() {
         >
           <ImageWithFallback uri={selected.image_url} style={styles.stickyArt} />
           <View style={styles.stickyText}>
-            <Text style={styles.stickyName} numberOfLines={1}>
-              {heroName(selected)}
-            </Text>
+            <HeroName
+              hero={selected}
+              style={styles.stickyName}
+              enStyle={styles.stickyNameEn}
+              numberOfLines={1}
+            />
             <Text style={styles.stickyMeta} numberOfLines={1}>
               {[heroLane(selected), heroRole(selected)].filter(Boolean).join(" · ")}
             </Text>
@@ -439,6 +441,8 @@ const createStyles = (theme: ThemeColors) =>
     },
     portrait: { width: 40, height: 40, borderRadius: RADIUS.sm },
     rowText: { flex: 1, alignItems: "flex-end" },
+    rowNameEn: { fontSize: 10 },
+    stickyNameEn: { fontSize: 11 },
     rowName: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,

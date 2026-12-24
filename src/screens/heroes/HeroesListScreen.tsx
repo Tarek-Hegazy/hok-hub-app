@@ -12,6 +12,7 @@ import FilterControls from "../../components/shared/FilterControls";
 import FilterSheetButton from "../../components/shared/FilterSheetButton";
 import HeroListRow from "../../components/heroes/HeroListRow";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import HeroName from "../../components/heroes/HeroName";
 import { AppNavigationProp } from "../../navigation/types";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -541,9 +542,13 @@ export default function HeroesListScreen() {
                         style={styles.squareImg}
                         contentFit="cover"
                       />
-                      <Text style={styles.squareName} numberOfLines={1}>
-                        {localizedText(hero.name, "")}
-                      </Text>
+                      <HeroName
+                        hero={hero}
+                        style={styles.squareName}
+                        enStyle={styles.squareNameEn}
+                        stacked
+                        numberOfLines={1}
+                      />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -705,6 +710,7 @@ const createStyles = (theme: ThemeColors) =>
       borderRadius: RADIUS.md,
     },
 
+    squareNameEn: { fontSize: 8.5 },
     squareName: {
       width: "100%",
       textAlign: "center",

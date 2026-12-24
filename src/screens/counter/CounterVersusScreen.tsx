@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import { AppNavigationProp, RootStackParamList } from "../../navigation/types";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
+import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
@@ -221,17 +222,25 @@ export default function CounterVersusScreen() {
                       uri={edge.mine.image_url ?? edge.mine.full_image_url}
                       style={styles.edgeAvatar}
                     />
-                    <Text style={styles.edgeName} numberOfLines={1}>
-                      {heroName(edge.mine)}
-                    </Text>
+                    <HeroName
+                      hero={edge.mine}
+                      style={styles.edgeName}
+                      enStyle={styles.edgeNameEn}
+                      stacked
+                      numberOfLines={1}
+                    />
                   </View>
                   <Text style={[styles.edgeScore, edge.score < 0 && styles.edgeScoreBad]}>
                     {signed(edge.score)}
                   </Text>
                   <View style={[styles.edgeSide, styles.edgeSideEnemy]}>
-                    <Text style={styles.edgeName} numberOfLines={1}>
-                      {heroName(edge.enemy)}
-                    </Text>
+                    <HeroName
+                      hero={edge.enemy}
+                      style={styles.edgeName}
+                      enStyle={styles.edgeNameEn}
+                      stacked
+                      numberOfLines={1}
+                    />
                     <ImageWithFallback
                       uri={edge.enemy.image_url ?? edge.enemy.full_image_url}
                       style={styles.edgeAvatar}
@@ -470,6 +479,7 @@ const createStyles = (theme: ThemeColors) =>
     edgeSide: { flexDirection: "row-reverse", alignItems: "center", gap: 6, flex: 1 },
     edgeSideEnemy: { justifyContent: "flex-start" },
     edgeAvatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: theme.goldRim },
+    edgeNameEn: { fontSize: 9 },
     edgeName: {
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.label,

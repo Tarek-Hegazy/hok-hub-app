@@ -17,6 +17,7 @@ import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { getTierColor, getTierTextColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import HeroName from "../../components/heroes/HeroName";
 import { localizedText } from "../../components/heroes/heroData";
 import { RADIUS } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
@@ -211,9 +212,13 @@ export default function TierListScreen() {
                       style={styles.imgStrip}
                       contentFit="cover"
                     />
-                    <Text style={styles.nameStrip} numberOfLines={1}>
-                      {localizedText(h.name, "")}
-                    </Text>
+                    <HeroName
+                      hero={h}
+                      style={styles.nameStrip}
+                      enStyle={styles.nameEn}
+                      stacked
+                      numberOfLines={1}
+                    />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -226,9 +231,13 @@ export default function TierListScreen() {
                     onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}
                   >
                     <ImageWithFallback uri={h.image_url} style={styles.img} contentFit="cover" />
-                    <Text style={styles.name} numberOfLines={1}>
-                      {localizedText(h.name, "")}
-                    </Text>
+                    <HeroName
+                      hero={h}
+                      style={styles.name}
+                      enStyle={styles.nameEn}
+                      stacked
+                      numberOfLines={1}
+                    />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -333,6 +342,7 @@ const createStyles = (theme: ThemeColors) =>
     strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 10, paddingVertical: 10 },
     heroStrip: { width: 46, alignItems: "center" },
     imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
+    nameEn: { fontSize: 8.5 },
     nameStrip: {
       width: "100%",
       textAlign: "center",

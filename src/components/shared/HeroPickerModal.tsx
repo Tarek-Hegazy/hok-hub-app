@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useTheme } from "../../context/ThemeContext";
+import HeroName from "../heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
@@ -122,9 +123,13 @@ export default function HeroPickerModal({ visible, heroes, selectedId, onClose, 
                 <View style={[styles.artWrap, active && styles.artWrapActive]}>
                   <ImageWithFallback uri={item.image_url} style={styles.art} />
                 </View>
-                <Text numberOfLines={2} style={[styles.name, active && styles.nameActive]}>
-                  {heroName(item)}
-                </Text>
+                <HeroName
+                  hero={item}
+                  style={[styles.name, active && styles.nameActive]}
+                  enStyle={styles.nameEn}
+                  stacked
+                  numberOfLines={1}
+                />
               </TouchableOpacity>
             );
           }}
@@ -183,6 +188,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     artWrapActive: { borderWidth: BORDER.control, borderColor: theme.primary },
     art: { width: "100%", height: "100%" },
+    nameEn: { fontSize: 9 },
     name: {
       marginTop: 5,
       fontFamily: APP_FONT.regular,

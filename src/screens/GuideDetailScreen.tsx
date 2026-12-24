@@ -26,6 +26,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import SectionChips from "../components/shared/SectionChips";
 import { useTheme } from "../context/ThemeContext";
@@ -34,6 +35,10 @@ import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import { AppNavigationProp } from "../navigation/types";
 import { useGuideContent } from "../hooks/useGuideContent";
+import { AppDispatch, RootState } from "../store/store";
+import { fetchHeroes } from "../store/slices/heroesSlice";
+import HeroName, { heroFromSlug } from "../components/heroes/HeroName";
+import { localizedText } from "../components/heroes/heroData";
 import {
   GuideDetail,
   GuideSection,
@@ -360,10 +365,12 @@ function TimelineNode({
 /** كارت بطل في الجريد. */
 function HeroCard({
   section,
+  hero,
   onPress,
   onAnchor,
 }: {
   section: GuideSection;
+  hero: ReturnType<typeof heroFromSlug>;
   onPress: () => void;
   onAnchor: (y: number) => void;
 }) {
@@ -388,7 +395,11 @@ function HeroCard({
           locations={[0.35, 1]}
           style={styles.heroScrim}
         />
-        <Text style={styles.heroName}>{section.title}</Text>
+        {hero ? (
+          <HeroName hero={hero} style={styles.heroName} enStyle={styles.heroNameEn} />
+        ) : (
+          <Text style={styles.heroName}>{section.title}</Text>
+        )}
       </View>
       <View style={styles.heroFoot}>
         {role ? (
@@ -451,6 +462,14 @@ export default function GuideDetailScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const guideId = (route.params as { guideId?: string } | undefined)?.guideId ?? "";
   const guide = guideById(content, guideId);
+
+  // أسماء أبطال الدليل بالعربي: الدليل مخزّن بالإنجليزي (title_ar = "Arthur")،
+  // فالاسم العربي جاي من قايمة الأبطال نفسها بمطابقة المفتاح (arthur ← Arthur).
+  const allHeroes = useSelector((state: RootState) => state.heroes.data);
+  const dispatch = useDispatch<AppDispatch>();
+  useEffect(() => {
+    if (allHeroes.length === 0) void dispatch(fetchHeroes(null));
+  }, [dispatch, allHeroes.length]);
 
   const [openId, setOpenId] = useState<string>("");
   const touchedOpen = useRef(false);
@@ -533,7 +552,7 @@ export default function GuideDetailScreen() {
       label: isolateGuideText(
         section.badge && !section.badge.includes("·") && section.badge.length <= 14
           ? section.badge
-          : section.title,
+          : localizedText(heroFromSlug(allHeroes, section.id)?.name, "") || section.title,
       ),
     }))
     // لو كارتين ليهم نفس الشارة (بعد تقسيم مرحلة)، الشيب بيظهر مرة واحدة
@@ -739,6 +758,7 @@ export default function GuideDetailScreen() {
           <HeroCard
             key={section.id}
             section={section}
+            hero={heroFromSlug(allHeroes, section.id)}
             onAnchor={(y) => {
               gridY.current[section.id] = y;
               offsets.current[section.id] = gridTop.current + y;
@@ -1165,11 +1185,17 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "flex-end",
     },
     heroImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+    heroNameEn: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 10,
+      color: theme.onImageBright,
+      opacity: 0.72,
+    },
     heroName: {
       fontFamily: APP_FONT.bold,
       fontSize: 13,
       color: theme.onImageBright,
-      writingDirection: "ltr",
+      writingDirection: "rtl",
       textAlign: "right",
       paddingHorizontal: 9,
       paddingBottom: 6,

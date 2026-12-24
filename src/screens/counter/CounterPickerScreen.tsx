@@ -32,6 +32,7 @@ import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import PageHeader from "../../components/shared/PageHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
+import HeroName from "../../components/heroes/HeroName";
 import FilterChipBar from "../../components/shared/FilterChipBar";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import {
@@ -215,9 +216,13 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
         {hero ? (
           <>
             <ImageWithFallback uri={hero.image_url ?? hero.full_image_url} style={styles.slotAvatar} />
-            <Text style={styles.slotName} numberOfLines={1}>
-              {heroName(hero)}
-            </Text>
+            <HeroName
+              hero={hero}
+              style={styles.slotName}
+              enStyle={styles.slotNameEn}
+              stacked
+              numberOfLines={1}
+            />
             <Pressable
               onPress={() => clearSlot(lane.key, targetSide)}
               style={styles.slotClear}
@@ -379,9 +384,13 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
               >
                 <View style={[styles.cellRing, focused && styles.cellRingFocused]}>
                   <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
-                  <Text style={styles.cellName} numberOfLines={1}>
-                    {heroName(item)}
-                  </Text>
+                  <HeroName
+                    hero={item}
+                    style={styles.cellName}
+                    enStyle={styles.cellNameEn}
+                    stacked
+                    numberOfLines={1}
+                  />
                 </View>
               </TouchableOpacity>
             );
@@ -509,6 +518,8 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 1.5,
       borderColor: theme.primary,
     },
+    slotNameEn: { fontSize: 8 },
+    cellNameEn: { fontSize: 8.5 },
     slotName: {
       maxWidth: 62,
       fontFamily: APP_FONT.bold,

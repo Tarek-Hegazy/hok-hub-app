@@ -29,6 +29,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
+import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
@@ -301,19 +302,34 @@ export default function BuildSimulatorTab({
                 >
                   البطل
                 </Text>
-                <Text
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  style={{
-                    color: hero ? theme.textPrimary : theme.textSecondary,
-                    fontFamily: APP_FONT.bold,
-                    fontSize: TYPE.body + 1,
-                    textAlign: "right",
-                    writingDirection: "rtl",
-                  }}
-                >
-                  {hero ? heroName(hero) : "اختار البطل"}
-                </Text>
+                {hero ? (
+                  <HeroName
+                    hero={hero}
+                    numberOfLines={1}
+                    style={{
+                      color: theme.textPrimary,
+                      fontFamily: APP_FONT.bold,
+                      fontSize: TYPE.body + 1,
+                      textAlign: "right",
+                      writingDirection: "rtl",
+                    }}
+                    enStyle={{ fontSize: 11 }}
+                  />
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={{
+                      color: theme.textSecondary,
+                      fontFamily: APP_FONT.bold,
+                      fontSize: TYPE.body + 1,
+                      textAlign: "right",
+                      writingDirection: "rtl",
+                    }}
+                  >
+                    اختار البطل
+                  </Text>
+                )}
                 {hero ? (
                   <Text
                     numberOfLines={1}
@@ -380,7 +396,7 @@ export default function BuildSimulatorTab({
                   style={{
                     width: slotSize,
                     height: slotSize,
-                    borderRadius: RADIUS.md,
+                    borderRadius: slotSize / 2,
                     borderWidth: item ? BORDER.hairline : BORDER.control,
                     borderStyle: item ? "solid" : "dashed",
                     borderColor: item ? theme.primary : theme.primary + "A6",
@@ -415,32 +431,6 @@ export default function BuildSimulatorTab({
                 </TouchableOpacity>
               ))}
             </View>
-            {filled < MAX_ITEMS ? (
-              <TouchableOpacity
-                onPress={() => {
-                  setDraft(picked);
-                  setPickCategory(null);
-                  setItemPicker({ index: null });
-                }}
-                accessibilityRole="button"
-                style={{
-                  borderWidth: BORDER.hairline,
-                  borderColor: theme.primary + "A6",
-                  borderRadius: RADIUS.pill,
-                  paddingVertical: 8,
-                  minHeight: 36,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexDirection: "row-reverse",
-                  gap: 6,
-                }}
-              >
-                <Ionicons name="add" size={16} color={theme.primary} />
-                <Text style={{ color: theme.primary, fontFamily: APP_FONT.semibold, fontSize: TYPE.label, writingDirection: "rtl" }}>
-                  ضيف معدات
-                </Text>
-              </TouchableOpacity>
-            ) : null}
           </>,
         )}
 
@@ -916,18 +906,20 @@ export default function BuildSimulatorTab({
                   uri={item.image_url}
                   style={{ width: 56, height: 56, borderRadius: RADIUS.md }}
                 />
-                <Text
-                  numberOfLines={2}
+                <HeroName
+                  hero={item}
+                  stacked
+                  numberOfLines={1}
                   style={{
                     color: theme.textSecondary,
                     fontFamily: APP_FONT.regular,
                     fontSize: TYPE.caption,
+                    lineHeight: 13,
                     textAlign: "center",
                     marginTop: 4,
                   }}
-                >
-                  {heroName(item)}
-                </Text>
+                  enStyle={{ fontSize: 9 }}
+                />
               </TouchableOpacity>
             )}
           />

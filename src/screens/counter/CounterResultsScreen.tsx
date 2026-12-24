@@ -21,6 +21,7 @@ import { useSelector } from "react-redux";
 import { AppNavigationProp, RootStackParamList } from "../../navigation/types";
 import { RootState } from "../../store/store";
 import { useTheme } from "../../context/ThemeContext";
+import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
@@ -184,7 +185,7 @@ export default function CounterResultsScreen() {
                 />
                 <View style={styles.rowText}>
                   <View style={styles.rowTitle}>
-                    <Text style={styles.rowName}>{heroName(row.hero)}</Text>
+                    <HeroName hero={row.hero} style={styles.rowName} enStyle={styles.rowNameEn} />
                     <View style={styles.laneChip}>
                       <Text style={styles.laneChipText}>{laneLabel(laneKey)}</Text>
                     </View>
@@ -219,7 +220,7 @@ export default function CounterResultsScreen() {
               />
               <View style={styles.rowText}>
                 <View style={styles.rowTitle}>
-                  <Text style={styles.rowName}>{heroName(row.hero)}</Text>
+                  <HeroName hero={row.hero} style={styles.rowName} enStyle={styles.rowNameEn} />
                   <Text style={styles.rowMeta}>
                     {heroRole(row.hero)} · {heroLane(row.hero)}
                   </Text>
@@ -344,6 +345,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     rowText: { flex: 1, minWidth: 0 },
     rowTitle: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    rowNameEn: { fontSize: 10 },
     rowName: {
       fontFamily: APP_FONT.bold,
       fontSize: 13.5,
