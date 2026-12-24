@@ -66,8 +66,10 @@ export type RootStackParamList = {
   EmblemCalculator: undefined;
   /** أرشيف الباتشات: كل المواسم من ملفات الموقع. */
   PatchArchive: undefined;
-  /** «المواجهات»: اختيار فريق الخصم (خمس مسارات). */
-  Counter: { mode?: "one" | "two" } | undefined;
+  /** «كونتر التيم»: شاشة اختيار تيم الخصم لوحده (خمس مسارات). */
+  CounterTeam: undefined;
+  /** «المواجهة»: شاشة اختيار تيمك وتيم الخصم مع بعض. */
+  CounterVersusPicker: undefined;
   /** نتيجة المواجهة: بتستقبل أبطال التشكيلة بترتيب المسارات. */
   CounterResults: { heroIds: string[] };
   CounterVersus: { myIds: string[]; enemyIds: string[] };

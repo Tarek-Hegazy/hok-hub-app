@@ -48,15 +48,13 @@ const TOOLS: ToolCard[] = [
     key: "team",
     title: "كونتر التيم",
     subtitle: "اختر تيم تعرف إزاي تكونتره.",
-    route: "Counter",
-    params: { mode: "one" },
+    route: "CounterTeam",
   },
   {
     key: "versus",
     title: "المواجهة",
     subtitle: "اختر فريقين تعرف مين نسبته أعلى.",
-    route: "Counter",
-    params: { mode: "two" },
+    route: "CounterVersusPicker",
   },
   {
     key: "equip",

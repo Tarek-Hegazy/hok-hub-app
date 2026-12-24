@@ -16,13 +16,13 @@ import {
   ActivityIndicator,
   Image,
 } from "react-native";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LANE_ART } from "../../lib/laneIcons";
 import { useDispatch, useSelector } from "react-redux";
 
-import { AppNavigationProp, RootStackParamList } from "../../navigation/types";
+import { AppNavigationProp } from "../../navigation/types";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
@@ -30,7 +30,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import CustomHeader from "../../components/shared/CustomHeader";
+import PageHeader from "../../components/shared/PageHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import FilterChipBar from "../../components/shared/FilterChipBar";
 import LoadErrorState from "../../components/shared/LoadErrorState";
@@ -48,7 +48,7 @@ const EMPTY_SLOTS: Slots = COUNTER_LANES.reduce<Slots>((acc, lane) => {
   return acc;
 }, {});
 
-export default function CounterPickerScreen() {
+export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
   const navigation = useNavigation<AppNavigationProp>();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
@@ -66,9 +66,8 @@ export default function CounterPickerScreen() {
   const mySlots = teams.mine;
   const teamsRef = useRef(teams);
   teamsRef.current = teams;
-  // المدخل من تاب «الأدوات» بيحدد الوضع: كونتر التيم (one) ولا المواجهة (two).
-  const route = useRoute<RouteProp<RootStackParamList, "Counter">>();
-  const [mode, setMode] = useState<"one" | "two">(route.params?.mode ?? "one");
+  // الوضع جاي من الشاشة اللي بتستدعي المكوّن: «كونتر التيم» = one،
+  // «المواجهة» = two. مفيش تبويب جوه الشاشة يغيّره — كل أداة ليها شاشتها.
   const [side, setSide] = useState<"mine" | "enemy">("mine");
   // الجهة النشطة في ref كمان عشان الضغطة تستخدم آخر قيمة فورًا، مش قيمة render قديمة.
   const sideRef = useRef<"mine" | "enemy">("mine");
@@ -251,33 +250,20 @@ export default function CounterPickerScreen() {
 
   return (
     <ScreenContainer withImage bare>
-      <CustomHeader
-        title={twoTeams ? "اختار الفريقين" : "اختار تيم الخصم"}
-        canGoBack={navigation.canGoBack()}
+      <PageHeader
+        title={twoTeams ? "المواجهة" : "كونتر التيم"}
+        subtitle={twoTeams ? "تيمك وتيم الخصم" : "اختر تيم الخصم"}
+        leading={
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
+          </TouchableOpacity>
+        }
       />
-
-      <View style={styles.modeRow}>
-        {(["one", "two"] as const).map((option) => {
-          const active = mode === option;
-          const label = option === "one" ? "تيم واحد" : "فريقين";
-          return (
-            <TouchableOpacity
-              key={option}
-              style={[styles.modePill, active && styles.modePillActive]}
-              onPress={() => {
-                setMode(option);
-                chooseSide("mine");
-              }}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={label}
-            >
-              <Text style={[styles.modePillText, active && styles.modePillTextActive]}>{label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
 
       {twoTeams ? (
         <>
@@ -288,7 +274,7 @@ export default function CounterPickerScreen() {
             accessibilityLabel="تيمك"
           >
             <Text style={[styles.headTitle, side === "mine" && styles.headTitleActive]}>تيمك</Text>
-            <Text style={styles.headSub}>
+            <Text style={[styles.headSub, styles.headCounter]}>
               {arabicDigits(mineFilled)} / {arabicDigits(COUNTER_LANES.length)}
             </Text>
           </Pressable>
@@ -302,7 +288,7 @@ export default function CounterPickerScreen() {
             accessibilityLabel="الخصم"
           >
             <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>الخصم</Text>
-            <Text style={styles.headSub}>
+            <Text style={[styles.headSub, styles.headCounter]}>
               {arabicDigits(enemyFilled)} / {arabicDigits(COUNTER_LANES.length)}
             </Text>
           </Pressable>
@@ -442,32 +428,6 @@ export default function CounterPickerScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    modeRow: {
-      flexDirection: "row-reverse",
-      gap: SPACING.xs,
-      paddingHorizontal: SPACING.lg,
-      paddingTop: SPACING.sm,
-    },
-    modePill: {
-      flex: 1,
-      height: MIN_TOUCH_TARGET,
-      borderRadius: RADIUS.pill,
-      borderWidth: 1,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.card,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    modePillActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
-    modePillText: {
-      fontFamily: APP_FONT.medium,
-      fontSize: TYPE.body,
-      lineHeight: 19,
-      color: theme.textSecondary,
-      textAlign: "center",
-      writingDirection: "rtl",
-    },
-    modePillTextActive: { color: theme.onSelectedFill },
     sideHead: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -484,6 +444,13 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+    // عدّاد «0 / 5» في صف الفريق: أرقام لاتينية في اتجاه LTR عشان الترتيب
+    // مايتقلبش (كان بيطلع «5 / 0» في RTL).
+    headCounter: {
+      writingDirection: "ltr",
+      textAlign: "right",
+      fontVariant: ["tabular-nums"],
     },
     headSub: {
       fontFamily: APP_FONT.regular,

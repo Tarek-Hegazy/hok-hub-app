@@ -68,7 +68,8 @@ const AdminAppUpdateScreen = React.lazy(() => import("../screens/admin/AdminAppU
 import FreeScreen from "../screens/FreeScreen";
 
 import ExploreMoreScreen from "../screens/ExploreMoreScreen";
-import CounterPickerScreen from "../screens/counter/CounterPickerScreen";
+import CounterTeamScreen from "../screens/counter/CounterTeamScreen";
+import CounterVersusPickerScreen from "../screens/counter/CounterVersusPickerScreen";
 import CounterResultsScreen from "../screens/counter/CounterResultsScreen";
 import CounterVersusScreen from "../screens/counter/CounterVersusScreen";
 import HeroCounterScreen from "../screens/counter/HeroCounterScreen";
@@ -352,8 +353,13 @@ export default function StackNavigator() {
             options={{ headerShown: false }}
           />
           <Stack.Screen
-            name="Counter"
-            component={CounterPickerScreen}
+            name="CounterTeam"
+            component={CounterTeamScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="CounterVersusPicker"
+            component={CounterVersusPickerScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen
