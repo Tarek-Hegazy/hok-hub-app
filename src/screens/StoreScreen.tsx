@@ -41,7 +41,19 @@ export default function StoreScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <PageHeader title={strings["store.title"]} />
+      <PageHeader
+        title={strings["store.title"]}
+        leading={
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[
