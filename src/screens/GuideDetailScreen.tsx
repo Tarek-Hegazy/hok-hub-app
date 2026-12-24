@@ -53,7 +53,7 @@ const BOSS_BANNER = 104;
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 /** أيقونة صغيرة لكل نوع عنصر — من غير نقاط جافة. */
-function iconForLabel(label: string): IconName {
+function iconForLabel(label: string): IconName | "dot" {
   if (/last hit/i.test(label)) return "cash-outline";
   if (/ليفل/.test(label)) return "trending-up-outline";
   if (/River|Sprite/i.test(label)) return "water-outline";
@@ -63,6 +63,16 @@ function iconForLabel(label: string): IconName {
   if (/اقتصاد|جولد|Gold|Firehawk/i.test(label)) return "cash-outline";
   if (/أدوار|المسار|الروتيت|التبديل/.test(label)) return "map-outline";
   if (/إعدادات|البينجات|الكاميرا|الميني ماب|الفريم|الإشعارات|التصويب/.test(label)) return "settings-outline";
+  if (/Micro|المايكرو/.test(label)) return "game-controller-outline";
+  if (/Macro|الماكرو/.test(label)) return "map-outline";
+  if (/علامات|ضعف/.test(label)) return "pulse-outline";
+  if (/الرؤية/.test(label)) return "eye-outline";
+  if (/الجانجلر/.test(label)) return "walk-outline";
+  if (/الروتيشن|الروتيشن|التبديل/.test(label)) return "swap-horizontal-outline";
+  if (/الأهداف|الهدف/.test(label)) return "flag-outline";
+  if (/التوقيتات/.test(label)) return "time-outline";
+  if (/الإنهاء|بعد البف/.test(label)) return "checkmark-done-outline";
+  if (/إشارات/.test(label)) return "megaphone-outline";
   if (/فايت|تحارب|الألتيميت/.test(label)) return "flash-outline";
   if (/السبيل|الأركانا|الأيتم|بناء/.test(label)) return "construct-outline";
   if (/بطل واحد|فريقك|الزمايل/.test(label)) return "people-outline";
@@ -81,7 +91,7 @@ function iconForLabel(label: string): IconName {
   if (/ليه سهل/.test(label)) return "sparkles-outline";
   if (/كومبو/.test(label)) return "link-outline";
   if (/بديل/.test(label)) return "swap-horizontal-outline";
-  return "ellipse-outline";
+  return "dot";
 }
 
 /**
@@ -112,7 +122,15 @@ function ItemRow({
   return (
     <View style={[styles.itemRow, first ? styles.itemRowFirst : null]}>
       <View style={styles.itemIcon}>
-        <Ionicons name={iconForLabel(item.label)} size={13} color={theme.primary} />
+        {iconForLabel(item.label) === "dot" ? (
+          <View style={styles.itemDot} />
+        ) : (
+          <Ionicons
+            name={iconForLabel(item.label) as IconName}
+            size={13}
+            color={theme.primary}
+          />
+        )}
       </View>
       <View style={styles.itemTextBlock}>
         {item.label ? (
@@ -398,7 +416,7 @@ function GuideHeader({ guide }: { guide: GuideDetail }) {
         <Image source={artForGuide(guide.id)} style={styles.heroBandImage} resizeMode="cover" />
         <LinearGradient
           pointerEvents="none"
-          colors={["transparent", theme.card]}
+          colors={[theme.card + "00", theme.card]}
           locations={[0.45, 1]}
           style={styles.heroScrim}
         />
@@ -510,10 +528,13 @@ export default function GuideDetailScreen() {
     id: section.id,
     // الليبل القصير اللي بيفهم منه المستخدم القسم: الشارة لو مختصرة ومش شكل "دور · صعوبة"،
     // وإلا عنوان القسم نفسه (زي أسماء الأبطال).
-      label:
+      // أوقات المراحل («0:00–4:00») بتتعرض في RTL فبتتقلب لـ«4:00–0:00» لو
+      // ماعزلناهاش — نفس عزل isolateGuideText اللي في بيل التوقيت جوه الكارت.
+      label: isolateGuideText(
         section.badge && !section.badge.includes("·") && section.badge.length <= 14
           ? section.badge
           : section.title,
+      ),
     }))
     // لو كارتين ليهم نفس الشارة (بعد تقسيم مرحلة)، الشيب بيظهر مرة واحدة
     // وبيوديك على أول كارت منهم.
@@ -924,6 +945,8 @@ const createStyles = (theme: ThemeColors) =>
       justifyContent: "center",
       marginTop: 1,
     },
+    /** نقطة ذهبية صغيرة للعناصر اللي ملهاش أيقونة — مش حلقة فاضية. */
+    itemDot: { width: 5, height: 5, borderRadius: RADIUS.pill, backgroundColor: theme.primary },
     itemTextBlock: { flex: 1, alignItems: "flex-end" },
     itemLabel: {
       fontFamily: APP_FONT.bold,

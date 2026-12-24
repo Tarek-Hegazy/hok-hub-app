@@ -60,7 +60,7 @@ export default function HeroGuideScreen() {
             {art ? <Image source={art} style={styles.image} resizeMode="cover" /> : null}
             <LinearGradient
               pointerEvents="none"
-              colors={["transparent", theme.card]}
+              colors={[theme.card + "00", theme.card]}
               locations={[0.4, 1]}
               style={styles.scrim}
             />
