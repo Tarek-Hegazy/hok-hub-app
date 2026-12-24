@@ -408,6 +408,7 @@ export default function EmblemCalculatorScreen() {
         )}
 
         <View style={styles.piecesHead}>
+          <SectionHead title="قطع الأركانا" />
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={compact ? "اعرض التفاصيل" : "اعرض مضغوط"}
@@ -423,7 +424,6 @@ export default function EmblemCalculatorScreen() {
               {compact ? "تفاصيل" : "مضغوط"}
             </Text>
           </TouchableOpacity>
-          <SectionHead title="قطع الأركانا" />
         </View>
         {pickedTalents.length > 0 ? (
           compact ? (
