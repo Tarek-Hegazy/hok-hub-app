@@ -11,6 +11,7 @@
 import React, { Component, ReactNode } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
+import { logAppError } from "../../lib/errorLog";
 import { darkColors, lightColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
@@ -34,8 +35,15 @@ export default class ScreenErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // نفس السجل بتاع التطبيق: الخطأ بيوصل لوحة الأدمن.
+    // الخطأ بيوصل سجل الأخطاء في السيرفر (app_errors) عشان يبقى معروف بالظبط
+    // بدل التخمين — الاسم والرسالة والستاك واسم الشاشة وإصدار التطبيق.
     console.error("HOK Hub screen failed to render:", error, info.componentStack);
+    void logAppError({
+      errorType: "react",
+      message: `${error?.name ?? "Error"}: ${error?.message ?? "unknown"}`,
+      stack: error?.stack ?? null,
+      componentStack: info?.componentStack ?? null,
+    });
   }
 
   private retry = () => {
