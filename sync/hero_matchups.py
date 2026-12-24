@@ -145,11 +145,10 @@ def build_reason(
     sources: List[str],
     variant_seed: int = 0,
 ) -> Dict[str, str]:
-    """سبب عربي لعلاقة (الفايز بيغلب الخاسر) من كيت الاتنين.
+    """سبب قصير (سطر واحد، سطرين بالكتير) لعلاقة (الفايز بيغلب الخاسر).
 
-    كل صيغة بتشترط إن الصفة موجودة عند الطرفين، ومابتتكررش بنفس الشكل:
-    اسم المهارة الحقيقي، ووصف نقطة ضعف الخاسر، واختيار صياغة بالدور.
-    لو مفيش ميكانيكا مدعومة بالبيانات، mechanism = "source_only" والنص بيقول كده.
+    كل صيغة بتشترط وجود الصفة عند الطرفين، وبتسمّي مهارة حقيقية من الكيت.
+    مفيش تفسير ميكانيكي = جملة واحدة قصيرة بتسمّي المصدر بس.
     """
     L = hero_profile(loser)
     W = hero_profile(winner)
@@ -159,148 +158,87 @@ def build_reason(
     candidates: List[Tuple[str, str, List[str]]] = []
 
     if W["physical_immunity"] and not L["magic_damage"]:
-        skill = _skill(winner, {TAG_IMMUNITY}, "منيع")
-        if skill:
-            candidates.append(("physical_immunity", "مناعة من الضرر الجسدي في كيت الفايز", [
-                f"مناعة {skill} عند {w_name} من الضرر الجسدي بتلغي ضرر {l_name} الجسدي كله، فمفيش عنده طريقة يضغط بيها.",
-                f"{w_name} بيطلع من التبادل بـ{skill} اللي بتمنع الضرر الجسدي، و{l_name} مابيضربش غير جسدي، فالتبادل مائل من الأول.",
-                f"{skill} بتخلي الضرر الجسدي صفر على {w_name}، و{l_name} كيت جسدي بالكامل، فبتضيع أهم أداة عنده.",
-            ]))
-        else:
-            candidates.append(("physical_immunity", "مناعة من الضرر الجسدي في كيت الفايز", [
-                f"المناعة من الضرر الجسدي عند {w_name} بتلغي ضرر {l_name} الجسدي كله، فمفيش عنده طريقة يضغط بيها.",
-                f"{w_name} بيمتص الضرر الجسدي، و{l_name} مابيضربش غير جسدي، فالتبادل مائل من الأول.",
-            ]))
-
-    if W["cleanse"] and L["hard_cc"] and not W["hard_cc"]:
-        skill = _skill(winner, {TAG_CLEANSE}, "تطهير") or "مهارة التطهير"
-        candidates.append(("cleanse_vs_control", "تطهير بيلغي تحكم الخاسر", [
-            f"تطهير {skill} عند {w_name} بيشيل تحكم {l_name} قبل ما يشتغل، و{l_name} كل قيمته في التحكم ده.",
-            f"{w_name} بينضف تحكم {l_name} بـ{skill}، فالاشتباك اللي {l_name} باني عليه بيضيع.",
-            f"تحكم {l_name} بيتشال بـ{skill} عند {w_name}، وده بيخلي {l_name} بلا خطة في الفايت.",
+        candidates.append(("physical_immunity", "مناعة من الضرر الجسدي في كيت الفايز", [
+            "مناعة من الضرر الجسدي بتلغي ضرر {l} كله.",
+            "بيتصدى للضرر الجسدي، و{l} مابيضربش غيره.",
         ]))
-
+    if W["cleanse"] and L["hard_cc"] and not W["hard_cc"]:
+        skill = _skill(winner, {TAG_CLEANSE}, "تطهير")
+        head = f"{skill} " if skill else "التطهير "
+        candidates.append(("cleanse_vs_control", "تطهير بيلغي تحكم الخاسر", [
+            f"{head}بيشيل تحكم {l_name}.",
+            f"تحكم {l_name} بيتشال بالتطهير.",
+        ]))
     if W["silence"] and (L["mage"] or L["sustain"] or L["burst"]):
         skill = _skill(winner, {TAG_SILENCE}, "كتم")
-        if skill:
-            candidates.append(("silence", "كتم يقطع سلسلة مهارات الخاسر", [
-                f"كتم {skill} عند {w_name} بيقفل سلسلة مهارات {l_name} قبل ما تكتمل.",
-                f"{w_name} بيكتم بـ{skill}، و{l_name} بيعتمد على مهاراته ورا بعض، فالسلسلة بتتقطع في نصها.",
-                f"{skill} بتمنع {l_name} من إنه يستخدم مهاراته، و{l_name} من غير مهاراته بيبقى بلا ضرر.",
-            ]))
-        else:
-            candidates.append(("silence", "كتم يقطع سلسلة مهارات الخاسر", [
-                f"الكتم عند {w_name} بيقفل سلسلة مهارات {l_name} قبل ما تكتمل.",
-                f"{l_name} بيعتمد على مهاراته ورا بعض، والكتم عند {w_name} بيقطع السلسلة في نصها.",
-            ]))
-
+        head = f"{skill} " if skill else "الكتم "
+        candidates.append(("silence", "كتم يقطع سلسلة مهارات الخاسر", [
+            f"{head}بيقطع سلسلة مهارات {l_name}.",
+            f"بيقطع مهارات {l_name} في نصها.",
+        ]))
     if W["true_damage"] and (L["tank"] or L["shield"] or L["hp"] >= 3450):
-        skill = _skill(winner, set(), "ضرر حقيقي")
-        if skill:
-            candidates.append(("true_damage", "ضرر حقيقي بيتجاوز دروع الخاسر", [
-                f"الضرر الحقيقي في {skill} بيتجاوز دروع {l_name}، و{l_name} قيمته في التحمل والدروع.",
-                f"{w_name} بيضرب {l_name} بضرر حقيقي من {skill}، فالدروع اللي {l_name} بيعتمد عليها مابتحميهوش.",
-                f"{l_name} بيبني على الدروع، و{skill} عند {w_name} بتضرب من فوقها بضرر حقيقي.",
-            ]))
-        else:
-            candidates.append(("true_damage", "ضرر حقيقي بيتجاوز دروع الخاسر", [
-                f"{w_name} بيطلع ضرر حقيقي بيتجاوز دروع {l_name}، و{l_name} قيمته في التحمل والدروع.",
-                f"الدروع اللي {l_name} بيعتمد عليها مابتحميهوش من ضرر {w_name} الحقيقي.",
-            ]))
-
+        candidates.append(("true_damage", "ضرر حقيقي بيتجاوز دروع الخاسر", [
+            f"ضرر حقيقي بيتجاوز دروع {l_name}.",
+            f"دروع {l_name} مابتحميهوش من الضرر الحقيقي.",
+        ]))
     if W["untargetable"] and (L["marks"] or L["burst"] or L["hard_cc"]):
         skill = _skill(winner, {TAG_IMMUNITY}, "غير قابل")
-        if skill:
-            candidates.append(("untargetable", "غير قابل للاستهداف يقطع هدف الخاسر", [
-                f"{skill} بتخلي {w_name} غير قابل للاستهداف، فهدف {l_name} بيضيع في نص الاشتباك.",
-                f"{w_name} بيختفي عن الاستهداف بـ{skill}، و{l_name} محتاج يفضل ملزوق فيه عشان يكمل ضرره.",
-                f"لحظة {skill} عند {w_name} بتلغي كل حاجة {l_name} كان بيحضرها.",
-            ]))
-        else:
-            candidates.append(("untargetable", "غير قابل للاستهداف يقطع هدف الخاسر", [
-                f"{w_name} بيبقى غير قابل للاستهداف، فهدف {l_name} بيضيع في نص الاشتباك.",
-                f"{l_name} محتاج يفضل ملزوق في {w_name} عشان يكمل ضرره، و{w_name} بيختفي عنه في اللحظة الحرجة.",
-            ]))
-
+        head = f"{skill} " if skill else "الحصانة "
+        candidates.append(("untargetable", "غير قابل للاستهداف يقطع هدف الخاسر", [
+            f"{head}بتخليه غير قابل للاستهداف.",
+            f"بيختفي عن الاستهداف فيقطع هدف {l_name}.",
+        ]))
     if W["heal_reduction"] and L["sustain"]:
-        skill = _skill(winner, set(), "تقليل الشفاء")
-        if skill:
-            candidates.append(("heal_reduction", "تقليل شفاء ضد بطل قيمته في الاستعادة", [
-                f"تقليل الشفاء في {skill} بيقفل استنزاف {l_name}، والاستنزاف هو كل قيمته.",
-                f"{w_name} بيقلل شفاء {l_name} بـ{skill}، فالتبادل الطويل اللي {l_name} بيكسبه بيتحول عليه.",
-                f"{l_name} بيعيش على الاستعادة، و{skill} عند {w_name} بتقطعها في نص الفايت.",
-            ]))
-        else:
-            candidates.append(("heal_reduction", "تقليل شفاء ضد بطل قيمته في الاستعادة", [
-                f"{w_name} بيقلل شفاء {l_name}، والاستنزاف هو كل قيمة {l_name}، فالتبادل الطويل بيتحول عليه.",
-                f"{l_name} بيعيش على الاستعادة، وتقليل الشفاء عند {w_name} بيقطعها في نص الفايت.",
-            ]))
-
+        candidates.append(("heal_reduction", "تقليل شفاء ضد بطل قيمته في الاستعادة", [
+            f"تقليل الشفاء بيقفل استنزاف {l_name}.",
+            f"بيقطع استعادة {l} في نص التبادل.",
+        ]))
     if W["dash"] and L["ranged"] and not L["dash"]:
         skill = _skill(winner, {"الحركة"}, "اندفاع")
-        if skill:
-            candidates.append(("dive_immobile", "اندفاع على بطل بعيد المدى بلا هروب", [
-                f"{skill} بتوصل {w_name} لـ{l_name} وهو ثابت، و{l_name} مفيش عنده أداة هروب.",
-                f"{w_name} بيقفل المسافة على {l_name} بـ{skill}، و{l_name} بعيد المدى فبيبقى في مسافة قتل.",
-                f"{l_name} بيلعب من بعيد، و{skill} عند {w_name} بتلغي المسافة دي في لحظة.",
-            ]))
-        else:
-            candidates.append(("dive_immobile", "اندفاع على بطل بعيد المدى بلا هروب", [
-                f"الاندفاع عند {w_name} بيوصله لـ{l_name} وهو ثابت، و{l_name} مفيش عنده أداة هروب.",
-                f"{l_name} بيلعب من بعيد، و{w_name} بيقفل المسافة عليه في لحظة.",
-            ]))
-
+        head = f"{skill} " if skill else "الاندفاع "
+        candidates.append(("dive_immobile", "اندفاع على بطل بعيد المدى بلا هروب", [
+            f"{head}بتوصله لـ{l_name} وهو ثابت.",
+            f"بيقفل المسافة على {l_name} في لحظة.",
+        ]))
     if W["hard_cc"] and L["ranged"] and 0 < L["hp"] < 3350:
         skill = _skill(winner, {TAG_CONTROL}, "صعق")
-        if skill:
-            candidates.append(("cc_squishy", "تحكم صلب على بطل هش", [
-                f"{skill} عند {w_name} بتقفل {l_name} في مكانه قبل ما ضرره يطلع، و{l_name} هش مابيستحملش القفل.",
-                f"{w_name} بيثبت {l_name} بالتحكم في {skill}، و{l_name} مابيعيش كفاية عشان يرد.",
-                f"{l_name} بيموت من أول تحكم، و{skill} عند {w_name} بتضمن إن التحكم ده بيوصل.",
-            ]))
-        else:
-            candidates.append(("cc_squishy", "تحكم صلب على بطل هش", [
-                f"التحكم عند {w_name} بيقفل {l_name} في مكانه قبل ما ضرره يطلع، و{l_name} هش مابيستحملش القفل.",
-                f"{l_name} بيموت من أول تحكم، و{w_name} عنده التحكم اللي بيوصل.",
-            ]))
-
+        head = f"{skill} " if skill else "التحكم "
+        candidates.append(("cc_squishy", "تحكم صلب على بطل هش", [
+            f"{head}بتقفل {l_name} قبل ما يطلع ضرره.",
+            f"{l_name} بيموت من أول تحكم.",
+        ]))
     if W["ranged"] and not L["ranged"] and not L["dash"]:
         candidates.append(("range_vs_melee", "مدى أطول ضد بطل قريب بلا اندفاع", [
-            f"{w_name} بيلعب من بره مدى {l_name}، و{l_name} قريب ومفيش عنده اندفاع يقفل المسافة.",
-            f"{l_name} مابيوصلش لـ{w_name} غير لو المشي له، و{w_name} بيضربه من مسافة أطول في الوقت ده.",
-            f"المسافة كلها في صالح {w_name}، و{l_name} قريب فبيتاكل وهو بيحاول يقرب.",
+            f"بيلعب من بره مدى {l_name}.",
+            f"{l_name} مابيوصلوش غير وهو بيتاكل.",
         ]))
-
     if W["sustain"] and not L["sustain"] and not L["heal_reduction"]:
         candidates.append(("sustain", "استعادة في تبادل طويل ضد بطل بلا استعادة", [
-            f"استعادة {w_name} في التبادل الطويل بتكسب {l_name} اللي مفيش عنده استعادة ولا تقليل شفاء.",
-            f"{w_name} بيعيد بناء صحته في التبادل، و{l_name} مابيعرفش يعوض اللي بيخسره، فالتعب بيتراكم عليه.",
-            f"التبادل الطويل بيكسبه {w_name} بالاستعادة، و{l_name} بلا استعادة فبينزل تحت الأول.",
+            f"استعادته بتكسبه التبادل الطويل.",
+            f"{l_name} مابيعوضش اللي بيخسره، فبينزل الأول.",
         ]))
-
     if W["shield"] and L["burst"] and L["hp"] < 3400:
-        skill = _skill(winner, {TAG_SHIELD}, "درع") or "الدرع"
+        skill = _skill(winner, {TAG_SHIELD}, "درع")
+        head = f"{skill} " if skill else "الدرع "
         candidates.append(("shield_vs_burst", "درع بياكل الانفجار", [
-            f"{skill} عند {w_name} بياكل انفجار {l_name} الأول، والانفجار هو كل ضرر {l_name}.",
-            f"{w_name} بيستقبل انفجار {l_name} بالدرع من {skill}، فدورة الكيل بتاعته بتخلص من غير قتل.",
-            f"انفجار {l_name} بيقع على {skill} عند {w_name}، وبعدها بيبقى {l_name} بلا ضرر.",
+            f"{head}بياكل انفجار {l_name}.",
+            f"انفجار {l_name} بيقع على الدرع.",
         ]))
-
     if "بداية الجيم" in W["strengths"] and "نهاية الجيم" in L["strengths"]:
         candidates.append(("early_pressure", "ضغط بدري ضد بطل بيتقوى متأخر", [
-            f"{w_name} بيضغط من بداية الجيم، و{l_name} بيتقوى في نهايته، فالضغط ده بيقفله قبل ما يوصل.",
-            f"{l_name} محتاج وقت عشان يشتغل، و{w_name} بياخد منه الوقت ده في بداية الجيم.",
-            f"قوة {w_name} في أول الجيم، وقوة {l_name} في آخره، فالاشتباك بدري بيكسبه {w_name}.",
+            "بيضغط بدري و{l} بيتقوى متأخر.",
+            f"بياخد من {l} وقت التطور كله.",
         ]))
 
     if candidates:
         mechanism, basis, variants = candidates[seed % len(candidates)]
         text = variants[(seed // len(candidates)) % len(variants)]
+        text = text.replace("{l}", l_name)
         return {"ar": _sanitize(text), "basis": basis, "mechanism": mechanism}
 
-    label = " و".join(_source_label(s) for s in sources)
+    label = _source_label(sources[0]) if sources else "المصدر"
     return {
-        "ar": _sanitize(f"{w_name} بيغلبه حسب {label}، ومفيش في بيانات مهارات الأبطال عندنا تفصيل ميكانيكي يفسر العلاقة دي، فبنقولها زي ما المصدر قالها."),
+        "ar": _sanitize(f"بيغلبه، حسب {label}."),
         "basis": "المصدر بس، من غير تفسير ميكانيكي من الكيت",
         "mechanism": "source_only",
     }
@@ -308,12 +246,12 @@ def build_reason(
 
 def _source_label(source: str) -> str:
     return {
-        "cn_official": "موقع اللعبة الرسمي",
-        "hokmeta_pages": "صفحة المواجهات في hokmeta",
-        "hokmeta_api": "بيانات hokmeta اللي عندنا",
-        "admin": "تعديل محفوظ من لوحة الإدارة",
-        "editorial": "قايمة المواجهات القديمة",
-        "legacy": "بيانات قديمة محفوظة من قبل الدمج",
+        "cn_official": "مصدر اللعبة الرسمي",
+        "hokmeta_pages": "صفحة مواجهات hokmeta",
+        "hokmeta_api": "بيانات hokmeta",
+        "admin": "لوحة الإدارة",
+        "editorial": "قائمة المواجهات القديمة",
+        "legacy": "بيانات قديمة",
     }.get(source, source)
 
 

@@ -241,16 +241,6 @@ export default function HeroCounterScreen() {
         </TouchableOpacity>
       ) : null}
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="اختار بطل"
-          style={styles.pickButton}
-          onPress={() => setPickerOpen(true)}
-        >
-          <Ionicons name="grid-outline" size={16} color={theme.onPrimaryFill} />
-          <Text style={styles.pickLabel}>اختار بطل</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={theme.primary} />
