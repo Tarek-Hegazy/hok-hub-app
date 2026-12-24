@@ -756,13 +756,24 @@ class Sync:
             rows = self.read_table("heroes", columns)
         by_id = {str(row["id"]): row for row in rows}
 
-        editorial: Dict[str, List[str]] = {}
-        for guide in self.read_table("hero_counter_guides", "hero_id,counter_hero_ids,is_visible"):
+        # قايمة المحرّر: بذرة قديمة بأقل سلطة، إلا الصف اللي طارق حفظه بنفسه
+        # (admin_edited_at متسجل) — ده بيدخل admin فوق كل المصادر.
+        editorial: Dict[str, Dict[str, Any]] = {}
+        try:
+            guide_rows = self.read_table(
+                "hero_counter_guides", "hero_id,counter_hero_ids,is_visible,admin_edited_at"
+            )
+        except Exception:  # noqa: BLE001 - العمود بيتضاف بميجريشن
+            guide_rows = self.read_table("hero_counter_guides", "hero_id,counter_hero_ids,is_visible")
+        for guide in guide_rows:
             if guide.get("is_visible") is False:
                 continue
             ids = [str(x) for x in (guide.get("counter_hero_ids") or []) if str(x).strip()]
             if ids:
-                editorial[str(guide.get("hero_id"))] = ids
+                editorial[str(guide.get("hero_id"))] = {
+                    "ids": ids,
+                    "admin": bool(guide.get("admin_edited_at")),
+                }
 
         sources, collect_report = hero_matchups.collect_sources(rows, source, editorial)
         final, conflicts = hero_matchups.merge_edges(sources)

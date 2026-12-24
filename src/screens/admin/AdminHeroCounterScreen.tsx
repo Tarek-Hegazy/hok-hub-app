@@ -43,6 +43,7 @@ interface GuideRow {
   tips: string | null;
   counter_hero_ids: string[] | null;
   is_visible: boolean;
+  admin_edited_at?: string | null;
 }
 
 const heroName = (hero: HeroRow | undefined): string =>
@@ -117,13 +118,16 @@ export default function AdminHeroCounterScreen() {
   const save = async () => {
     if (!openHero || saving) return;
     setSaving(openHero);
+    const now = new Date().toISOString();
     const payload = {
       hero_id: openHero,
       tips: draftTips.trim() ? draftTips.trim() : null,
-      // قايمة فاضية بتتخزن null عشان الشاشة ترجع للمحرّك.
       counter_hero_ids: draftCounters.length > 0 ? draftCounters : null,
       is_visible: draftVisible,
-      updated_at: new Date().toISOString(),
+      updated_at: now,
+      // ختم إن ده تعديل طارق بنفسه: من اللحظة دي علاقاته بتغلب كل المصادر
+      // المسحوبة في دمج المواجهات. من غير الختم الصف بيتعامل كبذرة قديمة.
+      admin_edited_at: now,
     };
     const { error: saveError } = await supabase
       .from("hero_counter_guides")

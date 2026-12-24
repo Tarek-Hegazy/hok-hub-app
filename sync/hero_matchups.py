@@ -30,10 +30,11 @@ CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 # "admin" هي تعديلات طارق بنفسه من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
 # مسحوب. لو هو قال إن بطل ضعيف قدام بطل، ده الجواب ومفيش نقاش.
 SOURCE_RANK = {
-    "admin": 4,
+    "admin": 4,        # علاقة حفظها طارق بنفسه من لوحة الإدارة (متوسمة بوقت الحفظ)
     "cn_official": 3,
     "hokmeta_pages": 2,
     "hokmeta_api": 1,
+    "editorial": 0,    # بذرة من وكيل قديم — مابتغلبش أي مصدر مسحوب
     "legacy": 0,
 }
 
@@ -300,6 +301,7 @@ def _source_label(source: str) -> str:
         "hokmeta_pages": "صفحة المواجهات في hokmeta",
         "hokmeta_api": "بيانات hokmeta اللي عندنا",
         "admin": "تعديل طارق بنفسه في لوحة الإدارة",
+        "editorial": "بذرة قديمة في قايمة المحرّر (مش تعديل طارق)",
         "legacy": "بيانات قديمة محفوظة من قبل الدمج",
     }.get(source, source)
 
@@ -524,7 +526,7 @@ def http_text(url: str) -> str:
 def collect_sources(
     heroes: List[Dict[str, Any]],
     hokmeta_rows: List[Dict[str, Any]],
-    editorial: Dict[str, List[str]],
+    editorial: Dict[str, Dict[str, Any]],
     log: Optional[Any] = None,
 ) -> Tuple[Dict[Tuple[str, str], Set[str]], Dict[str, Any]]:
     """بيجمع العلاقات من كل المصادر ويرجعها (خاسر، فايز) ← وسوم.
@@ -548,7 +550,7 @@ def collect_sources(
 
     sources: Dict[Tuple[str, str], Set[str]] = {}
     report: Dict[str, Any] = {"hokmetaPages": 0, "cnOfficial": 0, "hokmetaApi": 0,
-                              "admin": 0, "adminEdges": 0,
+                              "admin": 0, "editorial": 0, "adminEdges": 0,
                               "pageFailures": [], "cnFailures": []}
 
     def add(loser: str, winner: str, tag: str) -> None:
@@ -602,14 +604,16 @@ def collect_sources(
             if target:
                 add(hero_id, target, "hokmeta_api")
 
-    # 4) تعديلات طارق من لوحة الإدارة: مصدر كامل بأعلى سلطة، مش مجرد تأكيد.
-    # اللي هو كتبه بيدخل زي ما هو، ولو خالف أي مصدر مسحوب بيكسب عليه.
+    # 4) قايمة المحرّر: بذرة قديمة بأقل سلطة، إلا الصف اللي طارق حفظه بنفسه
+    # (admin_edited_at متسجل) — ده بيدخل كـadmin فوق كل حاجة.
     admin_edges = 0
-    for hero_id, counter_ids in editorial.items():
+    for hero_id, entry in editorial.items():
+        counter_ids = entry.get("ids") or []
+        tag = "admin" if entry.get("admin") else "editorial"
         for counter_id in counter_ids:
             before = len(sources.get((hero_id, str(counter_id)), ()))
-            add(hero_id, str(counter_id), "admin")
-            if len(sources.get((hero_id, str(counter_id)), ())) > before:
+            add(hero_id, str(counter_id), tag)
+            if tag == "admin" and len(sources.get((hero_id, str(counter_id)), ())) > before:
                 admin_edges += 1
 
     for tags in sources.values():
@@ -622,5 +626,7 @@ def collect_sources(
                 report["hokmetaApi"] += 1
             elif tag == "admin":
                 report["admin"] += 1
+            elif tag == "editorial":
+                report["editorial"] += 1
     report["adminEdges"] = admin_edges
     return sources, report
