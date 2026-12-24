@@ -438,6 +438,7 @@ export default function GuideDetailScreen() {
   const touchedOpen = useRef(false);
   // شريط الأقسام بيختفي وانت نازل ويرجع أول ما تطلع — مساحة قراية أكتر.
   const [chipsHidden, setChipsHidden] = useState(false);
+  const chipsToggleAt = useRef(0);
   const lastScrollY = useRef(0);
   const [bossId, setBossId] = useState<string>("");
   // القسم اللي انت واقف فيه (بيتحدث وانت بتنزل) — بيحدد الـchip المحدد.
@@ -541,8 +542,19 @@ export default function GuideDetailScreen() {
     scrollY.current = y;
     if (!isBossGuide) {
       const dy = y - lastScrollY.current;
-      if (dy > 8 && y > 140 && !chipsHidden) setChipsHidden(true);
-      else if (dy < -8 && chipsHidden) setChipsHidden(false);
+      // بعد أي تبديل للشريط بنطنّش اللي بعده: إخفاء الشريط بيقصّر المحتوى
+      // فالـscroll بيتظبط ويرجع حدث بإشارة معاكسة، وكان الشريط يرجع لوحده في
+      // آخر صفحة قصيرة. مفيش سماع غير لسكرول حقيقي بعد ما الحركة تهدى.
+      const quiet = Date.now() - chipsToggleAt.current < 450;
+      if (!quiet) {
+        if (dy > 8 && y > 140 && !chipsHidden) {
+          chipsToggleAt.current = Date.now();
+          setChipsHidden(true);
+        } else if (dy < -8 && chipsHidden) {
+          chipsToggleAt.current = Date.now();
+          setChipsHidden(false);
+        }
+      }
     }
     lastScrollY.current = y;
     const probe = y + pinnedHeight() + 28;

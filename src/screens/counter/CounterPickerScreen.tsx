@@ -84,6 +84,9 @@ export default function CounterPickerScreen() {
   // (شيب ← كارت، وكارت ← شيب). بيبدأ على أول مسار (نفس الكارت المحدد من أول
   // فتحة) عشان الشيب والكارت مايتناقضوش، و«كل المسارات» اختيار صريح منه.
   const [laneFocus, setLaneFocus] = useState<string | null>(COUNTER_LANES[0]?.key ?? null);
+  // آخر بطل اتضغط عليه: بياخد إطار، والمسار بيروح لمساره على طول، والإطار
+  // بيتنقل لأي بطل تختاره بعده.
+  const [heroFocus, setHeroFocus] = useState<string | null>(null);
 
   useEffect(() => {
     if (heroes.length === 0 && status === "idle") void dispatch(fetchHeroes(null));
@@ -133,12 +136,11 @@ export default function CounterPickerScreen() {
           [target]: { ...current[target], [laneKey]: heroId },
           [other]: cleaned,
         };
-        // الاختيار بيكمّل لوحده: التركيز بيروح لأول خانة فاضية في نفس الجهة،
-        // ولو الخمسة كملوا بيرجع لـ«كل المسارات».
-        const remaining = COUNTER_LANES.find((lane) => !next[target][lane.key]);
-        setLaneFocus(remaining ? remaining.key : null);
         return next;
       });
+      // المسار بيروح لمسار البطل اللي اتضغط، والإطار بيتنقل عليه.
+      setLaneFocus(laneKey);
+      setHeroFocus(heroId);
     },
     [twoTeams],
   );
@@ -194,17 +196,19 @@ export default function CounterPickerScreen() {
     // الكارت المحدد = المسار اللي في الفلتر؛ ولو الفلتر «كل المسارات» بيرجع
     // لأول خانة فاضية (الاختيار بيكمّل لوحده).
     const focusKey = laneFocus ?? nextLaneKey;
-    const isNext = isActiveRow && !hero && lane.key === focusKey;
+    // الخانة اللي انت واقف عليها بتتعلم سواء كانت فاضية أو مليانة — قبل كده
+    // كان التحديد بيظهر على الخانة الفاضية بس، فكارت مليان مالوش أي علامة.
+    const isFocused = isActiveRow && lane.key === focusKey;
     return (
       <Pressable
         key={lane.key}
-        style={[styles.slot, isNext && styles.slotNext]}
+        style={[styles.slot, isFocused && styles.slotNext]}
         onPress={() => {
           if (twoTeams && targetSide !== side) chooseSide(targetSide);
           setLaneFocus((current) => (current === lane.key ? null : lane.key));
         }}
         accessibilityRole="button"
-        accessibilityState={{ selected: isNext }}
+        accessibilityState={{ selected: isFocused }}
         accessibilityLabel={`مسار ${lane.label}`}
       >
         {hero ? (
@@ -228,15 +232,15 @@ export default function CounterPickerScreen() {
             <View style={[styles.slotIconRing, themeMode === "light" && styles.slotIconRingLight]}>
               <Image
                 source={
-                  themeMode === "light" || isNext
+                  themeMode === "light" || isFocused
                     ? LANE_ART[lane.art].base
                     : LANE_ART[lane.art].active
                 }
-                style={[styles.laneIcon, !isNext && styles.laneIconDim]}
+                style={[styles.laneIcon, !isFocused && styles.laneIconDim]}
                 resizeMode="contain"
               />
             </View>
-            <Text style={[styles.slotLabel, isNext && styles.slotLabelNext]}>{lane.label}</Text>
+            <Text style={[styles.slotLabel, isFocused && styles.slotLabelNext]}>{lane.label}</Text>
           </>
         )}
       </Pressable>
@@ -373,6 +377,7 @@ export default function CounterPickerScreen() {
           }
           renderItem={({ item }) => {
             const lane = heroLane(item);
+            const focused = heroFocus === String(item.id);
             return (
               <TouchableOpacity
                 style={styles.cell}
@@ -384,10 +389,12 @@ export default function CounterPickerScreen() {
                 }}
                 accessibilityLabel={heroName(item)}
               >
-                <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
-                <Text style={styles.cellName} numberOfLines={1}>
-                  {heroName(item)}
-                </Text>
+                <View style={[styles.cellRing, focused && styles.cellRingFocused]}>
+                  <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
+                  <Text style={styles.cellName} numberOfLines={1}>
+                    {heroName(item)}
+                  </Text>
+                </View>
               </TouchableOpacity>
             );
           }}
@@ -580,6 +587,16 @@ const createStyles = (theme: ThemeColors) =>
     listContent: { paddingHorizontal: SPACING.md, paddingBottom: 96 },
     column: { flexDirection: "row-reverse", gap: 8, marginBottom: 12 },
     cell: { flex: 1, alignItems: "center" },
+    cellRing: {
+      alignItems: "center",
+      width: "100%",
+      borderWidth: 2,
+      borderColor: "transparent",
+      borderRadius: 14,
+      paddingHorizontal: 2,
+      paddingVertical: 2,
+    },
+    cellRingFocused: { borderColor: theme.primary },
     cellDim: { opacity: 0.32 },
     cellImage: { width: 62, height: 62, borderRadius: 31 },
     cellName: {
