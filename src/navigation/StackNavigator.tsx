@@ -202,7 +202,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="BuildCompare"
             component={BuildCompareScreen}
-            options={{ title: "قارن البيلدين" }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="BuildSimulator"

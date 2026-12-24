@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import PageHeader from "../../components/shared/PageHeader";
+import CustomHeader from "../../components/shared/CustomHeader";
 import BuildSimulatorTab from "./BuildSimulatorTab";
 import { BuildItem } from "../../lib/buildTotals";
 import { CACHE_KEYS } from "../../lib/offlineCache";
@@ -51,19 +51,7 @@ export default function BuildSimulatorScreen() {
 
   return (
     <ScreenContainer bare>
-      <PageHeader
-        title="محاكي البيلد"
-        leading={
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
-          </TouchableOpacity>
-        }
-      />
+      <CustomHeader title="محاكي البيلد" canGoBack />
       <View style={styles.body}>
         <BuildSimulatorTab items={items} onRetryItems={() => void loadItems()} />
       </View>
