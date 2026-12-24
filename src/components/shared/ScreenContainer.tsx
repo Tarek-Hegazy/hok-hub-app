@@ -11,6 +11,12 @@ interface Props {
   withOverlay?: boolean; // 1. خاصية جديدة للتحكم في الـ Overlay
   blurRadius?: number; // 2. خاصية جديدة للتحكم في الـ Blur
   edges?: Edge[];
+  /**
+   * من غير SafeAreaView خالص: للشاشات اللي بتظبّط الـinsets بنفسها (هيدر
+   * ثابت + بار سفلي). الحاوية كانت بتضيف نفس الـinset تاني فوقهم، فالفراغ
+   * كان بيتضاعف فوق وتحت.
+   */
+  bare?: boolean;
 }
 
 export default function ScreenContainer({
@@ -20,6 +26,7 @@ export default function ScreenContainer({
   withOverlay = true, // القيمة الافتراضية true (يعني هيظهر دايمًا إلا لو منعناه)
   blurRadius = 2, // القيمة الافتراضية 2
   edges,
+  bare = false,
 }: Props) {
   const { theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
@@ -33,8 +40,8 @@ export default function ScreenContainer({
     }
   }
 
-  return (
-    <SafeAreaView style={styles.container} edges={edges}>
+  const content = (
+    <>
       {finalImageUri && (
         <>
           <ImageBackground
@@ -47,6 +54,16 @@ export default function ScreenContainer({
         </>
       )}
       {children}
+    </>
+  );
+
+  if (bare) {
+    return <View style={styles.container}>{content}</View>;
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={edges}>
+      {content}
     </SafeAreaView>
   );
 }

@@ -132,7 +132,7 @@ export default function CounterVersusScreen() {
   }, [verdict]);
 
   return (
-    <ScreenContainer withImage>
+    <ScreenContainer withImage bare>
       <CustomHeader title="كونتر التيم" canGoBack />
       <ScrollView
         contentContainerStyle={[
