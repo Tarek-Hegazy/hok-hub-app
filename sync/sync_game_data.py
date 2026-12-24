@@ -53,6 +53,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from translate import Translator, set_in, walk_missing
+
 from supabase import create_client
 
 UA = "HokHub-Sync/1.0 (+https://github.com/Tarek-Hegazy/hok-hub-app)"
@@ -666,6 +668,7 @@ class Sync:
         self.now = datetime.now(timezone.utc).isoformat()
         self.report: Dict[str, Any] = {}
         self.glossary = load_glossary()
+        self.translator = Translator(client, apply, self.glossary)
         self._previous_stale: Optional[Dict[str, Any]] = None
 
     # -- helpers -----------------------------------------------------------
@@ -696,6 +699,51 @@ class Sync:
             return
         for start in range(0, len(rows), 100):
             self.client.table(table).insert(rows[start : start + 100]).execute()
+
+    # -- الترجمة -----------------------------------------------------------
+    def translate_table(self, table: str, rows: List[Dict[str, Any]], columns: List[str]) -> Dict[str, Any]:
+        """بيرجم النصوص اللي لسه من غير عربي، ويكتبها في نفس الصف.
+
+        الترتيب: فرق (الصفوف اللي فيها نص إنجليزي من غير عربي) → ترجمة →
+        فحص أمانة → كاش → كتابة → الظهور. الصف اللي مالوش اسم عربي بيفضل مخفي
+        لحد ما يبقى له اسم؛ الصف الظاهر أصلًا مابيتخفيش بسبب فشل مؤقت في مزوّد.
+        """
+        if not self.translator.ready():
+            return {"ready": False, "translated": 0, "needsTranslation": 0, "failures": []}
+        translated: List[Dict[str, str]] = []
+        needs = 0
+        for row in rows:
+            changes: Dict[str, Any] = {}
+            for column in columns:
+                value = row.get(column)
+                if value is None:
+                    continue
+                for path, english in walk_missing(value):
+                    arabic, info = self.translator.translate(english, column, table, row["id"])
+                    if not arabic:
+                        needs += 1
+                        continue
+                    target = changes.get(column)
+                    if target is None:
+                        target = json.loads(json.dumps(value, ensure_ascii=False))
+                        changes[column] = target
+                    set_in(target, path, arabic)
+                    translated.append(
+                        {"id": row["id"], "field": column, "en": english[:90], "ar": arabic[:90]}
+                    )
+            if changes:
+                if not ((row.get("name") or {}).get("ar") or "").strip():
+                    changes["is_visible"] = False
+                self.update_row(table, row["id"], changes)
+        return {
+            "ready": True,
+            "translated": len(translated),
+            "needsTranslation": needs,
+            "apiCalls": self.translator.api_calls,
+            "cacheHits": self.translator.cache_hits,
+            "samples": translated[:6],
+            "failures": self.translator.failures[-10:],
+        }
 
     # -- الصفوف اللي المصدر شالها -----------------------------------------
     def previous_stale(self) -> Dict[str, Any]:
@@ -1511,6 +1559,28 @@ def main() -> int:
         print(f"❌ وصفة المعدات: {exc}")
         details["recipeComponents"] = {"error": str(exc)}
         status = 1
+
+    # نصوص لسه من غير عربي (وصف، باسيف، نصيحة) بتترجم هنا قبل ما الصف يبقى ظاهر.
+    try:
+        translation = {}
+        for name, table, columns in (
+            ("items", "equipment", ["passives", "short_description", "story", "tips", "active_skill"]),
+            ("arcana", "talents", ["benefits", "description"]),
+            ("spells", "spells", ["description", "summary", "use_cases"]),
+        ):
+            cols = "id,name," + ",".join(columns)
+            translation[name] = sync.translate_table(table, sync.read_table(table, cols), columns)
+        details["translation"] = translation
+        total = sum(entry.get("translated", 0) for entry in translation.values())
+        pending = sum(entry.get("needsTranslation", 0) for entry in translation.values())
+        calls = sum(entry.get("apiCalls", 0) for entry in translation.values())
+        print(f"\n=== الترجمة ===\nمترجم: {total} | محتاج مراجعة: {pending} | نداءات المزوّد: {calls}")
+        for name, entry in translation.items():
+            for sample in (entry.get("samples") or [])[:2]:
+                print(f"  {name}.{sample['id']} [{sample['field']}]: {sample['en'][:60]} → {sample['ar'][:60]}")
+    except Exception as exc:  # noqa: BLE001 - الترجمة مابتوقفش السحب
+        print(f"❌ الترجمة: {exc}")
+        details["translation"] = {"error": str(exc)}
 
     details["apply"] = apply
     if not args.no_log:
