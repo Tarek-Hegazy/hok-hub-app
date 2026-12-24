@@ -28,6 +28,13 @@ import CustomPicker from "../../components/shared/CustomPicker";
 import ArcanaPickerModal from "../../components/shared/ArcanaPickerModal";
 import SectionHead from "../../components/shared/SectionHead";
 import { displayAttributeName } from "../../lib/attributeNames";
+import { supabase } from "../../lib/supabaseClient";
+import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
+import {
+  applyArcanaToHero,
+  HeroStatsResult,
+  readHeroBaseStats,
+} from "../../lib/heroBaseStats";
 import { arabicDigits } from "../../lib/heroMatchups";
 import { localizedText } from "../../components/heroes/heroData";
 
@@ -62,13 +69,15 @@ function parseBenefits(text: string): { name: string; value: number; pct: boolea
     .split(/[،,]/)
     .map((part) => part.trim())
     .map((part) => {
-      const match = part.match(/^([+\-\u2212]?[\d.]+)\s*(%?)\s*(.*)$/);
+      const match = part.match(/^([+\-\u2212]?[\d.]+)\s*([%\u066A]?)\s*(.*)$/);
       if (!match) return null;
       const value = Number(match[1].replace("\u2212", "-"));
       if (!Number.isFinite(value)) return null;
-      const name = displayAttributeName((match[3] || "").trim());
+      // بعض النصوص فيها علامة النسبة بالعربي (٪) قبل الاسم، وبنشيلها عشان
+      // النسبة تتعرض من القيمة نفسها في عمود الرقم.
+      const name = displayAttributeName((match[3] || "").replace(/^[%\u066A\s]+/, "").trim());
       if (!name) return null;
-      return { name, value, pct: match[2] === "%" };
+      return { name, value, pct: Boolean(match[2]) };
     })
     .filter((entry): entry is { name: string; value: number; pct: boolean } => Boolean(entry));
 }
@@ -78,8 +87,17 @@ function parseAttributeValue(raw: string): { value: number; pct: boolean } | nul
   if (!match) return null;
   const value = Number(match[1].replace("\u2212", "-"));
   if (!Number.isFinite(value)) return null;
-  return { value, pct: match[2] === "%" };
+  return { value, pct: Boolean(match[2]) };
 }
+
+/** تجميع المجاميع زي لوحة المصدر: هجوم / فائدة / دفاع. */
+const TOTAL_GROUPS: { key: string; label: string; match: RegExp }[] = [
+  { key: "offense", label: "هجوم", match: /هجوم|اختراق|حرجة|سرعة هجوم|سرقة حياة/ },
+  { key: "utility", label: "فائدة", match: /سرعة حركة|تهدئة|استعادة/ },
+  { key: "defense", label: "دفاع", match: /دفاع|صحة قصوى|مقاومة/ },
+];
+
+const groupOf = (label: string) => TOTAL_GROUPS.find((g) => g.match.test(label))?.key ?? "other";
 
 export default function EmblemCalculatorScreen() {
   const { theme } = useTheme();
@@ -93,6 +111,44 @@ export default function EmblemCalculatorScreen() {
 
   // صفحة واحدة بس — تاب أ/ب اتشال بقرار طارق.
   const [page, setPage] = useState<PageState>(EMPTY_PAGE);
+  // «تطبيق على بطل»: بطل + ستاته الأساسية من heroes.base_stats.
+  const heroes = useSelector((state: RootState) => state.heroes.data);
+  const heroStatus = useSelector((state: RootState) => state.heroes.status);
+  const [heroId, setHeroId] = useState<string | null>(null);
+  const [heroStats, setHeroStats] = useState<{ loading: boolean; result: HeroStatsResult | null }>({
+    loading: false,
+    result: null,
+  });
+
+  useEffect(() => {
+    if (heroes.length === 0 && heroStatus === "idle") void dispatch(fetchHeroes(null));
+  }, [dispatch, heroes.length, heroStatus]);
+
+  useEffect(() => {
+    if (!heroId) {
+      setHeroStats({ loading: false, result: null });
+      return;
+    }
+    let alive = true;
+    setHeroStats({ loading: true, result: null });
+    void (async () => {
+      const { data, error } = await supabase
+        .from("heroes")
+        .select("id,base_stats")
+        .eq("id", heroId)
+        .maybeSingle();
+      if (!alive) return;
+      if (error) {
+        setHeroStats({ loading: false, result: { state: "missing" } });
+        return;
+      }
+      const raw = (data as { base_stats?: unknown } | null)?.base_stats ?? null;
+      setHeroStats({ loading: false, result: readHeroBaseStats(raw) });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [heroId]);
 
   useEffect(() => {
     if (emblems.length === 0 && emblemStatus === "idle") void dispatch(fetchEmblems(null));
@@ -164,7 +220,7 @@ export default function EmblemCalculatorScreen() {
   const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
 
   const formatStat = (stat: StatTotal) =>
-    `${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
+    `${stat.value > 0 ? "+" : ""}${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
 
   const emblemItems = useMemo(
     () =>
@@ -300,6 +356,25 @@ export default function EmblemCalculatorScreen() {
     );
   };
 
+  const heroItems = useMemo(
+    () =>
+      heroes
+        .map((hero: Hero) => ({
+          value: String(hero.id),
+          label: localizedText(hero.name, "") || String(hero.id),
+        }))
+        .filter((entry) => Boolean(entry.label)),
+    [heroes],
+  );
+
+  const heroApplied = useMemo(
+    () =>
+      heroStats.result?.state === "ok"
+        ? applyArcanaToHero(heroStats.result.stats, activeTotals)
+        : null,
+    [heroStats.result, activeTotals],
+  );
+
   return (
     <ScreenContainer bare>
       <CustomHeader
@@ -415,15 +490,26 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.addLabel}>أضف أركانا</Text>
         </TouchableOpacity>
 
-        <SectionHead title="مجاميع الصفحة" />
+        <SectionHead title="تأثير المجموع" />
         {activeTotals.size > 0 ? (
           <View style={styles.card}>
-            {[...activeTotals.entries()].map(([name, stat]) => (
-              <View key={name} style={styles.totalRow}>
-                <Text style={styles.totalName}>{name}</Text>
-                <Text style={styles.totalValue}>{formatStat(stat)}</Text>
-              </View>
-            ))}
+            {[...TOTAL_GROUPS, { key: "other", label: "سمات تانية", match: /$^/ }].map((group) => {
+              const entries = [...activeTotals.entries()].filter(
+                ([name]) => groupOf(name) === group.key,
+              );
+              if (entries.length === 0) return null;
+              return (
+                <View key={group.key} style={styles.totalGroup}>
+                  <Text style={styles.totalGroupTitle}>{group.label}</Text>
+                  {entries.map(([name, stat]) => (
+                    <View key={name} style={styles.totalRow}>
+                      <Text style={styles.totalName}>{name}</Text>
+                      <Text style={styles.totalValue}>{formatStat(stat)}</Text>
+                    </View>
+                  ))}
+                </View>
+              );
+            })}
             {emblem ? (
               <Text style={styles.sourceLine}>
                 {`الشعار: ${localizedText(emblem.name, "")} · ${arabicDigits((emblem.attributes ?? []).length)} سمة من بياناته`}
@@ -431,7 +517,77 @@ export default function EmblemCalculatorScreen() {
             ) : null}
           </View>
         ) : (
-          <Text style={styles.empty}>اختار شعار أو ضيف قطع عشان تطلع مجاميع.</Text>
+          <Text style={styles.empty}>ضيف قطع أركانا عشان تطلع المجاميع.</Text>
+        )}
+
+        <SectionHead title="تطبيق على بطل" />
+        {heroItems.length > 0 ? (
+          <CustomPicker
+            placeholder="اختار بطل"
+            modalTitle="اختار بطل"
+            items={heroItems}
+            selectedValue={heroId}
+            onValueChange={setHeroId}
+          />
+        ) : null}
+        {!heroId ? (
+          <Text style={styles.empty}>
+            اختار بطل عشان نشوف ستاته الأساسية والمجاميع متضافة عليها.
+          </Text>
+        ) : heroStats.loading ? (
+          <Text style={styles.empty}>بنجيب ستات البطل…</Text>
+        ) : heroApplied ? (
+          <>
+            <View style={styles.card}>
+              <View style={styles.heroHead}>
+                <Text style={[styles.heroCol, { flex: 1.6, textAlign: "right" }]}>الستات</Text>
+                <Text style={styles.heroCol}>الأساسي</Text>
+                <Text style={styles.heroCol}>بالأركانا</Text>
+              </View>
+              {heroApplied.rows.map((row) => (
+                <View key={row.key} style={styles.totalRow}>
+                  <Text style={styles.totalName}>{row.label}</Text>
+                  <View style={styles.heroValues}>
+                    <Text style={styles.heroBase}>
+                      {row.percent
+                        ? `${arabicDigits(Math.round(row.base * 10) / 10)}٪`
+                        : arabicDigits(Math.round(row.base * 10) / 10)}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.heroTotal,
+                        { color: row.arcanaDelta ? theme.success : theme.textPrimary },
+                      ]}
+                    >
+                      {row.percent
+                        ? `${arabicDigits(Math.round(row.total * 10) / 10)}٪`
+                        : arabicDigits(Math.round(row.total * 10) / 10)}
+                    </Text>
+                    {row.arcanaDelta ? (
+                      <Text style={styles.heroDelta}>
+                        {`${row.arcanaDelta > 0 ? "+" : ""}${arabicDigits(Math.round(row.arcanaDelta * 10) / 10)}${row.percent || row.deltaOnly ? "٪" : ""}${row.deltaOnly ? " مجموع فقط" : ""}`}
+                      </Text>
+                    ) : null}
+                  </View>
+                </View>
+              ))}
+            </View>
+            {heroApplied.leftovers.length > 0 ? (
+              <Text style={styles.sourceLine}>
+                {`سمات مش من ستات البطل الأساسية، بتتحسب في المجموع بس: ${heroApplied.leftovers
+                  .map(
+                    (entry) =>
+                      `${entry.label} ${arabicDigits(Math.round(entry.value * 10) / 10)}${entry.pct ? "٪" : ""}`,
+                  )
+                  .join(" · ")}`}
+              </Text>
+            ) : null}
+            <Text style={styles.sourceLine}>
+              النسب المئوية زي سرعة الحركة بتتعرض كمجموع بس، لأن القيمة اللي بتتقاس عليها بتتغير بالليفل والمعدات.
+            </Text>
+          </>
+        ) : (
+          <Text style={styles.empty}>البطل ده مالوش ستات أساسية منشورة، فمفيش «قبل وبعد» نعرضه.</Text>
         )}
 
         <Text style={styles.honest}>
@@ -671,6 +827,44 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,
       color: theme.textPrimary,
+    },
+    totalGroup: { gap: 2 },
+    totalGroupTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.primary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: SPACING.xs,
+    },
+    heroHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      paddingBottom: 4,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.border,
+    },
+    heroCol: {
+      flex: 1,
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+    heroValues: { flex: 1.1, alignItems: "center", gap: 1 },
+    heroBase: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "ltr",
+    },
+    heroTotal: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, writingDirection: "ltr" },
+    heroDelta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "ltr",
     },
     totalRow: {
       flexDirection: "row-reverse",

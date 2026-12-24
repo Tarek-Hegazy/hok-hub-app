@@ -722,7 +722,9 @@ export default function BuildSimulatorTab({
                         writingDirection: "ltr",
                       }}
                     >
-                      {row.percent ? `${row.base}%` : String(row.base)}
+                      {row.percent
+                        ? `${Math.round(row.base * 10) / 10}%`
+                        : String(Math.round(row.base * 10) / 10)}
                     </Text>
                     <View style={{ flex: 1.2, alignItems: "flex-start" }}>
                       <Text
@@ -733,7 +735,9 @@ export default function BuildSimulatorTab({
                           writingDirection: "ltr",
                         }}
                       >
-                        {row.percent ? `${row.base}%` : String(row.total)}
+                        {row.percent
+                          ? `${Math.round(row.total * 10) / 10}%`
+                          : String(Math.round(row.total * 10) / 10)}
                       </Text>
                       {row.itemsDelta ? (
                         <Text
@@ -744,7 +748,7 @@ export default function BuildSimulatorTab({
                             writingDirection: "ltr",
                           }}
                         >
-                          {`${row.itemsDelta > 0 ? "+" : ""}${row.itemsDelta}${row.percent ? "%" : ""}`}
+                          {`${row.itemsDelta > 0 ? "+" : ""}${Math.round(row.itemsDelta * 10) / 10}${row.percent || row.deltaOnly ? "%" : ""}${row.deltaOnly ? " · مجموع فقط" : ""}`}
                         </Text>
                       ) : null}
                     </View>
