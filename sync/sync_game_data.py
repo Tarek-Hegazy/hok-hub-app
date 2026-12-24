@@ -1509,10 +1509,13 @@ class Sync:
                         "image_url": source["icon"],
                         "item_level": str(source["level"]) if source["level"] is not None else None,
                         "category": [category] if category else None,
+                        # [] مش None: المعدة اللي مالهاش سمات خالص (معدات
+                        # الأدغال الابتدائية) بتتسجل «فاضية» مش «ناقصة».
                         "attributes": merge_source_attributes(
                             parse_attributes(source["description"]),
                             hub_attributes.get(norm_name(source["name_en"])),
-                        ),
+                        )
+                        or [],
                         "passives": parse_passives(source["passives"]),
                         "source_description": (source["description"] or "").strip() or None,
                         # الصف بيظهر أول ما يبقى له اسم عربي. لو القاموس
