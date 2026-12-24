@@ -10,6 +10,7 @@ import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
 import { isHeroDetailStale } from "../../lib/heroDetailFreshness";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
+import { supabase } from "../../lib/supabaseClient";
 import useUiStrings from "../../hooks/useUiStrings";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -124,6 +125,25 @@ export default function HeroDetailScreen() {
     void dispatch(fetchHeroDetail(key));
   }, [detailIsStale, detailStatus, dispatch, heroId]);
 
+  useEffect(() => {
+    let alive = true;
+    setEditorCounters(null);
+    void (async () => {
+      const { data } = await supabase
+        .from("hero_counter_guides")
+        .select("counter_hero_ids,is_visible")
+        .eq("hero_id", String(heroId))
+        .maybeSingle();
+      if (!alive) return;
+      const row = data as { counter_hero_ids?: string[] | null; is_visible?: boolean } | null;
+      if (!row || row.is_visible === false || !Array.isArray(row.counter_hero_ids)) return;
+      setEditorCounters(row.counter_hero_ids.map((id) => String(id)));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [heroId]);
+
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
     video: {
@@ -141,6 +161,9 @@ export default function HeroDetailScreen() {
   // وكان بيسحب اللمسة من زرار الرجوع اللي بيظهر بعد السكرول — فالزرار كان
   // بيبان ومش بيعمل حاجة. بنقفل اللمس على الطبقة المخفية، والعكس بالعكس.
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  // «بيغلبه» في صفحة البطل من نفس مصدر شاشة «كونتر الهيرو»:
+  // hero_counter_guides.counter_hero_ids (قايمة المحرّر المستعادة).
+  const [editorCounters, setEditorCounters] = useState<string[] | null>(null);
 
   const handleVideoPress = (videoId: string) => {
     const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
@@ -401,7 +424,11 @@ export default function HeroDetailScreen() {
                   وملاحظات المواجهة فضلوا زي ما هم. */}
               <HeroCountersSection
                 goodAgainst={hero.goodAgainstHeroIds}
-                weakAgainst={hero.weakAgainstHeroIds}
+                weakAgainst={
+                  editorCounters && editorCounters.length > 0
+                    ? editorCounters
+                    : hero.weakAgainstHeroIds
+                }
                 partnerHeroIds={hero.partnerHeroIds}
                 allHeroes={allHeroes}
               />

@@ -60,7 +60,7 @@ export default function HeroCounterScreen() {
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
   // دليل المحرّر من جدول hero_counter_guides — **النصايح بس**. قايمة المواجهات
   // بقت من بيانات اللعبة نفسها (فوق)، عشان مايبقاش فيه مصدرين بيتناقضوا.
-  const [guide, setGuide] = useState<{ tips: string } | null>(null);
+  const [guide, setGuide] = useState<{ tips: string; counterIds: string[] } | null>(null);
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -106,15 +106,20 @@ export default function HeroCounterScreen() {
 
       const { data: guideRow } = await supabase
         .from("hero_counter_guides")
-        .select("tips,is_visible")
+        .select("tips,is_visible,counter_hero_ids")
         .eq("hero_id", heroId)
         .maybeSingle();
       if (!alive) return;
-      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
-      if (!guideData || guideData.is_visible === false || !(guideData.tips ?? "").trim()) {
+      const guideData = guideRow as
+        | { tips?: string | null; is_visible?: boolean; counter_hero_ids?: string[] | null }
+        | null;
+      const counterIds = Array.isArray(guideData?.counter_hero_ids)
+        ? (guideData!.counter_hero_ids as string[]).map((id) => String(id)).filter(Boolean)
+        : [];
+      if (!guideData || guideData.is_visible === false) {
         setGuide(null);
       } else {
-        setGuide({ tips: (guideData.tips ?? "").trim() });
+        setGuide({ tips: (guideData.tips ?? "").trim(), counterIds });
       }
     })();
     return () => {
@@ -142,13 +147,23 @@ export default function HeroCounterScreen() {
     () => new Map(source.map((hero) => [String(hero.id), hero] as const)),
     [source],
   );
-  const beats = useMemo(
-    () =>
-      idsOf(selected?.weakAgainstHeroIds)
-        .map((id) => byId.get(id))
-        .filter((hero): hero is Hero => Boolean(hero)),
-    [selected, byId],
-  );
+  // «يغلبه» بترجع لقايمة المحرّر (hero_counter_guides.counter_hero_ids) زي ما
+  // كانت — هي الأغنى، وصفحة تفاصيل البطل بتقرا نفس القايمة فمفيش تناقض.
+  const beats = useMemo(() => {
+    const editorial = guide?.counterIds ?? [];
+    const ids = editorial.length > 0 ? editorial : idsOf(selected?.weakAgainstHeroIds);
+    return ids.map((id) => byId.get(id)).filter((hero): hero is Hero => Boolean(hero));
+  }, [selected, byId, guide]);
+
+  /**
+   * قوة العلاقة: 3 = الطرف التاني كمان حاطط البطل ده في «بيغلبه»،
+   * 1 = طرف واحد بس قالها. نفس معنى الأرقام اللي كانت بتظهر قبل كده.
+   */
+  const strengthOf = (hero: Hero): number => {
+    if (!selected) return 1;
+    const reciprocal = idsOf(hero.goodAgainstHeroIds).includes(String(selected.id));
+    return reciprocal ? 3 : 1;
+  };
   const beaten = useMemo(
     () =>
       idsOf(selected?.goodAgainstHeroIds)
@@ -178,6 +193,9 @@ export default function HeroCounterScreen() {
         <Text style={styles.rowMeta} numberOfLines={1}>
           {[heroLane(hero), heroRole(hero)].filter(Boolean).join(" · ")}
         </Text>
+      </View>
+      <View style={styles.strengthBox}>
+        <Text style={styles.strengthValue}>{arabicDigits(strengthOf(hero))}</Text>
       </View>
     </View>
   );
@@ -215,16 +233,7 @@ export default function HeroCounterScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="اختار بطل"
-          style={styles.pickButton}
-          onPress={() => setPickerOpen(true)}
-        >
-          <Ionicons name="grid-outline" size={16} color={theme.onPrimaryFill} />
-          <Text style={styles.pickLabel}>اختار بطل</Text>
-        </TouchableOpacity>
-
+        
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={theme.primary} />
@@ -247,30 +256,6 @@ export default function HeroCounterScreen() {
               <View style={styles.card}>{beaten.map((hero) => row(hero, "bad"))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
-            )}
-
-            <SectionHead title={`شركاء (${arabicDigits(partners.length)})`} />
-            {partners.length > 0 ? (
-              <View style={styles.card}>
-                {partners.map((partner) => (
-                  <View key={`partner-${partner.id}`} style={styles.row}>
-                    <ImageWithFallback uri={partner.image_url} style={styles.portrait} />
-                    <View style={styles.rowText}>
-                      <HeroName
-                        hero={partner}
-                        style={styles.rowName}
-                        enStyle={styles.rowNameEn}
-                        numberOfLines={1}
-                      />
-                      <Text style={styles.rowMeta} numberOfLines={1}>
-                        {[heroLane(partner), heroRole(partner)].filter(Boolean).join(" · ")}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text style={styles.empty}>مفيش شركاء مسجّلين لـ{heroName(selected)} في الداتا.</Text>
             )}
 
             {notes && notes.weaknesses.length > 0 ? (
@@ -437,6 +422,22 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+    strengthBox: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    strengthValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.primary,
+      writingDirection: "ltr",
     },
     rowMeta: {
       fontFamily: APP_FONT.regular,
