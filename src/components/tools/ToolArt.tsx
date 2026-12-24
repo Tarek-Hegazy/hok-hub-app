@@ -54,9 +54,6 @@ const createStyles = (theme: ThemeColors, size: number, fill: boolean) =>
     frame: fill ? {
       width: "100%",
       aspectRatio: 1,
-      borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
       overflow: "hidden",
       gap: 2,

@@ -6,7 +6,7 @@
 // المسارات من نفس مصدر بيانات اللاعب (heroMatchups.COUNTER_LANES)، فالشريط
 // بيتكلم بنفس أسماء المسارات اللي في باقي التطبيق.
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,6 +30,8 @@ interface Props {
 
 export default function HeroPickerModal({ visible, heroes, selectedId, onClose, onPick }: Props) {
   const { theme } = useTheme();
+  // شريط الفلتر لازم يبدأ من أوله: «الكل» عند أقصى اليمين، مش متزحلق.
+  const filterScrollRef = useRef<ScrollView>(null);
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const [lane, setLane] = useState<string | null>(null);
@@ -60,9 +62,11 @@ export default function HeroPickerModal({ visible, heroes, selectedId, onClose, 
 
         <View style={styles.filterBar}>
           <ScrollView
+            ref={filterScrollRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filterRow}
+            onContentSizeChange={() => filterScrollRef.current?.scrollToEnd({ animated: false })}
           >
             {filters.map((entry) => {
               const value = entry === "الكل" ? null : entry;

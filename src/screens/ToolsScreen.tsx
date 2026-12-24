@@ -21,7 +21,7 @@ import { fetchEquipment } from "../store/slices/equipmentSlice";
 import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import ToolArt from "../components/tools/ToolArt";
@@ -172,16 +172,24 @@ export default function ToolsScreen() {
               activeOpacity={0.9}
               accessibilityRole="button"
               accessibilityLabel={tool.title}
-              style={styles.card}
+              style={styles.cardCell}
               onPress={() => open.navigate(tool.route, tool.params)}
             >
-              <ToolArt rows={artFor(tool.key)} fill />
-              <Text style={styles.cardTitle} numberOfLines={1}>
-                {tool.title}
-              </Text>
-              <Text style={styles.cardSubtitle} numberOfLines={2}>
-                {tool.subtitle}
-              </Text>
+              {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
+                  مدورة، والصورة محبوسة جوه حدوده. */}
+              <View style={styles.card}>
+                <ToolArt rows={artFor(tool.key)} fill />
+                {/* هايلايت داخلي رفيع من فوق = إحساس بالعمق من غير شادو تقيل. */}
+                <View pointerEvents="none" style={styles.cardInnerLight} />
+                <View style={styles.cardText}>
+                  <Text style={styles.cardTitle} numberOfLines={1}>
+                    {tool.title}
+                  </Text>
+                  <Text style={styles.cardSubtitle} numberOfLines={2}>
+                    {tool.subtitle}
+                  </Text>
+                </View>
+              </View>
             </TouchableOpacity>
           ))}
         </View>
@@ -195,13 +203,32 @@ const createStyles = (theme: ThemeColors) =>
     root: { flex: 1, backgroundColor: theme.background },
     content: { paddingHorizontal: SPACING.md + 3, paddingTop: SPACING.sm },
     // ٣ في السطر: ٧ كروت = ٣ صفوف، فكلهم يبانوا من غير سكرول (طلب طارق).
-    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -4 },
-    card: {
+    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -SPACING.xs },
+    cardCell: {
       width: "33.3333%",
-      padding: 4,
+      padding: SPACING.xs,
+    },
+    card: {
+      backgroundColor: theme.surfaceElevated,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      overflow: "hidden",
+    },
+    cardInnerLight: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 1,
+      backgroundColor: theme.goldHairline,
+    },
+    cardText: {
+      paddingHorizontal: SPACING.sm,
+      paddingTop: SPACING.xs + 2,
+      paddingBottom: SPACING.sm,
     },
     cardTitle: {
-      marginTop: 5,
       fontFamily: APP_FONT.bold,
       fontSize: 12.5,
       color: theme.textPrimary,
@@ -209,7 +236,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     cardSubtitle: {
-      marginTop: 1,
+      marginTop: 3,
       fontFamily: APP_FONT.regular,
       fontSize: 10,
       lineHeight: 13,

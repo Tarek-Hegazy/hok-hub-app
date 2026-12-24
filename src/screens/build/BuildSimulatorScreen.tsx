@@ -8,7 +8,9 @@
 // دالة المجاميع، فالشاشتين بيقروا نفس الداتا بنفس الشكل.
 
 import React, { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import PageHeader from "../../components/shared/PageHeader";
@@ -22,6 +24,7 @@ import { ThemeColors } from "../../theme/theme";
 
 export default function BuildSimulatorScreen() {
   const { theme } = useTheme();
+  const navigation = useNavigation();
   const styles = createStyles(theme);
   const [items, setItems] = useState<BuildItem[]>([]);
 
@@ -34,7 +37,7 @@ export default function BuildSimulatorScreen() {
       fetchRows: async () => {
         const { data } = await supabase
           .from("equipment")
-          .select("id,name,image_url,cost,attributes,category,passives,short_description");
+          .select("id,name,image_url,cost,attributes,category,passives,short_description,item_level,build_priority");
         return (data as BuildItem[]) || [];
       },
     });
@@ -48,7 +51,19 @@ export default function BuildSimulatorScreen() {
 
   return (
     <ScreenContainer bare>
-      <PageHeader title="محاكي البيلد" />
+      <PageHeader
+        title="محاكي البيلد"
+        leading={
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
+          </TouchableOpacity>
+        }
+      />
       <View style={styles.body}>
         <BuildSimulatorTab items={items} onRetryItems={() => void loadItems()} />
       </View>

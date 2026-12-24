@@ -48,7 +48,10 @@ import { getItem, setItem } from "../lib/offlineStore";
 import { subscribeReconnect } from "../lib/reconnectBus";
 
 /** آخر قايمة أقسام ناجحة — الرئيسية بتقرا منها أوفلاين. */
-const HOME_SECTIONS_CACHE_KEY = "home:sections";
+// v2: قايمة الأقسام اتغيرت (قارن البيلد/تير ليست/أكواد الاسترداد اتشالوا من
+// الرئيسية)، والكاش القديم كان بيفضل يعرضهم لحد ما الشبكة ترد. تغيير المفتاح
+// بيمسح القايمة القديمة من عند أي مستخدم فورًا.
+const HOME_SECTIONS_CACHE_KEY = "home:sections:v2";
 import { fetchFreeBlocks } from "../services/freeScreen";
 import {
   FREE_SCREEN_BANNER_SUBTITLE,

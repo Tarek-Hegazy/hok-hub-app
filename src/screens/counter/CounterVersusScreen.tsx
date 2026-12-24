@@ -43,9 +43,12 @@ function gapPhrase(gap: number): string {
   return `بفارق ${arabicDigits(n)} نقطة`;
 }
 
+/** عزل LTR: من غيره «+2» بيتقري «2+» جوه سطر عربي. */
+const ltr = (text: string) => `\u2066${text}\u2069`;
+
 function signed(value: number): string {
-  if (value > 0) return `+${arabicDigits(value)}`;
-  if (value < 0) return `−${arabicDigits(Math.abs(value))}`;
+  if (value > 0) return ltr(`+${arabicDigits(value)}`);
+  if (value < 0) return ltr(`−${arabicDigits(Math.abs(value))}`);
   return arabicDigits(0);
 }
 
@@ -99,7 +102,7 @@ export default function CounterVersusScreen() {
     <View style={styles.strip}>
       <View style={styles.stripHead}>
         <Text style={styles.stripTitle}>{title}</Text>
-        <Text style={styles.stripSub}>{arabicDigits(team.length)} مسارات</Text>
+        <Text style={styles.stripSub}>{`${arabicDigits(team.length)} مسارات`}</Text>
       </View>
       <View style={styles.stripRow}>
         {team.map((hero, index) => (
@@ -189,13 +192,12 @@ export default function CounterVersusScreen() {
               {/* شرح الموديل على الشاشة نفسها — طارق ٢٤ ديسمبر: أي حد لازم
                   يفهم الرقم من غير ما حد يقولله. */}
               <Text style={styles.verdictNote}>
-                كل بطل بياخد رقم من علاقته بأبطال الخصم: 3 لو الطرفين متفقين إنه
-                بيغلبه، 1 لو طرف واحد قالها، وناقص 1 أو ناقص 3 لو بيخسر.
+                كل بطل بياخد 3 لو الطرفين متفقين إنه بيغلبه، و1 لو طرف واحد،
+                وناقص 1 أو 3 لو بيخسر.
               </Text>
               <Text style={styles.verdictNote}>
-                مجموع فريقك ناقص مجموع الخصم = الفارق اللي فوق. الرقم السالب معناه
-                الفريق خسر علاقات أكتر مما كسب. مفيش نسبة فوز هنا — الداتا فيها
-                علاقات مسجّلة بس، مش نتايج ماتشات.
+                فريقك ناقص الخصم = الفارق. السالب = خسر علاقات أكتر مما كسب.
+                مفيش نسبة فوز — علاقات مسجّلة بس.
               </Text>
             </View>
 
@@ -205,7 +207,7 @@ export default function CounterVersusScreen() {
                 <Text style={styles.sectionTitle}>الصفوف اللي بتفرق</Text>
               </View>
               <Text style={styles.sectionCount}>
-                {arabicDigits(verdict.relationCoverage)} من {arabicDigits(25)} زوج
+                {`${arabicDigits(verdict.relationCoverage)} من ${arabicDigits(25)} زوج`}
               </Text>
             </View>
 
@@ -250,13 +252,15 @@ export default function CounterVersusScreen() {
             <View style={styles.synergyRow}>
               <Text style={styles.synergyTeam}>فريقك</Text>
               <Text style={styles.synergyValue}>
-                {arabicDigits(verdict.myPartnerPairs)} زوج · {signed(verdict.mySynergy)}
+                {`${arabicDigits(verdict.myPartnerPairs)} زوج · `}
+                {signed(verdict.mySynergy)}
               </Text>
             </View>
             <View style={styles.synergyRow}>
               <Text style={styles.synergyTeam}>الخصم</Text>
               <Text style={styles.synergyValue}>
-                {arabicDigits(verdict.enemyPartnerPairs)} زوج · {signed(verdict.enemySynergy)}
+                {`${arabicDigits(verdict.enemyPartnerPairs)} زوج · `}
+                {signed(verdict.enemySynergy)}
               </Text>
             </View>
 

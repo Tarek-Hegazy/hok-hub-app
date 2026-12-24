@@ -11,7 +11,7 @@
 // ألوان المختار: primaryFill (الذهبي) مع onPrimaryFill — مش primary، لأن
 // primary في اللايت بني غامق (#815820) والكتابة عليه سودة فمش بتتقري.
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Modal,
@@ -71,16 +71,34 @@ export default function ItemPickerModal({
   onRetry,
 }: Props) {
   const { theme } = useTheme();
+  // شريط الفلتر لازم يبدأ من أوله: «الكل» عند أقصى اليمين، مش متزحلق.
+  const filterScrollRef = useRef<ScrollView>(null);
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const [category, setCategory] = useState<string | null>(null);
 
   const filters = useMemo(() => ["الكل", ...categories.filter((entry) => entry !== "الكل")], [categories]);
 
-  const list = useMemo(
-    () => (category ? items.filter((item) => categoriesOf(item).includes(category)) : items),
-    [items, category],
-  );
+  // الترتيب بالأهمية مش أبجدي (قرار طارق ٢٤ ديسمبر): المعدات المتقدمة الأول،
+  // ومعدات المستوى الأول/الأساسية في الآخر خالص — جوه كل فلتر كمان.
+  const levelRank = (item: unknown): number => {
+    const raw = String((item as { item_level?: unknown })?.item_level ?? "").toLowerCase();
+    if (raw === "advanced") return 0;
+    const level = Number(raw);
+    if (Number.isFinite(level) && level > 0) return 5 - Math.min(4, level);
+    return 2;
+  };
+
+  const list = useMemo(() => {
+    const filtered = category
+      ? items.filter((item) => categoriesOf(item).includes(category))
+      : items;
+    return [...filtered].sort((a, b) => {
+      const rank = levelRank(a) - levelRank(b);
+      if (rank !== 0) return rank;
+      return (Number((b as { cost?: number }).cost) || 0) - (Number((a as { cost?: number }).cost) || 0);
+    });
+  }, [items, category]);
 
   const selectedCount = selectedIds.length;
   const footerLabel =
@@ -108,9 +126,11 @@ export default function ItemPickerModal({
         {/* شريط فلتر واحد بعرض الشاشة: الأقسام جنب بعض، والمختار عليه لون. */}
         <View style={styles.filterBar}>
           <ScrollView
+            ref={filterScrollRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filterRow}
+            onContentSizeChange={() => filterScrollRef.current?.scrollToEnd({ animated: false })}
           >
             {filters.map((entry) => {
               const value = entry === "الكل" ? null : entry;

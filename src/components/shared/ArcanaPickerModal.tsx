@@ -6,7 +6,7 @@
 // الأركانا من جدول talents في سوبابيز (٣ ألوان × ١٠)، والصور من icon_url
 // بتاعها. مفيش صور مرسومة هنا.
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,6 +47,8 @@ export default function ArcanaPickerModal({
   onConfirm,
 }: Props) {
   const { theme } = useTheme();
+  // شريط الفلتر لازم يبدأ من أوله: «الكل» عند أقصى اليمين، مش متزحلق.
+  const filterScrollRef = useRef<ScrollView>(null);
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const [color, setColor] = useState<string | null>(null);
@@ -82,9 +84,11 @@ export default function ArcanaPickerModal({
 
         <View style={styles.filterBar}>
           <ScrollView
+            ref={filterScrollRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filterRow}
+            onContentSizeChange={() => filterScrollRef.current?.scrollToEnd({ animated: false })}
           >
             {filters.map((entry) => {
               const active = color === entry.key;
