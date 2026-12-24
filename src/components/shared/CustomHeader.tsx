@@ -47,6 +47,9 @@ interface CustomHeaderProps {
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightIconPress?: () => void;
 
+  /** حاجة تتعلق على شمال سطر العنوان (بادج عدّاد مثلًا). */
+  leftSlot?: React.ReactNode;
+
   /** شاشة عايزة الهيدر يلزق في أعلى الشاشة: من غير مساحة التنفس اللي فوقه. */
   flush?: boolean;
 }
@@ -74,6 +77,7 @@ export default function CustomHeader({
 
   rightIcon,
   onRightIconPress,
+  leftSlot,
   flush = false,
 }: CustomHeaderProps) {
   const navigation = useNavigation();
@@ -146,6 +150,12 @@ export default function CustomHeader({
           <Text style={styles.pageTitle} numberOfLines={2}>
             {title}
           </Text>
+          {leftSlot ? (
+            <>
+              <View style={{ flex: 1 }} />
+              {leftSlot}
+            </>
+          ) : null}
         </View>
       </View>
     );

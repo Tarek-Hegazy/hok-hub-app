@@ -302,16 +302,18 @@ export default function EmblemCalculatorScreen() {
 
   return (
     <ScreenContainer bare>
-      <CustomHeader title="حاسبة الأركانا" canGoBack />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.sideRow}>
-          <View style={styles.capBox}>
-            <Text style={styles.capText}>
+      <CustomHeader
+        title="حاسبة الأركانا"
+        canGoBack
+        leftSlot={
+          <View style={styles.headerBadge}>
+            <Text style={styles.headerBadgeText}>
               {`${arabicDigits(usedPieces)} من ${arabicDigits(PAGE_CAP)}`}
             </Text>
           </View>
-        </View>
-
+        }
+      />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* البيكر بيقرا أول عنصر، فبيتفتح بس لما الداتا توصل. */}
         {emblemItems.length > 0 ? (
           <CustomPicker
@@ -460,7 +462,20 @@ const createStyles = (theme: ThemeColors) =>
       paddingBottom: SPACING.xxxl,
       gap: SPACING.sm,
     },
-    sideRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    headerBadge: {
+      paddingHorizontal: SPACING.sm + 2,
+      paddingVertical: 3,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    headerBadgeText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
     sideChip: {
       flex: 1,
       minHeight: 38,
