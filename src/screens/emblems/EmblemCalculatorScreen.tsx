@@ -91,9 +91,8 @@ export default function EmblemCalculatorScreen() {
   const talents = useSelector((state: RootState) => state.talents.data);
   const talentStatus = useSelector((state: RootState) => state.talents.status);
 
-  const [side, setSide] = useState<"a" | "b">("a");
-  const [pageA, setPageA] = useState<PageState>(EMPTY_PAGE);
-  const [pageB, setPageB] = useState<PageState>(EMPTY_PAGE);
+  // صفحة واحدة بس — تاب أ/ب اتشال بقرار طارق.
+  const [page, setPage] = useState<PageState>(EMPTY_PAGE);
 
   useEffect(() => {
     if (emblems.length === 0 && emblemStatus === "idle") void dispatch(fetchEmblems(null));
@@ -113,8 +112,6 @@ export default function EmblemCalculatorScreen() {
     [emblems],
   );
 
-  const page = side === "a" ? pageA : pageB;
-  const setPage = side === "a" ? setPageA : setPageB;
 
   const [pickerOpen, setPickerOpen] = useState(false);
   // وضع العرض المضغوط لقطع الأركانا (صور بس + العدد على الصورة).
@@ -163,8 +160,8 @@ export default function EmblemCalculatorScreen() {
     return map;
   };
 
-  const totalsA = useMemo(() => totals(pageA), [pageA, emblemById, arcanaById]);
-  const totalsB = useMemo(() => totals(pageB), [pageB, emblemById, arcanaById]);
+  const activeTotals = useMemo(() => totals(page), [page, emblemById, arcanaById]);
+  const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
 
   const formatStat = (stat: StatTotal) =>
     `${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
@@ -216,26 +213,6 @@ export default function EmblemCalculatorScreen() {
     });
   };
 
-  const compareRows = useMemo(() => {
-    const names = new Set([...totalsA.keys(), ...totalsB.keys()]);
-    return [...names]
-      .map((name) => {
-        const a = totalsA.get(name);
-        const b = totalsB.get(name);
-        return {
-          name,
-          a: a?.value ?? 0,
-          b: b?.value ?? 0,
-          pct: Boolean(a?.pct || b?.pct),
-          delta: (a?.value ?? 0) - (b?.value ?? 0),
-        };
-      })
-      .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
-  }, [totalsA, totalsB]);
-
-  const bothPages = totalsA.size > 0 && totalsB.size > 0;
-  const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
-  const activeTotals = side === "a" ? totalsA : totalsB;
 
   /** القطع المختارة في الصفحة الحالية، بترتيب اللون. */
   const pickedTalents = useMemo(
@@ -328,31 +305,6 @@ export default function EmblemCalculatorScreen() {
       <CustomHeader title="حاسبة الأركانا" canGoBack />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.sideRow}>
-          {(["a", "b"] as const).map((key) => {
-            const active = side === key;
-            return (
-              <TouchableOpacity
-                key={key}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={key === "a" ? "صفحة أ" : "صفحة ب"}
-                onPress={() => setSide(key)}
-                style={[
-                  styles.sideChip,
-                  active && { backgroundColor: theme.selectedFill, borderColor: theme.primary },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.sideChipText,
-                    { color: active ? theme.onSelectedFill : theme.textSecondary },
-                  ]}
-                >
-                  {key === "a" ? "صفحة أ" : "صفحة ب"}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
           <View style={styles.capBox}>
             <Text style={styles.capText}>
               {`${arabicDigits(usedPieces)} من ${arabicDigits(PAGE_CAP)}`}
@@ -461,7 +413,7 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.addLabel}>أضف أركانا</Text>
         </TouchableOpacity>
 
-        <SectionHead title={side === "a" ? "مجاميع صفحة أ" : "مجاميع صفحة ب"} />
+        <SectionHead title="مجاميع الصفحة" />
         {activeTotals.size > 0 ? (
           <View style={styles.card}>
             {[...activeTotals.entries()].map(([name, stat]) => (
@@ -480,41 +432,8 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.empty}>اختار شعار أو ضيف قطع عشان تطلع مجاميع.</Text>
         )}
 
-        {bothPages ? (
-          <>
-            <SectionHead title="أ قدام ب" />
-            <View style={styles.card}>
-              {compareRows.map((row) => (
-                <View key={row.name} style={styles.compareRow}>
-                  <Text style={styles.compareName} numberOfLines={1}>
-                    {row.name}
-                  </Text>
-                  <View style={styles.compareValues}>
-                    <Text style={styles.compareValue}>
-                      {`أ ${arabicDigits(Math.round(row.a * 10) / 10)}${row.pct ? "%" : ""}`}
-                    </Text>
-                    <Text style={styles.compareValue}>
-                      {`ب ${arabicDigits(Math.round(row.b * 10) / 10)}${row.pct ? "%" : ""}`}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.compareDelta,
-                        { color: row.delta === 0 ? theme.textMuted : theme.primary },
-                      ]}
-                    >
-                      {row.delta === 0
-                        ? "زي بعض"
-                        : `${row.delta > 0 ? "أ أعلى" : "ب أعلى"} ${arabicDigits(Math.abs(Math.round(row.delta * 10) / 10))}${row.pct ? "%" : ""}`}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : null}
-
         <Text style={styles.honest}>
-          {`كل صفحة فيها 3 ألوان، وكل لون ${arabicDigits(PER_COLOR_CAP)} خانات، فالصفحة ${arabicDigits(PAGE_CAP)} خانة. والمجموع = سمة الشعار + مجموع قيم القطع اللي حطيتها.`}
+          {`الصفحة فيها 3 ألوان، وكل لون ${arabicDigits(PER_COLOR_CAP)} خانات، فالمجموع ${arabicDigits(PAGE_CAP)} خانة. والمجموع = سمة الشعار + مجموع قيم القطع اللي حطيتها.`}
         </Text>
       </ScrollView>
 
