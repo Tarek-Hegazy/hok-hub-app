@@ -113,9 +113,9 @@
     },
     "backgroundColor": "#111111",
     "androidStatusBar": {
-      "backgroundColor": "#111111",
+      "backgroundColor": "#00000000",
       "barStyle": "light-content",
-      "translucent": false
+      "translucent": true
     },
     "androidNavigationBar": {
       "backgroundColor": "#111111",

@@ -23,6 +23,7 @@ import { patchSourceNote } from "../components/patch/PatchChangeCard";
 import { usePatchNotes } from "../hooks/usePatchNotes";
 import { changeCountLabel, heroCountLabel, totalChanges } from "../lib/patchNotes";
 import { formatDate } from "../lib/format";
+import { arabicDigits } from "../lib/heroMatchups";
 
 export default function PatchArchiveScreen() {
   const { theme } = useTheme();
@@ -36,7 +37,7 @@ export default function PatchArchiveScreen() {
         <Text style={styles.lead}>
           {loading
             ? "بنجيب آخر نسخة من الموقع…"
-            : `${seasons.length} موسم في الأرشيف، الأحدث الأول.`}
+            : `${arabicDigits(seasons.length)} موسم في الأرشيف، الأحدث الأول.`}
         </Text>
 
         {seasons.map((season, index) => {

@@ -131,6 +131,15 @@ export default function HeroCounterScreen() {
     };
   }, [heroId]);
 
+  // البطل الأول بيتحدد لوحده لما الأبطال توصل: الشاشة بتتفتح من التاب من غير
+  // باراميتر، ومن غير السطر ده كان heroId بيفضل null فالنصايح ماكانتش بتتجاب
+  // خالص (البطل بيظهر لكن «نقاط ضعفه» مايظهرش).
+  useEffect(() => {
+    if (heroId) return;
+    if (source.length === 0) return;
+    setHeroId(String(source[0].id));
+  }, [heroId, source]);
+
   const selected = useMemo(() => {
     if (source.length === 0) return null;
     const wanted = heroId ?? String(source[0].id);
