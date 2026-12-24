@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ترجمة نصوص بيانات اللعبة — مزوّد قابل للتبديل، كاش، وفحص أمانة.
+
+الفكرة: المصدر بييجي إنجليزي، والقاعدة لازم تعرض عربي. القاموس
+(`arabic_glossary.json`) مش مترجم — هو **قيد مصطلحات**: بيقول للمزوّد إن
+«Movement Speed» لازم تبقى «سرعة الحركة» في كل مكان، عشان نفس المفهوم
+ميتترجمش بطريقتين.
+
+المزوّد بيتقرا من `TRANSLATE_PROVIDER` (gemini أو google)، والمفتاح من
+`GEMINI_API_KEY` في البيئة أو من جدول `sync_secrets` (خدمة رول بس).
+
+الكاش: مفتاحه sha256 للنص الإنجليزي نفسه، فالجملة بتترجم مرة واحدة ومابتتدفعش
+تاني حتى لو الصف اتغيّر اسمه. صف بـ`provider='human'` هو تصحيح بشري ومابيتكتبش
+فوقه أبدًا.
+
+فحص الأمانة قبل أي كتابة: الأرقام زي ما هي، مفيش حروف لاتينية، الطول معقول،
+وفيه عربي. لو فشل أي شرط، النص مابيتكتبش والصف بيتسجّل في needsTranslation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from typing import Any, Dict, List, Optional, Tuple
+
+ARABIC = re.compile(r"[\u0600-\u06FF]")
+LATIN = re.compile(r"[A-Za-z]{2,}")
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+SECRET_NAME = "GEMINI_API_KEY"
+DEFAULT_MODEL = os.environ.get("TRANSLATE_MODEL", "gemini-3.5-flash-lite")
+
+
+def source_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def numbers(text: str) -> List[str]:
+    return sorted(NUMBER.findall(text or ""))
+
+
+class Translator:
+    """ترجمة نص واحد مع كاش وفحص — مش بيقرر ظهور أي صف، ده شغل السحب."""
+
+    def __init__(self, client, apply: bool, glossary: Dict[str, Any], provider: Optional[str] = None):
+        self.client = client
+        self.apply = apply
+        self.glossary = glossary or {}
+        self.provider = (provider or os.environ.get("TRANSLATE_PROVIDER") or "gemini").lower()
+        self.model = DEFAULT_MODEL
+        self._key: Optional[str] = None
+        self.api_calls = 0
+        self.cache_hits = 0
+        self.failures: List[Dict[str, str]] = []
+
+    # -- المفتاح -----------------------------------------------------------
+    def key(self) -> Optional[str]:
+        if self._key is None:
+            value = os.environ.get("GEMINI_API_KEY") or ""
+            if not value:
+                try:
+                    rows = (
+                        self.client.table("sync_secrets")
+                        .select("value")
+                        .eq("name", SECRET_NAME)
+                        .limit(1)
+                        .execute()
+                        .data
+                        or []
+                    )
+                    value = (rows[0] or {}).get("value") or ""
+                except Exception:  # noqa: BLE001 - غياب المفتاح مش خطأ قاتل
+                    value = ""
+            self._key = value
+        return self._key or None
+
+    def ready(self) -> bool:
+        return bool(self.key())
+
+    # -- الكاش -------------------------------------------------------------
+    def cached(self, digest: str) -> Optional[Tuple[str, str]]:
+        try:
+            rows = (
+                self.client.table("translations")
+                .select("arabic,provider")
+                .eq("source_hash", digest)
+                .limit(1)
+                .execute()
+                .data
+                or []
+            )
+        except Exception:  # noqa: BLE001
+            return None
+        if not rows:
+            return None
+        return (rows[0].get("arabic") or "", rows[0].get("provider") or "")
+
+    def store(self, digest, text, arabic, field, table, row_id, flags) -> None:
+        if not self.apply:
+            return
+        existing = self.cached(digest)
+        if existing and existing[1] == "human":
+            return  # التصحيح البشري بيغلب الآلي للأبد
+        try:
+            self.client.table("translations").upsert(
+                {
+                    "source_hash": digest,
+                    "source_text": text,
+                    "arabic": arabic,
+                    "provider": self.provider,
+                    "field": field,
+                    "table_name": table,
+                    "row_id": row_id,
+                    "flags": flags,
+                },
+                on_conflict="source_hash",
+            ).execute()
+        except Exception as exc:  # noqa: BLE001
+            print(f"⚠️ تعذر تخزين ترجمة {table}.{row_id}: {exc}")
+
+    # -- المزوّد -----------------------------------------------------------
+    def _system_prompt(self, text: str) -> str:
+        # المصطلحات اللي فعلًا موجودة في النص بس — عشان التعليمات تفضل مركزة.
+        terms = [
+            f"{en} = {ar}"
+            for en, ar in self.glossary.items()
+            if en and ar and en.lower() in text.lower()
+        ]
+        constraints = "; ".join(terms[:40])
+        return (
+            "أنت مترجم بيانات لعبة Honor of Kings إلى العربية. ترجم كما هو بلا زيادة أو نقص. "
+            "اكتب كل رقم كرقم مش كلمة (2 ثانية، مش «ثانيتين»)، وحافظ على كل رقم ونسبة ومدة "
+            "تبريد كما هي بالضبط. ممنوع أي حرف لاتيني في الناتج."
+            + (f" المصطلحات الإلزامية: {constraints}." if constraints else "")
+        )
+
+    def _call_gemini(self, text: str) -> str:
+        key = self.key()
+        if not key:
+            raise RuntimeError("no key")
+        body = {
+            "systemInstruction": {"parts": [{"text": self._system_prompt(text)}]},
+            "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+                "responseSchema": {
+                    "type": "OBJECT",
+                    "properties": {"arabic": {"type": "STRING"}},
+                    "required": ["arabic"],
+                },
+            },
+        }
+        request = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={key}",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        self.api_calls += 1
+        payload = json.load(urllib.request.urlopen(request, timeout=60))
+        raw = payload["candidates"][0]["content"]["parts"][0]["text"]
+        return (json.loads(raw) or {}).get("arabic") or ""
+
+    def _call_google(self, text: str) -> str:
+        key = os.environ.get("GOOGLE_TRANSLATE_API_KEY") or ""
+        if not key:
+            raise RuntimeError("no key")
+        body = {"q": [text], "source": "en", "target": "ar", "format": "text"}
+        request = urllib.request.Request(
+            f"https://translation.googleapis.com/language/translate/v2?key={key}",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        self.api_calls += 1
+        payload = json.load(urllib.request.urlopen(request, timeout=60))
+        return payload["data"]["translations"][0]["translatedText"]
+
+    # -- الفحص -------------------------------------------------------------
+    def check(self, english: str, arabic: str) -> Dict[str, Any]:
+        source_numbers = numbers(english)
+        target_numbers = numbers(arabic)
+        ratio = round(len(arabic) / max(1, len(english)), 2)
+        flags = {
+            "numbersOk": source_numbers == target_numbers,
+            "sourceNumbers": source_numbers,
+            "targetNumbers": target_numbers,
+            "hasLatin": bool(LATIN.search(arabic)),
+            "hasArabic": bool(ARABIC.search(arabic)),
+            "lengthRatio": ratio,
+        }
+        flags["ok"] = bool(
+            arabic
+            and flags["numbersOk"]
+            and not flags["hasLatin"]
+            and flags["hasArabic"]
+            and 0.35 <= ratio <= 3.0
+        )
+        return flags
+
+    # -- الواجهة -----------------------------------------------------------
+    def translate(self, text: str, field: str, table: str, row_id: str) -> Tuple[Optional[str], Dict[str, Any]]:
+        """بيرجّع (عربي أو None، تفاصيل). None = ماترجمش بأمانة، والصف يتسجّل."""
+        english = (text or "").strip()
+        if not english:
+            return None, {"skipped": "empty"}
+        digest = source_hash(english)
+        hit = self.cached(digest)
+        if hit and hit[0]:
+            self.cache_hits += 1
+            return hit[0], {"cache": hit[1] or "unknown"}
+        if not self.ready():
+            self.failures.append({"table": table, "row": row_id, "field": field, "reason": "no_key"})
+            return None, {"error": "no_key"}
+        try:
+            arabic = self._call_gemini(english) if self.provider == "gemini" else self._call_google(english)
+        except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:
+            self.failures.append({"table": table, "row": row_id, "field": field, "reason": f"provider: {exc}"})
+            return None, {"error": str(exc)[:200]}
+        flags = self.check(english, arabic)
+        if not flags["ok"]:
+            self.failures.append({"table": table, "row": row_id, "field": field, "reason": "unfaithful", **flags})
+            return None, flags
+        self.store(digest, english, arabic, field, table, row_id, flags)
+        return arabic, flags
+
+
+# --------------------------------------------------------------------------
+# المشي في أي شكل jsonb وإيجاد النصوص اللي لسه من غير عربي
+# --------------------------------------------------------------------------
+def walk_missing(node: Any, path: Tuple[Any, ...] = ()) -> List[Tuple[Tuple[Any, ...], str]]:
+    """كل قاموس {en: …} من غير {ar: …} — بأي عمق (passives، benefits، إلخ)."""
+    found: List[Tuple[Tuple[Any, ...], str]] = []
+    if isinstance(node, dict):
+        english = node.get("en")
+        arabic = node.get("ar")
+        if isinstance(english, str) and english.strip() and not (isinstance(arabic, str) and ARABIC.search(arabic)):
+            found.append((path, english))
+            return found
+        for key, value in node.items():
+            if isinstance(value, (dict, list)):
+                found.extend(walk_missing(value, path + (key,)))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            if isinstance(value, (dict, list)):
+                found.extend(walk_missing(value, path + (index,)))
+    return found
+
+
+def set_in(node: Any, path: Tuple[Any, ...], arabic: str) -> None:
+    target = node
+    for step in path:
+        target = target[step]
+    if isinstance(target, dict):
+        target["ar"] = arabic
