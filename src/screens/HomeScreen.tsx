@@ -97,12 +97,6 @@ const LIVE_TOURNAMENT_POLL_MS = 60_000;
 // نسخة مدمجة مطابقة لصفوف home_sections الحالية (نفس المفاتيح والعناوين
 // والمسارات). بتترسم من أول فريم عشان الرئيسية تطلع كاملة مرة واحدة — من غير
 // ما الكروت تظهر متأخرة — والداتا من الجدول بتستبدلها أول ما توصل.
-const DEFAULT_TOOL_SECTIONS = [
-  { key: "tier", title: "تير ليست", route: "TierList", img: TOOL_ART.tier },
-  { key: "codes", title: "أكواد الاسترداد", route: "RedeemCodes", img: TOOL_ART.codes },
-  { key: "compare", title: "قارن البيلد", route: "BuildCompare", img: TOOL_ART.compare },
-];
-
 const DEFAULT_VISIBLE_SECTIONS = [
   { key: "heroes", title: "الأبطال", subtitle: "تعرف على الأبطال", route: "HeroesList" },
   { key: "items", title: "المعدات", subtitle: "ابنِ أقوى العتاد", route: "ItemsList" },
@@ -349,9 +343,7 @@ export default function HomeScreen() {
     const rows = homeSections.filter(
       (section) => section.scope === "home" && section.row === "tools" && section.is_visible,
     );
-    // مفيش خطة ب: لو الأدمن خبّى الصف كله، الصف مايظهرش. النسخة القديمة
-    // اللي كانت في الكود كانت بترجّع أقسام مش موجودة في الأدمن خلاص.
-    if (rows.length === 0) return DEFAULT_TOOL_SECTIONS;
+    // مفيش خطة ب: لو الأدمن خبّى الصف كله، الصف مايظهرش خالص.
     return rows.map((section) => ({
       key: section.key,
       title: section.title_ar,
