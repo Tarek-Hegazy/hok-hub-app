@@ -15,6 +15,8 @@ import { fetchAppSettings } from "./appSettings";
 export const LATEST_VERSION_KEY = "app.latest_version";
 export const STORE_URL_KEY = "app.store_url";
 export const FORCE_OFF_KEY = "app.force_off";
+/** المفتاح الحالي: "1" يعني التحديث إجباري. */
+export const UPDATE_FORCED_KEY = "app.update_forced";
 
 export interface AppRelease {
   version: string;
@@ -35,12 +37,25 @@ export async function registerAppVersion(): Promise<void> {
 }
 
 export async function fetchLatestRelease(): Promise<AppRelease | null> {
-  const settings = await fetchAppSettings([LATEST_VERSION_KEY, STORE_URL_KEY, FORCE_OFF_KEY]);
+  const settings = await fetchAppSettings([
+    LATEST_VERSION_KEY,
+    STORE_URL_KEY,
+    UPDATE_FORCED_KEY,
+    FORCE_OFF_KEY,
+  ]);
   const version = (settings[LATEST_VERSION_KEY] ?? "").trim();
   if (!version) return null;
+  // المفتاح الجديد app.update_forced هو المصدر: "1" إجباري، وأي حاجة تانية
+  // اختياري. لو الصف مش موجود خالص بنرجع للمفتاح القديم app.force_off
+  // (اللي معناه: الإجبار شغال إلا لو اتسجل "1").
+  const forcedRaw = (settings[UPDATE_FORCED_KEY] ?? "").trim();
+  const forced =
+    forcedRaw !== ""
+      ? forcedRaw === "1"
+      : (settings[FORCE_OFF_KEY] ?? "").trim() !== "1";
   return {
     version,
     storeUrl: (settings[STORE_URL_KEY] ?? "").trim(),
-    forced: (settings[FORCE_OFF_KEY] ?? "").trim() !== "1",
+    forced,
   };
 }
