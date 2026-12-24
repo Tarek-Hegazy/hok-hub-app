@@ -64,6 +64,8 @@ export default function CounterPickerScreen() {
   });
   const slots = teams.enemy;
   const mySlots = teams.mine;
+  const teamsRef = useRef(teams);
+  teamsRef.current = teams;
   const [mode, setMode] = useState<"one" | "two">("one");
   const [side, setSide] = useState<"mine" | "enemy">("mine");
   // الجهة النشطة في ref كمان عشان الضغطة تستخدم آخر قيمة فورًا، مش قيمة render قديمة.
@@ -71,10 +73,17 @@ export default function CounterPickerScreen() {
   const chooseSide = useCallback((next: "mine" | "enemy") => {
     sideRef.current = next;
     setSide(next);
+    // التركيز بيروح لأول خانة فاضية في الجهة اللي اتختارت.
+    setLaneFocus((current) => {
+      const target = next === "mine" ? teamsRef.current.mine : teamsRef.current.enemy;
+      const empty = COUNTER_LANES.find((lane) => !target[lane.key]);
+      return empty ? empty.key : null;
+    });
   }, []);
-  // المسار المختار: null = «كل المسارات». هو اللي بيحرّك الفلتر والكارت المحدد
-  // في الاتجاهين (شيب ← كارت، وكارت ← شيب).
-  const [laneFocus, setLaneFocus] = useState<string | null>(null);
+  // المسار المختار: هو اللي بيحرّك الفلتر والكارت المحدد في الاتجاهين
+  // (شيب ← كارت، وكارت ← شيب). بيبدأ على أول مسار (نفس الكارت المحدد من أول
+  // فتحة) عشان الشيب والكارت مايتناقضوش، و«كل المسارات» اختيار صريح منه.
+  const [laneFocus, setLaneFocus] = useState<string | null>(COUNTER_LANES[0]?.key ?? null);
 
   useEffect(() => {
     if (heroes.length === 0 && status === "idle") void dispatch(fetchHeroes(null));
