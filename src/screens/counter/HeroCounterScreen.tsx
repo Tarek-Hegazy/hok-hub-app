@@ -362,23 +362,6 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.primary,
       writingDirection: "rtl",
     },
-    pickButton: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      minHeight: 44,
-      borderRadius: RADIUS.md,
-      backgroundColor: theme.primaryFill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.primary,
-    },
-    pickLabel: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.body,
-      color: theme.onPrimaryFill,
-      writingDirection: "rtl",
-    },
     heroCard: {
       flexDirection: "row-reverse",
       alignItems: "center",
