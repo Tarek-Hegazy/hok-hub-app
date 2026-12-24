@@ -66,6 +66,13 @@ ARCANA_URL = "https://hokmeta.com/arcana/"
 SPELLS_URL = "https://hub-game.com/hok/en/spells"
 
 # قوائم المراقبة الرسمية — كشف بس (مصدر السيرفر الرسمي، أسماء صيني)
+# سياسة المصادر (قاعدة ثابتة):
+#   - البيانات (اسم/وصف/إحصاء/باسيف) من سيرفرات عالمية بس: hokmeta (معدات وأركانا)،
+#     hub-game (تعويذات)، وCamp (أبطال).
+#   - الكتالوج الصيني (pvp.qq.com) **للكشف بس**: بيتقرا منه ids عشان نعرف إن الصف
+#     لسه موجود في اللعبة. ممنوع أي نص أو رقم ييجي من هنا — السيرفر الصيني بيسبق
+#     الإصدار العالمي، فأي id موجود فيه ولسه مش في مصدر عالمي بيفضل «معلّق» بلا صف.
+#   - أي كود بياخد نص من الكتالوج الصيني = باج.
 WATCH_ITEMS_URL = "https://pvp.qq.com/web201605/js/item.json"
 WATCH_ARCANA_URL = "https://pvp.qq.com/web201605/js/ming.json"
 WATCH_SPELLS_URL = "https://pvp.qq.com/web201605/js/summoner.json"
@@ -157,6 +164,10 @@ def load_supplements() -> List[Dict[str, Any]]:
     rows = []
     for row in data.get("items") or []:
         if isinstance(row, dict) and row.get("source_id"):
+            if not str(row.get("why") or "").strip():
+                # صف بدون سبب مكتوب (بيوضّح الدليل العالمي) مابيتضافش.
+                print(f"⚠️ supplement بدون why: {row.get('source_id')} — اتجاهل")
+                continue
             marked = dict(row)
             marked["_supplement"] = True
             rows.append(marked)
