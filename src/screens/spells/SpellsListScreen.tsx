@@ -19,12 +19,14 @@ import { RADIUS, BORDER, SPACING } from "../../theme/layout";
 const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 // تصنيف التعويذة جاي من عمود spells.category (بيتظبط من لوحة الإدارة).
+// القيم المسموحة في الداتابيز: attack · defense · control · support · movement
 // الترتيب هنا هو ترتيب العرض، واللي ملوش تصنيف بينزل في الآخر.
 const SPELL_GROUPS: { key: string; label: string }[] = [
   { key: "attack", label: "هجوم" },
   { key: "defense", label: "دفاع" },
   { key: "control", label: "تحكم" },
   { key: "support", label: "دعم" },
+  { key: "movement", label: "حركة وتنقل" },
 ];
 const UNCATEGORIZED_KEY = "none";
 const UNCATEGORIZED_LABEL = "غير مصنف";
