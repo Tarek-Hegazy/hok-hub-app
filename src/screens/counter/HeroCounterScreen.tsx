@@ -59,12 +59,9 @@ export default function HeroCounterScreen() {
   // «إزاي تلعب ضده» مش من محرّك المواجهات: نقاط الضعف ونص أسلوب اللعب
   // مسجّلين في جدول الأبطال نفسه (weaknesses وplaystyle_tips) لكل الـ121.
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
-  // دليل المحرّر من جدول hero_counter_guides: نصايحه وقايمته بيكتبها بنفسه من
-  // لوحة الإدارة. لو مفيش صف (أو الصف مخفي) الشاشة بتكمل على المحرّك
-  // والبيانات المسجّلة في جدول الأبطال، زي الأول بالظبط.
-  const [guide, setGuide] = useState<{ tips: string; counterHeroIds: string[] | null } | null>(
-    null,
-  );
+  // دليل المحرّر من جدول hero_counter_guides: النصايح المكتوبة بس. قايمة
+  // المواجهات بقت من أعمدة الأبطال وحدها (شوف beats تحت).
+  const [guide, setGuide] = useState<{ tips: string } | null>(null);
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -108,25 +105,19 @@ export default function HeroCounterScreen() {
         typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
       setNotes({ weaknesses: list, tips });
 
+      // hero_counter_guides بقى للنصايح المكتوبة بس — قايمة الكونتر اتشالت
+      // من الشاشة، والمصدر الوحيد هو أعمدة الأبطال اللي السحب بيكتبها.
       const { data: guideRow } = await supabase
         .from("hero_counter_guides")
-        .select("tips,counter_hero_ids,is_visible")
+        .select("tips,is_visible")
         .eq("hero_id", heroId)
         .maybeSingle();
       if (!alive) return;
-      const guideData = guideRow as
-        | { tips?: string | null; counter_hero_ids?: string[] | null; is_visible?: boolean }
-        | null;
+      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
       if (!guideData || guideData.is_visible === false) {
         setGuide(null);
       } else {
-        setGuide({
-          tips: (guideData.tips ?? "").trim(),
-          counterHeroIds:
-            Array.isArray(guideData.counter_hero_ids) && guideData.counter_hero_ids.length > 0
-              ? guideData.counter_hero_ids.map((id: string) => String(id))
-              : null,
-        });
+        setGuide({ tips: (guideData.tips ?? "").trim() });
       }
     })();
     return () => {
@@ -163,16 +154,10 @@ export default function HeroCounterScreen() {
         .slice(0, 10),
     [rows],
   );
-  // قايمة المحرّر (لو موجودة) هي اللي تظهر، بترتيبها، والدليل بيقول إنها منه.
-  const editorBeats = useMemo(() => {
-    if (!guide?.counterHeroIds) return null;
-    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
-    return guide.counterHeroIds
-      .map((id) => byId.get(id))
-      .filter((hero): hero is Hero => Boolean(hero))
-      .map((hero) => ({ hero, score: 3, evidence: 1, contradictions: 0, beats: [], loses: [] }) as MatchupRow);
-  }, [guide, source]);
-  const beats = editorBeats ?? engineBeats;
+  // مصدر واحد للشاشتين: نفس الأعمدة اللي السحب بيكتبها (goodAgainst/weakAgainst)
+  // ونفس محرّك الحساب. قايمة المحرّر اتشالت من هنا خلاص — هي اللي كانت بتخلي
+  // شاشة الكونتر وصفحة البطل يعرضوا قايمتين مختلفين لنفس البطل.
+  const beats = engineBeats;
   // اللي البطل المختار بيغلبهم: نتيجة سالبة للبطل التاني.
   const beaten = useMemo(
     () =>
@@ -189,6 +174,9 @@ export default function HeroCounterScreen() {
   const row = (entry: MatchupRow, tone: "good" | "bad") => {
     const hero = entry.hero;
     const points = Math.abs(entry.score);
+    // السبب محسوب في السحب ومخزّن مع الصف، فالشاشة بتعرضه فورًا من غير أي
+    // حساب وقت العرض. لو العلاقة دي مالهاش سبب مسجّل بنسيب السطر فاضي.
+    const reason = selected?.matchupReasons?.[String(hero.id)]?.ar ?? "";
     return (
       <View key={`${tone}-${hero.id}`} style={styles.row}>
         <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
@@ -199,6 +187,11 @@ export default function HeroCounterScreen() {
               .filter(Boolean)
               .join(" · ")}
           </Text>
+          {reason ? (
+            <Text style={styles.rowReason} numberOfLines={3}>
+              {reason}
+            </Text>
+          ) : null}
         </View>
         <View
           style={[
@@ -264,7 +257,7 @@ export default function HeroCounterScreen() {
         ) : (
           <>
             <SectionHead
-              title={`يغلبه (${arabicDigits(beats.length)})${editorBeats ? " · من الدليل" : ""}`}
+              title={`يغلبه (${arabicDigits(beats.length)})`}
             />
             {beats.length > 0 ? (
               <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
@@ -314,9 +307,7 @@ export default function HeroCounterScreen() {
             ) : null}
 
             <Text style={styles.honest}>
-              {editorBeats
-                ? "قايمة «يغلبه» دي مكتوبة في دليل المحرّر، مش محسوبة من المحرّك."
-                : `${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
+              {`${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
             </Text>
             <Text style={styles.honest}>
               الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.
@@ -457,6 +448,15 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
       marginTop: 2,
+    },
+    rowReason: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 3,
+      lineHeight: TYPE.caption * 1.6,
     },
     points: {
       minWidth: 34,

@@ -53,6 +53,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+import hero_matchups
 from translate import Translator, set_in, walk_missing
 
 from supabase import create_client
@@ -726,79 +727,87 @@ class Sync:
 
     # -- مواجهات الأبطال ---------------------------------------------------
     def sync_matchups(self) -> Dict[str, Any]:
-        """بيملا goodAgainstHeroIds / weakAgainstHeroIds من المصدر العالمي.
+        """مواجهات الأبطال: مصدر واحد مدموج، وكل علاقة معاها سبب من كيت البطلين.
 
-        الدمج مش الاستبدال: العلاقات اللي موجودة أصلًا بتفضل، والمصدر بيضيف
-        اللي ناقص. التكرار مابيتكررش (نفس الـid مرة واحدة)، والاسم اللي مالوش
-        صف في القاعدة بيتسجل في `unmapped` بدل ما يتخمّن.
+        المصادر (بترتيب السلطة عند التعارض): علاقات الأبطال الرسمية في موقع
+        اللعبة ← صفحات الكونتر في hokmeta ← بيانات hokmeta اللي عندنا ← قايمة
+        المحرّر (بتأكد بس). كل علاقة بتتكتب مع وسم مصادرها، والسبب بيتحسب هنا
+        مرة واحدة وبيتخزن في `matchupReasons` عشان الشاشة تعرضه فورًا.
+
+        قايمة المحرّر لوحدها مابتدخلش: أي علاقة مش موجودة في مصدر تاني بتتسجل
+        في التقرير وبتتسقط، عشان مفيش صف بيتعرض بتخمين.
         """
         source = fetch_hero_matchups()
         if not source:
             return {"error": "empty source"}
-        rows = self.read_table("heroes", "id,name,goodAgainstHeroIds,weakAgainstHeroIds")
+
+        columns = (
+            "id,name,role,lane,skills,strengths,weaknesses,base_stats,"
+            "goodAgainstHeroIds,weakAgainstHeroIds"
+        )
+        # عمود الأسباب بيتضاف بميجريشن؛ لو لسه مش موجود السحب بيكمل من غيره
+        # بدل ما يفشل كله (العلاقات أهم من السبب).
+        reasons_ready = True
+        try:
+            rows = self.read_table("heroes", columns + ",matchupReasons")
+        except Exception as exc:  # noqa: BLE001
+            reasons_ready = False
+            print(f"⚠️ عمود matchupReasons مش موجود ({exc}) — العلاقات هتتكتب من غير أسباب")
+            rows = self.read_table("heroes", columns)
         by_id = {str(row["id"]): row for row in rows}
-        by_name = {norm_name((row.get("name") or {}).get("en")): row for row in rows}
 
-        def pick(hero: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-            return by_id.get(str(hero.get("tencentId") or "")) or by_name.get(
-                norm_name(hero.get("name"))
-            )
+        editorial: Dict[str, List[str]] = {}
+        for guide in self.read_table("hero_counter_guides", "hero_id,counter_hero_ids,is_visible"):
+            if guide.get("is_visible") is False:
+                continue
+            ids = [str(x) for x in (guide.get("counter_hero_ids") or []) if str(x).strip()]
+            if ids:
+                editorial[str(guide.get("hero_id"))] = ids
 
-        # اسم البطل في المصدر ← id بتاعنا، عشان العلاقات (المكتوبة أسماء) تتحول ids.
-        name_to_id: Dict[str, str] = {}
-        for hero in source:
-            row = pick(hero)
-            if row:
-                name_to_id[norm_name(hero.get("name"))] = str(row["id"])
+        sources, collect_report = hero_matchups.collect_sources(rows, source, editorial)
+        final, conflicts = hero_matchups.merge_edges(sources)
+        built = hero_matchups.build_matchup_rows(rows, final)
 
         updated = 0
-        added = 0
-        unmapped: set = set()
-        unmatched_heroes: List[str] = []
-
-        for hero in source:
-            row = pick(hero)
+        changed_edges = 0
+        for hero_id, payload in built["rows"].items():
+            row = by_id.get(hero_id)
             if not row:
-                unmatched_heroes.append(str(hero.get("name")))
                 continue
-
-            def mapped(names: Any) -> List[str]:
-                result = []
-                for name in names or []:
-                    target = name_to_id.get(norm_name(name))
-                    if target:
-                        result.append(target)
-                    else:
-                        unmapped.add(str(name))
-                return result
-
             changes: Dict[str, Any] = {}
-            for column, incoming in (
-                ("goodAgainstHeroIds", mapped(hero.get("counters"))),
-                ("weakAgainstHeroIds", mapped(hero.get("counteredBy"))),
-            ):
+            for column in ("goodAgainstHeroIds", "weakAgainstHeroIds"):
                 current = row.get(column) or []
                 if isinstance(current, str):
                     try:
                         current = json.loads(current)
                     except ValueError:
                         current = []
-                current_ids = {str(x) for x in current if str(x).strip()}
-                merged = sorted(current_ids | set(incoming), key=lambda v: (len(v), v))
-                if merged != sorted(current_ids, key=lambda v: (len(v), v)):
-                    changes[column] = merged
-                    added += len(set(incoming) - current_ids)
+                current_ids = [str(x) for x in current if str(x).strip()]
+                incoming = payload[column]
+                if sorted(current_ids) != sorted(incoming):
+                    changes[column] = incoming
+                    changed_edges += len(set(incoming) ^ set(current_ids))
+            if reasons_ready:
+                current_reasons = row.get("matchupReasons") or {}
+                if current_reasons != payload["matchupReasons"]:
+                    changes["matchupReasons"] = payload["matchupReasons"]
             if changes:
-                self.update_row("heroes", row["id"], changes)
+                self.update_row("heroes", hero_id, changes)
                 updated += 1
 
         return {
             "sourceHeroes": len(source),
-            "matched": len(name_to_id),
+            "heroes": built["stats"]["heroes"],
+            "edges": built["stats"]["edges"],
+            "levelA": sum(1 for tags in final.values() if hero_matchups.level_of(tags) == "A"),
+            "levelB": sum(1 for tags in final.values() if hero_matchups.level_of(tags) == "B"),
+            "conflicts": len(conflicts),
+            "sourceOnlyReasons": built["stats"]["sourceOnlyReasons"],
+            "reasonsWritten": reasons_ready,
             "updated": updated,
-            "addedRelations": added,
-            "unmatchedHeroes": unmatched_heroes,
-            "unmappedNames": sorted(unmapped),
+            "changedEdges": changed_edges,
+            "collect": collect_report,
+            "conflictSample": conflicts[:10],
         }
 
     # -- الترجمة -----------------------------------------------------------

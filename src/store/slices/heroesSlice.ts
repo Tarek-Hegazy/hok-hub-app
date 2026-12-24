@@ -68,6 +68,16 @@ export interface RecommendedEmblem {
 }
 export type HeroRole = LocalizedText | (LocalizedText[] & { all?: string[] });
 export type HeroLane = LocalizedText | LocalizedText[];
+/** سبب علاقة مواجهة واحدة: من كيت البطلين، مع مصادرها. */
+export interface MatchupReason {
+  dir: "beats" | "losesTo";
+  level?: "A" | "B";
+  sources?: string[];
+  ar: string;
+  basis?: string;
+  mechanism?: string;
+}
+
 export interface Hero {
   id: string;
   created_at?: string;
@@ -84,6 +94,8 @@ export interface Hero {
   builds?: HeroBuild[] | null;
   goodAgainstHeroIds?: string[] | null;
   weakAgainstHeroIds?: string[] | null;
+  /** أسباب المواجهات: id البطل التاني ← سبب عربي + مصادره (بيتحسب في السحب) */
+  matchupReasons?: Record<string, MatchupReason> | null;
   guideVideos?: GuideVideo[] | null;
   heartsCount?: number | null;
   difficulty?: number | null;
