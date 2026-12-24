@@ -18,7 +18,6 @@ import {
   Image,
   LayoutChangeEvent,
   Pressable,
-  Animated,
   ScrollView,
   StyleSheet,
   Text,
@@ -439,8 +438,6 @@ export default function GuideDetailScreen() {
   const touchedOpen = useRef(false);
   // شريط الأقسام بيختفي وانت نازل ويرجع أول ما تطلع — مساحة قراية أكتر.
   const [chipsHidden, setChipsHidden] = useState(false);
-  const [barHeight, setBarHeight] = useState(0);
-  const chipsAnim = useRef(new Animated.Value(1)).current;
   const lastScrollY = useRef(0);
   const [bossId, setBossId] = useState<string>("");
   // القسم اللي انت واقف فيه (بيتحدث وانت بتنزل) — بيحدد الـchip المحدد.
@@ -472,14 +469,6 @@ export default function GuideDetailScreen() {
   useEffect(() => {
     if (!touchedOpen.current && firstPlainId) setOpenId(firstPlainId);
   }, [firstPlainId]);
-
-  useEffect(() => {
-    Animated.timing(chipsAnim, {
-      toValue: chipsHidden ? 0 : 1,
-      duration: 180,
-      useNativeDriver: false,
-    }).start();
-  }, [chipsHidden, chipsAnim]);
 
   if (!guide) {
     return (
@@ -604,37 +593,25 @@ export default function GuideDetailScreen() {
     </Text>
   );
 
+  // شريط الأقسام بيتخفي ويظهر بـrender عادي، من غير أي Animated: على أندرويد
+  // الـAnimated node اللي بيتحرك بـuseNativeDriver بيتقفل عليه native، وأي
+  // أنيميشن JS بعد كده عليه بيرمي
+  // «Attempting to run JS driven animation on animated node that has been moved
+  // to "native" earlier» — وده اللي كان بيوقّع الشاشة في «الشاشة ما فتحتش».
   const chips = (
-    <Animated.View
-      key="chips"
-      style={
-        barHeight > 0
-          ? {
-              height: chipsAnim.interpolate({ inputRange: [0, 1], outputRange: [0, barHeight] }),
-              opacity: chipsAnim,
-              overflow: "hidden",
-            }
-          : undefined
-      }
-    >
+    <View key="chips" style={chipsHidden ? styles.chipsHidden : undefined}>
       <SectionChips
         items={chipItems}
         activeId={activeChipId}
         onSelect={selectSection}
         pinned={!isBossGuide}
         onHeight={(height) => {
-          // الحاوية اللي حوالين الشريط بتتقفل لارتفاع ٠ وهي مخفية، وعلى
-          // الموبايل الشريط اللي جوّاها بيتبلّغ بـ٠ كمان — فالقياس كان بيرجع
-          // صفر، والستايل بيتشال، والشريط يتقاس تاني، وده لوب تحديث لانهائي
-          // أول ما تنزل بالسكرول (الشاشة تقع في «الشاشة ما فتحتش»).
-          // بناخد الارتفاع الحقيقي بس وبنطنّش الصفر.
-          if (height > 0) {
-            barH.current = height;
-            setBarHeight((current) => (Math.abs(current - height) > 0.5 ? height : current));
-          }
+          // وهو مخفي الحاوية بترجع ٠، وبنطنّش الصفر عشان ما نكتبش ارتفاع غلط
+          // فوق الشريط اللي بيلزق.
+          if (height > 0) barH.current = height;
         }}
       />
-    </Animated.View>
+    </View>
   );
 
   const children: React.ReactNode[] = [<GuideHeader key="header" guide={guide} />];
@@ -770,6 +747,7 @@ export default function GuideDetailScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    chipsHidden: { height: 0, overflow: "hidden" },
     emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
     emptyText: {
       fontFamily: APP_FONT.regular,
