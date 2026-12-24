@@ -113,7 +113,7 @@ export default function AdminFreeScreen() {
     if (!draft) return;
     const sortOrder = parseIntegerInRange(sortOrderText ?? String(draft.sort_order ?? 0), 0, 999);
     if (sortOrder === null) {
-      Toast.show({ type: "error", text1: "ترتيب غير صحيح", text2: "اكتب رقم صحيح من ٠ لـ٩٩٩." });
+      Toast.show({ type: "error", text1: "ترتيب غير صحيح", text2: "اكتب رقم صحيح من 0 لـ999." });
       return;
     }
     const needsImage = draft.kind === "image";

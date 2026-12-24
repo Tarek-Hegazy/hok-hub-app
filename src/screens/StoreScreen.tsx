@@ -108,19 +108,19 @@ export default function StoreScreen() {
           <Text style={styles.cardTitle}>{strings["store.how_title"]}</Text>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>١</Text>
+              <Text style={styles.stepNumberText}>1</Text>
             </View>
             <Text style={styles.stepText}>اختار الموقع المعتمد اللي يناسبك.</Text>
           </View>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>٢</Text>
+              <Text style={styles.stepNumberText}>2</Text>
             </View>
             <Text style={styles.stepText}>بتتفتح صفحة الموقع في المتصفح بره التطبيق.</Text>
           </View>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>٣</Text>
+              <Text style={styles.stepNumberText}>3</Text>
             </View>
             <Text style={styles.stepText}>
               بتدخل ID بتاعك وتشحن من عندهم — مفيش أي دفع جوه التطبيق.

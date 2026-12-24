@@ -129,7 +129,7 @@ export default function ContactScreen() {
       const asset = picked.assets[0];
       if (!(await confirmImage(asset.uri, "الصورة المرفقة"))) return;
       if (typeof asset.fileSize === "number" && asset.fileSize > FEEDBACK_IMAGE_MAX_BYTES) {
-        Toast.show({ type: "error", text1: "الصورة كبيرة", text2: "أقصى حجم ٥ ميجا." });
+        Toast.show({ type: "error", text1: "الصورة كبيرة", text2: "أقصى حجم 5 ميجا." });
         return;
       }
       try {
@@ -155,7 +155,7 @@ export default function ContactScreen() {
     const cleanMessage = message.trim();
     const cleanEmail = email.trim().toLowerCase();
     if (cleanMessage.length < 10) {
-      Toast.show({ type: "error", text1: "الرسالة قصيرة", text2: "اكتب ١٠ أحرف على الأقل." });
+      Toast.show({ type: "error", text1: "الرسالة قصيرة", text2: "اكتب 10 أحرف على الأقل." });
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {

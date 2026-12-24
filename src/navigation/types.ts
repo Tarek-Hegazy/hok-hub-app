@@ -53,7 +53,9 @@ export type RootStackParamList = {
   NotificationsSettings: undefined;
   AdminPush: undefined;
   /** الشاشة نفسها فيها تابين (مقارنة / محاكي)، والمدخل بيفتح على التاب المطلوب. */
-  BuildCompare: { initialTab?: "compare" | "sim" } | undefined;
+  BuildCompare: undefined;
+  /** «محاكي البيلد»: شاشة لوحدها، مش تاب جوه المقارنة. */
+  BuildSimulator: undefined;
   /** صفحة الشحن — بقت شاشة في الستاك، بتتفتح من صف «شحن» في استكشف المزيد. */
   Store: undefined;
   /** كونتر الهيرو: بطل واحد، مين يغلبه. */

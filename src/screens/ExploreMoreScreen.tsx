@@ -53,13 +53,6 @@ const EXPLORE_ITEMS = [
     img: require("../assets/images/cards/emblems.webp"),
   },
   {
-    key: "counter",
-    title: "كونتر التيم",
-    subtitle: "مين يغلب تيم الخصم",
-    route: "Counter",
-    img: require("../assets/images/cards/counter.webp"),
-  },
-  {
     key: "updates",
     title: "التحديثات",
     subtitle: "جديد الموسم",

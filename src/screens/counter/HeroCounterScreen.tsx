@@ -9,8 +9,9 @@
 // ومفيش أي رقم غير كده: اللي مالهوش علاقة مسجّلة بيتقال في سطر تحت.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
+import { Ionicons } from "@expo/vector-icons";
 import { useRoute, RouteProp } from "@react-navigation/native";
 
 import { AppDispatch, RootState } from "../../store/store";
@@ -23,7 +24,7 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
-import CustomPicker from "../../components/shared/CustomPicker";
+import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import SectionHead from "../../components/shared/SectionHead";
@@ -64,6 +65,7 @@ export default function HeroCounterScreen() {
     null,
   );
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     if (heroes.length === 0 && status === "idle") void dispatch(fetchHeroes(null));
@@ -181,14 +183,6 @@ export default function HeroCounterScreen() {
   );
   const noEvidence = rows.filter((row) => row.evidence === 0).length;
 
-  const pickerItems = useMemo(
-    () =>
-      source
-        .map((hero) => ({ label: heroName(hero), value: String(hero.id) }))
-        .sort((a, b) => a.label.localeCompare(b.label, "ar")),
-    [source],
-  );
-
   const loading = !pool && heroes.length === 0;
 
   const row = (entry: MatchupRow, tone: "good" | "bad") => {
@@ -222,36 +216,42 @@ export default function HeroCounterScreen() {
   return (
     <ScreenContainer bare>
       <CustomHeader title="كونتر الهيرو" canGoBack />
+      {/* البطل المختار مثبت تحت الهيدر: وهو بينزل يقرأ النصايح ماينساش هو
+          بيتكلم عن مين، والضغط عليه بيفتح شبكة الأبطال تاني. */}
+      {selected ? (
+        <TouchableOpacity
+          activeOpacity={0.9}
+          accessibilityRole="button"
+          accessibilityLabel={`تغيير البطل — الحالي ${heroName(selected)}`}
+          style={styles.stickyCard}
+          onPress={() => setPickerOpen(true)}
+        >
+          <ImageWithFallback uri={selected.image_url} style={styles.stickyArt} />
+          <View style={styles.stickyText}>
+            <Text style={styles.stickyName} numberOfLines={1}>
+              {heroName(selected)}
+            </Text>
+            <Text style={styles.stickyMeta} numberOfLines={1}>
+              {[heroLane(selected), heroRole(selected)].filter(Boolean).join(" · ")}
+            </Text>
+          </View>
+          <Text style={styles.changeLabel}>تغيير</Text>
+          <Ionicons name="chevron-back" size={14} color={theme.primary} />
+        </TouchableOpacity>
+      ) : null}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* البيكر بيقرا أول عنصر، فمش بنفتحه قبل ما الأبطال توصل. */}
-        {pickerItems.length > 0 ? (
-          <CustomPicker
-            placeholder="اختار بطل"
-            modalTitle="اختار بطل"
-            items={pickerItems}
-            selectedValue={selected ? String(selected.id) : null}
-            onValueChange={(value) => setHeroId(value)}
-          />
-        ) : (
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        )}
-
-        {selected ? (
-          <View style={styles.heroCard}>
-            <ImageWithFallback uri={selected.image_url} style={styles.heroArt} />
-            <View style={styles.heroText}>
-              <Text style={styles.heroName}>{heroName(selected)}</Text>
-              <Text style={styles.heroMeta}>
-                {[heroLane(selected), heroRole(selected)].filter(Boolean).join(" · ")}
-              </Text>
-            </View>
-          </View>
-        ) : null}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="اختار بطل"
+          style={styles.pickButton}
+          onPress={() => setPickerOpen(true)}
+        >
+          <Ionicons name="grid-outline" size={16} color={theme.onPrimaryFill} />
+          <Text style={styles.pickLabel}>اختار بطل</Text>
+        </TouchableOpacity>
 
         {loading ? (
           <View style={styles.loading}>
@@ -322,6 +322,14 @@ export default function HeroCounterScreen() {
           </>
         )}
       </ScrollView>
+
+      <HeroPickerModal
+        visible={pickerOpen}
+        heroes={source}
+        selectedId={selected ? String(selected.id) : null}
+        onClose={() => setPickerOpen(false)}
+        onPick={(id) => setHeroId(id)}
+      />
     </ScreenContainer>
   );
 }
@@ -333,6 +341,56 @@ const createStyles = (theme: ThemeColors) =>
       paddingTop: SPACING.xs,
       paddingBottom: SPACING.xxxl,
       gap: SPACING.sm,
+    },
+    stickyCard: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm + 2,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.goldHairline,
+      backgroundColor: theme.card,
+    },
+    stickyArt: { width: 44, height: 44, borderRadius: 22 },
+    stickyText: { flex: 1, alignItems: "flex-end" },
+    stickyName: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    stickyMeta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption + 1,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 1,
+    },
+    changeLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    pickButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 44,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.primaryFill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.primary,
+    },
+    pickLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
     },
     heroCard: {
       flexDirection: "row-reverse",

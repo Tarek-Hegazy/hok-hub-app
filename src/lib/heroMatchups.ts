@@ -19,6 +19,7 @@
 import { Hero } from "../store/slices/heroesSlice";
 import { supabase } from "./supabaseClient";
 import { localizedText } from "../components/heroes/heroData";
+import { toLatinDigits } from "./format";
 
 /** الخمس مسارات زي ما هي مكتوبة في الداتا بالحرف. */
 export const COUNTER_LANES = [
@@ -31,11 +32,12 @@ export const COUNTER_LANES = [
 
 export const COUNTER_LANE_KEYS = COUNTER_LANES.map((lane) => lane.key);
 
-const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-
-/** أرقام عربية-هندية: التطبيق كله بيكتب ٣/٥ مش 3/5. */
+/**
+ * أرقام لاتينية في كل التطبيق (قرار طارق ٢٤ ديسمبر: «مفيش أرقام عربية-هندية
+ * خالص»). الاسم قديم واتساب لكل نقاط الاستخدام، والدالة بترجّع النص لاتيني.
+ */
 export function arabicDigits(value: number | string): string {
-  return String(value).replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)]);
+  return toLatinDigits(String(value));
 }
 
 export function heroLane(hero: Hero | null | undefined): string {

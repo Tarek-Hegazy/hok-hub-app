@@ -186,9 +186,16 @@ export default function CounterVersusScreen() {
                 <Text style={styles.sideValue}>{signed(verdict.enemyTotal)}</Text>
               </View>
 
+              {/* شرح الموديل على الشاشة نفسها — طارق ٢٤ ديسمبر: أي حد لازم
+                  يفهم الرقم من غير ما حد يقولله. */}
               <Text style={styles.verdictNote}>
-                مرجّح مبني على العلاقات المسجّلة بين الأبطال (بيغلب / بيخسر) + شركاء
-                الأبطال اللي في الداتا. مش نسبة فوز، ومش مبني على نتايج ماتشات.
+                كل بطل بياخد رقم من علاقته بأبطال الخصم: 3 لو الطرفين متفقين إنه
+                بيغلبه، 1 لو طرف واحد قالها، وناقص 1 أو ناقص 3 لو بيخسر.
+              </Text>
+              <Text style={styles.verdictNote}>
+                مجموع فريقك ناقص مجموع الخصم = الفارق اللي فوق. الرقم السالب معناه
+                الفريق خسر علاقات أكتر مما كسب. مفيش نسبة فوز هنا — الداتا فيها
+                علاقات مسجّلة بس، مش نتايج ماتشات.
               </Text>
             </View>
 
@@ -198,7 +205,7 @@ export default function CounterVersusScreen() {
                 <Text style={styles.sectionTitle}>الصفوف اللي بتفرق</Text>
               </View>
               <Text style={styles.sectionCount}>
-                {arabicDigits(verdict.relationCoverage)} من {arabicDigits(25)}
+                {arabicDigits(verdict.relationCoverage)} من {arabicDigits(25)} زوج
               </Text>
             </View>
 

@@ -1,13 +1,11 @@
 // src/screens/ToolsScreen.tsx
 //
-// تاب «الأدوات» — «أدوات المحترفين»: كروت، كل كارت فيه صورة من اللعبة نفسها،
-// واسم الأداة، وسطر واحد بيقول بتعمل إيه. الضغط بيفتح الأداة.
+// تاب «الأدوات» — هيدر ثابت «أدوات المحترفين» + وصفه، وتحته كروت قصيرة
+// (صورة فوق، اسم، وصف في سطرين) في شبكة اتنين في السطر، والستة/السبعة
+// كروت يبانوا من غير سكرول.
 //
-// الصور مش رسوم: بورتريهات أبطال ومعدات وأركانا حقيقية من نفس الداتا اللي
-// الشاشات بتقرا منها. الكارت اللي مالوش صورة صادقة بيبان بخلفية سادة بدل
-// ما نحطّ صورة تزويق.
-//
-// الشحن مش هنا — بقى صف في «استكشف الأقسام».
+// الصور من أصول اللعبة نفسها (بورتريهات أبطال، أيقونات معدات، أيقونات
+// أركانا) — مفيش رسوم.
 
 import React, { useEffect, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -23,11 +21,11 @@ import { fetchEquipment } from "../store/slices/equipmentSlice";
 import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
+import { SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
-import PageHeader from "../components/shared/PageHeader";
 import ToolArt from "../components/tools/ToolArt";
+import PageHeader from "../components/shared/PageHeader";
 import useUiStrings from "../hooks/useUiStrings";
 
 type ToolCard = {
@@ -56,7 +54,7 @@ const TOOLS: ToolCard[] = [
   {
     key: "versus",
     title: "المواجهة",
-    subtitle: "اختر فريقين تعرف مين نسبته أعلى وإيه النصايح.",
+    subtitle: "اختر فريقين تعرف مين نسبته أعلى.",
     route: "Counter",
     params: { mode: "two" },
   },
@@ -69,28 +67,25 @@ const TOOLS: ToolCard[] = [
   {
     key: "sim",
     title: "محاكاة البيلد",
-    subtitle: "اختر بطل ومعدات تعرف تأثيرها عليه وعلى إحصائياته.",
-    route: "BuildCompare",
-    params: { initialTab: "sim" },
+    subtitle: "اختر بطل ومعدات تعرف تأثيرها عليه.",
+    route: "BuildSimulator",
   },
   {
     key: "compare",
     title: "مقارنة البيلدات",
-    subtitle: "اختر بيلدين تعرف أيهما أفضل وأنسب.",
+    subtitle: "اختر بيلدين تعرف أيهما أفضل.",
     route: "BuildCompare",
-    params: { initialTab: "compare" },
   },
   {
     key: "arcana",
     title: "حاسبة الأركانا",
-    subtitle: "ركّب صفحة أركانا وشوف مجموع الستات وإيه اللي ضايع على الفاضي.",
+    subtitle: "ركّب صفحة أركانا وشوف المجاميع.",
     route: "EmblemCalculator",
   },
 ];
 
 const TOOLS_STRINGS: Record<string, string> = {
-  "tools.title": "الأدوات",
-  "tools.head": "أدوات المحترفين",
+  "tools.title": "أدوات المحترفين",
   "tools.sub": "كل أداة بتفتح على شاشتها",
 };
 
@@ -99,7 +94,6 @@ export default function ToolsScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<AppNavigationProp>();
-  // كل كارت بيحمل شاشته وباراميترزها مع بعض، فبنستخدم نداءً واحد عام.
   const open = navigation as unknown as { navigate: (route: string, params?: object) => void };
   const strings = useUiStrings(TOOLS_STRINGS);
   const dispatch = useDispatch<AppDispatch>();
@@ -140,22 +134,16 @@ export default function ToolsScreen() {
     const arcana = (index: number) => arcanaArt[index % Math.max(1, arcanaArt.length)];
     switch (key) {
       case "hero":
-        // بطل قدام بطل.
         return [[hero(0), hero(1)]];
       case "team":
-        // تشكيلة خماسية.
         return [[hero(2), hero(3), hero(4)], [hero(5), hero(6)]];
       case "versus":
-        // فريقين: تلاتة فوق وتلاتة تحت.
         return [[hero(7), hero(8), hero(9)], [hero(10), hero(11), hero(12)]];
       case "equip":
-        // معدات بتكسّر معدات.
         return [[item(6), item(7)], [item(8), item(9)]];
       case "sim":
-        // بطل + معدات.
         return [[hero(13), item(0), item(1)]];
       case "compare":
-        // معدات قدام معدات.
         return [[item(2), item(3)], [item(4), item(5)]];
       case "arcana":
         return [[arcana(0), arcana(1)], [arcana(2), arcana(3)]];
@@ -166,44 +154,37 @@ export default function ToolsScreen() {
 
   return (
     <View style={styles.root}>
-      <PageHeader title={strings["tools.title"]} />
+      {/* هيدر الشاشة الفعلي — نفس PageHeader بتاع تاب الأحداث: عنوان + سطر
+          فرعي، ثابتين فوق ومش بيسكرولوا مع الكروت، ومفيش شرطة ذهبية جانبه. */}
+      <PageHeader title={strings["tools.title"]} subtitle={strings["tools.sub"]} />
 
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 24 },
+          { paddingBottom: insets.bottom + TAB_BAR_HEIGHT + SPACING.md },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.sectionHead}>
-          <View style={styles.sectionRule} />
-          <View style={styles.sectionText}>
-            <Text style={styles.sectionTitle}>{strings["tools.head"]}</Text>
-            <Text style={styles.sectionSub}>{strings["tools.sub"]}</Text>
-          </View>
-        </View>
-
-        {TOOLS.map((tool) => (
-          <TouchableOpacity
-            key={tool.key}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel={tool.title}
-            style={styles.card}
-            onPress={() => open.navigate(tool.route, tool.params)}
-          >
-            <ToolArt rows={artFor(tool.key)} />
-            <View style={styles.cardText}>
+        <View style={styles.grid}>
+          {TOOLS.map((tool) => (
+            <TouchableOpacity
+              key={tool.key}
+              activeOpacity={0.9}
+              accessibilityRole="button"
+              accessibilityLabel={tool.title}
+              style={styles.card}
+              onPress={() => open.navigate(tool.route, tool.params)}
+            >
+              <ToolArt rows={artFor(tool.key)} fill />
               <Text style={styles.cardTitle} numberOfLines={1}>
                 {tool.title}
               </Text>
               <Text style={styles.cardSubtitle} numberOfLines={2}>
                 {tool.subtitle}
               </Text>
-            </View>
-            <Ionicons name="chevron-back" size={15} color={theme.textMuted} />
-          </TouchableOpacity>
-        ))}
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -212,57 +193,28 @@ export default function ToolsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    content: { paddingHorizontal: SPACING.md + 3, gap: SPACING.sm + 2 },
-    sectionHead: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: SPACING.sm,
-      marginTop: SPACING.xs,
-      marginBottom: 2,
-    },
-    sectionRule: { width: 3, height: 30, borderRadius: 2, backgroundColor: theme.primary },
-    sectionText: { flex: 1, alignItems: "flex-end" },
-    sectionTitle: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.sub,
-      color: theme.textPrimary,
-      textAlign: "right",
-      writingDirection: "rtl",
-    },
-    sectionSub: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.label,
-      color: theme.textSecondary,
-      textAlign: "right",
-      writingDirection: "rtl",
-      marginTop: 2,
-    },
+    content: { paddingHorizontal: SPACING.md + 3, paddingTop: SPACING.sm },
+    // ٣ في السطر: ٧ كروت = ٣ صفوف، فكلهم يبانوا من غير سكرول (طلب طارق).
+    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -4 },
     card: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: SPACING.md,
-      padding: SPACING.sm + 2,
-      minHeight: 108,
-      borderRadius: RADIUS.card,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.card,
+      width: "33.3333%",
+      padding: 4,
     },
-    cardText: { flex: 1, alignItems: "flex-end" },
     cardTitle: {
+      marginTop: 5,
       fontFamily: APP_FONT.bold,
-      fontSize: TYPE.sub,
+      fontSize: 12.5,
       color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
     },
     cardSubtitle: {
+      marginTop: 1,
       fontFamily: APP_FONT.regular,
-      fontSize: TYPE.label,
+      fontSize: 10,
+      lineHeight: 13,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
-      marginTop: 4,
-      lineHeight: 19,
     },
   });

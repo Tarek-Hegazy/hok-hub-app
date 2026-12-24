@@ -23,6 +23,7 @@ import GuideScreen from "../screens/GuideScreen";
 import GuideDetailScreen from "../screens/GuideDetailScreen";
 import HeroGuideScreen from "../screens/HeroGuideScreen";
 import BuildCompareScreen from "../screens/BuildCompareScreen";
+import BuildSimulatorScreen from "../screens/build/BuildSimulatorScreen";
 import ItemsListScreen from "../screens/equipments/EquipmentsListScreen";
 import SpellsListScreen from "../screens/spells/SpellsListScreen";
 import HeroDetailScreen from "../screens/heroes/HeroDetailScreen";
@@ -201,7 +202,12 @@ export default function StackNavigator() {
           <Stack.Screen
             name="BuildCompare"
             component={BuildCompareScreen}
-            options={{ title: "قارن البيلد" }}
+            options={{ title: "قارن البيلدين" }}
+          />
+          <Stack.Screen
+            name="BuildSimulator"
+            component={BuildSimulatorScreen}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="HeroRanking"

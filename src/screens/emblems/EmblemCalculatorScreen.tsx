@@ -24,13 +24,16 @@ import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import CustomPicker from "../../components/shared/CustomPicker";
+import ArcanaPickerModal from "../../components/shared/ArcanaPickerModal";
 import SectionHead from "../../components/shared/SectionHead";
 import { displayAttributeName } from "../../lib/attributeNames";
 import { arabicDigits } from "../../lib/heroMatchups";
 import { localizedText } from "../../components/heroes/heroData";
 
-/** حد قطع الصفحة: من «العدد المقترح» في بيانات الأركانا (١٠ لكل قطعة). */
-const PAGE_CAP = 10;
+/** حد كل لون: «العدد المقترح» المسجّل في بيانات الأركانا = ١٠ لكل لون.
+ *  الصفحة = ٣ ألوان × ١٠ = ٣٠ خانة، زي اللعبة. */
+const PER_COLOR_CAP = 10;
+const PAGE_CAP = PER_COLOR_CAP * 3;
 
 const COLOR_LABEL: Record<string, string> = {
   red: "حمرا",
@@ -112,10 +115,22 @@ export default function EmblemCalculatorScreen() {
   const page = side === "a" ? pageA : pageB;
   const setPage = side === "a" ? setPageA : setPageB;
 
+  const [pickerOpen, setPickerOpen] = useState(false);
+
   const usedPieces = useMemo(
     () => Object.values(page.picks).reduce((sum, count) => sum + count, 0),
     [page],
   );
+
+  /** كام قطعة في كل لون — الحد ١٠ لكل لون على حدة. */
+  const usedByColor = useMemo(() => {
+    const totals: Record<string, number> = { red: 0, blue: 0, green: 0 };
+    Object.entries(page.picks).forEach(([id, count]) => {
+      const color = arcanaById.get(id)?.arcana_color ?? "";
+      if (color in totals) totals[color] += count;
+    });
+    return totals;
+  }, [page, arcanaById]);
 
   /** مجاميع صفحة: سمات الشعار + كل قطعة × عددها. */
   const totals = (state: PageState): Map<string, StatTotal> => {
@@ -175,10 +190,17 @@ export default function EmblemCalculatorScreen() {
 
   const addPiece = (talentId: string | null) => {
     if (!talentId) return;
-    setPage((current) => ({
-      ...current,
-      picks: { ...current.picks, [talentId]: Math.min(PAGE_CAP, (current.picks[talentId] ?? 0) + 1) },
-    }));
+    const color = arcanaById.get(talentId)?.arcana_color ?? "";
+    setPage((current) => {
+      const usedInColor = Object.entries(current.picks).reduce((sum, [id, count]) => {
+        return (arcanaById.get(id)?.arcana_color ?? "") === color ? sum + count : sum;
+      }, 0);
+      if (usedInColor >= PER_COLOR_CAP) return current;
+      return {
+        ...current,
+        picks: { ...current.picks, [talentId]: (current.picks[talentId] ?? 0) + 1 },
+      };
+    });
   };
 
   const changePiece = (talentId: string, delta: number) => {
@@ -186,7 +208,7 @@ export default function EmblemCalculatorScreen() {
       const next = { ...current.picks };
       const value = (next[talentId] ?? 0) + delta;
       if (value <= 0) delete next[talentId];
-      else next[talentId] = Math.min(PAGE_CAP, value);
+      else next[talentId] = Math.min(PER_COLOR_CAP, value);
       return { ...current, picks: next };
     });
   };
@@ -280,7 +302,7 @@ export default function EmblemCalculatorScreen() {
           })}
           <View style={styles.capBox}>
             <Text style={styles.capText}>
-              {`القطع ${arabicDigits(usedPieces)} من ${arabicDigits(PAGE_CAP)}`}
+              {`${arabicDigits(usedPieces)} من ${arabicDigits(PAGE_CAP)}`}
             </Text>
           </View>
         </View>
@@ -298,11 +320,39 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.empty}>بنجيب الشعارات…</Text>
         )}
 
-        {usedPieces > PAGE_CAP ? (
-          <Text style={styles.wasted}>
-            {`${arabicDigits(usedPieces - PAGE_CAP)} قطعة زيادة فوق الحد — الباقي فاقد.`}
-          </Text>
-        ) : null}
+        {/* الموديل ظاهر على الشاشة: ٣ ألوان × ١٠ = ٣٠، وكل لون بيقول ناقص كام. */}
+        <View style={styles.colorCapsRow}>
+          {(
+            [
+              { key: "red" as const, label: "أحمر" },
+              { key: "blue" as const, label: "أزرق" },
+              { key: "green" as const, label: "أخضر" },
+            ]
+          ).map((entry) => {
+            const used = usedByColor[entry.key];
+            const left = PER_COLOR_CAP - used;
+            return (
+              <View key={entry.key} style={styles.colorCap}>
+                <Text style={styles.colorCapTitle}>{entry.label}</Text>
+                <Text style={styles.colorCapValue}>
+                  {`${arabicDigits(used)} من ${arabicDigits(PER_COLOR_CAP)}`}
+                </Text>
+                <Text style={styles.colorCapLeft}>
+                  {left > 0 ? `ناقص ${arabicDigits(left)}` : "كمّل"}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+        {(["red", "blue", "green"] as const).map((color) =>
+          usedByColor[color] > PER_COLOR_CAP ? (
+            <Text key={color} style={styles.wasted}>
+              {`${arabicDigits(usedByColor[color] - PER_COLOR_CAP)} قطعة زيادة في ${
+                color === "red" ? "الأحمر" : color === "blue" ? "الأزرق" : "الأخضر"
+              } — الباقي فاقد.`}
+            </Text>
+          ) : null,
+        )}
 
         <SectionHead title="قطع الأركانا" />
         {Object.keys(page.picks).length > 0 ? (
@@ -316,15 +366,15 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.empty}>مفيش قطع لسه — ضيف أركانا من تحت.</Text>
         )}
 
-        {arcanaItems.length > 0 ? (
-          <CustomPicker
-            placeholder="أضف أركانا"
-            modalTitle="أضف أركانا"
-            items={arcanaItems}
-            selectedValue={null}
-            onValueChange={addPiece}
-          />
-        ) : null}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="أضف أركانا"
+          style={styles.addButton}
+          onPress={() => setPickerOpen(true)}
+        >
+          <Ionicons name="grid-outline" size={16} color={theme.onPrimaryFill} />
+          <Text style={styles.addLabel}>أضف أركانا</Text>
+        </TouchableOpacity>
 
         <SectionHead title={side === "a" ? "مجاميع صفحة أ" : "مجاميع صفحة ب"} />
         {activeTotals.size > 0 ? (
@@ -379,9 +429,21 @@ export default function EmblemCalculatorScreen() {
         ) : null}
 
         <Text style={styles.honest}>
-          {`الحد ${arabicDigits(PAGE_CAP)} قطع هو «العدد المقترح» المسجّل في بيانات الأركانا، والمجاميع = سمة الشعار + (قيمة القطعة × عددها).`}
+          {`الصفحة ٣ ألوان × ${arabicDigits(PER_COLOR_CAP)} = ${arabicDigits(PAGE_CAP)} خانة، والمجاميع = سمة الشعار + (قيمة القطعة × عددها).`}
         </Text>
       </ScrollView>
+
+      <ArcanaPickerModal
+        visible={pickerOpen}
+        arcana={arcana}
+        selectedIds={Object.keys(page.picks)}
+        onClose={() => setPickerOpen(false)}
+        onToggle={(id) => {
+          if (page.picks[id]) changePiece(id, -1);
+          else addPiece(id);
+        }}
+        onConfirm={() => setPickerOpen(false)}
+      />
     </ScreenContainer>
   );
 }
@@ -421,6 +483,60 @@ const createStyles = (theme: ThemeColors) =>
       fontSize: TYPE.caption + 1,
       color: theme.textPrimary,
       writingDirection: "rtl",
+    },
+    addButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 44,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.primaryFill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.primary,
+    },
+    addLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
+    colorCapsRow: { flexDirection: "row-reverse", gap: SPACING.sm },
+    colorCap: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: SPACING.xs + 2,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.card,
+      gap: 1,
+    },
+    colorCapTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption + 1,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
+    colorCapValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    colorCapLeft: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+    },
+    colorCaps: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption + 1,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginTop: 2,
     },
     wasted: {
       fontFamily: APP_FONT.bold,

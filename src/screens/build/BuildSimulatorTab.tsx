@@ -33,7 +33,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import PageHeader from "../../components/shared/PageHeader";
-import FilterChipBar from "../../components/shared/FilterChipBar";
+import ItemPickerModal from "../../components/shared/ItemPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { arabicDigits, heroName, heroRole } from "../../lib/heroMatchups";
 import { supabase } from "../../lib/supabaseClient";
@@ -936,106 +936,25 @@ export default function BuildSimulatorTab({
       </Modal>
 
       {/* بيكر المعدات — نفس شرائح شاشة المعدات */}
-      <Modal visible={!!itemPicker} animationType="slide" onRequestClose={() => setItemPicker(null)}>
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-          <PageHeader
-            title="اختار معدة"
-            leading={
-              <TouchableOpacity
-                onPress={() => setItemPicker(null)}
-                accessibilityRole="button"
-                accessibilityLabel="رجوع"
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Ionicons name="chevron-forward" size={26} color={theme.primary} />
-              </TouchableOpacity>
-            }
-          />
-          <View
-            style={{
-              paddingHorizontal: SCREEN_PADDING,
-              paddingTop: SPACING.sm,
-              paddingBottom: SPACING.xs,
-            }}
-          >
-            <FilterChipBar
-              options={["الكل", ...pickCategories.filter((category) => category !== "الكل")]}
-              value={pickCategory ?? "الكل"}
-              onChange={(next) => setPickCategory(next === "الكل" ? null : next)}
-              scrollable
-              accessibilityLabel="تصفية المعدات حسب التصنيف"
-            />
-          </View>
-          <FlatList
-            data={pickItems}
-            keyExtractor={(i) => String(i.id)}
-            numColumns={4}
-            initialNumToRender={12}
-            maxToRenderPerBatch={12}
-            windowSize={5}
-            removeClippedSubviews
-            contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16 }}
-            ListEmptyComponent={
-              <View style={{ alignItems: "center", gap: SPACING.sm, paddingVertical: SPACING.lg }}>
-                <Text
-                  style={{
-                    color: theme.textSecondary,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: TYPE.label,
-                    textAlign: "center",
-                    writingDirection: "rtl",
-                  }}
-                >
-                  {pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية"}
-                </Text>
-                {!pickCategory && onRetryItems ? (
-                  <RetryButton label="إعادة المحاولة" onPress={onRetryItems} />
-                ) : null}
-              </View>
-            }
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={{ flex: 1, alignItems: "center", margin: 6 }}
-                onPress={() => {
-                  const at = itemPicker?.index ?? null;
-                  addItem(item, at);
-                  setItemPicker(null);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={localized(item.name)}
-              >
-                <ImageWithFallback
-                  uri={item.image_url}
-                  recyclingKey={String(item.id)}
-                  style={{ width: 56, height: 56, borderRadius: RADIUS.md }}
-                />
-                <Text
-                  numberOfLines={2}
-                  style={{
-                    color: theme.textSecondary,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: TYPE.caption,
-                    textAlign: "center",
-                    marginTop: 4,
-                  }}
-                >
-                  {localized(item.name)}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.primary,
-                    fontFamily: APP_FONT.semibold,
-                    fontSize: TYPE.caption,
-                    writingDirection: "ltr",
-                  }}
-                >
-                  {item.cost ? String(item.cost) : ""}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      </Modal>
+      {/* اختيار المعدات: شبكة المرجع المشتركة بدل النسخة اللي كانت هنا. */}
+      <ItemPickerModal
+        visible={!!itemPicker}
+        items={items}
+        categories={pickCategories}
+        selectedIds={[]}
+        max={1}
+        mode="single"
+        title="اختار معدة"
+        emptyLabel={pickCategory ? "مفيش معدات في التصنيف ده" : "قايمة المعدات مش جاية"}
+        onClose={() => setItemPicker(null)}
+        onPick={(id) => {
+          const item = items.find((entry) => String(entry.id) === id);
+          if (!item) return;
+          addItem(item, itemPicker?.index ?? null);
+          setItemPicker(null);
+        }}
+        onRetry={onRetryItems}
+      />
     </View>
   );
 }

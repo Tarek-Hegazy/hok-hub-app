@@ -63,7 +63,7 @@ export default function HeroStatsSection({ baseStats }: Props) {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>الستات</Text>
-        <Text style={styles.subtitle}>المستوى ١، من غير أركان ولا معدات</Text>
+        <Text style={styles.subtitle}>المستوى 1، من غير أركان ولا معدات</Text>
       </View>
 
       {result.state === "ok" ? (

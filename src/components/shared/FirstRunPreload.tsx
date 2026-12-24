@@ -221,9 +221,8 @@ const PRELOAD_STEPS: PreloadStep[] = [
   },
 ];
 
-/** أرقام عربية-هندية: الأرقام اللاتينية جوه سطر عربي بتتقلب مكانها (bidi). */
-const arabicNumber = (value: number): string =>
-  String(value).replace(/[0-9]/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
+/** أرقام لاتينية (قرار طارق ٢٤ ديسمبر: مفيش أرقام عربية-هندية في التطبيق). */
+const arabicNumber = (value: number): string => String(value);
 
 type Phase = "idle" | "running" | "done" | "partial";
 

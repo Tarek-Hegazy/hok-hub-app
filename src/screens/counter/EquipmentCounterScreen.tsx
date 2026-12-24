@@ -2,25 +2,15 @@
 //
 // «كونتر المعدات» — بيلد داخل، وإيه اللي يكسر أرقامه بره.
 //
-// كل اللي الشاشة بتقوله جاي من عمود `countered_by` في جدول المعدات نفسه
-// (items + heroes + effects). مفيش أي قاعدة مخترعة هنا: لو معدة معندهاش
-// countered_by، بتتقال كده صريحة بدل ما نلفّق ليها خصم.
+// المصدر: عمود `countered_by` في جدول المعدات نفسه (items + heroes + effects).
+// مفيش أي قاعدة مخترعة: المعدة اللي مالهاش countered_by بتتقال صريحة.
+// اختيار المعدات بنفس شبكة المرجع (ItemPickerModal)، والنتيجة بتطلع بالاسم
+// والصورة وسبب الكونتر.
 
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppDispatch, RootState } from "../../store/store";
 import { Equipment, fetchEquipment } from "../../store/slices/equipmentSlice";
@@ -32,7 +22,9 @@ import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SectionHead from "../../components/shared/SectionHead";
+import ItemPickerModal from "../../components/shared/ItemPickerModal";
 import { displayAttributeName } from "../../lib/attributeNames";
+import { itemCategories } from "../../lib/buildTotals";
 import { arabicDigits } from "../../lib/heroMatchups";
 
 const MAX_ITEMS = 6;
@@ -51,16 +43,19 @@ const attributeLine = (item: Equipment): string =>
     .filter(Boolean)
     .join(" · ");
 
-interface CounterBucket {
-  label: string;
-  /** أسماء معدات البيلد اللي الحاجة دي بتكسرها. */
+interface CounterItem {
+  id: string;
+  name: string;
+  image: string | null;
+  /** أسماء معدات البيلد اللي بيكسرها. */
   answers: string[];
+  /** التأثيرات اللي بيستغلها ضدها. */
+  reasons: string[];
 }
 
 export default function EquipmentCounterScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
 
   const equipment = useSelector((state: RootState) => state.equipment.data);
@@ -68,7 +63,6 @@ export default function EquipmentCounterScreen() {
 
   const [picked, setPicked] = useState<string[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [search, setSearch] = useState("");
 
   useEffect(() => {
     if (equipment.length === 0 && status === "idle") void dispatch(fetchEquipment(null));
@@ -84,39 +78,67 @@ export default function EquipmentCounterScreen() {
     [picked, byId],
   );
 
-  /** تجميع countered_by على كل معدات البيلد: مين بيكسر كام معدة فيه. */
-  const counters = useMemo(() => {
-    const effects = new Map<string, Set<string>>();
-    const items = new Map<string, Set<string>>();
-    const heroes = new Map<string, Set<string>>();
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    equipment.forEach((item) => itemCategories(item.category).forEach((entry) => set.add(entry)));
+    return [...set];
+  }, [equipment]);
 
-    const add = (map: Map<string, Set<string>>, key: string, owner: string) => {
-      if (!key) return;
-      const current = map.get(key) ?? new Set<string>();
-      current.add(owner);
-      map.set(key, current);
-    };
+  const counters = useMemo(() => {
+    const items = new Map<string, CounterItem>();
+    const effects = new Map<string, Set<string>>();
+    const heroes = new Map<string, Set<string>>();
 
     build.forEach((owner) => {
       const countered = owner.countered_by;
       if (!countered) return;
       const ownerName = itemName(owner);
-      (countered.effects ?? []).forEach((effect) => add(effects, String(effect), ownerName));
-      (countered.items ?? []).forEach((id) => add(items, String(id), ownerName));
-      (countered.heroes ?? []).forEach((hero) => add(heroes, String(hero.name ?? ""), ownerName));
+      const ownerEffects = (countered.effects ?? []).map((effect) => String(effect));
+
+      (countered.effects ?? []).forEach((effect) => {
+        const key = String(effect);
+        const set = effects.get(key) ?? new Set<string>();
+        set.add(ownerName);
+        effects.set(key, set);
+      });
+
+      (countered.items ?? []).forEach((id) => {
+        const counter = byId.get(String(id));
+        const entry =
+          items.get(String(id)) ??
+          ({
+            id: String(id),
+            name: counter ? itemName(counter) : String(id),
+            image: counter?.image_url ?? null,
+            answers: [],
+            reasons: [],
+          } as CounterItem);
+        if (!entry.answers.includes(ownerName)) entry.answers.push(ownerName);
+        ownerEffects.forEach((effect) => {
+          if (!entry.reasons.includes(effect)) entry.reasons.push(effect);
+        });
+        items.set(String(id), entry);
+      });
+
+      (countered.heroes ?? []).forEach((hero) => {
+        const key = String(hero.name ?? "");
+        if (!key) return;
+        const set = heroes.get(key) ?? new Set<string>();
+        set.add(ownerName);
+        heroes.set(key, set);
+      });
     });
 
-    const toBuckets = (map: Map<string, Set<string>>): CounterBucket[] =>
-      [...map.entries()]
-        .map(([label, owners]) => ({ label, answers: [...owners] }))
-        .sort((a, b) => b.answers.length - a.answers.length);
-
     return {
-      effects: toBuckets(effects),
-      items: toBuckets(items),
-      heroes: toBuckets(heroes),
+      items: [...items.values()].sort((a, b) => b.answers.length - a.answers.length),
+      effects: [...effects.entries()]
+        .map(([label, owners]) => ({ label, answers: [...owners] }))
+        .sort((a, b) => b.answers.length - a.answers.length),
+      heroes: [...heroes.entries()]
+        .map(([label, owners]) => ({ label, answers: [...owners] }))
+        .sort((a, b) => b.answers.length - a.answers.length),
     };
-  }, [build]);
+  }, [build, byId]);
 
   const withData = build.filter((item) => {
     const countered = item.countered_by;
@@ -128,34 +150,8 @@ export default function EquipmentCounterScreen() {
     );
   }).length;
 
-  const pickerList = useMemo(() => {
-    const term = search.trim();
-    const list = term
-      ? equipment.filter((item) => itemName(item).includes(term))
-      : equipment;
-    return list.filter((item) => !picked.includes(String(item.id)));
-  }, [equipment, search, picked]);
-
-  const counterItemName = (id: string): string => {
-    const item = byId.get(id);
-    return item ? itemName(item) : id;
-  };
-
-  const bucketRow = (bucket: CounterBucket, label: (key: string) => string) => (
-    <View key={bucket.label} style={styles.row}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowName} numberOfLines={2}>
-          {label(bucket.label)}
-        </Text>
-        <Text style={styles.rowMeta} numberOfLines={2}>
-          {bucket.answers.join(" · ")}
-        </Text>
-      </View>
-      <View style={styles.countChip}>
-        <Text style={styles.countText}>{arabicDigits(bucket.answers.length)}</Text>
-      </View>
-    </View>
-  );
+  const hasCounters =
+    counters.items.length > 0 || counters.effects.length > 0 || counters.heroes.length > 0;
 
   return (
     <ScreenContainer bare>
@@ -165,83 +161,116 @@ export default function EquipmentCounterScreen() {
           {`حط بيلد الخصم (لحد ${arabicDigits(MAX_ITEMS)} معدات)، والشاشة تقول إيه اللي بيانات اللعبة بتقول إنه بيكسره.`}
         </Text>
 
-        <View style={styles.card}>
-          {build.length > 0 ? (
-            build.map((item) => (
-              <View key={item.id} style={styles.buildRow}>
-                <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowName} numberOfLines={1}>
-                    {itemName(item)}
-                  </Text>
-                  <Text style={styles.rowMeta} numberOfLines={1}>
-                    {attributeLine(item) || "من غير سمات مسجّلة"}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={`شيل ${itemName(item)}`}
-                  onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
-                  style={styles.removeButton}
-                >
-                  <Ionicons name="close" size={16} color={theme.textSecondary} />
-                </TouchableOpacity>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.empty}>البيلد فاضي — ضيف معدة عشان نحسب.</Text>
-          )}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="اختار المعدات"
+          style={styles.pickButton}
+          onPress={() => setPickerOpen(true)}
+        >
+          <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
+          <Text style={styles.pickLabel}>اختار المعدات</Text>
+        </TouchableOpacity>
 
-          {build.length < MAX_ITEMS ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="أضف معدة"
-              style={styles.addButton}
-              onPress={() => {
-                setSearch("");
-                setPickerOpen(true);
-              }}
-            >
-              <Ionicons name="add" size={17} color={theme.primary} />
-              <Text style={styles.addLabel}>أضف معدة</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        {build.length > 0 ? (
+          <View style={styles.buildGrid}>
+            {build.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityLabel={`شيل ${itemName(item)}`}
+                style={styles.buildCell}
+                onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
+              >
+                <View style={styles.buildArtWrap}>
+                  <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
+                  <View style={styles.removeBadge}>
+                    <Ionicons name="close" size={12} color={theme.onSelectedFill} />
+                  </View>
+                </View>
+                <Text numberOfLines={2} style={styles.buildName}>
+                  {itemName(item)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.empty}>البيلد فاضي — اختار معدات عشان نحسب.</Text>
+        )}
 
         {build.length > 0 ? (
           <>
             <SectionHead title="إيه اللي بيكسر البيلد" />
-            {counters.effects.length === 0 && counters.items.length === 0 && counters.heroes.length === 0 ? (
+            {!hasCounters ? (
               <Text style={styles.empty}>
-                المعدات دي مالهاش بيانات «بيتكسر بإيه» في داتا اللعبة، فمفيش حاجة أقولها من غير تخمين.
+                المعدات دي مالهاش بيانات «بيتكسر بإيه» في داتا اللعبة، فمفيش حاجة أقولها من غير
+                تخمين.
               </Text>
             ) : (
               <>
-                {counters.effects.length > 0 ? (
+                {counters.items.length > 0 ? (
                   <View style={styles.card}>
-                    {counters.effects.map((bucket) => bucketRow(bucket, (key) => key))}
+                    {counters.items.map((entry) => (
+                      <View key={entry.id} style={styles.row}>
+                        <ImageWithFallback uri={entry.image} style={styles.rowArt} />
+                        <View style={styles.rowText}>
+                          <Text style={styles.rowName} numberOfLines={1}>
+                            {entry.name}
+                          </Text>
+                          <Text style={styles.rowReason} numberOfLines={3}>
+                            {`بيكسر ${entry.answers.join("، ")}${
+                              entry.reasons.length > 0 ? ` — ${entry.reasons.join("، ")}` : ""
+                            }`}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
                   </View>
                 ) : null}
-                {counters.items.length > 0 ? (
+
+                {counters.effects.length > 0 ? (
                   <>
-                    <SectionHead title="معدات بتكسره" compact />
+                    <SectionHead title="بأي تأثير" compact />
                     <View style={styles.card}>
-                      {counters.items.map((bucket) =>
-                        bucketRow(bucket, (key) => counterItemName(key)),
-                      )}
+                      {counters.effects.map((entry) => (
+                        <View key={entry.label} style={styles.row}>
+                          <View style={styles.effectDot} />
+                          <View style={styles.rowText}>
+                            <Text style={styles.rowName} numberOfLines={2}>
+                              {entry.label}
+                            </Text>
+                            <Text style={styles.rowReason} numberOfLines={2}>
+                              {`بيوقف ${entry.answers.join("، ")}`}
+                            </Text>
+                          </View>
+                        </View>
+                      ))}
                     </View>
                   </>
                 ) : null}
+
                 {counters.heroes.length > 0 ? (
                   <>
                     <SectionHead title="أبطال بيكسروه" compact />
                     <View style={styles.card}>
-                      {counters.heroes.map((bucket) => bucketRow(bucket, (key) => key))}
+                      {counters.heroes.map((entry) => (
+                        <View key={entry.label} style={styles.row}>
+                          <View style={styles.effectDot} />
+                          <View style={styles.rowText}>
+                            <Text style={styles.rowName} numberOfLines={1}>
+                              {entry.label}
+                            </Text>
+                            <Text style={styles.rowReason} numberOfLines={2}>
+                              {`ضد ${entry.answers.join("، ")}`}
+                            </Text>
+                          </View>
+                        </View>
+                      ))}
                     </View>
                   </>
                 ) : null}
+
                 <Text style={styles.honest}>
-                  {`${arabicDigits(withData)} من ${arabicDigits(build.length)} معدات في البيلد عندها countered_by مسجّل.`}
+                  {`${arabicDigits(withData)} من ${arabicDigits(build.length)} معدات في البيلد عندها بيانات كونتر مسجّلة.`}
                 </Text>
               </>
             )}
@@ -249,69 +278,37 @@ export default function EquipmentCounterScreen() {
         ) : null}
       </ScrollView>
 
-      <Modal
+      <ItemPickerModal
         visible={pickerOpen}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setPickerOpen(false)}
-      >
-        <View style={styles.overlay}>
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + SPACING.md }]}>
-            <View style={styles.sheetHead}>
-              <Text style={styles.sheetTitle}>أضف معدة</Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="إغلاق"
-                onPress={() => setPickerOpen(false)}
-              >
-                <Ionicons name="close" size={20} color={theme.textSecondary} />
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder="دوّر على معدة"
-              placeholderTextColor={theme.placeholder}
-              style={styles.search}
-            />
-            {equipment.length === 0 ? (
-              <View style={styles.loading}>
-                <ActivityIndicator color={theme.primary} />
-              </View>
-            ) : (
-              <FlatList
-                data={pickerList}
-                keyExtractor={(item) => String(item.id)}
-                style={styles.sheetList}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={styles.pickRow}
-                    accessibilityRole="button"
-                    accessibilityLabel={itemName(item)}
-                    onPress={() => {
-                      setPicked((current) => [...current, String(item.id)].slice(0, MAX_ITEMS));
-                      setPickerOpen(false);
-                    }}
-                  >
-                    <ImageWithFallback uri={item.image_url} style={styles.pickArt} />
-                    <View style={styles.rowText}>
-                      <Text style={styles.rowName} numberOfLines={1}>
-                        {itemName(item)}
-                      </Text>
-                      <Text style={styles.rowMeta} numberOfLines={1}>
-                        {attributeLine(item) || "من غير سمات مسجّلة"}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                )}
-                ListEmptyComponent={
-                  <Text style={styles.empty}>مفيش معدة بالاسم ده.</Text>
-                }
-              />
-            )}
-          </View>
-        </View>
-      </Modal>
+        items={equipment.map((item) => ({
+          id: String(item.id),
+          name: item.name,
+          image_url: item.image_url ?? undefined,
+          cost: item.cost ?? undefined,
+          attributes: (item.attributes ?? []).map((attribute) => ({
+            name: attribute.name,
+            value: attribute.value,
+          })),
+          category: item.category,
+        }))}
+        categories={categories}
+        selectedIds={picked}
+        max={MAX_ITEMS}
+        mode="multi"
+        title="اختار معدة"
+        onClose={() => setPickerOpen(false)}
+        onToggle={(id) =>
+          setPicked((current) =>
+            current.includes(id)
+              ? current.filter((entry) => entry !== id)
+              : current.length >= MAX_ITEMS
+                ? current
+                : [...current, id],
+          )
+        }
+        onConfirm={() => setPickerOpen(false)}
+        onRetry={() => void dispatch(fetchEquipment(null))}
+      />
     </ScreenContainer>
   );
 }
@@ -332,6 +329,49 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       lineHeight: 19,
     },
+    pickButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 44,
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.primaryFill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.primary,
+    },
+    pickLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
+    buildGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 2 },
+    buildCell: { width: "25%", alignItems: "center", paddingBottom: SPACING.sm },
+    buildArtWrap: { width: 56, height: 56 },
+    buildArt: { width: 56, height: 56, borderRadius: 28 },
+    removeBadge: {
+      position: "absolute",
+      top: -4,
+      right: -4,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: theme.selectedFill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    buildName: {
+      marginTop: 5,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      lineHeight: 14,
+      color: theme.textSecondary,
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
     card: {
       borderRadius: RADIUS.card,
       borderWidth: BORDER.hairline,
@@ -339,7 +379,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
       overflow: "hidden",
     },
-    buildRow: {
+    row: {
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.sm + 2,
@@ -349,37 +389,7 @@ const createStyles = (theme: ThemeColors) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.goldHairline,
     },
-    buildArt: { width: 40, height: 40, borderRadius: RADIUS.sm },
-    removeButton: {
-      width: 32,
-      height: 32,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 16,
-    },
-    addButton: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      minHeight: 44,
-    },
-    addLabel: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.label,
-      color: theme.primary,
-      writingDirection: "rtl",
-    },
-    row: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: SPACING.sm,
-      paddingHorizontal: SPACING.md,
-      paddingVertical: SPACING.sm,
-      minHeight: 52,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: theme.goldHairline,
-    },
+    rowArt: { width: 44, height: 44, borderRadius: 22 },
     rowText: { flex: 1, alignItems: "flex-end" },
     rowName: {
       fontFamily: APP_FONT.bold,
@@ -388,29 +398,21 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    rowMeta: {
+    rowReason: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption + 1,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
       marginTop: 2,
-      lineHeight: 16,
+      lineHeight: 17,
     },
-    countChip: {
-      minWidth: 26,
-      height: 24,
-      borderRadius: RADIUS.sm,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.primaryFill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.primary,
-    },
-    countText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.caption + 1,
-      color: theme.onPrimaryFill,
+    effectDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: theme.primary,
+      marginHorizontal: SPACING.sm,
     },
     empty: {
       fontFamily: APP_FONT.regular,
@@ -429,54 +431,4 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       lineHeight: 18,
     },
-    overlay: { flex: 1, backgroundColor: theme.backdrop, justifyContent: "flex-end" },
-    sheet: {
-      maxHeight: "82%",
-      backgroundColor: theme.navbar,
-      borderTopLeftRadius: RADIUS.xl,
-      borderTopRightRadius: RADIUS.xl,
-      borderTopWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      paddingTop: SPACING.md,
-    },
-    sheetHead: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: SPACING.md,
-    },
-    sheetTitle: {
-      fontFamily: APP_FONT.bold,
-      fontSize: TYPE.sub,
-      color: theme.textPrimary,
-      writingDirection: "rtl",
-    },
-    search: {
-      margin: SPACING.md,
-      marginBottom: SPACING.sm,
-      minHeight: 42,
-      borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.inputBorder,
-      backgroundColor: theme.inputBackground,
-      paddingHorizontal: SPACING.md,
-      color: theme.textPrimary,
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.body,
-      textAlign: "right",
-      writingDirection: "rtl",
-    },
-    sheetList: { flexGrow: 0 },
-    pickRow: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: SPACING.sm + 2,
-      paddingHorizontal: SPACING.md,
-      paddingVertical: SPACING.sm,
-      minHeight: 56,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: theme.goldHairline,
-    },
-    pickArt: { width: 38, height: 38, borderRadius: RADIUS.sm },
-    loading: { paddingVertical: SPACING.xl, alignItems: "center" },
   });

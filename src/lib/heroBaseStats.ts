@@ -151,7 +151,7 @@ export function readHeroBaseStats(raw: unknown): HeroStatsResult {
     ],
   );
   push("movementSpeed", "سرعة الحركة", ["movement_speed", "movementSpeed", "moveSpeed"]);
-  push("hpRegen5s", "استعادة الصحة / ٥ ثواني", [
+  push("hpRegen5s", "استعادة الصحة / 5 ثواني", [
     "hp_regen_per_5s",
     "hpRegen5s",
     "hpRegenPer5s",

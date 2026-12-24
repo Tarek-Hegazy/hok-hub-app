@@ -151,7 +151,7 @@ export default function AdminCarouselScreen() {
     if (!draft) return;
     const priority = parseIntegerInRange(priorityText ?? String(draft.priority ?? 0), 0, 999);
     if (priority === null) {
-      Toast.show({ type: "error", text1: "أولوية غير صحيحة", text2: "اكتب رقم صحيح من ٠ لـ٩٩٩." });
+      Toast.show({ type: "error", text1: "أولوية غير صحيحة", text2: "اكتب رقم صحيح من 0 لـ999." });
       return;
     }
     if (!draft.title?.trim() || !draft.image_url?.trim()) {

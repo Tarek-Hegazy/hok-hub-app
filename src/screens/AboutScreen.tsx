@@ -115,7 +115,7 @@ const SECTIONS: Section[] = [
     icon: "git-compare-outline",
     tint: (theme) => theme.success,
     lines: [
-      "اختار ٦ معدات لكل بيلد، وشوف الفرق في الخصائص والتكلفة الكلية.",
+      "اختار 6 معدات لكل بيلد، وشوف الفرق في الخصائص والتكلفة الكلية.",
       "الخانة الفاضية فيها «+» بتفتح قايمة المعدات على طول.",
     ],
   },
@@ -242,7 +242,7 @@ export default function AboutScreen() {
                 <Text style={styles.versionText}>الإصدار {APP_VERSION}</Text>
               </View>
               <View style={styles.trialPill}>
-                <Text style={styles.trialText}>نسخة التجربة — تحديث ٢</Text>
+                <Text style={styles.trialText}>نسخة التجربة — تحديث 2</Text>
               </View>
             </View>
             {/* آخر تحديث في سطر لوحده تحت البادجات: على أندرويد البادج التالت

@@ -61,7 +61,7 @@ import * as ImagePicker from "expo-image-picker";
 import { uploadImageAnywhere } from "../lib/storage";
 import { showAppAlert } from "../lib/appAlert";
 import { CACHE_KEYS, readCache, saveCache, TEAM_MESSAGES_CACHE_LIMIT } from "../lib/offlineCache";
-import { formatTime } from "../lib/format";
+import { formatTime, toLatinDigits } from "../lib/format";
 import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
 
 interface Message {
@@ -1275,10 +1275,12 @@ const formatChatDayLabel = (createdAt: string): string => {
     month: "long",
     year: "numeric",
   }).formatToParts(messageDay);
-  return parts
-    .filter((part) => part.type !== "literal")
-    .map((part) => part.value)
-    .join(" ");
+  return toLatinDigits(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => part.value)
+      .join(" "),
+  );
 };
 
 const createStyles = (theme: ThemeColors) =>

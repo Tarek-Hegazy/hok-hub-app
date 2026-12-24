@@ -45,8 +45,8 @@ type RangeKey = "all" | "today" | "week" | "month";
 const RANGES: { key: RangeKey; label: string }[] = [
   { key: "all", label: "الكل" },
   { key: "today", label: "النهاردة" },
-  { key: "week", label: "٧ أيام" },
-  { key: "month", label: "٣٠ يوم" },
+  { key: "week", label: "7 أيام" },
+  { key: "month", label: "30 يوم" },
 ];
 
 const ACTION_LABELS: Record<string, string> = {

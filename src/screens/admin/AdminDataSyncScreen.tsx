@@ -26,6 +26,7 @@ import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { userErrorMessage } from "../../lib/userMessages";
 import CustomHeader from "../../components/shared/CustomHeader";
+import { toLatinDigits } from "../../lib/format";
 
 interface CheckDetails {
   hasChanges?: boolean;
@@ -70,12 +71,14 @@ const MODE_LABEL: Record<string, string> = {
 
 const formatDate = (value: string | null) => {
   if (!value) return "—";
-  return new Date(value).toLocaleString("ar-EG", {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return toLatinDigits(
+    new Date(value).toLocaleString("ar-EG", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  );
 };
 
 const SELECT = "id,started_at,finished_at,mode,source,found,added,pending,errors,ok,details";

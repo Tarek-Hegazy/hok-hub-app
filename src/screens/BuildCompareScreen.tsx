@@ -21,7 +21,7 @@ import {
   itemCategories,
   localized,
 } from "../lib/buildTotals";
-import BuildSimulatorTab from "./build/BuildSimulatorTab";
+import ItemPickerModal from "../components/shared/ItemPickerModal";
 
 // المعدات نفس نوعها المشترك مع «محاكي البيلد»: نفس الحقول ونفس حساب المجاميع.
 type Item = BuildItem;
@@ -100,10 +100,8 @@ export default function BuildCompareScreen() {
   // فلتر نوع المعدة جوه بيكر المقارنة — نفس شرائح شاشة المعدات، عشان يوصل
   // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
   const [pickCategory, setPickCategory] = useState<string | null>(null);
-  // تابين في نفس الشاشة: المقارنة (اللي كانت موجودة) والمحاكي الجديد.
-  // المدخل من تاب «الأدوات» بيحدد التاب اللي تفتح عليه الشاشة.
-  const route = useRoute<RouteProp<RootStackParamList, "BuildCompare">>();
-  const [tab, setTab] = useState<"compare" | "sim">(route.params?.initialTab ?? "compare");
+  // الشاشة دي بقت المقارنة بس — المحاكي بقى شاشة لوحده (BuildSimulatorScreen)،
+  // فمفيش شريط تابات فوق.
 
   // الكاش مغلّف بالإصدار: { v, rows }. بنعرضه فورًا، وبنسأل السيرفر عن
   // البصمة — لو نفسها مابننزّلش حاجة، ولو اتغيّرت بننزّل النسخة الجديدة
@@ -276,7 +274,7 @@ export default function BuildCompareScreen() {
             style={{
               width: SLOT_SIZE,
               height: SLOT_SIZE,
-              borderRadius: RADIUS.md,
+              borderRadius: SLOT_SIZE / 2,
               borderWidth: item ? BORDER.hairline : BORDER.control,
               borderStyle: item ? "solid" : "dashed",
               borderColor: item ? theme.primary : theme.primary + "A6",
@@ -444,58 +442,6 @@ export default function BuildCompareScreen() {
 
   return (
     <ScreenContainer edges={["left", "right", "bottom"]}>
-      {/* التابين بنفس شكل شرائح التطبيق: المختار ذهبي مليان، والتاني إطار. */}
-      <View
-        style={{
-          flexDirection: "row-reverse",
-          gap: 8,
-          paddingHorizontal: 15,
-          paddingTop: 4,
-          paddingBottom: 8,
-        }}
-      >
-        {(
-          [
-            { key: "compare", label: "قارن بيلدين" },
-            { key: "sim", label: "محاكي" },
-          ] as const
-        ).map((t) => {
-          const active = tab === t.key;
-          return (
-            <TouchableOpacity
-              key={t.key}
-              onPress={() => setTab(t.key)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t.label}
-              style={{
-                flex: 1,
-                minHeight: 38,
-                borderWidth: 1,
-                borderColor: active ? theme.primary : theme.border,
-                borderRadius: RADIUS.pill,
-                backgroundColor: active ? theme.primaryFill : theme.surface,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: active ? APP_FONT.bold : APP_FONT.medium,
-                  fontSize: 13,
-                  color: active ? theme.onPrimaryFill : theme.textSecondary,
-                  writingDirection: "rtl",
-                }}
-              >
-                {t.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      {tab === "sim" ? (
-        <BuildSimulatorTab items={items} onRetryItems={() => void loadItems()} />
-      ) : (
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: SCREEN_PADDING,
@@ -560,203 +506,47 @@ export default function BuildCompareScreen() {
             </Text>
         ) : null}
       </ScrollView>
-      )}
-      <Modal visible={!!pick} animationType="slide" onRequestClose={() => setPick(null)}>
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-          {/* نفس هيدر التطبيق الموحّد (PageHeader): سهم رجوع، عنوان بنفس مقاس
-              باقي الشاشات، والخط الذهبي الرفيع — بدل عنوان ملزوق فوق. */}
-          <PageHeader
-            title="اختر معدة"
-            leading={
-              <TouchableOpacity
-                onPress={() => setPick(null)}
-                accessibilityRole="button"
-                accessibilityLabel="رجوع"
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Ionicons name="chevron-forward" size={26} color={theme.primary} />
-              </TouchableOpacity>
+      {/* اختيار المعدات: نفس شبكة المرجع المشتركة (ItemPickerModal) بدل النسخة
+          اللي كانت هنا — شريط فلتر واحد، شبكة ٤ في السطر، والأسعار تحتها. */}
+      <ItemPickerModal
+        visible={!!pick}
+        items={items}
+        categories={pickCategories}
+        selectedIds={pick?.multi ? draft.map((item) => String(item.id)) : []}
+        max={6}
+        mode={pick?.multi ? "multi" : "single"}
+        title="اختر معدة"
+        onClose={() => setPick(null)}
+        onPick={(id) => {
+          if (!pick) return;
+          const item = items.find((entry) => String(entry.id) === id);
+          if (!item) return;
+          const setter = pick.side === "a" ? setA : setB;
+          setter((prev) => prev.map((entry, index) => (index === pick.index ? item : entry)));
+          setPick(null);
+        }}
+        onToggle={(id) => {
+          setDraft((prev) => {
+            if (prev.some((entry) => String(entry.id) === id)) {
+              return prev.filter((entry) => String(entry.id) !== id);
             }
-          />
-          {/* الصف بيظهر على طول بشريحة «الكل» — عشان مايختفيش بصمت لو الداتا
-              وصلت من غير تصنيفات. */}
-          {(
-            <View
-              style={{
-                flexDirection: "row-reverse",
-                flexWrap: "wrap",
-                gap: 8,
-                paddingHorizontal: 15,
-                paddingBottom: 10,
-              }}
-            >
-              {[null, ...pickCategories].map((category) => {
-                const active = pickCategory === category;
-                return (
-                  <TouchableOpacity
-                    key={category ?? "all"}
-                    onPress={() => setPickCategory(category)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    style={{
-                      borderWidth: 1,
-                      borderColor: active ? theme.primary : theme.border,
-                      borderRadius: RADIUS.pill,
-                      backgroundColor: active ? theme.primaryFill : theme.surface,
-                      paddingHorizontal: 14,
-                      paddingVertical: 6,
-                      minHeight: 34,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: active ? APP_FONT.bold : APP_FONT.medium,
-                        fontSize: 12,
-                        color: active ? theme.onPrimaryFill : theme.textSecondary,
-                        writingDirection: "rtl",
-                      }}
-                    >
-                      {category ?? "الكل"}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-          <FlatList
-            contentContainerStyle={{
-              padding: 15,
-              // البادينج من تحت مربوط بالـsafe area + ارتفاع شريط التنقل مش رقم ثابت،
-              // فآخر صف معدات بيقف فوق الشريط على أي جهاز.
-              paddingBottom: insets.bottom + TAB_BAR_HEIGHT + 16,
-            }}
-            data={pickItems}
-            // القايمة دي ~٢٠٠ معدة بصورها. من غير الليمتس دي المودال كان
-            // بيرسم صفوف كتير مرة واحدة، وده اللي بيعمل قفلة/إعادة تشغيل
-            // للتطبيق على الأجهزة الضعيفة.
-            initialNumToRender={12}
-            maxToRenderPerBatch={12}
-            windowSize={5}
-            removeClippedSubviews
-            keyExtractor={(i) => String(i.id)}
-            numColumns={4}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={{ flex: 1, alignItems: "center", margin: 6 }}
-                onPress={() => {
-                  if (!pick) return;
-                  if (pick.multi) {
-                    setDraft((prev) =>
-                      prev.some((x) => x.id === item.id)
-                        ? prev.filter((x) => x.id !== item.id)
-                        : prev.length >= 6
-                          ? prev
-                          : [...prev, item],
-                    );
-                    return;
-                  }
-                  const setter = pick.side === "a" ? setA : setB;
-                  setter((prev) => prev.map((x, i) => (i === pick.index ? item : x)));
-                  setPick(null);
-                }}
-              >
-                <View>
-                  <ImageWithFallback
-                    uri={item.image_url}
-                    recyclingKey={String(item.id)}
-                    style={{ width: 56, height: 56, borderRadius: 14 }}
-                  />
-                  {pick?.multi && draft.some((x) => x.id === item.id) ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        top: -4,
-                        right: -4,
-                        minWidth: 20,
-                        height: 20,
-                        borderRadius: 10,
-                        backgroundColor: theme.primary,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        paddingHorizontal: 4,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: theme.onPrimaryFill,
-                          fontFamily: APP_FONT.bold,
-                          fontSize: 11,
-                        }}
-                      >
-                        {draft.findIndex((x) => x.id === item.id) + 1}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-                <Text
-                  numberOfLines={2}
-                  style={{
-                    color: theme.textSecondary,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: 11,
-                    textAlign: "center",
-                    marginTop: 4,
-                  }}
-                >
-                  {ar(item.name)}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
-          {pick?.multi ? (
-            <View
-              style={{
-                paddingHorizontal: 15,
-                paddingTop: 10,
-                paddingBottom: insets.bottom + 12,
-                borderTopWidth: 1,
-                borderTopColor: theme.border,
-                backgroundColor: theme.background,
-              }}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  if (!pick) return;
-                  const filled: (Item | null)[] = [
-                    ...draft,
-                    ...Array(Math.max(0, 6 - draft.length)).fill(null),
-                  ].slice(0, 6);
-                  const setter = pick.side === "a" ? setA : setB;
-                  setter(filled);
-                  setPick(null);
-                }}
-                accessibilityRole="button"
-                style={{
-                  backgroundColor: theme.primaryFill,
-                  borderWidth: 1,
-                  borderColor: theme.primary,
-                  borderRadius: RADIUS.pill,
-                  paddingVertical: 12,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    color: theme.onPrimaryFill,
-                    fontFamily: APP_FONT.bold,
-                    fontSize: 14,
-                  }}
-                >
-                  {draft.length
-                    ? `تم — ${draft.length} من 6 معدات`
-                    : "تم — من غير معدات"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-        </View>
-      </Modal>
+            if (prev.length >= 6) return prev;
+            const item = items.find((entry) => String(entry.id) === id);
+            return item ? [...prev, item] : prev;
+          });
+        }}
+        onConfirm={() => {
+          if (!pick) return;
+          const filled: (Item | null)[] = [
+            ...draft,
+            ...Array(Math.max(0, 6 - draft.length)).fill(null),
+          ].slice(0, 6);
+          const setter = pick.side === "a" ? setA : setB;
+          setter(filled);
+          setPick(null);
+        }}
+        onRetry={() => void loadItems()}
+      />
     </ScreenContainer>
   );
 }

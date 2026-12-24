@@ -18,11 +18,13 @@ interface Props {
   /** صفوف الصور: صف = قايمة روابط. صف فاضي بيتشال. */
   rows: (string | null | undefined)[][];
   size?: number;
+  /** تملأ عرض الأب (كارت الشبكة) بدل مقاس ثابت. */
+  fill?: boolean;
 }
 
-function ToolArt({ rows, size = 92 }: Props) {
+function ToolArt({ rows, size = 92, fill = false }: Props) {
   const { theme } = useTheme();
-  const styles = createStyles(theme, size);
+  const styles = createStyles(theme, size, fill);
   const clean = rows.map((row) => row.filter((uri): uri is string => Boolean(uri))).filter((row) => row.length > 0);
 
   return (
@@ -47,9 +49,18 @@ function ToolArt({ rows, size = 92 }: Props) {
   );
 }
 
-const createStyles = (theme: ThemeColors, size: number) =>
+const createStyles = (theme: ThemeColors, size: number, fill: boolean) =>
   StyleSheet.create({
-    frame: {
+    frame: fill ? {
+      width: "100%",
+      aspectRatio: 1,
+      borderRadius: RADIUS.md,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+      gap: 2,
+    } : {
       width: size,
       height: size,
       borderRadius: RADIUS.md,
