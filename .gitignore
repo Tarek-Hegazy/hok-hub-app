@@ -46,3 +46,7 @@ yarn-error.*
 HokHub.zip
 HokEquip.txt
 supabase/.temp/
+
+# Python bytecode (sync scripts run in CI, not committed)
+__pycache__/
+*.pyc
