@@ -84,6 +84,21 @@ jobs:
           echo "السحب فشل في المحاولتين"
           exit 1
 
+      # نفس خطوة الصور، للأبطال (صورة الهيد + الغلاف). فشلها مايفشّلش السحب.
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install WebP converter
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq webp
+
+      - name: Mirror new hero images as WebP
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node supabase/scripts/webp_migrate.mjs --table heroes --apply || echo "⚠️ فشل تحويل صور الأبطال — الأصلية شغالة كـfallback"
+
   # المعدات والأركانا والتعويذات: مصدر مختلف عن Camp (Camp ماعندهوش غير
   # الأبطال)، فبيشتغل في job منفصل — فشل واحد فيهم مايوقفش التاني.
   game-data:
@@ -114,3 +129,22 @@ jobs:
           else
             python sync/sync_game_data.py
           fi
+
+      # صور جديدة؟ بتتحول WebP داخلي في bucket `images` بعد السحب. أي فشل هنا
+      # مابيفشّلش السحب: الصف بيفضل على لينك المصدر الأصلي (fallback).
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install WebP converter
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq webp
+
+      - name: Mirror new images as WebP
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          for t in equipment spells talents; do
+            node supabase/scripts/webp_migrate.mjs --table "$t" --apply || echo "⚠️ فشل تحويل صور $t — الأصلية شغالة كـfallback"
+          done

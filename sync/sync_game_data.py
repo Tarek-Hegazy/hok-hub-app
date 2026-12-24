@@ -30,7 +30,9 @@
   - إعادة التشغيل = صفر كتابة: لو بصمة المصدر (`source_hash`) مطابقة،
     الصف بيتخطى من غير أي UPDATE، فـ updated_at مابيتحركش والبصمة اللي
     التطبيق بيقراها مابتتغيرش.
-  - مفيش DELETE نهائيًا. الصفوف اللي اختفت من المصدر بتتسجل بس.
+  - مفيش DELETE نهائيًا. الصف اللي اختفى من المصدر بيتسجل، ولو غاب في
+    تشغيلين ورا بعض بيتخفت (`is_visible=false`) — إخفاء مش حذف، وبيرجع
+    بقلب العلم بإيد. اللي اتخفت كده مابيتلمسش تاني، فالإظهار اليدوي بيفضل.
 
 الاستخدام:
     python sync/sync_game_data.py            # سحب فعلي
@@ -636,6 +638,7 @@ class Sync:
         self.now = datetime.now(timezone.utc).isoformat()
         self.report: Dict[str, Any] = {}
         self.glossary = load_glossary()
+        self._previous_stale: Optional[Dict[str, Any]] = None
 
     # -- helpers -----------------------------------------------------------
     def read_table(self, table: str, columns: str) -> List[Dict[str, Any]]:
@@ -666,8 +669,80 @@ class Sync:
         for start in range(0, len(rows), 100):
             self.client.table(table).insert(rows[start : start + 100]).execute()
 
+    # -- الصفوف اللي المصدر شالها -----------------------------------------
+    def previous_stale(self) -> Dict[str, Any]:
+        """حالة الإخفاء من التشغيل اللي قبله، من `sync_runs.details`.
+
+        تشغيل الفحص والتشغيل اللي فيه خطأ مابيتحسبوش — عشان «غايب في تشغيلين»
+        يعني تشغيلين حقيقيين، مش فحص زيادة.
+        """
+        if self._previous_stale is None:
+            self._previous_stale = {}
+            try:
+                rows = (
+                    self.client.table("sync_runs")
+                    .select("details")
+                    .eq("source", "game_data")
+                    .eq("ok", True)
+                    .neq("mode", "check")
+                    .order("started_at", desc=True)
+                    .limit(1)
+                    .execute()
+                    .data
+                    or []
+                )
+                self._previous_stale = ((rows[0] or {}).get("details") or {}).get("stale") or {}
+            except Exception as exc:  # noqa: BLE001 - السجل مش حرج للسحب نفسه
+                print(f"⚠️ تعذر قراءة سجل التشغيل السابق: {exc}")
+        return self._previous_stale
+
+    @staticmethod
+    def stale_ids(
+        db_rows: List[Dict[str, Any]], present_ids, keep_ids: Optional[set] = None
+    ) -> List[str]:
+        """صفوف مربوطة بمصدر و id بتاعها مش موجود في المصدر الحالي.
+
+        `keep_ids` = ids الكتالوج الرسمي (pvp.qq.com). الصف اللي لسه في
+        الكتالوج الرسمي مش «اتشال» — يمكن يكون لسه مالهوش بيانات في المصدر
+        العالمي، فمابيتحسبش غايب.
+        """
+        present = set(present_ids) | set(keep_ids or ())
+        return sorted(
+            r["id"] for r in db_rows if r.get("source_id") and r["source_id"] not in present
+        )
+
+    def hide_stale(self, table: str, kind: str, stale: List[str]) -> Dict[str, Any]:
+        """إخفاء (مش حذف) صف غاب عن المصدر في تشغيلين ورا بعض.
+
+        غياب تشغيل واحد = فترة سماح: المصدر ممكن يرجع خطأ مؤقت أو صفحة ناقصة،
+        وإخفاء معدة شغالة في اللعبة أسوأ من سيبها يوم زيادة. التشغيل التاني
+        بيثبّت. الصف اللي اتخفت كده بيدخل في `hidden` ومابيتلمسش تاني، فلو حد
+        رجّع `is_visible` بإيده السحب مابيرجّعش يخفيها.
+        """
+        prev = self.previous_stale().get(kind) or {}
+        prev_candidates = set(prev.get("candidates") or [])
+        already_hidden = set(prev.get("hidden") or [])
+        hidden_now: List[str] = []
+        for row_id in stale:
+            if row_id in already_hidden:
+                continue
+            if row_id in prev_candidates:
+                self.update_row(table, row_id, {"is_visible": False})
+                if self.apply:
+                    hidden_now.append(row_id)
+        return {
+            "candidates": stale,
+            "grace": sorted(
+                r for r in stale if r not in prev_candidates and r not in already_hidden
+            ),
+            "hiddenNow": hidden_now,
+            "hidden": sorted(already_hidden | set(hidden_now)),
+        }
+
     # -- المعدات -----------------------------------------------------------
-    def sync_items(self, category_map: Dict[str, Dict[str, str]]) -> Dict[str, Any]:
+    def sync_items(
+        self, category_map: Dict[str, Dict[str, str]], official_ids: Optional[set] = None
+    ) -> Dict[str, Any]:
         source_rows = fetch_items()
         mirror_ids = {row["source_id"] for row in source_rows}
         supplements = [row for row in load_supplements() if row["source_id"] not in mirror_ids]
@@ -830,6 +905,11 @@ class Sync:
 
         matched = len(claimed)
         unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
+        stale = self.hide_stale(
+            "equipment",
+            "items",
+            self.stale_ids(db_rows, (s["source_id"] for s in source_rows), official_ids),
+        )
         return {
             "sourceCount": len(source_rows),
             "sourceIds": [s["source_id"] for s in source_rows],
@@ -843,10 +923,11 @@ class Sync:
             "translated": translated,
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
+            "stale": stale,
         }
 
     # -- الأركانا ----------------------------------------------------------
-    def sync_arcana(self) -> Dict[str, Any]:
+    def sync_arcana(self, official_ids: Optional[set] = None) -> Dict[str, Any]:
         source_rows = fetch_arcana()
         db_rows = self.read_table(
             "talents", "id,name,icon_url,arcana_color,arcana_type,max_level,quantity,benefits,is_visible,source_id,source_hash,emblem_id"
@@ -971,6 +1052,11 @@ class Sync:
             for r in db_rows
             if id(r) not in claimed and not r.get("emblem_id") and r.get("arcana_color")
         ]
+        stale = self.hide_stale(
+            "talents",
+            "arcana",
+            self.stale_ids(db_rows, (s["source_id"] for s in source_rows), official_ids),
+        )
         return {
             "sourceCount": len(source_rows),
             "sourceIds": [s["source_id"] for s in source_rows],
@@ -983,6 +1069,7 @@ class Sync:
             "translated": translated,
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
+            "stale": stale,
         }
 
     def _learn_arcana_colors(
@@ -1007,7 +1094,7 @@ class Sync:
         return learned
 
     # -- التعويذات ---------------------------------------------------------
-    def sync_spells(self) -> Dict[str, Any]:
+    def sync_spells(self, official_ids: Optional[set] = None) -> Dict[str, Any]:
         source_rows = fetch_spells()
         db_rows = self.read_table(
             "spells", "id,name,image_url,cooldown,description,is_visible,source_id,source_hash"
@@ -1116,6 +1203,11 @@ class Sync:
         self.insert_rows("spells", inserts)
 
         unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
+        stale = self.hide_stale(
+            "spells",
+            "spells",
+            self.stale_ids(db_rows, (s["source_id"] for s in source_rows), official_ids),
+        )
         return {
             "sourceCount": len(source_rows),
             "sourceIds": [s["source_id"] for s in source_rows],
@@ -1129,6 +1221,7 @@ class Sync:
             "translated": translated,
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
+            "stale": stale,
         }
 
     # -- أسماء الوصفة -------------------------------------------------------
@@ -1247,7 +1340,7 @@ def main() -> int:
     details["categoryMap"] = category_map
 
     for name, runner, watcher in (
-        ("items", lambda: sync.sync_items(category_map), lambda: watchlist_ids(WATCH_ITEMS_URL, "item_id")),
+        ("items", lambda official: sync.sync_items(category_map, official), lambda: watchlist_ids(WATCH_ITEMS_URL, "item_id")),
         (
             "arcana",
             sync.sync_arcana,
@@ -1257,7 +1350,12 @@ def main() -> int:
     ):
         print(f"\n=== {name} ===")
         try:
-            result = runner()
+            official = set(watcher())
+        except Exception as exc:  # noqa: BLE001 - القائمة الرسمية للكشف بس
+            official = set()
+            print(f"⚠️ تعذر قراءة الكتالوج الرسمي: {exc}")
+        try:
+            result = runner(official)
         except Exception as exc:  # noqa: BLE001 - كل فئة لوحدها
             print(f"❌ {name}: {exc}")
             details["sources"][name] = {"error": str(exc)}
@@ -1266,9 +1364,11 @@ def main() -> int:
 
         # ids الرسمية اللي لسه مش في المصدر العالمي = في اللعبة ولسه مالهاش
         # اسم إنجليزي/بيانات في المصدر العالمي. بتتسجل للمتابعة، ومابتتكتبش.
-        official = watcher()
         pending = sorted(official - set(result.get("sourceIds") or []))
         result["pendingIds"] = pending
+        stale = result.pop("stale", None)
+        if stale:
+            details.setdefault("stale", {})[name] = stale
         details["sources"][name] = result
         found += result["sourceCount"]
         added += result["added"]
@@ -1289,6 +1389,10 @@ def main() -> int:
             print(f"  محتاج ترجمة (داخل مخفي): {result['needsTranslation']}")
         if result.get("inDbNotInSource"):
             print(f"  في القاعدة ومش في المصدر (مش بيتلمس): {result['inDbNotInSource']}")
+        if stale and stale["hiddenNow"]:
+            print(f"  ⚠️ اتخفت (غايب عن المصدر في تشغيلين ورا بعض): {stale['hiddenNow']}")
+        elif stale and stale["grace"]:
+            print(f"  غايب عن المصدر (أول تشغيل — فترة سماح): {stale['grace']}")
         if pending:
             print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
 
