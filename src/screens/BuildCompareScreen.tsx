@@ -497,16 +497,21 @@ export default function BuildCompareScreen() {
           </View>
         ) : null}
           {!statNames.length ? (
-            <Text
-              style={{
-                color: theme.textSecondary,
-                fontFamily: APP_FONT.regular,
-                textAlign: "center",
-              }}
-            >
-              اختار معدات للبيلدين وهتظهر المقارنة هنا
-            </Text>
-        ) : null}
+            <View style={{ marginTop: 12, paddingVertical: 10, paddingHorizontal: 16 }}>
+              <Text
+                style={{
+                  color: theme.textSecondary,
+                  fontFamily: APP_FONT.regular,
+                  fontSize: 12.5,
+                  lineHeight: 20,
+                  textAlign: "center",
+                  writingDirection: "rtl",
+                }}
+              >
+                اختار معدات للبيلدين وهتظهر المقارنة هنا
+              </Text>
+            </View>
+          ) : null}
       </ScrollView>
       {/* اختيار المعدات: نفس شبكة المرجع المشتركة (ItemPickerModal) بدل النسخة
           اللي كانت هنا — شريط فلتر واحد، شبكة ٤ في السطر، والأسعار تحتها. */}

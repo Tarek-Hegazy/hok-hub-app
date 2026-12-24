@@ -330,7 +330,6 @@ export default function BuildSimulatorTab({
                   </Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-back" size={18} color={theme.textMuted} />
             </TouchableOpacity>
           </>,
         );
