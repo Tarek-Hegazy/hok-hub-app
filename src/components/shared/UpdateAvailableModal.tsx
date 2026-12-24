@@ -6,7 +6,7 @@
 // متساوي أو أحدث.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -15,7 +15,7 @@ import { APP_FONT } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { APP_VERSION, isNewerVersion } from "../../lib/appVersion";
 import { fetchLatestRelease, registerAppVersion, type AppRelease } from "../../services/appUpdate";
-import { PLAY_STORE_URL } from "../../config/site";
+import { openStoreListing } from "../../lib/storeLink";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 
 const CHECK_DELAY_MS = 2500;
@@ -26,6 +26,9 @@ export default function UpdateAvailableModal() {
   const isConnected = useNetworkStatus();
   const [release, setRelease] = useState<AppRelease | null>(null);
   const [visible, setVisible] = useState(false);
+  // لو المتجر نفسه مش راضي يفتح، بنسمح بالإغلاق حتى في التحديث الإجباري
+  // عشان المستخدم مايتقفلش في التطبيق.
+  const [storeFailed, setStoreFailed] = useState(false);
   const checked = useRef(false);
 
   useEffect(() => {
@@ -50,17 +53,22 @@ export default function UpdateAvailableModal() {
 
   if (!release) return null;
 
-  const storeUrl = release.storeUrl;
-  // الإجباري بيمنع الإغلاق بس لو فيه لينك فعلاً يقدر يحدّث منه.
-  const canClose = !release.forced || !storeUrl;
+  // اللينك بقى متاح دايمًا: اللي جاي من السيرفر لو موجود، وإلا صفحة التطبيق
+  // على المتجر. الزر مايفضلش ميت أبدًا.
+  const storeUrl = release.storeUrl.trim();
+  const canClose = !release.forced || storeFailed;
 
   const close = () => {
     if (!canClose) return;
     setVisible(false);
   };
 
-  const openStore = () => {
-    void Linking.openURL(storeUrl || PLAY_STORE_URL).catch(() => undefined);
+  const openStore = async () => {
+    const opened = await openStoreListing(storeUrl);
+    if (!opened) {
+      setStoreFailed(true);
+      return;
+    }
     if (canClose) setVisible(false);
   };
 
@@ -89,27 +97,17 @@ export default function UpdateAvailableModal() {
             إصدارك {APP_VERSION} — المتاح {release.version}
           </Text>
 
-          {storeUrl ? (
-            <TouchableOpacity
-              style={styles.primaryButton}
-              activeOpacity={0.9}
-              onPress={openStore}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryText}>تنزيل</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={styles.primaryButton}
-              activeOpacity={0.9}
-              onPress={close}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryText}>تمام</Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            style={styles.primaryButton}
+            activeOpacity={0.9}
+            onPress={() => void openStore()}
+            accessibilityRole="button"
+            accessibilityLabel="تنزيل التحديث من متجر بلاي"
+          >
+            <Text style={styles.primaryText}>تنزيل من متجر بلاي</Text>
+          </TouchableOpacity>
 
-          {storeUrl && canClose ? (
+          {canClose ? (
             <TouchableOpacity
               style={styles.secondaryButton}
               activeOpacity={0.9}
