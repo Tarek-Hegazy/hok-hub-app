@@ -27,11 +27,14 @@ CN_HERO_LIST = "https://pvp.qq.com/web201605/js/herolist.json"
 CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 
 # سلطة المصدر عند التعارض — الأعلى بيكسب.
+# "admin" هي تعديلات طارق بنفسه من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
+# مسحوب. لو هو قال إن بطل ضعيف قدام بطل، ده الجواب ومفيش نقاش.
 SOURCE_RANK = {
+    "admin": 4,
     "cn_official": 3,
     "hokmeta_pages": 2,
     "hokmeta_api": 1,
-    "editorial": 0,
+    "legacy": 0,
 }
 
 TAG_CONTROL = "التحكم في الحشود"
@@ -296,7 +299,8 @@ def _source_label(source: str) -> str:
         "cn_official": "موقع اللعبة الرسمي",
         "hokmeta_pages": "صفحة المواجهات في hokmeta",
         "hokmeta_api": "بيانات hokmeta اللي عندنا",
-        "editorial": "قايمة المحرّر",
+        "admin": "تعديل طارق بنفسه في لوحة الإدارة",
+        "legacy": "بيانات قديمة محفوظة من قبل الدمج",
     }.get(source, source)
 
 
@@ -383,18 +387,55 @@ def merge_edges(
     return final, conflicts
 
 
+def admin_flips(conflicts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """التعارضات اللي تعديل طارق كسبها ضد مصدر مسحوب — قايمة مراجعة.
+
+    مش خطأ: هو الحكم. بس بنسجلها عشان تبقى ظاهرة لو حب يراجع تعديلاته.
+    """
+    out = []
+    for entry in conflicts:
+        kept = entry.get("keptSources") or []
+        dropped = entry.get("droppedSources") or []
+        if "admin" in kept and any(tag in dropped for tag in ("cn_official", "hokmeta_pages", "hokmeta_api")):
+            out.append(entry)
+    return out
+
+
 def level_of(tags: Set[str]) -> str:
     """A = مصدرين مستقلين متفقين، B = مصدر واحد ولا حاجة بتناقضه."""
-    independent = {t for t in tags if t != "editorial"}
+    independent = {t for t in tags if t not in ("legacy",)}
     return "A" if len(independent) >= 2 else "B"
 
 
 def build_matchup_rows(
     heroes: List[Dict[str, Any]],
     edges: Dict[Tuple[str, str], Set[str]],
+    keep_legacy: bool = True,
 ) -> Dict[str, Any]:
-    """يحوّل العلاقات لصفوف جاهزة للكتابة: أعمدة العرض + أسباب لكل علاقة."""
+    """يحوّل العلاقات لصفوف جاهزة للكتابة: أعمدة العرض + أسباب لكل علاقة.
+
+    keep_legacy: البطل اللي مفيش له أي علاقة في أي مصدر بيفضل على بياناته
+    القديمة (متوسمة legacy) بدل ما قسم المواجهات بتاعه يبقى فاضي.
+    """
     by_id = {str(h["id"]): h for h in heroes}
+    edges = dict(edges)
+    legacy_heroes: List[str] = []
+    if keep_legacy:
+        covered = {hero for edge in edges for hero in edge}
+        for hero_id, hero in by_id.items():
+            if hero_id in covered:
+                continue
+            current_good = [str(x) for x in (hero.get("goodAgainstHeroIds") or []) if str(x).strip()]
+            current_weak = [str(x) for x in (hero.get("weakAgainstHeroIds") or []) if str(x).strip()]
+            if not current_good and not current_weak:
+                continue
+            legacy_heroes.append(hero_id)
+            for other in current_weak:
+                if other in by_id:
+                    edges.setdefault((hero_id, other), set()).add("legacy")
+            for other in current_good:
+                if other in by_id:
+                    edges.setdefault((other, hero_id), set()).add("legacy")
     good: Dict[str, Set[str]] = {hid: set() for hid in by_id}
     weak: Dict[str, Set[str]] = {hid: set() for hid in by_id}
     reasons: Dict[str, Dict[str, Any]] = {hid: {} for hid in by_id}
@@ -405,7 +446,16 @@ def build_matchup_rows(
             continue
         weak[loser].add(winner)
         good[winner].add(loser)
-        reason = build_reason(by_id[loser], by_id[winner], sorted(tags), variant_seed=index)
+        if tags == {"legacy"}:
+            # علاقة قديمة مالهاش أي مصدر حالي: بتتحفظ زي ما هي ومابنخترعش ليها
+            # تفسير، والسبب بيقول إنها بيانات قديمة.
+            reason = {
+                "ar": f"علاقة محفوظة من قبل الدمج بين {by_id[loser]['name'].get('ar', '')} و{by_id[winner]['name'].get('ar', '')}، ومفيش مصدر حالي بيأكدها أو بينفيها.",
+                "basis": "بيانات قديمة محفوظة",
+                "mechanism": "legacy",
+            }
+        else:
+            reason = build_reason(by_id[loser], by_id[winner], sorted(tags), variant_seed=index)
         if reason["mechanism"] == "source_only":
             source_only += 1
         payload = {
@@ -436,6 +486,7 @@ def build_matchup_rows(
             "edges": sum(len(v) for v in good.values()),
             "heroes": len(by_id),
             "sourceOnlyReasons": source_only,
+            "legacyHeroes": legacy_heroes,
         },
     }
 
@@ -497,7 +548,8 @@ def collect_sources(
 
     sources: Dict[Tuple[str, str], Set[str]] = {}
     report: Dict[str, Any] = {"hokmetaPages": 0, "cnOfficial": 0, "hokmetaApi": 0,
-                              "editorial": 0, "pageFailures": [], "cnFailures": []}
+                              "admin": 0, "adminEdges": 0,
+                              "pageFailures": [], "cnFailures": []}
 
     def add(loser: str, winner: str, tag: str) -> None:
         if loser == winner or loser not in by_id or winner not in by_id:
@@ -550,15 +602,15 @@ def collect_sources(
             if target:
                 add(hero_id, target, "hokmeta_api")
 
-    # 4) قايمة المحرّر: بتأكد بس. اللي مش موجود في أي مصدر تاني بيتسجل ومابيدخلش.
-    editorial_only = 0
+    # 4) تعديلات طارق من لوحة الإدارة: مصدر كامل بأعلى سلطة، مش مجرد تأكيد.
+    # اللي هو كتبه بيدخل زي ما هو، ولو خالف أي مصدر مسحوب بيكسب عليه.
+    admin_edges = 0
     for hero_id, counter_ids in editorial.items():
         for counter_id in counter_ids:
-            key = (hero_id, str(counter_id))
-            if key in sources:
-                add(hero_id, str(counter_id), "editorial")
-            else:
-                editorial_only += 1
+            before = len(sources.get((hero_id, str(counter_id)), ()))
+            add(hero_id, str(counter_id), "admin")
+            if len(sources.get((hero_id, str(counter_id)), ())) > before:
+                admin_edges += 1
 
     for tags in sources.values():
         for tag in tags:
@@ -568,7 +620,7 @@ def collect_sources(
                 report["cnOfficial"] += 1
             elif tag == "hokmeta_api":
                 report["hokmetaApi"] += 1
-            elif tag == "editorial":
-                report["editorial"] += 1
-    report["editorialOnlyDropped"] = editorial_only
+            elif tag == "admin":
+                report["admin"] += 1
+    report["adminEdges"] = admin_edges
     return sources, report
