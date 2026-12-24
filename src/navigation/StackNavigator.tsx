@@ -76,7 +76,6 @@ import HeroCounterScreen from "../screens/counter/HeroCounterScreen";
 import EquipmentCounterScreen from "../screens/counter/EquipmentCounterScreen";
 import EmblemCalculatorScreen from "../screens/emblems/EmblemCalculatorScreen";
 import StoreScreen from "../screens/StoreScreen";
-import PatchArchiveScreen from "../screens/PatchArchiveScreen";
 import LiveTournamentScreen from "../screens/LiveTournamentScreen";
 import LiveTournamentNotice from "../components/shared/LiveTournamentNotice";
 import { View } from "react-native";
@@ -142,7 +141,7 @@ export default function StackNavigator() {
           <Stack.Screen
             name="Updates"
             component={UpdatesFeedScreen}
-            options={{ title: "\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a" }}
+            options={{ title: "التحديثات والباتشات" }}
           />
 
           {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
@@ -385,11 +384,6 @@ export default function StackNavigator() {
           <Stack.Screen
             name="EmblemCalculator"
             component={EmblemCalculatorScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="PatchArchive"
-            component={PatchArchiveScreen}
             options={{ headerShown: false }}
           />
           {/* صفحة الشحن بقت شاشة في الستاك: بتتفتح من صف «شحن» في «عرض المزيد». */}

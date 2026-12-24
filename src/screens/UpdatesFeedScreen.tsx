@@ -943,6 +943,10 @@ export default function UpdatesFeedScreen() {
   useEffect(() => {
     setSeasonFilter(typeof seasonParam === "string" && seasonParam ? seasonParam : null);
   }, [seasonParam]);
+
+  // المواسم في شاشة «التحديثات والباتشات»: الأحدث مفتوح افتراضيًا والباقي صفوف
+  // مقفولة بتتفتح وتتقفل بالضغط. المفتاح = رقم الموسم أو اسمه.
+  const [openSeasons, setOpenSeasons] = useState<Record<string, boolean>>({});
   const allRows = useMemo(
     () => normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
     [feedState?.data],
@@ -1055,7 +1059,18 @@ export default function UpdatesFeedScreen() {
             .join(" · ");
           return (
             <View key={`season-card-${season.season ?? index}`} style={styles.seasonCard}>
-              <View style={styles.seasonCardHead}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={title}
+                onPress={() =>
+                  setOpenSeasons((current) => {
+                    const key = String(season.season ?? index);
+                    const isOpen = current[key] ?? index === 0;
+                    return { ...current, [key]: !isOpen };
+                  })
+                }
+                style={styles.seasonCardHead}
+              >
                 <View style={styles.seasonCardTitles}>
                   <Text style={styles.seasonCardTitle}>{title}</Text>
                   {subtitle ? <Text style={styles.seasonCardSub}>{subtitle}</Text> : null}
@@ -1065,11 +1080,24 @@ export default function UpdatesFeedScreen() {
                     .filter(Boolean)
                     .join(" · ")}
                 </Text>
-              </View>
-              <View style={styles.seasonCardBody}>
-                <PatchSeasonHeroes season={season} />
-              </View>
-              <Text style={styles.patchSourceNote}>{patchSourceNote}</Text>
+                <Ionicons
+                  name={
+                    (openSeasons[String(season.season ?? index)] ?? index === 0)
+                      ? "chevron-up"
+                      : "chevron-down"
+                  }
+                  size={16}
+                  color={theme.primary}
+                />
+              </Pressable>
+              {(openSeasons[String(season.season ?? index)] ?? index === 0) ? (
+                <>
+                  <View style={styles.seasonCardBody}>
+                    <PatchSeasonHeroes season={season} />
+                  </View>
+                  <Text style={styles.patchSourceNote}>{patchSourceNote}</Text>
+                </>
+              ) : null}
             </View>
           );
         })}
