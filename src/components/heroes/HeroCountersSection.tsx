@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 
 import { Hero } from "../../store/slices/heroesSlice";
+import { relationsFor } from "../../lib/heroMatchups";
 import CollapsibleSection from "../shared/CollapsibleSection";
 import HeroAvatar from "./HeroAvatar";
 
@@ -13,15 +14,14 @@ import { AppNavigationProp } from "../../navigation/types";
 import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
-  goodAgainst: Hero["goodAgainstHeroIds"];
-  weakAgainst: Hero["weakAgainstHeroIds"];
+  // نفس حساب شاشة «كونتر الهيرو» بالحرف: اتحاد العمودين بقاعدة ±٣/±١.
+  hero: Hero;
   partnerHeroIds?: Hero["partnerHeroIds"];
   allHeroes: Hero[];
 }
 
 export default function HeroCountersSection({
-  goodAgainst,
-  weakAgainst,
+  hero,
   partnerHeroIds,
   allHeroes,
 }: Props) {
@@ -38,8 +38,9 @@ export default function HeroCountersSection({
           list.indexOf(id) === index && allHeroes.some((hero) => String(hero.id) === id),
       );
   const resolvedPartners = resolveIds(partnerHeroIds);
-  const resolvedGoodAgainst = resolveIds(goodAgainst);
-  const resolvedWeakAgainst = resolveIds(weakAgainst);
+  const relations = relationsFor(hero, allHeroes);
+  const resolvedGoodAgainst = relations.beats;
+  const resolvedWeakAgainst = relations.loses;
 
   const hasPartners = resolvedPartners.length > 0;
   const hasGoodAgainst = resolvedGoodAgainst.length > 0;
@@ -126,13 +127,19 @@ export default function HeroCountersSection({
             </Text>
 
             <View style={styles.heroesContainer}>
-              {resolvedGoodAgainst.map((heroId) => (
-                <HeroAvatar
-                  key={String(heroId)}
-                  heroId={String(heroId)}
-                  borderColor={theme.success}
-                  onPress={() => navigation.navigate("HeroDetail", { heroId: String(heroId) })}
-                />
+              {resolvedGoodAgainst.map((entry) => (
+                <View key={String(entry.hero.id)} style={styles.strengthItem}>
+                  <HeroAvatar
+                    heroId={String(entry.hero.id)}
+                    borderColor={theme.success}
+                    onPress={() =>
+                      navigation.navigate("HeroDetail", { heroId: String(entry.hero.id) })
+                    }
+                  />
+                  <Text style={[styles.strengthText, { color: theme.success }]}>
+                    {String(entry.strength)}
+                  </Text>
+                </View>
               ))}
             </View>
           </View>
@@ -168,13 +175,19 @@ export default function HeroCountersSection({
             </Text>
 
             <View style={styles.heroesContainer}>
-              {resolvedWeakAgainst.map((heroId) => (
-                <HeroAvatar
-                  key={String(heroId)}
-                  heroId={String(heroId)}
-                  borderColor={theme.error}
-                  onPress={() => navigation.navigate("HeroDetail", { heroId: String(heroId) })}
-                />
+              {resolvedWeakAgainst.map((entry) => (
+                <View key={String(entry.hero.id)} style={styles.strengthItem}>
+                  <HeroAvatar
+                    heroId={String(entry.hero.id)}
+                    borderColor={theme.error}
+                    onPress={() =>
+                      navigation.navigate("HeroDetail", { heroId: String(entry.hero.id) })
+                    }
+                  />
+                  <Text style={[styles.strengthText, { color: theme.error }]}>
+                    {String(entry.strength)}
+                  </Text>
+                </View>
               ))}
             </View>
           </View>
@@ -186,6 +199,15 @@ export default function HeroCountersSection({
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
+    strengthItem: {
+      alignItems: "center",
+    },
+
+    strengthText: {
+      ...TYPOGRAPHY.caption,
+      marginTop: 2,
+    },
+
     container: {
       paddingHorizontal: 5,
     },

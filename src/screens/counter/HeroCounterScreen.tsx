@@ -36,6 +36,7 @@ import {
   heroLane,
   heroName,
   heroRole,
+  relationsFor,
 } from "../../lib/heroMatchups";
 
 type Route = RouteProp<RootStackParamList, "HeroCounter">;
@@ -147,30 +148,16 @@ export default function HeroCounterScreen() {
     () => new Map(source.map((hero) => [String(hero.id), hero] as const)),
     [source],
   );
-  // «يغلبه» بترجع لقايمة المحرّر (hero_counter_guides.counter_hero_ids) زي ما
-  // كانت — هي الأغنى، وصفحة تفاصيل البطل بتقرا نفس القايمة فمفيش تناقض.
-  const beats = useMemo(() => {
-    const editorial = guide?.counterIds ?? [];
-    const ids = editorial.length > 0 ? editorial : idsOf(selected?.weakAgainstHeroIds);
-    return ids.map((id) => byId.get(id)).filter((hero): hero is Hero => Boolean(hero));
-  }, [selected, byId, guide]);
-
-  /**
-   * قوة العلاقة: 3 = الطرف التاني كمان حاطط البطل ده في «بيغلبه»،
-   * 1 = طرف واحد بس قالها. نفس معنى الأرقام اللي كانت بتظهر قبل كده.
-   */
-  const strengthOf = (hero: Hero): number => {
-    if (!selected) return 1;
-    const reciprocal = idsOf(hero.goodAgainstHeroIds).includes(String(selected.id));
-    return reciprocal ? 3 : 1;
-  };
-  const beaten = useMemo(
-    () =>
-      idsOf(selected?.goodAgainstHeroIds)
-        .map((id) => byId.get(id))
-        .filter((hero): hero is Hero => Boolean(hero)),
-    [selected, byId],
+  // القايمتين من نفس الحساب المشترك (relationsFor) اللي صفحة البطل بتستخدمه:
+  // البطل بيغلب X لو X حاططه في «ضعيف ضده» أو البطل حاطط X في «بيغلبه»،
+  // والقوة 3 لو الطرفين متفقين و1 لو طرف واحد.
+  const relations = useMemo(
+    () => (selected ? relationsFor(selected, source) : { beats: [], loses: [] }),
+    [selected, source],
   );
+  const beats = relations.beats;
+  const beaten = relations.loses;
+
   // الشركاء: من عمود partnerHeroIds بس (مصدره HoK Camp) — مفيش أي مصدر تاني
   // بيعدّله، والقايمة بتتعرض زي ما هي في الداتا.
   const partners = useMemo(() => {
@@ -185,7 +172,7 @@ export default function HeroCounterScreen() {
 
   const loading = !pool && heroes.length === 0;
 
-  const row = (hero: Hero, tone: "good" | "bad") => (
+  const row = (hero: Hero, tone: "good" | "bad", strength: number) => (
     <View key={`${tone}-${hero.id}`} style={styles.row}>
       <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
       <View style={styles.rowText}>
@@ -195,7 +182,7 @@ export default function HeroCounterScreen() {
         </Text>
       </View>
       <View style={styles.strengthBox}>
-        <Text style={styles.strengthValue}>{arabicDigits(strengthOf(hero))}</Text>
+        <Text style={styles.strengthValue}>{arabicDigits(strength)}</Text>
       </View>
     </View>
   );
@@ -244,7 +231,7 @@ export default function HeroCounterScreen() {
           <>
             <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
             {beats.length > 0 ? (
-              <View style={styles.card}>{beats.map((hero) => row(hero, "good"))}</View>
+              <View style={styles.card}>{beats.map((entry) => row(entry.hero, "good", entry.strength))}</View>
             ) : (
               <Text style={styles.empty}>
                 مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
@@ -253,7 +240,7 @@ export default function HeroCounterScreen() {
 
             <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
             {beaten.length > 0 ? (
-              <View style={styles.card}>{beaten.map((hero) => row(hero, "bad"))}</View>
+              <View style={styles.card}>{beaten.map((entry) => row(entry.hero, "bad", entry.strength))}</View>
             ) : (
               <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
             )}

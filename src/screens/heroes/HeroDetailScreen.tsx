@@ -7,10 +7,11 @@ import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, fetchHeroDetail } from "../../store/slices/heroesSlice";
+import { fetchMatchupHeroes } from "../../lib/heroMatchups";
+import type { Hero } from "../../store/slices/heroesSlice";
 import { isHeroDetailStale } from "../../lib/heroDetailFreshness";
 import { RootStackParamList } from "../../navigation/types";
 import { useTheme } from "../../context/ThemeContext";
-import { supabase } from "../../lib/supabaseClient";
 import useUiStrings from "../../hooks/useUiStrings";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
@@ -127,22 +128,14 @@ export default function HeroDetailScreen() {
 
   useEffect(() => {
     let alive = true;
-    setEditorCounters(null);
-    void (async () => {
-      const { data } = await supabase
-        .from("hero_counter_guides")
-        .select("counter_hero_ids,is_visible")
-        .eq("hero_id", String(heroId))
-        .maybeSingle();
-      if (!alive) return;
-      const row = data as { counter_hero_ids?: string[] | null; is_visible?: boolean } | null;
-      if (!row || row.is_visible === false || !Array.isArray(row.counter_hero_ids)) return;
-      setEditorCounters(row.counter_hero_ids.map((id) => String(id)));
-    })();
+    void fetchMatchupHeroes().then((list) => {
+      if (alive && list.length > 0) setMatchupHeroes(list);
+    });
     return () => {
       alive = false;
     };
-  }, [heroId]);
+  }, []);
+
 
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;
@@ -161,9 +154,11 @@ export default function HeroDetailScreen() {
   // وكان بيسحب اللمسة من زرار الرجوع اللي بيظهر بعد السكرول — فالزرار كان
   // بيبان ومش بيعمل حاجة. بنقفل اللمس على الطبقة المخفية، والعكس بالعكس.
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  // «بيغلبه» في صفحة البطل من نفس مصدر شاشة «كونتر الهيرو»:
-  // hero_counter_guides.counter_hero_ids (قايمة المحرّر المستعادة).
-  const [editorCounters, setEditorCounters] = useState<string[] | null>(null);
+
+  // قايمة المواجهات الكاملة: نفس الدالة اللي شاشة «كونتر الهيرو» بتستخدمها،
+  // عشان القايمتين والأرقام يبقوا متطابقين (قايمة المتجر ممكن تكون ناقصة
+  // أو من غير أعمدة المواجهات).
+  const [matchupHeroes, setMatchupHeroes] = useState<Hero[] | null>(null);
 
   const handleVideoPress = (videoId: string) => {
     const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
@@ -423,14 +418,9 @@ export default function HeroDetailScreen() {
                   اللعب» جوه HeroStoryAndGuide، فكانوا مكررين. المضادات
                   وملاحظات المواجهة فضلوا زي ما هم. */}
               <HeroCountersSection
-                goodAgainst={hero.goodAgainstHeroIds}
-                weakAgainst={
-                  editorCounters && editorCounters.length > 0
-                    ? editorCounters
-                    : hero.weakAgainstHeroIds
-                }
+                hero={hero}
                 partnerHeroIds={hero.partnerHeroIds}
-                allHeroes={allHeroes}
+                allHeroes={matchupHeroes ?? allHeroes}
               />
             </>
           )}
