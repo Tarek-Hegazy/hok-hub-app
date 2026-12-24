@@ -8,7 +8,8 @@ import { Hero, fetchHeroes, seedHeroesFromCache } from "../../store/slices/heroe
 import { CACHE_KEYS, readCache } from "../../lib/offlineCache";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
-import FilterControls, { FilterConfig } from "../../components/shared/FilterControls";
+import FilterControls from "../../components/shared/FilterControls";
+import FilterSheetButton from "../../components/shared/FilterSheetButton";
 import HeroListRow from "../../components/heroes/HeroListRow";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { AppNavigationProp } from "../../navigation/types";
@@ -369,25 +370,7 @@ export default function HeroesListScreen() {
     }
   }, [dispatch]);
 
-  const filterConfigs: FilterConfig[] = [
-    {
-      placeholder: "الدور",
-      items: [{ label: "كل الأدوار", value: null }, ...roles.map((r) => ({ label: r, value: r }))],
-      selectedValue: selectedRole,
-      onValueChange: (value: string | null) => setSelectedRole(value),
-      modalTitle: "تصفية حسب الدور",
-      // نفس نمط شاشة المعدات: أيقونة فلتر + تأكيد/إعادة ضبط في الشيت.
-      showFilterIcon: true,
-    },
-    {
-      placeholder: "المسار",
-      items: [{ label: "كل المسارات", value: null }, ...lanes.map((l) => ({ label: l, value: l }))],
-      selectedValue: selectedLane,
-      onValueChange: (value: string | null) => setSelectedLane(value),
-      modalTitle: "تصفية حسب المسار",
-      showFilterIcon: true,
-    },
-  ];
+
 
   if (allHeroes.length === 0) {
     return (
@@ -439,19 +422,45 @@ export default function HeroesListScreen() {
         }}
         onCancel={() => setVotingDialog(null)}
       />
-      <FilterControls
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        filters={filterConfigs}
-        onClear={() => {
-          setSearchQuery("");
-          setSelectedRole(null);
-          setSelectedLane(null);
-          setSelectedTier(null);
-        }}
-        alwaysVisible
-        compact
-      />
+      {/* صف واحد: البحث + زرار «فلترة» اللي بيفتح شيت بالأدوار والمسارات.
+          الفلاتر القديمة (كل الأدوار / كل المسارات / زر المسح) اتشالت. */}
+      <View style={styles.searchRow}>
+        <View style={styles.searchField}>
+          <FilterControls
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            filters={[]}
+            alwaysVisible
+            showClearButton={false}
+            compact
+          />
+        </View>
+        <FilterSheetButton
+          groups={[
+            {
+              key: "role",
+              label: "الأدوار",
+              options: [
+                { value: null, label: "كل الأدوار" },
+                ...roles.map((r) => ({ value: r, label: r })),
+              ],
+            },
+            {
+              key: "lane",
+              label: "المسارات",
+              options: [
+                { value: null, label: "كل المسارات" },
+                ...lanes.map((l) => ({ value: l, label: l })),
+              ],
+            },
+          ]}
+          values={{ role: selectedRole, lane: selectedLane }}
+          onChange={(key, value) => {
+            if (key === "role") setSelectedRole(value);
+            if (key === "lane") setSelectedLane(value);
+          }}
+        />
+      </View>
       <View style={styles.tierRow}>
         <View style={{ flex: 1 }}>
           <TierFilter tiers={tiers} selectedTier={selectedTier} onSelect={setSelectedTier} />
@@ -613,6 +622,15 @@ const createStyles = (theme: ThemeColors) =>
 
     // صف الفلاتر: التييرات على اليمين ملزوقة في نفس مارجن حقل البحث (15)،
     // وأيقونة العرض على الشمال على نفس المارجن، والفراغ بينهم في النص.
+    searchRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 15,
+      marginTop: 5,
+    },
+    // بنلغي هوامش البحث الداخلية عشان الصف هو اللي يظبط المسافات.
+    searchField: { flex: 1, marginHorizontal: -15, marginTop: -5 },
     tierRow: {
       flexDirection: "row-reverse",
       alignItems: "center",

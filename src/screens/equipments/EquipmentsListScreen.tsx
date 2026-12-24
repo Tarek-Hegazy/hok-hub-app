@@ -7,7 +7,7 @@ import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. است
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls from "../../components/shared/FilterControls";
-import CustomPicker from "../../components/shared/CustomPicker";
+import FilterSheetButton from "../../components/shared/FilterSheetButton";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -167,26 +167,30 @@ export default function EquipmentsListScreen() {
   }
   const HeaderSection = (
     <View style={styles.stickySection}>
-      <FilterControls
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        filters={[]}
-        alwaysVisible
-        showClearButton={false}
-      />
-
-      {/* زرار تصفية واحد بيفتح بوتوم شيت بالأنواع — نفس نمط تصفية الأبطال. */}
-      <View style={styles.filterRow}>
-        <CustomPicker
-          placeholder="كل الأنواع"
-          items={[
-            { label: "كل الأنواع", value: null },
-            ...categories.map((category) => ({ label: category, value: category as string })),
+      {/* صف واحد: البحث + زرار «فلترة» اللي بيفتح شيت بالأنواع. */}
+      <View style={styles.searchRow}>
+        <View style={styles.searchField}>
+          <FilterControls
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            filters={[]}
+            alwaysVisible
+            showClearButton={false}
+          />
+        </View>
+        <FilterSheetButton
+          groups={[
+            {
+              key: "category",
+              label: "الأنواع",
+              options: [
+                { value: null, label: "كل الأنواع" },
+                ...categories.map((category) => ({ value: category as string, label: category })),
+              ],
+            },
           ]}
-          selectedValue={selectedCategory}
-          onValueChange={setSelectedCategory}
-          modalTitle="تصفية المعدات حسب النوع"
-          showFilterIcon
+          values={{ category: selectedCategory }}
+          onChange={(_key, value) => setSelectedCategory(value)}
         />
       </View>
 
@@ -365,6 +369,14 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 14,
       color: theme.barActive,
     },
+    searchRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 15,
+      marginTop: 12,
+    },
+    searchField: { flex: 1, marginHorizontal: -15, marginTop: -12 },
     filterRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
