@@ -155,8 +155,10 @@ export default function HeroCounterScreen() {
     () => (selected ? relationsFor(selected, source) : { beats: [], loses: [] }),
     [selected, source],
   );
-  const beats = relations.beats;
-  const beaten = relations.loses;
+  // التسمية بالمعنى: «يغلبه» = اللي بيغلبوه (relations.loses)،
+  // و«البطل يغلب» = اللي هو بيغلبهم (relations.beats).
+  const beats = relations.loses;
+  const beaten = relations.beats;
 
   // الشركاء: من عمود partnerHeroIds بس (مصدره HoK Camp) — مفيش أي مصدر تاني
   // بيعدّله، والقايمة بتتعرض زي ما هي في الداتا.
