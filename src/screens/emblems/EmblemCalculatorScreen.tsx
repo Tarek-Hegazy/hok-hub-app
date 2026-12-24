@@ -466,8 +466,8 @@ export default function EmblemCalculatorScreen() {
           <View style={styles.card}>
             {[...activeTotals.entries()].map(([name, stat]) => (
               <View key={name} style={styles.totalRow}>
-                <Text style={styles.totalValue}>{formatStat(stat)}</Text>
                 <Text style={styles.totalName}>{name}</Text>
+                <Text style={styles.totalValue}>{formatStat(stat)}</Text>
               </View>
             ))}
             {emblem ? (
@@ -759,7 +759,11 @@ const createStyles = (theme: ThemeColors) =>
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.body,
       color: theme.textPrimary,
-      writingDirection: "rtl",
+      writingDirection: "ltr",
+      textAlign: "left",
+      // عرض ثابت + أرقام بعرض واحد = العمود متراصّ عموديًا.
+      minWidth: 76,
+      fontVariant: ["tabular-nums"],
     },
     sourceLine: {
       fontFamily: APP_FONT.regular,
