@@ -64,7 +64,7 @@ const TOOLS: ToolCard[] = [
   },
   {
     key: "sim",
-    title: "محاكاة البيلد",
+    title: "محاكي البيلد",
     subtitle: "اختر بطل ومعدات تعرف تأثيرها عليه.",
     route: "BuildSimulator",
   },
