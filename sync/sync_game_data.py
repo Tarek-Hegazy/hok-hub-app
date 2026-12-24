@@ -613,6 +613,34 @@ def build_match_plan(
     return plan
 
 
+def stat_signature(value: Any) -> Optional[str]:
+    """بصمة إحصاءات الصف — للمقارنة بين صفين مش للتخزين."""
+    if not value:
+        return None
+    if isinstance(value, list):
+        parts = []
+        for item in value:
+            if isinstance(item, dict):
+                name = item.get("name")
+                if isinstance(name, dict):
+                    name = name.get("en") or name.get("ar")
+                parts.append(f"{norm_name(str(name))}={item.get('value')}")
+            else:
+                parts.append(str(item).strip())
+        return "|".join(sorted(p for p in parts if p)) or None
+    return norm_name(str(value)) or None
+
+
+def icon_key(url: Optional[str]) -> Optional[str]:
+    """اسم أيقونة الصف من غير امتداد ولا هاش المحتوى (`1721-3fa9c1de.webp`)."""
+    if not url:
+        return None
+    name = str(url).split("?")[0].rsplit("/", 1)[-1]
+    name = name.rsplit(".", 1)[0].lower()
+    name = re.sub(r"-[0-9a-f]{8}$", "", name)
+    return name or None
+
+
 def merge_localized(current: Any, english: Optional[str]) -> Optional[Dict[str, str]]:
     """بيملا `en` بس لو فاضي، وبيحتفظ بالعربي اللي موجود."""
     if not english:
@@ -738,6 +766,60 @@ class Sync:
             "hiddenNow": hidden_now,
             "hidden": sorted(already_hidden | set(hidden_now)),
         }
+
+    def guard_duplicates(
+        self, table: str, kind: str, rows: List[Dict[str, Any]], icon_col: str, stats_col: str
+    ) -> Dict[str, Any]:
+        """حارس التكرار: نفس المعدة/الأركانا مرتين = واحدة ظاهرة بس.
+
+        الإشارة القوية هي الأيقونة + الإحصاءات: اللعبة بتدي نفس المعدة نفس
+        الأيقونة ونفس الأرقام حتى لو غيّرت اسمها أو رجّعت id جديد، وده بالظبط
+        شكل التكرار اللي بيتسلل من المصدر. الاسم المطابق لوحده تكرار برضه.
+        الإحصاءات لوحدها مش إشارة — أحذية كتير بتشترك في نفس السطر.
+
+        بيخفي الأحدث (تاريخ الإنشاء الأكبر) وبيسيب الأقدم، ومابيحذفش حاجة.
+        """
+        def prepared(row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            if not row.get("is_visible"):
+                return None
+            return {
+                "id": row["id"],
+                "name": norm_name(((row.get("name") or {}) or {}).get("en") or ""),
+                "icon": icon_key(row.get(icon_col)),
+                "stats": stat_signature(row.get(stats_col)),
+                "created": str(row.get("created_at") or "9999"),
+            }
+
+        pool = [p for p in (prepared(r) for r in rows) if p]
+        groups: Dict[tuple, List[Dict[str, Any]]] = {}
+        for row in pool:
+            if row["icon"] and row["stats"]:
+                groups.setdefault(("icon+stats", row["icon"], row["stats"]), []).append(row)
+            if row["name"]:
+                groups.setdefault(("name", row["name"]), []).append(row)
+
+        findings: List[Dict[str, Any]] = []
+        already_hidden: set = set()
+        for key, members in groups.items():
+            if len(members) < 2:
+                continue
+            members.sort(key=lambda r: (r["created"], r["id"]))
+            keep = members[0]
+            for dup in members[1:]:
+                if dup["id"] in already_hidden:
+                    continue
+                already_hidden.add(dup["id"])
+                self.update_row(table, dup["id"], {"is_visible": False})
+                findings.append(
+                    {
+                        "kept": keep["id"],
+                        "hidden": dup["id"],
+                        "why": "same name" if key[0] == "name" else "same icon + same stats",
+                        "icon": dup["icon"],
+                        "stats": dup["stats"],
+                    }
+                )
+        return {"checked": len(pool), "found": findings, "hiddenNow": [f["hidden"] for f in findings] if self.apply else []}
 
     # -- المعدات -----------------------------------------------------------
     def sync_items(
@@ -902,6 +984,9 @@ class Sync:
         for entry in updates:
             self.update_row("equipment", entry["id"], entry["changes"])
         self.insert_rows("equipment", inserts)
+        duplicates = self.guard_duplicates(
+            "equipment", "items", db_rows + inserts, "image_url", "attributes"
+        )
 
         matched = len(claimed)
         unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
@@ -924,6 +1009,7 @@ class Sync:
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
             "stale": stale,
+            "duplicates": duplicates,
         }
 
     # -- الأركانا ----------------------------------------------------------
@@ -1046,6 +1132,9 @@ class Sync:
         for entry in updates:
             self.update_row("talents", entry["id"], entry["changes"])
         self.insert_rows("talents", inserts)
+        duplicates = self.guard_duplicates(
+            "talents", "arcana", db_rows + inserts, "icon_url", "benefits"
+        )
 
         unmatched_db = [
             r["id"]
@@ -1070,6 +1159,7 @@ class Sync:
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
             "stale": stale,
+            "duplicates": duplicates,
         }
 
     def _learn_arcana_colors(
@@ -1201,6 +1291,9 @@ class Sync:
         for entry in updates:
             self.update_row("spells", entry["id"], entry["changes"])
         self.insert_rows("spells", inserts)
+        duplicates = self.guard_duplicates(
+            "spells", "spells", db_rows + inserts, "image_url", "description"
+        )
 
         unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
         stale = self.hide_stale(
@@ -1222,6 +1315,7 @@ class Sync:
             "needsTranslation": needs_translation,
             "inDbNotInSource": unmatched_db,
             "stale": stale,
+            "duplicates": duplicates,
         }
 
     # -- أسماء الوصفة -------------------------------------------------------
@@ -1369,6 +1463,9 @@ def main() -> int:
         stale = result.pop("stale", None)
         if stale:
             details.setdefault("stale", {})[name] = stale
+        duplicates = result.pop("duplicates", None)
+        if duplicates:
+            details.setdefault("duplicates", {})[name] = duplicates
         details["sources"][name] = result
         found += result["sourceCount"]
         added += result["added"]
@@ -1393,6 +1490,10 @@ def main() -> int:
             print(f"  ⚠️ اتخفت (غايب عن المصدر في تشغيلين ورا بعض): {stale['hiddenNow']}")
         elif stale and stale["grace"]:
             print(f"  غايب عن المصدر (أول تشغيل — فترة سماح): {stale['grace']}")
+        if duplicates and duplicates["found"]:
+            print(f"  ⚠️ تكرار: {len(duplicates['found'])} — " + ", ".join(
+                f"{f['hidden']} (زي {f['kept']})" for f in duplicates["found"][:6]
+            ))
         if pending:
             print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
 
