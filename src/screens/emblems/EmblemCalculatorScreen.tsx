@@ -23,6 +23,7 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
+import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import CustomPicker from "../../components/shared/CustomPicker";
 import ArcanaPickerModal from "../../components/shared/ArcanaPickerModal";
 import SectionHead from "../../components/shared/SectionHead";
@@ -116,6 +117,8 @@ export default function EmblemCalculatorScreen() {
   const setPage = side === "a" ? setPageA : setPageB;
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  // وضع العرض المضغوط لقطع الأركانا (صور بس + العدد على الصورة).
+  const [compact, setCompact] = useState(false);
 
   const usedPieces = useMemo(
     () => Object.values(page.picks).reduce((sum, count) => sum + count, 0),
@@ -234,19 +237,33 @@ export default function EmblemCalculatorScreen() {
   const emblem = page.emblemId ? emblemById.get(page.emblemId) : null;
   const activeTotals = side === "a" ? totalsA : totalsB;
 
+  /** القطع المختارة في الصفحة الحالية، بترتيب اللون. */
+  const pickedTalents = useMemo(
+    () =>
+      Object.keys(page.picks)
+        .map((id) => arcanaById.get(id))
+        .filter((talent): talent is Talent => Boolean(talent) && (page.picks[String(talent?.id)] ?? 0) > 0),
+    [page.picks, arcanaById],
+  );
+
   const stepper = (talent: Talent) => {
     const id = String(talent.id);
     const count = page.picks[id] ?? 0;
+    // الحد لكل لون: لما اللون يوصل 10، زرار + بتاع كل أركانا في اللون ده يتقفل.
+    const colorKey = (talent.arcana_color ?? "") as "red" | "blue" | "green" | "";
+    const atCap = colorKey ? usedByColor[colorKey] >= PER_COLOR_CAP : false;
     return (
       <View key={id} style={styles.row}>
         <View style={styles.stepper}>
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={`زيادة ${localizedText(talent.name, "")}`}
-            style={styles.stepButton}
+            accessibilityState={{ disabled: atCap }}
+            disabled={atCap}
+            style={[styles.stepButton, atCap && styles.stepButtonDisabled]}
             onPress={() => changePiece(id, 1)}
           >
-            <Ionicons name="add" size={15} color={theme.primary} />
+            <Ionicons name="add" size={15} color={atCap ? theme.textMuted : theme.primary} />
           </TouchableOpacity>
           <Text style={styles.stepCount}>{arabicDigits(count)}</Text>
           <TouchableOpacity
@@ -265,6 +282,42 @@ export default function EmblemCalculatorScreen() {
           <Text style={styles.rowMeta} numberOfLines={2}>
             {`${COLOR_LABEL[talent.arcana_color ?? ""] ?? ""} · ${localizedText(talent.benefits, "")}`}
           </Text>
+        </View>
+        {/* صورة الأركانا جنب اسمها — يشوف اختار إيه من غير ما يحفظ أسامي. */}
+        <ImageWithFallback uri={talent.icon_url} style={styles.rowIcon} />
+      </View>
+    );
+  };
+
+  /** وضع مضغوط: صور بس وعدد كل واحدة على الصورة، من غير أي تفاصيل. */
+  const compactTile = (talent: Talent) => {
+    const id = String(talent.id);
+    const count = page.picks[id] ?? 0;
+    const colorKey = (talent.arcana_color ?? "") as "red" | "blue" | "green" | "";
+    const atCap = colorKey ? usedByColor[colorKey] >= PER_COLOR_CAP : false;
+    return (
+      <View key={id} style={styles.compactCell}>
+        <ImageWithFallback uri={talent.icon_url} style={styles.compactIcon} />
+        <View style={styles.compactBadge}>
+          <Text style={styles.compactBadgeText}>{arabicDigits(count)}</Text>
+        </View>
+        <View style={styles.compactStepper}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`زيادة ${localizedText(talent.name, "")}`}
+            accessibilityState={{ disabled: atCap }}
+            disabled={atCap}
+            onPress={() => changePiece(id, 1)}
+          >
+            <Ionicons name="add" size={13} color={atCap ? theme.textMuted : theme.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`تقليل ${localizedText(talent.name, "")}`}
+            onPress={() => changePiece(id, -1)}
+          >
+            <Ionicons name="remove" size={13} color={theme.textSecondary} />
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -354,14 +407,46 @@ export default function EmblemCalculatorScreen() {
           ) : null,
         )}
 
-        <SectionHead title="قطع الأركانا" />
-        {Object.keys(page.picks).length > 0 ? (
-          <View style={styles.card}>
-            {Object.keys(page.picks)
-              .map((id) => arcanaById.get(id))
-              .filter((talent): talent is Talent => Boolean(talent))
-              .map(stepper)}
-          </View>
+        <View style={styles.piecesHead}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={compact ? "اعرض التفاصيل" : "اعرض مضغوط"}
+            onPress={() => setCompact((current) => !current)}
+            style={[styles.modeChip, compact && { backgroundColor: theme.selectedFill, borderColor: theme.primary }]}
+          >
+            <Ionicons
+              name={compact ? "list-outline" : "grid-outline"}
+              size={13}
+              color={compact ? theme.onSelectedFill : theme.textSecondary}
+            />
+            <Text style={[styles.modeChipText, compact && { color: theme.onSelectedFill }]}>
+              {compact ? "تفاصيل" : "مضغوط"}
+            </Text>
+          </TouchableOpacity>
+          <SectionHead title="قطع الأركانا" />
+        </View>
+        {pickedTalents.length > 0 ? (
+          compact ? (
+            <View style={styles.compactWrap}>{pickedTalents.map(compactTile)}</View>
+          ) : (
+            (["red", "blue", "green"] as const).map((color) => {
+              const group = pickedTalents.filter((talent) => talent.arcana_color === color);
+              if (group.length === 0) return null;
+              return (
+                <View key={color} style={styles.colorGroup}>
+                  <View style={styles.colorGroupHead}>
+                    <Text style={styles.colorGroupCount}>
+                      {`${arabicDigits(usedByColor[color])} من ${arabicDigits(PER_COLOR_CAP)}`}
+                    </Text>
+                    <Text style={styles.colorGroupTitle}>
+                      {color === "red" ? "أحمر" : color === "blue" ? "أزرق" : "أخضر"}
+                    </Text>
+                  </View>
+                  <View style={styles.card}>{group.map(stepper)}</View>
+                </View>
+              );
+            })
+          )
         ) : (
           <Text style={styles.empty}>مفيش قطع لسه — ضيف أركانا من تحت.</Text>
         )}
@@ -579,6 +664,62 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 2,
       lineHeight: 16,
     },
+    rowIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    stepButtonDisabled: { opacity: 0.4 },
+    piecesHead: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+    modeChip: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: SPACING.sm + 2,
+      minHeight: 30,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+    },
+    modeChipText: { fontFamily: APP_FONT.medium, fontSize: 11, color: theme.textSecondary, writingDirection: "rtl" },
+    colorGroup: { marginBottom: SPACING.sm },
+    colorGroupHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: 2,
+      marginBottom: 4,
+    },
+    colorGroupTitle: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textPrimary, writingDirection: "rtl" },
+    colorGroupCount: { fontFamily: APP_FONT.medium, fontSize: TYPE.caption, color: theme.textSecondary, writingDirection: "rtl" },
+    compactWrap: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm },
+    compactCell: { alignItems: "center", width: 56 },
+    compactIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: RADIUS.sm,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    compactBadge: {
+      position: "absolute",
+      top: -4,
+      left: -4,
+      minWidth: 18,
+      height: 18,
+      paddingHorizontal: 3,
+      borderRadius: 9,
+      backgroundColor: theme.selectedFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    compactBadgeText: { fontFamily: APP_FONT.bold, fontSize: 10, color: theme.onSelectedFill },
+    compactStepper: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 2 },
     stepper: { flexDirection: "row-reverse", alignItems: "center", gap: 4 },
     stepButton: {
       width: 36,
