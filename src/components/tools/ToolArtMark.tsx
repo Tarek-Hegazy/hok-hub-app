@@ -14,6 +14,7 @@
 
 import React, { memo } from "react";
 import { StyleSheet, View } from "react-native";
+import { Image } from "expo-image";
 import Svg, {
   Circle,
   Defs,
@@ -44,6 +45,21 @@ function ToolArtMark({ tool }: Props) {
   const goldMid = theme.primaryFill;
   const ground = theme.surface;
   const groundTop = theme.surfaceElevated;
+
+  // محاكي البيلد: صورة مركّبة من فن اللعبة نفسه (بورتريه + أيقونات معدات +
+  // أعمدة إحصائية) على أرضية داكنة، مش أيقونة خط على لوح فاضي.
+  if (tool === "sim") {
+    return (
+      <View style={styles.frame}>
+        <Image
+          source={require("../../../assets/images/tools/sim.png")}
+          style={styles.photo}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.frame}>
@@ -94,51 +110,6 @@ function ToolArtMark({ tool }: Props) {
 
         {/* لمعة قطرية من فوق */}
         <Path d="M0 0 L58 0 L22 100 L0 100 Z" fill="url(#sheen)" />
-
-        {tool === "sim" ? (
-          <G>
-            {/* بليتة سداسية بعمق: حد خارجي + جسم + حد داخلي + لمعة */}
-            <Path
-              d="M50 16 L76 31 L76 61 L50 76 L24 61 L24 31 Z"
-              fill={goldMid}
-              fillOpacity="0.18"
-            />
-            <Path
-              d="M50 19 L73 32.5 L73 59.5 L50 73 L27 59.5 L27 32.5 Z"
-              fill="none"
-              stroke="url(#plate)"
-              strokeWidth="2.4"
-              strokeLinejoin="round"
-            />
-            <Path
-              d="M50 24 L69 35 L69 57 L50 68 L31 57 L31 35 Z"
-              fill="none"
-              stroke={gold}
-              strokeOpacity="0.35"
-              strokeWidth="0.8"
-              strokeLinejoin="round"
-            />
-            {/* أعمدة إحصائية صاعدة جوه البليتة */}
-            <Rect x="36" y="52" width="7" height="12" rx="2" fill="url(#goldBar)" fillOpacity="0.65" />
-            <Rect x="46" y="44" width="7" height="20" rx="2" fill="url(#goldBar)" fillOpacity="0.85" />
-            <Rect x="56" y="34" width="7" height="30" rx="2" fill="url(#goldBar)" />
-            {/* سهم صعود فوق الأعمدة */}
-            <Path
-              d="M34 46 L47 36 L54 41 L65 29"
-              fill="none"
-              stroke={gold}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <Circle cx="65" cy="29" r="2.4" fill={gold} />
-            {/* خانتين معدات صغيرين على الحافة = «معدات» */}
-            <Rect x="15" y="72" width="12" height="12" rx="3" fill={ground} stroke={goldMid} strokeWidth="1.2" />
-            <Rect x="73" y="72" width="12" height="12" rx="3" fill={ground} stroke={goldMid} strokeWidth="1.2" />
-            <Path d="M18 78 L24 78" stroke={gold} strokeOpacity="0.7" strokeWidth="1.2" />
-            <Path d="M76 78 L82 78" stroke={gold} strokeOpacity="0.7" strokeWidth="1.2" />
-          </G>
-        ) : null}
 
         {tool === "hero" ? (
           <G>
@@ -244,6 +215,7 @@ function ToolArtMark({ tool }: Props) {
 
 const styles = StyleSheet.create({
   frame: { width: "100%", aspectRatio: 1, overflow: "hidden" },
+  photo: { width: "100%", height: "100%" },
 });
 
 export default memo(ToolArtMark);
