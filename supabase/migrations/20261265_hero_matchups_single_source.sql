@@ -31,3 +31,24 @@ where g.hero_id = h.id
   and coalesce(array_length(g.counter_hero_ids, 1), 0) > 0
   and coalesce(array_length(h."weakAgainstHeroIds", 1), 0) = 0
   and coalesce(array_length(h."goodAgainstHeroIds", 1), 0) = 0;
+
+-- القايمة اللي المحرّر كتبها بتتحفظ في أرشيف قبل ما تتشال، عشان الرجوع يبقى
+-- ممكن من غير ما نعيد البحث.
+create table if not exists public.hero_counter_guides_archive (
+  hero_id text primary key,
+  counter_hero_ids text[],
+  archived_at timestamptz not null default now(),
+  why text
+);
+
+insert into public.hero_counter_guides_archive (hero_id, counter_hero_ids, why)
+select hero_id, counter_hero_ids,
+       'اتشالت من العرض 2026-12-24: كانت بتتناقض مع مصدر المواجهات (heroes.goodAgainstHeroIds/weakAgainstHeroIds)'
+from public.hero_counter_guides
+where coalesce(array_length(counter_hero_ids, 1), 0) > 0
+on conflict (hero_id) do nothing;
+
+-- التطبيق الحالي بيرجع للمحرّك لما القايمة تكون فاضية، فالنسخة اللي على
+-- التليفون بقت متسقة فورًا من غير ما تستنى تحديث.
+update public.hero_counter_guides set counter_hero_ids = null
+where coalesce(array_length(counter_hero_ids, 1), 0) > 0;
