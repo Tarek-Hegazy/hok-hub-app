@@ -236,7 +236,7 @@ export default function EquipmentsListScreen() {
               adjustsFontSizeToFit
               minimumFontScale={0.85}
             >
-              {getArabicName(item.name)}
+              {getArabicName(item.name) || getEnglishName(item.name)}
             </Text>
             {item.cost != null ? (
               <View style={styles.costRow}>

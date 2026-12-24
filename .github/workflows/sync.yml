@@ -75,3 +75,34 @@ jobs:
           done
           echo "السحب فشل في المحاولتين"
           exit 1
+
+  # المعدات والأركانا والتعويذات: مصدر مختلف عن Camp (Camp ماعندهوش غير
+  # الأبطال)، فبيشتغل في job منفصل — فشل واحد فيهم مايوقفش التاني.
+  game-data:
+    name: Game data → Supabase (items · arcana · spells)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install sync dependencies
+        run: pip install -r sync/requirements.txt
+
+      - name: Run game data sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == 'check' && 'check' || 'force-now') || 'schedule' }}
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "check" ]; then
+            python sync/sync_game_data.py --check
+          else
+            python sync/sync_game_data.py
+          fi

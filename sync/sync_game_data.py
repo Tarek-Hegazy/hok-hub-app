@@ -1,0 +1,1052 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+سحب المعدات والأركانا والتعويذات إلى Supabase — نفس فكرة سحب الأبطال
+(`sync_hok_to_supabase.py`)، بس للمصادر اللي بتغطي التلات فئات دي.
+
+المشكلة اللي بيحلها: جداول `equipment` و `talents` (الأركانا) و `spells`
+بتتقرا من التطبيق بشكل ديناميكي (loadVersionedDataset)، لكن مفيش حاجة بتكتب
+فيها. أي معدة جديدة في اللعبة كانت محتاجة إدخال يدوي، والأسماء القديمة كانت
+بتفضل زي ما هي بعد ما اللعبة تغيّرها.
+
+المصادر (كلها اتأكدت حيّة وقت الكتابة، والتفاصيل في `sync/README.md`):
+
+  المعدات    https://hokmeta.com/api/items.json      (JSON عالمي، أسماء إنجليزي،
+                                                      أيقونات من CDN كامب الرسمي)
+  الأركانا   https://hokmeta.com/arcana/             (30 أركانا لفل 5، أسماء
+                                                      إنجليزي، أيقونات Symbol من
+                                                      res.sgameglobal.com)
+  التعويذات  https://hub-game.com/hok/en/spells      (11 تعويذة، أسماء إنجليزي)
+
+قوائم المراقبة الرسمية (pvp.qq.com — بيانات السيرفر الرسمي) بتتقري كمان، بس
+**للكشف فقط**: أي id جديد فيها ولسه مش في المصدر العالمي بيتسجل في
+`sync_runs.details` كـ pending، ومابيتكتبش في أي عمود بيظهر للمستخدم — عشان
+مايبقاش فيه أسماء صيني في تطبيق عربي.
+
+قواعد الكتابة (مهمة):
+  - upsert بـ `source_id` (id اللعبة الرقمي، ثابت عبر إعادة التسمية).
+  - الأعمدة التحريرية (الاسم العربي، القصة، النصايح، مين بيقابل مين،
+    is_visible، recipe...) مابتتلمسش أبدًا. السحب بيملا اللي فاضي بس.
+  - إعادة التشغيل = صفر كتابة: لو بصمة المصدر (`source_hash`) مطابقة،
+    الصف بيتخطى من غير أي UPDATE، فـ updated_at مابيتحركش والبصمة اللي
+    التطبيق بيقراها مابتتغيرش.
+  - مفيش DELETE نهائيًا. الصفوف اللي اختفت من المصدر بتتسجل بس.
+
+الاستخدام:
+    python sync/sync_game_data.py            # سحب فعلي
+    python sync/sync_game_data.py --check    # فحص بس + تسجيل في sync_runs
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from supabase import create_client
+
+UA = "HokHub-Sync/1.0 (+https://github.com/Tarek-Hegazy/hok-hub-app)"
+TIMEOUT = 60
+RETRIES = 3
+
+ITEMS_URL = "https://hokmeta.com/api/items.json"
+ARCANA_URL = "https://hokmeta.com/arcana/"
+SPELLS_URL = "https://hub-game.com/hok/en/spells"
+
+# قوائم المراقبة الرسمية — كشف بس (مصدر السيرفر الرسمي، أسماء صيني)
+WATCH_ITEMS_URL = "https://pvp.qq.com/web201605/js/item.json"
+WATCH_ARCANA_URL = "https://pvp.qq.com/web201605/js/ming.json"
+WATCH_SPELLS_URL = "https://pvp.qq.com/web201605/js/summoner.json"
+
+# الأيقونات: نفس الـCDN الرسمي اللي الأبطال بيجيبوا منه صورهم.
+ITEM_ICON = "https://camp.honorofkings.com/social/game/BattleEquip/{}.png"
+ARCANA_ICON = "https://res.sgameglobal.com/social/game/Symbol/{}.png"
+# مفيش CDN رسمي لأيقونات التعويذات (اتجربت مسارات sgameglobal و camp ورجّعت 404).
+SPELL_ICON = "https://hub-game.com/hok/images/summoners/{}.webp"
+
+# نوع المعدة في المصدر ← فئة التطبيق. القيم دي بتتعلم من الصفوف المطابقة
+# الموجودة أصلًا في القاعدة (أغلبية)، والدول دي احتياطي لو مفيش صفوف كفاية.
+TYPE_CATEGORY_FALLBACK = {
+    "Attack": ("Physical Attack", "هجوم جسدي"),
+    "Magic": ("Magic", "سحري"),
+    "Defense": ("Physical Defense", "دفاع جسدي"),
+    "Movement": ("Movement", "حركة"),
+    "Jungle": ("Jungle", "أدغال"),
+}
+
+CONNECTOR_WORDS = {"of", "the", "and", "a", "an", "s"}
+
+
+# --------------------------------------------------------------------------
+# شبكة
+# --------------------------------------------------------------------------
+def http_get(url: str) -> str:
+    """GET نصّي بمحاولات — المصادر المجتمعية بترجع 5xx أحيانًا."""
+    last: Optional[Exception] = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            request = Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urlopen(request, timeout=TIMEOUT) as response:
+                return response.read().decode("utf-8", "replace")
+        except (HTTPError, URLError, TimeoutError) as exc:
+            last = exc
+            if attempt < RETRIES:
+                time.sleep(2 * attempt)
+    raise RuntimeError(f"تعذر جلب {url}: {last}")
+
+
+def http_get_json(url: str) -> Any:
+    return json.loads(http_get(url))
+
+
+# --------------------------------------------------------------------------
+# أدوات نص
+# --------------------------------------------------------------------------
+def norm_name(value: Optional[str]) -> str:
+    return re.sub(r"[^a-z0-9]+", "", (value or "").lower())
+
+
+def tokens(value: Optional[str]) -> set:
+    raw = re.findall(r"[a-z0-9]+", (value or "").lower())
+    return {word for word in raw if word not in CONNECTOR_WORDS}
+
+
+def slugify(value: str) -> str:
+    # الفاصلة العليا بتتشال قبل أي حاجة: Dragon's Rage ← dragons_rage
+    cleaned = re.sub(r"['\u2019\u2018]", "", (value or "").lower())
+    slug = re.sub(r"[^a-z0-9]+", "_", cleaned).strip("_")
+    return slug or "item"
+
+
+def localize(value: Optional[str]) -> Optional[Dict[str, str]]:
+    """نص إنجليزي في شكل {en} اللي التطبيق بيفهمه."""
+    if not value:
+        return None
+    text = value.strip()
+    return {"en": text} if text else None
+
+
+def digest(payload: Any) -> str:
+    blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
+
+
+# --------------------------------------------------------------------------
+# المصادر
+# --------------------------------------------------------------------------
+def fetch_items() -> List[Dict[str, Any]]:
+    raw = http_get_json(ITEMS_URL)
+    if not isinstance(raw, list) or len(raw) < 50:
+        raise RuntimeError(f"رد items.json مش متوقع ({type(raw).__name__}) — اتوقف قبل الكتابة")
+    rows: List[Dict[str, Any]] = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        source_id = str(entry.get("id") or "").strip()
+        name = (entry.get("name") or "").strip()
+        if not source_id or not name:
+            continue
+        rows.append(
+            {
+                "source_id": source_id,
+                "name_en": name,
+                "name_zh": entry.get("nameZh"),
+                "gold": entry.get("gold"),
+                "type": entry.get("type"),
+                "level": entry.get("level"),
+                "description": entry.get("description"),
+                "passives": entry.get("passiveSkills") or [],
+                "icon": (entry.get("icon") or ITEM_ICON.format(source_id)).strip(),
+            }
+        )
+    if not rows:
+        raise RuntimeError("items.json رجع صفر صف — اتوقف قبل الكتابة")
+    return rows
+
+
+ARCANA_CARD_RE = re.compile(
+    r"Symbol/(\d+)\.png.*?<h2[^>]*>Lvl\s*(\d+):\s*([^<]+)</h2>"
+    r".*?leading-relaxed[^>]*>([^<]*)</p>",
+    re.S,
+)
+
+
+def fetch_arcana() -> List[Dict[str, Any]]:
+    html = http_get(ARCANA_URL)
+    rows: List[Dict[str, Any]] = []
+    seen = set()
+    for match in ARCANA_CARD_RE.finditer(html):
+        source_id, level, name, stat = match.groups()
+        name = re.sub(r"&#x27;|&#39;", "'", name).strip()
+        name = re.sub(r"&amp;", "&", name)
+        if not source_id or not name or source_id in seen:
+            continue
+        seen.add(source_id)
+        rows.append(
+            {
+                "source_id": source_id,
+                "name_en": name,
+                "level": int(level),
+                "stat": re.sub(r"\s+", " ", stat or "").strip(),
+                "icon": ARCANA_ICON.format(source_id),
+            }
+        )
+    if len(rows) < 20:
+        raise RuntimeError(f"صفحة الأركانا رجّعت {len(rows)} أركانا — الشكل اتغير؟ اتوقف قبل الكتابة")
+    return rows
+
+
+SPELL_INDEX_RE = re.compile(
+    r'href="#spell-([a-z0-9-]+)".*?/summoners/(\d+)\.webp.*?leading-tight[^>]*>([^<]+)</span>',
+    re.S,
+)
+SPELL_DETAIL_RE = re.compile(
+    r'id="spell-([a-z0-9-]+)"(.{0,4000}?)(?=id="spell-[a-z0-9-]+"|$)',
+    re.S,
+)
+
+
+def _spell_detail(html: str, slug: str) -> Tuple[Optional[str], Optional[str]]:
+    """كولداون + وصف من بلوك التفاصيل. بيرجع (None, None) لو الشكل مش مفهوم."""
+    for match in SPELL_DETAIL_RE.finditer(html):
+        if match.group(1) != slug:
+            continue
+        text = re.sub(r"<[^>]+>", "|", match.group(2))
+        text = re.sub(r"\|+", "|", text)
+        text = re.sub(r"\s+", " ", text)
+        cooldown_match = re.search(r"\|\s*(\d+)\s*\|\s*s CD", text)
+        cooldown = cooldown_match.group(1) if cooldown_match else None
+        description = None
+        unlock = re.search(r"Unlocks at account Lv\.?\s*\d+\|([^|]+)", text)
+        if unlock:
+            description = unlock.group(1).strip()
+        return cooldown, description
+    return None, None
+
+
+def fetch_spells() -> List[Dict[str, Any]]:
+    html = http_get(SPELLS_URL)
+    rows: List[Dict[str, Any]] = []
+    seen = set()
+    for match in SPELL_INDEX_RE.finditer(html):
+        slug, source_id, name = match.group(1), match.group(2), match.group(3).strip()
+        if not slug or not source_id or slug in seen:
+            continue
+        seen.add(slug)
+        cooldown, description = _spell_detail(html, slug)
+        rows.append(
+            {
+                "source_id": source_id,
+                "slug": slug,
+                "name_en": name,
+                "cooldown": cooldown,
+                "description": description,
+                "icon": SPELL_ICON.format(source_id),
+            }
+        )
+    if len(rows) < 8:
+        raise RuntimeError(f"صفحة التعويذات رجّعت {len(rows)} تعويذة — الشكل اتغير؟ اتوقف قبل الكتابة")
+    return rows
+
+
+def watchlist_ids(url: str, id_key: str, extra_filter=None) -> set:
+    """ids من القائمة الرسمية — للكشف بس. أي فشل هنا مابيوقفش السحب."""
+    try:
+        data = http_get_json(url)
+        if not isinstance(data, list):
+            return set()
+        ids = set()
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            if extra_filter and not extra_filter(entry):
+                continue
+            value = entry.get(id_key)
+            if value is not None:
+                ids.add(str(value))
+        return ids
+    except Exception as exc:  # noqa: BLE001 - المراقبة اختيارية
+        print(f"⚠️ تعذر قراءة قائمة المراقبة {url}: {exc}")
+        return set()
+
+
+# --------------------------------------------------------------------------
+# تحويل بيانات المصدر لصفوف الجداول
+# --------------------------------------------------------------------------
+STAT_RE = re.compile(r"([A-Za-z][A-Za-z ./'-]*?)\s*([+\-]?[\d,]+(?:\.\d+)?%?)")
+
+
+def parse_attributes(description: Optional[str]) -> Optional[List[Dict[str, Any]]]:
+    """«PDEF +150, HP +1,350, CDR +7.5%» ← [{name:{en:PDEF}, value:'+150'}].
+
+    الفاصلة جوه الرقم (1,350) مابتقسّمش الإحصائية، والإحصائية اللي من غير رقم
+    (زي «Attack Speed» لوحدها) بتتخطى — النص الأصلي بيتحفظ كامل في
+    short_description، فمفيش معلومة بتضيع.
+
+    بس للمعدات الجديدة؛ الصفوف الموجودة عندها attributes مكتوبة يدوي ومابتتلمسش.
+    """
+    if not description:
+        return None
+    first_line = description.strip().splitlines()[0]
+    attributes: List[Dict[str, Any]] = []
+    for match in STAT_RE.finditer(first_line):
+        label = match.group(1).strip(" ,")
+        value = match.group(2).replace(",", "").strip()
+        if not label or not value or not any(ch.isdigit() for ch in value):
+            continue
+        attributes.append({"name": {"en": label}, "value": value})
+    return attributes or None
+
+
+def parse_passives(passives: Optional[List[str]]) -> Optional[List[Dict[str, Any]]]:
+    """«Passive - Ice Armor\\nنص» ← [{name:{en:..}, description:{en:..}}]."""
+    if not passives:
+        return None
+    parsed: List[Dict[str, Any]] = []
+    for block in passives:
+        if not isinstance(block, str) or not block.strip():
+            continue
+        text = block.strip()
+        head, _, body = text.partition("\n")
+        head = head.strip()
+        body = body.strip()
+        label = re.sub(r"^Passive\s*[-–:]?\s*", "", head, flags=re.I).strip()
+        if body:
+            parsed.append(
+                {
+                    "name": {"en": label} if label else None,
+                    "description": {"en": body},
+                }
+            )
+        elif text:
+            parsed.append({"name": None, "description": {"en": text}})
+    return parsed or None
+
+
+def pick_category(source: Dict[str, Any], category_map: Dict[str, Dict[str, str]]) -> Optional[Dict[str, str]]:
+    """فئة المعدة: النوع المتعلم من القاعدة، مع تفريق دفاع جسدي/سحري من الإحصائية.
+
+    المصدر بيقول «Defense» بس؛ الإحصائية اللي فيها MDEF من غير PDEF معناها
+    دفاع سحري. الدليل من بيانات المصدر نفسه، مش تخمين.
+    """
+    item_type = source.get("type") or ""
+    description = (source.get("description") or "").upper()
+    if item_type == "Defense" and "MDEF" in description and "PDEF" not in description:
+        magical = category_map.get("Magical Defense") or {
+            "en": "Magical Defense",
+            "ar": "دفاع سحري",
+        }
+        return magical
+    return category_map.get(item_type)
+
+
+def learn_category_map(matched_pairs: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict[str, Dict[str, str]]:
+    """نوع المعدة ← فئة التطبيق، بالتعلم من الصفوف المطابقة (أغلبية)."""
+    votes: Dict[str, Dict[Tuple[str, str], int]] = {}
+    for source, row in matched_pairs:
+        item_type = source.get("type")
+        if not item_type:
+            continue
+        for category in row.get("category") or []:
+            if isinstance(category, dict) and category.get("en") and category.get("ar"):
+                key = (category["en"], category["ar"])
+                votes.setdefault(item_type, {})
+                votes[item_type][key] = votes[item_type].get(key, 0) + 1
+    learned: Dict[str, Dict[str, str]] = {}
+    for item_type, counter in votes.items():
+        (en, ar), _ = max(counter.items(), key=lambda pair: pair[1])
+        learned[item_type] = {"en": en, "ar": ar}
+    for item_type, (en, ar) in TYPE_CATEGORY_FALLBACK.items():
+        learned.setdefault(item_type, {"en": en, "ar": ar})
+    return learned
+
+
+# --------------------------------------------------------------------------
+# المطابقة
+# --------------------------------------------------------------------------
+def passive_name_keys(passives: Any) -> set:
+    """أسماء الباسيف من صف قاعدة (passives = [{name:{ar,en},description}])."""
+    keys = set()
+    if not isinstance(passives, list):
+        return keys
+    for entry in passives:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("name")
+        if isinstance(name, dict):
+            for value in (name.get("en"), name.get("ar")):
+                if value:
+                    keys.add(norm_name(value))
+        elif isinstance(name, str):
+            keys.add(norm_name(name))
+    return {k for k in keys if k}
+
+
+def source_passive_name_keys(passives: Optional[List[str]]) -> set:
+    """أسماء الباسيف من المصدر («Passive - Ice Armor\\n…»)."""
+    keys = set()
+    for block in passives or []:
+        if not isinstance(block, str):
+            continue
+        head = block.strip().splitlines()[0] if block.strip() else ""
+        label = re.sub(r"^Passive\s*[-–:]?\s*", "", head, flags=re.I).strip()
+        if label:
+            keys.add(norm_name(label))
+    return {k for k in keys if k}
+
+
+OFFICIAL_ICON_HOSTS = ("supabase.co", "sgameglobal.com", "camp.honorofkings.com")
+
+
+def is_official_icon(url: Optional[str]) -> bool:
+    return any(host in (url or "") for host in OFFICIAL_ICON_HOSTS)
+
+
+def score_pair(source: Dict[str, Any], candidate: Dict[str, Any]) -> Tuple[int, int, int]:
+    """درجة التشابه بين صف مصدر وصف قاعدة. (0,0,0) = مفيش دليل كفاية."""
+    app_name = (candidate.get("name") or {}).get("en")
+    if not app_name:
+        return (0, 0, 0)
+    app_tokens = tokens(app_name)
+    source_tokens = tokens(source["name_en"])
+    if not app_tokens or not source_tokens:
+        return (0, 0, 0)
+    app_cost = candidate.get("cost")
+    source_cost = source.get("gold")
+    cost_close = (
+        source_cost is not None
+        and app_cost is not None
+        and abs(int(app_cost) - int(source_cost)) <= 200
+    )
+    # اسم الباسيف دليل قوي إن الصف هو نفس المعدة بعد إعادة تسمية/إعادة صياغة
+    # (Winter → Amble - Winter، الاتنين فيهم «Ice Armor»).
+    passive_hit = bool(
+        source_passive_name_keys(source.get("passives")) & passive_name_keys(candidate.get("passives"))
+    )
+    shared_set = app_tokens & source_tokens
+    shared = len(shared_set)
+    same_cost = app_cost is not None and source_cost is not None and app_cost == source_cost
+    # باسيف مشترك لوحده مش دليل: أسماء زي «Reward» و«Speed Aura» متكررة على
+    # معدات مختلفة. لازم معاها كلمة مشتركة في الاسم أو سعر متساوي.
+    if passive_hit and (shared or same_cost):
+        primary = 4
+    elif app_tokens <= source_tokens and cost_close:
+        primary = 3
+    elif cost_close and app_cost == source_cost and shared:
+        primary = 2
+    else:
+        return (0, 0, 0)
+    # كسر التعادل: أكتر كلمات مشتركة، وبعدها أقرب سعر.
+    delta = abs(int(app_cost) - int(source_cost)) if (app_cost is not None and source_cost is not None) else 9999
+    return (primary, shared, -delta)
+
+
+def build_match_plan(
+    source_rows: List[Dict[str, Any]],
+    db_rows: List[Dict[str, Any]],
+    by_source_id: Dict[str, Dict[str, Any]],
+    by_name: Dict[str, Dict[str, Any]],
+) -> Dict[str, Tuple[Dict[str, Any], str]]:
+    """خطة المطابقة على تلات مراحل، عشان مطابقة مشكوك فيها ماتسرقش صف عنده
+    مطابقة أكيدة:
+
+      1) source_id — أكيد.
+      2) الاسم الإنجليزي بعد التطبيع — أكيد.
+      3) تشابه (باسيف/كلمات/سعر) — بس على الصفوف اللي لسه محدش خدها،
+         وبالأعلى درجة الأول، ولو فيه تعادل بين اتنين بنحتفظ بالاتنين
+         ونعتبره صف جديد بدل ما نخمّن.
+    """
+    plan: Dict[str, Tuple[Dict[str, Any], str]] = {}
+    claimed: set = set()
+
+    for source in source_rows:
+        row = by_source_id.get(source["source_id"])
+        if row is not None and id(row) not in claimed:
+            plan[source["source_id"]] = (row, "source_id")
+            claimed.add(id(row))
+
+    for source in source_rows:
+        if source["source_id"] in plan:
+            continue
+        row = by_name.get(norm_name(source["name_en"]))
+        if row is not None and id(row) not in claimed:
+            plan[source["source_id"]] = (row, "name")
+            claimed.add(id(row))
+
+    edges = []
+    for source in source_rows:
+        if source["source_id"] in plan:
+            continue
+        for candidate in db_rows:
+            if id(candidate) in claimed:
+                continue
+            if candidate.get("source_id"):
+                continue
+            score = score_pair(source, candidate)
+            if score:
+                edges.append((score, source["source_id"], candidate))
+    edges.sort(key=lambda edge: (-edge[0][0], -edge[0][1], -edge[0][2]))
+
+    blocked: set = set()
+    for score, source_id, candidate in edges:
+        if source_id in plan or id(candidate) in claimed or source_id in blocked:
+            continue
+        rivals = [
+            other
+            for other in edges
+            if other[0] == score and other[1] != source_id and other[2] is candidate
+        ]
+        if rivals:
+            # نفس الصف مرشح بنفس الدرجة بالظبط لأكتر من معدة: مفيش مطابقة.
+            blocked.add(source_id)
+            for rival in rivals:
+                blocked.add(rival[1])
+            continue
+        primary = score[0]
+        plan[source_id] = (
+            candidate,
+            "rename-passive" if primary == 4 else ("rename-subset" if primary == 3 else "rename-cost"),
+        )
+        claimed.add(id(candidate))
+
+    return plan
+
+
+def merge_localized(current: Any, english: Optional[str]) -> Optional[Dict[str, str]]:
+    """بيملا `en` بس لو فاضي، وبيحتفظ بالعربي اللي موجود."""
+    if not english:
+        return None
+    if isinstance(current, dict):
+        if current.get("en"):
+            return None
+        merged = dict(current)
+        merged["en"] = english
+        return merged
+    if current is None:
+        return {"en": english}
+    return None
+
+
+# --------------------------------------------------------------------------
+# تنفيذ السحب
+# --------------------------------------------------------------------------
+class Sync:
+    def __init__(self, client, apply: bool) -> None:
+        self.client = client
+        self.apply = apply
+        self.now = datetime.now(timezone.utc).isoformat()
+        self.report: Dict[str, Any] = {}
+
+    # -- helpers -----------------------------------------------------------
+    def read_table(self, table: str, columns: str) -> List[Dict[str, Any]]:
+        rows: List[Dict[str, Any]] = []
+        page = 0
+        while True:
+            chunk = (
+                self.client.table(table)
+                .select(columns)
+                .range(page * 1000, page * 1000 + 999)
+                .execute()
+                .data
+                or []
+            )
+            rows.extend(chunk)
+            if len(chunk) < 1000:
+                return rows
+            page += 1
+
+    def update_row(self, table: str, row_id: str, changes: Dict[str, Any]) -> None:
+        if not changes or not self.apply:
+            return
+        self.client.table(table).update(changes).eq("id", row_id).execute()
+
+    def insert_rows(self, table: str, rows: List[Dict[str, Any]]) -> None:
+        if not rows or not self.apply:
+            return
+        for start in range(0, len(rows), 100):
+            self.client.table(table).insert(rows[start : start + 100]).execute()
+
+    # -- المعدات -----------------------------------------------------------
+    def sync_items(self, category_map: Dict[str, Dict[str, str]]) -> Dict[str, Any]:
+        source_rows = fetch_items()
+        db_rows = self.read_table(
+            "equipment",
+            "id,name,cost,category,image_url,attributes,passives,item_level,is_visible,source_id,source_hash,source_description",
+        )
+        by_source_id = {r["source_id"]: r for r in db_rows if r.get("source_id")}
+        by_name = {norm_name((r.get("name") or {}).get("en")): r for r in db_rows}
+        claimed: set = set()
+        inserts: List[Dict[str, Any]] = []
+        updates: List[Dict[str, Any]] = []
+        renames: List[Dict[str, str]] = []
+        unchanged = 0
+        used_ids = {r["id"] for r in db_rows}
+
+        plan = build_match_plan(source_rows, db_rows, by_source_id, by_name)
+        for source in source_rows:
+            matched = plan.get(source["source_id"])
+            row, how = (matched[0], matched[1]) if matched else (None, None)
+            source_hash = digest(
+                {
+                    "id": source["source_id"],
+                    "name": source["name_en"],
+                    "gold": source["gold"],
+                    "type": source["type"],
+                    "level": source["level"],
+                    "icon": source["icon"],
+                    "description": source["description"],
+                    "passives": source["passives"],
+                }
+            )
+
+            if row is None:
+                row_id = slugify(source["name_en"])
+                if row_id in used_ids:
+                    row_id = f"{row_id}_{source['source_id']}"
+                used_ids.add(row_id)
+                category = pick_category(source, category_map)
+                inserts.append(
+                    {
+                        "id": row_id,
+                        "name": {"en": source["name_en"]},
+                        "cost": source["gold"],
+                        "image_url": source["icon"],
+                        "item_level": str(source["level"]) if source["level"] is not None else None,
+                        "category": [category] if category else None,
+                        "attributes": parse_attributes(source["description"]),
+                        "passives": parse_passives(source["passives"]),
+                        "source_description": (source["description"] or "").strip() or None,
+                        # مكوّنات (لفل 1 و2) بتدخل مخفية: القايمة بتعرض المعدات
+                        # الكاملة زي ما هي دلوقتي، والظهور قرار تحريري بعد كده.
+                        "is_visible": source.get("level") == 3,
+                        "source_id": source["source_id"],
+                        "source_synced_at": self.now,
+                        "source_hash": source_hash,
+                    }
+                )
+                continue
+
+            claimed.add(id(row))
+            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+                unchanged += 1
+                continue
+
+            changes: Dict[str, Any] = {
+                "source_id": source["source_id"],
+                "source_synced_at": self.now,
+                "source_hash": source_hash,
+            }
+            if not row.get("source_id"):
+                # أول مرة يتعرف على الصف: بنسجل الـid بس (من غير لمس أي محتوى).
+                pass
+            name_patch = merge_localized(row.get("name"), source["name_en"])
+            if name_patch:
+                changes["name"] = name_patch
+            elif how and how.startswith("rename") and (row.get("name") or {}).get("en") != source["name_en"]:
+                # اللعبة غيّرت الاسم (Winter → Amble - Winter): بنحدّث الإنجليزي
+                # والعربي بيفضل زي ما هو لأنه ترجمة المعنى الأصلي.
+                merged = dict(row.get("name") or {})
+                merged["en"] = source["name_en"]
+                changes["name"] = merged
+                renames.append(
+                    {
+                        "id": row["id"],
+                        "from": (row.get("name") or {}).get("en") or "",
+                        "to": source["name_en"],
+                    }
+                )
+            for key, desired in (
+                ("cost", source["gold"]),
+                ("image_url", source["icon"]),
+                ("item_level", str(source["level"]) if source["level"] is not None else None),
+            ):
+                if desired is None:
+                    continue
+                current_value = row.get(key)
+                if current_value in (None, ""):
+                    changes[key] = desired
+                elif key == "image_url" and not is_official_icon(current_value) and is_official_icon(desired):
+                    # أيقونة مستضافة عند طرف تالت (hotlink) بتتبدل بأيقونة
+                    # الـCDN الرسمي، عشان ماتبقاش معتمدة على موقع حد تاني.
+                    changes[key] = desired
+            if not row.get("category"):
+                category = pick_category(source, category_map)
+                if category:
+                    changes["category"] = [category]
+            if not row.get("attributes"):
+                parsed = parse_attributes(source["description"])
+                if parsed:
+                    changes["attributes"] = parsed
+            if not row.get("passives"):
+                parsed = parse_passives(source["passives"])
+                if parsed:
+                    changes["passives"] = parsed
+            if not row.get("source_description") and (source["description"] or "").strip():
+                changes["source_description"] = source["description"].strip()
+
+            updates.append({"id": row["id"], "changes": changes})
+
+        for entry in updates:
+            self.update_row("equipment", entry["id"], entry["changes"])
+        self.insert_rows("equipment", inserts)
+
+        matched = len(claimed)
+        unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
+        return {
+            "sourceCount": len(source_rows),
+            "sourceIds": [s["source_id"] for s in source_rows],
+            "dbCountBefore": len(db_rows),
+            "matched": matched,
+            "added": len(inserts),
+            "updated": len(updates),
+            "unchanged": unchanged,
+            "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
+            "renames": renames,
+            "inDbNotInSource": unmatched_db,
+        }
+
+    # -- الأركانا ----------------------------------------------------------
+    def sync_arcana(self) -> Dict[str, Any]:
+        source_rows = fetch_arcana()
+        db_rows = self.read_table(
+            "talents", "id,name,icon_url,arcana_color,arcana_type,max_level,quantity,benefits,is_visible,source_id,source_hash,emblem_id"
+        )
+        by_source_id = {r["source_id"]: r for r in db_rows if r.get("source_id")}
+        by_name = {norm_name((r.get("name") or {}).get("en")): r for r in db_rows if r.get("name")}
+        claimed: set = set()
+        inserts: List[Dict[str, Any]] = []
+        updates: List[Dict[str, Any]] = []
+        unchanged = 0
+        used_ids = {r["id"] for r in db_rows}
+        color_by_prefix = self._learn_arcana_colors(source_rows, db_rows, by_name)
+
+        for source in source_rows:
+            row = by_source_id.get(source["source_id"])
+            if row is None:
+                row = by_name.get(norm_name(source["name_en"]))
+                if row is not None and id(row) in claimed:
+                    row = None
+            source_hash = digest(
+                {
+                    "id": source["source_id"],
+                    "name": source["name_en"],
+                    "stat": source["stat"],
+                    "icon": source["icon"],
+                    "level": source["level"],
+                }
+            )
+
+            if row is None:
+                row_id = slugify(source["name_en"])
+                if row_id in used_ids:
+                    row_id = f"{row_id}_{source['source_id']}"
+                used_ids.add(row_id)
+                color = color_by_prefix.get(source["source_id"][:1])
+                inserts.append(
+                    {
+                        "id": row_id,
+                        "name": {"en": source["name_en"]},
+                        "icon_url": source["icon"],
+                        "arcana_color": color,
+                        "arcana_type": color,
+                        "max_level": source["level"],
+                        "quantity": 10,
+                        "benefits": localize(source["stat"]),
+                        "is_visible": True,
+                        "source_id": source["source_id"],
+                        "source_synced_at": self.now,
+                        "source_hash": source_hash,
+                    }
+                )
+                continue
+
+            claimed.add(id(row))
+            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+                unchanged += 1
+                continue
+
+            changes: Dict[str, Any] = {
+                "source_id": source["source_id"],
+                "source_synced_at": self.now,
+                "source_hash": source_hash,
+            }
+            name_patch = merge_localized(row.get("name"), source["name_en"])
+            if name_patch:
+                changes["name"] = name_patch
+            if not row.get("icon_url"):
+                changes["icon_url"] = source["icon"]
+            elif not is_official_icon(row.get("icon_url")):
+                # أركانا الأيقونات بتاعتها كانت مستضافة عند zilliongamer؛
+                # بنستبدلها بأيقونة Symbol من CDN اللعبة الرسمي.
+                changes["icon_url"] = source["icon"]
+            if not row.get("arcana_color"):
+                color = color_by_prefix.get(source["source_id"][:1])
+                if color:
+                    changes["arcana_color"] = color
+                    changes["arcana_type"] = color
+            if not row.get("max_level"):
+                changes["max_level"] = source["level"]
+            if not row.get("quantity"):
+                changes["quantity"] = 10
+            benefits_patch = merge_localized(row.get("benefits"), source["stat"])
+            if benefits_patch:
+                changes["benefits"] = benefits_patch
+            updates.append({"id": row["id"], "changes": changes})
+
+        for entry in updates:
+            self.update_row("talents", entry["id"], entry["changes"])
+        self.insert_rows("talents", inserts)
+
+        unmatched_db = [
+            r["id"]
+            for r in db_rows
+            if id(r) not in claimed and not r.get("emblem_id") and r.get("arcana_color")
+        ]
+        return {
+            "sourceCount": len(source_rows),
+            "sourceIds": [s["source_id"] for s in source_rows],
+            "dbCountBefore": len(db_rows),
+            "matched": len(claimed),
+            "added": len(inserts),
+            "updated": len(updates),
+            "unchanged": unchanged,
+            "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
+            "inDbNotInSource": unmatched_db,
+        }
+
+    def _learn_arcana_colors(
+        self,
+        source_rows: List[Dict[str, Any]],
+        db_rows: List[Dict[str, Any]],
+        by_name: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, str]:
+        """بادئة الـid ← اللون، بالتعلم من الصفوف المطابقة الموجودة."""
+        votes: Dict[str, Dict[str, int]] = {}
+        for source in source_rows:
+            row = by_name.get(norm_name(source["name_en"]))
+            color = (row or {}).get("arcana_color")
+            if color:
+                prefix = source["source_id"][:1]
+                votes.setdefault(prefix, {})
+                votes[prefix][color] = votes[prefix].get(color, 0) + 1
+        learned = {prefix: max(counter.items(), key=lambda p: p[1])[0] for prefix, counter in votes.items()}
+        # احتياطي لما مفيش صفوف مطابقة: 1=أحمر 2=أخضر 3=أزرق (نفس ترتيب اللعبة).
+        for prefix, color in (("1", "red"), ("2", "green"), ("3", "blue")):
+            learned.setdefault(prefix, color)
+        return learned
+
+    # -- التعويذات ---------------------------------------------------------
+    def sync_spells(self) -> Dict[str, Any]:
+        source_rows = fetch_spells()
+        db_rows = self.read_table(
+            "spells", "id,name,image_url,cooldown,description,is_visible,source_id,source_hash"
+        )
+        by_source_id = {r["source_id"]: r for r in db_rows if r.get("source_id")}
+        by_name = {norm_name((r.get("name") or {}).get("en")): r for r in db_rows if r.get("name")}
+        by_id = {r["id"]: r for r in db_rows}
+        claimed: set = set()
+        inserts: List[Dict[str, Any]] = []
+        updates: List[Dict[str, Any]] = []
+        renames: List[Dict[str, str]] = []
+        unchanged = 0
+        used_ids = {r["id"] for r in db_rows}
+
+        for source in source_rows:
+            row = by_source_id.get(source["source_id"]) or by_name.get(norm_name(source["name_en"]))
+            if row is None:
+                row = by_id.get(source["slug"])
+            if row is not None and id(row) in claimed:
+                row = None
+            source_hash = digest(
+                {
+                    "id": source["source_id"],
+                    "name": source["name_en"],
+                    "slug": source["slug"],
+                    "cooldown": source["cooldown"],
+                    "description": source["description"],
+                }
+            )
+
+            if row is None:
+                row_id = source["slug"] or slugify(source["name_en"])
+                if row_id in used_ids:
+                    row_id = f"{row_id}_{source['source_id']}"
+                used_ids.add(row_id)
+                inserts.append(
+                    {
+                        "id": row_id,
+                        "name": {"en": source["name_en"]},
+                        "image_url": source["icon"],
+                        "cooldown": source["cooldown"],
+                        "description": localize(source["description"]),
+                        "is_visible": True,
+                        "source_id": source["source_id"],
+                        "source_synced_at": self.now,
+                        "source_hash": source_hash,
+                    }
+                )
+                continue
+
+            claimed.add(id(row))
+            if row.get("source_id") == source["source_id"] and row.get("source_hash") == source_hash:
+                unchanged += 1
+                continue
+
+            changes: Dict[str, Any] = {
+                "source_id": source["source_id"],
+                "source_synced_at": self.now,
+                "source_hash": source_hash,
+            }
+            name_patch = merge_localized(row.get("name"), source["name_en"])
+            if name_patch:
+                changes["name"] = name_patch
+            for key, desired in (
+                ("image_url", source["icon"]),
+                ("cooldown", source["cooldown"]),
+            ):
+                if desired is not None and row.get(key) in (None, ""):
+                    changes[key] = desired
+            description_patch = merge_localized(row.get("description"), source["description"])
+            if description_patch:
+                changes["description"] = description_patch
+            updates.append({"id": row["id"], "changes": changes})
+
+        for entry in updates:
+            self.update_row("spells", entry["id"], entry["changes"])
+        self.insert_rows("spells", inserts)
+
+        unmatched_db = [r["id"] for r in db_rows if id(r) not in claimed]
+        return {
+            "sourceCount": len(source_rows),
+            "sourceIds": [s["source_id"] for s in source_rows],
+            "dbCountBefore": len(db_rows),
+            "matched": len(claimed),
+            "added": len(inserts),
+            "updated": len(updates),
+            "unchanged": unchanged,
+            "addedNames": [r["name"]["en"] for r in inserts if r.get("name")],
+            "renames": renames,
+            "inDbNotInSource": unmatched_db,
+        }
+
+    # -- السجل -------------------------------------------------------------
+    def log_run(self, ok: bool, details: Dict[str, Any], started_at: str, found: int, added: int) -> None:
+        """تسجيل كل تشغيل — حتى وضع الفحص، عشان لوحة الأدمن تشوفه."""
+        try:
+            self.client.table("sync_runs").insert(
+                {
+                    "started_at": started_at,
+                    "finished_at": datetime.now(timezone.utc).isoformat(),
+                    "mode": "check" if not self.apply else os.environ.get("SYNC_TRIGGER", "manual"),
+                    "source": "game_data",
+                    "actor": os.environ.get("SYNC_TRIGGER", "manual"),
+                    "found": found,
+                    "added": added,
+                    "pending": sum(
+                len((entry or {}).get("pendingIds") or [])
+                for entry in (details.get("sources") or {}).values()
+            ),
+                    "errors": 0 if ok else 1,
+                    "ok": ok,
+                    "details": details,
+                }
+            ).execute()
+        except Exception as exc:  # noqa: BLE001 - فشل التسجيل مايفشّلش السحب
+            print(f"⚠️ تعذر تسجيل السحب في sync_runs: {exc}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="سحب المعدات والأركانا والتعويذات إلى Supabase")
+    parser.add_argument("--check", action="store_true", help="فحص بس: بيحسب الفرق ويسجله من غير أي كتابة في الجداول")
+    parser.add_argument("--no-log", action="store_true", help="ماتسجلش في sync_runs (للتجارب المحلية)")
+    args = parser.parse_args()
+
+    apply = not args.check
+    url = os.environ.get("SUPABASE_URL")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not url or not key:
+        print("❌ SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY لازم يكونوا موجودين")
+        return 2
+
+    started_at = datetime.now(timezone.utc).isoformat()
+    client = create_client(url, key)
+    sync = Sync(client, apply)
+    status = 0
+    details: Dict[str, Any] = {"mode": "apply" if apply else "check", "sources": {}}
+    found = added = 0
+
+    # خريطة الفئات بتتعلم من الصفوف المطابقة الموجودة (الاسم نفسه).
+    try:
+        equipment_db = sync.read_table("equipment", "id,name,category,cost,source_id")
+        source_items = fetch_items()
+        by_name = {norm_name((r.get("name") or {}).get("en")): r for r in equipment_db}
+        pairs = [
+            (s, by_name[norm_name(s["name_en"])])
+            for s in source_items
+            if norm_name(s["name_en"]) in by_name
+        ]
+        category_map = learn_category_map(pairs)
+    except Exception as exc:  # noqa: BLE001
+        print(f"⚠️ تعذر تعلم خريطة الفئات، هنستخدم الاحتياطي: {exc}")
+        category_map = {
+            key_: {"en": en, "ar": ar} for key_, (en, ar) in TYPE_CATEGORY_FALLBACK.items()
+        }
+    details["categoryMap"] = category_map
+
+    for name, runner, watcher in (
+        ("items", lambda: sync.sync_items(category_map), lambda: watchlist_ids(WATCH_ITEMS_URL, "item_id")),
+        (
+            "arcana",
+            sync.sync_arcana,
+            lambda: watchlist_ids(WATCH_ARCANA_URL, "ming_id", lambda e: str(e.get("ming_grade")) == "5"),
+        ),
+        ("spells", sync.sync_spells, lambda: watchlist_ids(WATCH_SPELLS_URL, "summoner_id")),
+    ):
+        print(f"\n=== {name} ===")
+        try:
+            result = runner()
+        except Exception as exc:  # noqa: BLE001 - كل فئة لوحدها
+            print(f"❌ {name}: {exc}")
+            details["sources"][name] = {"error": str(exc)}
+            status = 1
+            continue
+
+        # ids الرسمية اللي لسه مش في المصدر العالمي = في اللعبة ولسه مالهاش
+        # اسم إنجليزي/بيانات في المصدر العالمي. بتتسجل للمتابعة، ومابتتكتبش.
+        official = watcher()
+        pending = sorted(official - set(result.get("sourceIds") or []))
+        result["pendingIds"] = pending
+        details["sources"][name] = result
+        found += result["sourceCount"]
+        added += result["added"]
+        print(
+            f"المصدر: {result['sourceCount']} | القاعدة قبل: {result['dbCountBefore']} | "
+            f"متطابق: {result['matched']} | جديد: {result['added']} | "
+            f"اتحدث: {result['updated']} | من غير تغيير: {result['unchanged']}"
+        )
+        if result.get("addedNames"):
+            print(f"  جديد: {', '.join(result['addedNames'][:12])}")
+        if result.get("renames"):
+            print(f"  إعادة تسمية: {result['renames']}")
+        if result.get("inDbNotInSource"):
+            print(f"  في القاعدة ومش في المصدر (مش بيتلمس): {result['inDbNotInSource']}")
+        if pending:
+            print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
+
+    details["apply"] = apply
+    if not args.no_log:
+        sync.log_run(status == 0, details, started_at, found, added)
+    print("\n✅ خلص" if status == 0 else "\n⚠️ خلص بأخطاء")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
