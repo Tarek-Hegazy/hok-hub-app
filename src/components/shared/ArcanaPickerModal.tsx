@@ -169,25 +169,32 @@ export default function ArcanaPickerModal({
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
-    filterBar: { borderBottomWidth: BORDER.hairline, borderBottomColor: theme.goldHairline },
-    filterRow: {
-      flexDirection: "row-reverse",
-      alignItems: "stretch",
-      paddingHorizontal: SPACING.sm,
-      paddingVertical: SPACING.xs + 2,
-      gap: 6,
-    },
-    filterCell: {
-      minHeight: 34,
-      paddingHorizontal: SPACING.md,
+    filterBar: {
+      marginHorizontal: SPACING.md,
+      marginTop: SPACING.sm,
       borderRadius: RADIUS.pill,
       borderWidth: BORDER.hairline,
       borderColor: theme.border,
       backgroundColor: theme.surface,
+      overflow: "hidden",
+    },
+    filterRow: {
+      flexDirection: "row-reverse",
+      alignItems: "stretch",
+      flexGrow: 1,
+      paddingHorizontal: 4,
+      paddingVertical: 4,
+      gap: 4,
+    },
+    filterCell: {
+      minHeight: 32,
+      flexGrow: 1,
+      paddingHorizontal: SPACING.sm + 2,
+      borderRadius: RADIUS.pill,
       alignItems: "center",
       justifyContent: "center",
     },
-    filterCellActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
+    filterCellActive: { backgroundColor: theme.selectedFill },
     filterText: {
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption + 1,

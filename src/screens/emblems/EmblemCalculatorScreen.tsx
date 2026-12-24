@@ -429,7 +429,7 @@ export default function EmblemCalculatorScreen() {
         ) : null}
 
         <Text style={styles.honest}>
-          {`الصفحة ٣ ألوان × ${arabicDigits(PER_COLOR_CAP)} = ${arabicDigits(PAGE_CAP)} خانة، والمجاميع = سمة الشعار + (قيمة القطعة × عددها).`}
+          {`كل صفحة فيها 3 ألوان، وكل لون ${arabicDigits(PER_COLOR_CAP)} خانات، فالصفحة ${arabicDigits(PAGE_CAP)} خانة. والمجموع = سمة الشعار + مجموع قيم القطع اللي حطيتها.`}
         </Text>
       </ScrollView>
 
