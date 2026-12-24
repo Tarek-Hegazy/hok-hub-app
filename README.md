@@ -65,10 +65,10 @@ npm test
 
 ## الفروع والنشر
 
-- التطوير على `claude/web-preview` (مش على `main`).
-- Vercel مربوط بالريبو، والـ Production Branch على `claude/web-preview`، فأي دفعة
-  بتطلّع معاينة على الرابط: `hok-hub-app-git-claude-web-preview-<project>.vercel.app`.
-- بعد الموافقة بيندمج على `main`، والـ APK بيتبني من `main`.
+- فرع واحد بس: `main`. التطوير والنشر منه، والـ APK بيتبني منه.
+- Vercel مربوط بالريبو، والـ Production Branch على `main`، فأي دفعة على `main`
+  بتنشر على `https://hok-hub-app.vercel.app` بعد ما البيلد يخلص.
+- فرع `claude/web-preview` اتشال نهائياً (بناءً على طلب طارق). مفيش فروع معاينة.
 - خطوة بناء الويب معرّفة في `vercel.json` (`node scripts/decode-logo.js` ثم
   `npx expo export --platform web` والخرج من `dist/`).
 - تفاصيل المعاينة والقيود: [`docs/WEB_PREVIEW.md`](docs/WEB_PREVIEW.md).

@@ -167,7 +167,7 @@ export default function ToolsScreen() {
           {TOOLS.map((tool) => {
             // محاكي البيلد هو الكارت اللي العنوان فيه على الصورة (اتجاه اتوافق
             // عليه ٢٥ ديسمبر) — الباقي على نفس الشكل لحد ما يتعمّم.
-            const floatingTitle = tool.key === "sim";
+            const floatingTitle = true;
             return (
             <TouchableOpacity
               key={tool.key}
