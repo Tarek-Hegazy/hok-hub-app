@@ -166,3 +166,38 @@ jobs:
           for t in equipment spells talents; do
             node supabase/scripts/webp_migrate.mjs --table "$t" --apply || echo "⚠️ فشل تحويل صور $t — الأصلية شغالة كـfallback"
           done
+
+  # الأكواد والسكنات: مصدرين مختلفين عن اللي فوق، كل واحد معزول — فشل واحد
+  # فيهم بيدوّر أحمر في الخطوة بتاعته ومابيوقفش الباقي ولا بيمنع بقية السحب.
+  codes-and-skins:
+    name: Codes · skins
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install sync dependencies
+        run: pip install -r sync/requirements.txt
+
+      # أكواد الاسترداد من Pocket Gamer → جدول redeem_codes
+      - name: Sync redeem codes
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python sync/sync_codes.py
+
+      # سكنات الأبطال من فاندوم + الأسماء العربية من الموقع الرسمي → hero_skins
+      - name: Sync hero skins
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python sync/sync_skins.py
