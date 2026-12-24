@@ -162,6 +162,10 @@ CANONICAL_STATS_AR = {
     "Health Regen": "استعادة الصحة",
 }
 
+# مصادر رجعت شكل مش متوقع — بتتسجل هنا والتشغيل بيفشل في الآخر، عشان مصدر
+# بيتغيّر شكله ما يعديش بصمت وهو بيكتب صفر صفوف.
+SOURCE_FAILURES: List[str] = []
+
 HERO_ALIASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_aliases.json")
 
 # نوع المعدة في المصدر ← فئة التطبيق. القيم دي بتتعلم من الصفوف المطابقة
@@ -369,6 +373,7 @@ def fetch_hubgame_items() -> List[Dict[str, Any]]:
         html_text = http_get(HUBGAME_ITEMS_URL)
     except Exception as exc:  # noqa: BLE001 - مصدر مساعد
         print(f"⚠️ تعذر قراءة معدات hub-game: {exc}")
+        SOURCE_FAILURES.append(f"hub-game items: {exc}")
         return []
     text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html_text, flags=re.S)
     text = re.sub(r"<[^>]+>", "\n", text)
@@ -394,7 +399,8 @@ def fetch_hubgame_items() -> List[Dict[str, Any]]:
         seen.add(key)
         rows.append({"name_en": name, "gold": int(gold.replace(",", "")), "description": stats})
     if len(rows) < 80:
-        print(f"⚠️ hub-game رجّع {len(rows)} معدة — أقل من المتوقع، مش هيتضاف منها حاجة")
+        print(f"⚠️ hub-game رجّع {len(rows)} معدة — أقل من المتوقع، شكل الصفحة اتغيّر؟")
+        SOURCE_FAILURES.append(f"hub-game items: {len(rows)} rows only")
         return []
     return rows
 
@@ -409,6 +415,7 @@ def fetch_official_item_catalog() -> List[Dict[str, Any]]:
         data = http_get_json(WATCH_ITEMS_URL)
     except Exception as exc:  # noqa: BLE001 - مساعد
         print(f"⚠️ تعذر قراءة كتالوج المعدات الرسمي: {exc}")
+        SOURCE_FAILURES.append(f"official item catalog: {exc}")
         return []
     rows: List[Dict[str, Any]] = []
     for entry in data if isinstance(data, list) else []:
@@ -1043,6 +1050,10 @@ def unknown_stat_labels(rows: List[Dict[str, Any]]) -> List[str]:
 # --------------------------------------------------------------------------
 # تنفيذ السحب
 # --------------------------------------------------------------------------
+class _SkipMatchups(Exception):
+    """علامة داخلية: الحاجة دي اتخطّت في الوضع ده."""
+
+
 class Sync:
     def __init__(self, client, apply: bool) -> None:
         self.client = client
@@ -1242,8 +1253,8 @@ class Sync:
                         {"id": row["id"], "field": column, "en": english[:90], "ar": arabic[:90]}
                     )
             if changes:
-                if not ((row.get("name") or {}).get("ar") or "").strip():
-                    changes["is_visible"] = False
+                # مفيش إخفاء بسبب الترجمة: الصف بيظهر بالإنجليزي لحد ما العربي
+                # يتكتب، والقرار ده مش قرار السحب.
                 self.update_row(table, row["id"], changes)
         return {
             "ready": True,
@@ -1380,6 +1391,24 @@ class Sync:
         return {"checked": len(pool), "found": findings, "hiddenNow": [f["hidden"] for f in findings] if self.apply else []}
 
     # -- المعدات -----------------------------------------------------------
+    def resolve_name_ar(
+        self, table: str, name_en: str, row_id: str, db_arabic: Dict[str, Any]
+    ) -> Tuple[Optional[str], str]:
+        """الاسم العربي: القاموس الأول، وبعده الترجمة الآلية.
+
+        الصف مابيتوقفش على الترجمة. الترجمة هي المسار الافتراضي، والإنجليزي
+        بيظهر بس لو الترجمة فشلت فعلًا (مزود واقع أو بيرجّع فاضي)، والاسم
+        العربي بيتعدّل بعدين من لوحة الإدارة. اللي ممنوع إن صف جديد يستنى.
+        """
+        arabic, how = translate_name(table, name_en, self.glossary, db_arabic)
+        if arabic:
+            return arabic, how
+        if self.translator.ready():
+            translated, _info = self.translator.translate(name_en, "name", table, row_id)
+            if translated:
+                return translated, "gemini"
+        return None, "none"
+
     def hubgame_extras(
         self,
         existing: List[Dict[str, Any]],
@@ -1496,7 +1525,7 @@ class Sync:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
                 category = pick_category(source, category_map)
-                arabic, ar_how = translate_name("items", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("items", source["name_en"], row_id, db_arabic)
                 if arabic:
                     translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
                 else:
@@ -1521,7 +1550,7 @@ class Sync:
                         # الصف بيظهر أول ما يبقى له اسم عربي. لو القاموس
                         # مغطّاش الاسم، بيدخل مخفي وبيتسجل في needsTranslation
                         # لحد ما الترجمة تتضاف — مفيش صف بيتعرض بالإنجليزي.
-                        "is_visible": bool(arabic),
+                        "is_visible": True,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -1578,7 +1607,7 @@ class Sync:
                     }
                 )
             if not (row.get("name") or {}).get("ar"):
-                arabic, ar_how = translate_name("items", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("items", source["name_en"], row["id"], db_arabic)
                 if arabic:
                     merged = dict(changes.get("name") or row.get("name") or {})
                     merged["ar"] = arabic
@@ -1704,7 +1733,7 @@ class Sync:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
                 color = color_by_prefix.get(source["source_id"][:1])
-                arabic, ar_how = translate_name("arcana", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("arcana", source["name_en"], row_id, db_arabic)
                 if arabic:
                     translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
                 else:
@@ -1719,7 +1748,7 @@ class Sync:
                         "max_level": source["level"],
                         "quantity": 10,
                         "benefits": localize(source["stat"]),
-                        "is_visible": bool(arabic),
+                        "is_visible": True,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -1747,7 +1776,7 @@ class Sync:
             if name_patch:
                 changes["name"] = name_patch
             if not (row.get("name") or {}).get("ar"):
-                arabic, ar_how = translate_name("arcana", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("arcana", source["name_en"], row["id"], db_arabic)
                 if arabic:
                     merged = dict(changes.get("name") or row.get("name") or {})
                     merged["ar"] = arabic
@@ -1875,7 +1904,7 @@ class Sync:
                 if row_id in used_ids:
                     row_id = f"{row_id}_{source['source_id']}"
                 used_ids.add(row_id)
-                arabic, ar_how = translate_name("spells", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("spells", source["name_en"], row_id, db_arabic)
                 if arabic:
                     translated.append({"id": row_id, "en": source["name_en"], "ar": arabic, "how": ar_how})
                 else:
@@ -1887,7 +1916,7 @@ class Sync:
                         "image_url": source["icon"],
                         "cooldown": source["cooldown"],
                         "description": localize(source["description"]),
-                        "is_visible": bool(arabic),
+                        "is_visible": True,
                         "source_id": source["source_id"],
                         "source_synced_at": self.now,
                         "source_hash": source_hash,
@@ -1915,7 +1944,7 @@ class Sync:
             if name_patch:
                 changes["name"] = name_patch
             if not (row.get("name") or {}).get("ar"):
-                arabic, ar_how = translate_name("spells", source["name_en"], self.glossary, db_arabic)
+                arabic, ar_how = self.resolve_name_ar("spells", source["name_en"], row["id"], db_arabic)
                 if arabic:
                     merged = dict(changes.get("name") or row.get("name") or {})
                     merged["ar"] = arabic
@@ -2047,6 +2076,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="سحب المعدات والأركانا والتعويذات إلى Supabase")
     parser.add_argument("--check", action="store_true", help="فحص بس: بيحسب الفرق ويسجله من غير أي كتابة في الجداول")
     parser.add_argument("--no-log", action="store_true", help="ماتسجلش في sync_runs (للتجارب المحلية)")
+    parser.add_argument("--matchups-only", action="store_true", help="مواجهات الأبطال بس — بتتشغّل مع الأبطال")
+    parser.add_argument("--skip-matchups", action="store_true", help="من غير مواجهات — الوظيفة اليومية")
     args = parser.parse_args()
 
     apply = not args.check
@@ -2081,7 +2112,7 @@ def main() -> int:
         }
     details["categoryMap"] = category_map
 
-    for name, runner, watcher in (
+    runners = () if args.matchups_only else (
         ("items", lambda official: sync.sync_items(category_map, official), lambda: watchlist_ids(WATCH_ITEMS_URL, "item_id")),
         (
             "arcana",
@@ -2089,7 +2120,8 @@ def main() -> int:
             lambda: watchlist_ids(WATCH_ARCANA_URL, "ming_id", lambda e: str(e.get("ming_grade")) == "5"),
         ),
         ("spells", sync.sync_spells, lambda: watchlist_ids(WATCH_SPELLS_URL, "summoner_id")),
-    ):
+    )
+    for name, runner, watcher in runners:
         print(f"\n=== {name} ===")
         try:
             official = set(watcher())
@@ -2157,8 +2189,10 @@ def main() -> int:
         if pending:
             print(f"  في اللعبة الرسمية ولسه مش في المصدر العالمي: {pending}")
 
-    # مواجهات الأبطال (مين بيغلب مين) — مصدر عالمي، دمج مش استبدال.
+    # مواجهات الأبطال (مين بيغلب مين) — بتتشغّل مع الأبطال أسبوعيًا.
     try:
+        if args.skip_matchups:
+            raise _SkipMatchups()
         matchups = sync.sync_matchups()
         details["matchups"] = matchups
         print(
@@ -2174,12 +2208,18 @@ def main() -> int:
             print(f"  أسماء مش في القاعدة (اتخطت): {matchups['unmappedNames']}")
         if matchups.get("unmatchedHeroes"):
             print(f"  أبطال المصدر اللي مالهمش صف عندنا: {matchups['unmatchedHeroes']}")
+    except _SkipMatchups:
+        details["matchups"] = {"skipped": True}
+        print("\n=== مواجهات الأبطال === اتخطّت")
     except Exception as exc:  # noqa: BLE001
         print(f"❌ مواجهات الأبطال: {exc}")
         details["matchups"] = {"error": str(exc)}
+        status = 1
 
     # أسماء قسم الوصفة بتتظبط على اسم المعدة بعد ما المعدات تتكتب.
     try:
+        if args.matchups_only:
+            raise _SkipMatchups()
         recipe_result = sync.sync_recipe_components()
         details["recipeComponents"] = recipe_result
         print(
@@ -2188,6 +2228,8 @@ def main() -> int:
         )
         for change in recipe_result["changes"][:8]:
             print(f"  {change['id']}: {change['from']} → {change['to']}")
+    except _SkipMatchups:
+        details["recipeComponents"] = {"skipped": True}
     except Exception as exc:  # noqa: BLE001
         print(f"❌ وصفة المعدات: {exc}")
         details["recipeComponents"] = {"error": str(exc)}
@@ -2195,6 +2237,8 @@ def main() -> int:
 
     # نصوص لسه من غير عربي (وصف، باسيف، نصيحة) بتترجم هنا قبل ما الصف يبقى ظاهر.
     try:
+        if args.matchups_only:
+            raise _SkipMatchups()
         translation = {}
         for name, table, columns in (
             ("items", "equipment", ["passives", "short_description", "story", "tips", "active_skill"]),
@@ -2211,10 +2255,18 @@ def main() -> int:
         for name, entry in translation.items():
             for sample in (entry.get("samples") or [])[:2]:
                 print(f"  {name}.{sample['id']} [{sample['field']}]: {sample['en'][:60]} → {sample['ar'][:60]}")
+    except _SkipMatchups:
+        details["translation"] = {"skipped": True}
     except Exception as exc:  # noqa: BLE001 - الترجمة مابتوقفش السحب
         print(f"❌ الترجمة: {exc}")
         details["translation"] = {"error": str(exc)}
 
+    if SOURCE_FAILURES:
+        details["sourceFailures"] = list(SOURCE_FAILURES)
+        print("\n❌ مصادر رجعت شكل مش متوقع:")
+        for failure in SOURCE_FAILURES:
+            print(f"   - {failure}")
+        status = 1
     if sync.report:
         details["aux"] = sync.report
     details["apply"] = apply
