@@ -117,7 +117,7 @@ export default function CounterResultsScreen() {
   );
 
   return (
-    <ScreenContainer withImage edges={["left", "right"]}>
+    <ScreenContainer withImage bare>
       <CustomHeader
         title="كونتر التيم"
         flush

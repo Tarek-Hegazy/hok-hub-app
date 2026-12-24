@@ -248,7 +248,7 @@ export default function CounterPickerScreen() {
   };
 
   return (
-    <ScreenContainer withImage edges={["left", "right"]}>
+    <ScreenContainer withImage bare>
       <CustomHeader
         title={twoTeams ? "اختار الفريقين" : "اختار تيم الخصم"}
         canGoBack={navigation.canGoBack()}
