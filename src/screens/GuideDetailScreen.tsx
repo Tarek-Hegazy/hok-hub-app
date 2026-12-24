@@ -495,13 +495,6 @@ export default function GuideDetailScreen() {
     touchedOpen.current = true;
     setOpenId((current) => (current === id ? "" : id));
   };
-  const sourceHosts = Array.from(
-    new Set(
-      guide.sources
-        .map((url) => url.replace(/^https?:\/\//, "").split("/")[0])
-        .filter((host) => host.length > 0),
-    ),
-  );
 
   const isBossGuide = guide.id === "bosses";
   const isTimelineGuide = guide.id === "beginner";
@@ -603,11 +596,11 @@ export default function GuideDetailScreen() {
     </View>
   );
 
+  // أسماء المواقع والروابط مابتظهرش للمستخدم: المرجع الداخلي في بيانات الدليل
+  // (guide.sources) بيفضل زي ما هو للتوثيق، والشاشة بتقول السطر ده بس.
   const sourceNote = (
     <Text key="sources" style={styles.sourceNote}>
-      {sourceHosts.length > 0
-        ? `المحتوى مبني على مراجع ${sourceHosts.join(" و ")}`
-        : "المحتوى مبني على مراجع اللعبة الرسمية"}
+      المصادر: مواقع موثوقة
     </Text>
   );
 

@@ -193,7 +193,7 @@ export default function AdminDataSyncScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="بيانات اللعبة" subtitle="السحب من HOK Camp الرسمي" canGoBack />
+      <CustomHeader title="بيانات اللعبة" subtitle="السحب من المصدر الرسمي" canGoBack />
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
