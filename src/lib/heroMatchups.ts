@@ -74,7 +74,7 @@ export interface MatchupRow {
  * فشاشة النتايج بتجيبها لوحدها للـ121 بطل — استعلام واحد صغير.
  */
 export const MATCHUP_COLUMNS =
-  "id,lane,name,role,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds";
+  "id,lane,name,role,tier,stats,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds";
 
 function parseMaybeJson(value: unknown): unknown {
   if (typeof value !== "string") return value;
@@ -167,19 +167,56 @@ export function scoreHeroes(allHeroes: Hero[], lineup: Hero[]): MatchupRow[] {
     });
 }
 
-/** أحسن بطل في كل مسار. */
-export function bestPerLane(
-  rows: MatchupRow[],
-): Array<{ laneKey: string; row: MatchupRow | null }> {
+/**
+ * أساس الاختيار: مواجهة مسجّلة ولا ترشيح.
+ * «مواجهة» = فيه علاقة مسجّلة من المصدر العالمي. «ترشيح» = مفيش علاقة، فبنرشّح
+ * أعلى بطل في المسار بالتير ونسبة الفوز من الإحصاءات اللي عندنا — ومابنقولش إنه
+ * بيغلب حد، والشاشة بتكتب «ترشيح» صريحة.
+ */
+export type LaneBasis = "matchup" | "recommendation";
+
+export interface LanePick {
+  laneKey: string;
+  row: MatchupRow | null;
+  basis: LaneBasis | null;
+}
+
+const TIER_ORDER = ["S", "A", "B", "C", "D", "E"];
+
+function tierRank(hero: Hero): number {
+  const tier = String((hero as unknown as { tier?: string | null }).tier ?? "").toUpperCase();
+  const index = TIER_ORDER.indexOf(tier);
+  return index === -1 ? TIER_ORDER.length : index;
+}
+
+function heroWinRate(hero: Hero): number {
+  const stats = (hero as unknown as { stats?: { winRate?: number } | null }).stats;
+  const value = stats?.winRate;
+  return typeof value === "number" ? value : 0;
+}
+
+/** أحسن بطل في كل مسار: مواجهة مسجّلة الأول، ولو مفيش — ترشيح بالتير. */
+export function bestPerLane(rows: MatchupRow[]): LanePick[] {
   return COUNTER_LANES.map((lane) => {
-    const candidates = rows
-      .filter((row) => row.score > 0 && heroLane(row.hero) === lane.key)
+    const inLane = rows.filter((row) => heroLane(row.hero) === lane.key);
+    const matched = inLane
+      .filter((row) => row.score > 0)
       .sort((a, b) => {
         if (b.evidence !== a.evidence) return b.evidence - a.evidence;
         if (b.score !== a.score) return b.score - a.score;
         return a.loses.length - b.loses.length;
       });
-    return { laneKey: lane.key, row: candidates[0] ?? null };
+    if (matched[0]) return { laneKey: lane.key, row: matched[0], basis: "matchup" as LaneBasis };
+    const fallback = [...inLane].sort((a, b) => {
+      const byTier = tierRank(a.hero) - tierRank(b.hero);
+      if (byTier !== 0) return byTier;
+      return heroWinRate(b.hero) - heroWinRate(a.hero);
+    });
+    return {
+      laneKey: lane.key,
+      row: fallback[0] ?? null,
+      basis: fallback[0] ? ("recommendation" as LaneBasis) : null,
+    };
   });
 }
 
