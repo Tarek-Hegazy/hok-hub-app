@@ -96,6 +96,8 @@ export type RootStackParamList = {
   AdminAppUpdate: undefined;
   AdminTierList: undefined;
   AdminSpellCategories: undefined;
+  /** «كونتر الأبطال»: نصايح اللعب ضد كل بطل ومين يغلبه (hero_counter_guides). */
+  AdminHeroCounter: undefined;
   AdminCarousel: undefined;
   AdminFreeScreen: undefined;
   FreeScreen: undefined;

@@ -193,6 +193,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminHeroContent")}
             />
           ) : null}
+          {show("ui.edit_heroes") ? (
+            <AdminCard
+              title="كونتر الأبطال"
+              subtitle="نصايح اللعب ضد كل بطل، ومين يغلبه — من غير تحديث للتطبيق"
+              icon="shield-outline"
+              onPress={() => navigation.navigate("AdminHeroCounter")}
+            />
+          ) : null}
           {show("ui.edit_carousel") ? (
             <AdminCard
               title="تعديل الكاروسيل"

@@ -57,6 +57,12 @@ export default function HeroCounterScreen() {
   // «إزاي تلعب ضده» مش من محرّك المواجهات: نقاط الضعف ونص أسلوب اللعب
   // مسجّلين في جدول الأبطال نفسه (weaknesses وplaystyle_tips) لكل الـ121.
   const [notes, setNotes] = useState<{ weaknesses: string[]; tips: string } | null>(null);
+  // دليل المحرّر من جدول hero_counter_guides: نصايحه وقايمته بيكتبها بنفسه من
+  // لوحة الإدارة. لو مفيش صف (أو الصف مخفي) الشاشة بتكمل على المحرّك
+  // والبيانات المسجّلة في جدول الأبطال، زي الأول بالظبط.
+  const [guide, setGuide] = useState<{ tips: string; counterHeroIds: string[] | null } | null>(
+    null,
+  );
   const [heroId, setHeroId] = useState<string | null>(route.params?.heroId ?? null);
 
   useEffect(() => {
@@ -78,8 +84,10 @@ export default function HeroCounterScreen() {
   useEffect(() => {
     if (!heroId) {
       setNotes(null);
+      setGuide(null);
       return;
     }
+    setGuide(null);
     let alive = true;
     void (async () => {
       const { data } = await supabase
@@ -96,6 +104,27 @@ export default function HeroCounterScreen() {
       const tips =
         typeof tipsRaw === "string" ? tipsRaw : (tipsRaw?.ar ?? "");
       setNotes({ weaknesses: list, tips });
+
+      const { data: guideRow } = await supabase
+        .from("hero_counter_guides")
+        .select("tips,counter_hero_ids,is_visible")
+        .eq("hero_id", heroId)
+        .maybeSingle();
+      if (!alive) return;
+      const guideData = guideRow as
+        | { tips?: string | null; counter_hero_ids?: string[] | null; is_visible?: boolean }
+        | null;
+      if (!guideData || guideData.is_visible === false) {
+        setGuide(null);
+      } else {
+        setGuide({
+          tips: (guideData.tips ?? "").trim(),
+          counterHeroIds:
+            Array.isArray(guideData.counter_hero_ids) && guideData.counter_hero_ids.length > 0
+              ? guideData.counter_hero_ids.map((id: string) => String(id))
+              : null,
+        });
+      }
     })();
     return () => {
       alive = false;
@@ -114,7 +143,7 @@ export default function HeroCounterScreen() {
   }, [source, selected]);
 
   // اللي بيغلبوه: نتيجة موجبة للبطل التاني في مواجهة البطل المختار.
-  const beats = useMemo(
+  const engineBeats = useMemo(
     () =>
       rows
         .filter((row) => row.score > 0)
@@ -122,6 +151,16 @@ export default function HeroCounterScreen() {
         .slice(0, 10),
     [rows],
   );
+  // قايمة المحرّر (لو موجودة) هي اللي تظهر، بترتيبها، والدليل بيقول إنها منه.
+  const editorBeats = useMemo(() => {
+    if (!guide?.counterHeroIds) return null;
+    const byId = new Map(source.map((hero) => [String(hero.id), hero] as const));
+    return guide.counterHeroIds
+      .map((id) => byId.get(id))
+      .filter((hero): hero is Hero => Boolean(hero))
+      .map((hero) => ({ hero, score: 3, evidence: 1, contradictions: 0, beats: [], loses: [] }) as MatchupRow);
+  }, [guide, source]);
+  const beats = editorBeats ?? engineBeats;
   // اللي البطل المختار بيغلبهم: نتيجة سالبة للبطل التاني.
   const beaten = useMemo(
     () =>
@@ -213,7 +252,9 @@ export default function HeroCounterScreen() {
           <LoadErrorState message="تعذر تحميل الأبطال." onRetry={() => void dispatch(fetchHeroes(null))} />
         ) : (
           <>
-            <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
+            <SectionHead
+              title={`يغلبه (${arabicDigits(beats.length)})${editorBeats ? " · من الدليل" : ""}`}
+            />
             {beats.length > 0 ? (
               <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
             ) : (
@@ -252,8 +293,19 @@ export default function HeroCounterScreen() {
               </>
             ) : null}
 
+            {guide?.tips ? (
+              <>
+                <SectionHead title="إزاي تلعب ضده" />
+                <View style={styles.card}>
+                  <Text style={styles.tipParagraph}>{guide.tips}</Text>
+                </View>
+              </>
+            ) : null}
+
             <Text style={styles.honest}>
-              {`${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
+              {editorBeats
+                ? "قايمة «يغلبه» دي مكتوبة في دليل المحرّر، مش محسوبة من المحرّك."
+                : `${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
             </Text>
             <Text style={styles.honest}>
               الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.

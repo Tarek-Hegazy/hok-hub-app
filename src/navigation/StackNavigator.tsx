@@ -56,6 +56,7 @@ const AdminSectionsScreen = React.lazy(() => import("../screens/admin/AdminSecti
 const AdminUiStringsScreen = React.lazy(() => import("../screens/admin/AdminUiStringsScreen"));
 const AdminTierListScreen = React.lazy(() => import("../screens/admin/AdminTierListScreen"));
 const AdminSpellCategoriesScreen = React.lazy(() => import("../screens/admin/AdminSpellCategoriesScreen"));
+const AdminHeroCounterScreen = React.lazy(() => import("../screens/admin/AdminHeroCounterScreen"));
 const AdminCarouselScreen = React.lazy(() => import("../screens/admin/AdminCarouselScreen"));
 const AdminFreeScreen = React.lazy(() => import("../screens/admin/AdminFreeScreen"));
 const AdminHeroContentScreen = React.lazy(() => import("../screens/admin/AdminHeroContentScreen"));
@@ -410,6 +411,13 @@ export default function StackNavigator() {
             )}
           </Stack.Screen>
           <Stack.Screen name="FreeScreen" component={FreeScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="AdminHeroCounter" options={{ headerShown: false }}>
+            {() => (
+              <AdminRouteGuard permissionKey="ui.edit_heroes">
+                <AdminHeroCounterScreen />
+              </AdminRouteGuard>
+            )}
+          </Stack.Screen>
           <Stack.Screen name="AdminSpellCategories" options={{ headerShown: false }}>
             {() => (
               <AdminRouteGuard permissionKey="spells.edit">
