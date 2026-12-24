@@ -140,6 +140,25 @@ GLOSSARY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arabic
 SKIP_WORDS = {"of", "the", "all", "and", "a", "an"}
 
 
+SUPPLEMENTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source_supplements.json")
+
+
+def load_supplements() -> List[Dict[str, Any]]:
+    """صفوف رسمية المصدر العالمي ناقصها — بترجع بنفس شكل صفوف fetch_items()."""
+    try:
+        with open(SUPPLEMENTS_PATH, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except FileNotFoundError:
+        return []
+    rows = []
+    for row in data.get("items") or []:
+        if isinstance(row, dict) and row.get("source_id"):
+            marked = dict(row)
+            marked["_supplement"] = True
+            rows.append(marked)
+    return rows
+
+
 def load_glossary() -> Dict[str, Any]:
     with open(GLOSSARY_PATH, encoding="utf-8") as handle:
         data = json.load(handle)
@@ -549,6 +568,12 @@ def build_match_plan(
 
     edges = []
     for source in source_rows:
+        # صفوف source_supplements.json مالهاش مطابقة بالتشابه: أي تشابه بالاسم
+        # هيلخبط صف تاني (حصّل فعلًا: «Guardian - Howl» اتطابق مع «Crimson
+        # Shadow - Howl» بسبب كلمة howl والسعر). المطابقة بـsource_id أو
+        # بالاسم بالظبط بس.
+        if source.get("_supplement"):
+            continue
         if source["source_id"] in plan:
             continue
         for candidate in db_rows:
@@ -644,6 +669,9 @@ class Sync:
     # -- المعدات -----------------------------------------------------------
     def sync_items(self, category_map: Dict[str, Dict[str, str]]) -> Dict[str, Any]:
         source_rows = fetch_items()
+        mirror_ids = {row["source_id"] for row in source_rows}
+        supplements = [row for row in load_supplements() if row["source_id"] not in mirror_ids]
+        source_rows = source_rows + supplements
         db_rows = self.read_table(
             "equipment",
             "id,name,cost,category,image_url,attributes,passives,item_level,is_visible,source_id,source_hash,source_description",
@@ -713,6 +741,10 @@ class Sync:
                         "source_hash": source_hash,
                     }
                 )
+                if source.get("row"):
+                    # صف كامل من source_supplements.json (إحصاءات وباسيف
+                    # بالعربي على نمط العائلة) — بيغلب القيم المشتقة.
+                    inserts[-1].update(source["row"])
                 continue
 
             claimed.add(id(row))
