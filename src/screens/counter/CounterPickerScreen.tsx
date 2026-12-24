@@ -38,7 +38,6 @@ import {
   COUNTER_LANES,
   heroLane,
   heroName,
-  heroRole,
   arabicDigits,
 } from "../../lib/heroMatchups";
 
@@ -73,8 +72,9 @@ export default function CounterPickerScreen() {
     sideRef.current = next;
     setSide(next);
   }, []);
-  const [laneFilter, setLaneFilter] = useState("كل المسارات");
-  const [roleFilter, setRoleFilter] = useState("كل الأدوار");
+  // المسار المختار: null = «كل المسارات». هو اللي بيحرّك الفلتر والكارت المحدد
+  // في الاتجاهين (شيب ← كارت، وكارت ← شيب).
+  const [laneFocus, setLaneFocus] = useState<string | null>(null);
 
   useEffect(() => {
     if (heroes.length === 0 && status === "idle") void dispatch(fetchHeroes(null));
@@ -86,16 +86,13 @@ export default function CounterPickerScreen() {
   );
 
   const laneOptions = useMemo(() => ["كل المسارات", ...COUNTER_LANES.map((l) => l.label)], []);
-  const roleOptions = useMemo(() => {
-    const values = Array.from(new Set(heroes.map((hero) => heroRole(hero)).filter(Boolean)));
-    return ["كل الأدوار", ...values];
-  }, [heroes]);
-
-  const laneKeyByLabel = useMemo(() => {
+  const ALL_LANES = "كل المسارات";
+  const laneLabelByKey = useMemo(() => {
     const map = new Map<string, string>();
-    COUNTER_LANES.forEach((lane) => map.set(lane.label, lane.key));
+    COUNTER_LANES.forEach((lane) => map.set(lane.key, lane.label));
     return map;
   }, []);
+
 
   const countFilled = (target: Slots) => COUNTER_LANES.filter((lane) => target[lane.key]).length;
   const twoTeams = mode === "two";
@@ -103,19 +100,10 @@ export default function CounterPickerScreen() {
   const mineFilled = countFilled(mySlots);
   const activeSlots = twoTeams && side === "mine" ? mySlots : slots;
   const filledCount = twoTeams && side === "mine" ? mineFilled : enemyFilled;
-  const takenLanes = useMemo(
-    () => new Set(COUNTER_LANES.filter((lane) => activeSlots[lane.key]).map((lane) => lane.key)),
-    [activeSlots],
+  const filteredHeroes = useMemo(
+    () => (laneFocus ? heroes.filter((hero) => heroLane(hero) === laneFocus) : heroes),
+    [heroes, laneFocus],
   );
-
-  const filteredHeroes = useMemo(() => {
-    const laneKey = laneFilter === "كل المسارات" ? null : laneKeyByLabel.get(laneFilter) ?? null;
-    return heroes.filter((hero) => {
-      if (laneKey && heroLane(hero) !== laneKey) return false;
-      if (roleFilter !== "كل الأدوار" && heroRole(hero) !== roleFilter) return false;
-      return true;
-    });
-  }, [heroes, laneFilter, laneKeyByLabel, roleFilter]);
 
   // الضغط على بطل بيملا خانة مساره — ولو المسار مليان بيستبدل اللي فيه.
   const pickHero = useCallback(
@@ -131,11 +119,16 @@ export default function CounterPickerScreen() {
         COUNTER_LANES.forEach((lane) => {
           if (cleaned[lane.key] === heroId) cleaned[lane.key] = null;
         });
-        return {
+        const next = {
           ...current,
           [target]: { ...current[target], [laneKey]: heroId },
           [other]: cleaned,
         };
+        // الاختيار بيكمّل لوحده: التركيز بيروح لأول خانة فاضية في نفس الجهة،
+        // ولو الخمسة كملوا بيرجع لـ«كل المسارات».
+        const remaining = COUNTER_LANES.find((lane) => !next[target][lane.key]);
+        setLaneFocus(remaining ? remaining.key : null);
+        return next;
       });
     },
     [twoTeams],
@@ -189,9 +182,22 @@ export default function CounterPickerScreen() {
     const heroId = target[lane.key];
     const hero = heroId ? byId.get(heroId) : null;
     const isActiveRow = !twoTeams || targetSide === side;
-    const isNext = isActiveRow && !hero && lane.key === nextLaneKey;
+    // الكارت المحدد = المسار اللي في الفلتر؛ ولو الفلتر «كل المسارات» بيرجع
+    // لأول خانة فاضية (الاختيار بيكمّل لوحده).
+    const focusKey = laneFocus ?? nextLaneKey;
+    const isNext = isActiveRow && !hero && lane.key === focusKey;
     return (
-      <View key={lane.key} style={[styles.slot, isNext && styles.slotNext]}>
+      <Pressable
+        key={lane.key}
+        style={[styles.slot, isNext && styles.slotNext]}
+        onPress={() => {
+          if (twoTeams && targetSide !== side) chooseSide(targetSide);
+          setLaneFocus((current) => (current === lane.key ? null : lane.key));
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isNext }}
+        accessibilityLabel={`مسار ${lane.label}`}
+      >
         {hero ? (
           <>
             <ImageWithFallback uri={hero.image_url ?? hero.full_image_url} style={styles.slotAvatar} />
@@ -224,12 +230,12 @@ export default function CounterPickerScreen() {
             <Text style={[styles.slotLabel, isNext && styles.slotLabelNext]}>{lane.label}</Text>
           </>
         )}
-      </View>
+      </Pressable>
     );
   };
 
   return (
-    <ScreenContainer withImage>
+    <ScreenContainer withImage edges={["left", "right"]}>
       <CustomHeader
         title={twoTeams ? "اختار الفريقين" : "اختار تيم الخصم"}
         canGoBack={navigation.canGoBack()}
@@ -304,18 +310,13 @@ export default function CounterPickerScreen() {
       <View style={styles.filters}>
         <FilterChipBar
           options={laneOptions}
-          value={laneFilter}
-          onChange={setLaneFilter}
+          value={laneFocus ? laneLabelByKey.get(laneFocus) ?? ALL_LANES : ALL_LANES}
+          onChange={(label) => {
+            const lane = COUNTER_LANES.find((item) => item.label === label);
+            setLaneFocus(lane ? lane.key : null);
+          }}
           scrollable
           accessibilityLabel="تصفية حسب المسار"
-        />
-        <View style={{ height: SPACING.sm }} />
-        <FilterChipBar
-          options={roleOptions}
-          value={roleFilter}
-          onChange={setRoleFilter}
-          scrollable
-          accessibilityLabel="تصفية حسب الدور"
         />
       </View>
 
@@ -323,7 +324,7 @@ export default function CounterPickerScreen() {
         <Text style={styles.hint}>
           {allFilled
             ? "كل المسارات مليانة — اضغط على أي بطل عشان تبدّل بطل مساره"
-            : "الأبطال الباهتين مساراتهم مليانة"}
+            : "اضغط على أي بطل يحلّ في أي مسار"}
         </Text>
       ) : null}
 
@@ -363,17 +364,13 @@ export default function CounterPickerScreen() {
           }
           renderItem={({ item }) => {
             const lane = heroLane(item);
-            const dimmed =
-              !allFilled && takenLanes.has(lane) && activeSlots[lane] !== String(item.id);
             return (
               <TouchableOpacity
-                style={[styles.cell, dimmed && styles.cellDim]}
+                style={styles.cell}
                 activeOpacity={0.8}
                 onPress={() => pickHero(item)}
-                disabled={dimmed}
                 accessibilityRole="button"
                 accessibilityState={{
-                  disabled: dimmed,
                   selected: activeSlots[lane] === String(item.id),
                 }}
                 accessibilityLabel={heroName(item)}

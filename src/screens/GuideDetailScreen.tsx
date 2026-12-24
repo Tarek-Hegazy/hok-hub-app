@@ -623,8 +623,15 @@ export default function GuideDetailScreen() {
         onSelect={selectSection}
         pinned={!isBossGuide}
         onHeight={(height) => {
-          barH.current = height;
-          setBarHeight(height);
+          // الحاوية اللي حوالين الشريط بتتقفل لارتفاع ٠ وهي مخفية، وعلى
+          // الموبايل الشريط اللي جوّاها بيتبلّغ بـ٠ كمان — فالقياس كان بيرجع
+          // صفر، والستايل بيتشال، والشريط يتقاس تاني، وده لوب تحديث لانهائي
+          // أول ما تنزل بالسكرول (الشاشة تقع في «الشاشة ما فتحتش»).
+          // بناخد الارتفاع الحقيقي بس وبنطنّش الصفر.
+          if (height > 0) {
+            barH.current = height;
+            setBarHeight((current) => (Math.abs(current - height) > 0.5 ? height : current));
+          }
         }}
       />
     </Animated.View>
