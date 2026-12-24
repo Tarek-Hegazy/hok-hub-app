@@ -1,20 +1,31 @@
 // src/components/tools/ToolArtMark.tsx
 //
-// علامة كل أداة في تاب «الأدوات»: رسم خاص بالتطبيق (SVG) بدل تجميع صور من
-// اللعبة. كل علامة بتقول وظيفة الأداة في نظرة واحدة:
-//   hero    → 1v1: درعين متقابلين وسيف بينهم
-//   team    → 5v5: خمس سهام في تشكيلة هجوم واحدة
-//   versus  → 5v5: تشكيلتين متقابلتين (خمسة قصاد خمسة)
-//   sim     → ست خانات معدات + عمود إحصائية صاعد
-//   equip   → درع متشقق وسيف
-//   compare → عمودين بمقاسين مختلفين وفاصل بينهم
-//   arcana  → سداسية في نص دايرة أركانا
+// فن كارت الأداة في تاب «الأدوات»: تركيبة مرسومة (SVG) بعمق ولون، مش أيقونة
+// خط رفيع في دايرة. كل كارت بيقول وظيفته من نظرة:
+//   hero    → 1v1: بورتريهين متقابلين بسيف بينهم
+//   team    → 5v5: خمس سهام في تشكيلة هجوم
+//   versus  → 5v5: تشكيلتين متقابلتين
+//   sim     → بليتة سداسية بمعدات وأعمدة إحصائية صاعدة
+//   equip   → درع متشقق
+//   compare → عمودين بمقاسين
+//   arcana  → سداسية أركانا
 //
-// كل الألوان من الثيم، فالشكل بيشتغل في الوضعين.
+// كل الطبقات من ألوان الثيم، فالشكل بيشتغل في الوضعين. مفيش صور لعبة هنا.
 
 import React, { memo } from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  G,
+  Line,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Rect,
+  Stop,
+  Text as SvgText,
+} from "react-native-svg";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -30,8 +41,7 @@ const VIEW = 100;
 function ToolArtMark({ tool }: Props) {
   const { theme } = useTheme();
   const gold = theme.goldBright;
-  const goldDim = theme.primaryFill;
-  const ink = theme.textPrimary;
+  const goldMid = theme.primaryFill;
   const ground = theme.surface;
   const groundTop = theme.surfaceElevated;
 
@@ -39,34 +49,108 @@ function ToolArtMark({ tool }: Props) {
     <View style={styles.frame}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${VIEW} ${VIEW}`}>
         <Defs>
-          <LinearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1">
             <Stop offset="0" stopColor={groundTop} stopOpacity="1" />
             <Stop offset="1" stopColor={ground} stopOpacity="1" />
           </LinearGradient>
-          <LinearGradient id="goldFade" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={gold} stopOpacity="0.95" />
-            <Stop offset="1" stopColor={goldDim} stopOpacity="0.35" />
+          <RadialGradient id="glow" cx="0.68" cy="0.22" r="0.75">
+            <Stop offset="0" stopColor={gold} stopOpacity="0.30" />
+            <Stop offset="0.55" stopColor={goldMid} stopOpacity="0.10" />
+            <Stop offset="1" stopColor={goldMid} stopOpacity="0" />
+          </RadialGradient>
+          <LinearGradient id="goldBar" x1="0" y1="1" x2="0" y2="0">
+            <Stop offset="0" stopColor={goldMid} stopOpacity="0.55" />
+            <Stop offset="1" stopColor={gold} stopOpacity="1" />
+          </LinearGradient>
+          <LinearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={gold} stopOpacity="0.55" />
+            <Stop offset="0.45" stopColor={goldMid} stopOpacity="0.18" />
+            <Stop offset="1" stopColor={goldMid} stopOpacity="0.55" />
+          </LinearGradient>
+          <LinearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.16" />
+            <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.02" />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
           </LinearGradient>
         </Defs>
 
-        <Rect x="0" y="0" width={VIEW} height={VIEW} fill="url(#ground)" />
+        {/* أرضية + وهج */}
+        <Rect x="0" y="0" width={VIEW} height={VIEW} fill="url(#bg)" />
+        <Rect x="0" y="0" width={VIEW} height={VIEW} fill="url(#glow)" />
 
-        {/* حلقة رفيعة في النص = إطار الهوية المشترك لكل العلامات. */}
-        <Circle cx="50" cy="50" r="38" stroke={goldDim} strokeOpacity="0.25" strokeWidth="0.8" fill="none" />
-        <Circle cx="50" cy="50" r="44" stroke={goldDim} strokeOpacity="0.12" strokeWidth="0.6" fill="none" />
+        {/* شرايط قطرية خفيفة = ملمس، مش فراغ */}
+        {[18, 34, 50, 66, 82].map((offset) => (
+          <Line
+            key={`tex-${offset}`}
+            x1={offset - 40}
+            y1={100}
+            x2={offset + 10}
+            y2={0}
+            stroke={goldMid}
+            strokeOpacity="0.07"
+            strokeWidth="6"
+          />
+        ))}
+
+        {/* لمعة قطرية من فوق */}
+        <Path d="M0 0 L58 0 L22 100 L0 100 Z" fill="url(#sheen)" />
+
+        {tool === "sim" ? (
+          <G>
+            {/* بليتة سداسية بعمق: حد خارجي + جسم + حد داخلي + لمعة */}
+            <Path
+              d="M50 16 L76 31 L76 61 L50 76 L24 61 L24 31 Z"
+              fill={goldMid}
+              fillOpacity="0.18"
+            />
+            <Path
+              d="M50 19 L73 32.5 L73 59.5 L50 73 L27 59.5 L27 32.5 Z"
+              fill="none"
+              stroke="url(#plate)"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <Path
+              d="M50 24 L69 35 L69 57 L50 68 L31 57 L31 35 Z"
+              fill="none"
+              stroke={gold}
+              strokeOpacity="0.35"
+              strokeWidth="0.8"
+              strokeLinejoin="round"
+            />
+            {/* أعمدة إحصائية صاعدة جوه البليتة */}
+            <Rect x="36" y="52" width="7" height="12" rx="2" fill="url(#goldBar)" fillOpacity="0.65" />
+            <Rect x="46" y="44" width="7" height="20" rx="2" fill="url(#goldBar)" fillOpacity="0.85" />
+            <Rect x="56" y="34" width="7" height="30" rx="2" fill="url(#goldBar)" />
+            {/* سهم صعود فوق الأعمدة */}
+            <Path
+              d="M34 46 L47 36 L54 41 L65 29"
+              fill="none"
+              stroke={gold}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <Circle cx="65" cy="29" r="2.4" fill={gold} />
+            {/* خانتين معدات صغيرين على الحافة = «معدات» */}
+            <Rect x="15" y="72" width="12" height="12" rx="3" fill={ground} stroke={goldMid} strokeWidth="1.2" />
+            <Rect x="73" y="72" width="12" height="12" rx="3" fill={ground} stroke={goldMid} strokeWidth="1.2" />
+            <Path d="M18 78 L24 78" stroke={gold} strokeOpacity="0.7" strokeWidth="1.2" />
+            <Path d="M76 78 L82 78" stroke={gold} strokeOpacity="0.7" strokeWidth="1.2" />
+          </G>
+        ) : null}
 
         {tool === "hero" ? (
           <G>
-            {/* إطارين بورتريه متقابلين + سيف بينهم = 1 ضد 1 */}
-            <Rect x="20" y="24" width="22" height="34" rx="6" fill="none" stroke={gold} strokeWidth="1.6" />
-            <Circle cx="31" cy="38" r="5" fill={gold} fillOpacity="0.85" />
-            <Path d="M23 54 Q31 44 39 54" fill="none" stroke={gold} strokeWidth="1.4" strokeLinecap="round" />
-            <Rect x="58" y="24" width="22" height="34" rx="6" fill="none" stroke={goldDim} strokeWidth="1.6" />
-            <Circle cx="69" cy="38" r="5" fill="none" stroke={goldDim} strokeWidth="1.4" />
-            <Path d="M61 54 Q69 44 77 54" fill="none" stroke={goldDim} strokeWidth="1.4" strokeLinecap="round" />
-            <Line x1="47" y1="62" x2="56" y2="30" stroke={gold} strokeWidth="2" strokeLinecap="round" />
-            <Line x1="44" y1="63" x2="50" y2="52" stroke={gold} strokeWidth="3.2" strokeLinecap="round" />
-            <SvgText x="50" y="80" fill={gold} fontSize="9" fontWeight="700" textAnchor="middle">
+            <Rect x="16" y="22" width="26" height="40" rx="7" fill={goldMid} fillOpacity="0.16" stroke={gold} strokeWidth="1.6" />
+            <Circle cx="29" cy="38" r="6" fill={gold} fillOpacity="0.9" />
+            <Path d="M20 56 Q29 44 38 56" fill="none" stroke={gold} strokeWidth="1.6" strokeLinecap="round" />
+            <Rect x="58" y="22" width="26" height="40" rx="7" fill="none" stroke={goldMid} strokeWidth="1.6" />
+            <Circle cx="71" cy="38" r="6" fill="none" stroke={goldMid} strokeWidth="1.6" />
+            <Path d="M62 56 Q71 44 80 56" fill="none" stroke={goldMid} strokeWidth="1.6" strokeLinecap="round" />
+            <Line x1="46" y1="66" x2="56" y2="24" stroke={gold} strokeWidth="2.4" strokeLinecap="round" />
+            <Line x1="42" y1="68" x2="49" y2="54" stroke={gold} strokeWidth="3.6" strokeLinecap="round" />
+            <SvgText x="50" y="86" fill={gold} fontSize="10" fontWeight="800" textAnchor="middle">
               1v1
             </SvgText>
           </G>
@@ -74,25 +158,24 @@ function ToolArtMark({ tool }: Props) {
 
         {tool === "team" ? (
           <G>
-            {/* خمس سهام في تشكيلة هجوم واحدة */}
             {[
-              { x: 50, y: 24 },
-              { x: 34, y: 38 },
-              { x: 66, y: 38 },
-              { x: 27, y: 54 },
-              { x: 73, y: 54 },
+              { x: 50, y: 22, filled: true },
+              { x: 34, y: 36 },
+              { x: 66, y: 36 },
+              { x: 26, y: 54 },
+              { x: 74, y: 54 },
             ].map((point, index) => (
-              <G key={`chev-${index}`}>
-                <Path
-                  d={`M${point.x - 6} ${point.y} L${point.x} ${point.y - 6} L${point.x + 6} ${point.y} L${point.x} ${point.y + 6} Z`}
-                  fill={index === 0 ? gold : "none"}
-                  stroke={gold}
-                  strokeWidth="1.2"
-                  strokeLinejoin="round"
-                />
-              </G>
+              <Path
+                key={`chev-${index}`}
+                d={`M${point.x - 7} ${point.y} L${point.x} ${point.y - 7} L${point.x + 7} ${point.y} L${point.x} ${point.y + 7} Z`}
+                fill={point.filled ? gold : goldMid}
+                fillOpacity={point.filled ? 0.95 : 0.28}
+                stroke={gold}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
             ))}
-            <SvgText x="50" y="76" fill={gold} fontSize="11" fontWeight="800" textAnchor="middle">
+            <SvgText x="50" y="80" fill={gold} fontSize="13" fontWeight="800" textAnchor="middle">
               5v5
             </SvgText>
           </G>
@@ -100,48 +183,17 @@ function ToolArtMark({ tool }: Props) {
 
         {tool === "versus" ? (
           <G>
-            {/* تشكيلتين متقابلتين: خمسة قصاد خمسة */}
-            <Path d="M50 22 L50 66" stroke={goldDim} strokeWidth="1" strokeDasharray="3 3" />
-            {[24, 36, 48].map((y, row) => (
-              <G key={`l-${row}`}>
-                <Circle cx={42 - row * 0} cy={y} r="3.4" fill={gold} fillOpacity="0.9" />
-                <Circle cx={32} cy={y + 6} r="3" fill={gold} fillOpacity="0.55" />
-                <Circle cx={58} cy={y} r="3.4" fill="none" stroke={gold} strokeWidth="1.2" />
-                <Circle cx={68} cy={y + 6} r="3" fill="none" stroke={gold} strokeWidth="1" strokeOpacity="0.6" />
+            <Line x1="50" y1="18" x2="50" y2="74" stroke={gold} strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 4" />
+            {[26, 40, 54].map((y, row) => (
+              <G key={`vs-${row}`}>
+                <Circle cx={40 - row * 3} cy={y} r="3.8" fill={gold} fillOpacity="0.9" />
+                <Circle cx={30 - row * 3} cy={y + 8} r="3" fill={gold} fillOpacity="0.4" />
+                <Circle cx={60 + row * 3} cy={y} r="3.8" fill={goldMid} fillOpacity="0.35" stroke={gold} strokeWidth="1.1" />
+                <Circle cx={70 + row * 3} cy={y + 8} r="3" fill="none" stroke={gold} strokeWidth="0.9" strokeOpacity="0.6" />
               </G>
             ))}
-            <SvgText x="50" y="78" fill={gold} fontSize="10" fontWeight="800" textAnchor="middle">
+            <SvgText x="50" y="88" fill={gold} fontSize="11" fontWeight="800" textAnchor="middle">
               VS
-            </SvgText>
-          </G>
-        ) : null}
-
-        {tool === "sim" ? (
-          <G>
-            {/* ست خانات معدات */}
-            {[0, 1, 2].map((row) =>
-              [0, 1].map((col) => (
-                <Rect
-                  key={`slot-${row}-${col}`}
-                  x={24 + col * 20}
-                  y={22 + row * 17}
-                  width="16"
-                  height="13"
-                  rx="3"
-                  fill="none"
-                  stroke={gold}
-                  strokeOpacity={row === 2 && col === 1 ? 0.35 : 0.8}
-                  strokeWidth="1.2"
-                />
-              )),
-            )}
-            {/* عمود إحصائية صاعد = تأثير المعدات */}
-            <Rect x="66" y="52" width="5" height="10" rx="1.5" fill={gold} fillOpacity="0.45" />
-            <Rect x="73" y="44" width="5" height="18" rx="1.5" fill={gold} fillOpacity="0.7" />
-            <Rect x="80" y="34" width="5" height="28" rx="1.5" fill="url(#goldFade)" />
-            <Path d="M66 30 L80 22 L84 26" stroke={gold} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-            <SvgText x="50" y="80" fill={gold} fontSize="8.5" fontWeight="700" textAnchor="middle">
-              +STAT
             </SvgText>
           </G>
         ) : null}
@@ -149,38 +201,40 @@ function ToolArtMark({ tool }: Props) {
         {tool === "equip" ? (
           <G>
             <Path
-              d="M50 22 L70 30 L70 50 Q70 66 50 74 Q30 66 30 50 L30 30 Z"
-              fill="none"
+              d="M50 18 L74 28 L74 52 Q74 70 50 80 Q26 70 26 52 L26 28 Z"
+              fill={goldMid}
+              fillOpacity="0.16"
               stroke={gold}
-              strokeWidth="1.6"
+              strokeWidth="2"
               strokeLinejoin="round"
             />
-            <Path d="M50 30 L50 62" stroke={goldDim} strokeWidth="1.2" strokeDasharray="4 3" />
-            <Path d="M40 40 L60 40" stroke={gold} strokeWidth="1.2" strokeOpacity="0.7" />
+            <Path d="M50 28 L50 70" stroke={gold} strokeWidth="1.4" strokeDasharray="5 4" strokeOpacity="0.8" />
+            <Path d="M38 42 L62 42" stroke={gold} strokeOpacity="0.6" strokeWidth="1.2" />
           </G>
         ) : null}
 
         {tool === "compare" ? (
           <G>
-            <Rect x="26" y="46" width="14" height="26" rx="3" fill="none" stroke={gold} strokeWidth="1.4" />
-            <Rect x="26" y="52" width="14" height="20" rx="3" fill={gold} fillOpacity="0.35" />
-            <Rect x="60" y="34" width="14" height="38" rx="3" fill="none" stroke={gold} strokeWidth="1.4" />
-            <Rect x="60" y="40" width="14" height="32" rx="3" fill={gold} fillOpacity="0.7" />
-            <Path d="M50 30 L50 72" stroke={goldDim} strokeWidth="1" strokeDasharray="3 3" />
+            <Rect x="22" y="44" width="18" height="34" rx="4" fill={goldMid} fillOpacity="0.18" stroke={gold} strokeWidth="1.6" />
+            <Rect x="22" y="58" width="18" height="20" rx="4" fill="url(#goldBar)" fillOpacity="0.55" />
+            <Rect x="60" y="28" width="18" height="50" rx="4" fill={goldMid} fillOpacity="0.18" stroke={gold} strokeWidth="1.6" />
+            <Rect x="60" y="36" width="18" height="42" rx="4" fill="url(#goldBar)" />
+            <Line x1="50" y1="22" x2="50" y2="82" stroke={gold} strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 4" />
           </G>
         ) : null}
 
         {tool === "arcana" ? (
           <G>
-            <Circle cx="50" cy="48" r="22" fill="none" stroke={goldDim} strokeWidth="1" strokeOpacity="0.6" />
+            <Circle cx="50" cy="50" r="30" fill={goldMid} fillOpacity="0.12" />
+            <Circle cx="50" cy="50" r="30" fill="none" stroke={gold} strokeOpacity="0.5" strokeWidth="1.2" />
             <Path
-              d="M50 30 L65 39 L65 57 L50 66 L35 57 L35 39 Z"
+              d="M50 26 L70 37 L70 59 L50 70 L30 59 L30 37 Z"
               fill="none"
               stroke={gold}
-              strokeWidth="1.6"
+              strokeWidth="2"
               strokeLinejoin="round"
             />
-            <Circle cx="50" cy="48" r="5" fill={gold} fillOpacity="0.85" />
+            <Circle cx="50" cy="48" r="7" fill="url(#goldBar)" />
           </G>
         ) : null}
       </Svg>

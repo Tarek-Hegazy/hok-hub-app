@@ -666,6 +666,22 @@ function PatchFeedContent({
     group.heroes.set(heroKey, hero);
     groups.set(groupLabel, group);
   });
+  // «تعديلات أخرى» = المجموعة اللي بتلم أي تعديل من غير فئة. أي بطل اتلم هناك
+  // وموجود كمان تحت فئة مسمّاة، بنشيله من «تعديلات أخرى» (التكرار اللي طارق
+  // شافه). اللي مالوش أي فئة تانية بيفضل مكانه — مفيش تعديل بيضيع.
+  const fallbackGroup = groups.get("تعديلات أخرى");
+  if (fallbackGroup && groups.size > 1) {
+    const categorized = new Set<string>();
+    groups.forEach((group, label) => {
+      if (label === "تعديلات أخرى") return;
+      group.heroes.forEach((_value, key) => categorized.add(key));
+    });
+    fallbackGroup.heroes.forEach((_value, key) => {
+      if (categorized.has(key)) fallbackGroup.heroes.delete(key);
+    });
+    if (fallbackGroup.heroes.size === 0) groups.delete("تعديلات أخرى");
+  }
+
   const groupedEntries = [...groups.values()];
   const fallbackText = genericTextFrom(payload);
 
