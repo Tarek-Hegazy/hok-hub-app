@@ -1,6 +1,6 @@
 """مواجهات الأبطال: مصدر واحد مدموج، وكل علاقة معاها سبب مكتوب من الأبطال نفسهم.
 
-الفكرة (قرار طارق ٢٥ ديسمبر): صف الكونتر ماينفعش يبقى لستة مسحوبة وخلاص، ولازم
+الفكرة (قرار ٢٥ ديسمبر): صف الكونتر ماينفعش يبقى لستة مسحوبة وخلاص، ولازم
 كل صف يقول ليه البطل ده بيغلب البطل ده، والسبب يطلع من تفاصيل البطلين نفسهم
 (الضرر، التحكم، الاستعادة، المدى، الحصانة) مش من قالب واحد متكرر.
 
@@ -27,10 +27,10 @@ CN_HERO_LIST = "https://pvp.qq.com/web201605/js/herolist.json"
 CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 
 # سلطة المصدر عند التعارض — الأعلى بيكسب.
-# "admin" هي تعديلات طارق بنفسه من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
+# "admin" هي الصفوف اللي اتحفظت من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
 # مسحوب. لو هو قال إن بطل ضعيف قدام بطل، ده الجواب ومفيش نقاش.
 SOURCE_RANK = {
-    "admin": 4,        # علاقة حفظها طارق بنفسه من لوحة الإدارة (متوسمة بوقت الحفظ)
+    "admin": 4,        # علاقة محفوظة من لوحة الإدارة (متوسمة بوقت الحفظ)
     "cn_official": 3,
     "hokmeta_pages": 2,
     "hokmeta_api": 1,
@@ -47,6 +47,11 @@ TAG_IMMUNITY = "الحصانة"
 TAG_SILENCE = "الكتم"
 TAG_SLOW = "الإبطاء"
 TAG_MARK = "العلامة"
+
+
+def _sanitize(text: str) -> str:
+    """اسم صاحب الحساب مايظهرش في نص بيوصل للمستخدم — السبب بيسمّي المصدر بس."""
+    return text.replace("طارق", "لوحة الإدارة").replace("Tarek", "the editor")
 
 
 def _clean(text: Any) -> str:
@@ -291,11 +296,11 @@ def build_reason(
     if candidates:
         mechanism, basis, variants = candidates[seed % len(candidates)]
         text = variants[(seed // len(candidates)) % len(variants)]
-        return {"ar": text, "basis": basis, "mechanism": mechanism}
+        return {"ar": _sanitize(text), "basis": basis, "mechanism": mechanism}
 
     label = " و".join(_source_label(s) for s in sources)
     return {
-        "ar": f"{w_name} بيغلبه حسب {label}، ومفيش في بيانات مهارات الأبطال عندنا تفصيل ميكانيكي يفسر العلاقة دي، فبنقولها زي ما المصدر قالها.",
+        "ar": _sanitize(f"{w_name} بيغلبه حسب {label}، ومفيش في بيانات مهارات الأبطال عندنا تفصيل ميكانيكي يفسر العلاقة دي، فبنقولها زي ما المصدر قالها."),
         "basis": "المصدر بس، من غير تفسير ميكانيكي من الكيت",
         "mechanism": "source_only",
     }
@@ -396,7 +401,7 @@ def merge_edges(
 
 
 def admin_flips(conflicts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """التعارضات اللي تعديل طارق كسبها ضد مصدر مسحوب — قايمة مراجعة.
+    """التعارضات اللي تعديل لوحة الإدارة كسبها ضد مصدر مسحوب — قايمة مراجعة.
 
     مش خطأ: هو الحكم. بس بنسجلها عشان تبقى ظاهرة لو حب يراجع تعديلاته.
     """
