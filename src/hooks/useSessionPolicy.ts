@@ -52,6 +52,9 @@ export default function useSessionPolicy(hasSession: boolean) {
       if (lastOpen && now - lastOpen > INACTIVITY_LIMIT_MS) {
         // عدّى ٩٠ يوم من غير فتح: خروج. بنسجّل الفتح الحالي بعد الخروج عشان
         // مايفضلش يسجّل خروج كل مرة.
+        // قبل الخروج: نفكّ توكن الإشعارات بتاع الجهاز عن الحساب.
+        const { unbindDeviceTokenForCurrentUser } = await import("../lib/pushRegistration");
+        await unbindDeviceTokenForCurrentUser().catch(() => undefined);
         await supabase.auth.signOut().catch(() => {});
       }
       await writeLastOpen(now);

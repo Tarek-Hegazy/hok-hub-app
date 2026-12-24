@@ -32,7 +32,7 @@ import ImageViewerModal from "../../components/shared/ImageViewerModal";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";
 import { useAvatarUploader } from "../../hooks/useAvatarUploader";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
-import { getCurrentAuthProvider } from "../../services/authService";
+import { getCurrentAuthProvider, signOut } from "../../services/authService";
 import { getAccountTypeDisplayLabel } from "../../constants/communityRoles";
 import {
   USERNAME_ALLOWED_PATTERN,
@@ -386,13 +386,10 @@ export default function AccountSettingsScreen() {
 
   const handleSignOut = async () => {
     setSigningOut(true);
-    const { error } = await supabase.auth.signOut();
+    // signOut بيطفي الجلسة وبيفكّ توكن الإشعارات، وبيعرض رسالة الخطأ بنفسه.
+    await signOut();
     setSigningOut(false);
     setConfirmSignOut(false);
-    if (error) {
-      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: userErrorMessage(error, "حاول تاني بعد شوية") });
-      return;
-    }
     // بعد الخروج بنرمي المستخدم على الرئيسية فورًا: شاشة الإعدادات مش مكان
     // للزائر، ومكانش المفروض يفضل واقف عليها.
     navigation.reset({ index: 0, routes: [{ name: "Tabs", params: { screen: "الرئيسية" } }] });

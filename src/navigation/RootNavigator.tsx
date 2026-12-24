@@ -581,7 +581,7 @@ export default function RootNavigator() {
                     dispatch(fetchProfile({ user: session.user, lastSync: null }));
                   }}
                   onSignOut={() => {
-                    void supabase.auth.signOut();
+                    void signOut();
                   }}
                 />
               )}

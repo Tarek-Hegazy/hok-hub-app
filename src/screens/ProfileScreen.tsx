@@ -15,6 +15,7 @@ import { Hero } from "../store/slices/heroesSlice";
 import { fetchProfile, Profile } from "../store/slices/profileSlice";
 import { useAvatarUploader } from "../hooks/useAvatarUploader";
 import { supabase } from "../lib/supabaseClient";
+import { signOut } from "../services/authService";
 
 // استيراد المكونات
 import UserProfileHeader from "../components/profile/UserProfileHeader";
@@ -321,10 +322,8 @@ export default function ProfileScreen() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1600));
       // 1. كلم Supabase
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        throw error;
-      }
+      // signOut بيطفي الجلسة وبيفكّ توكن الإشعارات، وبيعرض رسالة الخطأ بنفسه.
+      await signOut();
 
       // 2. (الأهم) نضف الـ Redux
       // dispatch(clearProfile());
