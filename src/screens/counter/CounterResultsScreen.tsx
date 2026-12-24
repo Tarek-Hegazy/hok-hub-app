@@ -117,7 +117,7 @@ export default function CounterResultsScreen() {
   );
 
   return (
-    <ScreenContainer withImage>
+    <ScreenContainer withImage edges={["left", "right"]}>
       <CustomHeader
         title="كونتر التيم"
         flush
@@ -177,23 +177,25 @@ export default function CounterResultsScreen() {
           }
           return (
             <View key={laneKey} style={styles.row}>
-              <ImageWithFallback
-                uri={row.hero.image_url ?? row.hero.full_image_url}
-                style={styles.rowAvatar}
-              />
-              <View style={styles.rowText}>
-                <View style={styles.rowTitle}>
-                  <Text style={styles.rowName}>{heroName(row.hero)}</Text>
-                  <View style={styles.laneChip}>
-                    <Text style={styles.laneChipText}>{laneLabel(laneKey)}</Text>
+              <View style={styles.rowTop}>
+                <ImageWithFallback
+                  uri={row.hero.image_url ?? row.hero.full_image_url}
+                  style={styles.rowAvatar}
+                />
+                <View style={styles.rowText}>
+                  <View style={styles.rowTitle}>
+                    <Text style={styles.rowName}>{heroName(row.hero)}</Text>
+                    <View style={styles.laneChip}>
+                      <Text style={styles.laneChipText}>{laneLabel(laneKey)}</Text>
+                    </View>
+                    <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
                   </View>
-                  <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
+                  <Text style={styles.rowWhy}>
+                    {basis === "recommendation"
+                      ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
+                      : reasonFor(row, true)}
+                  </Text>
                 </View>
-                <Text style={styles.rowWhy}>
-                  {basis === "recommendation"
-                    ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
-                    : reasonFor(row, true)}
-                </Text>
               </View>
               {dots(row.evidence, false)}
             </View>
@@ -210,18 +212,20 @@ export default function CounterResultsScreen() {
 
         {avoid.map((row) => (
           <View key={String(row.hero.id)} style={[styles.row, styles.rowBad]}>
-            <ImageWithFallback
-              uri={row.hero.image_url ?? row.hero.full_image_url}
-              style={styles.rowAvatar}
-            />
-            <View style={styles.rowText}>
-              <View style={styles.rowTitle}>
-                <Text style={styles.rowName}>{heroName(row.hero)}</Text>
-                <Text style={styles.rowMeta}>
-                  {heroRole(row.hero)} · {heroLane(row.hero)}
-                </Text>
+            <View style={styles.rowTop}>
+              <ImageWithFallback
+                uri={row.hero.image_url ?? row.hero.full_image_url}
+                style={styles.rowAvatar}
+              />
+              <View style={styles.rowText}>
+                <View style={styles.rowTitle}>
+                  <Text style={styles.rowName}>{heroName(row.hero)}</Text>
+                  <Text style={styles.rowMeta}>
+                    {heroRole(row.hero)} · {heroLane(row.hero)}
+                  </Text>
+                </View>
+                <Text style={styles.rowWhy}>{reasonFor(row, false)}</Text>
               </View>
-              <Text style={styles.rowWhy}>{reasonFor(row, false)}</Text>
             </View>
             {dots(row.evidence, true)}
           </View>
@@ -314,10 +318,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textMuted,
       writingDirection: "rtl",
     },
+    // الكارت عمود من سطرين: الاسم والكلام فوق، وشريط النقط لوحده تحت على الطرف
+    // — كان في نص الصف وبيلخبط النص.
     row: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 10,
       borderWidth: 1,
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
@@ -325,6 +328,11 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 9,
       paddingHorizontal: 10,
       marginBottom: SPACING.sm,
+    },
+    rowTop: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 10,
     },
     rowBad: { borderColor: theme.errorBorder },
     rowAvatar: {
@@ -383,6 +391,8 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       gap: 2,
       alignItems: "center",
+      alignSelf: "flex-start",
+      marginTop: 5,
       borderWidth: 1,
       borderColor: theme.goldHairline,
       backgroundColor: theme.goldWash,
