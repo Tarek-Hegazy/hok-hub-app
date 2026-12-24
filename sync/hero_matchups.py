@@ -31,6 +31,7 @@ NAME_ALIASES = {
 
 # قيم زبالة بتيجي في بيانات hokmeta مكان اسم بطل — بتتسقط مش بتتحسب.
 JUNK_NAMES = {"Data unavailable", "N/A", "Unknown"}
+HOKSTATS_COUNTERS = "https://hokstats.gg/counters/"
 CN_HERO_LIST = "https://pvp.qq.com/web201605/js/herolist.json"
 CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 
@@ -38,8 +39,9 @@ CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
 # "admin" هي الصفوف اللي اتحفظت من لوحة الإدارة: هي الحكم النهائي فوق أي مصدر
 # مسحوب. لو هو قال إن بطل ضعيف قدام بطل، ده الجواب ومفيش نقاش.
 SOURCE_RANK = {
-    "admin": 4,        # علاقة محفوظة من لوحة الإدارة (متوسمة بوقت الحفظ)
-    "cn_official": 3,
+    "admin": 5,        # علاقة محفوظة من لوحة الإدارة (متوسمة بوقت الحفظ)
+    "cn_official": 4,
+    "hokstats": 3,     # مجمّع بيدي الاتجاهين لكل بطل (Strong against / Countered by)
     "hokmeta_pages": 2,
     "hokmeta_api": 1,
     "editorial": 0,    # بذرة من وكيل قديم — مابتغلبش أي مصدر مسحوب
@@ -255,6 +257,7 @@ def build_reason(
 def _source_label(source: str) -> str:
     return {
         "cn_official": "مصدر اللعبة الرسمي",
+        "hokstats": "بيانات hokstats",
         "hokmeta_pages": "صفحة مواجهات hokmeta",
         "hokmeta_api": "بيانات hokmeta",
         "admin": "لوحة الإدارة",
@@ -281,6 +284,32 @@ def parse_hokmeta_counter_page(raw: str) -> List[str]:
         if name:
             names.append(html.unescape(name.group(1)).strip())
     return names
+
+
+def parse_hokstats_counters(raw: str) -> Dict[str, Dict[str, List[str]]]:
+    """مواجهات hokstats: {"slug": {"strong": [...], "weak": [...]}} من الـ JSON المدمج.
+
+    الصفحة بتحط كل الأبطال في <script type="application/json"> واحد: strong =
+    أبطال البطل ده بيغلبهم، weak = أبطال بيغلبوه. الاتجاهين موجودين، فالمصدر ده
+    بيدي صورة كاملة لكل بطل مش اتجاه واحد بس.
+    """
+    match = re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', raw, re.S)
+    if not match:
+        return {}
+    try:
+        data = json.loads(match.group(1))
+    except ValueError:
+        return {}
+    out: Dict[str, Dict[str, List[str]]] = {}
+    for hero in data.get("heroes") or []:
+        slug = str(hero.get("id") or "").strip()
+        if not slug:
+            continue
+        out[slug] = {
+            "strong": [str(x) for x in (hero.get("strong") or [])],
+            "weak": [str(x) for x in (hero.get("weak") or [])],
+        }
+    return out
 
 
 def parse_cn_hero_relations(raw_bytes: bytes) -> Dict[str, List[str]]:
@@ -556,7 +585,30 @@ def collect_sources(
             add(hero_id, source, "cn_official")
         _time.sleep(0.15)
 
-    # 3) بيانات hokmeta اللي عندنا (نفس أصل الصفحات، فبتتسجل باسمها)
+    # 3) hokstats: مجمّع بيدي الاتجاهين لكل بطل (Strong against / Countered by)
+    try:
+        stats_rows = parse_hokstats_counters(http_text(HOKSTATS_COUNTERS))
+    except Exception as exc:  # noqa: BLE001
+        stats_rows = {}
+        report["cnFailures"].append({"hokstats": str(exc)})
+    report["hokstats"] = 0
+    for slug, sides in sorted(stats_rows.items()):
+        hero_id = slug_to_id.get(slug)
+        if not hero_id:
+            continue
+        for target_slug in sides.get("strong") or []:
+            target = slug_to_id.get(target_slug)
+            if target:
+                add(target, hero_id, "hokstats")   # البطل بيغلبه
+                report["hokstats"] += 1
+        for target_slug in sides.get("weak") or []:
+            target = slug_to_id.get(target_slug)
+            if target:
+                add(hero_id, target, "hokstats")   # البطل بيخسر منه
+                report["hokstats"] += 1
+    report["hokstatsHeroes"] = len(stats_rows)
+
+    # 4) بيانات hokmeta اللي عندنا (نفس أصل الصفحات، فبتتسجل باسمها)
     for row in hokmeta_rows:
         hero_id = str(row.get("tencentId") or "").strip()
         if hero_id not in by_id:
