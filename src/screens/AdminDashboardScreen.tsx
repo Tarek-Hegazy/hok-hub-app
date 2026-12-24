@@ -87,6 +87,14 @@ export default function AdminDashboardScreen() {
               onPress={() => navigation.navigate("AdminDataSync")}
             />
           ) : null}
+          {accountType === "ADMIN" ? (
+            <AdminCard
+              title="المعدات والأركانا والتعويذات"
+              subtitle="فحص وسحب من كتالوج اللعبة"
+              icon="albums-outline"
+              onPress={() => navigation.navigate("AdminGameData")}
+            />
+          ) : null}
           {show("stats.view") ? (
             <AdminCard
               title="الإحصائيات"

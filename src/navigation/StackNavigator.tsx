@@ -37,6 +37,7 @@ const AdminPushScreen = React.lazy(() => import("../screens/admin/AdminPushScree
 const AdminDashboardScreen = React.lazy(() => import("../screens/AdminDashboardScreen"));
 const AdminStatsScreen = React.lazy(() => import("../screens/admin/AdminStatsScreen"));
 const AdminDataSyncScreen = React.lazy(() => import("../screens/admin/AdminDataSyncScreen"));
+const AdminGameDataScreen = React.lazy(() => import("../screens/admin/AdminGameDataScreen"));
 const AdminSectionViewsScreen = React.lazy(
   () => import("../screens/admin/AdminSectionViewsScreen"),
 );
@@ -251,6 +252,9 @@ export default function StackNavigator() {
           </Stack.Screen>
           <Stack.Screen name="AdminDataSync" options={{ headerShown: false }}>
             {() => <AdminDataSyncScreen />}
+          </Stack.Screen>
+          <Stack.Screen name="AdminGameData" options={{ headerShown: false }}>
+            {() => <AdminGameDataScreen />}
           </Stack.Screen>
           <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
             {() => (
