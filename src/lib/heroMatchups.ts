@@ -18,7 +18,7 @@
 
 import { Hero } from "../store/slices/heroesSlice";
 import { probeDatasetVersion } from "./datasetVersion";
-import { readCache, saveCache } from "./offlineCache";
+import { getItem, setItem } from "./offlineStore";
 import { supabase } from "./supabaseClient";
 
 /**
@@ -26,7 +26,7 @@ import { supabase } from "./supabaseClient";
  * المواجهة) بتقرا منه أوفلاين بعد أول تحميل ناجح. الحجم ~٤٠ كيلو للـ121 بطل
  * (٣ مصفوفات أيديهات + أسباب)، يعني مش تقيل على التخزين.
  */
-const MATCHUP_CACHE_KEY = "matchup-heroes:v2";
+const MATCHUP_CACHE_KEY = "matchup-heroes:v3";
 
 /**
  * الشكل المخزّن: { v, rows } — نفس نمط datasetVersion. البصمة هي بصمة جدول
@@ -104,7 +104,7 @@ function parseMaybeJson(value: unknown): unknown {
 }
 
 export async function fetchMatchupHeroes(): Promise<Hero[]> {
-  const cached = await readCache<MatchupCache>(MATCHUP_CACHE_KEY);
+  const cached = await getItem<MatchupCache>(MATCHUP_CACHE_KEY);
   const rows = cached?.rows ?? [];
   const version = await probeDatasetVersion("heroes").catch(() => null);
   if (rows.length > 0) {
@@ -142,7 +142,7 @@ async function refreshMatchupHeroes(version: string | null = null): Promise<Hero
   }
   const { data, error } = response;
   if (error || !Array.isArray(data)) {
-    return (await readCache<MatchupCache>(MATCHUP_CACHE_KEY))?.rows ?? [];
+    return (await getItem<MatchupCache>(MATCHUP_CACHE_KEY))?.rows ?? [];
   }
   const heroes = (data as unknown as Record<string, unknown>[]).map((row) => {
     const hero = { ...row, id: String(row.id) } as unknown as Hero;
@@ -153,7 +153,7 @@ async function refreshMatchupHeroes(version: string | null = null): Promise<Hero
   });
   if (heroes.length > 0) {
     const stamp = version ?? (await probeDatasetVersion("heroes").catch(() => null))?.version ?? null;
-    void saveCache<MatchupCache>(MATCHUP_CACHE_KEY, { v: stamp, rows: heroes });
+    void setItem(MATCHUP_CACHE_KEY, { v: stamp, rows: heroes });
   }
   return heroes;
 }
