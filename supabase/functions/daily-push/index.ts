@@ -16,6 +16,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const LOGO_URL = "https://hok-hub-app.vercel.app/logo.png";
+
+// رابط صورة الإشعار لازم يكون URL حقيقي. فيه صفوف في الداتابيز مخزّنة النص
+// "null" بدل ما تكون فاضية (زي أركانا الأدوار)، وكانت بتتبعت كصورة فالإشعار
+// يطلع من غير صورة خالص. أي قيمة مش http بترجع صورة اللوجو.
+const safeImage = (value: unknown): string => {
+  if (typeof value !== "string") return LOGO_URL;
+  const url = value.trim();
+  return /^https?:\/\/[^\s]+$/i.test(url) ? url : LOGO_URL;
+};
 const TIME_ZONE = "Africa/Cairo";
 
 const CORS = {
@@ -373,7 +382,7 @@ Deno.serve(async (req) => {
         body: group.body,
         sound: "default",
         data: { type: kind, deeplink: group.deeplink || undefined },
-        richContent: { image: imageUrl },
+        richContent: { image: safeImage(imageUrl) },
       }));
       try {
         const response = await fetch(EXPO_PUSH_URL, {
@@ -408,10 +417,11 @@ Deno.serve(async (req) => {
       title,
       body,
       deeplink,
-      image_url: imageUrl,
+      image_url: safeImage(imageUrl),
       ref_id: refId,
     })
     .eq("day", day);
 
   return json({ ok: true, day, type, kind, sent, failed, targeted: valid.length });
 });
+
