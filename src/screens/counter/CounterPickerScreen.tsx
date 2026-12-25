@@ -117,10 +117,15 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
     [heroes, laneFilter],
   );
 
-  // الضغط على بطل بيملا خانة مساره — ولو المسار مليان بيستبدل اللي فيه.
+  // الضغط على بطل بيحطه في **الكارت النشط** اللي المستخدم واقف عليه، مش في
+  // كارت مسار البطل. الأبطال بتتلعب بره مسارها (كلاش لين بيلعب هارفست)، والقرار
+  // ده للمستخدم مش للتطبيق. فلتر المسار بيفلتر القايمة بس ومابيوجّهش الاختيار.
   const pickHero = useCallback(
     (hero: Hero) => {
-      const laneKey = heroLane(hero);
+      const laneKey =
+        activeLane && COUNTER_LANES.some((lane) => lane.key === activeLane)
+          ? activeLane
+          : heroLane(hero);
       if (!COUNTER_LANES.some((lane) => lane.key === laneKey)) return;
       const target: "mine" | "enemy" = twoTeams ? sideRef.current : "enemy";
       const other: "mine" | "enemy" = target === "mine" ? "enemy" : "mine";
@@ -138,12 +143,11 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
         };
         return next;
       });
-      // الشريط بيروح لمسار البطل اللي اتضغط (عشان القايمة تفضل متسقة)،
-      // والكارت النشط مايتغيّرش — هو ملك المستخدم.
-      setLaneFilter(laneKey);
+      // الكارت النشط والفلتر مايتغيّروش بعد الاختيار: المستخدم بيختار لنفس
+      // الكارت اللي فتحه، ولو الفلتر اتحرك كان هيزوّد الاختيار اللي بعده.
       setHeroFocus(heroId);
     },
-    [twoTeams],
+    [twoTeams, activeLane],
   );
 
   const clearSlot = useCallback(

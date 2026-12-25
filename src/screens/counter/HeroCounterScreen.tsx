@@ -80,6 +80,16 @@ const MECHANISM_LABELS: Record<string, string> = {
   legacy: "سبب قديم محفوظ",
 };
 
+/**
+ * القيمة اللي السحب بيكتبها لما مفيش تفسير ميكانيكي حقيقي. مش محتوى —
+ * لو عرضناها بتطلع سطرين متطابقين تحت كل بطل (الأساس والميكانيكا).
+ */
+const PLACEHOLDER_BASIS = "المصدر بس، من غير تفسير ميكانيكي من الكيت";
+const isPlaceholder = (value?: string | null): boolean => {
+  const text = (value ?? "").trim();
+  return !text || text === PLACEHOLDER_BASIS || text.includes("من غير تفسير ميكانيكي");
+};
+
 export default function HeroCounterScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -219,16 +229,25 @@ export default function HeroCounterScreen() {
     const key = `${tone}-${hero.id}`;
     const expanded = expandedKey === key;
     const sources = (detail?.sources ?? []).map((src) => SOURCE_LABELS[src] ?? src);
-    const mechanism = detail?.mechanism ? MECHANISM_LABELS[detail.mechanism] ?? detail.mechanism : "";
+    // الأساس والميكانيكا بيتعرضوا بس لو فيهم تفسير حقيقي. القيمة الاحتياطية
+    // («المصدر بس...») مش محتوى، وكانت بتطلع سطرين متطابقين تحت كل بطل.
+    const basis = isPlaceholder(detail?.basis) ? "" : (detail?.basis ?? "");
+    const mechanism =
+      detail?.mechanism && detail.mechanism !== "source_only"
+        ? MECHANISM_LABELS[detail.mechanism] ?? ""
+        : "";
+    // لو مفيش أي حاجة زيادة على السطر المختصر، الصف مايتفتحش أصلاً: مفيش سهم
+    // ولا «اضغط للمزيد» — عشان ما نوعدش بمحتوى مش موجود.
+    const expandable = Boolean(basis || mechanism || detail?.level || sources.length);
     return (
       <View key={key}>
         <TouchableOpacity
-          activeOpacity={reason ? 0.7 : 1}
-          disabled={!reason}
+          activeOpacity={expandable ? 0.7 : 1}
+          disabled={!expandable}
           onPress={() => setExpandedKey(expanded ? null : key)}
           accessibilityRole="button"
           accessibilityLabel={
-            reason
+            expandable
               ? `${heroName(hero)} — ${expanded ? "اقفل أسباب المواجهة" : "اعرض كل أسباب المواجهة"}`
               : heroName(hero)
           }
@@ -252,7 +271,7 @@ export default function HeroCounterScreen() {
                 {reason}
               </Text>
             ) : null}
-            {reason && !expanded ? (
+            {expandable && !expanded ? (
               <View style={styles.moreRow}>
                 <Text style={styles.moreText}>اضغط للمزيد</Text>
                 <Ionicons name="chevron-down" size={12} color={theme.primary} />
@@ -260,10 +279,10 @@ export default function HeroCounterScreen() {
             ) : null}
             {expanded ? (
               <View style={styles.detailBox}>
-                {detail?.basis ? (
+                {basis ? (
                   <Text style={styles.detailLine}>
                     <Text style={styles.detailKey}>الأساس: </Text>
-                    {detail.basis}
+                    {basis}
                   </Text>
                 ) : null}
                 {mechanism ? (

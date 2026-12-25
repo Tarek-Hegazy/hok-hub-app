@@ -103,6 +103,21 @@ export default function CounterResultsScreen() {
     return `بيخسر قدام ${arabicDigits(names.length)} من اختيارك`;
   }, []);
 
+  // صف واحد مفتوح في المرة. المفتاح بيشمل القسم (ترشيح/تجنّب) عشان نفس البطل
+  // مايتفتحش في الاتنين مع بعض.
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+
+  /**
+   * سبب العلاقة بين بطل مرشّح وبطل من اختيارك: السبب مخزّن على صاحب العلاقة
+   * في matchupReasons — بنجرّبه على الاتجاهين لأن العلاقة ممكن تكون مسجّلة من
+   * طرف واحد بس.
+   */
+  const reasonBetween = useCallback((a: Hero, b: Hero) => {
+    return (
+      a.matchupReasons?.[String(b.id)]?.ar ?? b.matchupReasons?.[String(a.id)]?.ar ?? ""
+    );
+  }, []);
+
   const dots = (evidence: number, bad: boolean) => (
     <View style={[styles.dots, bad && styles.dotsBad]}>
       {Array.from({ length: lineup.length }).map((_, index) => (
@@ -176,8 +191,23 @@ export default function CounterResultsScreen() {
               </View>
             );
           }
+          const pairs = row.beats;
+          const key = `good-${row.hero.id}`;
+          const expanded = expandedKey === key;
+          const canExpand = basis !== "recommendation" && pairs.length > 0;
           return (
             <View key={laneKey} style={styles.row}>
+              <TouchableOpacity
+                activeOpacity={canExpand ? 0.7 : 1}
+                disabled={!canExpand}
+                onPress={() => setExpandedKey(expanded ? null : key)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  canExpand
+                    ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب الترشيح" : "اعرض كل أسباب الترشيح"}`
+                    : heroName(row.hero)
+                }
+              >
               <View style={styles.rowTop}>
                 <ImageWithFallback
                   uri={row.hero.image_url ?? row.hero.full_image_url}
@@ -191,13 +221,37 @@ export default function CounterResultsScreen() {
                     </View>
                     <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
                   </View>
-                  <Text style={styles.rowWhy}>
+                  <Text style={styles.rowWhy} numberOfLines={1}>
                     {basis === "recommendation"
                       ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
                       : reasonFor(row, true)}
                   </Text>
+                  {canExpand && !expanded ? (
+                    <View style={styles.moreRow}>
+                      <Text style={styles.moreText}>اضغط للمزيد</Text>
+                      <Ionicons name="chevron-down" size={12} color={theme.primary} />
+                    </View>
+                  ) : null}
+                  {expanded ? (
+                    <View style={styles.detailBox}>
+                      {pairs.map((enemy) => {
+                        const why = reasonBetween(row.hero, enemy);
+                        return (
+                          <Text key={String(enemy.id)} style={styles.detailLine}>
+                            <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
+                            {why || "مفيش سبب مسجّل للعلاقة دي"}
+                          </Text>
+                        );
+                      })}
+                      <View style={styles.moreRow}>
+                        <Text style={styles.moreText}>اقفل</Text>
+                        <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                      </View>
+                    </View>
+                  ) : null}
                 </View>
               </View>
+              </TouchableOpacity>
               {dots(row.evidence, false)}
             </View>
           );
@@ -211,8 +265,24 @@ export default function CounterResultsScreen() {
           <Text style={styles.sectionCount}>{arabicDigits(avoid.length)} أبطال</Text>
         </View>
 
-        {avoid.map((row) => (
+        {avoid.map((row) => {
+          const pairs = row.loses;
+          const key = `bad-${row.hero.id}`;
+          const expanded = expandedKey === key;
+          const canExpand = pairs.length > 0;
+          return (
           <View key={String(row.hero.id)} style={[styles.row, styles.rowBad]}>
+            <TouchableOpacity
+              activeOpacity={canExpand ? 0.7 : 1}
+              disabled={!canExpand}
+              onPress={() => setExpandedKey(expanded ? null : key)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                canExpand
+                  ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب التجنّب" : "اعرض كل أسباب التجنّب"}`
+                  : heroName(row.hero)
+              }
+            >
             <View style={styles.rowTop}>
               <ImageWithFallback
                 uri={row.hero.image_url ?? row.hero.full_image_url}
@@ -225,12 +295,37 @@ export default function CounterResultsScreen() {
                     {heroRole(row.hero)} · {heroLane(row.hero)}
                   </Text>
                 </View>
-                <Text style={styles.rowWhy}>{reasonFor(row, false)}</Text>
+                <Text style={styles.rowWhy} numberOfLines={1}>{reasonFor(row, false)}</Text>
+                {canExpand && !expanded ? (
+                  <View style={styles.moreRow}>
+                    <Text style={styles.moreText}>اضغط للمزيد</Text>
+                    <Ionicons name="chevron-down" size={12} color={theme.primary} />
+                  </View>
+                ) : null}
+                {expanded ? (
+                  <View style={styles.detailBox}>
+                    {pairs.map((enemy) => {
+                      const why = reasonBetween(row.hero, enemy);
+                      return (
+                        <Text key={String(enemy.id)} style={styles.detailLine}>
+                          <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
+                          {why || "مفيش سبب مسجّل للعلاقة دي"}
+                        </Text>
+                      );
+                    })}
+                    <View style={styles.moreRow}>
+                      <Text style={styles.moreText}>اقفل</Text>
+                      <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                    </View>
+                  </View>
+                ) : null}
               </View>
             </View>
+            </TouchableOpacity>
             {dots(row.evidence, true)}
           </View>
-        ))}
+          );
+        })}
 
           </>
         )}
@@ -374,6 +469,37 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 13,
       color: theme.primary,
       writingDirection: "rtl",
+    },
+    moreRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 3,
+      marginTop: 3,
+    },
+    moreText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption - 1,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    detailBox: {
+      marginTop: 5,
+      paddingTop: 5,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.goldHairline,
+      alignSelf: "stretch",
+    },
+    detailLine: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      lineHeight: TYPE.caption * 1.6,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    detailKey: {
+      fontFamily: APP_FONT.semibold,
+      color: theme.textPrimary,
     },
     rowWhy: {
       fontFamily: APP_FONT.regular,
