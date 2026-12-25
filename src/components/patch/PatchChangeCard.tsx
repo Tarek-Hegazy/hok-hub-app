@@ -34,10 +34,11 @@ type Tone = {
  * طبيعة الحقل: التبريد لما يزيد ده تضعيف، والضرر لما يزيد ده تقوية.
  */
 function toneFor(theme: ThemeColors, kind: PatchFieldChange["kind"]): Tone {
-  if (kind === "buff") return { color: theme.success, icon: "caret-up", label: "تقوية" };
-  if (kind === "nerf") return { color: theme.error, icon: "caret-down", label: "تضعيف" };
+  if (kind === "buff") return { color: theme.success, icon: "caret-up", label: "تعزيز" };
+  if (kind === "nerf") return { color: theme.error, icon: "caret-down", label: "تخفيض" };
   if (kind === "new") return { color: theme.primary, icon: "sparkles", label: "جديد" };
   if (kind === "note") return { color: theme.textSecondary, icon: "diamond", label: "توضيح" };
+  if (kind === "adjust" || kind === "flat") return { color: theme.textSecondary, icon: "remove", label: "تعديل" };
   return { color: theme.textSecondary, icon: "remove", label: "تعديل" };
 }
 
