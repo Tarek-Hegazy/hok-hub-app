@@ -204,6 +204,7 @@ export default function TierListScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.laneTabsScroll}
         contentContainerStyle={styles.laneTabs}
       >
         {LANE_TABS.map((tab) => {
@@ -354,12 +355,21 @@ export default function TierListScreen() {
 }
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    // نفس حل شرايط البيلد: قلب أفقي على الـScrollView + قلب تاني على كل تاب.
+    // قبل كده كان row-reverse والـoffset صفر عند الشمال، فأول تاب («مواجهة»)
+    // كان مقطوع عند الحد اليمين. دلوقتي الصف بيبدأ من اليمين وأول تاب كامل
+    // باين، والسحب من اليمين للشمال بيكشف الباقي.
+    laneTabsScroll: {
+      flexGrow: 0,
+      transform: [{ scaleX: -1 }],
+    },
     laneTabs: {
       gap: 8,
       paddingBottom: 10,
-      flexDirection: "row-reverse",
+      flexDirection: "row",
     },
     laneTab: {
+      transform: [{ scaleX: -1 }],
       paddingHorizontal: 14,
       paddingVertical: 7,
       borderRadius: RADIUS.pill,
@@ -368,17 +378,21 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     laneTabActive: {
-      backgroundColor: theme.primary,
-      borderColor: theme.primary,
+      // الحالة المختارة بتاخد الاتنين من الثيم (خلفية + لون النص عليها) —
+      // مش primary لوحده.
+      backgroundColor: theme.selectedFill,
+      borderColor: theme.selectedFill,
     },
     laneTabText: {
-      fontFamily: APP_FONT,
+      // كان APP_FONT (أوبجكت) — وده اللي كان بيوقّع الشاشة كلها على الويب
+      // وأندرويد: TypeError: i.indexOf is not a function.
+      fontFamily: APP_FONT.regular,
       fontSize: 13,
       color: theme.textSecondary,
     },
     laneTabTextActive: {
-      color: theme.background,
-      fontWeight: "700",
+      color: theme.onSelectedFill,
+      fontFamily: APP_FONT.bold,
     },
     container: {
       paddingHorizontal: 15,
