@@ -422,4 +422,3 @@ const createStyles = (theme: ThemeColors) =>
     },
     voteNowText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
   });
-
