@@ -22,6 +22,8 @@ export type ToolArtKey = "hero" | "team" | "versus" | "sim" | "equip" | "compare
 
 interface Props {
   tool: ToolArtKey;
+  /** نسبة فن الكارت. الافتراضي زي ما هو؛ الشاشة تقدر تطلبه أطول. */
+  aspect?: number;
 }
 
 const ART: Record<ToolArtKey, number> = {
@@ -34,9 +36,9 @@ const ART: Record<ToolArtKey, number> = {
   arcana: require("../../../assets/images/tools/arcana.png"),
 };
 
-function ToolArtMark({ tool }: Props) {
+function ToolArtMark({ tool, aspect }: Props) {
   return (
-    <View style={styles.frame}>
+    <View style={[styles.frame, aspect ? { aspectRatio: aspect } : null]}>
       <Image source={ART[tool]} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" />
     </View>
   );

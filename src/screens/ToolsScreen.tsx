@@ -138,7 +138,7 @@ export default function ToolsScreen() {
                   مدورة، والصورة محبوسة جوه حدوده. */}
                 <View style={styles.card}>
                   <View style={styles.artWrap}>
-                    <ToolArtMark tool={tool.key as ToolArtKey} />
+                    <ToolArtMark tool={tool.key as ToolArtKey} aspect={1000 / 750} />
                     {/* العنوان على الصورة نفسها (زي كروت الأقسام): الكارت بيقصر
                       ومفيش شريط عنوان لوحده تحت الصورة. */}
                     {floatingTitle ? (
@@ -174,12 +174,17 @@ export default function ToolsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    content: { paddingHorizontal: SPACING.md + 3, paddingTop: SPACING.sm },
+    content: { paddingHorizontal: SPACING.sm + 2, paddingTop: SPACING.xs },
     // ٣ في السطر: ٧ كروت = ٣ صفوف، فكلهم يبانوا من غير سكرول (طلب طارق).
-    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -SPACING.xs },
+    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -3 },
+    // نسخة (ب): ٢ في السطر لكل السبعة، والسابع (حاسبة الأركانا) يقعد لوحده
+    // في الصف الأخير بنفس عرض أي كارت — مش بعرض كامل ومش كارت أفقي.
     cardCell: {
-      width: "33.3333%",
-      padding: SPACING.xs,
+      width: "50%",
+      // حشو رأسي ٢ بدل ٤: ٤ صفوف × ٤px = ١٦px اتوفّرت عشان الكارت السابع
+      // يدخل جوّه شاشة ٨٤٤ من غير سكرول (قياس ٢٥ ديسمبر).
+      paddingVertical: 1,
+      paddingHorizontal: 3,
     },
     card: {
       backgroundColor: theme.surfaceElevated,
@@ -201,27 +206,29 @@ const createStyles = (theme: ThemeColors) =>
 
     artTitleWrap: {
       position: "absolute",
-      left: 10,
-      right: 10,
-      bottom: 10,
+      left: 8,
+      right: 8,
+      bottom: 4,
       alignItems: "flex-end",
     },
 
     artTitle: {
-      color: theme.goldBright,
+      // نص فوق فن: لون فاتح ثابت في الوضعين. goldBright في اللايت بني غامق
+      // فالعنوان كان بيختفي على الصورة (شكوى طارق ٢٥ ديسمبر).
+      color: theme.onImageBright,
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.label + 2,
       textAlign: "right",
       writingDirection: "rtl",
-      textShadowColor: "rgba(0,0,0,0.55)",
+      textShadowColor: "rgba(0,0,0,0.85)",
       textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 6,
+      textShadowRadius: 7,
     },
 
     cardText: {
       paddingHorizontal: SPACING.sm,
-      paddingTop: SPACING.xs + 2,
-      paddingBottom: SPACING.sm,
+      paddingTop: SPACING.xs,
+      paddingBottom: SPACING.sm - 2,
     },
     cardTitle: {
       fontFamily: APP_FONT.bold,
@@ -231,10 +238,10 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     cardSubtitle: {
-      marginTop: 3,
+      marginTop: 4,
       fontFamily: APP_FONT.regular,
-      fontSize: 10,
-      lineHeight: 13,
+      fontSize: 12.5,
+      lineHeight: 18,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
