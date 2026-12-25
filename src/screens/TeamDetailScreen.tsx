@@ -547,6 +547,11 @@ export default function TeamDetailScreen() {
   const send = async () => {
     const text = draft.trim();
     if (!text) return;
+    // أوفلاين: الإرسال محتاج شبكة — بنقولها صريحة بدل ما نستنى فشل الطلب.
+    if (isConnected === false) {
+      Toast.show({ type: "error", text1: "مفيش نت", text2: "إرسال الرسالة محتاج اتصال بالإنترنت." });
+      return;
+    }
     setDraft("");
     const { error } = await supabase.rpc("send_team_message", {
       p_team_id: teamId,

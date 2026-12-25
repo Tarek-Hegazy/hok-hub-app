@@ -300,6 +300,11 @@ export default function CommunityScreen({ route }: Props) {
   };
 
   const saveEvent = async () => {
+    // أوفلاين: إنشاء/تعديل حدث محتاج شبكة.
+    if (isConnected === false) {
+      Toast.show({ type: "error", text1: "مفيش نت", text2: "إنشاء أو تعديل حدث محتاج اتصال بالإنترنت." });
+      return;
+    }
     if (!sessionUser?.id || !title.trim() || !description.trim() || !eventLabel.trim()) {
       Toast.show({ type: "error", text1: "أكمل نوع الحدث والعنوان والوصف" });
       return;
@@ -337,6 +342,11 @@ export default function CommunityScreen({ route }: Props) {
   };
 
   const submitEntry = async () => {
+    // أوفلاين: الرد على حدث محتاج شبكة.
+    if (isConnected === false) {
+      Toast.show({ type: "error", text1: "مفيش نت", text2: "الرد على حدث محتاج اتصال بالإنترنت." });
+      return;
+    }
     if (!entryEvent || !sessionUser?.id || !entryText.trim()) {
       Toast.show({ type: "error", text1: "اكتب الكود أو الرد أولاً" });
       return;
