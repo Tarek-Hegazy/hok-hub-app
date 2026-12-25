@@ -86,11 +86,6 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
       )}
       {/* Selected Build */}
       <View style={styles.buildContainer}>
-        {!!localizedText(selectedBuild.source) && (
-          <View style={styles.sourceBadge}>
-            <Text style={styles.sourceBadgeText}>{localizedText(selectedBuild.source)}</Text>
-          </View>
-        )}
         <View style={styles.itemsGrid}>
           {renderedItemIds.map((itemId) => (
             <View key={itemId} style={styles.itemWrapper}>
@@ -240,20 +235,6 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
-    sourceBadge: {
-      alignSelf: "flex-start",
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: RADIUS.sm,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.border,
-      marginBottom: 6,
-    },
-    sourceBadgeText: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 11,
-      color: theme.textSecondary,
-    },
     // صف واحد بس: من غير wrap، وبيتزحلق لو الشيبس زادت عن عرض الشاشة.
     tabsContainer: {
       flexDirection: "row-reverse",
