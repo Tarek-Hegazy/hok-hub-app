@@ -93,21 +93,33 @@ export default function GuideCover({
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={size * 0.48} fill="url(#halo)" />
         <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={size * 0.27}
-          fill="rgba(8,7,5,0.62)"
+          cx={size * 0.26}
+          cy={size * 0.74}
+          r={size * 0.19}
+          fill="rgba(8,7,5,0.66)"
           stroke={theme.goldHairline}
           strokeWidth={1.2}
         />
       </Svg>
-      <View style={styles.center}>
-        {guideId === "ranks" ? (
-          <RankLadder size={size} gold={theme.goldBright} goldSoft={theme.goldBorder} />
-        ) : (
-          <Ionicons name={GLYPH[guideId]} size={size * 0.32} color={COVER_GLYPH} />
-        )}
-      </View>
+      {guideId === "ranks" ? (
+        <View style={styles.center}>
+          <RankLadder size={size} gold={COVER_GLYPH} goldSoft={theme.goldBorder} />
+        </View>
+      ) : (
+        <View
+          style={[
+            styles.glyphBadge,
+            {
+              left: size * 0.26 - size * 0.19,
+              top: size * 0.74 - size * 0.19,
+              width: size * 0.38,
+              height: size * 0.38,
+            },
+          ]}
+        >
+          <Ionicons name={GLYPH[guideId]} size={size * 0.22} color={COVER_GLYPH} />
+        </View>
+      )}
     </View>
   );
 }
@@ -155,6 +167,11 @@ const styles = StyleSheet.create({
   },
   wrap: {
     overflow: "hidden",
+  },
+  glyphBadge: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
   },
   center: {
     ...StyleSheet.absoluteFillObject,

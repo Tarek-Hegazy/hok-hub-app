@@ -174,17 +174,17 @@ export default function ToolsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    content: { paddingHorizontal: SPACING.sm + 2, paddingTop: SPACING.xs },
+    content: { paddingHorizontal: SPACING.lg + 4, paddingTop: SPACING.sm },
     // ٣ في السطر: ٧ كروت = ٣ صفوف، فكلهم يبانوا من غير سكرول (طلب طارق).
-    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -3 },
+    grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -7 },
     // نسخة (ب): ٢ في السطر لكل السبعة، والسابع (حاسبة الأركانا) يقعد لوحده
     // في الصف الأخير بنفس عرض أي كارت — مش بعرض كامل ومش كارت أفقي.
     cardCell: {
       width: "50%",
       // حشو رأسي ٢ بدل ٤: ٤ صفوف × ٤px = ١٦px اتوفّرت عشان الكارت السابع
       // يدخل جوّه شاشة ٨٤٤ من غير سكرول (قياس ٢٥ ديسمبر).
-      paddingVertical: 1,
-      paddingHorizontal: 3,
+      paddingVertical: 7,
+      paddingHorizontal: 7,
     },
     card: {
       backgroundColor: theme.surfaceElevated,
