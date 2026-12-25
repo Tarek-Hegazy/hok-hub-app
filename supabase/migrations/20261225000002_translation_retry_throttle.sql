@@ -31,7 +31,7 @@ declare
   v_pending integer := 0;
   v_last timestamptz;
   v_dispatched timestamptz;
-  v_oldest timestamptz;
+  v_newest timestamptz;
   v_token text;
   v_request_id bigint;
   v_result jsonb;
@@ -52,7 +52,7 @@ begin
     return jsonb_build_object('ok', true, 'skipped', 'nothing_pending');
   end if;
 
-  select min(untranslated_since) into v_oldest
+  select max(untranslated_since) into v_newest
     from (
       select untranslated_since from public.hero_combos
        where untranslated_since is not null
@@ -65,10 +65,11 @@ begin
 
   select last_dispatch_at into v_dispatched from public.translation_retry_state where id;
   -- جوه الساعة: محاولة كل 10 دقايق. بعد الساعة: محاولة كل ساعة لحد 24 ساعة.
+  -- المعيار هو أحدث صف مستني: طالما فيه صف لسه جوه ساعته، الإيقاع السريع شغال.
   if v_dispatched is not null and (
-       ((v_oldest is null or v_oldest >= now() - interval '60 minutes')
+       ((v_newest is null or v_newest >= now() - interval '60 minutes')
           and v_dispatched > now() - interval '9 minutes')
-    or (v_oldest is not null and v_oldest < now() - interval '60 minutes'
+    or (v_newest is not null and v_newest < now() - interval '60 minutes'
           and v_dispatched > now() - interval '55 minutes')
   ) then
     return jsonb_build_object('ok', true, 'skipped', 'recent_dispatch', 'last', v_dispatched, 'pending', v_pending);
