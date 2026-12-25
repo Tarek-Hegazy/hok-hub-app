@@ -10,7 +10,7 @@
 
 import React, { useMemo } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import GuideCover, { hasComposedCover } from "../components/guides/GuideCover";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
@@ -21,7 +21,6 @@ import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { useGuideContent } from "../hooks/useGuideContent";
 import {
-  GUIDE_TYPE_ICON,
   GuideDetail,
   artForGuide,
   isolateGuideText,
@@ -35,25 +34,16 @@ function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void 
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const kicker = kickerForGuide(guide.id);
-  const typeIcon = GUIDE_TYPE_ICON[guide.id];
 
   return (
     <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.row}>
       <View style={styles.top}>
         <View style={styles.thumb}>
-          <Image source={artForGuide(guide.id)} style={styles.thumbImage} resizeMode="cover" />
-          {typeIcon ? (
-            <>
-              <LinearGradient
-                colors={theme.scrimDeep}
-                locations={[0.3, 0.72, 1]}
-                style={StyleSheet.absoluteFillObject}
-              />
-              <View style={styles.typeBadge}>
-                <Ionicons name={typeIcon as never} size={13} color={theme.goldBright} />
-              </View>
-            </>
-          ) : null}
+          {hasComposedCover(guide.id) ? (
+            <GuideCover guideId={guide.id} size={THUMB} />
+          ) : (
+            <Image source={artForGuide(guide.id)} style={styles.thumbImage} resizeMode="cover" />
+          )}
         </View>
         <View style={styles.textBlock}>
           <View style={styles.headRow}>
@@ -139,19 +129,6 @@ const createStyles = (theme: ThemeColors) =>
     thumbImage: { width: "100%", height: "100%" },
     // أيقونة نوع الدليل: دايرة زجاجية بحدّ ذهبي في ركن الصورة، بنفس لغة
     // كروت الأدوات — الصورة هي الخلفية، والأيقونة بتقول نوع الدليل.
-    typeBadge: {
-      position: "absolute",
-      left: 5,
-      bottom: 5,
-      width: 24,
-      height: 24,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.glass,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldRimStrong,
-    },
     textBlock: { flex: 1, gap: 4 },
     // الصف العلوي: العنوان على اليمين، والعدّاد والتصنيف على الشمال.
     headRow: { flexDirection: "row-reverse", alignItems: "flex-end", gap: 8 },
