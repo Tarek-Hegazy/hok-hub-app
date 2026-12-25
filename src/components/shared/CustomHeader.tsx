@@ -35,6 +35,8 @@ interface CustomHeaderProps {
   subtitle?: string;
 
   canGoBack?: boolean;
+  /** بديل لـgoBack في المودالات (البيكرز): بيقفل الشيت بدل ما يرجع في الستاك. */
+  onBack?: () => void;
   /** جرس الإشعارات: بيظهر في الهيدر الرئيسي بس (شاشة التابات). */
   showNotifications?: boolean;
   notificationUnread?: boolean;
@@ -70,6 +72,7 @@ export default function CustomHeader({
   title,
 
   canGoBack = false,
+  onBack,
 
   showSearch = false,
   isSearchActive = false,
@@ -140,7 +143,7 @@ export default function CustomHeader({
                 alignItems: "center",
                 justifyContent: "center",
               }}
-              onPress={() => navigation.goBack()}
+              onPress={() => (onBack ? onBack() : navigation.goBack())}
               accessibilityRole="button"
               accessibilityLabel="رجوع"
             >
