@@ -53,7 +53,8 @@ export default function CounterResultsScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const heroes = useSelector((state: RootState) => state.heroes.data);
-  const heroIds = route.params?.heroIds ?? [];
+  const routeHeroIds = route.params?.heroIds;
+  const heroIds = useMemo(() => routeHeroIds ?? [], [routeHeroIds]);
 
   const lineup = useMemo(() => {
     const byId = new Map(heroes.map((hero) => [String(hero.id), hero] as const));
