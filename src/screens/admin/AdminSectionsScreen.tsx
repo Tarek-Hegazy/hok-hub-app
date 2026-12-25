@@ -227,8 +227,8 @@ function HomeSectionsPanel() {
       <View style={styles.panelHead}>
         <Text style={styles.panelTitle}>ظهور وترتيب الأقسام</Text>
         <Text style={styles.rowDesc}>
-          كل الأقسام بتتقرا من نفس جدول «استكشف الأقسام» — شغّل اللي تحبه، خبّي اللي مش عايزه،
-          وحرّك الترتيب.
+          كل الأقسام بتتقرا من نفس جدول «استكشف الأقسام» — شغّل اللي تحبه، خبّي اللي مش عايزه، وحرّك
+          الترتيب.
         </Text>
       </View>
 
