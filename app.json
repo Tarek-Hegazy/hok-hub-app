@@ -39,6 +39,7 @@
         {
           "icon": "./assets/notification-icon.png",
           "color": "#E7C27A",
+          "largeIcon": "./assets/notification-large-icon.png",
           "defaultChannel": "default"
         }
       ],
@@ -109,3 +110,4 @@
     }
   }
 }
+
