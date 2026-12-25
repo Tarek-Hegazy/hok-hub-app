@@ -19,7 +19,7 @@ import CustomHeader from "../../components/shared/CustomHeader";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { getAccountTypeDisplayLabel } from "../../constants/communityRoles";
 import { fetchBlockedUsers, unblock, type BlockedUser } from "../../services/blocks";
 import { userErrorMessage } from "../../lib/userMessages";
@@ -111,7 +111,7 @@ export default function BlockedUsersScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.md, gap: SPACING.sm },
+    content: { padding: SPACING.md, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     hint: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,

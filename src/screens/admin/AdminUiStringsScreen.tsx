@@ -12,7 +12,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { fetchUiStrings, saveUiString } from "../../services/uiStrings";
 
@@ -181,7 +181,7 @@ export default function AdminUiStringsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.md },
+    content: { padding: SPACING.lg, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     card: {
       backgroundColor: theme.card,
       borderWidth: BORDER.hairline,

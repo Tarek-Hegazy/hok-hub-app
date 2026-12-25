@@ -32,7 +32,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
@@ -518,7 +518,7 @@ export default function AdminCarouselScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.sm },
+    content: { padding: SPACING.lg, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

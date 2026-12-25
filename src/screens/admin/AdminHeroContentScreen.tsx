@@ -27,7 +27,7 @@ import { RouteProp, useRoute } from "@react-navigation/native";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import type { Hero } from "../../store/slices/heroesSlice";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -869,7 +869,7 @@ export default function AdminHeroContentScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.sm },
+    content: { padding: SPACING.lg, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     lockedBox: { padding: SPACING.xl, alignItems: "center", gap: SPACING.sm },
     lockedText: {
       fontFamily: APP_FONT.regular,

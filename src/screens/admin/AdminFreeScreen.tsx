@@ -20,7 +20,7 @@ import { parseIntegerInRange, sanitizeIntegerText } from "../../lib/numericInput
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import {
@@ -440,7 +440,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
     centered: { flex: 1, alignItems: "center", justifyContent: "center" },
-    content: { padding: SPACING.md, gap: SPACING.sm },
+    content: { padding: SPACING.md, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     label: {
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.caption,

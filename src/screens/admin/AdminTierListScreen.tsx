@@ -23,7 +23,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { getTierTextColor } from "../../theme/tierColors";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { getTierColor } from "../../theme/tierColors";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -264,7 +264,7 @@ export default function AdminTierListScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.sm },
+    content: { padding: SPACING.lg, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     noteBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

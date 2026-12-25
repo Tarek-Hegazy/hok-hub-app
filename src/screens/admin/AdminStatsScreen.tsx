@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 
@@ -99,7 +99,7 @@ export default function AdminStatsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg },
+    content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
     grid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.md },
     card: {

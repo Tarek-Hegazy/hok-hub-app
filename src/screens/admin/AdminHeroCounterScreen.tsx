@@ -28,7 +28,7 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { localizedText } from "../../components/heroes/heroData";
 
@@ -341,7 +341,7 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
-    content: { padding: SPACING.md, gap: 10, paddingBottom: 40 },
+    content: { padding: SPACING.md, gap: 10, paddingBottom: 40, paddingTop: SCREEN_TOP_GAP },
     intro: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,

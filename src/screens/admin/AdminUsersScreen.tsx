@@ -15,7 +15,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ConfirmationModal from "../../components/shared/ConfirmationModal";
@@ -326,7 +326,7 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       ...TYPOGRAPHY.body,
     },
-    content: { padding: SPACING.lg },
+    content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
     card: {
       backgroundColor: theme.card,

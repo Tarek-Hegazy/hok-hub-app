@@ -28,7 +28,7 @@ import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
+import { RADIUS, SPACING, MIN_TOUCH_TARGET, SCREEN_TOP_GAP } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
@@ -568,7 +568,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     loading: { flex: 1, alignItems: "center", justifyContent: "center" },
     list: { flex: 1, minHeight: 0, marginTop: SPACING.sm },
-    listContent: { paddingHorizontal: SPACING.md, paddingBottom: 96 },
+    listContent: { paddingHorizontal: SPACING.md, paddingBottom: 96, paddingTop: SCREEN_TOP_GAP },
     column: { flexDirection: "row-reverse", gap: 8, marginBottom: 12 },
     cell: { flex: 1, alignItems: "center" },
     cellRing: {

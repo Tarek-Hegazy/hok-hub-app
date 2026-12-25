@@ -25,7 +25,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { showAppAlert } from "../../lib/appAlert";
 import { relativeArabic } from "../../utils/relativeTime";
@@ -307,7 +307,7 @@ export default function AdminAppErrorsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg },
+    content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
     card: {
       backgroundColor: theme.card,

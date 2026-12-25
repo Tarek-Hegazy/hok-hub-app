@@ -27,7 +27,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { contrastRatio, isValidHex, normalizeHex } from "../../utils/contrast";
 import { darkColors, lightColors } from "../../theme/theme";
@@ -706,7 +706,7 @@ export default function AdminPermissionsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.md },
+    content: { padding: SPACING.lg, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     modeRow: { flexDirection: "row-reverse", gap: SPACING.sm },
     modeChip: {
       flex: 1,

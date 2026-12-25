@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchSections } from "../../store/slices/sectionsSlice";
@@ -127,7 +127,7 @@ export default function AdminSectionViewsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg },
+    content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
     listCard: {
       backgroundColor: theme.card,

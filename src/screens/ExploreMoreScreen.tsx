@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { SPACING } from "../theme/layout";
+import { SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import SectionTile from "../components/home/SectionTile";
 import { fetchHomeSections, HomeSection } from "../services/homeSections";
@@ -54,7 +54,7 @@ const EXPLORE_ITEMS = [
   },
   {
     key: "updates",
-    title: "التحديثات",
+    title: "التحديثات والباتشات",
     subtitle: "جديد الموسم",
     route: "Updates",
     img: require("../assets/images/cards/season.jpg"),
@@ -179,7 +179,7 @@ export default function ExploreMoreScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    content: { paddingHorizontal: SPACING.md, gap: SPACING.md },
+    content: { paddingHorizontal: SPACING.md, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     grid: { flexDirection: "row-reverse", flexWrap: "wrap", marginHorizontal: -5 },
     cell: { width: "50%", padding: 5 },
     divider: { height: 1, marginTop: 6, marginBottom: 2, backgroundColor: theme.goldHairline },

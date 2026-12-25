@@ -95,7 +95,7 @@ export default function GameplayQuestionsScreen() {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer edges={["top", "left", "right", "bottom"]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}

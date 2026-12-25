@@ -7,7 +7,7 @@ import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
-import { SPACING } from "../theme/layout";
+import { SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { syncNotificationPrefs } from "../lib/pushRegistration";

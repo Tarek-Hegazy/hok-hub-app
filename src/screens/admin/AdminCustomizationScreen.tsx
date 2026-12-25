@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import AlertModal from "../../components/shared/AlertModal";
 import AccountColorsSection from "../../components/admin/customization/AccountColorsSection";
@@ -99,7 +99,7 @@ export default function AdminCustomizationScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg, gap: SPACING.md },
+    content: { padding: SPACING.lg, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     warnBanner: {
       flexDirection: "row-reverse",
       alignItems: "center",

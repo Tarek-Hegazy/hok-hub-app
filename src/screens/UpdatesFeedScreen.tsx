@@ -27,7 +27,7 @@ import {
 } from "../store/slices/hokFeedSlice";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE, TYPOGRAPHY } from "../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import { Hero } from "../store/slices/heroesSlice";
 import { getHeroWorldIcon, localizedText } from "../components/heroes/heroData";
 import PatchSeasonHeroes from "../components/patch/PatchSeasonHeroes";
@@ -1208,7 +1208,7 @@ export default function UpdatesFeedScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    content: { padding: SPACING.md, paddingBottom: 36, gap: SPACING.md },
+    content: { padding: SPACING.md, paddingBottom: 36, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     intro: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,

@@ -15,7 +15,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import CustomHeader from "../components/shared/CustomHeader";
 import PatchSeasonHeroes from "../components/patch/PatchSeasonHeroes";

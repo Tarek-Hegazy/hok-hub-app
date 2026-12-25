@@ -16,7 +16,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { logAppError } from "../../lib/errorLog";
 import PageHeader from "../../components/shared/PageHeader";
@@ -48,7 +48,7 @@ const DESTINATIONS: DestinationOption[] = [
   { key: "compare", label: "مقارنة البيلد", deeplink: "BuildCompare", kind: "events" },
   { key: "tier", label: "تير ليست", deeplink: "TierList", kind: "events" },
   { key: "ranking", label: "ترتيب الأبطال", deeplink: "HeroRanking", kind: "events" },
-  { key: "updates", label: "التحديثات", deeplink: "Updates", kind: "events" },
+  { key: "updates", label: "التحديثات والباتشات", deeplink: "Updates", kind: "events" },
   { key: "community", label: "المجتمع", deeplink: "Community", kind: "events" },
   { key: "charge", label: "الشحن", deeplink: "Store", kind: "partners" },
 ];
@@ -414,7 +414,7 @@ export default function AdminPushScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.md, paddingBottom: 48 },
+    content: { padding: SPACING.md, paddingBottom: 48, paddingTop: SCREEN_TOP_GAP },
     title: {
       fontFamily: APP_FONT.bold,
       fontSize: 20,

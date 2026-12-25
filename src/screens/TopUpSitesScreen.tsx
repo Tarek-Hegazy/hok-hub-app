@@ -19,7 +19,7 @@ import CustomHeader from "../components/shared/CustomHeader";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../theme/layout";
 import {
   TENcent_DISCLAIMER,
   TOP_UP_DISTRIBUTORS,

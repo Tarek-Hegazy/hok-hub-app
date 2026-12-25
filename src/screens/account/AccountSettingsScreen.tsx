@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../../theme/layout";
 import { RootState, AppDispatch } from "../../store/store";
 import { fetchProfile } from "../../store/slices/profileSlice";
 import { fetchRanks } from "../../store/slices/ranksSlice";
@@ -571,7 +571,7 @@ const createStyles = (theme: ThemeColors) =>
     tabActive: { backgroundColor: theme.selectedFill, borderColor: theme.primary },
     tabLabel: { ...TYPOGRAPHY.caption, fontSize: 10.5, color: theme.textSecondary, flexShrink: 0 },
     tabLabelActive: { color: theme.onSelectedFill },
-    content: { padding: SPACING.lg, gap: SPACING.md },
+    content: { padding: SPACING.lg, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
     tabBody: { gap: SPACING.md },
     card: {
       backgroundColor: theme.card,

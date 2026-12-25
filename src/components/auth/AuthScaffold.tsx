@@ -68,7 +68,7 @@ export default function AuthScaffold({ title, subtitle, children, footer }: Prop
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer edges={["top", "left", "right", "bottom"]}>
       <LinearGradient
         pointerEvents="none"
         colors={[theme.primarySoft, "transparent"]}

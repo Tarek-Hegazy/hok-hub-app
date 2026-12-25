@@ -19,7 +19,7 @@ import NoInternetState from "../../components/shared/NoInternetState";
 import { supabase } from "../../lib/supabaseClient";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import { useTheme } from "../../context/ThemeContext";
 import { HERO_VOTE_ROLES, normalizeHeroVoteRoleKey } from "../../services/heroVoting";
 import { localizedText } from "../../components/heroes/heroData";

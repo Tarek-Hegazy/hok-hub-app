@@ -14,7 +14,7 @@ import { markWarmReload } from "../lib/lastRoute";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../theme/layout";
+import { BORDER, RADIUS, SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import AppLogo from "../components/shared/AppLogo";
 import CustomHeader from "../components/shared/CustomHeader";
 import CollapsibleSection from "../components/shared/CollapsibleSection";

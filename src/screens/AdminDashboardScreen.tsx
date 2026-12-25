@@ -7,7 +7,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ADMIN_CARD_KEYS, adminPanelLabel } from "../lib/adminPanel";
 import { RootState } from "../store/store";
 import { ThemeColors } from "../theme/theme";
-import { SPACING } from "../theme/layout";
+import { SPACING, SCREEN_TOP_GAP } from "../theme/layout";
 import { supabase } from "../lib/supabaseClient";
 import { AppNavigationProp } from "../navigation/types";
 import CustomHeader from "../components/shared/CustomHeader";
@@ -285,7 +285,7 @@ export default function AdminDashboardScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.lg },
+    content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     emptyBox: {
       borderWidth: 1,
       borderColor: theme.goldHairline,

@@ -54,7 +54,7 @@ export function buildDestination(route: string, params?: Record<string, string |
 export const STATIC_SCREENS: Destination[] = [
   { value: "Home", label: "الرئيسية", group: "شاشات" },
   { value: "Community", label: "المجتمع", group: "شاشات" },
-  { value: "Updates", label: "التحديثات", group: "شاشات" },
+  { value: "Updates", label: "التحديثات والباتشات", group: "شاشات" },
   { value: "HeroesList", label: "الأبطال", group: "شاشات" },
   { value: "HeroRanking", label: "ترتيب الأبطال", group: "شاشات" },
   { value: "TierList", label: "تير ليست", group: "شاشات" },

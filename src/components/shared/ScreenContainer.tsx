@@ -61,8 +61,12 @@ export default function ScreenContainer({
     return <View style={styles.container}>{content}</View>;
   }
 
+  // الهيدر (StackNavigator أو CustomHeader جوه الشاشة) بيحجز مساحة شريط
+  // الحالة بنفسه، فالـinset العلوي هنا كان بيتحسب مرتين ويسيب فراغ كبير تحت
+  // الهيدر. الافتراضي بقى من غير «top»، والشاشات اللي مالهاش هيدر خالص
+  // (تسجيل الدخول واستكمال البيانات) بتبعت edges فيها «top» بنفسها.
   return (
-    <SafeAreaView style={styles.container} edges={edges}>
+    <SafeAreaView style={styles.container} edges={edges ?? ["left", "right", "bottom"]}>
       {content}
     </SafeAreaView>
   );

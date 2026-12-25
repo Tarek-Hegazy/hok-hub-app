@@ -35,6 +35,12 @@ export const BORDER = {
 };
 
 export const SCREEN_PADDING = 16;
+/**
+ * المسافة بين الهيدر وأول عنصر في المحتوى — مصدر واحد لكل الشاشات.
+ * قبل كده كل شاشة كانت بتحط بادينج مختلف (١٢ / ١٦ / ٢٠) وفوقه inset بتاع
+ * شريط الحالة بيتحسب مرتين، فكان في فراغ كبير تحت الهيدر.
+ */
+export const SCREEN_TOP_GAP = 8;
 export const TAB_BAR_HEIGHT = 60;
 export const MIN_TOUCH_TARGET = 44;
 

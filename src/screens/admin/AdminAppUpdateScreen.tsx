@@ -18,7 +18,7 @@ import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { fetchAppSettings, saveAppSetting } from "../../services/appSettings";
 import { FORCE_OFF_KEY, LATEST_VERSION_KEY, STORE_URL_KEY } from "../../services/appUpdate";
@@ -152,7 +152,7 @@ export default function AdminAppUpdateScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.background },
-    content: { padding: SPACING.md, gap: SPACING.sm },
+    content: { padding: SPACING.md, gap: SPACING.sm, paddingTop: SCREEN_TOP_GAP },
     card: {
       backgroundColor: theme.card,
       borderRadius: RADIUS.card,

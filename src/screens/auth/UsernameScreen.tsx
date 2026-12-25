@@ -235,7 +235,7 @@ export default function UsernameScreen() {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer edges={["top", "left", "right", "bottom"]}>
       <View style={styles.container}>
         <Text style={styles.title}>أوشكت على الانتهاء!</Text>
         <Text style={styles.subtitle}>اختر اسم مستخدم وصورة شخصية فريدة.</Text>
