@@ -1055,6 +1055,54 @@ HUBGAME_INDEX_URL = "https://hub-game.com/hok/en/heroes"
 _SLUG_MAP: Dict[str, str] = {}
 
 
+HOKSTATS_LIST_URL = "https://hokstats.gg/heroes/"
+HOKSTATS_HERO_URL = "https://hokstats.gg/heroes/{}/"
+
+
+def fetch_hokstats_builds() -> Dict[str, Any]:
+    """بيلدات hokstats لكل بطل: {slug: {"name": ..., "builds": [...]}}.
+
+    hokstats بينشر بيلدات مرتّبة بالاستراتيجية (Full AD lethality، Tanky teamfight)
+    مع المركز، وكل بيلد قايمة معدات مرتّبة بأرقام هي نفسها source_id عندنا.
+    """
+    listing = http_get(HOKSTATS_LIST_URL)
+    slugs = sorted(set(re.findall(r'href="/heroes/([a-z0-9-]+)/"', listing)))
+    if len(slugs) < 80:
+        raise RuntimeError(f"فهرس hokstats مش متوقع ({len(slugs)} بطل) — اتوقف قبل الكتابة")
+    pages: Dict[str, Any] = {}
+    for slug in slugs:
+        try:
+            raw = http_get(HOKSTATS_HERO_URL.format(slug))
+        except Exception:  # noqa: BLE001 - بطل واحد مش موجود مش يفشّل السحب
+            continue
+        title = re.search(r"<h1[^>]*>(.*?)</h1>", raw, re.S)
+        name = html_module.unescape(re.sub(r"<[^>]+>", "", title.group(1))).strip() if title else ""
+        builds: List[Dict[str, Any]] = []
+        for chunk in re.split(r"<h3[^>]*>", raw)[1:]:
+            label = html_module.unescape(re.sub(r"<[^>]+>", "", chunk.split("</h3>")[0])).strip()
+            if "·" not in label and "—" not in label:
+                continue
+            body = chunk.split("</h3>", 1)[1][:8000] if "</h3>" in chunk else ""
+            nxt = body.find("<h3")
+            if nxt > 0:
+                body = body[:nxt]
+            tag = re.search(r"bg-tier-[a-z]/15[^>]*>([^<]+)<", body)
+            pos = re.search(r"Position\s*(\d)", body)
+            items = re.findall(r'href="/items/(\d+)/"', body)
+            if not items:
+                continue
+            builds.append(
+                {
+                    "label": label,
+                    "tag": html_module.unescape(tag.group(1)).strip() if tag else None,
+                    "position": int(pos.group(1)) if pos else None,
+                    "itemIds": items,
+                }
+            )
+        pages[slug] = {"name": name, "builds": builds}
+    return pages
+
+
 def fetch_hubgame_slug_map() -> Dict[str, str]:
     """خريطة id البطل عندنا ← سلَجه في hub-game، من فهرس الأبطال.
 
@@ -1203,6 +1251,113 @@ class Sync:
             self.client.table(table).insert(rows[start : start + 100]).execute()
 
     # -- بيلدات وكومبوز الأبطال ---------------------------------------------
+    def sync_hero_builds_hokstats(self) -> Dict[str, Any]:
+        """بيلدات hokstats — المصدر الأساسي للبيلدات.
+
+        hokstats بينشر بيلدات بأسماء استراتيجية ومراكز، والمعدات بأرقام = source_id
+        عندنا. بناخد أول 3 بيلدات لكل بطل، وكل صف بيقول مصدره hokstats، ومفيش
+        بيلد بيتخلط بمصدر تاني.
+        """
+        heroes = self.read_table("heroes", "id,name")
+        equipment = self.read_table("equipment", "id,source_id,name")
+        item_by_source = {str(r["source_id"]): r["id"] for r in equipment if r.get("source_id")}
+        item_by_name = {norm_name((r.get("name") or {}).get("en")): r["id"] for r in equipment}
+        hero_by_name = {
+            norm_name((h.get("name") or {}).get("en")): str(h["id"]) for h in heroes
+        }
+
+        pages = fetch_hokstats_builds()
+        unmatched_items: Dict[str, str] = {}
+        unmatched_names: List[str] = []
+        written = 0
+        heroes_with_build = 0
+        translated = 0
+        untranslated: List[str] = []
+
+        for slug, page in pages.items():
+            hero_id = hero_by_name.get(norm_name(page.get("name") or ""))
+            if not hero_id:
+                unmatched_names.append(f"{page.get('name') or slug} ({slug})")
+                continue
+            builds = (page.get("builds") or [])[:3]
+            if not builds:
+                continue
+
+            rows: List[Dict[str, Any]] = []
+            texts: List[Tuple[str, str, str, str]] = []
+            for index, build in enumerate(builds):
+                item_ids: List[str] = []
+                for source_id in build.get("itemIds") or []:
+                    mapped = item_by_source.get(str(source_id)) or item_by_name.get(
+                        norm_name(str(source_id))
+                    )
+                    if mapped:
+                        if mapped not in item_ids:
+                            item_ids.append(mapped)
+                    else:
+                        unmatched_items[str(source_id)] = str(source_id)
+                if not item_ids:
+                    continue
+                row_id = f"{hero_id}:hok:{index}"
+                label_en = (build.get("label") or "").strip()
+                tag_en = (build.get("tag") or "").strip()
+                if label_en:
+                    texts.append((label_en, "label", "hero_builds", row_id))
+                if tag_en:
+                    texts.append((tag_en, "when", "hero_builds", row_id))
+                rows.append(
+                    {
+                        "id": row_id,
+                        "hero_id": hero_id,
+                        "source": "hokstats",
+                        "label_en": label_en or None,
+                        "when_en": tag_en or None,
+                        "item_ids": item_ids,
+                        "arcana": [],
+                        "spell_id": None,
+                        "spell_name": None,
+                        "position": index,
+                        "source_hash": digest(
+                            {"label": label_en, "tag": tag_en, "items": item_ids, "src": "hokstats"}
+                        ),
+                        "is_visible": True,
+                    }
+                )
+
+            translations: Dict[Tuple[str, str, str], Optional[str]] = {}
+            if texts and self.translator.ready():
+                for (text, kind, table, row_id), arabic in zip(
+                    texts, self.translator.translate_many(texts)
+                ):
+                    translations[(kind, row_id, text)] = arabic
+
+            for row in rows:
+                row_id = row["id"]
+                for kind, en_key, ar_key in (("label", "label_en", "label_ar"), ("when", "when_en", "when_ar")):
+                    english = row.get(en_key)
+                    if not english:
+                        row[ar_key] = None
+                        continue
+                    arabic = translations.get((kind, row_id, english))
+                    if arabic:
+                        translated += 1
+                        row[ar_key] = short_arabic_label(arabic) if kind == "label" else arabic
+                    else:
+                        row[ar_key] = english
+                        untranslated.append(f"hero_builds:{row_id}:{kind}")
+                self.upsert_hero_row("hero_builds", row)
+                written += 1
+            heroes_with_build += 1
+
+        return {
+            "rows": written,
+            "heroes": heroes_with_build,
+            "translated": translated,
+            "untranslated": untranslated,
+            "unmatchedItems": unmatched_items,
+            "unmatchedHeroes": unmatched_names,
+        }
+
     def sync_hero_builds(self) -> Dict[str, Any]:
         """بيلد وكومبو وتعويذة وأركانا لكل بطل من hub-game، ids مش أسماء."""
         heroes = self.read_table("heroes", "id,name")
@@ -1336,7 +1491,7 @@ class Sync:
                 if spell_id:
                     heroes_with_spell += 1
 
-                row_id = f"{hero_id}:{position}"
+                row_id = f"{hero_id}:hub:{position}"
                 row_hash = digest({"label": label_en, "when": when_en, "items": item_ids, "arcana": arcana, "spell": spell_id})
                 prev = existing_builds.get(row_id) or {}
                 if (
@@ -1360,7 +1515,7 @@ class Sync:
                     untranslated.append(f"hero_builds:{hero_id}:{position}:when")
 
                 payload = {
-                    "id": f"{hero_id}:{position}",
+                    "id": f"{hero_id}:hub:{position}",
                     "hero_id": hero_id,
                     "source": "hub-game",
                     "label_en": label_en or None,
@@ -1384,7 +1539,7 @@ class Sync:
                 title_en = str(combo.get("title") or "").strip()
                 sequence_en = str(combo.get("sequence") or "").strip()
                 description_en = str(combo.get("description") or "").strip()
-                combo_id = f"{hero_id}:{position}"
+                combo_id = f"{hero_id}:hub:{position}"
                 combo_hash = digest({"title": title_en, "sequence": sequence_en, "description": description_en})
                 prev_combo = existing_combos.get(combo_id) or {}
                 if (
@@ -1414,7 +1569,7 @@ class Sync:
                 sequence_ar = sequence_ar or (sequence_en or None)
                 description_ar = description_ar or (description_en or None)
                 payload = {
-                    "id": f"{hero_id}:{position}",
+                    "id": f"{hero_id}:hub:{position}",
                     "hero_id": hero_id,
                     "source": "hub-game",
                     "title_en": title_en or None,
@@ -2636,6 +2791,19 @@ def main() -> int:
     try:
         if args.matchups_only or args.translate_only:
             raise _SkipMatchups()
+        hokstats = sync.sync_hero_builds_hokstats()
+        details["heroBuildsHokstats"] = hokstats
+        print(
+            f"\n=== بيلدات hokstats (الأساسي) ===\nبيلدات: {hokstats['rows']} | أبطال: {hokstats['heroes']} | "
+            f"مترجم: {hokstats['translated']}"
+        )
+        if hokstats.get("unmatchedItems"):
+            print(f"  ⚠️ معدات مش متطابقة: {hokstats['unmatchedItems']}")
+        if hokstats.get("unmatchedHeroes"):
+            print(f"  • صفحات مش متطابقة مع بطل: {hokstats['unmatchedHeroes']}")
+        if hokstats.get("untranslated"):
+            print(f"  ⚠️ لسه إنجليزي: {len(hokstats['untranslated'])}")
+
         hero_builds = sync.sync_hero_builds()
         details["heroBuilds"] = hero_builds
         print(
