@@ -325,6 +325,11 @@ class Translator:
                     }
                 )
                 results[index] = arabic
+            # نفس النص في أكتر من صف = نفس الـhash؛ لازم يتخزن مرة واحدة.
+            deduped: Dict[str, Dict[str, Any]] = {}
+            for entry in batch:
+                deduped.setdefault(entry["source_hash"], entry)
+            batch = list(deduped.values())
             if batch and self.apply:
                 try:
                     self.client.table("translations").upsert(batch, on_conflict="source_hash").execute()

@@ -320,6 +320,14 @@ def translate_name(
     return None, ""
 
 
+def short_arabic_label(text: Optional[str]) -> Optional[str]:
+    """اسم قصير من غير كلمة «بيلد» — «الدفاع الحصين» مش «بيلد الدفاع الحصين»."""
+    if not text:
+        return text
+    cleaned = re.sub(r"^(?:بيلد|البناء|بناء|بِلد)\s+", "", text.strip())
+    return cleaned or text
+
+
 def digest(payload: Any) -> str:
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
@@ -1163,6 +1171,7 @@ class Sync:
         self._previous_stale: Optional[Dict[str, Any]] = None
         self.builds_limit = 0
         self.builds_offset = 0
+        self.only_missing = False
 
     # -- helpers -----------------------------------------------------------
     def read_table(self, table: str, columns: str) -> List[Dict[str, Any]]:
@@ -1202,6 +1211,23 @@ class Sync:
             heroes = heroes[self.builds_offset :]
         if self.builds_limit:
             heroes = heroes[: self.builds_limit]
+        existing_builds = {
+            row["id"]: row
+            for row in self.read_table(
+                "hero_builds", "id,hero_id,source_hash,label_en,label_ar,when_en,when_ar"
+            )
+        }
+        existing_combos = {
+            row["id"]: row
+            for row in self.read_table(
+                "hero_combos",
+                "id,source_hash,title_en,title_ar,sequence_en,sequence_ar,description_en,description_ar",
+            )
+        }
+        if self.only_missing:
+            have = {str(row.get("hero_id")) for row in existing_builds.values()}
+            heroes = [h for h in heroes if str(h["id"]) not in have]
+
         equipment = self.read_table("equipment", "id,source_id,name")
         talents = self.read_table("talents", "id,source_id,name")
         spells = self.read_table("spells", "id,source_id,name")
@@ -1219,6 +1245,7 @@ class Sync:
         missing_heroes: List[str] = []
         untranslated: List[str] = []
         matched_by_name: List[str] = []
+        unchanged = 0
         builds_written = 0
         combos_written = 0
         heroes_with_build = 0
@@ -1309,7 +1336,18 @@ class Sync:
                 if spell_id:
                     heroes_with_spell += 1
 
-                label_ar = tr("label", label_en, "hero_builds", f"{hero_id}:{position}")
+                row_id = f"{hero_id}:{position}"
+                row_hash = digest({"label": label_en, "when": when_en, "items": item_ids, "arcana": arcana, "spell": spell_id})
+                prev = existing_builds.get(row_id) or {}
+                if (
+                    prev.get("source_hash") == row_hash
+                    and (not label_en or (prev.get("label_ar") and prev["label_ar"] != label_en))
+                    and (not when_en or (prev.get("when_ar") and prev["when_ar"] != when_en))
+                ):
+                    unchanged += 1
+                    continue
+
+                label_ar = short_arabic_label(tr("label", label_en, "hero_builds", f"{hero_id}:{position}"))
                 when_ar = tr("when", when_en, "hero_builds", f"{hero_id}:{position}")
                 translated += bool(label_ar) + bool(when_ar)
                 # الترجمة اللي بتفشل بتتخزن إنجليزي زي ما هي — الصف مايتشالش،
@@ -1346,7 +1384,22 @@ class Sync:
                 title_en = str(combo.get("title") or "").strip()
                 sequence_en = str(combo.get("sequence") or "").strip()
                 description_en = str(combo.get("description") or "").strip()
-                title_ar = tr("title", title_en, "hero_combos", f"{hero_id}:{position}")
+                combo_id = f"{hero_id}:{position}"
+                combo_hash = digest({"title": title_en, "sequence": sequence_en, "description": description_en})
+                prev_combo = existing_combos.get(combo_id) or {}
+                if (
+                    prev_combo.get("source_hash") == combo_hash
+                    and (not title_en or (prev_combo.get("title_ar") and prev_combo["title_ar"] != title_en))
+                    and (not sequence_en or (prev_combo.get("sequence_ar") and prev_combo["sequence_ar"] != sequence_en))
+                    and (
+                        not description_en
+                        or (prev_combo.get("description_ar") and prev_combo["description_ar"] != description_en)
+                    )
+                ):
+                    unchanged += 1
+                    continue
+
+                title_ar = short_arabic_label(tr("title", title_en, "hero_combos", f"{hero_id}:{position}"))
                 sequence_ar = tr("sequence", sequence_en, "hero_combos", f"{hero_id}:{position}")
                 description_ar = tr("description", description_en, "hero_combos", f"{hero_id}:{position}")
                 translated += bool(title_ar) + bool(sequence_ar) + bool(description_ar)
@@ -1392,6 +1445,7 @@ class Sync:
             "missingHeroes": missing_heroes,
             "untranslated": untranslated,
             "matchedByName": matched_by_name,
+            "unchanged": unchanged,
         }
 
     def upsert_hero_row(self, table: str, payload: Dict[str, Any]) -> None:
@@ -2377,6 +2431,7 @@ def main() -> int:
     parser.add_argument("--builds-limit", type=int, default=0, help="تجربة: أول N بطل بس")
     parser.add_argument("--builds-offset", type=int, default=0, help="تجربة: ابدأ من البطل رقم N")
     parser.add_argument("--builds-only", action="store_true", help="بيلدات وكومبوز الأبطال بس")
+    parser.add_argument("--only-missing", action="store_true", help="الأبطال اللي لسه مالهومش صفوف بس")
     parser.add_argument(
         "--translate-only",
         action="store_true",
@@ -2396,6 +2451,7 @@ def main() -> int:
     sync = Sync(client, apply)
     sync.builds_limit = args.builds_limit
     sync.builds_offset = args.builds_offset
+    sync.only_missing = args.only_missing
     status = 0
     details: Dict[str, Any] = {"mode": "apply" if apply else "check", "sources": {}}
 
@@ -2462,7 +2518,7 @@ def main() -> int:
                     else:
                         pending += 1
                 if patch:
-                    sync.upsert_hero_row(table, {"id": row["id"], **patch})
+                    sync.update_row(table, row["id"], patch)
                     fixed += 1
             summary[table] = {"rows": fixed, "pending": pending}
             failed += pending
