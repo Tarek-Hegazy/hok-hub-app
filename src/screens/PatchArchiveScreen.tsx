@@ -140,4 +140,3 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 18,
     },
   });
-

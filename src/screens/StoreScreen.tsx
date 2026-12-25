@@ -270,4 +270,3 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
   });
-

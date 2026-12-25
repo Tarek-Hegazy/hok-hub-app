@@ -299,4 +299,3 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: 10,
     },
   });
-

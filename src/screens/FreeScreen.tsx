@@ -216,4 +216,3 @@ const createStyles = (theme: ThemeColors) =>
     },
     buttonText: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.onPrimaryFill },
   });
-
