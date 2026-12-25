@@ -44,10 +44,10 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           UPDATE_MESSAGE: ${{ github.event.inputs.message || github.event.head_commit.message }}
         run: |
-          # من غير توكن مفيش نشر — بنخرج بنجاح بدل ما نفشل.
+          # من غير توكن مفيش نشر — بنفشل بصراحة عشان الفشل ما يعديش صامت.
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "EXPO_TOKEN is not set - skipping the update."
-            exit 0
+            echo "::error title=EXPO_TOKEN missing::EXPO_TOKEN is not set. Add it in Settings > Secrets and variables > Actions, then re-run this workflow."
+            exit 1
           fi
           npx --yes eas-cli@latest update \
             --branch production \
