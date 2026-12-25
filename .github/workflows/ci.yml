@@ -39,9 +39,20 @@ jobs:
         run: npm run typecheck
 
       # نفس خطوة البناء اللي في vercel.json بالظبط، عشان أي كسر يبان هنا قبل النشر.
+      #
+      # القيمتين دول لازم يكونوا موجودين وقت الـexport: supabaseClient بيرمي
+      # استثناء عند التحميل لو الـURL/الأنون كي مش موجودين، فالصفحة بتطلع
+      # فاضية («You need to enable JavaScript…») والـsmoke بيفشل. محلياً
+      # بيجوا من .env، والرانر مالوش .env — عشان كده الـCI كان بيفشل عند
+      # smoke بس، مع إن نفس الكوميت بيعدي على الجهاز.
+      # دول قيم عميل عامة (الأنون كي بيتشحن في الباندل لكل زائر ومحمي بـRLS)،
+      # مش أسرار. لو اتحطوا في Settings → Secrets → Actions بيتاخدوا من هناك
+      # الأول والاحتياطي اللي تحت بيبقى مجرد fallback.
       - name: Web export
         env:
           EXPO_NO_TELEMETRY: "1"
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL || 'https://tyfarmbivssjluzjaubn.supabase.co' }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5ZmFybWJpdnNzamx1emphdWJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0MDUyNDgsImV4cCI6MjA3Mzk4MTI0OH0.VtpJ8rwmCWJ_fUtf4z6TITRlGurPVexDJLA6Y7439CQ' }}
         run: |
           node scripts/decode-logo.js
           npx expo export --platform web
