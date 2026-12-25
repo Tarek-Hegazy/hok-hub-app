@@ -17,7 +17,23 @@
 // علاقة واحدة.
 
 import { Hero } from "../store/slices/heroesSlice";
+import { probeDatasetVersion } from "./datasetVersion";
+import { readCache, saveCache } from "./offlineCache";
 import { supabase } from "./supabaseClient";
+
+/**
+ * كاش داتا المواجهات على الجهاز: الشاشات التلاتة (كونتر الهيرو، كونتر التيم،
+ * المواجهة) بتقرا منه أوفلاين بعد أول تحميل ناجح. الحجم ~٤٠ كيلو للـ121 بطل
+ * (٣ مصفوفات أيديهات + أسباب)، يعني مش تقيل على التخزين.
+ */
+const MATCHUP_CACHE_KEY = "matchup-heroes:v2";
+
+/**
+ * الشكل المخزّن: { v, rows } — نفس نمط datasetVersion. البصمة هي بصمة جدول
+ * heroes نفسه، فأي تعديل في الأبطال أو المواجهات أو base_stats بيغيّرها،
+ * والكاش بيتجدد لوحده في أول فتح بعد كده.
+ */
+type MatchupCache = { v: string | null; rows: Hero[] };
 import { localizedText } from "../components/heroes/heroData";
 import { toLatinDigits } from "./format";
 
@@ -76,7 +92,7 @@ export interface MatchupRow {
  * فشاشة النتايج بتجيبها لوحدها للـ121 بطل — استعلام واحد صغير.
  */
 export const MATCHUP_COLUMNS =
-  "id,lane,name,role,tier,stats,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds,matchupReasons";
+  "id,lane,name,role,tier,stats,image_url,full_image_url,goodAgainstHeroIds,weakAgainstHeroIds,partnerHeroIds,matchupReasons,base_stats";
 
 function parseMaybeJson(value: unknown): unknown {
   if (typeof value !== "string") return value;
@@ -88,6 +104,28 @@ function parseMaybeJson(value: unknown): unknown {
 }
 
 export async function fetchMatchupHeroes(): Promise<Hero[]> {
+  const cached = await readCache<MatchupCache>(MATCHUP_CACHE_KEY);
+  const rows = cached?.rows ?? [];
+  const version = await probeDatasetVersion("heroes").catch(() => null);
+  if (rows.length > 0) {
+    if (!version || version.version === cached?.v) return rows;
+    void refreshMatchupHeroes(version.version);
+    return rows;
+  }
+  return refreshMatchupHeroes(version?.version ?? null);
+}
+
+/** إحصائيات البطل الأساسية من نفس الكاش — أوفلاين بترجع اللي متخزن. */
+export async function fetchHeroBaseStatsRaw(heroId: string): Promise<unknown> {
+  const pool = await fetchMatchupHeroes();
+  const row = pool.find((hero) => String(hero.id) === String(heroId)) as unknown as
+    | { base_stats?: unknown }
+    | undefined;
+  return row?.base_stats ?? null;
+}
+
+/** القراءة من السيرفر + حفظ الكاش. لو فشلت (أوفلاين) بترجع الكاش أو فاضي. */
+async function refreshMatchupHeroes(version: string | null = null): Promise<Hero[]> {
   // عمود matchupReasons بيتضاف بميجريشن. لو لسه مش موجود بنجيب الأعمدة القديمة
   // بدل ما الشاشة تفضل فاضية، والسبب بيظهر أول ما العمود يبقى موجود.
   let response = await supabase
@@ -103,14 +141,21 @@ export async function fetchMatchupHeroes(): Promise<Hero[]> {
       .order("id", { ascending: true })) as typeof response;
   }
   const { data, error } = response;
-  if (error || !Array.isArray(data)) return [];
-  return (data as unknown as Record<string, unknown>[]).map((row) => {
+  if (error || !Array.isArray(data)) {
+    return (await readCache<MatchupCache>(MATCHUP_CACHE_KEY))?.rows ?? [];
+  }
+  const heroes = (data as unknown as Record<string, unknown>[]).map((row) => {
     const hero = { ...row, id: String(row.id) } as unknown as Hero;
     hero.goodAgainstHeroIds = idsOf(parseMaybeJson(row.goodAgainstHeroIds));
     hero.weakAgainstHeroIds = idsOf(parseMaybeJson(row.weakAgainstHeroIds));
     hero.partnerHeroIds = idsOf(parseMaybeJson(row.partnerHeroIds));
     return hero;
   });
+  if (heroes.length > 0) {
+    const stamp = version ?? (await probeDatasetVersion("heroes").catch(() => null))?.version ?? null;
+    void saveCache<MatchupCache>(MATCHUP_CACHE_KEY, { v: stamp, rows: heroes });
+  }
+  return heroes;
 }
 
 function idsOf(list: unknown): string[] {

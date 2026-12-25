@@ -75,6 +75,8 @@ const persistConfig = {
     "events",
     "carousel",
     "hokFeed",
+    // الرانكات: شاشة ترتيب الأبطال بتقراها، فبتتخزن عشان تشتغل أوفلاين.
+    "ranks",
   ],
 };
 

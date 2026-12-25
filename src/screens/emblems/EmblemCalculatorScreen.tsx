@@ -27,9 +27,9 @@ import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ArcanaPickerModal from "../../components/shared/ArcanaPickerModal";
 import SectionHead from "../../components/shared/SectionHead";
 import { displayAttributeName } from "../../lib/attributeNames";
-import { supabase } from "../../lib/supabaseClient";
 import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
 import { applyArcanaToHero, HeroStatsResult, readHeroBaseStats } from "../../lib/heroBaseStats";
+import { fetchHeroBaseStatsRaw } from "../../lib/heroMatchups";
 import { arabicDigits, heroName } from "../../lib/heroMatchups";
 import { localizedText } from "../../components/heroes/heroData";
 
@@ -117,17 +117,10 @@ export default function EmblemCalculatorScreen() {
     let alive = true;
     setHeroStats({ loading: true, result: null });
     void (async () => {
-      const { data, error } = await supabase
-        .from("heroes")
-        .select("id,base_stats")
-        .eq("id", heroId)
-        .maybeSingle();
+      // base_stats بقت بتتقرا من كاش المواجهات (نفس بصمة جدول الأبطال)،
+      // فالحاسبة شغالة أوفلاين بعد أول تحميل بدل استعلام live كل مرة.
+      const raw = await fetchHeroBaseStatsRaw(heroId).catch(() => null);
       if (!alive) return;
-      if (error) {
-        setHeroStats({ loading: false, result: { state: "missing" } });
-        return;
-      }
-      const raw = (data as { base_stats?: unknown } | null)?.base_stats ?? null;
       setHeroStats({ loading: false, result: readHeroBaseStats(raw) });
     })();
     return () => {
