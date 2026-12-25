@@ -28,7 +28,7 @@ import {
   sectionCountLabel,
 } from "../lib/guideContent";
 
-const THUMB = 96;
+const THUMB = 104;
 
 function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void }) {
   const { theme } = useTheme();

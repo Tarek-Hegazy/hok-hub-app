@@ -73,7 +73,7 @@ export default function GuideCover({
     <View style={[styles.wrap, { width: size, height: size, borderRadius: radius }]}>
       <Image
         source={GUIDE_COVER_ART[guideId]}
-        style={StyleSheet.absoluteFillObject}
+        style={{ position: "absolute", top: 0, left: 0, width: size, height: size }}
         resizeMode="cover"
       />
       {/* غطا خفيف جدًا: الفن يفضل باين، والغطا الغامق بيتلم في دايرة ورا
@@ -91,7 +91,6 @@ export default function GuideCover({
             <Stop offset="1" stopColor="#0A0806" stopOpacity="0" />
           </RadialGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size * 0.48} fill="url(#halo)" />
         <Circle
           cx={size * 0.26}
           cy={size * 0.74}
