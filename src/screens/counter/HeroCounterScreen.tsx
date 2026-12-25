@@ -184,8 +184,7 @@ export default function HeroCounterScreen() {
     () =>
       rows
         .filter((row) => row.score > 0)
-        .sort((a, b) => b.score - a.score || b.evidence - a.evidence)
-        .slice(0, 10),
+        .sort((a, b) => b.score - a.score || b.evidence - a.evidence),
     [rows],
   );
   // مصدر واحد للشاشتين: نفس الأعمدة اللي السحب بيكتبها (goodAgainst/weakAgainst)
@@ -197,8 +196,7 @@ export default function HeroCounterScreen() {
     () =>
       rows
         .filter((row) => row.score < 0)
-        .sort((a, b) => a.score - b.score || b.evidence - a.evidence)
-        .slice(0, 10),
+        .sort((a, b) => a.score - b.score || b.evidence - a.evidence),
     [rows],
   );
   const noEvidence = rows.filter((row) => row.evidence === 0).length;
