@@ -380,4 +380,3 @@ const createStyles = (theme: ThemeColors) =>
     ghostBtn: { minHeight: 40, alignItems: "center", justifyContent: "center" },
     ghostText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   });
-
