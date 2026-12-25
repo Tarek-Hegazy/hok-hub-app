@@ -16,16 +16,7 @@ import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient as SvgGradient,
-  Path,
-  Polygon,
-  RadialGradient,
-  Stop,
-  Text as SvgText,
-} from "react-native-svg";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { useTheme } from "../../context/ThemeContext";
 
@@ -163,3 +154,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
+
