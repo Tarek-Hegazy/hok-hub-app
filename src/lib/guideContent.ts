@@ -44,7 +44,25 @@ export const GUIDE_ART: Record<string, number> = {
   beginner: require("../../src/assets/guides/beginner.webp"),
   "starter-heroes": require("../../src/assets/guides/arthur.jpg"),
   "pro-tips": require("../../src/assets/guides/pro-tips.webp"),
+  // التلاتة دول مالهمش غلاف رسمي في اللعبة، وكانوا كلهم واخدين صورة الكتاب
+  // (tile) فالكروت كانت متطابقة. كل واحد بقى له فن من أصول اللعبة، وفوقه
+  // أيقونة نوع الدليل.
+  glossary: require("../../src/assets/images/cards/emblems.webp"),
+  settings: require("../../src/assets/images/cards/compare.jpg"),
+  ranks: require("../../src/assets/images/cards/tier.jpg"),
   tile: require("../../src/assets/guides/guide-tile.png"),
+};
+
+/**
+ * أيقونة نوع الدليل، اللي بتتقعد فوق فن الكارت في شاشة «دليل اللعب».
+ * الأربعة الأخيرة بس (نصايح المحترفين، القاموس، الإعدادات، الرانكات) لأن
+ * فنّهم مش بيقول نوع الدليل لوحده.
+ */
+export const GUIDE_TYPE_ICON: Record<string, string> = {
+  "pro-tips": "sparkles-outline",
+  glossary: "book-outline",
+  settings: "options-outline",
+  ranks: "podium-outline",
 };
 
 /** صور البوسز الخمسة في دليل البوسز (أصول اللعبة، مقصوصة على الحفرة). */
