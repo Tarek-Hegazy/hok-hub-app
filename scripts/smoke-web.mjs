@@ -223,13 +223,30 @@ async function main() {
     await page.goto(BASE, { waitUntil: "networkidle2", timeout: STEP_TIMEOUT * 2 });
     // التطبيق بيرسم الهيكل الأول وبعدين التابات: بنستنى تاب «الأدوات» يظهر
     // قبل ما نبدأ نضغط، وإلا الاختبار بيقيس لودينج مش شاشة.
-    await page.waitForFunction(
-      () =>
-        [...document.querySelectorAll("[aria-label]")].some(
-          (node) => node.getAttribute("aria-label") === "الأدوات",
-        ),
-      { timeout: 30000 },
-    );
+    // لو التاب مش ظهر في الوقت، اللوج لازم يقول إيه اللي كان على الشاشة
+    // بدل ما يرمي Timeout صامت (حصل في CI على رَنر أبطأ: ٣٠ ثانية ماحصلش فيها
+    // تاب الأدوات، ومفيش ولا سطر بيقول الشاشة كانت إيه).
+    try {
+      await page.waitForFunction(
+        () =>
+          [...document.querySelectorAll("[aria-label]")].some(
+            (node) => node.getAttribute("aria-label") === "الأدوات",
+          ),
+        { timeout: 30000 },
+      );
+    } catch (error) {
+      const onScreen = await page
+        .evaluate(() => ({
+          text: (document.body.innerText || "").slice(0, 400),
+          ariaLabels: [...document.querySelectorAll("[aria-label]")]
+            .map((node) => node.getAttribute("aria-label"))
+            .slice(0, 20),
+          rootChildren: document.querySelector("#root")?.children.length ?? -1,
+        }))
+        .catch(() => null);
+      console.error("smoke: تاب الأدوات مش ظهر في ٣٠ ثانية. اللي كان على الشاشة:", onScreen);
+      throw error;
+    }
     await visit("الرئيسية (home)", null);
 
     // تاب الأدوات وكل أداة جواه.
