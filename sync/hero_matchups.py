@@ -31,6 +31,26 @@ NAME_ALIASES = {
 
 # قيم زبالة بتيجي في بيانات hokmeta مكان اسم بطل — بتتسقط مش بتتحسب.
 JUNK_NAMES = {"Data unavailable", "N/A", "Unknown"}
+
+# أسماء المصادر ممنوعة في أي نص بيظهر للمستخدم (قرار ٢٥ ديسمبر: «تفضحنا»).
+# المصدر بيفضل في أعمدة البيانات (sources)، ومابيتكتبش في الجملة اللي بتتعرض.
+FORBIDDEN_IN_TEXT = (
+    "hokmeta", "hokstats", "hub-game", "hubgame", "hokbuild",
+    "pvp.qq", "tencent", "camp", "hok camp",
+    "حسب بيانات", "حسب مصدر", "مصدر اللعبة", "صفحة مواجهات", "بيانات hokmeta",
+)
+
+
+def has_source_name(text: str) -> bool:
+    """هل النص فيه اسم مصدر؟ بيستخدم في الفحص قبل الكتابة وفي الاختبارات."""
+    low = (text or "").lower()
+    return any(token.lower() in low for token in FORBIDDEN_IN_TEXT)
+
+
+def assert_clean_text(text: str, where: str = "") -> None:
+    """بيفشل السحب لو أي نص هيظهر للمستخدم فيه اسم مصدر."""
+    if has_source_name(text):
+        raise ValueError(f"نص فيه اسم مصدر ({where}): {text[:120]}")
 HOKSTATS_COUNTERS = "https://hokstats.gg/counters/"
 CN_HERO_LIST = "https://pvp.qq.com/web201605/js/herolist.json"
 CN_HERO_DETAIL = "https://pvp.qq.com/web201605/herodetail/{hero_id}.shtml"
@@ -248,9 +268,8 @@ def build_reason(
         text = text.replace("{l}", l_name).replace("{w}", w_name)
         return {"ar": _sanitize(text), "basis": basis, "mechanism": mechanism}
 
-    label = _source_label(sources[0]) if sources else "المصدر"
     return {
-        "ar": _sanitize(f"بيغلبه، حسب {label}."),
+        "ar": _sanitize("المواجهة بتميل لصالحه."),
         "basis": "المصدر بس، من غير تفسير ميكانيكي من الكيت",
         "mechanism": "source_only",
     }
@@ -520,12 +539,13 @@ def build_matchup_rows(
             # علاقة قديمة مالهاش أي مصدر حالي: بتتحفظ زي ما هي ومابنخترعش ليها
             # تفسير، والسبب بيقول إنها بيانات قديمة.
             reason = {
-                "ar": f"علاقة محفوظة من قبل الدمج بين {by_id[loser]['name'].get('ar', '')} و{by_id[winner]['name'].get('ar', '')}، ومفيش مصدر حالي بيأكدها أو بينفيها.",
+                "ar": f"علاقة قديمة بين {by_id[loser]['name'].get('ar', '')} و{by_id[winner]['name'].get('ar', '')}، لسه محتاجة تأكيد.",
                 "basis": "بيانات قديمة محفوظة",
                 "mechanism": "legacy",
             }
         else:
             reason = build_reason(by_id[loser], by_id[winner], sorted(tags), variant_seed=index)
+        assert_clean_text(reason["ar"], f"{loser}->{winner}")
         if reason["mechanism"] == "source_only":
             source_only += 1
         payload = {
