@@ -2784,17 +2784,21 @@ def main() -> int:
                     for _, en_col, ar_col in pairs
                 )
                 reason = row.get("hidden_reason")
+                since = row.get("untranslated_since")
+                # بنكتب بس اللي اتغير فعلًا: تشغيل ترجمة مافيهوش نص جديد لازم
+                # يبقى صفر كتابة، وإلا `updated_at` بيتهز في 1115 صف كل مرة.
                 if still:
-                    if row.get("is_visible") is not True and reason in (None, "translation"):
+                    if row.get("is_visible") is not True and reason is None:
                         patch["hidden_reason"] = "translation"
-                    patch["untranslated_since"] = (
-                        row.get("untranslated_since") or datetime.now(timezone.utc).isoformat()
-                    )
+                    if not since:
+                        patch["untranslated_since"] = datetime.now(timezone.utc).isoformat()
                 else:
                     if row.get("is_visible") is not True and reason in (None, "translation"):
                         patch["is_visible"] = True
-                        patch["hidden_reason"] = None
-                    patch["untranslated_since"] = None
+                        if reason:
+                            patch["hidden_reason"] = None
+                    if since:
+                        patch["untranslated_since"] = None
                 if patch:
                     sync.update_row(table, row["id"], patch)
                     fixed += 1
