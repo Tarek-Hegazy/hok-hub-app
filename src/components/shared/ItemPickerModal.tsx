@@ -28,7 +28,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
-import CustomHeader from "./CustomHeader";
+import PageHeader from "./PageHeader";
 import ImageWithFallback from "./ImageWithFallback";
 import { BuildItem, localized } from "../../lib/buildTotals";
 
@@ -109,7 +109,19 @@ export default function ItemPickerModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.screen}>
-        <CustomHeader title={title} canGoBack onBack={onClose} />
+        <PageHeader
+          title={title}
+          leading={
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+            </TouchableOpacity>
+          }
+        />
 
         {/* شريط فلتر واحد بعرض الشاشة: الأقسام جنب بعض، والمختار عليه لون. */}
         <View style={styles.filterBar}>

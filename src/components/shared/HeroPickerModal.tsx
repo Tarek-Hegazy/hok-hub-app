@@ -16,7 +16,7 @@ import HeroName from "../heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
-import CustomHeader from "./CustomHeader";
+import PageHeader from "./PageHeader";
 import ImageWithFallback from "./ImageWithFallback";
 import { Hero } from "../../store/slices/heroesSlice";
 import { COUNTER_LANES, heroLane, heroName } from "../../lib/heroMatchups";
@@ -47,7 +47,19 @@ export default function HeroPickerModal({ visible, heroes, selectedId, onClose, 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.screen}>
-        <CustomHeader title="اختار بطل" canGoBack onBack={onClose} />
+        <PageHeader
+          title="اختار بطل"
+          leading={
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+            </TouchableOpacity>
+          }
+        />
 
         <View style={styles.filterBar}>
           <ScrollView

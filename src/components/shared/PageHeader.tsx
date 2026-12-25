@@ -90,6 +90,9 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 12,
+      // ٨px فوق الصف: بيخلّي العنوان على ٢٤px من أعلى الشاشة بالظبط — نفس
+      // رقم CustomHeader المقيس على شاشات المحاكي والكونتر.
+      paddingTop: 8,
       height: HEADER.height,
       flex: 1,
     },

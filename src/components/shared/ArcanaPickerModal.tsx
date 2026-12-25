@@ -15,7 +15,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
-import CustomHeader from "./CustomHeader";
+import PageHeader from "./PageHeader";
 import ImageWithFallback from "./ImageWithFallback";
 import { Talent } from "../../store/slices/talentsSlice";
 import { localizedText } from "../heroes/heroData";
@@ -68,7 +68,19 @@ export default function ArcanaPickerModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.screen}>
-        <CustomHeader title="اختار أركانا" canGoBack onBack={onClose} />
+        <PageHeader
+          title="اختار أركانا"
+          leading={
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="رجوع"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="chevron-forward" size={26} color={theme.primary} />
+            </TouchableOpacity>
+          }
+        />
 
         <View style={styles.filterBar}>
           <ScrollView

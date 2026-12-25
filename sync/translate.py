@@ -201,6 +201,137 @@ class Translator:
         )
         return flags
 
+    def _call_gemini_many(self, texts: List[str]) -> List[str]:
+        """ترجمة كذا نص في نداء واحد — نفس التعليمات والفحص، بس شبكة أقل."""
+        key = self.key()
+        if not key:
+            raise RuntimeError("no key")
+        joined = " \n".join(texts)
+        body = {
+            "systemInstruction": {"parts": [{"text": self._system_prompt(joined)}]},
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "text": json.dumps(
+                                [{"n": index, "text": text} for index, text in enumerate(texts)],
+                                ensure_ascii=False,
+                            )
+                        }
+                    ],
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+                "responseSchema": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {"n": {"type": "INTEGER"}, "arabic": {"type": "STRING"}},
+                        "required": ["n", "arabic"],
+                    },
+                },
+            },
+        }
+        request = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={key}",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        self.api_calls += 1
+        payload = json.loads(urllib.request.urlopen(request, timeout=90).read().decode("utf-8"))
+        raw = payload["candidates"][0]["content"]["parts"][0]["text"]
+        items = json.loads(raw) or []
+        out = [""] * len(texts)
+        for item in items:
+            try:
+                out[int(item["n"])] = str(item.get("arabic") or "")
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+
+    def translate_many(self, items: List[Tuple[str, str, str, str]]) -> List[Optional[str]]:
+        """[(نص، حقل، جدول، صف)] ← عربي أو None لكل واحد، بكاش وفحص زي translate."""
+        results: List[Optional[str]] = [None] * len(items)
+        pending: List[int] = []
+        hashes = [source_hash((text or "").strip()) if (text or "").strip() else "" for text in (i[0] for i in items)]
+        known: Dict[str, Tuple[str, str]] = {}
+        wanted_hashes = [h for h in hashes if h]
+        if wanted_hashes:
+            try:
+                rows = (
+                    self.client.table("translations")
+                    .select("source_hash,arabic,provider")
+                    .in_("source_hash", wanted_hashes)
+                    .execute()
+                    .data
+                    or []
+                )
+                known = {r["source_hash"]: (r.get("arabic") or "", r.get("provider") or "") for r in rows}
+            except Exception:  # noqa: BLE001 - الكاش مش حرج
+                known = {}
+        for index, (text, _field, _table, _row) in enumerate(items):
+            if not (text or "").strip():
+                continue
+            hit = known.get(hashes[index])
+            if hit and hit[0]:
+                self.cache_hits += 1
+                results[index] = hit[0]
+                continue
+            pending.append(index)
+        if not pending:
+            return results
+        if not self.ready():
+            for index in pending:
+                _text, field, table, row = items[index]
+                self.failures.append({"table": table, "row": row, "field": field, "reason": "no_key"})
+            return results
+        for start in range(0, len(pending), 12):
+            chunk = pending[start : start + 12]
+            try:
+                arabic_list = (
+                    self._call_gemini_many([items[i][0].strip() for i in chunk])
+                    if self.provider == "gemini"
+                    else [self._call_google(items[i][0].strip()) for i in chunk]
+                )
+            except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:
+                for index in chunk:
+                    _text, field, table, row = items[index]
+                    self.failures.append({"table": table, "row": row, "field": field, "reason": f"provider: {exc}"})
+                continue
+            batch: List[Dict[str, Any]] = []
+            for index, arabic in zip(chunk, arabic_list):
+                text, field, table, row = items[index]
+                english = text.strip()
+                flags = self.check(english, arabic or "")
+                if not flags["ok"]:
+                    self.failures.append({"table": table, "row": row, "field": field, "reason": "unfaithful", **flags})
+                    continue
+                known_provider = (known.get(hashes[index]) or ("", ""))[1]
+                if known_provider == "human":
+                    continue
+                batch.append(
+                    {
+                        "source_hash": hashes[index],
+                        "source_text": english,
+                        "arabic": arabic,
+                        "provider": self.provider,
+                        "field": field,
+                        "table_name": table,
+                        "row_id": row,
+                        "flags": flags,
+                    }
+                )
+                results[index] = arabic
+            if batch and self.apply:
+                try:
+                    self.client.table("translations").upsert(batch, on_conflict="source_hash").execute()
+                except Exception as exc:  # noqa: BLE001
+                    print(f"⚠️ تعذر تخزين دفعة ترجمة: {exc}")
+        return results
+
     # -- الواجهة -----------------------------------------------------------
     def translate(self, text: str, field: str, table: str, row_id: str) -> Tuple[Optional[str], Dict[str, Any]]:
         """بيرجّع (عربي أو None، تفاصيل). None = ماترجمش بأمانة، والصف يتسجّل."""
