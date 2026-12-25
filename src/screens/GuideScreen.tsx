@@ -10,6 +10,7 @@
 
 import React, { useMemo } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import GuideCover, { hasComposedCover } from "../components/guides/GuideCover";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
@@ -38,7 +39,11 @@ function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void 
     <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.row}>
       <View style={styles.top}>
         <View style={styles.thumb}>
-          <Image source={artForGuide(guide.id)} style={styles.thumbImage} resizeMode="cover" />
+          {hasComposedCover(guide.id) ? (
+            <GuideCover guideId={guide.id} size={THUMB} />
+          ) : (
+            <Image source={artForGuide(guide.id)} style={styles.thumbImage} resizeMode="cover" />
+          )}
         </View>
         <View style={styles.textBlock}>
           <View style={styles.headRow}>
@@ -48,7 +53,7 @@ function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void 
                   {isolateGuideText(kicker)}
                 </Text>
               ) : null}
-              <Text style={styles.title} numberOfLines={1}>
+              <Text style={styles.title} numberOfLines={2}>
                 {isolateGuideText(guide.title)}
               </Text>
             </View>
@@ -122,6 +127,8 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.backgroundSecondary,
     },
     thumbImage: { width: "100%", height: "100%" },
+    // أيقونة نوع الدليل: دايرة زجاجية بحدّ ذهبي في ركن الصورة، بنفس لغة
+    // كروت الأدوات — الصورة هي الخلفية، والأيقونة بتقول نوع الدليل.
     textBlock: { flex: 1, gap: 4 },
     // الصف العلوي: العنوان على اليمين، والعدّاد والتصنيف على الشمال.
     headRow: { flexDirection: "row-reverse", alignItems: "flex-end", gap: 8 },

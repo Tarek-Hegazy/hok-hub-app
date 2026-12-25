@@ -43,7 +43,13 @@ export const GUIDE_ART: Record<string, number> = {
   bosses: require("../../src/assets/guides/bosses/overlord.webp"),
   beginner: require("../../src/assets/guides/beginner.webp"),
   "starter-heroes": require("../../src/assets/guides/arthur.jpg"),
-  "pro-tips": require("../../src/assets/guides/pro-tips.webp"),
+  // الأربعة دول ليهم غلاف مرسوم في التطبيق (GuideCover): سكين من اللعبة
+  // بضبابية + أيقونة نوع الدليل. نفس الملفات بتستخدم كمان كخلفية لهيدر
+  // الشاشة التفصيلية، عشان الدليل يفضل بنفس الشكل في المكانين.
+  "pro-tips": require("../../src/assets/guides/covers/protips.webp"),
+  glossary: require("../../src/assets/guides/covers/glossary.webp"),
+  settings: require("../../src/assets/guides/covers/settings.webp"),
+  ranks: require("../../src/assets/guides/covers/ranks.webp"),
   tile: require("../../src/assets/guides/guide-tile.png"),
 };
 

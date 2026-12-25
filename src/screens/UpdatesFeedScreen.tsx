@@ -1154,6 +1154,10 @@ export default function UpdatesFeedScreen() {
     // مخلي موسم ١٧ ما يقفلش وموسم ١٦ ما يفتحش.
     [styles, seasonLabel, navigation, seasonCards, latestUpdate, theme, openSeasons],
   );
+  // لو فيه محتوى معروض فوق (مواسم أو عناصر) فالسطر اللي تحت اللستة معناه
+  // «مفيش أقدم»، مش «مفيش تحديثات» — الرسالة القديمة كانت بتظهر تحت المواسم
+  // وتقول إن مفيش تحديثات خالص (شكوى طارق ٢٥ ديسمبر).
+  const hasShownContent = seasonCards.length > 0 || data.length > 0;
   const listEmpty = useMemo(() => {
     if (status === "failed") {
       return (
@@ -1162,6 +1166,13 @@ export default function UpdatesFeedScreen() {
           offline={isConnected === false}
           onRetry={() => void dispatch(fetchHokFeed(null))}
         />
+      );
+    }
+    if (hasShownContent) {
+      return (
+        <View style={styles.endOfList}>
+          <Text style={styles.endOfListText}>مفيش تحديثات أقدم</Text>
+        </View>
       );
     }
     return (
@@ -1178,7 +1189,7 @@ export default function UpdatesFeedScreen() {
         </Text>
       </View>
     );
-  }, [status, styles, dispatch, isConnected]);
+  }, [status, styles, dispatch, isConnected, hasShownContent]);
 
   return (
     <ScreenContainer>
@@ -1463,4 +1474,10 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
     },
     emptyTitle: { ...TYPOGRAPHY.h4, color: theme.textPrimary, textAlign: "center" },
+    endOfList: { paddingVertical: 18, alignItems: "center" },
+    endOfListText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textMuted,
+      textAlign: "center",
+    },
   });
