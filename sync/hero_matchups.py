@@ -338,6 +338,42 @@ def parse_cn_hero_relations(raw_bytes: bytes) -> Dict[str, List[str]]:
 # --------------------------------------------------------------------------
 # الدمج
 # --------------------------------------------------------------------------
+def source_trust(
+    sources: Dict[Tuple[str, str], Set[str]],
+    arbiter: str = "hokstats",
+) -> Dict[Tuple[str, str], Dict[str, float]]:
+    """ثقة كل مصدر عند كل بطل، مقاسة باتفاقه مع الحكم (hokstats) في المواضع اللي بيحكم فيها.
+
+    بيرجع {(hero_id, source): {"agree": n, "disagree": n, "score": 0..1}}.
+    الحكاية: مصدر بيتفق مع hokstats في اللي بيقوله، بيبقى أوثق في اللي هو لوحده
+    بيقوله — ده ترتيب، مش اختراع علاقة.
+    """
+    arbiter_pairs = {pair for pair, tags in sources.items() if arbiter in tags}
+    trust: Dict[Tuple[str, str], Dict[str, float]] = {}
+    for (loser, winner), tags in sources.items():
+        reverse = (winner, loser)
+        agrees = (loser, winner) in arbiter_pairs
+        disagrees = reverse in arbiter_pairs
+        if not agrees and not disagrees:
+            continue
+        for hero in (loser, winner):
+            for tag in tags:
+                if tag == arbiter:
+                    continue
+                cell = trust.setdefault((hero, tag), {"agree": 0, "disagree": 0, "score": 0.5})
+                cell["agree" if agrees else "disagree"] += 1
+    for cell in trust.values():
+        total = cell["agree"] + cell["disagree"]
+        cell["score"] = round(cell["agree"] / total, 3) if total else 0.5
+    return trust
+
+
+def _trust_score(trust, hero: str, tags: Iterable[str]) -> float:
+    """أعلى ثقة بين مصادر العلاقة عند البطل — بتستخدم وقت التعارض بس."""
+    scores = [trust[(hero, t)]["score"] for t in tags if (hero, t) in trust]
+    return max(scores) if scores else 0.5
+
+
 def _top_source(tags: Iterable[str]) -> str:
     """المصدر الأعلى سلطة في وسم العلاقة — بيتسجل مع كل تعارض."""
     return max(tags, key=lambda t: (SOURCE_RANK.get(t, 0), t)) if tags else ""
@@ -350,8 +386,11 @@ def merge_edges(
 
     بيرجع (العلاقات النهائية، سجل التعارضات).
     """
-    def rank(tags: Set[str]) -> Tuple[int, int]:
-        return (max((SOURCE_RANK.get(t, 0) for t in tags), default=0), len(tags))
+    trust = source_trust(sources)
+
+    def rank(tags: Set[str], hero: str = "") -> Tuple[int, float, int]:
+        base = max((SOURCE_RANK.get(t, 0) for t in tags), default=0)
+        return (base, _trust_score(trust, hero, tags), len(tags))
 
     drop: Set[Tuple[str, str]] = set()
     conflicts: List[Dict[str, Any]] = []
@@ -359,7 +398,9 @@ def merge_edges(
         reverse = (winner, loser)
         if reverse not in sources or (loser, winner) in drop or reverse in drop:
             continue
-        a, b = rank(tags), rank(sources[reverse])
+        # الوقت اللي الحكم (hokstats) ساكت فيه: الثقة عند نفس البطل بتفصل بين
+        # المصادر اللي على نفس الدرجة من السلطة.
+        a, b = rank(tags, loser), rank(sources[reverse], loser)
         entry = {
             "kept": [loser, winner],
             "keptSources": sorted(tags),
