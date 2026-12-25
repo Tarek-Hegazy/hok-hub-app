@@ -12,6 +12,9 @@ const BASE = `${SITE_ORIGIN}/data/patch-notes`;
 /** النسخة المدمجة: بتشتغل من غير نت ومن أول فتحة. */
 const bundledChanges = require("../../assets/data/patch-notes/season-17-changes.json");
 const bundledByHero = require("../../assets/data/patch-notes/season-17-by-hero.json");
+// موسم ١٦ كان في السيرفر بس مش في النسخة المدمجة، فأول فتحة (أو من غير نت)
+// كان بيختفي خالص. بقى مدمج زي ١٧.
+const bundledByHero16 = require("../../assets/data/patch-notes/season-16-by-hero.json");
 
 export interface PatchNotesData {
   seasons: PatchSeason[];
@@ -20,7 +23,10 @@ export interface PatchNotesData {
 }
 
 function bundledSeasons(): PatchSeason[] {
-  const seasons = buildSeasonsFromByHero(bundledByHero);
+  const seasons = [
+    ...buildSeasonsFromByHero(bundledByHero),
+    ...buildSeasonsFromByHero(bundledByHero16),
+  ].sort((a, b) => (b.season ?? 0) - (a.season ?? 0));
   return seasons.length > 0 ? seasons : buildSeasonsFromChanges(bundledChanges);
 }
 

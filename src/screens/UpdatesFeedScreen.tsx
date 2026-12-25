@@ -963,9 +963,17 @@ export default function UpdatesFeedScreen() {
   // المواسم في شاشة «التحديثات والباتشات»: الأحدث مفتوح افتراضيًا والباقي صفوف
   // مقفولة بتتفتح وتتقفل بالضغط. المفتاح = رقم الموسم أو اسمه.
   const [openSeasons, setOpenSeasons] = useState<Record<string, boolean>>({});
+  // أنواع مش بتتعرض في الشاشة دي (قرار طارق ٢٥ ديسمبر):
+  // homepage_posts = «محتوى وأخبار الصفحة الرئيسية» (مش جزء من التحديثات)،
+  // seasonal_adjustments = «تعديلات الموسم N» (ملخص قصير مكرر، التفصيل فوقه كفاية)،
+  // information_cards = «بطاقات الأدلة والميتا» (مالهاش لازمة عنده).
+  // الفلتر هنا مش على مستوى الداتا، فلو الصف رجع تاني من السحب مش بيظهر.
+  const HIDDEN_FEED_TYPES = ["homepage_posts", "seasonal_adjustments", "information_cards"];
   const allRows = useMemo(
     () =>
-      normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
+      normalizeHokFeedItems(feedState?.data).filter(
+        (item) => !HIDDEN_FEED_TYPES.includes(item.feed_type),
+      ),
     [feedState?.data],
   );
   const data = useMemo(() => {
@@ -1118,11 +1126,9 @@ export default function UpdatesFeedScreen() {
             </View>
           );
         })}
-        <Text style={styles.intro}>
-          {seasonLabel
-            ? `تحديثات ${seasonLabel}`
-            : "\u0622\u062e\u0631 \u0623\u062e\u0628\u0627\u0631 \u0648\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0644\u0639\u0628\u0629"}
-        </Text>
+        {/* «آخر أخبار وتحديثات اللعبة» اتشال (قرار طارق ٢٥ ديسمبر). العنوان
+            بيفضل بس لما يكون فيه فلتر موسم، عشان يبان إنت في أنهي موسم. */}
+        {seasonLabel ? <Text style={styles.intro}>{`تحديثات ${seasonLabel}`}</Text> : null}
         {seasonLabel ? (
           <Pressable
             onPress={() => {
@@ -1139,7 +1145,10 @@ export default function UpdatesFeedScreen() {
         ) : null}
       </View>
     ),
-    [styles, seasonLabel, navigation, seasonCards, latestUpdate, theme],
+    // openSeasons لازم تكون هنا: الهيدر كله useMemo، وبدون المفتاح ده الضغط
+    // على رأس الموسم بيغيّر الستيت من غير ما الشاشة ترسم تاني — وده اللي كان
+    // مخلي موسم ١٧ ما يقفلش وموسم ١٦ ما يفتحش.
+    [styles, seasonLabel, navigation, seasonCards, latestUpdate, theme, openSeasons],
   );
   const listEmpty = useMemo(() => {
     if (status === "failed") {
