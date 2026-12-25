@@ -373,7 +373,7 @@ export function getTopHeroStats(hero: Hero): Array<{ label: string; value: strin
       : {};
   // نسبة الاختيار بقت عمود على صف البطل (بالنسبة المئوية) — بنقراها لو مفيش showRate.
   const rowPickRate = (hero as unknown as { pick_rate?: unknown }).pick_rate;
-  const root = {
+  const root: Record<string, unknown> = {
     ...nestedMeta,
     ...stats,
     ...meta,
@@ -390,7 +390,10 @@ export function getTopHeroStats(hero: Hero): Array<{ label: string; value: strin
     // الترتيب هنا هو اللي بيحدد ترتيب الشيبس في هيدر البطل.
     { label: "نسبة الفوز", keys: ["winrate", "win_rate", "win rate"] },
     { label: "نسبة الحظر", keys: ["banrate", "ban_rate", "ban rate"] },
-    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate", "showrate", "show_rate", "show rate"] },
+    {
+      label: "نسبة الاختيار",
+      keys: ["pickrate", "pick_rate", "pick rate", "showrate", "show_rate", "show rate"],
+    },
   ];
   return fields.flatMap(({ label, keys }) => {
     const key = Object.keys(source).find(

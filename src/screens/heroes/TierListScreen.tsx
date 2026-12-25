@@ -30,6 +30,9 @@ const BUNDLED_TIER_LIST = require("../../../assets/data/tier-list.json");
 
 const TIERS = ["S", "A", "B", "C", "D", "F"];
 
+/** صف تير واحد: اسم التيير + أبطاله. */
+type TierRow = { tier: string; list: Hero[] };
+
 const LANE_TABS: Array<{ key: string; label: string }> = [
   { key: "clash", label: "المواجهة" },
   { key: "jungle", label: "الغابة" },
@@ -73,9 +76,12 @@ export default function TierListScreen() {
         let sourceUpdated: string | null = null;
         for (const row of data) {
           const key = String(row.lane);
-          const lane =
-            lanes.get(key) ||
-            { key, name_ar: row.lane_name_ar || "", name_en: "", tiers: [] as any[] };
+          const lane = lanes.get(key) || {
+            key,
+            name_ar: row.lane_name_ar || "",
+            name_en: "",
+            tiers: [] as any[],
+          };
           lanes.set(key, lane);
           if (!sourceUpdated && row.source_updated) sourceUpdated = String(row.source_updated);
           let tierBlock = lane.tiers.find((block: any) => block.tier === row.tier);
@@ -100,9 +106,7 @@ export default function TierListScreen() {
       .then((payload) => {
         if (!cancelled && payload && Array.isArray(payload.lanes)) {
           setTierData((current: any) =>
-            current && Array.isArray(current.lanes) && current.lanes.length
-              ? current
-              : payload,
+            current && Array.isArray(current.lanes) && current.lanes.length ? current : payload,
           );
         }
       })
@@ -158,17 +162,17 @@ export default function TierListScreen() {
   }, [tierData, laneKey, heroes]);
 
   // التييرات اللي فيها أبطال فعلًا: من المصدر لو موجود، وإلا من بيانات الأبطال.
-  const tiersWithHeroes = useMemo(() => {
-    const base =
+  const tiersWithHeroes = useMemo<TierRow[]>(() => {
+    const base: TierRow[] =
       sourceTiers ??
       TIERS.map((tier) => ({
         tier,
         list: heroes.filter(
-          (h) =>
+          (h: Hero) =>
             (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)),
         ),
       })).filter((entry) => entry.list.length > 0);
-    return base.filter((entry: any) => tierFilter === null || entry.tier === tierFilter);
+    return base.filter((entry) => tierFilter === null || entry.tier === tierFilter);
   }, [sourceTiers, heroes, lane, tierFilter]);
   const shownTiers = tiersWithHeroes.slice(0, visibleTiers);
 
