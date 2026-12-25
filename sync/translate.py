@@ -39,8 +39,12 @@ def source_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+ARABIC_INDIC = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
 def numbers(text: str) -> List[str]:
-    return sorted(NUMBER.findall(text or ""))
+    """الأرقام في النص — الأرقام الهندية بتتحول لاتينية قبل المقارنة."""
+    return sorted(NUMBER.findall((text or "").translate(ARABIC_INDIC)))
 
 
 class Translator:
