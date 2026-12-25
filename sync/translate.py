@@ -42,6 +42,13 @@ def source_hash(text: str) -> str:
 ARABIC_INDIC = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
+def western_digits(text: Optional[str]) -> Optional[str]:
+    """كل رقم بيتكتب لاتيني — الأرقام الهندية ممنوعة في التطبيق."""
+    if not text:
+        return text
+    return str(text).translate(ARABIC_INDIC)
+
+
 def numbers(text: str) -> List[str]:
     """الأرقام في النص — الأرقام الهندية بتتحول لاتينية قبل المقارنة."""
     return sorted(NUMBER.findall((text or "").translate(ARABIC_INDIC)))
@@ -282,7 +289,7 @@ class Translator:
             hit = known.get(hashes[index])
             if hit and hit[0]:
                 self.cache_hits += 1
-                results[index] = hit[0]
+                results[index] = western_digits(hit[0])
                 continue
             pending.append(index)
         if not pending:
@@ -309,7 +316,8 @@ class Translator:
             for index, arabic in zip(chunk, arabic_list):
                 text, field, table, row = items[index]
                 english = text.strip()
-                flags = self.check(english, arabic or "")
+                arabic = western_digits(arabic or "")
+                flags = self.check(english, arabic)
                 if not flags["ok"]:
                     self.failures.append({"table": table, "row": row, "field": field, "reason": "unfaithful", **flags})
                     continue
@@ -351,7 +359,7 @@ class Translator:
         hit = self.cached(digest)
         if hit and hit[0]:
             self.cache_hits += 1
-            return hit[0], {"cache": hit[1] or "unknown"}
+            return western_digits(hit[0]), {"cache": hit[1] or "unknown"}
         if not self.ready():
             self.failures.append({"table": table, "row": row_id, "field": field, "reason": "no_key"})
             return None, {"error": "no_key"}
@@ -360,6 +368,7 @@ class Translator:
         except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:
             self.failures.append({"table": table, "row": row_id, "field": field, "reason": f"provider: {exc}"})
             return None, {"error": str(exc)[:200]}
+        arabic = western_digits(arabic)
         flags = self.check(english, arabic)
         if not flags["ok"]:
             self.failures.append({"table": table, "row": row_id, "field": field, "reason": "unfaithful", **flags})

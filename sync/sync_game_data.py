@@ -55,7 +55,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from translate import Translator, set_in, walk_missing
+from translate import Translator, set_in, walk_missing, western_digits
 
 from supabase import create_client
 import hero_matchups
@@ -324,7 +324,7 @@ def short_arabic_label(text: Optional[str]) -> Optional[str]:
     """اسم قصير من غير كلمة «بيلد» — «الدفاع الحصين» مش «بيلد الدفاع الحصين»."""
     if not text:
         return text
-    cleaned = re.sub(r"^(?:بيلد|البناء|بناء|بِلد)\s+", "", text.strip())
+    cleaned = re.sub(r"^(?:بيلد|البناء|بناء|بِلد)\s+", "", western_digits(text.strip()))
     return cleaned or text
 
 
