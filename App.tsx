@@ -117,6 +117,11 @@ import ToastHost from "./src/components/shared/ToastHost";
 import ImageConfirmProvider from "./src/components/shared/ImageConfirmProvider";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
 
+// وصلنا لآخر استيراد في App: كل موديولات الشجرة اتحملت. لو العملية ماتت قبل كده
+// (زي باندل ناقص فيه موديول native أو قيمة env مفقودة بترمي وقت التحميل)،
+// المرحلة اللي بعدها مابتتسجلش وده اللي بيبان في app_errors.
+markLaunchStage("app:modules");
+
 // ✨✨✨ تم تعديل هذه الدالة بالكامل ✨✨✨
 function PresenceManager() {
   // الزائر من غير جلسة مالوش هوية، فمفيش presence يتسجل له. الدالة نفسها

@@ -11,10 +11,24 @@ import { trackedFetch } from "./networkHealth";
 import { SUPABASE_URL as ENV_SUPABASE_URL, SUPABASE_ANON_KEY as ENV_SUPABASE_ANON_KEY } from "@env";
 
 // نسخة الويب (Vercel) بتقرأ من EXPO_PUBLIC_*، والموبايل محلياً من .env
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? ENV_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ENV_SUPABASE_ANON_KEY;
+//
+// القيم الافتراضية دي **مش سر**: مفتاح anon مفتاح عام بيتشحن في التطبيق نفسه
+// وفي نسخة الويب، وأمانه من RLS مش من كتمانه. وجوده هنا مقصود: بناء الأوتا
+// على GitHub Actions (ubuntu-latest) مابيكونش فيه .env (الملف في .gitignore)،
+// وكان الباندل بيطلع من غير الـURL والمفتاح، وبعدها supabaseClient بيرمي
+// استثناء وقت التحميل — فالتطبيق كان بيموت عند الفتح (شاشة بيضا ← سودا ← قفل)
+// وexpo-updates بيرجّع الباندل المدمج في الفتحة اللي بعدها.
+// الـ.env والـEXPO_PUBLIC_* لسه ليهم الأولوية لو موجودين.
+const PUBLIC_SUPABASE_URL = "https://tyfarmbivssjluzjaubn.supabase.co";
+const PUBLIC_SUPABASE_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5ZmFybWJpdnNzamx1emphdWJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0MDUyNDgsImV4cCI6MjA3Mzk4MTI0OH0.VtpJ8rwmCWJ_fUtf4z6TITRlGurPVexDJLA6Y7439CQ";
 
-// التأكد من أن المفاتيح موجودة
+const SUPABASE_URL =
+  process.env.EXPO_PUBLIC_SUPABASE_URL ?? ENV_SUPABASE_URL ?? PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ENV_SUPABASE_ANON_KEY ?? PUBLIC_SUPABASE_ANON_KEY;
+
+// التأكد من أن المفاتيح موجودة (لو الافتراضي نفسه اتشال بالغلط)
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error("Supabase URL and Anon Key must be provided in .env file");
 }
