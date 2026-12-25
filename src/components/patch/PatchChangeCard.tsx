@@ -38,7 +38,8 @@ function toneFor(theme: ThemeColors, kind: PatchFieldChange["kind"]): Tone {
   if (kind === "nerf") return { color: theme.error, icon: "caret-down", label: "تخفيض" };
   if (kind === "new") return { color: theme.primary, icon: "sparkles", label: "جديد" };
   if (kind === "note") return { color: theme.textSecondary, icon: "diamond", label: "توضيح" };
-  if (kind === "adjust" || kind === "flat") return { color: theme.textSecondary, icon: "remove", label: "تعديل" };
+  if (kind === "adjust" || kind === "flat")
+    return { color: theme.textSecondary, icon: "remove", label: "تعديل" };
   return { color: theme.textSecondary, icon: "remove", label: "تعديل" };
 }
 
