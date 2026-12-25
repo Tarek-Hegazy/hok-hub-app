@@ -24,7 +24,7 @@ import { useTheme } from "../../context/ThemeContext";
 import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { RADIUS, SPACING, MIN_TOUCH_TARGET, SCREEN_TOP_GAP } from "../../theme/layout";
+import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
@@ -609,3 +609,4 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
   });
+
