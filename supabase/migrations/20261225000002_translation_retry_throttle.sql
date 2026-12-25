@@ -1,9 +1,13 @@
 -- 20261225000002_translation_retry_throttle.sql
 --
--- خانق لمحاولات الترجمة: الوظيفة اللي بتنده GitHub Actions كل 5 دقايق كانت
--- بتعرف إن فيه محاولة حصلت من `sync_runs` — بس الصف بيتكتب في آخر التشغيل،
--- فأول دقيقتين من كل تشغيل كانت بتتقرا «مفيش محاولة» ويتنده تاني. الجدول ده
--- بيسجل لحظة الإرسال نفسها، فالخانق بيشتغل صح.
+-- خانق لمحاولات الترجمة + تهدئة المحاولات بعد الساعة:
+--
+--   1. الوظيفة كانت بتعرف إن فيه محاولة حصلت من `sync_runs`، والصف بيتكتب في
+--      آخر التشغيل — فأول دقيقتين من كل تشغيل كانت بتتقرا «مفيش محاولة» ويتنده
+--      تاني. جدول `translation_retry_state` بيسجل لحظة الإرسال نفسها.
+--   2. الإيقاع: جوه ساعة السماح محاولة كل 10 دقايق (6 محاولات)، وبعد الساعة
+--      محاولة كل ساعة لحد 24 ساعة (24 محاولة). كده المحاولات بتكمل من غير ما
+--      تاكل دقايق Actions كلها على نص واحد عيّط.
 
 create table if not exists public.translation_retry_state (
   id boolean primary key default true,
@@ -27,6 +31,7 @@ declare
   v_pending integer := 0;
   v_last timestamptz;
   v_dispatched timestamptz;
+  v_oldest timestamptz;
   v_token text;
   v_request_id bigint;
   v_result jsonb;
@@ -47,8 +52,25 @@ begin
     return jsonb_build_object('ok', true, 'skipped', 'nothing_pending');
   end if;
 
+  select min(untranslated_since) into v_oldest
+    from (
+      select untranslated_since from public.hero_combos
+       where untranslated_since is not null
+         and untranslated_since > now() - interval '24 hours'
+      union all
+      select untranslated_since from public.hero_builds
+       where untranslated_since is not null
+         and untranslated_since > now() - interval '24 hours'
+    ) pending_rows;
+
   select last_dispatch_at into v_dispatched from public.translation_retry_state where id;
-  if v_dispatched is not null and v_dispatched > now() - interval '9 minutes' then
+  -- جوه الساعة: محاولة كل 10 دقايق. بعد الساعة: محاولة كل ساعة لحد 24 ساعة.
+  if v_dispatched is not null and (
+       ((v_oldest is null or v_oldest >= now() - interval '60 minutes')
+          and v_dispatched > now() - interval '9 minutes')
+    or (v_oldest is not null and v_oldest < now() - interval '60 minutes'
+          and v_dispatched > now() - interval '55 minutes')
+  ) then
     return jsonb_build_object('ok', true, 'skipped', 'recent_dispatch', 'last', v_dispatched, 'pending', v_pending);
   end if;
 
