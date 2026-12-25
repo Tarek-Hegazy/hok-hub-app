@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { AppNavigationProp } from "../navigation/types";
 import { APP_FONT } from "../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import CustomHeader from "../components/shared/CustomHeader";
@@ -270,3 +270,4 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.card,
     },
   });
+

@@ -44,7 +44,7 @@ import {
 } from "../lib/feedbackImage";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../theme/layout";
 
 const DEVELOPER_NAME = "طارق حجازي";
 const DEVELOPER_EMAIL = "tarek95506@gmail.com";
@@ -710,3 +710,4 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
   });
+

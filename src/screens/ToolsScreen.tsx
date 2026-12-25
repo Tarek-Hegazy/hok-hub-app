@@ -20,7 +20,7 @@ import { fetchEquipment } from "../store/slices/equipmentSlice";
 import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../theme/layout";
+import { RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import ToolArtMark, { ToolArtKey } from "../components/tools/ToolArtMark";
@@ -247,3 +247,4 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
   });
+
