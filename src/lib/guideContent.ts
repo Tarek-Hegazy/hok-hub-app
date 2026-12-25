@@ -29,6 +29,8 @@ export interface GuideDetail {
   readMinutes: number;
   sections: GuideSection[];
   sources: string[];
+  /** أسماء المصادر اللي بتتعرض في آخر الدليل؛ فاضية = سطر «مواقع موثوقة» العام. */
+  sourceLabel: string;
 }
 
 export interface GuideContent {
@@ -197,6 +199,7 @@ export function normalizeGuideContent(value: unknown): GuideContent | null {
       readMinutes: typeof guide.read_minutes === "number" ? guide.read_minutes : 0,
       sections,
       sources,
+      sourceLabel: text(guide.source_label_ar).trim(),
     });
   });
   if (guides.length === 0) return null;

@@ -1308,6 +1308,10 @@
    "subtitle_ar": "الجرافيك والكاميرا والتحكم والتخطيط — إعدادات تخلّي اللعب أسهل على الموبايل",
    "read_minutes": 5,
    "source_ar": "مبني على دليل إعدادات Honor of Kings من Roonby، بصياغتنا",
+   "source_label_ar": "Roonby",
+   "sources": [
+    "https://roonby.com/2024/07/30/honor-of-kings-settings-explanation-guide/"
+   ],
    "sections": [
     {
      "id": "graphics",
@@ -1458,6 +1462,12 @@
    "subtitle_ar": "ترتيب الرانكات من البرونز للجراند ماستر، وإيه اللي تتحسن فيه في كل مرحلة",
    "read_minutes": 5,
    "source_ar": "مبني على دليل الرانكات والتسلق من HoKStats، بصياغتنا",
+   "source_label_ar": "HoKStats, ONE Esports",
+   "sources": [
+    "https://hokstats.gg/ranks/",
+    "https://www.oneesports.gg/honor-of-kings/full-list-honor-of-kings-ranks/",
+    "https://www.pocketgamer.com/honor-of-kings-global/ranking-system/"
+   ],
    "sections": [
     {
      "id": "order",
