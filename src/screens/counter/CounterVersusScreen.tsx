@@ -609,4 +609,3 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
   });
-
