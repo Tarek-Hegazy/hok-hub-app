@@ -9,77 +9,19 @@ import { supabase } from "../lib/supabaseClient";
 import { CACHE_KEYS } from "../lib/offlineCache";
 import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion";
 import { useTheme } from "../context/ThemeContext";
-import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS } from "../theme/layout";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRoute, RouteProp } from "@react-navigation/native";
 
-import {
-  BuildItem,
-  computeBuildTotals,
-  itemCategories,
-  localized,
-} from "../lib/buildTotals";
+
+import { BuildItem, computeBuildTotals, itemCategories } from "../lib/buildTotals";
 import ItemPickerModal from "../components/shared/ItemPickerModal";
 
 // المعدات نفس نوعها المشترك مع «محاكي البيلد»: نفس الحقول ونفس حساب المجاميع.
 type Item = BuildItem;
-const ar = localized;
 
-/**
- * سطر في كارت النصيحة: عنوان صغير فوق القيمة.
- * `tone` بيحدد اللون: كسب = أخضر، تنازل = أحمر، عادي = أبيض.
- */
-function AdviceLine({
-  label,
-  value,
-  tone,
-  theme,
-}: {
-  label: string;
-  value: string;
-  tone: "good" | "bad" | "plain";
-  theme: ThemeColors;
-}) {
-  const color =
-    tone === "good"
-      ? theme.success
-      : tone === "bad"
-        ? theme.dangerDeep
-        : theme.textPrimary;
-  return (
-    <View style={{ gap: 1 }}>
-      <Text
-        style={{
-          color: theme.textMuted,
-          fontFamily: APP_FONT.regular,
-          fontSize: 10.5,
-          textAlign: "right",
-          writingDirection: "rtl",
-        }}
-      >
-        {label}
-      </Text>
-      <Text
-        style={{
-          color,
-          fontFamily: APP_FONT.semibold,
-          fontSize: 11.5,
-          lineHeight: 17,
-          textAlign: "right",
-          writingDirection: "rtl",
-        }}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   // مقاس الخانة محسوب من عرض الشاشة نفسه، مش نسبة: النسبة كانت بتطلع
   // ٩٣٪ + المسافات ≈ عرض العمود بالظبط، وأي تقريب بيرجّعها لـ٢ في السطر.
   const { width: screenWidth } = useWindowDimensions();
@@ -97,9 +39,6 @@ export default function BuildCompareScreen() {
   // الاختيار المتعدد: بندوس «+» مرة واحدة ونختار الستة مع بعض. `draft` هي
   // القايمة اللي بتتبني بالترتيب، ورقم كل معدة هو مكانها في البيلد.
   const [draft, setDraft] = useState<Item[]>([]);
-  // فلتر نوع المعدة جوه بيكر المقارنة — نفس شرائح شاشة المعدات، عشان يوصل
-  // للمعدة اللي في دماغه بدل ما يقلّب في القايمة كلها.
-  const [pickCategory, setPickCategory] = useState<string | null>(null);
   // الشاشة دي بقت المقارنة بس — المحاكي بقى شاشة لوحده (BuildSimulatorScreen)،
   // فمفيش شريط تابات فوق.
 
@@ -231,13 +170,6 @@ export default function BuildCompareScreen() {
     return [...new Set(all)];
   }, [items]);
 
-  const pickItems = useMemo(
-    () =>
-      pickCategory
-        ? items.filter((item) => itemCategories(item.category).includes(pickCategory))
-        : items,
-    [items, pickCategory],
-  );
 
   const slots = (build: (Item | null)[], side: "a" | "b", title: string) => (
     <View style={{ flex: 1 }}>

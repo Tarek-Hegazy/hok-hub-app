@@ -86,7 +86,6 @@ export default function EquipmentsListScreen() {
 
   // شرائح النوع ظاهرة على طول تحت البحث — نفس صف الأبطال. (البوتوم شيت
   // القديم كان بيحجز ١٢٠px وبيسيب فراغ كبير تحت البحث، والشرائح اختفت.)
-  const typeChips = [null, ...categories];
 
   const filteredItems = useMemo(() => {
     let items = allItems;

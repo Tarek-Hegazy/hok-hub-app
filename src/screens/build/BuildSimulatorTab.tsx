@@ -125,7 +125,8 @@ export default function BuildSimulatorTab({
   const [itemPicker, setItemPicker] = useState<{ index: number | null } | null>(null);
   const [search, setSearch] = useState("");
   const [pickCategory, setPickCategory] = useState<string | null>(null);
-  const [draft, setDraft] = useState<BuildItem[]>([]);
+  // القيمة نفسها مش مقروءة، بس الـsetter مستخدم في مسح الاختيار المتعدد.
+  const [, setDraft] = useState<BuildItem[]>([]);
   // ستات البطل الأساسية: بتتقرا لصاحب البطل المختار بس (صف واحد)، من غير ما
   // نوسّع كويري قايمة الأبطال المشترك. الحالة صريحة: بيحمل / موجودة / مفيش.
   const [statsState, setStatsState] = useState<{ loading: boolean; result: HeroStatsResult | null }>(
@@ -202,12 +203,6 @@ export default function BuildSimulatorTab({
     const all = items.flatMap((item) => itemCategories(item.category));
     return [...new Set(all)];
   }, [items]);
-
-  const pickItems = useMemo(
-    () =>
-      pickCategory ? items.filter((item) => itemCategories(item.category).includes(pickCategory)) : items,
-    [items, pickCategory],
-  );
 
   const addItem = useCallback((item: BuildItem, index: number | null) => {
     setBuild((prev) => {

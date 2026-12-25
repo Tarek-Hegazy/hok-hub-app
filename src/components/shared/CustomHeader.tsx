@@ -59,15 +59,6 @@ interface CustomHeaderProps {
 /** مسافة زيادة فوق هيدر الرئيسية فقط (مش على باقي الشاشات). */
 const HOME_HEADER_TOP_SPACE = 10;
 
-/**
- * مساحة تنفس تحت شريط الحالة — محسوبة من ارتفاع الشاشة، مش رقم ثابت:
- * شاشة طويلة (≥ ٧٨٠) بتاخد ١٢px، والقصيرة ٦px. نفس القيمة على كل شاشة
- * لأنها جوه الهيدر الموحّد، فمفيش شاشة بتفرق عن التانية.
- */
-const TALL_SCREEN_MIN_HEIGHT = 780;
-const HEADER_TOP_BREATHING_TALL = 12;
-const HEADER_TOP_BREATHING_SHORT = 6;
-
 export default function CustomHeader({
   title,
 

@@ -123,7 +123,7 @@ const TIMEOUT_MS = 8 * 60 * 1000;
 // التشغيل الجاري بيتسجل على مستوى الموديول مش الشاشة: السحب بياخد ثواني،
 // ولو المستخدم طلع من الشاشة ورجع أثناء التشغيل لازم يلاقي «شغال» مش
 // «مفيش جديد». الإلغاء بيحصل بس لما التشغيل يخلص أو يعدّي السقف.
-type PendingRun = { mode: "check" | "apply"; startedAt: number; baselineId: number };
+type PendingRun = { mode: "check" | "apply" | "translate"; startedAt: number; baselineId: number };
 let pendingRun: PendingRun | null = null;
 
 export default function AdminGameDataScreen() {
@@ -167,7 +167,7 @@ export default function AdminGameDataScreen() {
   };
 
   const waitForRun = useCallback(
-    (previousId: number, mode: "check" | "apply", startedAt: number) => {
+    (previousId: number, mode: "check" | "apply" | "translate", startedAt: number) => {
       stopPolling();
       setBusy(mode);
       setElapsed(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
@@ -304,14 +304,14 @@ export default function AdminGameDataScreen() {
           >
             <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
               <Ionicons name="language-outline" size={18} color={theme.warning} />
-              <Text style={{ color: theme.text, fontFamily: APP_FONT.regular, fontSize: 14, textAlign: "right", flex: 1 }}>
+              <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.regular, fontSize: 14, textAlign: "right", flex: 1 }}>
                 فيه صفوف لسه بالإنجليزي ومحتاجة ترجمة
               </Text>
             </View>
             <Text style={{ color: theme.textMuted, fontFamily: APP_FONT.regular, fontSize: 12, textAlign: "right" }}>
-              معدات {toLatinDigits(translation?.missingNames?.items ?? 0)} · أركانا{" "}
-              {toLatinDigits(translation?.missingNames?.arcana ?? 0)} · تعويذات{" "}
-              {toLatinDigits(translation?.missingNames?.spells ?? 0)} — البيانات محفوظة وماظاهرة بالإنجليزي.
+              معدات {toLatinDigits(String(translation?.missingNames?.items ?? 0))} · أركانا{" "}
+              {toLatinDigits(String(translation?.missingNames?.arcana ?? 0))} · تعويذات{" "}
+              {toLatinDigits(String(translation?.missingNames?.spells ?? 0))} — البيانات محفوظة وماظاهرة بالإنجليزي.
             </Text>
             <TouchableOpacity
               onPress={() => void request("translate")}
@@ -319,7 +319,7 @@ export default function AdminGameDataScreen() {
               style={{
                 alignSelf: "flex-start",
                 backgroundColor: theme.primary,
-                borderRadius: RADIUS.button,
+                borderRadius: RADIUS.md,
                 paddingHorizontal: SPACING.md,
                 paddingVertical: 8,
                 opacity: busy ? 0.6 : 1,

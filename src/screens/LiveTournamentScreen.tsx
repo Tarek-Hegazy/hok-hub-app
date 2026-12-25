@@ -139,7 +139,7 @@ export default function LiveTournamentScreen() {
                 {`هيبدأ بعد ${formatTimeUntilStart(tournament.scheduled_start_at ?? "", now)}`}
               </Text>
             ) : null}
-            {!!startAt ? (
+            {startAt ? (
               <View style={styles.metaRow}>
                 <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
                 <Text style={styles.metaText}>{state === "upcoming" ? `موعد البداية ${startAt}` : `بدأ ${startAt}`}</Text>

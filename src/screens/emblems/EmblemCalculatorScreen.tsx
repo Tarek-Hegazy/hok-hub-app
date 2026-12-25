@@ -80,14 +80,6 @@ function parseBenefits(text: string): { name: string; value: number; pct: boolea
     .filter((entry): entry is { name: string; value: number; pct: boolean } => Boolean(entry));
 }
 
-function parseAttributeValue(raw: string): { value: number; pct: boolean } | null {
-  const match = String(raw ?? "").match(/^([+\-\u2212]?[\d.]+)\s*(%?)/);
-  if (!match) return null;
-  const value = Number(match[1].replace("\u2212", "-"));
-  if (!Number.isFinite(value)) return null;
-  return { value, pct: Boolean(match[2]) };
-}
-
 /** تجميع المجاميع زي لوحة المصدر: هجوم / فائدة / دفاع. */
 const TOTAL_GROUPS: { key: string; label: string; match: RegExp }[] = [
   { key: "offense", label: "هجوم", match: /هجوم|اختراق|حرجة|سرعة هجوم|سرقة حياة/ },
@@ -205,17 +197,6 @@ export default function EmblemCalculatorScreen() {
 
   const formatStat = (stat: StatTotal) =>
     `${stat.value > 0 ? "+" : ""}${arabicDigits(Math.round(stat.value * 10) / 10)}${stat.pct ? "%" : ""}`;
-
-  const arcanaItems = useMemo(
-    () =>
-      arcana
-        .map((talent) => ({
-          label: `${localizedText(talent.name, "أركانا")} · ${COLOR_LABEL[talent.arcana_color ?? ""] ?? ""}`,
-          value: String(talent.id),
-        }))
-        .sort((x, y) => x.label.localeCompare(y.label, "ar")),
-    [arcana],
-  );
 
   const addPiece = (talentId: string | null) => {
     if (!talentId) return;

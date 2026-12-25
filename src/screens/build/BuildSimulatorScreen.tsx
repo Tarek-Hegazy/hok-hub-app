@@ -10,7 +10,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { useNavigation } from "@react-navigation/native";
 
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -24,7 +23,6 @@ import { ThemeColors } from "../../theme/theme";
 
 export default function BuildSimulatorScreen() {
   const { theme } = useTheme();
-  const navigation = useNavigation();
   const styles = createStyles(theme);
   const [items, setItems] = useState<BuildItem[]>([]);
 

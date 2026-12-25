@@ -52,16 +52,6 @@ interface Props {
   onSignIn?: () => void;
 }
 
-/** لون HEX + شفافية → rgba، عشان تدريج اللايت يطلع من حبر الثيم نفسه. */
-function colorWithAlpha(color: string, alpha: number): string {
-  const hex = color.match(/^#([\da-f]{6})$/i)?.[1];
-  if (!hex) return color;
-  const red = parseInt(hex.slice(0, 2), 16);
-  const green = parseInt(hex.slice(2, 4), 16);
-  const blue = parseInt(hex.slice(4, 6), 16);
-  return `rgba(${red},${green},${blue},${alpha})`;
-}
-
 export default function UserProfileHeader({
   profile,
   theme,

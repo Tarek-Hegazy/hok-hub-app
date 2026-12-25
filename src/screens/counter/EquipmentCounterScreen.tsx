@@ -24,7 +24,6 @@ import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SectionHead from "../../components/shared/SectionHead";
 import ItemPickerModal from "../../components/shared/ItemPickerModal";
-import { displayAttributeName } from "../../lib/attributeNames";
 import { itemCategories } from "../../lib/buildTotals";
 import { arabicDigits } from "../../lib/heroMatchups";
 
@@ -52,15 +51,6 @@ const parseItemRef = (ref: unknown): { id: string; name: string } => {
   }
   return { id: "", name: "" };
 };
-
-const attributeLine = (item: Equipment): string =>
-  (item.attributes ?? [])
-    .map((attribute) => {
-      const label = displayAttributeName(nameOf(attribute.name as never));
-      return `${label} ${String(attribute.value ?? "")}`;
-    })
-    .filter(Boolean)
-    .join(" · ");
 
 interface CounterItem {
   id: string;

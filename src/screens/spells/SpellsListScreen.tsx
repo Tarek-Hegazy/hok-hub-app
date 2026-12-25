@@ -71,6 +71,10 @@ export default function SpellsListScreen() {
     void dispatch(fetchSpells(null));
   };
 
+  // الهوك لازم يتنفّذ قبل أي return مبكر: كان تحت الـreturn فبيتخطّى في
+  // حالة القايمة الفاضية، وده كسر ترتيب الهوكس (rules-of-hooks).
+  const groupedSpells = useMemo(() => groupSpells(spells), [spells]);
+
   if (spells.length === 0) {
     return (
       <ScreenContainer>
@@ -94,8 +98,6 @@ export default function SpellsListScreen() {
       </ScreenContainer>
     );
   }
-
-  const groupedSpells = useMemo(() => groupSpells(spells), [spells]);
 
   return (
     // من غير "top": الهيدر الأصلي حجز مساحة شريط الحالة، فكانت بتتحجز تاني
