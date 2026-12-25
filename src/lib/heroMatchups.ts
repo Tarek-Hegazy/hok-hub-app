@@ -95,10 +95,12 @@ export async function fetchMatchupHeroes(): Promise<Hero[]> {
     .select(MATCHUP_COLUMNS)
     .order("id", { ascending: true });
   if (response.error) {
-    response = await supabase
+    // نفس شكل الرد بالظبط، بس بأعمدة أقل — الكاست عشان الـgeneric بيتبني
+    // من نص الأعمدة، والنص التاني بيدي نوع تاني.
+    response = (await supabase
       .from("heroes")
       .select(MATCHUP_COLUMNS.replace(",matchupReasons", ""))
-      .order("id", { ascending: true });
+      .order("id", { ascending: true })) as typeof response;
   }
   const { data, error } = response;
   if (error || !Array.isArray(data)) return [];
