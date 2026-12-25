@@ -239,6 +239,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardSubtitle: {
       marginTop: 4,
+      minHeight: 36,
       fontFamily: APP_FONT.regular,
       fontSize: 12.5,
       lineHeight: 18,

@@ -43,6 +43,8 @@ const RANK_BADGE = require("../../assets/guides/covers/rank_badge.webp");
 const RANK_GRANDMASTER = require("../../assets/guides/covers/rank_grandmaster.webp");
 
 /** غمقان الهالة اللي ورا الأيقونة (٠ لـ١): السكين الفاتحة بتحتاج هالة أغمق. */
+const COVER_GLYPH = "#F6D79B";
+
 const HALO: Record<CoverGuideId, number> = {
   "pro-tips": 0.5,
   glossary: 0.66,
@@ -73,13 +75,12 @@ export default function GuideCover({
         source={GUIDE_COVER_ART[guideId]}
         style={StyleSheet.absoluteFillObject}
         resizeMode="cover"
-        blurRadius={Math.max(1, size * 0.012)}
       />
       {/* غطا خفيف جدًا: الفن يفضل باين، والغطا الغامق بيتلم في دايرة ورا
           الأيقونة بس عشان تفضل مقروءة. */}
       <LinearGradient
-        colors={["rgba(10,8,6,0.08)", "rgba(10,8,6,0.16)", "rgba(10,8,6,0.34)"]}
-        locations={[0, 0.55, 1]}
+        colors={["rgba(10,8,6,0.0)", "rgba(10,8,6,0.04)", "rgba(10,8,6,0.18)"]}
+        locations={[0, 0.6, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <Svg width={size} height={size} style={StyleSheet.absoluteFillObject}>
@@ -91,12 +92,20 @@ export default function GuideCover({
           </RadialGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={size * 0.48} fill="url(#halo)" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={size * 0.27}
+          fill="rgba(8,7,5,0.62)"
+          stroke={theme.goldHairline}
+          strokeWidth={1.2}
+        />
       </Svg>
       <View style={styles.center}>
         {guideId === "ranks" ? (
           <RankLadder size={size} gold={theme.goldBright} goldSoft={theme.goldBorder} />
         ) : (
-          <Ionicons name={GLYPH[guideId]} size={size * 0.34} color={theme.goldBright} />
+          <Ionicons name={GLYPH[guideId]} size={size * 0.32} color={COVER_GLYPH} />
         )}
       </View>
     </View>
