@@ -59,12 +59,52 @@ export default function TierListScreen() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [laneKey, setLaneKey] = useState<string>(LANE_TABS[0].key);
   const [tierData, setTierData] = useState<any>(BUNDLED_TIER_LIST);
+  // القايمة بقت في جدول tier_lists وبتتحدّث مع السحب الأسبوعي؛ الملف في
+  // الريبو بقى احتياطي بس لو الجدول فاضي (أول تشغيل أو النت مقطوع).
   useEffect(() => {
     let cancelled = false;
+    void supabase
+      .from("tier_lists")
+      .select("lane,lane_name_ar,tier,hero_id,position,source_updated")
+      .order("position", { ascending: true })
+      .then(({ data }: { data: Array<Record<string, any>> | null }) => {
+        if (cancelled || !data || data.length === 0) return;
+        const lanes = new Map<string, any>();
+        let sourceUpdated: string | null = null;
+        for (const row of data) {
+          const key = String(row.lane);
+          const lane =
+            lanes.get(key) ||
+            { key, name_ar: row.lane_name_ar || "", name_en: "", tiers: [] as any[] };
+          lanes.set(key, lane);
+          if (!sourceUpdated && row.source_updated) sourceUpdated = String(row.source_updated);
+          let tierBlock = lane.tiers.find((block: any) => block.tier === row.tier);
+          if (!tierBlock) {
+            tierBlock = { tier: String(row.tier), heroes: [] as any[] };
+            lane.tiers.push(tierBlock);
+          }
+          tierBlock.heroes.push({ hero_id: String(row.hero_id), position: row.position });
+        }
+        const order = ["clash", "jungle", "mid", "farm", "roam"];
+        const ordered = [...lanes.values()].sort(
+          (a, b) => order.indexOf(a.key) - order.indexOf(b.key),
+        );
+        for (const lane of ordered) {
+          lane.tiers.sort((a: any, b: any) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
+        }
+        setTierData({ lanes: ordered, source_updated: sourceUpdated });
+      });
+
     fetch(`${SITE_ORIGIN}/data/tier-list.json`, { headers: { accept: "application/json" } })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
-        if (!cancelled && payload && Array.isArray(payload.lanes)) setTierData(payload);
+        if (!cancelled && payload && Array.isArray(payload.lanes)) {
+          setTierData((current: any) =>
+            current && Array.isArray(current.lanes) && current.lanes.length
+              ? current
+              : payload,
+          );
+        }
       })
       .catch(() => undefined);
     return () => {

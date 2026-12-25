@@ -150,6 +150,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python sync/verify_data.py
 
+      # قايمة التير لكل مسار: بتتكتب في جدول tier_lists عشان التطبيق يقراها
+      # من غير ما نعمل ديبلوي لكل تحديث. فشلها مابيفشّلش باقي السحب.
+      - name: Sync per-lane tier list
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python sync/tier_list.py --out public/data/tier-list.json
+
       # صور جديدة؟ بتتحول WebP داخلي في bucket `images` بعد السحب. أي فشل هنا
       # مابيفشّلش السحب: الصف بيفضل على لينك المصدر الأصلي (fallback).
       - name: Setup Node 20

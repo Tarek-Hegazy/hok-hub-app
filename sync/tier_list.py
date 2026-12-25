@@ -89,6 +89,48 @@ def load_hero_ids() -> Dict[str, str]:
     return out
 
 
+def write_to_db(payload: Dict[str, Any], updated: str) -> int:
+    """بيكتب القايمة في جدول tier_lists — نفس صف لكل (مسار، بطل)."""
+    url = os.environ.get("SUPABASE_URL")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not url or not key:
+        print("⚠️ مفيش SUPABASE_URL/SERVICE_ROLE_KEY — اتكتب الملف بس")
+        return 0
+    rows: List[Dict[str, Any]] = []
+    for lane in payload["lanes"]:
+        for tier_block in lane["tiers"]:
+            for hero in tier_block["heroes"]:
+                if not hero.get("hero_id"):
+                    continue
+                rows.append(
+                    {
+                        "id": f"{lane['key']}:{hero['hero_id']}",
+                        "lane": lane["key"],
+                        "lane_name_ar": lane["name_ar"],
+                        "tier": tier_block["tier"],
+                        "hero_id": str(hero["hero_id"]),
+                        "position": hero.get("position"),
+                        "source": "hokstats",
+                        "source_updated": updated or None,
+                    }
+                )
+    if not rows:
+        return 0
+    request = urllib.request.Request(
+        f"{url}/rest/v1/tier_lists?on_conflict=id",
+        data=json.dumps(rows, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "apikey": key,
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        },
+        method="POST",
+    )
+    urllib.request.urlopen(request, timeout=60).read()
+    return len(rows)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="قايمة التير لكل مسار")
     parser.add_argument("--out", default="public/data/tier-list.json")
@@ -145,6 +187,8 @@ def main() -> int:
         print(f"{lane['key']}: {lane['total']} heroes ({counts})")
     if unmatched:
         print("بدون id:", ", ".join(sorted(set(unmatched))))
+    written = write_to_db(payload, updated)
+    print(f"db rows: {written}")
     print("wrote", args.out)
     return 0
 
