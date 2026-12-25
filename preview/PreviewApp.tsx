@@ -28,7 +28,6 @@ import TierListScreen from "../src/screens/heroes/TierListScreen";
 import HeroDetailScreen from "../src/screens/heroes/HeroDetailScreen";
 import EquipmentDetailScreen from "../src/screens/equipments/EquipmentDetailScreen";
 import CounterVersusScreen from "../src/screens/counter/CounterVersusScreen";
-import CounterPickerScreen from "../src/screens/counter/CounterPickerScreen";
 import CounterTeamScreen from "../src/screens/counter/CounterTeamScreen";
 import CounterVersusPickerScreen from "../src/screens/counter/CounterVersusPickerScreen";
 import CounterResultsScreen from "../src/screens/counter/CounterResultsScreen";
