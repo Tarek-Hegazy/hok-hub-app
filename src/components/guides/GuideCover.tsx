@@ -42,7 +42,6 @@ const RANK_BADGE = require("../../assets/guides/covers/rank_badge.webp");
 /** بادج جراند ماستر الرسمي (camp.honorofkings.com) — الرتبة اللي تحتها. */
 const RANK_GRANDMASTER = require("../../assets/guides/covers/rank_grandmaster.webp");
 
-
 /** غمقان الهالة اللي ورا الأيقونة (٠ لـ١): السكين الفاتحة بتحتاج هالة أغمق. */
 const HALO: Record<CoverGuideId, number> = {
   "pro-tips": 0.5,
