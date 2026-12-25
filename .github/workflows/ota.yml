@@ -39,6 +39,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify the bundle carries the Supabase config
+        # حماية من تكرار اللي حصل: بناء الأوتا بيتم على الرانر من غير .env، فالـ
+        # SUPABASE_URL و SUPABASE_ANON_KEY كانوا بيطلعوا undefined، والبانل
+        # كان بينشر وهو بيموت عند الفتح (supabaseClient بيرمي استثناء وقت
+        # تحميل الموديول). الخطوة دي بتصدّر نفس الباندل اللي هيتنشر وتتأكد إن
+        # عنوان سوبابيز جوّاه، وإلا بتفشل قبل أي نشر.
+        run: |
+          npx expo export --platform android --output-dir /tmp/ota-bundle-check
+          if ! grep -rqa "supabase.co" /tmp/ota-bundle-check; then
+            echo "::error title=Bundle missing Supabase config::The exported Android bundle has no Supabase URL, so the app would crash at launch. Check .env / EXPO_PUBLIC_SUPABASE_URL and the public defaults in src/lib/supabaseClient.ts."
+            exit 1
+          fi
+
       - name: Publish update
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
