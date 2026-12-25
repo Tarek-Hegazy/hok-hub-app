@@ -53,8 +53,15 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
   return (
     <CollapsibleSection title="بناء المعدات" defaultExpanded>
       {/* Build Tabs */}
+      {/* صف واحد بيتزحلق أفقيًا مهما كان عدد البيلدات (طلب طارق): الشيبس جنب
+          بعض مش فوق بعض، والسحب بيغيّر البيلد اللي تحته. */}
       {normalizedBuilds.length > 1 && (
-        <View style={styles.tabsContainer}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabsContainer}
+          style={styles.tabsScroll}
+        >
           {normalizedBuilds.map((build, index) => {
             const isActive = Math.min(selectedBuildIndex, normalizedBuilds.length - 1) === index;
 
@@ -75,7 +82,7 @@ export default function HeroBuildsSection({ builds, recommendedArcana, onOpenAIM
               </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
       )}
       {/* Selected Build */}
       <View style={styles.buildContainer}>
@@ -228,11 +235,16 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
 
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
+    // صف واحد بس: من غير wrap، وبيتزحلق لو الشيبس زادت عن عرض الشاشة.
     tabsContainer: {
       flexDirection: "row-reverse",
-      flexWrap: "wrap",
-
+      flexWrap: "nowrap",
+      alignItems: "center",
       gap: 8,
+      paddingBottom: 10,
+    },
+    tabsScroll: {
+      flexGrow: 0,
       marginBottom: 10,
     },
 
