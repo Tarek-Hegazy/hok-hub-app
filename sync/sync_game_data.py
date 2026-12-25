@@ -33,6 +33,10 @@
   - مفيش DELETE نهائيًا. الصف اللي اختفى من المصدر بيتسجل، ولو غاب في
     تشغيلين ورا بعض بيتخفت (`is_visible=false`) — إخفاء مش حذف، وبيرجع
     بقلب العلم بإيد. اللي اتخفت كده مابيتلمسش تاني، فالإظهار اليدوي بيفضل.
+  - الترجمة الناقصة مش إخفاء دائم: الصف بيتحاول يترجم طول ساعة السماح
+    (`TRANSLATION_GRACE_MINUTES`)، ولو فشلت كل المحاولات بيظهر بنصه الإنجليزي
+    ويدخل قايمة «ظاهر من غير ترجمة» عشان حد يترجمه بنفسه. الإخفاء
+    بيتسجل سببه في `hidden_reason`، والسوّيبر بيفكّ `translation` بس.
 
 الاستخدام:
     python sync/sync_game_data.py            # سحب فعلي
@@ -50,7 +54,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -63,6 +67,11 @@ import hero_matchups
 UA = "HokHub-Sync/1.0 (+https://github.com/Tarek-Hegazy/hok-hub-app)"
 TIMEOUT = 60
 RETRIES = 3
+
+# ساعة السماح: صف ترجمته ناقصة بيفضل مستخبي من أول ما اتسحب لحد المدة دي،
+# وبيتحاول يترجم طولها (كل 10 دقايق). لو الترجمة فشلت كلها، الصف بيظهر بنصه
+# الإنجليزي ويدخل قايمة «ظاهر من غير ترجمة» عشان حد يترجمه بنفسه.
+TRANSLATION_GRACE_MINUTES = 60
 
 ITEMS_URL = "https://hokmeta.com/api/items.json"
 ARCANA_URL = "https://hokmeta.com/arcana/"
@@ -1242,6 +1251,18 @@ class Sync:
         self.only_missing = False
 
     # -- helpers -----------------------------------------------------------
+    def read_table_optional(self, table: str, columns: str, extra: str) -> List[Dict[str, Any]]:
+        """قراءة بترجع من غير العمود الإضافي لو الميجريشن لسه ماتطبقش.
+
+        `untranslated_since` و`hidden_reason` بيتضافوا بميجريشن
+        ‏20261225000001 — السحب بيكمل من غيرهم بدل ما يفشل كله.
+        """
+        try:
+            return self.read_table(table, columns + "," + extra)
+        except Exception as exc:  # noqa: BLE001 - العمود لسه مش موجود
+            print(f"⚠️ {table}: العمود {extra} مش موجود ({exc}) — هنقرا من غيره")
+            return self.read_table(table, columns)
+
     def read_table(self, table: str, columns: str) -> List[Dict[str, Any]]:
         rows: List[Dict[str, Any]] = []
         page = 0
@@ -1388,15 +1409,18 @@ class Sync:
             heroes = heroes[: self.builds_limit]
         existing_builds = {
             row["id"]: row
-            for row in self.read_table(
-                "hero_builds", "id,hero_id,source_hash,label_en,label_ar,when_en,when_ar"
+            for row in self.read_table_optional(
+                "hero_builds",
+                "id,hero_id,source_hash,label_en,label_ar,when_en,when_ar",
+                "untranslated_since",
             )
         }
         existing_combos = {
             row["id"]: row
-            for row in self.read_table(
+            for row in self.read_table_optional(
                 "hero_combos",
                 "id,source_hash,title_en,title_ar,sequence_en,sequence_ar,description_en,description_ar",
+                "untranslated_since",
             )
         }
         if self.only_missing:
@@ -1536,12 +1560,17 @@ class Sync:
                 translated += bool(label_ar) + bool(when_ar)
                 # الترجمة اللي بتفشل بتتخزن إنجليزي زي ما هي — الصف مايتشالش،
                 # وبيظهر في تحذير «ناقص ترجمة» لحد ما يترجم تاني.
+                missing = False
                 if label_en and not label_ar:
                     label_ar = label_en
+                    missing = True
                     untranslated.append(f"hero_builds:{hero_id}:{position}:label")
                 if when_en and not when_ar:
                     when_ar = when_en
+                    missing = True
                     untranslated.append(f"hero_builds:{hero_id}:{position}:when")
+                since = self.untranslated_since(prev, missing)
+                visible, reason = self.visibility(bool(item_ids), missing, since)
 
                 payload = {
                     "id": f"{hero_id}:hub:{position}",
@@ -1557,7 +1586,9 @@ class Sync:
                     "spell_name": spell.get("name"),
                     "position": position,
                     "source_hash": digest({"label": label_en, "when": when_en, "items": item_ids, "arcana": arcana, "spell": spell_id}),
-                    "is_visible": bool(item_ids),
+                    "is_visible": visible,
+                    "hidden_reason": reason,
+                    "untranslated_since": since,
                 }
                 self.upsert_hero_row("hero_builds", payload)
                 builds_written += 1
@@ -1587,16 +1618,20 @@ class Sync:
                 sequence_ar = tr("sequence", sequence_en, "hero_combos", f"{hero_id}:{position}")
                 description_ar = tr("description", description_en, "hero_combos", f"{hero_id}:{position}")
                 translated += bool(title_ar) + bool(sequence_ar) + bool(description_ar)
+                missing = False
                 for kind, english, arabic in (
                     ("title", title_en, title_ar),
                     ("sequence", sequence_en, sequence_ar),
                     ("description", description_en, description_ar),
                 ):
                     if english and not arabic:
+                        missing = True
                         untranslated.append(f"hero_combos:{hero_id}:{position}:{kind}")
                 title_ar = title_ar or (title_en or None)
                 sequence_ar = sequence_ar or (sequence_en or None)
                 description_ar = description_ar or (description_en or None)
+                since = self.untranslated_since(prev_combo, missing)
+                visible, reason = self.visibility(bool(sequence_en or description_en), missing, since)
                 payload = {
                     "id": f"{hero_id}:hub:{position}",
                     "hero_id": hero_id,
@@ -1609,7 +1644,9 @@ class Sync:
                     "description_ar": description_ar,
                     "position": position,
                     "source_hash": digest({"title": title_en, "sequence": sequence_en, "description": description_en}),
-                    "is_visible": bool(sequence_en or description_en),
+                    "is_visible": visible,
+                    "hidden_reason": reason,
+                    "untranslated_since": since,
                 }
                 self.upsert_hero_row("hero_combos", payload)
                 combos_written += 1
@@ -1636,6 +1673,38 @@ class Sync:
         if not self.apply:
             return
         self.client.table(table).upsert(payload, on_conflict="id").execute()
+
+    # -- ساعة السماح للترجمة ------------------------------------------------
+    def untranslated_since(self, prev: Dict[str, Any], missing: bool) -> Optional[str]:
+        """أول لحظة عرفنا فيها إن الصف ناقص ترجمة.
+
+        مهم إنها تفضل ثابتة عبر التشغيلات: لو الساعة بدأت من الأول كل سحب،
+        الصف اللي ترجمته بتفشل كل مرة كان هيفضل مستخبي للأبد — وده بالظبط
+        اللي طارق رافضه.
+        """
+        if not missing:
+            return None
+        return (prev or {}).get("untranslated_since") or datetime.now(timezone.utc).isoformat()
+
+    @staticmethod
+    def grace_over(since: Optional[str]) -> bool:
+        if not since:
+            return False
+        try:
+            stamp = datetime.fromisoformat(str(since).replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) - stamp >= timedelta(minutes=TRANSLATION_GRACE_MINUTES)
+
+    def visibility(self, has_content: bool, missing: bool, since: Optional[str]) -> Tuple[bool, Optional[str]]:
+        """(is_visible، hidden_reason) — الإخفاء بسبب الترجمة ساعة واحدة بس."""
+        if not has_content:
+            return False, "no_content"
+        if missing and not self.grace_over(since):
+            return False, "translation"
+        return True, None
 
     # -- مواجهات الأبطال ---------------------------------------------------
     def sync_matchups(self) -> Dict[str, Any]:
@@ -1858,7 +1927,7 @@ class Sync:
             if row_id in already_hidden:
                 continue
             if row_id in prev_candidates:
-                self.update_row(table, row_id, {"is_visible": False})
+                self.update_row(table, row_id, {"is_visible": False, "hidden_reason": "stale"})
                 if self.apply:
                     hidden_now.append(row_id)
         return {
@@ -1912,7 +1981,7 @@ class Sync:
                 if dup["id"] in already_hidden:
                     continue
                 already_hidden.add(dup["id"])
-                self.update_row(table, dup["id"], {"is_visible": False})
+                self.update_row(table, dup["id"], {"is_visible": False, "hidden_reason": "duplicate"})
                 findings.append(
                     {
                         "kept": keep["id"],
@@ -2683,7 +2752,11 @@ def main() -> int:
             ),
         ):
             try:
-                rows = sync.read_table(table, "id," + ",".join(en for _, en, _ in pairs))
+                rows = sync.read_table_optional(
+                    table,
+                    "id," + ",".join(en for _, en, _ in pairs),
+                    "is_visible,untranslated_since,hidden_reason",
+                )
             except Exception as exc:  # noqa: BLE001
                 print(f"⚠️ {table}: {exc}")
                 continue
@@ -2701,6 +2774,27 @@ def main() -> int:
                         patch[ar_col] = value
                     else:
                         pending += 1
+                # نتيجة المحاولة بتحدد الظهور: نجحت كل الحقول ← الصف بيظهر مترجم
+                # على طول؛ لسه ناقص ← بيفضل مستخبي جوه الساعة (والسوّيبر بيظهره
+                # لما الساعة تخلص)، ومابنتلمسش صف متخفي لسبب تاني (تكرار/stale).
+                still = any(
+                    (row.get(en_col) or "").strip()
+                    and (patch.get(ar_col) or row.get(ar_col) or "").strip()
+                    in ("", (row.get(en_col) or "").strip())
+                    for _, en_col, ar_col in pairs
+                )
+                reason = row.get("hidden_reason")
+                if still:
+                    if row.get("is_visible") is not True and reason in (None, "translation"):
+                        patch["hidden_reason"] = "translation"
+                    patch["untranslated_since"] = (
+                        row.get("untranslated_since") or datetime.now(timezone.utc).isoformat()
+                    )
+                else:
+                    if row.get("is_visible") is not True and reason in (None, "translation"):
+                        patch["is_visible"] = True
+                        patch["hidden_reason"] = None
+                    patch["untranslated_since"] = None
                 if patch:
                     sync.update_row(table, row["id"], patch)
                     fixed += 1

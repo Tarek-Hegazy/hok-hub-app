@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
@@ -33,6 +34,11 @@ LATIN = re.compile(r"[A-Za-z]{2,}")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 SECRET_NAME = "GEMINI_API_KEY"
 DEFAULT_MODEL = os.environ.get("TRANSLATE_MODEL", "gemini-3.5-flash-lite")
+
+# إعادة المحاولة على أخطاء المزوّد المؤقتة (429 quota، 5xx، شبكة):
+# 4 محاولات لكل نداء، بفاصل 4 ثم 12 ثم 36 ثانية. النص اللي فشل بعد كده بيفضل
+# في الطابور، والتشغيل اللي بعده (كل 10 دقايق جوه ساعة السماح) بيحاول تاني.
+RETRY_WAITS = (4, 12, 36)
 
 
 def source_hash(text: str) -> str:
@@ -115,6 +121,27 @@ class Translator:
 
     def ready(self) -> bool:
         return bool(self.key())
+
+    @staticmethod
+    def _retryable(exc: BaseException) -> bool:
+        """خطأ مؤقت يستاهل إعادة؟ (429/5xx/شبكة) — مش مفتاح غلط ولا رد غير أمين."""
+        if isinstance(exc, urllib.error.HTTPError):
+            return exc.code == 429 or exc.code >= 500
+        return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+    def _with_retries(self, call, *args):
+        """بينفّذ `call` ويعيد المحاولة على الأخطاء المؤقتة بفاصل متزايد."""
+        last: Optional[BaseException] = None
+        for attempt in range(len(RETRY_WAITS) + 1):
+            if attempt:
+                time.sleep(RETRY_WAITS[attempt - 1])
+            try:
+                return call(*args), None
+            except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:  # noqa: BLE001
+                last = exc
+                if not self._retryable(exc):
+                    break
+        return None, last
 
     # -- الكاش -------------------------------------------------------------
     def cached(self, digest: str) -> Optional[Tuple[str, str]]:
@@ -199,6 +226,10 @@ class Translator:
         payload = json.load(urllib.request.urlopen(request, timeout=60))
         raw = payload["candidates"][0]["content"]["parts"][0]["text"]
         return (json.loads(raw) or {}).get("arabic") or ""
+
+    def _call_google_many(self, texts: List[str]) -> List[str]:
+        """نفس واجهة `_call_gemini_many` لمزوّد جوجل: نداء لكل نص."""
+        return [self._call_google(text) for text in texts]
 
     def _call_google(self, text: str) -> str:
         key = os.environ.get("GOOGLE_TRANSLATE_API_KEY") or ""
@@ -325,16 +356,15 @@ class Translator:
             return results
         for start in range(0, len(pending), 12):
             chunk = pending[start : start + 12]
-            try:
-                arabic_list = (
-                    self._call_gemini_many([items[i][0].strip() for i in chunk])
-                    if self.provider == "gemini"
-                    else [self._call_google(items[i][0].strip()) for i in chunk]
-                )
-            except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:
+            texts = [items[i][0].strip() for i in chunk]
+            arabic_list, error = self._with_retries(
+                self._call_gemini_many if self.provider == "gemini" else self._call_google_many,
+                texts,
+            )
+            if arabic_list is None:
                 for index in chunk:
                     _text, field, table, row = items[index]
-                    self.failures.append({"table": table, "row": row, "field": field, "reason": f"provider: {exc}"})
+                    self.failures.append({"table": table, "row": row, "field": field, "reason": f"provider: {error}"})
                 continue
             batch: List[Dict[str, Any]] = []
             for index, arabic in zip(chunk, arabic_list):
@@ -387,11 +417,12 @@ class Translator:
         if not self.ready():
             self.failures.append({"table": table, "row": row_id, "field": field, "reason": "no_key"})
             return None, {"error": "no_key"}
-        try:
-            arabic = self._call_gemini(english) if self.provider == "gemini" else self._call_google(english)
-        except (urllib.error.URLError, urllib.error.HTTPError, RuntimeError, KeyError, ValueError) as exc:
-            self.failures.append({"table": table, "row": row_id, "field": field, "reason": f"provider: {exc}"})
-            return None, {"error": str(exc)[:200]}
+        arabic, error = self._with_retries(
+            self._call_gemini if self.provider == "gemini" else self._call_google, english
+        )
+        if arabic is None:
+            self.failures.append({"table": table, "row": row_id, "field": field, "reason": f"provider: {error}"})
+            return None, {"error": str(error)[:200]}
         arabic = western_digits(arabic)
         flags = self.check(english, arabic)
         if not flags["ok"]:
