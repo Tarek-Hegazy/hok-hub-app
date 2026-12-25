@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "smoke:web": "node scripts/smoke-web.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/cairo": "^0.2.3",
@@ -87,6 +88,7 @@
     "jest": "^30.5.2",
     "jest-expo": "~54.0.0",
     "prettier": "^3.10.3",
+    "puppeteer-core": "^26.3.0",
     "react-native-dotenv": "^3.4.11",
     "react-test-renderer": "^19.1.0",
     "supabase": "^2.48.3",

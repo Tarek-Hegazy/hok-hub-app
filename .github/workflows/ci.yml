@@ -46,5 +46,13 @@ jobs:
           node scripts/decode-logo.js
           npx expo export --platform web
 
+      # دخان على بناء الويب: بيفتح الشاشات الرئيسية في كروم هيدلس ويفشل لو أي
+      # شاشة طلعت شاشة الخطأ. ده اللي بيمنع بناء بيفتح على شاشة بيضاء من إنه
+      # يبقى أخضر (حصل ٢٥ ديسمبر مع fontFamily: APP_FONT).
+      - name: Smoke test (web build)
+        env:
+          EXPO_NO_TELEMETRY: "1"
+        run: npm run smoke:web
+
       - name: Unit tests
         run: npm test

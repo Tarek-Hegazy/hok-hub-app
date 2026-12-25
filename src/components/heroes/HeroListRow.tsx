@@ -109,6 +109,10 @@ export default function HeroListRow({
   return (
     <View style={styles.container}>
       <Pressable
+        // ليبل واضح للصف: بيخدم قارئ الشاشة، وبيخلي اختبار الدخان يقدر يفتح
+        // شاشة البطل بشكل حتمي بدل ما يخمّن.
+        accessibilityRole="button"
+        accessibilityLabel={`افتح بطل ${hero.name?.ar ?? hero.name?.en ?? hero.id}`}
         style={({ pressed }) => [
           styles.rowPressable,
           pressed && { opacity: 0.9, backgroundColor: theme.surfaceElevated },
