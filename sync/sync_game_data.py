@@ -328,6 +328,26 @@ def short_arabic_label(text: Optional[str]) -> Optional[str]:
     return cleaned or text
 
 
+NUMBER_WORDS = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+}
+
+
+def source_numbers_to_digits(text: str) -> str:
+    """بيحوّل الأرقام الرومانية والكلمات الرقمية لأرقام قبل الترجمة.
+
+    «(Whatever (II))» و«up to three hacks» بتتحول (2) و3، عشان فحص الأمانة
+    يقدر يقارن نفس الأرقام في النصين بدل ما يرفض ترجمة سليمة.
+    """
+    if not text:
+        return text
+    out = text.replace("(III)", "(3)").replace("(II)", "(2)").replace("(I)", "(1)")
+    for word, digit in NUMBER_WORDS.items():
+        out = re.sub(r"\b" + word + r"\b", digit, out, flags=re.I)
+    return out
+
+
 def digest(payload: Any) -> str:
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
@@ -1439,7 +1459,14 @@ class Sync:
                     ("description", str(combo.get("description") or "").strip()),
                 ):
                     if value:
-                        wanted.append((value, kind, "hero_combos", f"{hero_id}:{position}"))
+                        wanted.append(
+                            (
+                                source_numbers_to_digits(value),
+                                kind,
+                                "hero_combos",
+                                f"{hero_id}:{position}",
+                            )
+                        )
             translated_map: Dict[Tuple[str, str, str], Optional[str]] = {}
             if wanted and self.translator.ready():
                 for (value, kind, table, row_id), arabic in zip(
@@ -1451,6 +1478,8 @@ class Sync:
                 value = (text or "").strip()
                 if not value:
                     return None
+                if table == "hero_combos":
+                    value = source_numbers_to_digits(value)
                 return translated_map.get((kind, row_id, value))
 
             for position, build in enumerate(page.get("builds") or []):
