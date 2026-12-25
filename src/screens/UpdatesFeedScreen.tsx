@@ -1219,7 +1219,12 @@ export default function UpdatesFeedScreen() {
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
-    content: { padding: SPACING.md, paddingBottom: 36, gap: SPACING.md, paddingTop: SCREEN_TOP_GAP },
+    content: {
+      padding: SPACING.md,
+      paddingBottom: 36,
+      gap: SPACING.md,
+      paddingTop: SCREEN_TOP_GAP,
+    },
     intro: {
       ...TYPOGRAPHY.caption,
       color: theme.textSecondary,
