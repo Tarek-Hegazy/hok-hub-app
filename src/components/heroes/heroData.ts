@@ -371,14 +371,23 @@ export function getTopHeroStats(hero: Hero): Array<{ label: string; value: strin
     stats.metaBaseData && typeof stats.metaBaseData === "object"
       ? (stats.metaBaseData as Record<string, unknown>)
       : {};
-  const root = { ...nestedMeta, ...stats, ...meta };
+  // نسبة الاختيار بقت عمود على صف البطل (بالنسبة المئوية) — بنقراها لو مفيش showRate.
+  const rowPickRate = (hero as unknown as { pick_rate?: unknown }).pick_rate;
+  const root = {
+    ...nestedMeta,
+    ...stats,
+    ...meta,
+    ...(typeof rowPickRate === "number" && Number.isFinite(rowPickRate)
+      ? { pickRate: rowPickRate }
+      : {}),
+  };
   const source =
     root.rates && typeof root.rates === "object"
       ? { ...root, ...(root.rates as Record<string, unknown>) }
       : root;
   const fields = [
     { label: "نسبة الفوز", keys: ["winrate", "win_rate", "win rate"] },
-    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate"] },
+    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate", "showrate", "show_rate", "show rate"] },
     { label: "نسبة الحظر", keys: ["banrate", "ban_rate", "ban rate"] },
   ];
   return fields.flatMap(({ label, keys }) => {

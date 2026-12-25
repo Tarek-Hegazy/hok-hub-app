@@ -36,7 +36,10 @@ export default function HeroHeader({ hero }: Props) {
   const labels = [...getRoleLabels(hero.role), ...getLaneLabels(hero.lane)];
   const stats = getTopHeroStats(hero);
   const headlineStats = stats.filter(
-    (stat) => stat.label === "نسبة الفوز" || stat.label === "نسبة الحظر",
+    (stat) =>
+      stat.label === "نسبة الفوز" ||
+      stat.label === "نسبة الاختيار" ||
+      stat.label === "نسبة الحظر",
   );
   const secondaryStats = stats.filter((stat) => !headlineStats.includes(stat));
 
