@@ -28,7 +28,12 @@ export default function EquipmentHeader({ item }: Props) {
     <View style={[styles.header, { height: HEADER_HEIGHT + insets.top, paddingTop: insets.top }]}>
       {/* الجزء الأيمن: زر الرجوع */}
       <View style={styles.sideContainer}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="رجوع"
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
           <Ionicons name="chevron-forward-outline" size={24} color={theme.primaryFill} />
         </TouchableOpacity>
       </View>
@@ -75,9 +80,13 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       ...getSchemeShadows(mode).card,
     },
 
+    // سهم الرجوع على ١٦px من أول الشاشة تحت الستاتس بار — نفس رقم CustomHeader
+    // بالحرف (paddingTop ١٢ + ٤ سنتير جوه بار ٥٢). قبل كده كان بيتوسّط بار ٨٢
+    // فكان بينزل ٣px عن كل الشاشات التانية.
     sideContainer: {
       width: 56,
-      justifyContent: "center",
+      alignSelf: "flex-start",
+      marginTop: 16,
       alignItems: "center",
     },
 
