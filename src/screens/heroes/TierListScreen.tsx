@@ -22,8 +22,21 @@ import HeroName from "../../components/heroes/HeroName";
 import { RADIUS } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
+import { SITE_ORIGIN } from "../../config/site";
 
-const TIERS = ["S", "A", "B", "C", "D"];
+// قايمة التير بقت من مصدر حقيقي (hokstats) لكل مسار على حدة، مش مستنتجة من
+// قايمة الأبطال. الملف بيتحدّث من sync/tier_list.py.
+const BUNDLED_TIER_LIST = require("../../../assets/data/tier-list.json");
+
+const TIERS = ["S", "A", "B", "C", "D", "F"];
+
+const LANE_TABS: Array<{ key: string; label: string }> = [
+  { key: "clash", label: "المواجهة" },
+  { key: "jungle", label: "الغابة" },
+  { key: "mid", label: "الأوسط" },
+  { key: "farm", label: "المزارع" },
+  { key: "roam", label: "التجوال" },
+];
 
 export default function TierListScreen() {
   const { theme } = useTheme();
@@ -44,6 +57,20 @@ export default function TierListScreen() {
   const [contentH, setContentH] = useState(0);
   const LANES = ["الكل", "مقاتل", "قاتل", "ساحر", "قناص", "داعم", "مدافع"];
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const [laneKey, setLaneKey] = useState<string>(LANE_TABS[0].key);
+  const [tierData, setTierData] = useState<any>(BUNDLED_TIER_LIST);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${SITE_ORIGIN}/data/tier-list.json`, { headers: { accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (!cancelled && payload && Array.isArray(payload.lanes)) setTierData(payload);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   useEffect(() => {
     void supabase.rpc("increment_section_view", { p_section_key: "tier_list" }).then(
       () => undefined,
@@ -74,20 +101,35 @@ export default function TierListScreen() {
       return "";
     }
   };
-  // التييرات اللي فيها أبطال فعلًا بعد فلتر المسار.
-  const tiersWithHeroes = useMemo(
-    () =>
+  // قايمة المصدر للمسار المختار: بنحوّل hero_id لصف البطل اللي في الستور.
+  const sourceTiers = useMemo(() => {
+    const laneData = (tierData?.lanes || []).find((item: any) => item.key === laneKey);
+    if (!laneData || !Array.isArray(laneData.tiers)) return null;
+    const byId = new Map(heroes.map((h) => [String(h.id), h]));
+    const tiers = laneData.tiers
+      .map((entry: any) => ({
+        tier: String(entry.tier),
+        list: (entry.heroes || [])
+          .map((hero: any) => byId.get(String(hero.hero_id)))
+          .filter((hero: Hero | undefined): hero is Hero => !!hero),
+      }))
+      .filter((entry: any) => entry.list.length > 0);
+    return tiers.length ? tiers : null;
+  }, [tierData, laneKey, heroes]);
+
+  // التييرات اللي فيها أبطال فعلًا: من المصدر لو موجود، وإلا من بيانات الأبطال.
+  const tiersWithHeroes = useMemo(() => {
+    const base =
+      sourceTiers ??
       TIERS.map((tier) => ({
         tier,
         list: heroes.filter(
           (h) =>
             (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)),
         ),
-      }))
-        .filter((entry) => entry.list.length > 0)
-        .filter((entry) => tierFilter === null || entry.tier === tierFilter),
-    [heroes, lane, tierFilter],
-  );
+      })).filter((entry) => entry.list.length > 0);
+    return base.filter((entry: any) => tierFilter === null || entry.tier === tierFilter);
+  }, [sourceTiers, heroes, lane, tierFilter]);
   const shownTiers = tiersWithHeroes.slice(0, visibleTiers);
 
   // لو المحتوى المعروض أصغر من الشاشة (تير واحد أو فلتر ضيق) مفيش تمرير،
@@ -118,6 +160,32 @@ export default function TierListScreen() {
         </Text>
         {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
       </View>
+      {/* تابات المسارات الخمسة: كل تاب بياخد تيراته من مصدره. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.laneTabs}
+      >
+        {LANE_TABS.map((tab) => {
+          const active = tab.key === laneKey;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                setLaneKey(tab.key);
+                setVisibleTiers(1);
+              }}
+              style={[styles.laneTab, active && styles.laneTabActive]}
+            >
+              <Text style={[styles.laneTabText, active && styles.laneTabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
       {/* الفلترة بقت بوتوم شيت زي الأبطال والمعدات بالظبط: الدور والتيير،
           والافتراضي «الكل» (طلب طارق 21 ديسمبر). */}
       <View style={styles.filterRow}>
@@ -246,6 +314,32 @@ export default function TierListScreen() {
 }
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    laneTabs: {
+      gap: 8,
+      paddingBottom: 10,
+      flexDirection: "row-reverse",
+    },
+    laneTab: {
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+      borderRadius: RADIUS.pill,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+    },
+    laneTabActive: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+    },
+    laneTabText: {
+      fontFamily: APP_FONT,
+      fontSize: 13,
+      color: theme.textSecondary,
+    },
+    laneTabTextActive: {
+      color: theme.background,
+      fontWeight: "700",
+    },
     container: {
       paddingHorizontal: 15,
       paddingTop: 8,

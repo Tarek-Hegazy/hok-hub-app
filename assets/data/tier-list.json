@@ -1,0 +1,859 @@
+{
+ "source": "hokstats.gg/tier-list",
+ "source_updated": "December 3, 2026",
+ "lanes": [
+  {
+   "key": "clash",
+   "slug": "clash-lane",
+   "name_en": "Clash Lane",
+   "name_ar": "مسار المواجهة",
+   "total": 30,
+   "source_url": "https://hokstats.gg/tier-list/clash-lane/",
+   "tiers": [
+    {
+     "tier": "S",
+     "heroes": [
+      {
+       "hero_id": "631",
+       "name_en": "Florentino",
+       "slug": "florentino",
+       "position": 1
+      },
+      {
+       "hero_id": "172",
+       "name_en": "Chicha",
+       "slug": "chicha",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "tier": "A",
+     "heroes": [
+      {
+       "hero_id": "507",
+       "name_en": "Li Xin",
+       "slug": "li-xin",
+       "position": 3
+      },
+      {
+       "hero_id": "128",
+       "name_en": "Fatih",
+       "slug": "fatih",
+       "position": 4
+      },
+      {
+       "hero_id": "134",
+       "name_en": "Dharma",
+       "slug": "dharma",
+       "position": 5
+      },
+      {
+       "hero_id": "536",
+       "name_en": "Charlotte",
+       "slug": "charlotte",
+       "position": 6
+      },
+      {
+       "hero_id": "126",
+       "name_en": "Dun",
+       "slug": "dun",
+       "position": 7
+      },
+      {
+       "hero_id": "193",
+       "name_en": "Kaizer",
+       "slug": "kaizer",
+       "position": 8
+      },
+      {
+       "hero_id": "537",
+       "name_en": "Devara",
+       "slug": "devara",
+       "position": 9
+      },
+      {
+       "hero_id": "166",
+       "name_en": "Arthur",
+       "slug": "arthur",
+       "position": 10
+      },
+      {
+       "hero_id": "510",
+       "name_en": "Sun Ce",
+       "slug": "sun-ce",
+       "position": 11
+      }
+     ]
+    },
+    {
+     "tier": "B",
+     "heroes": [
+      {
+       "hero_id": "121",
+       "name_en": "Mi Yue",
+       "slug": "mi-yue",
+       "position": 12
+      },
+      {
+       "hero_id": "105",
+       "name_en": "Lian Po",
+       "slug": "lian-po",
+       "position": 13
+      },
+      {
+       "hero_id": "123",
+       "name_en": "Lu Bu",
+       "slug": "lu-bu",
+       "position": 14
+      },
+      {
+       "hero_id": "503",
+       "name_en": "Biron",
+       "slug": "biron",
+       "position": 15
+      },
+      {
+       "hero_id": "135",
+       "name_en": "Xiang Yu",
+       "slug": "xiang-yu",
+       "position": 16
+      }
+     ]
+    },
+    {
+     "tier": "C",
+     "heroes": [
+      {
+       "hero_id": "514",
+       "name_en": "Allain",
+       "slug": "allain",
+       "position": 17
+      },
+      {
+       "hero_id": "558",
+       "name_en": "Umbrosa",
+       "slug": "umbrosa",
+       "position": 18
+      },
+      {
+       "hero_id": "581",
+       "name_en": "Flowborn (Tank)",
+       "slug": "flowborn-tank",
+       "position": 19
+      },
+      {
+       "hero_id": "556",
+       "name_en": "Ata",
+       "slug": "ata",
+       "position": 20
+      },
+      {
+       "hero_id": "139",
+       "name_en": "Fuzi",
+       "slug": "fuzi",
+       "position": 21
+      },
+      {
+       "hero_id": "180",
+       "name_en": "Nezha",
+       "slug": "nezha",
+       "position": 22
+      },
+      {
+       "hero_id": "564",
+       "name_en": "Mayene",
+       "slug": "mayene",
+       "position": 23
+      },
+      {
+       "hero_id": "140",
+       "name_en": "Guan Yu",
+       "slug": "guan-yu",
+       "position": 24
+      },
+      {
+       "hero_id": "149",
+       "name_en": "Liu Bang",
+       "slug": "liu-bang",
+       "position": 25
+      },
+      {
+       "hero_id": "117",
+       "name_en": "Wuyan",
+       "slug": "wuyan",
+       "position": 26
+      },
+      {
+       "hero_id": "125",
+       "name_en": "Yango",
+       "slug": "yango",
+       "position": 27
+      },
+      {
+       "hero_id": "120",
+       "name_en": "Bai Qi",
+       "slug": "bai-qi",
+       "position": 28
+      },
+      {
+       "hero_id": "154",
+       "name_en": "Mulan",
+       "slug": "mulan",
+       "position": 29
+      },
+      {
+       "hero_id": "178",
+       "name_en": "Yang Jian",
+       "slug": "yang-jian",
+       "position": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "jungle",
+   "slug": "jungle",
+   "name_en": "Jungle",
+   "name_ar": "الغابة",
+   "total": 26,
+   "source_url": "https://hokstats.gg/tier-list/jungle/",
+   "tiers": [
+    {
+     "tier": "S",
+     "heroes": [
+      {
+       "hero_id": "517",
+       "name_en": "Augran",
+       "slug": "augran",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "tier": "A",
+     "heroes": [
+      {
+       "hero_id": "167",
+       "name_en": "Wukong",
+       "slug": "wukong",
+       "position": 2
+      },
+      {
+       "hero_id": "116",
+       "name_en": "Arke",
+       "slug": "arke",
+       "position": 3
+      },
+      {
+       "hero_id": "646",
+       "name_en": "Butterfly",
+       "slug": "butterfly",
+       "position": 4
+      }
+     ]
+    },
+    {
+     "tier": "B",
+     "heroes": [
+      {
+       "hero_id": "129",
+       "name_en": "Dian Wei",
+       "slug": "dian-wei",
+       "position": 5
+      },
+      {
+       "hero_id": "528",
+       "name_en": "Lam",
+       "slug": "lam",
+       "position": 6
+      },
+      {
+       "hero_id": "130",
+       "name_en": "Musashi",
+       "slug": "musashi",
+       "position": 7
+      },
+      {
+       "hero_id": "137",
+       "name_en": "Sima Yi",
+       "slug": "sima-yi",
+       "position": 8
+      },
+      {
+       "hero_id": "107",
+       "name_en": "Zilong",
+       "slug": "zilong",
+       "position": 9
+      },
+      {
+       "hero_id": "146",
+       "name_en": "Luna",
+       "slug": "luna",
+       "position": 10
+      },
+      {
+       "hero_id": "542",
+       "name_en": "Feyd",
+       "slug": "feyd",
+       "position": 11
+      },
+      {
+       "hero_id": "538",
+       "name_en": "Ying",
+       "slug": "ying",
+       "position": 12
+      },
+      {
+       "hero_id": "153",
+       "name_en": "Gao Changgong",
+       "slug": "gao-changgong",
+       "position": 13
+      },
+      {
+       "hero_id": "162",
+       "name_en": "Nakoruru",
+       "slug": "nakoruru",
+       "position": 14
+      }
+     ]
+    },
+    {
+     "tier": "C",
+     "heroes": [
+      {
+       "hero_id": "131",
+       "name_en": "Li Bai",
+       "slug": "li-bai",
+       "position": 15
+      },
+      {
+       "hero_id": "522",
+       "name_en": "Yao",
+       "slug": "yao",
+       "position": 16
+      },
+      {
+       "hero_id": "533",
+       "name_en": "Agudo",
+       "slug": "agudo",
+       "position": 17
+      },
+      {
+       "hero_id": "163",
+       "name_en": "Ukyo Tachibana",
+       "slug": "ukyo-tachibana",
+       "position": 18
+      },
+      {
+       "hero_id": "170",
+       "name_en": "Liu Bei",
+       "slug": "liu-bei",
+       "position": 19
+      },
+      {
+       "hero_id": "531",
+       "name_en": "Jing",
+       "slug": "jing",
+       "position": 20
+      },
+      {
+       "hero_id": "150",
+       "name_en": "Han Xin",
+       "slug": "han-xin",
+       "position": 21
+      },
+      {
+       "hero_id": "502",
+       "name_en": "Pei",
+       "slug": "pei",
+       "position": 22
+      },
+      {
+       "hero_id": "198",
+       "name_en": "Menki",
+       "slug": "menki",
+       "position": 23
+      },
+      {
+       "hero_id": "195",
+       "name_en": "Xuance",
+       "slug": "xuance",
+       "position": 24
+      },
+      {
+       "hero_id": "506",
+       "name_en": "Cirrus",
+       "slug": "cirrus",
+       "position": 25
+      },
+      {
+       "hero_id": "183",
+       "name_en": "Athena",
+       "slug": "athena",
+       "position": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "mid",
+   "slug": "mid",
+   "name_en": "Mid",
+   "name_ar": "المسار الأوسط",
+   "total": 27,
+   "source_url": "https://hokstats.gg/tier-list/mid/",
+   "tiers": [
+    {
+     "tier": "S",
+     "heroes": [
+      {
+       "hero_id": "109",
+       "name_en": "Daji",
+       "slug": "daji",
+       "position": 1
+      },
+      {
+       "hero_id": "142",
+       "name_en": "Angela",
+       "slug": "angela",
+       "position": 2
+      },
+      {
+       "hero_id": "156",
+       "name_en": "Liang",
+       "slug": "liang",
+       "position": 3
+      },
+      {
+       "hero_id": "152",
+       "name_en": "Wang Zhaojun",
+       "slug": "wang-zhaojun",
+       "position": 4
+      }
+     ]
+    },
+    {
+     "tier": "A",
+     "heroes": [
+      {
+       "hero_id": "504",
+       "name_en": "Milady",
+       "slug": "milady",
+       "position": 5
+      },
+      {
+       "hero_id": "635",
+       "name_en": "Lorion",
+       "slug": "lorion",
+       "position": 6
+      },
+      {
+       "hero_id": "106",
+       "name_en": "Xiao Qiao",
+       "slug": "xiao-qiao",
+       "position": 7
+      },
+      {
+       "hero_id": "108",
+       "name_en": "Mozi",
+       "slug": "mozi",
+       "position": 8
+      },
+      {
+       "hero_id": "179",
+       "name_en": "Nuwa",
+       "slug": "nuwa",
+       "position": 9
+      },
+      {
+       "hero_id": "190",
+       "name_en": "Kongming",
+       "slug": "kongming",
+       "position": 10
+      }
+     ]
+    },
+    {
+     "tier": "B",
+     "heroes": [
+      {
+       "hero_id": "127",
+       "name_en": "Lady Zhen",
+       "slug": "lady-zhen",
+       "position": 11
+      },
+      {
+       "hero_id": "563",
+       "name_en": "Heino",
+       "slug": "heino",
+       "position": 12
+      },
+      {
+       "hero_id": "110",
+       "name_en": "Garuda",
+       "slug": "garuda",
+       "position": 13
+      },
+      {
+       "hero_id": "148",
+       "name_en": "Ziya",
+       "slug": "ziya",
+       "position": 14
+      },
+      {
+       "hero_id": "523",
+       "name_en": "Shi",
+       "slug": "shi",
+       "position": 15
+      },
+      {
+       "hero_id": "157",
+       "name_en": "Mai Shiranui",
+       "slug": "mai-shiranui",
+       "position": 16
+      },
+      {
+       "hero_id": "141",
+       "name_en": "Diaochan",
+       "slug": "diaochan",
+       "position": 17
+      },
+      {
+       "hero_id": "138",
+       "name_en": "Wang Wei",
+       "slug": "wang-wei",
+       "position": 18
+      },
+      {
+       "hero_id": "119",
+       "name_en": "Dr Bian",
+       "slug": "dr-bian",
+       "position": 19
+      },
+      {
+       "hero_id": "176",
+       "name_en": "Yuhuan",
+       "slug": "yuhuan",
+       "position": 20
+      },
+      {
+       "hero_id": "521",
+       "name_en": "Haya",
+       "slug": "haya",
+       "position": 21
+      }
+     ]
+    },
+    {
+     "tier": "C",
+     "heroes": [
+      {
+       "hero_id": "197",
+       "name_en": "Yixing",
+       "slug": "yixing",
+       "position": 22
+      },
+      {
+       "hero_id": "182",
+       "name_en": "Gan & Mo",
+       "slug": "gan-mo",
+       "position": 23
+      },
+      {
+       "hero_id": "582",
+       "name_en": "Flowborn (Mage)",
+       "slug": "flowborn-mage",
+       "position": 24
+      },
+      {
+       "hero_id": "513",
+       "name_en": "Shangguan",
+       "slug": "shangguan",
+       "position": 25
+      },
+      {
+       "hero_id": "124",
+       "name_en": "Zhou Yu",
+       "slug": "zhou-yu",
+       "position": 26
+      },
+      {
+       "hero_id": "115",
+       "name_en": "Gao",
+       "slug": "gao",
+       "position": 27
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "farm",
+   "slug": "farm",
+   "name_en": "Farm",
+   "name_ar": "مسار المزارع",
+   "total": 18,
+   "source_url": "https://hokstats.gg/tier-list/farm/",
+   "tiers": [
+    {
+     "tier": "S",
+     "heroes": [
+      {
+       "hero_id": "519",
+       "name_en": "Ao'yin",
+       "slug": "aoyin",
+       "position": 1
+      },
+      {
+       "hero_id": "169",
+       "name_en": "Hou Yi",
+       "slug": "hou-yi",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "tier": "A",
+     "heroes": [
+      {
+       "hero_id": "112",
+       "name_en": "Luban No.7",
+       "slug": "luban-no-7",
+       "position": 3
+      },
+      {
+       "hero_id": "132",
+       "name_en": "Marco Polo",
+       "slug": "marco-polo",
+       "position": 4
+      },
+      {
+       "hero_id": "155",
+       "name_en": "Erin",
+       "slug": "erin",
+       "position": 5
+      },
+      {
+       "hero_id": "174",
+       "name_en": "Consort Yu",
+       "slug": "consort-yu",
+       "position": 6
+      },
+      {
+       "hero_id": "111",
+       "name_en": "Lady Sun",
+       "slug": "lady-sun",
+       "position": 7
+      },
+      {
+       "hero_id": "508",
+       "name_en": "Garo",
+       "slug": "garo",
+       "position": 8
+      },
+      {
+       "hero_id": "547",
+       "name_en": "Luara",
+       "slug": "luara",
+       "position": 9
+      }
+     ]
+    },
+    {
+     "tier": "B",
+     "heroes": [
+      {
+       "hero_id": "545",
+       "name_en": "Alessio",
+       "slug": "alessio",
+       "position": 10
+      },
+      {
+       "hero_id": "584",
+       "name_en": "Flowborn (Marksman)",
+       "slug": "flowborn-marksman",
+       "position": 11
+      },
+      {
+       "hero_id": "173",
+       "name_en": "Fang",
+       "slug": "fang",
+       "position": 12
+      },
+      {
+       "hero_id": "196",
+       "name_en": "Shouyue",
+       "slug": "shouyue",
+       "position": 13
+      },
+      {
+       "hero_id": "133",
+       "name_en": "Di Renjie",
+       "slug": "di-renjie",
+       "position": 14
+      },
+      {
+       "hero_id": "199",
+       "name_en": "Arli",
+       "slug": "arli",
+       "position": 15
+      },
+      {
+       "hero_id": "177",
+       "name_en": "Chano",
+       "slug": "chano",
+       "position": 16
+      }
+     ]
+    },
+    {
+     "tier": "C",
+     "heroes": [
+      {
+       "hero_id": "524",
+       "name_en": "Meng Ya",
+       "slug": "meng-ya",
+       "position": 17
+      },
+      {
+       "hero_id": "192",
+       "name_en": "Huang Zhong",
+       "slug": "huang-zhong",
+       "position": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "roam",
+   "slug": "roam",
+   "name_en": "Roam",
+   "name_ar": "مسار التجوال",
+   "total": 17,
+   "source_url": "https://hokstats.gg/tier-list/roam/",
+   "tiers": [
+    {
+     "tier": "A",
+     "heroes": [
+      {
+       "hero_id": "184",
+       "name_en": "Cai Yan",
+       "slug": "cai-yan",
+       "position": 1
+      },
+      {
+       "hero_id": "159",
+       "name_en": "Dolia",
+       "slug": "dolia",
+       "position": 2
+      },
+      {
+       "hero_id": "191",
+       "name_en": "Da Qiao",
+       "slug": "da-qiao",
+       "position": 3
+      },
+      {
+       "hero_id": "187",
+       "name_en": "Donghuang",
+       "slug": "donghuang",
+       "position": 4
+      },
+      {
+       "hero_id": "505",
+       "name_en": "Yaria",
+       "slug": "yaria",
+       "position": 5
+      },
+      {
+       "hero_id": "577",
+       "name_en": "Dyadia",
+       "slug": "dyadia",
+       "position": 6
+      },
+      {
+       "hero_id": "171",
+       "name_en": "Zhang Fei",
+       "slug": "zhang-fei",
+       "position": 7
+      }
+     ]
+    },
+    {
+     "tier": "B",
+     "heroes": [
+      {
+       "hero_id": "113",
+       "name_en": "Zhuangzi",
+       "slug": "zhuangzi",
+       "position": 8
+      },
+      {
+       "hero_id": "175",
+       "name_en": "Kui",
+       "slug": "kui",
+       "position": 9
+      },
+      {
+       "hero_id": "114",
+       "name_en": "Liu Shan",
+       "slug": "liu-shan",
+       "position": 10
+      },
+      {
+       "hero_id": "509",
+       "name_en": "Dunshan",
+       "slug": "dunshan",
+       "position": 11
+      }
+     ]
+    },
+    {
+     "tier": "C",
+     "heroes": [
+      {
+       "hero_id": "534",
+       "name_en": "Sakeer",
+       "slug": "sakeer",
+       "position": 12
+      },
+      {
+       "hero_id": "501",
+       "name_en": "Ming",
+       "slug": "ming",
+       "position": 13
+      },
+      {
+       "hero_id": "168",
+       "name_en": "Lapulapu",
+       "slug": "lapulapu",
+       "position": 14
+      },
+      {
+       "hero_id": "189",
+       "name_en": "Guiguzi",
+       "slug": "guiguzi",
+       "position": 15
+      },
+      {
+       "hero_id": "118",
+       "name_en": "Sun Bin",
+       "slug": "sun-bin",
+       "position": 16
+      },
+      {
+       "hero_id": "640",
+       "name_en": "Annette",
+       "slug": "annette",
+       "position": 17
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -259,6 +259,14 @@ def extract_skins_and_wallpapers(
     return skins, wallpapers
 
 
+def _pick_rate(stats: Dict[str, Any]) -> Optional[float]:
+    """نسبة الاختيار % من Camp (showRate كسر من 1) — أو None لو مش موجودة."""
+    value = (stats or {}).get("showRate")
+    if isinstance(value, (int, float)) and value > 0:
+        return round(float(value) * 100, 2)
+    return None
+
+
 def build_stats_map(rankings_data: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     """بناء خريطة إحصائيات الرانك لكل بطل حسب heroId."""
     stats_by_hero: Dict[str, Dict[str, Any]] = {}
@@ -638,6 +646,9 @@ async def sync_all(concurrency: int = 2) -> None:
                 "skins": skins,
                 "wallpapers": wallpapers,
                 "stats": hero_stats,
+                # نسبة الاختيار كعمود مستقل: Camp بيسميها showRate (كسر من 1).
+                # لو مش موجودة بنسيبها زي ما هي (مفيش تخمين).
+                "pick_rate": _pick_rate(hero_stats),
                 "patch_history": patch_history,
                 "arabic_comments": arabic_comments,
                 "hero_tags": auto_tags,
