@@ -42,11 +42,35 @@ def source_hash(text: str) -> str:
 ARABIC_INDIC = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
+ROMAN_CHARS = {
+    "\u2160": "1", "\u2161": "2", "\u2162": "3", "\u2163": "4", "\u2164": "5",
+    "\u2165": "6", "\u2166": "7", "\u2167": "8", "\u2168": "9", "\u2169": "10",
+    "\u216a": "11", "\u216b": "12",
+    "\u2170": "1", "\u2171": "2", "\u2172": "3", "\u2173": "4", "\u2174": "5",
+    "\u2175": "6", "\u2176": "7", "\u2177": "8", "\u2178": "9", "\u2179": "10",
+    "\u217a": "11", "\u217b": "12",
+}
+ROMAN_WORDS = {"III": "3", "II": "2", "IV": "4", "VI": "6", "V": "5", "I": "1"}
+
+
 def western_digits(text: Optional[str]) -> Optional[str]:
-    """كل رقم بيتكتب لاتيني — الأرقام الهندية ممنوعة في التطبيق."""
+    """كل رقم بيتكتب لاتيني: الأرقام الهندية والرومانية بتتحول 0-9.
+
+    الأرقام الرومانية بتتحول لما تكون واقفة لوحدها أو بين أقواس، مش جوه كلمة.
+    """
     if not text:
         return text
-    return str(text).translate(ARABIC_INDIC)
+    out = str(text).translate(ARABIC_INDIC)
+    for roman, digit in ROMAN_CHARS.items():
+        out = out.replace(roman, digit)
+    if ARABIC.search(out):
+        # الأرقام الرومانية اللاتينية بتتحول في النص العربي بس — مش في نص إنجليزي.
+        out = re.sub(
+            r"(?<![A-Za-z])(III|II|IV|VI|V|I)(?![A-Za-z])",
+            lambda m: ROMAN_WORDS[m.group(1)],
+            out,
+        )
+    return out
 
 
 def numbers(text: str) -> List[str]:

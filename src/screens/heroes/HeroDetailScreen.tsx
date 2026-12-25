@@ -37,7 +37,9 @@ import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
 import HeroStatsSection from "../../components/heroes/HeroStatsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
-import { getHeroVideos, localizedText } from "../../components/heroes/heroData";
+import { getHeroBuilds, getHeroVideos, localizedText } from "../../components/heroes/heroData";
+import { supabase } from "../../lib/supabaseClient";
+import type { HeroBuild } from "../../store/slices/heroesSlice";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -89,6 +91,40 @@ export default function HeroDetailScreen() {
   const detail = useSelector((state: RootState) => state.heroes.details[String(heroId)]);
   const detailStatus = useSelector((state: RootState) => state.heroes.detailStatus[String(heroId)]);
   const hero = detail ?? allHeroes.find((h) => String(h.id) === String(heroId));
+  // بيلدات مسحوبة من المصادر (hokstats / hub-game). لو مفيش، الشاشة بترجع
+  // لبيلدات المحتوى التحريري اللي في heroes.builds.
+  const [pulledBuilds, setPulledBuilds] = useState<HeroBuild[] | null>(null);
+
+  useEffect(() => {
+    const heroIdValue = hero?.id ? String(hero.id) : "";
+    if (!heroIdValue) {
+      setPulledBuilds(null);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("hero_builds")
+      .select("id,source,label_ar,label_en,item_ids,arcana,spell_id,position")
+      .eq("hero_id", heroIdValue)
+      .eq("is_visible", true)
+      .order("source", { ascending: true })
+      .order("position", { ascending: true })
+      .then(({ data }: { data: any[] | null }) => {
+        if (cancelled) return;
+        setPulledBuilds(
+          (data || []).map((row) => ({
+            name: { ar: row.label_ar || "", en: row.label_en || "" },
+            source: { ar: row.source || "", en: row.source || "" },
+            itemIds: row.item_ids || [],
+            spellId: row.spell_id || null,
+            arcanas: (row.arcana || []).map((a: any) => ({ arcanaId: a.id, count: a.count })),
+          }))
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hero?.id]);
   const guideVideos = hero ? getHeroVideos(hero.guideVideos) : [];
   const fetchedHeroIds = useRef(new Set<string>());
   const isConnected = useNetworkStatus();
@@ -380,7 +416,17 @@ export default function HeroDetailScreen() {
               <HeroSkinsSection hero={hero} />
               <HeroSkillsSection hero={hero} skills={hero.skills} />
               <HeroComboSection hero={hero} />
-              <HeroBuildsSection builds={hero.builds} recommendedArcana={hero.recommended_arcana} />
+              <HeroBuildsSection
+                builds={
+                  pulledBuilds && pulledBuilds.length
+                    ? pulledBuilds
+                    : getHeroBuilds(hero.builds).map((build) => ({
+                        ...build,
+                        source: { ar: "محتوى تحريري", en: "Editorial" },
+                      }))
+                }
+                recommendedArcana={hero.recommended_arcana}
+              />
               <HeroPatchHistorySection hero={hero} history={hero.patch_history} />
               {/* «الستات» آخر تاب نظرة عامة: ظاهرة على طول مش أكورديون. */}
               <HeroStatsSection baseStats={hero.base_stats} />
