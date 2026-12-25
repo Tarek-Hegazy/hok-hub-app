@@ -136,7 +136,27 @@ Deno.serve(async (req) => {
   const day = cairoDay(now);
   const yesterday = cairoDay(new Date(now.getTime() - 86_400_000));
 
-  // 1) صف اليوم: بيتعمل مرة واحدة بس في أول نداء بعد نص الليل.
+  // 1) كادنس ٤٨ ساعة: الإشعار مبيتبعتش غير كل يومين. آخر يوم اتبعت فيه فعلًا
+  // لو كان النهاردة أو إمبارح، اليوم مش يوم إرسال — بنرجع من غير ما نعمل صف
+  // للنهاردة، فالوظيفة تفضل شغالة كل ١٠ دقايق وتقرر بنفسها.
+  const { data: lastSentRow } = await admin
+    .from("daily_push_state")
+    .select("day")
+    .not("sent_at", "is", null)
+    .order("day", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (lastSentRow?.day) {
+    const lastDay = String(lastSentRow.day);
+    const gapDays = Math.round(
+      (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${lastDay}T00:00:00Z`)) / 86_400_000,
+    );
+    if (gapDays < 2) {
+      return json({ ok: true, day, skipped: "every_48h", last_sent_day: lastDay });
+    }
+  }
+
+  // 2) صف اليوم: بيتعمل مرة واحدة بس في أول نداء بعد نص الليل.
   let { data: todayRow } = await admin
     .from("daily_push_state")
     .select("*")
@@ -177,7 +197,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, skipped: "not_due", day, scheduled_at: todayRow.scheduled_at });
   }
 
-  // 2) اختيار عنصر عشوائي من نوع اليوم وبناء نص الإشعار.
+  // 3) اختيار عنصر عشوائي من نوع اليوم وبناء نص الإشعار.
   const type = todayRow.push_type as PushType;
   let title = "هوك هب";
   let body = "افتح التطبيق وشوف الجديد";
@@ -283,7 +303,7 @@ Deno.serve(async (req) => {
     deeplink = "الشحن";
   }
 
-  // 3) الإرسال لكل الأجهزة المسجلة.
+  // 4) الإرسال لكل الأجهزة المسجلة.
   const KIND_TO_COLUMN: Record<string, string> = {
     heroes: "heroes",
     items: "items",
@@ -424,4 +444,3 @@ Deno.serve(async (req) => {
 
   return json({ ok: true, day, type, kind, sent, failed, targeted: valid.length });
 });
-
