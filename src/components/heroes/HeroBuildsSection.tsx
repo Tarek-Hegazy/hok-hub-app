@@ -236,8 +236,16 @@ function EquipmentQuickView({ item, onClose }: { item: Equipment | null; onClose
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     // صف واحد بس: من غير wrap، وبيتزحلق لو الشيبس زادت عن عرض الشاشة.
+    // RTL حقيقي (طلب طارق ٢٥ ديسمبر): قبل كده كان row-reverse، فأول شيب كان
+    // بيروح أقصى اليمين بره الشاشة والـScrollView واقف على أقصى الشمال — يعني
+    // أول بيلد مش باين ولازم تسحب عشان تلاقيه.
+    // الحل: قلب أفقي (scaleX: -1) على الـScrollView، وقلب تاني على كل شيب.
+    // القلبين بيلغوا بعض على النص (الحروف تفضل مظبوطة) وبيسيبوا الصف نفسه
+    // معكوس: أول شيب بيقع أقصى اليمين، والـoffset صفر بقى عند اليمين، والسحب
+    // من اليمين للشمال بيكشف الباقي. مفيش اعتماد على direction: rtl لأن
+    // أندرويد مش بيعكس اتجاه سكرول HorizontalScrollView معاه.
     tabsContainer: {
-      flexDirection: "row-reverse",
+      flexDirection: "row",
       flexWrap: "nowrap",
       alignItems: "center",
       gap: 8,
@@ -246,9 +254,12 @@ function createStyles(theme: ThemeColors) {
     tabsScroll: {
       flexGrow: 0,
       marginBottom: 10,
+      transform: [{ scaleX: -1 }],
     },
 
     tabChip: {
+      // القلب التاني: بيرجّع الشيب (ونصه) مظبوط بعد قلب الصف.
+      transform: [{ scaleX: -1 }],
       backgroundColor: theme.surfaceElevated,
 
       borderWidth: BORDER.hairline,
