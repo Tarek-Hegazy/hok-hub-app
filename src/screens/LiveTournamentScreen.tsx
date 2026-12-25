@@ -17,7 +17,11 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import CustomHeader from "../components/shared/CustomHeader";
 import LoadErrorState from "../components/shared/LoadErrorState";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { LiveTournament, fetchLiveTournamentStrict, formatEventTime } from "../services/liveTournament";
+import {
+  LiveTournament,
+  fetchLiveTournamentStrict,
+  formatEventTime,
+} from "../services/liveTournament";
 import {
   formatTimeUntilStart,
   getLiveTournamentState,
@@ -64,7 +68,7 @@ export default function LiveTournamentScreen() {
   }, []);
 
   const state = tournament ? getLiveTournamentState(tournament, now) : null;
-  const videoId = state === "live" ? tournament?.video_id ?? null : null;
+  const videoId = state === "live" ? (tournament?.video_id ?? null) : null;
   const startAt = formatEventTime(tournament?.scheduled_start_at ?? null);
   const endAt = formatEventTime(tournament?.ended_at ?? null);
 
@@ -75,11 +79,8 @@ export default function LiveTournamentScreen() {
     return "حالة البث غير متاحة";
   };
 
-  const statusColor = state === "live"
-    ? theme.error
-    : state === "upcoming"
-      ? theme.primary
-      : theme.textMuted;
+  const statusColor =
+    state === "live" ? theme.error : state === "upcoming" ? theme.primary : theme.textMuted;
 
   return (
     <View style={styles.container}>
@@ -129,7 +130,9 @@ export default function LiveTournamentScreen() {
         ) : tournament ? (
           <View style={styles.infoCard}>
             <View style={styles.statusRow}>
-              {state === "live" ? <View style={[styles.statusDot, { backgroundColor: statusColor }]} /> : null}
+              {state === "live" ? (
+                <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+              ) : null}
               <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel(state)}</Text>
             </View>
             <Text style={styles.name}>{tournament.tournament_name ?? "بطولة Honor of Kings"}</Text>
@@ -142,7 +145,9 @@ export default function LiveTournamentScreen() {
             {startAt ? (
               <View style={styles.metaRow}>
                 <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
-                <Text style={styles.metaText}>{state === "upcoming" ? `موعد البداية ${startAt}` : `بدأ ${startAt}`}</Text>
+                <Text style={styles.metaText}>
+                  {state === "upcoming" ? `موعد البداية ${startAt}` : `بدأ ${startAt}`}
+                </Text>
               </View>
             ) : null}
             {state === "ended" && endAt ? (
@@ -175,7 +180,13 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    playerEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: SPACING.md },
+    playerEmpty: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      padding: SPACING.md,
+    },
     playerEmptyText: {
       fontFamily: APP_FONT.regular,
       fontSize: 12.5,

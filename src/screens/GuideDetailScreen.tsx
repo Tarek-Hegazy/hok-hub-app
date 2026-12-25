@@ -68,7 +68,8 @@ function iconForLabel(label: string): IconName | "dot" {
   if (/البفات/.test(label)) return "leaf-outline";
   if (/اقتصاد|جولد|Gold|Firehawk/i.test(label)) return "cash-outline";
   if (/أدوار|المسار|الروتيت|التبديل/.test(label)) return "map-outline";
-  if (/إعدادات|البينجات|الكاميرا|الميني ماب|الفريم|الإشعارات|التصويب/.test(label)) return "settings-outline";
+  if (/إعدادات|البينجات|الكاميرا|الميني ماب|الفريم|الإشعارات|التصويب/.test(label))
+    return "settings-outline";
   if (/Micro|المايكرو/.test(label)) return "game-controller-outline";
   if (/Macro|الماكرو/.test(label)) return "map-outline";
   if (/علامات|ضعف/.test(label)) return "pulse-outline";
@@ -131,17 +132,11 @@ function ItemRow({
         {iconForLabel(item.label) === "dot" ? (
           <View style={styles.itemDot} />
         ) : (
-          <Ionicons
-            name={iconForLabel(item.label) as IconName}
-            size={13}
-            color={theme.primary}
-          />
+          <Ionicons name={iconForLabel(item.label) as IconName} size={13} color={theme.primary} />
         )}
       </View>
       <View style={styles.itemTextBlock}>
-        {item.label ? (
-          <Text style={styles.itemLabel}>{isolateGuideText(item.label)}</Text>
-        ) : null}
+        {item.label ? <Text style={styles.itemLabel}>{isolateGuideText(item.label)}</Text> : null}
         {parts.body ? <Text style={styles.itemText}>{isolateGuideText(parts.body)}</Text> : null}
         {parts.source ? (
           <Text style={styles.itemSource}>{isolateGuideText(parts.source)}</Text>
@@ -249,7 +244,9 @@ function BossStrip({
                 {art ? <Image source={art} style={styles.stripImage} resizeMode="cover" /> : null}
               </View>
               {spawn ? (
-                <Text style={[styles.stripTime, active ? styles.stripTimeActive : null]}>{spawn}</Text>
+                <Text style={[styles.stripTime, active ? styles.stripTimeActive : null]}>
+                  {spawn}
+                </Text>
               ) : null}
             </Pressable>
           );
@@ -333,10 +330,7 @@ function TimelineNode({
   const time = section.badge;
 
   return (
-    <View
-      style={styles.timelineRow}
-      onLayout={(event) => onAnchor(event.nativeEvent.layout.y)}
-    >
+    <View style={styles.timelineRow} onLayout={(event) => onAnchor(event.nativeEvent.layout.y)}>
       <View style={styles.rail}>
         <View style={styles.railDot} />
         {!last ? <View style={styles.railLine} /> : null}
@@ -344,7 +338,9 @@ function TimelineNode({
       <View style={styles.timelineCard}>
         <View style={styles.timelineHead}>
           <View style={styles.stageMark}>
-            <Text style={styles.stageMarkText}>{`\u2066${String(index + 1).padStart(2, "0")}\u2069`}</Text>
+            <Text
+              style={styles.stageMarkText}
+            >{`\u2066${String(index + 1).padStart(2, "0")}\u2069`}</Text>
           </View>
           {time ? (
             <View style={styles.timePill}>
@@ -499,7 +495,10 @@ export default function GuideDetailScreen() {
   const firstPlainId = useMemo(() => {
     if (!guide) return "";
     if (guide.id === "beginner") {
-      return guide.sections.find((section) => section.id !== "prep" && !stageIds.includes(section.id))?.id ?? "";
+      return (
+        guide.sections.find((section) => section.id !== "prep" && !stageIds.includes(section.id))
+          ?.id ?? ""
+      );
     }
     if (guide.id === "starter-heroes" || guide.id === "bosses") return "";
     return guide.sections[0]?.id ?? "";
@@ -531,7 +530,8 @@ export default function GuideDetailScreen() {
   const bossSections = guide.sections.filter((section) => bossArt(section.id) !== null);
   const sideSections = guide.sections.filter((section) => bossArt(section.id) === null);
   // الافتراضي أول بوس في الدليل (الأوفرلورد).
-  const selectedBoss = bossSections.find((section) => section.id === bossId) ?? bossSections[0] ?? null;
+  const selectedBoss =
+    bossSections.find((section) => section.id === bossId) ?? bossSections[0] ?? null;
 
   const timelineIds = stageIds;
   const timelineSections = guide.sections.filter((section) => timelineIds.includes(section.id));
@@ -545,9 +545,9 @@ export default function GuideDetailScreen() {
   const chipSections: GuideSection[] = isBossGuide ? sideSections : guide.sections;
   const chipItems = chipSections
     .map((section) => ({
-    id: section.id,
-    // الليبل القصير اللي بيفهم منه المستخدم القسم: الشارة لو مختصرة ومش شكل "دور · صعوبة"،
-    // وإلا عنوان القسم نفسه (زي أسماء الأبطال).
+      id: section.id,
+      // الليبل القصير اللي بيفهم منه المستخدم القسم: الشارة لو مختصرة ومش شكل "دور · صعوبة"،
+      // وإلا عنوان القسم نفسه (زي أسماء الأبطال).
       // أوقات المراحل («0:00–4:00») بتتعرض في RTL فبتتقلب لـ«4:00–0:00» لو
       // ماعزلناهاش — نفس عزل isolateGuideText اللي في بيل التوقيت جوه الكارت.
       label: isolateGuideText(
@@ -564,8 +564,7 @@ export default function GuideDetailScreen() {
 
   // الشريط اللي بيلزق فوق في الشاشة دي: صف البوسز في دليل البوسز، وشريط
   // الأقسام في باقي الأدلة (شريط واحد بس بيلزق عشان الشاشة ماتتزحمش).
-  const pinnedHeight = () =>
-    isBossGuide ? stripH.current : chipsHidden ? 0 : barH.current;
+  const pinnedHeight = () => (isBossGuide ? stripH.current : chipsHidden ? 0 : barH.current);
 
   const jumpTo = (id: string) => {
     const y = offsets.current[id];
@@ -764,7 +763,9 @@ export default function GuideDetailScreen() {
               gridY.current[section.id] = y;
               offsets.current[section.id] = gridTop.current + y;
             }}
-            onPress={() => navigation.navigate("HeroGuide", { guideId: guide.id, heroId: section.id })}
+            onPress={() =>
+              navigation.navigate("HeroGuide", { guideId: guide.id, heroId: section.id })
+            }
           />
         ))}
       </View>,
@@ -1121,7 +1122,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldWash,
       marginTop: 16,
     },
-    railLine: { flex: 1, width: BORDER.hairline * 2, backgroundColor: theme.goldHairline, marginTop: 2 },
+    railLine: {
+      flex: 1,
+      width: BORDER.hairline * 2,
+      backgroundColor: theme.goldHairline,
+      marginTop: 2,
+    },
     timelineCard: {
       flex: 1,
       marginBottom: 10,

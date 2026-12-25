@@ -304,14 +304,30 @@ export default function AdminGameDataScreen() {
           >
             <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
               <Ionicons name="language-outline" size={18} color={theme.warning} />
-              <Text style={{ color: theme.textPrimary, fontFamily: APP_FONT.regular, fontSize: 14, textAlign: "right", flex: 1 }}>
+              <Text
+                style={{
+                  color: theme.textPrimary,
+                  fontFamily: APP_FONT.regular,
+                  fontSize: 14,
+                  textAlign: "right",
+                  flex: 1,
+                }}
+              >
                 فيه صفوف لسه بالإنجليزي ومحتاجة ترجمة
               </Text>
             </View>
-            <Text style={{ color: theme.textMuted, fontFamily: APP_FONT.regular, fontSize: 12, textAlign: "right" }}>
+            <Text
+              style={{
+                color: theme.textMuted,
+                fontFamily: APP_FONT.regular,
+                fontSize: 12,
+                textAlign: "right",
+              }}
+            >
               معدات {toLatinDigits(String(translation?.missingNames?.items ?? 0))} · أركانا{" "}
               {toLatinDigits(String(translation?.missingNames?.arcana ?? 0))} · تعويذات{" "}
-              {toLatinDigits(String(translation?.missingNames?.spells ?? 0))} — البيانات محفوظة وماظاهرة بالإنجليزي.
+              {toLatinDigits(String(translation?.missingNames?.spells ?? 0))} — البيانات محفوظة
+              وماظاهرة بالإنجليزي.
             </Text>
             <TouchableOpacity
               onPress={() => void request("translate")}
@@ -325,7 +341,9 @@ export default function AdminGameDataScreen() {
                 opacity: busy ? 0.6 : 1,
               }}
             >
-              <Text style={{ color: theme.onPrimaryFill, fontFamily: APP_FONT.regular, fontSize: 13 }}>
+              <Text
+                style={{ color: theme.onPrimaryFill, fontFamily: APP_FONT.regular, fontSize: 13 }}
+              >
                 {busy === "translate" ? busyLabel("translate") : "ترجم الناقص"}
               </Text>
             </TouchableOpacity>
@@ -357,10 +375,7 @@ export default function AdminGameDataScreen() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>الحالة</Text>
               <Text
-                style={[
-                  styles.summary,
-                  { color: hasChanges ? theme.primary : theme.textPrimary },
-                ]}
+                style={[styles.summary, { color: hasChanges ? theme.primary : theme.textPrimary }]}
               >
                 {status?.summary ?? "مفيش بيانات من السيرفر."}
               </Text>
@@ -380,7 +395,9 @@ export default function AdminGameDataScreen() {
                     {lastRun.added ? ` · اتضاف: ${lastRun.added}` : ""}
                     {durationLabel(lastRun) ? ` · المدة: ${durationLabel(lastRun)}` : ""}
                   </Text>
-                  <Text style={[styles.cardLine, { color: lastRun.ok ? theme.success : theme.error }]}>
+                  <Text
+                    style={[styles.cardLine, { color: lastRun.ok ? theme.success : theme.error }]}
+                  >
                     {lastRun.ok ? "التشغيل نجح" : "التشغيل فيه خطأ"}
                   </Text>
                 </>
@@ -407,9 +424,7 @@ export default function AdminGameDataScreen() {
                   ].filter(Boolean);
                   return (
                     <View key={key} style={styles.categoryRow}>
-                      <Text style={styles.categoryName}>
-                        {CATEGORY_LABEL[key] ?? key}
-                      </Text>
+                      <Text style={styles.categoryName}>{CATEGORY_LABEL[key] ?? key}</Text>
                       <Text style={styles.categoryMeta}>
                         {typeof counts.source === "number" ? `المصدر ${counts.source} · ` : ""}
                         {details.length ? details.join(" · ") : "مفيش تغيير"}

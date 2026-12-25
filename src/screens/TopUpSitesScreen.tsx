@@ -94,7 +94,9 @@ export default function TopUpSitesScreen() {
           </View>
           <View style={styles.rowBody}>
             <Text style={styles.rowTitle}>مفيش موزّع معتمد لحد دلوقتي</Text>
-            <Text style={styles.rowSub}>بنراجع كل طلب واحد واحد قبل ما يظهر هنا — تقدر تقترح موزّع.</Text>
+            <Text style={styles.rowSub}>
+              بنراجع كل طلب واحد واحد قبل ما يظهر هنا — تقدر تقترح موزّع.
+            </Text>
           </View>
           <Ionicons name="chevron-back-outline" size={16} color={theme.textMuted} />
         </TouchableOpacity>

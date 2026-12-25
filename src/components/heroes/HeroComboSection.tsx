@@ -36,8 +36,7 @@ function cleanComboTitle(value: string): string {
 const getSkillTag = (skill: HeroSkill, index: number): string => {
   const skillId = skill.id || String(skill.skillId || "");
   if (skill.isPassive || skillId.includes("_passive")) return "\u0643\u0627\u0645\u0646\u0629";
-  if (skill.isUlt || skillId.includes("_ult"))
-    return "\u0642\u0635\u0648\u0649";
+  if (skill.isUlt || skillId.includes("_ult")) return "\u0642\u0635\u0648\u0649";
   const skillIndex = skill.skillIndex || Number(skillId.match(/_s(\d+)/)?.[1]);
   if (skillIndex) return `\u0645\u0647\u0627\u0631\u0629 ${skillIndex}`;
   return (
@@ -89,7 +88,10 @@ function ComboStep({
       <View style={[styles.comboStepContainer, { width: stepWidth }]}>
         <ImageWithFallback
           uri={skill.image_url}
-          style={[styles.comboStepImage, { width: iconSize, height: iconSize, borderRadius: iconSize / 2 }]}
+          style={[
+            styles.comboStepImage,
+            { width: iconSize, height: iconSize, borderRadius: iconSize / 2 },
+          ]}
         />
 
         {tag && (

@@ -36,7 +36,9 @@ const groupSpells = (list: Spell[]) => {
   SPELL_GROUPS.forEach((group) => buckets.set(group.key, []));
   buckets.set(UNCATEGORIZED_KEY, []);
   list.forEach((item) => {
-    const key = String(item.category ?? "").trim().toLowerCase();
+    const key = String(item.category ?? "")
+      .trim()
+      .toLowerCase();
     const bucket = buckets.has(key) ? key : UNCATEGORIZED_KEY;
     buckets.get(bucket)!.push(item);
   });

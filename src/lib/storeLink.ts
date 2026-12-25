@@ -33,7 +33,8 @@ export async function openStoreListing(override?: string | null): Promise<boolea
     }
   }
 
-  const webUrl = custom && isPlayUrl(custom) && custom.startsWith("http") ? custom : PLAY_STORE_WEB_URL;
+  const webUrl =
+    custom && isPlayUrl(custom) && custom.startsWith("http") ? custom : PLAY_STORE_WEB_URL;
 
   if (Platform.OS === "android") {
     try {

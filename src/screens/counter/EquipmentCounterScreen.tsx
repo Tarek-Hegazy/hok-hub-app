@@ -29,8 +29,7 @@ import { arabicDigits } from "../../lib/heroMatchups";
 
 const MAX_ITEMS = 6;
 
-const nameOf = (value: Equipment["name"]): string =>
-  value ? value.ar || value.en || "" : "";
+const nameOf = (value: Equipment["name"]): string => (value ? value.ar || value.en || "" : "");
 
 const itemName = (item: Equipment): string => nameOf(item.name) || "معدة";
 
@@ -39,13 +38,16 @@ const parseItemRef = (ref: unknown): { id: string; name: string } => {
   if (typeof ref === "string") return { id: ref, name: "" };
   if (ref && typeof ref === "object") {
     const obj = ref as { id?: unknown; item_id?: unknown; name?: unknown };
-    const id = typeof obj.id === "string" ? obj.id : typeof obj.item_id === "string" ? obj.item_id : "";
+    const id =
+      typeof obj.id === "string" ? obj.id : typeof obj.item_id === "string" ? obj.item_id : "";
     const rawName = obj.name as unknown;
     const name =
       typeof rawName === "string"
         ? rawName
         : rawName && typeof rawName === "object"
-          ? String((rawName as { ar?: string; en?: string }).ar ?? (rawName as { en?: string }).en ?? "")
+          ? String(
+              (rawName as { ar?: string; en?: string }).ar ?? (rawName as { en?: string }).en ?? "",
+            )
           : "";
     return { id, name };
   }
@@ -157,7 +159,11 @@ export default function EquipmentCounterScreen() {
           typeof rawName === "string"
             ? rawName
             : rawName && typeof rawName === "object"
-              ? String((rawName as { ar?: string; en?: string }).ar ?? (rawName as { en?: string }).en ?? "")
+              ? String(
+                  (rawName as { ar?: string; en?: string }).ar ??
+                    (rawName as { en?: string }).en ??
+                    "",
+                )
               : "";
         if (!key) return;
         const set = heroes.get(key) ?? new Set<string>();
@@ -181,9 +187,9 @@ export default function EquipmentCounterScreen() {
     const countered = item.countered_by;
     return Boolean(
       countered &&
-        ((countered.effects?.length ?? 0) > 0 ||
-          (countered.items?.length ?? 0) > 0 ||
-          (countered.heroes?.length ?? 0) > 0),
+      ((countered.effects?.length ?? 0) > 0 ||
+        (countered.items?.length ?? 0) > 0 ||
+        (countered.heroes?.length ?? 0) > 0),
     );
   }).length;
 

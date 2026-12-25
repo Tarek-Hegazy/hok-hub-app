@@ -8,11 +8,26 @@
 // the hero and role chips, and one full-width close.
 
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { supabase } from "../../lib/supabaseClient";
-import { block, unblock, getBlockedIdSet, refreshBlockedIds, subscribeBlocks } from "../../services/blocks";
+import {
+  block,
+  unblock,
+  getBlockedIdSet,
+  refreshBlockedIds,
+  subscribeBlocks,
+} from "../../services/blocks";
 import * as Clipboard from "expo-clipboard";
 import Toast from "react-native-toast-message";
 import { LinearGradient } from "expo-linear-gradient";

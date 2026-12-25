@@ -119,7 +119,6 @@ export default function EquipmentsListScreen() {
     );
   };
 
-
   // const displayedGroupedItems = useMemo(
   //   () => groupItemsByCategory(filteredItems),
   //   [filteredItems],

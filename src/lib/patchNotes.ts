@@ -184,7 +184,10 @@ const WORD_AR: Array<[RegExp, string]> = [
 /** اسم الحقل بالعربي؛ لو مش معروف بيرجع الإنجليزي زي ما هو. */
 export function translateField(fieldEn?: string | null): string {
   if (!fieldEn) return "";
-  const key = fieldEn.trim().toLowerCase().replace(/\s*\(new\)$/, "");
+  const key = fieldEn
+    .trim()
+    .toLowerCase()
+    .replace(/\s*\(new\)$/, "");
   const exact = FIELD_AR[key];
   if (exact) return fieldEn.trim().toLowerCase().endsWith("(new)") ? `${exact} (جديد)` : exact;
   let translated = fieldEn;
@@ -216,7 +219,12 @@ function splitChangeValue(raw: string): { value: string; note?: string; prose?: 
   if (!text) return { value: "" };
   const tailMatch = /,?\s+(?:with|and|plus|where)\s+/i.exec(text) ?? /\s\+\s/.exec(text);
   const head = tailMatch ? text.slice(0, tailMatch.index) : text;
-  const prose = tailMatch ? text.slice(tailMatch.index).replace(/^[,;\s]+/, "").trim() : undefined;
+  const prose = tailMatch
+    ? text
+        .slice(tailMatch.index)
+        .replace(/^[,;\s]+/, "")
+        .trim()
+    : undefined;
   const headMatch = /^(\S+)\s*(.*)$/.exec(head.trim());
   const value = headMatch ? headMatch[1] : head.trim();
   const rest = headMatch ? headMatch[2].trim() : "";
@@ -291,7 +299,7 @@ function buildFieldChange(raw: RawChange): PatchFieldChange | null {
     beforeNote: before.note,
     after: after.value || undefined,
     afterNote: after.note,
-    note: noteEn ? translateScaling(noteEn) : after.prose ?? before.prose,
+    note: noteEn ? translateScaling(noteEn) : (after.prose ?? before.prose),
   };
 }
 
@@ -410,7 +418,11 @@ export function buildSeasonsFromChanges(value: unknown): PatchSeason[] {
     const label = row.skill_label ?? (row.skill_no ? `Skill ${row.skill_no}` : "");
     let skill = hero.skills.find((entry) => entry.skillLabelEn === label);
     if (!skill) {
-      skill = { skillLabelEn: label || undefined, nameEn: row.skill_name_en || undefined, changes: [] };
+      skill = {
+        skillLabelEn: label || undefined,
+        nameEn: row.skill_name_en || undefined,
+        changes: [],
+      };
       hero.skills.push(skill);
     }
     skill.changes.push(change);
@@ -444,10 +456,7 @@ export function findHero(heroes: Hero[], hero: PatchHeroChanges): Hero | undefin
 }
 
 /** مكان المهارة جوه مصفوفة مهارات التطبيق من عنوانها في المقال. */
-export function skillIndexForLabel(
-  labelEn: string | undefined,
-  skills: HeroSkill[],
-): number {
+export function skillIndexForLabel(labelEn: string | undefined, skills: HeroSkill[]): number {
   const label = (labelEn ?? "").toLowerCase();
   if (label.startsWith("ultimate"))
     return skills.findIndex((skill) => skill.isUlt || skill.skillType === "ultimate");

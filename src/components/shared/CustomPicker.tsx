@@ -55,7 +55,6 @@ export default function CustomPicker({
   const [buttonWidth, setButtonWidth] = useState(0);
   const showIcon = showFilterIcon && buttonWidth >= 132;
 
-
   const slideAnim = useRef(new Animated.Value(windowHeight)).current;
   const firstItem = items[0];
   const remainingItems = items.slice(1);

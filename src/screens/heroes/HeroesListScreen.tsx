@@ -371,8 +371,6 @@ export default function HeroesListScreen() {
     }
   }, [dispatch]);
 
-
-
   if (allHeroes.length === 0) {
     return (
       <ScreenContainer withImage bare>

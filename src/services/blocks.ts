@@ -23,9 +23,7 @@ export async function fetchBlockedUsers(): Promise<BlockedUser[]> {
 
 /** IDs المحظورين بس — للفلترة في الشات والمنشورات. */
 export async function fetchBlockedIds(): Promise<string[]> {
-  const { data, error } = await supabase
-    .from("blocked_users")
-    .select("blocked_id");
+  const { data, error } = await supabase.from("blocked_users").select("blocked_id");
   if (error || !data) return [];
   return (data as { blocked_id: string }[]).map((row) => row.blocked_id);
 }

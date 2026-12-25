@@ -7,9 +7,16 @@
 // بتاعها. مفيش صور مرسومة هنا.
 
 import React, { useMemo, useRef, useState } from "react";
-import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -89,7 +96,10 @@ export default function ArcanaPickerModal({
                   onPress={() => setColor(entry.key)}
                   style={[styles.filterCell, active && styles.filterCellActive]}
                 >
-                  <Text numberOfLines={1} style={[styles.filterText, active && styles.filterTextActive]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.filterText, active && styles.filterTextActive]}
+                  >
                     {entry.label}
                   </Text>
                 </TouchableOpacity>

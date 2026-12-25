@@ -50,9 +50,7 @@ export default function EquipmentAttributes({ attributes, cost }: Props) {
             <Ionicons name={iconName} size={14} color={theme.primary} />
 
             <Text style={styles.attrName}>
-              {displayAttributeName(
-                decodeUnicodeEscapes(attr.name?.ar || attr.name?.en),
-              )}
+              {displayAttributeName(decodeUnicodeEscapes(attr.name?.ar || attr.name?.en))}
             </Text>
 
             <Text style={styles.statValue}>{attr.value}</Text>

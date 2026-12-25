@@ -33,15 +33,51 @@ const USER_AGENT = "Mozilla/5.0 (compatible; HOK-Hub image migration)";
 /** الجداول وأعمدة الصور فيها + أقصى عرض لكل نوع. */
 const TARGETS = {
   heroes: [
-    { url: "image_url", width: 128, out: "image_webp_url", hash: "image_hash", folder: "heroes/head" },
-    { url: "full_image_url", width: 1080, out: "full_image_webp_url", hash: "full_image_hash", folder: "heroes/full" },
+    {
+      url: "image_url",
+      width: 128,
+      out: "image_webp_url",
+      hash: "image_hash",
+      folder: "heroes/head",
+    },
+    {
+      url: "full_image_url",
+      width: 1080,
+      out: "full_image_webp_url",
+      hash: "full_image_hash",
+      folder: "heroes/full",
+    },
   ],
-  equipment: [{ url: "image_url", width: 160, out: "image_webp_url", hash: "image_hash", folder: "equipment" }],
-  spells: [{ url: "image_url", width: 160, out: "image_webp_url", hash: "image_hash", folder: "spells" }],
-  emblems: [{ url: "icon_url", width: 128, out: "icon_webp_url", hash: "icon_hash", folder: "emblems" }],
-  talents: [{ url: "icon_url", width: 128, out: "icon_webp_url", hash: "icon_hash", folder: "talents" }],
-  carousel_items: [{ url: "image_url", width: 1080, out: "image_webp_url", hash: "image_hash", folder: "carousel" }],
-  sections: [{ url: "image_url", width: 320, out: "image_webp_url", hash: "image_hash", folder: "sections" }],
+  equipment: [
+    {
+      url: "image_url",
+      width: 160,
+      out: "image_webp_url",
+      hash: "image_hash",
+      folder: "equipment",
+    },
+  ],
+  spells: [
+    { url: "image_url", width: 160, out: "image_webp_url", hash: "image_hash", folder: "spells" },
+  ],
+  emblems: [
+    { url: "icon_url", width: 128, out: "icon_webp_url", hash: "icon_hash", folder: "emblems" },
+  ],
+  talents: [
+    { url: "icon_url", width: 128, out: "icon_webp_url", hash: "icon_hash", folder: "talents" },
+  ],
+  carousel_items: [
+    {
+      url: "image_url",
+      width: 1080,
+      out: "image_webp_url",
+      hash: "image_hash",
+      folder: "carousel",
+    },
+  ],
+  sections: [
+    { url: "image_url", width: 320, out: "image_webp_url", hash: "image_hash", folder: "sections" },
+  ],
 };
 
 // السكينز مستثناة بقصد: أونلاين بس، ممنوع كاش دائم على الجهاز.
@@ -92,7 +128,17 @@ async function toWebp(buffer, width, dir, name) {
   const dst = join(dir, `${name}.webp`);
   await writeFile(src, buffer);
   try {
-    await execFileAsync("cwebp", ["-quiet", "-q", "82", "-resize", String(width), "0", src, "-o", dst]);
+    await execFileAsync("cwebp", [
+      "-quiet",
+      "-q",
+      "82",
+      "-resize",
+      String(width),
+      "0",
+      src,
+      "-o",
+      dst,
+    ]);
   } catch {
     await execFileAsync("convert", [src, "-resize", `${width}x>`, "-quality", "82", dst]);
   }

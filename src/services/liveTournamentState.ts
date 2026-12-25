@@ -18,9 +18,10 @@ export function getLiveTournamentState(
   if (!Number.isFinite(startMs)) return null;
 
   const reportedEndMs = event.ended_at ? Date.parse(event.ended_at) : NaN;
-  const endMs = Number.isFinite(reportedEndMs) && reportedEndMs > startMs
-    ? reportedEndMs
-    : startMs + LIVE_TOURNAMENT_MAX_LIVE_MS;
+  const endMs =
+    Number.isFinite(reportedEndMs) && reportedEndMs > startMs
+      ? reportedEndMs
+      : startMs + LIVE_TOURNAMENT_MAX_LIVE_MS;
 
   if (nowMs < startMs) return "upcoming";
   if (nowMs < endMs) return "live";

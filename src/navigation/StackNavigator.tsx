@@ -46,7 +46,9 @@ const AdminMessagesScreen = React.lazy(() => import("../screens/admin/AdminMessa
 const AdminReportsScreen = React.lazy(() => import("../screens/admin/AdminReportsScreen"));
 const AdminAppErrorsScreen = React.lazy(() => import("../screens/admin/AdminAppErrorsScreen"));
 const AdminActivityLogScreen = React.lazy(() => import("../screens/admin/AdminActivityLogScreen"));
-const AdminModerationWordsScreen = React.lazy(() => import("../screens/admin/AdminModerationWordsScreen"));
+const AdminModerationWordsScreen = React.lazy(
+  () => import("../screens/admin/AdminModerationWordsScreen"),
+);
 const AdminBlockTypesScreen = React.lazy(() => import("../screens/admin/AdminBlockTypesScreen"));
 const AdminUsersScreen = React.lazy(() => import("../screens/admin/AdminUsersScreen"));
 const AdminCustomizationScreen = React.lazy(
@@ -56,14 +58,15 @@ const AdminPermissionsScreen = React.lazy(() => import("../screens/admin/AdminPe
 const AdminSectionsScreen = React.lazy(() => import("../screens/admin/AdminSectionsScreen"));
 const AdminUiStringsScreen = React.lazy(() => import("../screens/admin/AdminUiStringsScreen"));
 const AdminTierListScreen = React.lazy(() => import("../screens/admin/AdminTierListScreen"));
-const AdminSpellCategoriesScreen = React.lazy(() => import("../screens/admin/AdminSpellCategoriesScreen"));
+const AdminSpellCategoriesScreen = React.lazy(
+  () => import("../screens/admin/AdminSpellCategoriesScreen"),
+);
 const AdminHeroCounterScreen = React.lazy(() => import("../screens/admin/AdminHeroCounterScreen"));
 const AdminCarouselScreen = React.lazy(() => import("../screens/admin/AdminCarouselScreen"));
 const AdminFreeScreen = React.lazy(() => import("../screens/admin/AdminFreeScreen"));
 const AdminHeroContentScreen = React.lazy(() => import("../screens/admin/AdminHeroContentScreen"));
 const AdminPostsScreen = React.lazy(() => import("../screens/admin/AdminPostsScreen"));
 const AdminAppUpdateScreen = React.lazy(() => import("../screens/admin/AdminAppUpdateScreen"));
-
 
 import FreeScreen from "../screens/FreeScreen";
 

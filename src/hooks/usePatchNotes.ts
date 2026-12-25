@@ -5,11 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { SITE_ORIGIN } from "../config/site";
-import {
-  PatchSeason,
-  buildSeasonsFromByHero,
-  buildSeasonsFromChanges,
-} from "../lib/patchNotes";
+import { PatchSeason, buildSeasonsFromByHero, buildSeasonsFromChanges } from "../lib/patchNotes";
 
 const BASE = `${SITE_ORIGIN}/data/patch-notes`;
 
@@ -40,9 +36,7 @@ async function fetchJson(url: string): Promise<unknown> {
 async function fetchSeasons(): Promise<PatchSeason[]> {
   const manifest = (await fetchJson(`${BASE}/seasons.json`)) as { seasons?: unknown };
   const numbers = Array.isArray(manifest?.seasons)
-    ? manifest.seasons
-        .map((value) => Number(value))
-        .filter((value) => Number.isFinite(value))
+    ? manifest.seasons.map((value) => Number(value)).filter((value) => Number.isFinite(value))
     : [];
   if (numbers.length === 0) throw new Error("empty manifest");
   const loaded = await Promise.all(

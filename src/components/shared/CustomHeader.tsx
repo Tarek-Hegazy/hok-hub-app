@@ -4,7 +4,11 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AppLogo from "./AppLogo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } from "../../lib/offlineBarState";
+import {
+  OFFLINE_HEADER_INSET_RATIO,
+  isOfflineBarVisible,
+  subscribeOfflineBar,
+} from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -82,8 +86,7 @@ export default function CustomHeader({
   // ٣٠٪ منها بس بدل ما يحسبها تاني (وده اللي كان بيعمل الفراغ الكبير).
   const [offlineBar, setOfflineBar] = React.useState(isOfflineBarVisible());
   React.useEffect(() => subscribeOfflineBar(setOfflineBar), []);
-  const topPad =
-    Math.round(insets.top * (offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1)) + breathing;
+  const topPad = Math.round(insets.top * (offlineBar ? OFFLINE_HEADER_INSET_RATIO : 1)) + breathing;
 
   const { theme } = useTheme();
 
@@ -168,7 +171,10 @@ export default function CustomHeader({
           paddingTop: topPad + (title ? 0 : HOME_HEADER_TOP_SPACE),
           // الهيدر من غير عنوان (الرئيسية) كان +18 فوق ارتفاع المحتوى،
           // فالفراغ تحته كان كبير؛ بقى +9 (نصه).
-          height: (title ? HEADER.height : HEADER.height + 9) + topPad + (title ? 0 : HOME_HEADER_TOP_SPACE),
+          height:
+            (title ? HEADER.height : HEADER.height + 9) +
+            topPad +
+            (title ? 0 : HOME_HEADER_TOP_SPACE),
         },
         title ? null : { shadowOpacity: 0, elevation: 0, borderBottomWidth: 0 },
       ]}

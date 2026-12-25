@@ -5,7 +5,14 @@
 // مفيش نسبة فوز هنا خالص: مفيش نتايج ماتشات في الداتا، فالرقم مرجّح مش توقّع.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -109,7 +116,10 @@ export default function CounterVersusScreen() {
           <View key={String(hero.id)} style={styles.stripCell}>
             <ImageWithFallback
               uri={hero.image_url ?? hero.full_image_url}
-              style={[styles.stripAvatar, tone === "bad" ? styles.stripAvatarBad : styles.stripAvatarGood]}
+              style={[
+                styles.stripAvatar,
+                tone === "bad" ? styles.stripAvatarBad : styles.stripAvatarGood,
+              ]}
             />
             <Text style={styles.stripLane} numberOfLines={1}>
               {laneLabel(index)}
@@ -192,12 +202,11 @@ export default function CounterVersusScreen() {
               {/* شرح الموديل على الشاشة نفسها — طارق ٢٤ ديسمبر: أي حد لازم
                   يفهم الرقم من غير ما حد يقولله. */}
               <Text style={styles.verdictNote}>
-                كل بطل بياخد 3 لو الطرفين متفقين إنه بيغلبه، و1 لو طرف واحد،
-                وناقص 1 أو 3 لو بيخسر.
+                كل بطل بياخد 3 لو الطرفين متفقين إنه بيغلبه، و1 لو طرف واحد، وناقص 1 أو 3 لو بيخسر.
               </Text>
               <Text style={styles.verdictNote}>
-                فريقك ناقص الخصم = الفارق. السالب = خسر علاقات أكتر مما كسب.
-                مفيش نسبة فوز — علاقات مسجّلة بس.
+                فريقك ناقص الخصم = الفارق. السالب = خسر علاقات أكتر مما كسب. مفيش نسبة فوز — علاقات
+                مسجّلة بس.
               </Text>
             </View>
 
@@ -273,8 +282,9 @@ export default function CounterVersusScreen() {
             </View>
 
             <Text style={styles.note}>
-              العلاقة بين الأبطال مش دايمًا متطابقة في الاتجاهين، و{arabicDigits(verdict.contradictions)}{" "}
-              زوج هنا الطرفين قالوا فيهم حاجة متضاربة، فمش محسوبين في المرجّح.
+              العلاقة بين الأبطال مش دايمًا متطابقة في الاتجاهين، و
+              {arabicDigits(verdict.contradictions)} زوج هنا الطرفين قالوا فيهم حاجة متضاربة، فمش
+              محسوبين في المرجّح.
             </Text>
 
             <TouchableOpacity
@@ -477,7 +487,13 @@ const createStyles = (theme: ThemeColors) =>
     },
     edgeSide: { flexDirection: "row-reverse", alignItems: "center", gap: 6, flex: 1 },
     edgeSideEnemy: { justifyContent: "flex-start" },
-    edgeAvatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: theme.goldRim },
+    edgeAvatar: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: theme.goldRim,
+    },
     edgeNameEn: { fontSize: 9 },
     edgeName: {
       fontFamily: APP_FONT.medium,

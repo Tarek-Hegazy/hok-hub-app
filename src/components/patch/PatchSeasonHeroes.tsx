@@ -68,11 +68,7 @@ function HeroAccordion({
           <Text style={styles.heroName}>{name}</Text>
           {meta ? <Text style={styles.heroSub}>{meta}</Text> : null}
         </View>
-        <Ionicons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={13}
-          color={theme.primary}
-        />
+        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={13} color={theme.primary} />
       </Pressable>
       {expanded ? (
         <View style={styles.heroBody}>
@@ -95,7 +91,7 @@ export default function PatchSeasonHeroes({ season }: { season: PatchSeason }) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [openKey, setOpenKey] = useState<string | null>(() => {
     const first = season.heroes[0];
-    return first ? first.heroId ?? first.nameAr ?? "0" : null;
+    return first ? (first.heroId ?? first.nameAr ?? "0") : null;
   });
 
   if (season.heroes.length === 0) return null;

@@ -159,7 +159,11 @@ function readSeasonId(items: FeedRow[], seasonNumber: number | null): string | n
   if (seasonNumber === null) return null;
   for (const item of items) {
     const id = item?.season_id;
-    if (typeof id === "string" && /\d+/.test(id) && Number.parseInt(id.replace(/\D+/g, ""), 10) === seasonNumber) {
+    if (
+      typeof id === "string" &&
+      /\d+/.test(id) &&
+      Number.parseInt(id.replace(/\D+/g, ""), 10) === seasonNumber
+    ) {
       return id;
     }
   }
@@ -178,7 +182,7 @@ type Slide = BakedSlide | RemoteSlide;
 
 /** ترتيب الشريحة: من صف الجدول أو من الشرائح المصمّمة. */
 function priorityOf(slide: Slide): number {
-  return slide.kind === "remote" ? slide.item.priority ?? 0 : slide.priority ?? 0;
+  return slide.kind === "remote" ? (slide.item.priority ?? 0) : (slide.priority ?? 0);
 }
 
 export default function FeaturedCarousel({ width }: { width?: number } = {}) {
@@ -268,9 +272,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
       const designed = BAKED_SLIDES.filter((slide) => slide.season).map<Slide>((slide) =>
         seasonCopy(slide),
       );
-      return [...remoteSlides, ...designed].sort(
-        (a, b) => priorityOf(b) - priorityOf(a),
-      );
+      return [...remoteSlides, ...designed].sort((a, b) => priorityOf(b) - priorityOf(a));
     }
 
     return BAKED_SLIDES.map<Slide>((slide) => seasonCopy(slide));
@@ -281,7 +283,9 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // صور كل الشرائح كمفتاح نصي: بيتغيّر بس لما شريحة أو صورتها تتغيّر فعلًا،
   // مش مع كل re-render (وإلا كان التحميل بيتعاد ويبان وميض).
   const artKey = slides
-    .map((slide) => (slide.kind === "baked" ? `b:${slide.id}` : `r:${slide.id}:${slide.item.image_url}`))
+    .map((slide) =>
+      slide.kind === "baked" ? `b:${slide.id}` : `r:${slide.id}:${slide.item.image_url}`,
+    )
     .join("|");
 
   // تحميل الصور قبل التركيب: بنستنى كل صور الشرائح تتحمّل في الكاش (من غير
@@ -603,40 +607,40 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     <View style={styles.wrapper}>
       <Animated.View style={{ opacity: fadeIn }}>
         <Carousel
-        ref={carouselRef}
-        loop
-        autoPlay
-        autoPlayInterval={5000}
-        scrollAnimationDuration={900}
-        width={boxWidth}
-        height={boxHeight}
-        data={slides}
-        pagingEnabled
-        snapEnabled
-        onSnapToItem={applyIndex}
-        onProgressChange={(_offsetProgress, absoluteProgress) => applyIndex(absoluteProgress)}
-        renderItem={({ item }) =>
-          item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
-        }
-      />
+          ref={carouselRef}
+          loop
+          autoPlay
+          autoPlayInterval={5000}
+          scrollAnimationDuration={900}
+          width={boxWidth}
+          height={boxHeight}
+          data={slides}
+          pagingEnabled
+          snapEnabled
+          onSnapToItem={applyIndex}
+          onProgressChange={(_offsetProgress, absoluteProgress) => applyIndex(absoluteProgress)}
+          renderItem={({ item }) =>
+            item.kind === "baked" ? renderBaked(item) : renderRemote(item.item)
+          }
+        />
 
-      {/* الدوتس رجعت جوه حدود الكارت على الحد السفلي، مرفوعة ٨، وعلى خلفية
+        {/* الدوتس رجعت جوه حدود الكارت على الحد السفلي، مرفوعة ٨، وعلى خلفية
           غامقة شفافة بتغطي الدوتس بس (مش الصورة كلها) عشان تبان على الفن.
           absolute عشان الكارت ياخد المساحة اللي كانت الدوتس واخداها تحته. */}
-      <View style={styles.dotsOverlay} pointerEvents="none">
-        <View style={styles.dotsPill}>
-          {slides.map((slide, index) => (
-            <View
-              key={slide.id}
-              style={[
-                styles.dot,
-                index === activeIndex && styles.dotActive,
-                index === slides.length - 1 && styles.dotLast,
-              ]}
-            />
-          ))}
+        <View style={styles.dotsOverlay} pointerEvents="none">
+          <View style={styles.dotsPill}>
+            {slides.map((slide, index) => (
+              <View
+                key={slide.id}
+                style={[
+                  styles.dot,
+                  index === activeIndex && styles.dotActive,
+                  index === slides.length - 1 && styles.dotLast,
+                ]}
+              />
+            ))}
+          </View>
         </View>
-      </View>
       </Animated.View>
     </View>
   );

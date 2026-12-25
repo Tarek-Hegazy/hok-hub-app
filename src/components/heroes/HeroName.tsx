@@ -43,10 +43,15 @@ export function heroEnglishName(hero?: Hero | null): string {
  * بعد شيل المسافات والفواصل، عشان «Di Renjie» تبقى «direnjie».
  */
 export function heroFromSlug(heroes: Hero[], slug: string): Hero | null {
-  const key = String(slug ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const key = String(slug ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
   if (!key) return null;
   const found = heroes.find(
-    (hero) => heroEnglishName(hero).toLowerCase().replace(/[^a-z0-9]/g, "") === key,
+    (hero) =>
+      heroEnglishName(hero)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "") === key,
   );
   return found ?? null;
 }

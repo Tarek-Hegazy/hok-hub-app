@@ -50,9 +50,7 @@ export async function fetchLatestRelease(): Promise<AppRelease | null> {
   // (اللي معناه: الإجبار شغال إلا لو اتسجل "1").
   const forcedRaw = (settings[UPDATE_FORCED_KEY] ?? "").trim();
   const forced =
-    forcedRaw !== ""
-      ? forcedRaw === "1"
-      : (settings[FORCE_OFF_KEY] ?? "").trim() !== "1";
+    forcedRaw !== "" ? forcedRaw === "1" : (settings[FORCE_OFF_KEY] ?? "").trim() !== "1";
   return {
     version,
     storeUrl: (settings[STORE_URL_KEY] ?? "").trim(),

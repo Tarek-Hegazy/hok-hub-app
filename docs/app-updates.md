@@ -5,11 +5,11 @@
 
 ## القطع
 
-| القطعة | المكان | بيعمل إيه |
-| --- | --- | --- |
-| `public.app_updates` | `supabase/migrations/20261263_app_updates.sql` | سجل التحديثات: إصدار + عنوان عربي + نقاط عربية + وقت النشر + وقت الإرسال |
-| `app-update-push` | `supabase/functions/app-update-push/index.ts` | بياخد إصدار/عنوان/نقاط، يسجّل الصف، ويبعت push لكل الأجهزة المسجلة (باحترام تفضيلات المستخدم) |
-| `announce-update.mjs` | `scripts/announce-update.mjs` | أمر واحد بيعمل الاتنين |
+| القطعة                | المكان                                         | بيعمل إيه                                                                                    |
+| --------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `public.app_updates`  | `supabase/migrations/20261263_app_updates.sql` | سجل التحديثات: إصدار + عنوان عربي + نقاط عربية + وقت النشر + وقت الإرسال                     |
+| `app-update-push`     | `supabase/functions/app-update-push/index.ts`  | بياخد إصدار/عنوان/نقاط، يسجّل الصف، ويبعت push لكل الأجهزة المسجلة (باحترام تفضيلات المستخدم) |
+| `announce-update.mjs` | `scripts/announce-update.mjs`                  | أمر واحد بيعمل الاتنين                                                                       |
 
 الإرسال بيمشي على نفس `device_tokens` و`notification_prefs` وExpo Push اللي
 `send-push` بيستخدمهم، ومفتاح الإرسال (service role) بيفضل على السيرفر —

@@ -65,7 +65,9 @@ export default function AdminPostsScreen() {
     setError(null);
     const { data, error: loadError } = await supabase
       .from("community_events")
-      .select("id,title,description,event_label,created_at,is_active,is_pinned,is_official,is_hidden")
+      .select(
+        "id,title,description,event_label,created_at,is_active,is_pinned,is_official,is_hidden",
+      )
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(200);

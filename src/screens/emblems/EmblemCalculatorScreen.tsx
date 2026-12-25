@@ -29,11 +29,7 @@ import SectionHead from "../../components/shared/SectionHead";
 import { displayAttributeName } from "../../lib/attributeNames";
 import { supabase } from "../../lib/supabaseClient";
 import { Hero, fetchHeroes } from "../../store/slices/heroesSlice";
-import {
-  applyArcanaToHero,
-  HeroStatsResult,
-  readHeroBaseStats,
-} from "../../lib/heroBaseStats";
+import { applyArcanaToHero, HeroStatsResult, readHeroBaseStats } from "../../lib/heroBaseStats";
 import { arabicDigits, heroName } from "../../lib/heroMatchups";
 import { localizedText } from "../../components/heroes/heroData";
 
@@ -143,15 +139,11 @@ export default function EmblemCalculatorScreen() {
     if (talents.length === 0 && talentStatus === "idle") void dispatch(fetchTalents(null));
   }, [dispatch, talents.length, talentStatus]);
 
-  const arcana = useMemo(
-    () => talents.filter((talent) => Boolean(talent.arcana_color)),
-    [talents],
-  );
+  const arcana = useMemo(() => talents.filter((talent) => Boolean(talent.arcana_color)), [talents]);
   const arcanaById = useMemo(
     () => new Map(arcana.map((talent) => [String(talent.id), talent] as const)),
     [arcana],
   );
-
 
   const [pickerOpen, setPickerOpen] = useState(false);
   // وضع العرض المضغوط لقطع الأركانا (صور بس + العدد على الصورة).
@@ -223,13 +215,15 @@ export default function EmblemCalculatorScreen() {
     });
   };
 
-
   /** القطع المختارة في الصفحة الحالية، بترتيب اللون. */
   const pickedTalents = useMemo(
     () =>
       Object.keys(page.picks)
         .map((id) => arcanaById.get(id))
-        .filter((talent): talent is Talent => Boolean(talent) && (page.picks[String(talent?.id)] ?? 0) > 0),
+        .filter(
+          (talent): talent is Talent =>
+            Boolean(talent) && (page.picks[String(talent?.id)] ?? 0) > 0,
+        ),
     [page.picks, arcanaById],
   );
 
@@ -340,13 +334,11 @@ export default function EmblemCalculatorScreen() {
         {/* البيكر بيقرا أول عنصر، فبيتفتح بس لما الداتا توصل. */}
         {/* الموديل ظاهر على الشاشة: ٣ ألوان × ١٠ = ٣٠، وكل لون بيقول ناقص كام. */}
         <View style={styles.colorCapsRow}>
-          {(
-            [
-              { key: "red" as const, label: "أحمر" },
-              { key: "blue" as const, label: "أزرق" },
-              { key: "green" as const, label: "أخضر" },
-            ]
-          ).map((entry) => {
+          {[
+            { key: "red" as const, label: "أحمر" },
+            { key: "blue" as const, label: "أزرق" },
+            { key: "green" as const, label: "أخضر" },
+          ].map((entry) => {
             const used = usedByColor[entry.key];
             const left = PER_COLOR_CAP - used;
             return (
@@ -378,7 +370,10 @@ export default function EmblemCalculatorScreen() {
             accessibilityRole="button"
             accessibilityLabel={compact ? "اعرض التفاصيل" : "اعرض مضغوط"}
             onPress={() => setCompact((current) => !current)}
-            style={[styles.modeChip, compact && { backgroundColor: theme.selectedFill, borderColor: theme.primary }]}
+            style={[
+              styles.modeChip,
+              compact && { backgroundColor: theme.selectedFill, borderColor: theme.primary },
+            ]}
           >
             <Ionicons
               name={compact ? "list-outline" : "grid-outline"}
@@ -529,11 +524,14 @@ export default function EmblemCalculatorScreen() {
               </Text>
             ) : null}
             <Text style={styles.sourceLine}>
-              النسب المئوية زي سرعة الحركة بتتعرض كمجموع بس، لأن القيمة اللي بتتقاس عليها بتتغير بالليفل والمعدات.
+              النسب المئوية زي سرعة الحركة بتتعرض كمجموع بس، لأن القيمة اللي بتتقاس عليها بتتغير
+              بالليفل والمعدات.
             </Text>
           </>
         ) : (
-          <Text style={styles.empty}>البطل ده مالوش ستات أساسية منشورة، فمفيش «قبل وبعد» نعرضه.</Text>
+          <Text style={styles.empty}>
+            البطل ده مالوش ستات أساسية منشورة، فمفيش «قبل وبعد» نعرضه.
+          </Text>
         )}
 
         <Text style={styles.honest}>
@@ -709,7 +707,11 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     stepButtonDisabled: { opacity: 0.4 },
-    piecesHead: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
+    piecesHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
     modeChip: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -721,7 +723,12 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.border,
       backgroundColor: theme.surface,
     },
-    modeChipText: { fontFamily: APP_FONT.medium, fontSize: 11, color: theme.textSecondary, writingDirection: "rtl" },
+    modeChipText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: 11,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
     colorGroup: { marginBottom: SPACING.sm },
     colorGroupHead: {
       flexDirection: "row-reverse",
@@ -730,8 +737,18 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 2,
       marginBottom: 4,
     },
-    colorGroupTitle: { fontFamily: APP_FONT.bold, fontSize: TYPE.label, color: theme.textPrimary, writingDirection: "rtl" },
-    colorGroupCount: { fontFamily: APP_FONT.medium, fontSize: TYPE.caption, color: theme.textSecondary, writingDirection: "rtl" },
+    colorGroupTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    colorGroupCount: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
     compactWrap: { flexDirection: "row-reverse", flexWrap: "wrap", gap: SPACING.sm },
     compactCell: { alignItems: "center", width: 56 },
     compactIcon: {

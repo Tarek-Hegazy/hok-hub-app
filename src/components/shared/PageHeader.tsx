@@ -1,7 +1,11 @@
 import React, { useMemo } from "react";
 import { Platform, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } from "../../lib/offlineBarState";
+import {
+  OFFLINE_HEADER_INSET_RATIO,
+  isOfflineBarVisible,
+  subscribeOfflineBar,
+} from "../../lib/offlineBarState";
 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -123,6 +127,11 @@ const createStyles = (theme: ThemeColors) =>
     },
     // بوكس السهم بنفس مقاس CustomHeader (28 عرض × 36 لمس) عشان مركز السهم
     // والعنوان يبقوا على نفس الخط في كل الشاشات.
-    leading: { width: 28, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
+    leading: {
+      width: 28,
+      height: MIN_TOUCH_TARGET,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     right: { flexDirection: "row-reverse", alignItems: "center", gap: 8, alignSelf: "center" },
   });

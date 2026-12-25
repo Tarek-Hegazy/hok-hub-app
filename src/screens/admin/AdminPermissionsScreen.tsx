@@ -535,7 +535,9 @@ export default function AdminPermissionsScreen() {
                     ? contrastRatio(newTypeLight, lightColors.card)
                     : null;
                   const weak = [
-                    darkRatio !== null && darkRatio < 4.5 ? `الداكن ${darkRatio.toFixed(1)}:1` : null,
+                    darkRatio !== null && darkRatio < 4.5
+                      ? `الداكن ${darkRatio.toFixed(1)}:1`
+                      : null,
                     lightRatio !== null && lightRatio < 4.5
                       ? `الفاتح ${lightRatio.toFixed(1)}:1`
                       : null,
@@ -786,7 +788,13 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
       paddingHorizontal: 8,
     },
-    colorSwatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: theme.border },
+    colorSwatch: {
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
     colorInput: {
       flex: 1,
       minWidth: 0,

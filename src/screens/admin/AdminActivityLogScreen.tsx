@@ -177,9 +177,7 @@ export default function AdminActivityLogScreen() {
                 style={[styles.chip, active && styles.chipActive]}
                 onPress={() => setRange(item.key)}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {item.label}
-                </Text>
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{item.label}</Text>
               </TouchableOpacity>
             );
           })}

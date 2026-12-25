@@ -1,7 +1,11 @@
 import React, { useEffect } from "react";
 import { View } from "react-native";
 import { useFonts } from "expo-font";
-import { SafeAreaProvider, initialWindowMetrics, SafeAreaInsetsContext } from "react-native-safe-area-context";
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+  SafeAreaInsetsContext,
+} from "react-native-safe-area-context";
 import { Provider } from "react-redux";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -161,7 +165,9 @@ export default function PreviewApp() {
         >
           <SafeAreaInsetsContext.Consumer>
             {(ctx) => (
-              <SafeAreaInsetsContext.Provider value={forcedInsets ?? ctx ?? { top: 0, bottom: 0, left: 0, right: 0 }}>
+              <SafeAreaInsetsContext.Provider
+                value={forcedInsets ?? ctx ?? { top: 0, bottom: 0, left: 0, right: 0 }}
+              >
                 <NavigationContainer>
                   <Bootstrap screen={q.get("screen") || "picker"} />
                   <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -174,7 +180,8 @@ export default function PreviewApp() {
                 </NavigationContainer>
               </SafeAreaInsetsContext.Provider>
             )}
-          </SafeAreaInsetsContext.Consumer>        </SafeAreaProvider>
+          </SafeAreaInsetsContext.Consumer>{" "}
+        </SafeAreaProvider>
       </ThemeProvider>
     </Provider>
   );

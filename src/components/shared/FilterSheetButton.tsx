@@ -37,7 +37,12 @@ interface Props {
   buttonLabel?: string;
 }
 
-export default function FilterSheetButton({ groups, values, onChange, buttonLabel = "فلترة" }: Props) {
+export default function FilterSheetButton({
+  groups,
+  values,
+  onChange,
+  buttonLabel = "فلترة",
+}: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [visible, setVisible] = useState(false);

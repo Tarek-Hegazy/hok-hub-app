@@ -63,7 +63,10 @@ export default class ScreenErrorBoundary extends Component<Props, State> {
         <TouchableOpacity
           onPress={this.retry}
           accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.primaryFill, borderColor: theme.primary }]}
+          style={[
+            styles.button,
+            { backgroundColor: theme.primaryFill, borderColor: theme.primary },
+          ]}
         >
           <Text style={[styles.buttonText, { color: theme.onPrimaryFill }]}>حاول تاني</Text>
         </TouchableOpacity>

@@ -76,8 +76,7 @@ export default function HeroPatchHistorySection({
       .map((season) => {
         const match = season.heroes.find(
           (item) =>
-            String(item.heroId) === String(hero.id) ||
-            (!!heroNameEn && item.nameEn === heroNameEn),
+            String(item.heroId) === String(hero.id) || (!!heroNameEn && item.nameEn === heroNameEn),
         );
         return match ? { ...season, heroes: [attachHeroData(match, hero)] } : null;
       })

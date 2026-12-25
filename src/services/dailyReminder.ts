@@ -117,8 +117,7 @@ function nextSlot(now: Date): Date {
     const endMinutes = Math.round(to * 60);
     const candidate = new Date(now);
     candidate.setHours(0, 0, 0, 0);
-    const randomMinute =
-      startMinutes + Math.round(Math.random() * (endMinutes - startMinutes - 1));
+    const randomMinute = startMinutes + Math.round(Math.random() * (endMinutes - startMinutes - 1));
     candidate.setMinutes(randomMinute);
     if (candidate.getTime() > now.getTime() + 60 * 1000) return candidate;
   }
@@ -233,7 +232,9 @@ export async function scheduleDailyReminder(picks: PickSource): Promise<string |
     }
 
     if (state.scheduledId) {
-      await Notifications.cancelScheduledNotificationAsync(state.scheduledId).catch(() => undefined);
+      await Notifications.cancelScheduledNotificationAsync(state.scheduledId).catch(
+        () => undefined,
+      );
     }
 
     const scheduledId = await Notifications.scheduleNotificationAsync({
@@ -269,7 +270,14 @@ export function previewDailyReminder(
   prefs: NotificationPrefs,
   lastSection: string | undefined,
   picks: PickSource,
-): { id: string; title: string; body: string; route: string; section?: string; when: string } | null {
+): {
+  id: string;
+  title: string;
+  body: string;
+  route: string;
+  section?: string;
+  when: string;
+} | null {
   const choice = chooseMessage(prefs, lastSection, picks);
   if (!choice) return null;
   const { sectionKey, message, picked } = choice;

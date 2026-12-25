@@ -107,8 +107,6 @@ export default function ToolsScreen() {
     if (emblems.length === 0) void dispatch(fetchEmblems(null));
   }, [dispatch, heroes.length, equipment.length, talents.length, emblems.length]);
 
-
-
   return (
     <View style={styles.root}>
       {/* هيدر الشاشة الفعلي — نفس PageHeader بتاع تاب الأحداث: عنوان + سطر
@@ -128,43 +126,43 @@ export default function ToolsScreen() {
             // عليه ٢٥ ديسمبر) — الباقي على نفس الشكل لحد ما يتعمّم.
             const floatingTitle = true;
             return (
-            <TouchableOpacity
-              key={tool.key}
-              activeOpacity={0.9}
-              accessibilityRole="button"
-              accessibilityLabel={tool.title}
-              style={styles.cardCell}
-              onPress={() => open.navigate(tool.route, tool.params)}
-            >
-              {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
+              <TouchableOpacity
+                key={tool.key}
+                activeOpacity={0.9}
+                accessibilityRole="button"
+                accessibilityLabel={tool.title}
+                style={styles.cardCell}
+                onPress={() => open.navigate(tool.route, tool.params)}
+              >
+                {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
                   مدورة، والصورة محبوسة جوه حدوده. */}
-              <View style={styles.card}>
-                <View style={styles.artWrap}>
-                  <ToolArtMark tool={tool.key as ToolArtKey} />
-                  {/* العنوان على الصورة نفسها (زي كروت الأقسام): الكارت بيقصر
+                <View style={styles.card}>
+                  <View style={styles.artWrap}>
+                    <ToolArtMark tool={tool.key as ToolArtKey} />
+                    {/* العنوان على الصورة نفسها (زي كروت الأقسام): الكارت بيقصر
                       ومفيش شريط عنوان لوحده تحت الصورة. */}
-                  {floatingTitle ? (
-                    <View pointerEvents="none" style={styles.artTitleWrap}>
-                      <Text style={styles.artTitle} numberOfLines={1}>
+                    {floatingTitle ? (
+                      <View pointerEvents="none" style={styles.artTitleWrap}>
+                        <Text style={styles.artTitle} numberOfLines={1}>
+                          {tool.title}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  {/* هايلايت داخلي رفيع من فوق = إحساس بالعمق من غير شادو تقيل. */}
+                  <View pointerEvents="none" style={styles.cardInnerLight} />
+                  <View style={styles.cardText}>
+                    {floatingTitle ? null : (
+                      <Text style={styles.cardTitle} numberOfLines={1}>
                         {tool.title}
                       </Text>
-                    </View>
-                  ) : null}
-                </View>
-                {/* هايلايت داخلي رفيع من فوق = إحساس بالعمق من غير شادو تقيل. */}
-                <View pointerEvents="none" style={styles.cardInnerLight} />
-                <View style={styles.cardText}>
-                  {floatingTitle ? null : (
-                    <Text style={styles.cardTitle} numberOfLines={1}>
-                      {tool.title}
+                    )}
+                    <Text style={styles.cardSubtitle} numberOfLines={2}>
+                      {tool.subtitle}
                     </Text>
-                  )}
-                  <Text style={styles.cardSubtitle} numberOfLines={2}>
-                    {tool.subtitle}
-                  </Text>
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
             );
           })}
         </View>

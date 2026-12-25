@@ -35,12 +35,7 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import HeroName from "../../components/heroes/HeroName";
 import FilterChipBar from "../../components/shared/FilterChipBar";
 import LoadErrorState from "../../components/shared/LoadErrorState";
-import {
-  COUNTER_LANES,
-  heroLane,
-  heroName,
-  arabicDigits,
-} from "../../lib/heroMatchups";
+import { COUNTER_LANES, heroLane, heroName, arabicDigits } from "../../lib/heroMatchups";
 
 type Slots = Record<string, string | null>;
 
@@ -105,7 +100,6 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
     return map;
   }, []);
 
-
   const countFilled = (target: Slots) => COUNTER_LANES.filter((lane) => target[lane.key]).length;
   const twoTeams = mode === "two";
   const enemyFilled = countFilled(slots);
@@ -150,15 +144,12 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
     [twoTeams, activeLane],
   );
 
-  const clearSlot = useCallback(
-    (laneKey: string, targetSide: "mine" | "enemy") => {
-      setTeams((current) => ({
-        ...current,
-        [targetSide]: { ...current[targetSide], [laneKey]: null },
-      }));
-    },
-    [],
-  );
+  const clearSlot = useCallback((laneKey: string, targetSide: "mine" | "enemy") => {
+    setTeams((current) => ({
+      ...current,
+      [targetSide]: { ...current[targetSide], [laneKey]: null },
+    }));
+  }, []);
 
   // لما الخمس مسارات يتملوا الضغط على أي بطل بيستبدل بطل مساره على طول،
   // فالتعتيم/التعطيل بيبقى في نص الطريق بس (وأنت لسه بتختار).
@@ -218,7 +209,10 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
         ) : null}
         {hero ? (
           <>
-            <ImageWithFallback uri={hero.image_url ?? hero.full_image_url} style={styles.slotAvatar} />
+            <ImageWithFallback
+              uri={hero.image_url ?? hero.full_image_url}
+              style={styles.slotAvatar}
+            />
             <HeroName
               hero={hero}
               style={[styles.slotName, isFocused && styles.slotNameActive]}
@@ -282,7 +276,9 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
             accessibilityRole="button"
             accessibilityLabel="تيم 2"
           >
-            <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>تيم 2</Text>
+            <Text style={[styles.headTitle, side === "enemy" && styles.headTitleActive]}>
+              تيم 2
+            </Text>
             <Text style={[styles.headSub, styles.headCounter]}>
               {arabicDigits(enemyFilled)} / {arabicDigits(COUNTER_LANES.length)}
             </Text>
@@ -306,7 +302,7 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
       <View style={styles.filters}>
         <FilterChipBar
           options={laneOptions}
-          value={laneFilter ? laneLabelByKey.get(laneFilter) ?? ALL_LANES : ALL_LANES}
+          value={laneFilter ? (laneLabelByKey.get(laneFilter) ?? ALL_LANES) : ALL_LANES}
           onChange={(label) => {
             // الشريط بيغيّر الفلتر بس — الكارت النشط مايتلمسش.
             const lane = COUNTER_LANES.find((item) => item.label === label);
@@ -374,7 +370,10 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
                 accessibilityLabel={heroName(item)}
               >
                 <View style={[styles.cellRing, focused && styles.cellRingFocused]}>
-                  <ImageWithFallback uri={item.image_url ?? item.full_image_url} style={styles.cellImage} />
+                  <ImageWithFallback
+                    uri={item.image_url ?? item.full_image_url}
+                    style={styles.cellImage}
+                  />
                   <HeroName
                     hero={item}
                     style={styles.cellName}
@@ -396,7 +395,9 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
               <Text style={styles.countValue}>
                 {arabicDigits(mineFilled)} · {arabicDigits(enemyFilled)}
               </Text>
-              <Text style={styles.countLabel}>تيم 1 · تيم 2 من {arabicDigits(COUNTER_LANES.length)}</Text>
+              <Text style={styles.countLabel}>
+                تيم 1 · تيم 2 من {arabicDigits(COUNTER_LANES.length)}
+              </Text>
             </>
           ) : (
             <>
@@ -415,11 +416,7 @@ export default function CounterPickerScreen({ mode }: { mode: "one" | "two" }) {
           accessibilityRole="button"
           accessibilityState={{ disabled: !canSubmit }}
         >
-          <Text
-            style={[styles.confirmText, canSubmit && styles.confirmTextReady]}
-          >
-            موافق
-          </Text>
+          <Text style={[styles.confirmText, canSubmit && styles.confirmTextReady]}>موافق</Text>
         </TouchableOpacity>
       </View>
     </ScreenContainer>

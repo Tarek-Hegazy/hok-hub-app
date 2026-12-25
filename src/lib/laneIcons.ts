@@ -8,7 +8,10 @@ import { ImageSourcePropType } from "react-native";
 
 export type LaneArtKey = "clash" | "jungle" | "mid" | "farm" | "roam";
 
-export const LANE_ART: Record<LaneArtKey, { base: ImageSourcePropType; active: ImageSourcePropType }> = {
+export const LANE_ART: Record<
+  LaneArtKey,
+  { base: ImageSourcePropType; active: ImageSourcePropType }
+> = {
   clash: {
     base: require("../assets/images/lanes/clash.png"),
     active: require("../assets/images/lanes/clash-active.png"),

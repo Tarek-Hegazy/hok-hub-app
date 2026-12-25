@@ -74,7 +74,9 @@ export default function CountryPicker({
                   <Text style={[styles.rowText, active && styles.rowTextActive]}>
                     {item.flag} {item.name}
                   </Text>
-                  {active ? <Ionicons name="checkmark" size={18} color={theme.onPrimaryFill} /> : null}
+                  {active ? (
+                    <Ionicons name="checkmark" size={18} color={theme.onPrimaryFill} />
+                  ) : null}
                 </TouchableOpacity>
               );
             }}

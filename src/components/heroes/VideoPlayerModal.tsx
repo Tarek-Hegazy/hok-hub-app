@@ -193,7 +193,11 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                       autoPlay: true,
                       playsInline: true,
                       onError: reportPlaybackError,
-                      style: { width: "100%", height: VIDEO_HEIGHT, backgroundColor: theme.mediaBackdrop },
+                      style: {
+                        width: "100%",
+                        height: VIDEO_HEIGHT,
+                        backgroundColor: theme.mediaBackdrop,
+                      },
                     }
                   : {
                       src: mediaUrl,
@@ -227,17 +231,11 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                 <Text style={styles.fallbackText}>
                   {video.unavailableMessage
                     ? unavailableMessage
-                    : displayText(
-                        "تعذر تشغيل الفيديو داخل التطبيق.",
-                      )}
+                    : displayText("تعذر تشغيل الفيديو داخل التطبيق.")}
                 </Text>
                 {!!fallbackUrl && !video.unavailableMessage && (
                   <TouchableOpacity onPress={() => void Linking.openURL(fallbackUrl)}>
-                    <Text style={styles.fallbackLink}>
-                      {displayText(
-                        "فتح الفيديو",
-                      )}
-                    </Text>
+                    <Text style={styles.fallbackLink}>{displayText("فتح الفيديو")}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -248,9 +246,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
             <Text style={[styles.title, { padding: 20 }]}>
               {video.unavailableMessage
                 ? unavailableMessage
-                : displayText(
-                    "لا يوجد اتصال بالإنترنت لتشغيل الفيديو.",
-                  )}
+                : displayText("لا يوجد اتصال بالإنترنت لتشغيل الفيديو.")}
             </Text>
           </View>
         )}
@@ -273,11 +269,7 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                 <Ionicons name="eye-outline" size={16} color={theme.textHighlight} />
 
                 <Text style={styles.statsText}>
-                  {viewCount !== null
-                    ? displayText(
-                        ` ${formatNumber(viewCount)} مشاهدة`,
-                      )
-                    : "..."}
+                  {viewCount !== null ? displayText(` ${formatNumber(viewCount)} مشاهدة`) : "..."}
                 </Text>
               </View>
             )}
@@ -332,7 +324,11 @@ const createStyles = (theme: ThemeColors) =>
       padding: 4,
     },
 
-    nativePlayer: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT, backgroundColor: theme.mediaBackdrop },
+    nativePlayer: {
+      width: VIDEO_WIDTH,
+      height: VIDEO_HEIGHT,
+      backgroundColor: theme.mediaBackdrop,
+    },
     playbackFallback: {
       position: "absolute",
       left: 12,

@@ -37,7 +37,10 @@ export const localized = (v: LocalizedName | undefined) =>
 export const itemCategories = (field: unknown): string[] => {
   if (!Array.isArray(field)) return [];
   return (field as { ar?: unknown }[])
-    .filter((entry) => entry && typeof entry === "object" && typeof (entry as { ar?: unknown }).ar === "string")
+    .filter(
+      (entry) =>
+        entry && typeof entry === "object" && typeof (entry as { ar?: unknown }).ar === "string",
+    )
     .map((entry) => (entry as { ar: string }).ar);
 };
 

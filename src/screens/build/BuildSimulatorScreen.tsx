@@ -10,7 +10,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import BuildSimulatorTab from "./BuildSimulatorTab";
@@ -35,7 +34,9 @@ export default function BuildSimulatorScreen() {
       fetchRows: async () => {
         const { data } = await supabase
           .from("equipment")
-          .select("id,name,image_url,cost,attributes,category,passives,short_description,item_level,build_priority");
+          .select(
+            "id,name,image_url,cost,attributes,category,passives,short_description,item_level,build_priority",
+          );
         return (data as BuildItem[]) || [];
       },
     });

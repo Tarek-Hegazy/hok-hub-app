@@ -267,7 +267,9 @@ export default function TeamDetailScreen() {
         });
         invalidateTeamTags();
       } catch (extraError) {
-        if (String((extraError as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")) {
+        if (
+          String((extraError as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")
+        ) {
           Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
           setEditSaving(false);
           return;

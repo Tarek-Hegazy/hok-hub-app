@@ -25,48 +25,52 @@ interface Props {
 function ToolArt({ rows, size = 92, fill = false }: Props) {
   const { theme } = useTheme();
   const styles = createStyles(theme, size, fill);
-  const clean = rows.map((row) => row.filter((uri): uri is string => Boolean(uri))).filter((row) => row.length > 0);
+  const clean = rows
+    .map((row) => row.filter((uri): uri is string => Boolean(uri)))
+    .filter((row) => row.length > 0);
 
   return (
     <View style={styles.frame}>
-      {clean.length === 0 ? null : (
-        clean.map((row, rowIndex) => (
-          <View key={`row-${rowIndex}`} style={styles.row}>
-            {row.map((uri, index) => (
-              <Image
-                key={`${rowIndex}-${index}-${uri.slice(-12)}`}
-                source={{ uri }}
-                style={styles.cell}
-                contentFit="cover"
-                transition={120}
-                cachePolicy="memory-disk"
-              />
-            ))}
-          </View>
-        ))
-      )}
+      {clean.length === 0
+        ? null
+        : clean.map((row, rowIndex) => (
+            <View key={`row-${rowIndex}`} style={styles.row}>
+              {row.map((uri, index) => (
+                <Image
+                  key={`${rowIndex}-${index}-${uri.slice(-12)}`}
+                  source={{ uri }}
+                  style={styles.cell}
+                  contentFit="cover"
+                  transition={120}
+                  cachePolicy="memory-disk"
+                />
+              ))}
+            </View>
+          ))}
     </View>
   );
 }
 
 const createStyles = (theme: ThemeColors, size: number, fill: boolean) =>
   StyleSheet.create({
-    frame: fill ? {
-      width: "100%",
-      aspectRatio: 1,
-      backgroundColor: theme.surface,
-      overflow: "hidden",
-      gap: 2,
-    } : {
-      width: size,
-      height: size,
-      borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: theme.surface,
-      overflow: "hidden",
-      gap: 2,
-    },
+    frame: fill
+      ? {
+          width: "100%",
+          aspectRatio: 1,
+          backgroundColor: theme.surface,
+          overflow: "hidden",
+          gap: 2,
+        }
+      : {
+          width: size,
+          height: size,
+          borderRadius: RADIUS.md,
+          borderWidth: BORDER.hairline,
+          borderColor: theme.goldHairline,
+          backgroundColor: theme.surface,
+          overflow: "hidden",
+          gap: 2,
+        },
     row: { flex: 1, flexDirection: "row-reverse", gap: 2 },
     cell: { flex: 1, backgroundColor: theme.surfaceElevated },
   });

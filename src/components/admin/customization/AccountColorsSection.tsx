@@ -143,7 +143,11 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
     const permissionTypes = Array.from(
       new Set(
         ((permissions.data ?? []) as { account_type: string | null }[])
-          .map((row) => String(row.account_type ?? "").trim().toUpperCase())
+          .map((row) =>
+            String(row.account_type ?? "")
+              .trim()
+              .toUpperCase(),
+          )
           .filter(Boolean),
       ),
     );

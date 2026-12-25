@@ -12,13 +12,11 @@ import { useTheme } from "../context/ThemeContext";
 import { APP_FONT } from "../theme/typography";
 import { BORDER, RADIUS } from "../theme/layout";
 
-
 import { BuildItem, computeBuildTotals, itemCategories } from "../lib/buildTotals";
 import ItemPickerModal from "../components/shared/ItemPickerModal";
 
 // المعدات نفس نوعها المشترك مع «محاكي البيلد»: نفس الحقول ونفس حساب المجاميع.
 type Item = BuildItem;
-
 
 export default function BuildCompareScreen() {
   const { theme } = useTheme();
@@ -55,7 +53,9 @@ export default function BuildCompareScreen() {
       fetchRows: async () => {
         const { data } = await supabase
           .from("equipment")
-          .select("id,name,image_url,cost,attributes,category,passives,short_description,item_level,build_priority");
+          .select(
+            "id,name,image_url,cost,attributes,category,passives,short_description,item_level,build_priority",
+          );
         // أوفلاين بيرجع [] — مش بنمسح بيه اللي معانا.
         return (data as Item[]) || [];
       },
@@ -104,12 +104,7 @@ export default function BuildCompareScreen() {
     { match: /سرعة الحركة/, text: "تنقّل ولحاق بالهدف" },
   ];
 
-  const adviceFor = (
-    mine: typeof ta,
-    theirs: typeof tb,
-    cost: number,
-    filled: number,
-  ): string => {
+  const adviceFor = (mine: typeof ta, theirs: typeof tb, cost: number, filled: number): string => {
     if (filled === 0) return "";
     const rows = statNames
       .map((name) => {
@@ -129,8 +124,16 @@ export default function BuildCompareScreen() {
 
     const gains = rows.filter((row) => row.a > row.b).sort((x, y) => y.a - x.a);
     const losses = rows.filter((row) => row.a < row.b).sort((x, y) => x.a - y.a);
-    const names = (list: typeof rows) => list.slice(0, 2).map((row) => row.name).join(" و");
-    const pairs = (list: typeof rows) => list.slice(0, 2).map((row) => row.label).join("، ");
+    const names = (list: typeof rows) =>
+      list
+        .slice(0, 2)
+        .map((row) => row.name)
+        .join(" و");
+    const pairs = (list: typeof rows) =>
+      list
+        .slice(0, 2)
+        .map((row) => row.label)
+        .join("، ");
 
     const parts: string[] = [];
     if (gains.length) parts.push(`أحسن في ${names(gains)}: ${pairs(gains)}.`);
@@ -169,7 +172,6 @@ export default function BuildCompareScreen() {
     const all = items.flatMap((item) => itemCategories(item.category));
     return [...new Set(all)];
   }, [items]);
-
 
   const slots = (build: (Item | null)[], side: "a" | "b", title: string) => (
     <View style={{ flex: 1 }}>
@@ -427,22 +429,22 @@ export default function BuildCompareScreen() {
             {summaryCards}
           </View>
         ) : null}
-          {!statNames.length ? (
-            <View style={{ marginTop: 12, paddingVertical: 10, paddingHorizontal: 16 }}>
-              <Text
-                style={{
-                  color: theme.textSecondary,
-                  fontFamily: APP_FONT.regular,
-                  fontSize: 12.5,
-                  lineHeight: 20,
-                  textAlign: "center",
-                  writingDirection: "rtl",
-                }}
-              >
-                اختار معدات للبيلدين وهتظهر المقارنة هنا
-              </Text>
-            </View>
-          ) : null}
+        {!statNames.length ? (
+          <View style={{ marginTop: 12, paddingVertical: 10, paddingHorizontal: 16 }}>
+            <Text
+              style={{
+                color: theme.textSecondary,
+                fontFamily: APP_FONT.regular,
+                fontSize: 12.5,
+                lineHeight: 20,
+                textAlign: "center",
+                writingDirection: "rtl",
+              }}
+            >
+              اختار معدات للبيلدين وهتظهر المقارنة هنا
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
       {/* اختيار المعدات: نفس شبكة المرجع المشتركة (ItemPickerModal) بدل النسخة
           اللي كانت هنا — شريط فلتر واحد، شبكة ٤ في السطر، والأسعار تحتها. */}

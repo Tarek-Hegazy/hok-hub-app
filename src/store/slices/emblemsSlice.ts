@@ -60,9 +60,9 @@ export const fetchEmblems = createAsyncThunk(
   "emblems/fetchEmblems",
   // الإصدار: بنسأل عن بصمة الداتاسة الأول، وبننزّل بس لو اتغيّرت.
   async (_lastSyncTimestamp: string | null, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
-      "emblems"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+    )["emblems"];
     const load = await loadVersionedDataset<Emblem>({
       table: "emblems",
       select: "*",

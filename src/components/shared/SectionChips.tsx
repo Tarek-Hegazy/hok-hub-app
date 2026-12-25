@@ -50,7 +50,10 @@ export default function SectionChips({ items, activeId, onSelect, pinned, onHeig
               accessibilityState={{ selected: active }}
               accessibilityLabel={item.label}
             >
-              <Text style={[styles.chipText, active ? styles.chipTextActive : null]} numberOfLines={1}>
+              <Text
+                style={[styles.chipText, active ? styles.chipTextActive : null]}
+                numberOfLines={1}
+              >
                 {item.label}
               </Text>
             </Pressable>

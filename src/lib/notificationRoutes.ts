@@ -103,7 +103,7 @@ const ENTRIES: Entry[] = [
     target: { kind: "stack", route: "Store" },
     aliases: ["charge", "store", "شحن", "الشحن"],
   },
-    { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
+  { target: { kind: "tab", route: "الرئيسية" }, aliases: ["home", "tabs", "الرئيسية"] },
   // تاب «الحساب» في الشريط السفلي (ProfileScreen) — الاسم الحقيقي في TabNavigator.
   {
     target: { kind: "tab", route: "الحساب" },
@@ -194,7 +194,12 @@ export function resolveNotificationTarget(raw: unknown): NotificationTarget | nu
  */
 export function fallbackTargetForKind(kind: unknown): NotificationTarget {
   const key =
-    typeof kind === "string" ? kind.trim().toLowerCase().replace(/[\s_-]+/g, "") : "";
+    typeof kind === "string"
+      ? kind
+          .trim()
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "")
+      : "";
   switch (key) {
     case "teammessages":
     case "teamrequests":

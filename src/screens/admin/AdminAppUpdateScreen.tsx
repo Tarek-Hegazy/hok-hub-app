@@ -86,8 +86,8 @@ export default function AdminAppUpdateScreen() {
             <Text style={styles.readonlyValue}>{version || "لسه مفيش إصدار مسجل"}</Text>
           </View>
           <Text style={styles.hint}>
-            الرقم ده بيتسجل لوحده: أي نسخة من التطبيق بتفتح بتبعت إصدارها، والسيرفر بيحتفظ بالأعلى بس
-            ومستحيل ينزل. إصدار التطبيق على الجهاز ده {APP_VERSION}. مش محتاج تكتب حاجة هنا.
+            الرقم ده بيتسجل لوحده: أي نسخة من التطبيق بتفتح بتبعت إصدارها، والسيرفر بيحتفظ بالأعلى
+            بس ومستحيل ينزل. إصدار التطبيق على الجهاز ده {APP_VERSION}. مش محتاج تكتب حاجة هنا.
           </Text>
         </View>
 
@@ -127,7 +127,8 @@ export default function AdminAppUpdateScreen() {
             <View style={styles.warnRow}>
               <Ionicons name="alert-circle-outline" size={16} color={theme.error} />
               <Text style={styles.warnText}>
-                الإجباري محتاج لينك متجر، وإلا المستخدم هيتقفل عليه. لحد ما تحط اللينك، المودال هيتقفل عادي.
+                الإجباري محتاج لينك متجر، وإلا المستخدم هيتقفل عليه. لحد ما تحط اللينك، المودال
+                هيتقفل عادي.
               </Text>
             </View>
           ) : null}

@@ -153,10 +153,7 @@ export default function EmblemsListScreen() {
                     key={tab.key}
                     // الخلفية زي التاب غير المفعّل. اللون بقى في الكلمة والنقطة،
                     // والتاب المفعّل بيتميّز بحدود أتخن + نقطة مليانة (مش بخلفية ملوّنة).
-                    style={[
-                      styles.tabChip,
-                      active && { borderWidth: 2, borderColor: tab.color },
-                    ]}
+                    style={[styles.tabChip, active && { borderWidth: 2, borderColor: tab.color }]}
                     onPress={() => setSelectedArcanaTab(tab.key)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}

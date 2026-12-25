@@ -341,10 +341,7 @@ export function TierListSkeleton({ rows = 4, perRow }: { rows?: number; perRow?:
       {rowsArray.map((_, r) => (
         <View
           key={r}
-          style={[
-            tierStyles.row,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
+          style={[tierStyles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
         >
           <B style={{ width: 40, alignSelf: "stretch", borderRadius: RADIUS.chip }} />
           <View style={tierStyles.grid}>

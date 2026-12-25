@@ -77,7 +77,10 @@ export default function ItemPickerModal({
   const insets = useSafeAreaInsets();
   const [category, setCategory] = useState<string | null>(null);
 
-  const filters = useMemo(() => ["الكل", ...categories.filter((entry) => entry !== "الكل")], [categories]);
+  const filters = useMemo(
+    () => ["الكل", ...categories.filter((entry) => entry !== "الكل")],
+    [categories],
+  );
 
   // الترتيب بالأهمية مش أبجدي (قرار طارق ٢٤ ديسمبر): المعدات المتقدمة الأول،
   // ومعدات المستوى الأول/الأساسية في الآخر خالص — جوه كل فلتر كمان.
@@ -96,15 +99,15 @@ export default function ItemPickerModal({
     return [...filtered].sort((a, b) => {
       const rank = levelRank(a) - levelRank(b);
       if (rank !== 0) return rank;
-      return (Number((b as { cost?: number }).cost) || 0) - (Number((a as { cost?: number }).cost) || 0);
+      return (
+        (Number((b as { cost?: number }).cost) || 0) - (Number((a as { cost?: number }).cost) || 0)
+      );
     });
   }, [items, category]);
 
   const selectedCount = selectedIds.length;
   const footerLabel =
-    mode === "multi"
-      ? `تم — ${arabic(selectedCount)} من ${arabic(max)} معدات`
-      : "تم";
+    mode === "multi" ? `تم — ${arabic(selectedCount)} من ${arabic(max)} معدات` : "تم";
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>

@@ -127,9 +127,9 @@ export const fetchHokFeed = createAsyncThunk(
   // بإصدار: بصمة الجدول الأول، وتنزيل بس لو اتغيّر، واستبدال كامل — التحديث
   // اللي الأدمن يشيله مايفضلش على الجهاز.
   async (_lastSync: string | null = null, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
-      "hokFeed"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+    )["hokFeed"];
     const load = await loadVersionedDataset<HokFeedItem>({
       table: "hok_feed",
       select: "*",

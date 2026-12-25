@@ -13,7 +13,14 @@
 //   الستور الأساسي، وبيعرض «تم الاتصال» ثانيتين ونص وبعدها بيختفي.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Animated,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
@@ -116,7 +123,11 @@ export default function ConnectionPill() {
   const isAlert = state === "offline" || state === "server";
   const backgroundColor =
     state === "connected" ? theme.success : isAlert ? theme.error : theme.card;
-  const contentColor = isAlert ? theme.onError : state === "connected" ? theme.onSuccess : theme.textPrimary;
+  const contentColor = isAlert
+    ? theme.onError
+    : state === "connected"
+      ? theme.onSuccess
+      : theme.textPrimary;
   const label =
     state === "offline"
       ? "لا يوجد اتصال"

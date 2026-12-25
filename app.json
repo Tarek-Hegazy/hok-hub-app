@@ -25,9 +25,7 @@
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "versionCode": 7,
-      "blockedPermissions": [
-        "android.permission.CAMERA"
-      ]
+      "blockedPermissions": ["android.permission.CAMERA"]
     },
     "web": {
       "favicon": "./assets/logo.png",
@@ -50,14 +48,8 @@
         {
           "supportsRTL": false,
           "supportedLocales": {
-            "ios": [
-              "en",
-              "ar"
-            ],
-            "android": [
-              "en",
-              "ar"
-            ]
+            "ios": ["en", "ar"],
+            "android": ["en", "ar"]
           }
         }
       ],
@@ -78,15 +70,9 @@
           "supportsRtl": false
         }
       ],
-      [
-        "./plugins/withNavigationBarTheme"
-      ],
-      [
-        "./plugins/withArmOnlyAbis"
-      ],
-      [
-        "./plugins/withDarkWindowBackground"
-      ],
+      ["./plugins/withNavigationBarTheme"],
+      ["./plugins/withArmOnlyAbis"],
+      ["./plugins/withDarkWindowBackground"],
       [
         "expo-splash-screen",
         {

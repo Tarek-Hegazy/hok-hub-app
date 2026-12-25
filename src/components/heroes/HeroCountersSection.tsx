@@ -20,11 +20,7 @@ interface Props {
   allHeroes: Hero[];
 }
 
-export default function HeroCountersSection({
-  hero,
-  partnerHeroIds,
-  allHeroes,
-}: Props) {
+export default function HeroCountersSection({ hero, partnerHeroIds, allHeroes }: Props) {
   const { theme } = useTheme();
   const navigation = useNavigation<AppNavigationProp>();
 

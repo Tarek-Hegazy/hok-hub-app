@@ -118,7 +118,7 @@ export default function HeroDetailScreen() {
             itemIds: row.item_ids || [],
             spellId: row.spell_id || null,
             arcanas: (row.arcana || []).map((a: any) => ({ arcanaId: a.id, count: a.count })),
-          }))
+          })),
         );
       });
     return () => {
@@ -171,7 +171,6 @@ export default function HeroDetailScreen() {
       alive = false;
     };
   }, []);
-
 
   const [videoModal, setVideoModal] = useState<{
     visible: boolean;

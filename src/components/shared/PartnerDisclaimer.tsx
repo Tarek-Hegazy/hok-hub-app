@@ -73,5 +73,11 @@ const createStyles = (theme: ThemeColors) =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    textCompact: { fontFamily: APP_FONT.regular, fontSize: 9.5, lineHeight: 13, flex: 1, textAlign: "right" },
+    textCompact: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9.5,
+      lineHeight: 13,
+      flex: 1,
+      textAlign: "right",
+    },
   });

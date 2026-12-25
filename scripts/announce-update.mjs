@@ -44,7 +44,7 @@ for (let i = 0; i < args.length; i += 1) {
   if (!arg.startsWith("--")) continue;
   const key = arg.slice(2);
   const next = args[i + 1];
-  const value = next && !next.startsWith("--") ? (i += 1, next) : "true";
+  const value = next && !next.startsWith("--") ? ((i += 1), next) : "true";
   if (key === "point") flags.point.push(value);
   else flags[key] = value;
 }
@@ -55,7 +55,7 @@ const points = flags.point.map((point) => point.trim()).filter(Boolean);
 
 if (!version || !title) {
   console.error(
-    "الاستخدام: node scripts/announce-update.mjs --version 1.4.0 --title \"عنوان الإشعار\" --point \"نقطة\" [--point \"نقطة تانية\"] [--resend]",
+    'الاستخدام: node scripts/announce-update.mjs --version 1.4.0 --title "عنوان الإشعار" --point "نقطة" [--point "نقطة تانية"] [--resend]',
   );
   process.exit(1);
 }
@@ -96,7 +96,9 @@ if (!response.ok) {
 }
 
 if (parsed?.skipped === "already_sent") {
-  console.log(`الإصدار ${version} اتبعت قبل كدا — مفيش إشعار جديد. لو عايز تبعته تاني زوّد --resend.`);
+  console.log(
+    `الإصدار ${version} اتبعت قبل كدا — مفيش إشعار جديد. لو عايز تبعته تاني زوّد --resend.`,
+  );
 } else {
   console.log(
     `تم: الإصدار ${version} — أجهزة ${parsed?.devices ?? 0}، وصل ${parsed?.sent ?? 0}، فشل ${parsed?.failed ?? 0}.`,

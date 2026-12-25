@@ -41,9 +41,10 @@ export function useLatestAppUpdate(): AppUpdate | null {
 
   useEffect(() => {
     let active = true;
-    if (memory) return () => {
-      active = false;
-    };
+    if (memory)
+      return () => {
+        active = false;
+      };
 
     (async () => {
       // الكاش الأول عشان البلوك يبان فورًا في الفتحة التانية.

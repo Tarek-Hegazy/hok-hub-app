@@ -44,9 +44,9 @@ export const fetchSpells = createAsyncThunk(
   "spells/fetchSpells",
   // الإصدار: بنسأل عن بصمة الداتاسة الأول، وبننزّل بس لو اتغيّرت.
   async (_lastSyncTimestamp: string | null, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
-      "spells"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+    )["spells"];
     const load = await loadVersionedDataset<Spell>({
       table: "spells",
       select: "*",

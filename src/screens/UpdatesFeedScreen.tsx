@@ -964,7 +964,8 @@ export default function UpdatesFeedScreen() {
   // مقفولة بتتفتح وتتقفل بالضغط. المفتاح = رقم الموسم أو اسمه.
   const [openSeasons, setOpenSeasons] = useState<Record<string, boolean>>({});
   const allRows = useMemo(
-    () => normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
+    () =>
+      normalizeHokFeedItems(feedState?.data).filter((item) => item.feed_type !== "homepage_posts"),
     [feedState?.data],
   );
   const data = useMemo(() => {

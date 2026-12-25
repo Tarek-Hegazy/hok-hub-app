@@ -21,7 +21,6 @@ module.exports = function (api) {
       // الإضافة الموجودة بالفعل
       "react-native-worklets/plugin",
 
-
       // --- الإضافة الجديدة الخاصة بملف .env ---
       [
         "module:react-native-dotenv",

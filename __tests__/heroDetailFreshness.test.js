@@ -15,15 +15,13 @@ describe("isHeroDetailStale", () => {
   test("نسخة مخزنة من غير بصمة: قديمة مهما كان الصف", () => {
     const oldCache = { id: "312", combo: [], builds: [] };
     expect(isHeroDetailStale(oldCache, { updated_at: "2026-12-22T11:10:29Z" })).toBe(true);
-    expect(isHeroDetailStale({ ...oldCache, updated_at: "" }, { updated_at: "2026-12-22T11:10:29Z" })).toBe(
-      true,
-    );
+    expect(
+      isHeroDetailStale({ ...oldCache, updated_at: "" }, { updated_at: "2026-12-22T11:10:29Z" }),
+    ).toBe(true);
   });
 
   test("البطل مش في القايمة المحلية: بنجيب نسخته", () => {
-    expect(
-      isHeroDetailStale({ updated_at: "2026-12-22T11:00:35Z" }, undefined),
-    ).toBe(true);
+    expect(isHeroDetailStale({ updated_at: "2026-12-22T11:00:35Z" }, undefined)).toBe(true);
   });
 
   test("بصمة أقدم من السيرفر: قديمة", () => {

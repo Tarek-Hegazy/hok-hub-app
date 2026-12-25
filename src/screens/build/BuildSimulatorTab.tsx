@@ -129,9 +129,10 @@ export default function BuildSimulatorTab({
   const [, setDraft] = useState<BuildItem[]>([]);
   // ستات البطل الأساسية: بتتقرا لصاحب البطل المختار بس (صف واحد)، من غير ما
   // نوسّع كويري قايمة الأبطال المشترك. الحالة صريحة: بيحمل / موجودة / مفيش.
-  const [statsState, setStatsState] = useState<{ loading: boolean; result: HeroStatsResult | null }>(
-    { loading: false, result: null },
-  );
+  const [statsState, setStatsState] = useState<{
+    loading: boolean;
+    result: HeroStatsResult | null;
+  }>({ loading: false, result: null });
 
   useEffect(() => {
     if (heroes.length === 0 && heroStatus === "idle") void dispatch(fetchHeroes(null));
@@ -166,7 +167,8 @@ export default function BuildSimulatorTab({
   }, [hero]);
 
   const heroRows = useMemo(
-    () => (statsState.result?.state === "ok" ? applyItemsToHero(statsState.result.stats, build) : []),
+    () =>
+      statsState.result?.state === "ok" ? applyItemsToHero(statsState.result.stats, build) : [],
     [statsState.result, build],
   );
 
@@ -252,98 +254,97 @@ export default function BuildSimulatorTab({
   // كارت البطل بره السكرول: بيفضل مثبّت فوق وانت بتنزل في المعدات
   // والستات، فمش بتوه عن البطل اللي بتظبط بيلده.
   const heroCard = card(
-
-          <>
-            <TouchableOpacity
-              onPress={() => {
-                setSearch("");
-                setHeroPicker(true);
+    <>
+      <TouchableOpacity
+        onPress={() => {
+          setSearch("");
+          setHeroPicker(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={hero ? "تغيير البطل" : "اختار البطل"}
+        style={{ flexDirection: "row-reverse", alignItems: "center", gap: SPACING.md }}
+      >
+        {hero ? (
+          <ImageWithFallback
+            uri={hero.image_url}
+            style={{ width: 52, height: 52, borderRadius: RADIUS.md }}
+          />
+        ) : (
+          <View
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: RADIUS.md,
+              borderWidth: BORDER.control,
+              borderStyle: "dashed",
+              borderColor: theme.primary + "A6",
+              backgroundColor: theme.primary + "14",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="person-outline" size={22} color={theme.primary} />
+          </View>
+        )}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text
+            style={{
+              color: theme.textMuted,
+              fontFamily: APP_FONT.regular,
+              fontSize: TYPE.caption,
+              textAlign: "right",
+              writingDirection: "rtl",
+            }}
+          >
+            البطل
+          </Text>
+          {hero ? (
+            <HeroName
+              hero={hero}
+              numberOfLines={1}
+              style={{
+                color: theme.textPrimary,
+                fontFamily: APP_FONT.bold,
+                fontSize: TYPE.body + 1,
+                textAlign: "right",
+                writingDirection: "rtl",
               }}
-              accessibilityRole="button"
-              accessibilityLabel={hero ? "تغيير البطل" : "اختار البطل"}
-              style={{ flexDirection: "row-reverse", alignItems: "center", gap: SPACING.md }}
+              enStyle={{ fontSize: 11 }}
+            />
+          ) : (
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{
+                color: theme.textSecondary,
+                fontFamily: APP_FONT.bold,
+                fontSize: TYPE.body + 1,
+                textAlign: "right",
+                writingDirection: "rtl",
+              }}
             >
-              {hero ? (
-                <ImageWithFallback
-                  uri={hero.image_url}
-                  style={{ width: 52, height: 52, borderRadius: RADIUS.md }}
-                />
-              ) : (
-                <View
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: RADIUS.md,
-                    borderWidth: BORDER.control,
-                    borderStyle: "dashed",
-                    borderColor: theme.primary + "A6",
-                    backgroundColor: theme.primary + "14",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Ionicons name="person-outline" size={22} color={theme.primary} />
-                </View>
-              )}
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text
-                  style={{
-                    color: theme.textMuted,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: TYPE.caption,
-                    textAlign: "right",
-                    writingDirection: "rtl",
-                  }}
-                >
-                  البطل
-                </Text>
-                {hero ? (
-                  <HeroName
-                    hero={hero}
-                    numberOfLines={1}
-                    style={{
-                      color: theme.textPrimary,
-                      fontFamily: APP_FONT.bold,
-                      fontSize: TYPE.body + 1,
-                      textAlign: "right",
-                      writingDirection: "rtl",
-                    }}
-                    enStyle={{ fontSize: 11 }}
-                  />
-                ) : (
-                  <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={{
-                      color: theme.textSecondary,
-                      fontFamily: APP_FONT.bold,
-                      fontSize: TYPE.body + 1,
-                      textAlign: "right",
-                      writingDirection: "rtl",
-                    }}
-                  >
-                    اختار البطل
-                  </Text>
-                )}
-                {hero ? (
-                  <Text
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={{
-                      color: theme.textMuted,
-                      fontFamily: APP_FONT.regular,
-                      fontSize: TYPE.caption + 1,
-                      textAlign: "right",
-                      writingDirection: "rtl",
-                    }}
-                  >
-                    {heroRole(hero)}
-                  </Text>
-                ) : null}
-              </View>
-            </TouchableOpacity>
-          </>,
-        );
+              اختار البطل
+            </Text>
+          )}
+          {hero ? (
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{
+                color: theme.textMuted,
+                fontFamily: APP_FONT.regular,
+                fontSize: TYPE.caption + 1,
+                textAlign: "right",
+                writingDirection: "rtl",
+              }}
+            >
+              {heroRole(hero)}
+            </Text>
+          ) : null}
+        </View>
+      </TouchableOpacity>
+    </>,
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -361,7 +362,13 @@ export default function BuildSimulatorTab({
         {/* ٢. المعدات */}
         {card(
           <>
-            <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
+            <View
+              style={{
+                flexDirection: "row-reverse",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
               {sectionTitle("المعدات")}
               <Text
                 style={{
@@ -403,7 +410,10 @@ export default function BuildSimulatorTab({
                 >
                   {item ? (
                     <>
-                      <ImageWithFallback uri={item.image_url} style={{ width: "100%", height: "100%" }} />
+                      <ImageWithFallback
+                        uri={item.image_url}
+                        style={{ width: "100%", height: "100%" }}
+                      />
                       <View
                         style={{
                           position: "absolute",
@@ -432,7 +442,13 @@ export default function BuildSimulatorTab({
         {/* ٣. المجاميع */}
         {card(
           <>
-            <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
+            <View
+              style={{
+                flexDirection: "row-reverse",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
               {sectionTitle("المجموع")}
               <View style={{ alignItems: "flex-start" }}>
                 <Text
@@ -446,7 +462,14 @@ export default function BuildSimulatorTab({
                 >
                   إجمالي الذهب
                 </Text>
-                <Text style={{ color: theme.primary, fontFamily: APP_FONT.bold, fontSize: TYPE.section, writingDirection: "ltr" }}>
+                <Text
+                  style={{
+                    color: theme.primary,
+                    fontFamily: APP_FONT.bold,
+                    fontSize: TYPE.section,
+                    writingDirection: "ltr",
+                  }}
+                >
                   {filled ? String(totals.cost) : "—"}
                 </Text>
               </View>
@@ -555,7 +578,13 @@ export default function BuildSimulatorTab({
                       gap: 3,
                     }}
                   >
-                    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm }}>
+                    <View
+                      style={{
+                        flexDirection: "row-reverse",
+                        alignItems: "center",
+                        gap: SPACING.sm,
+                      }}
+                    >
                       <ImageWithFallback
                         uri={item.image_url}
                         style={{ width: 34, height: 34, borderRadius: RADIUS.sm }}
@@ -664,9 +693,15 @@ export default function BuildSimulatorTab({
                     borderBottomColor: theme.border,
                   }}
                 >
-                  <Text style={[styles.colLabel, { flex: 1.6, color: theme.textMuted }]}>الستات</Text>
-                  <Text style={[styles.colLabel, { flex: 1, color: theme.textMuted }]}>الأساسي</Text>
-                  <Text style={[styles.colLabel, { flex: 1.2, color: theme.textMuted }]}>بالمعدات</Text>
+                  <Text style={[styles.colLabel, { flex: 1.6, color: theme.textMuted }]}>
+                    الستات
+                  </Text>
+                  <Text style={[styles.colLabel, { flex: 1, color: theme.textMuted }]}>
+                    الأساسي
+                  </Text>
+                  <Text style={[styles.colLabel, { flex: 1.2, color: theme.textMuted }]}>
+                    بالمعدات
+                  </Text>
                 </View>
                 {heroRows.map((row) => (
                   <View
@@ -689,7 +724,9 @@ export default function BuildSimulatorTab({
                           writingDirection: "rtl",
                         }}
                       >
-                        {row.key === "resource" && statsState.result?.state === "ok" && statsState.result.stats.resourceName
+                        {row.key === "resource" &&
+                        statsState.result?.state === "ok" &&
+                        statsState.result.stats.resourceName
                           ? `أقصى ${statsState.result.stats.resourceName}`
                           : row.label}
                       </Text>
@@ -814,7 +851,13 @@ export default function BuildSimulatorTab({
       <Modal visible={heroPicker} animationType="slide" onRequestClose={() => setHeroPicker(false)}>
         <View style={{ flex: 1, backgroundColor: theme.background }}>
           <CustomHeader title="اختار البطل" canGoBack onBack={() => setHeroPicker(false)} />
-          <View style={{ paddingHorizontal: SCREEN_PADDING, paddingTop: SPACING.sm, paddingBottom: SPACING.xs }}>
+          <View
+            style={{
+              paddingHorizontal: SCREEN_PADDING,
+              paddingTop: SPACING.sm,
+              paddingBottom: SPACING.xs,
+            }}
+          >
             <View
               style={{
                 flexDirection: "row-reverse",

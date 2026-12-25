@@ -78,9 +78,7 @@ export function primeNotificationTap(): void {
   readStarted = (async () => {
     try {
       const response = (await notificationsModule?.getLastNotificationResponseAsync?.()) as
-        | NotificationResponseLike
-        | null
-        | undefined;
+        NotificationResponseLike | null | undefined;
       if (!response) return null;
       const identifier = response.notification?.request?.identifier;
       if (await alreadyHandled(identifier)) return null;
@@ -139,8 +137,7 @@ export async function resolveNotificationDestination(
   const target = tap.target;
   if (!target) return { target: null };
 
-  const teamId =
-    target.route === "TeamDetail" ? String(tap.params?.teamId ?? "").trim() : "";
+  const teamId = target.route === "TeamDetail" ? String(tap.params?.teamId ?? "").trim() : "";
 
   if (teamId) {
     if (userId) {
@@ -160,11 +157,7 @@ export async function resolveNotificationDestination(
         };
       }
     }
-    const { data: team } = await supabase
-      .from("teams")
-      .select("id")
-      .eq("id", teamId)
-      .maybeSingle();
+    const { data: team } = await supabase.from("teams").select("id").eq("id", teamId).maybeSingle();
     if (!team) {
       return {
         target: { kind: "tab", route: "الفرق" },

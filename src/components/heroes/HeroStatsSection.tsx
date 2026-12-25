@@ -23,7 +23,10 @@ interface Props {
 }
 
 /** أيقونة ولون لكل عائلة سمة — كلهم من توكنات الثيم، فاللايت بيشتغل لوحده. */
-function statLook(theme: ThemeColors, key: string): { icon: keyof typeof Ionicons.glyphMap; color: string } {
+function statLook(
+  theme: ThemeColors,
+  key: string,
+): { icon: keyof typeof Ionicons.glyphMap; color: string } {
   switch (key) {
     case "maxHp":
       return { icon: "heart-outline", color: theme.success };

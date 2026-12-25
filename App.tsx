@@ -95,10 +95,7 @@ import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
 import UpdatePill from "./src/components/shared/UpdatePill";
 import FirstRunPreload from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
-import {
-  onInitialNavigationSettled,
-  primeNotificationTap,
-} from "./src/lib/pendingNotificationTap";
+import { onInitialNavigationSettled, primeNotificationTap } from "./src/lib/pendingNotificationTap";
 
 // إشعار فتح التطبيق بيتقرا هنا، قبل أي رسم: ده اللي بيمنع إن الهوم يظهر
 // والتنقل يحصل بعده بثانيتين.
@@ -252,8 +249,6 @@ function RealtimeManager() {
           )
           .subscribe(),
       );
-
-
     };
 
     setupRealtime();

@@ -70,9 +70,9 @@ export const fetchCarousel = createAsyncThunk(
   // بإصدار: بنسأل عن بصمة الشرائح الأول، وبننزّل بس لو اتغيّرت. الاستبدال
   // كامل، فالشريحة اللي الأدمن قفلها أو شالها بتختفي من الجهاز.
   async (_lastSync: string | null, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>)[
-      "carousel"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+    )["carousel"];
     const load = await loadVersionedDataset<CarouselItem>({
       table: "carousel_items",
       select: "*",

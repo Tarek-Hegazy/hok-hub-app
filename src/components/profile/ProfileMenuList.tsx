@@ -55,7 +55,9 @@ export default function ProfileMenuList({ theme }: Props) {
   // التاب بيظهر حسب نوع الحساب الفعلي من الداتابيز: أي نوع إداري (أدمن، مشرف،
   // صانع محتوى، ستريمر، صاحب متجر) بيشوف لوحته، والمستخدم العادي مايشوفهاش.
   // ولو النوع لسه ماوصلش، بنمشي على الصلاحيات.
-  const typeKey = String(accountType ?? "").trim().toUpperCase();
+  const typeKey = String(accountType ?? "")
+    .trim()
+    .toUpperCase();
   const isStaffAccount = typeKey !== "" && typeKey !== "USER" && typeKey !== "GUEST";
   const showAdminPanel = isStaffAccount || hasAnyAdminCard(permissionMap);
   const strings = useUiStrings(PROFILE_STRINGS);

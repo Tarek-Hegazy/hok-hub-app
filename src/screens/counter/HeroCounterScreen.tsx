@@ -234,7 +234,7 @@ export default function HeroCounterScreen() {
     const basis = isPlaceholder(detail?.basis) ? "" : (detail?.basis ?? "");
     const mechanism =
       detail?.mechanism && detail.mechanism !== "source_only"
-        ? MECHANISM_LABELS[detail.mechanism] ?? ""
+        ? (MECHANISM_LABELS[detail.mechanism] ?? "")
         : "";
     // لو مفيش أي حاجة زيادة على السطر المختصر، الصف مايتفتحش أصلاً: مفيش سهم
     // ولا «اضغط للمزيد» — عشان ما نوعدش بمحتوى مش موجود.

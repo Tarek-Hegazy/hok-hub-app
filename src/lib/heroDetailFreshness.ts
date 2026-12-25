@@ -9,9 +9,12 @@
 // القاعدة: أي نسخة تفاصيل من غير `updated_at` (أو من غير صف مقابل في القايمة)
 // بتتعامل على إنها قديمة وبتتعاد — مفيش اعتماد على مقارنة لوحدها.
 
-export type HeroFreshnessFields = {
-  updated_at?: unknown;
-} | null | undefined;
+export type HeroFreshnessFields =
+  | {
+      updated_at?: unknown;
+    }
+  | null
+  | undefined;
 
 const stampOf = (value: HeroFreshnessFields): string => {
   if (!value) return "";

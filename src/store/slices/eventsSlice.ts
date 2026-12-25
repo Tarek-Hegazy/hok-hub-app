@@ -31,9 +31,9 @@ export const fetchActiveEvents = createAsyncThunk(
   "events/fetchActive",
   // بإصدار: بصمة الأحداث المفعلة، وتنزيل بس لو اتغيّرت، واستبدال كامل.
   async (_: void, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; activeEvents: unknown[] }>)[
-      "events"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; activeEvents: unknown[] }>
+    )["events"];
     const load = await loadVersionedDataset<AppEvent>({
       table: "app_promotions",
       select: "*",

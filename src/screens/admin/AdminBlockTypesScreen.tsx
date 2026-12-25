@@ -141,5 +141,10 @@ const createStyles = (theme: ThemeColors) =>
     rowText: { flex: 1, alignItems: "flex-end", gap: 2 },
     typeName: { ...TYPOGRAPHY.body, color: theme.textPrimary },
     typeKey: { ...TYPOGRAPHY.caption, color: theme.textMuted },
-    error: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "center", marginTop: SPACING.md },
+    error: {
+      ...TYPOGRAPHY.caption,
+      color: theme.error,
+      textAlign: "center",
+      marginTop: SPACING.md,
+    },
   });

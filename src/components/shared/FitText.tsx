@@ -1,7 +1,14 @@
 // src/components/shared/FitText.tsx
 
 import React, { useState } from "react";
-import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
 
 interface Props {
   /** نص الليبل — بيتعرض في سطر واحد دايمًا. */
@@ -38,9 +45,7 @@ export default function FitText({
   const [naturalWidth, setNaturalWidth] = useState(0);
 
   const scale =
-    boxWidth > 0 && naturalWidth > boxWidth
-      ? Math.max(minScale, boxWidth / naturalWidth)
-      : 1;
+    boxWidth > 0 && naturalWidth > boxWidth ? Math.max(minScale, boxWidth / naturalWidth) : 1;
   const fitted =
     scale < 1
       ? {
@@ -53,11 +58,7 @@ export default function FitText({
 
   return (
     <View
-      style={[
-        fill ? styles.fill : null,
-        styles.clip,
-        containerStyle,
-      ]}
+      style={[fill ? styles.fill : null, styles.clip, containerStyle]}
       onLayout={(event) => setBoxWidth(Math.floor(event.nativeEvent.layout.width))}
     >
       {/* نسخة مخفية بنفس الستايل بتقيس عرض النص الطبيعي قبل أي تصغير. */}

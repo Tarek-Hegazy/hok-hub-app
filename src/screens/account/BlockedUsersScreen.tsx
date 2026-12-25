@@ -3,7 +3,14 @@
 // متاحة للمستخدم المسجل بس، لأنها جوه الإعدادات أصلاً.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
@@ -58,8 +65,8 @@ export default function BlockedUsersScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.hint}>
-          المحظور مبيظهرش عندك منشوراته ولا رسايله في شات الفريق، وميقدرش يبعتلك رسالة خاصة أو
-          ينضم لفريق إنت مديره. تقدر ترجّعه في أي وقت من هنا.
+          المحظور مبيظهرش عندك منشوراته ولا رسايله في شات الفريق، وميقدرش يبعتلك رسالة خاصة أو ينضم
+          لفريق إنت مديره. تقدر ترجّعه في أي وقت من هنا.
         </Text>
 
         {loading ? (
@@ -125,8 +132,18 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: SPACING.sm,
     },
     rowInfo: { flex: 1, gap: 2 },
-    name: { fontFamily: APP_FONT.bold, fontSize: TYPE.sub, color: theme.textPrimary, textAlign: "right" },
-    meta: { fontFamily: APP_FONT.regular, fontSize: TYPE.label, color: theme.textSecondary, textAlign: "right" },
+    name: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.sub,
+      color: theme.textPrimary,
+      textAlign: "right",
+    },
+    meta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+    },
     unblockButton: {
       minHeight: 36,
       paddingHorizontal: SPACING.md,

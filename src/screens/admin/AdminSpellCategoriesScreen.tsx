@@ -113,17 +113,13 @@ export default function AdminSpellCategoriesScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refresh}
-              tintColor={theme.primary}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.primary} />
           }
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.intro}>
-            اختار تصنيف كل تعويذة — شاشة التعويذات بتتقسم مجموعات على الأساس ده، والتغيير بيظهر
-            من غير تحديث للتطبيق.
+            اختار تصنيف كل تعويذة — شاشة التعويذات بتتقسم مجموعات على الأساس ده، والتغيير بيظهر من
+            غير تحديث للتطبيق.
           </Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {rows.map((row) => (
@@ -149,11 +145,7 @@ export default function AdminSpellCategoriesScreen() {
                       accessibilityLabel={`${row.name?.ar ?? "تعويذة"} — ${category.label}`}
                     >
                       {active ? (
-                        <Ionicons
-                          name="checkmark"
-                          size={13}
-                          color={theme.onSelectedFill}
-                        />
+                        <Ionicons name="checkmark" size={13} color={theme.onSelectedFill} />
                       ) : null}
                       <Text style={[styles.chipText, active && styles.chipTextActive]}>
                         {category.label}

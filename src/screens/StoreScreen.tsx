@@ -242,7 +242,12 @@ const createStyles = (theme: ThemeColors) =>
       padding: 12,
       gap: 4,
     },
-    infoTitle: { fontFamily: APP_FONT.bold, fontSize: 12.5, color: theme.textPrimary, textAlign: "right" },
+    infoTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 12.5,
+      color: theme.textPrimary,
+      textAlign: "right",
+    },
     infoLine: {
       fontFamily: APP_FONT.regular,
       fontSize: 11.5,

@@ -46,12 +46,7 @@ const groups = [
     "webp",
     ["heroes", "items", "emblems", "spells", "codes"],
   ],
-  [
-    "assets/cards",
-    "src/assets/images/cards",
-    "jpg",
-    ["tier", "compare", "season"],
-  ],
+  ["assets/cards", "src/assets/images/cards", "jpg", ["tier", "compare", "season"]],
   ["assets/icons", "src/assets/images/icons", "webp", ["flash", "home", "charge", "events"]],
   [
     "assets/carousel",

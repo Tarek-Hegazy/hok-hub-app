@@ -8,11 +8,7 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SITE_ORIGIN } from "../config/site";
-import {
-  BUNDLED_GUIDE,
-  GuideContent,
-  normalizeGuideContent,
-} from "../lib/guideContent";
+import { BUNDLED_GUIDE, GuideContent, normalizeGuideContent } from "../lib/guideContent";
 
 const CACHE_KEY = "hokhub:guide-content:v3";
 const URL = `${SITE_ORIGIN}/data/guides/guide.json`;

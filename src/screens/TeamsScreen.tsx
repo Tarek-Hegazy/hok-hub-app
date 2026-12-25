@@ -447,7 +447,10 @@ export default function TeamsScreen() {
             فالسكلتون بقى على هندسة الشاشة النهائية بالظبط.
             البادج العايم نزل تحت الهيدر بدل ما يبقى جوه شريط الحالة. */}
         <PageHeader title="الفرق" />
-        <LoadingSkeleton label="جاري تحميل الفرق..." badgeTopOffset={insets.top + HEADER.height + 8}>
+        <LoadingSkeleton
+          label="جاري تحميل الفرق..."
+          badgeTopOffset={insets.top + HEADER.height + 8}
+        >
           <TeamsSkeleton count={skeletonCounts.teams} />
         </LoadingSkeleton>
       </ScreenContainer>
@@ -611,9 +614,7 @@ export default function TeamsScreen() {
                 </View>
                 <RolesRow
                   roles={
-                    item.needed_roles.length
-                      ? item.needed_roles
-                      : TEAM_ROLES.map((r) => r.key)
+                    item.needed_roles.length ? item.needed_roles : TEAM_ROLES.map((r) => r.key)
                   }
                   want={item.needed_roles.length > 0}
                   labelOf={roleLabel}
@@ -1202,7 +1203,10 @@ const createStyles = (theme: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    tabButtonActive: { backgroundColor: theme.selectedFill + "24", borderColor: theme.primary + "80" },
+    tabButtonActive: {
+      backgroundColor: theme.selectedFill + "24",
+      borderColor: theme.primary + "80",
+    },
     tabText: { fontSize: TYPE.body, fontFamily: APP_FONT.semibold, color: theme.textSecondary },
     tabTextActive: { color: theme.primary },
     editIcon: {
@@ -1249,7 +1253,6 @@ const createStyles = (theme: ThemeColors) =>
     leaderLabel: { fontSize: TYPE.caption, fontFamily: APP_FONT.semibold, color: theme.textMuted },
     footMine: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
   });
-
 
 /**
  * صف شارات الأدوار: كل الشارات في سطر واحد، والنص جواها بيصغّر (FitText)

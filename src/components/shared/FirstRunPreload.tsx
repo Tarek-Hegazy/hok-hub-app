@@ -115,7 +115,9 @@ const PRELOAD_STEPS: PreloadStep[] = [
     id: "images:equipment",
     label: "المعدات — صور",
     run: async (_dispatch, onProgress) => {
-      await prefetchImageSection("equipment", (done, total) => onProgress(total ? done / total : 1));
+      await prefetchImageSection("equipment", (done, total) =>
+        onProgress(total ? done / total : 1),
+      );
     },
   },
   {
@@ -409,7 +411,6 @@ export default function FirstRunPreload() {
 
   const total = PRELOAD_STEPS.length;
   const progress = Math.min(1, (completed + (phase === "running" ? stepFraction : 0)) / total);
-
 
   return (
     <Animated.View style={[styles.overlay, { opacity: fade }]} pointerEvents="auto">

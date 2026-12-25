@@ -81,8 +81,7 @@ export default function TierListScreen() {
         tier,
         list: heroes.filter(
           (h) =>
-            (h.tier || "").toUpperCase() === tier &&
-            (lane === "الكل" || laneOf(h).includes(lane)),
+            (h.tier || "").toUpperCase() === tier && (lane === "الكل" || laneOf(h).includes(lane)),
         ),
       }))
         .filter((entry) => entry.list.length > 0)
@@ -107,12 +106,9 @@ export default function TierListScreen() {
       onContentSizeChange={(_width, height) => setContentH(height)}
       onScroll={(event) => {
         const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-        const nearBottom =
-          contentOffset.y + layoutMeasurement.height >= contentSize.height - 400;
+        const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 400;
         if (nearBottom) {
-          setVisibleTiers((count) =>
-            count < tiersWithHeroes.length ? count + 1 : count,
-          );
+          setVisibleTiers((count) => (count < tiersWithHeroes.length ? count + 1 : count));
         }
       }}
     >
@@ -335,11 +331,22 @@ const createStyles = (theme: ThemeColors) =>
       transform: [{ translateY: 2.375 }],
     },
     rowCompact: { padding: 0, alignItems: "stretch" },
-    badgeCompact: { width: 26, alignSelf: "stretch", borderTopLeftRadius: RADIUS.card, borderBottomLeftRadius: RADIUS.card },
+    badgeCompact: {
+      width: 26,
+      alignSelf: "stretch",
+      borderTopLeftRadius: RADIUS.card,
+      borderBottomLeftRadius: RADIUS.card,
+    },
     badgeTextCompact: { fontSize: 13, lineHeight: 15 },
     stripScroll: { flex: 1 },
     // الشريط الأفقي بيتسحب ناحية الشمال (اتجاه طبيعي) بدل ما يتسحب بالعكس.
-    strip: { flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 10, paddingVertical: 10 },
+    strip: {
+      flexDirection: "row",
+      gap: 8,
+      alignItems: "center",
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+    },
     heroStrip: { width: 46, alignItems: "center" },
     imgStrip: { width: 42, height: 42, borderRadius: RADIUS.md },
     nameEn: { fontSize: 8.5 },

@@ -37,12 +37,7 @@ import {
   resolveNotificationDestination,
 } from "../lib/pendingNotificationTap";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  clearLastRoute,
-  consumeWarmReload,
-  readLastRoute,
-  saveLastRoute,
-} from "../lib/lastRoute";
+import { clearLastRoute, consumeWarmReload, readLastRoute, saveLastRoute } from "../lib/lastRoute";
 import { FIRST_RUN_DONE_KEY } from "../components/shared/FirstRunPreload";
 import SplashScreen from "../screens/SplashScreen";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
@@ -80,7 +75,12 @@ const createBannedStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
     },
     title: { fontSize: 24, fontFamily: APP_FONT.bold, color: theme.error },
-    text: { fontFamily: APP_FONT.regular, fontSize: 16, color: theme.textSecondary, textAlign: "center" },
+    text: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 16,
+      color: theme.textSecondary,
+      textAlign: "center",
+    },
     button: {
       backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.md,
@@ -206,35 +206,33 @@ export default function RootNavigator() {
         // بنأجّل الفحص بره الـcallback: سوبابيز بيمسك قفل جوه onAuthStateChange،
         // وأي نداء للعميل جواه ممكن يعلّق.
         setTimeout(() => {
-        void (async () => {
-          const existing = await supabase.auth
-            .getSession()
-            .then(({ data }: { data: { session: unknown } }) => data?.session ?? null)
-            .catch(() => null);
-          if (existing) return;
-          dispatch(setSession(null));
-          dispatch(clearProfile());
-          // الـNavigationContainer بيمسك الـroute الحالية، فتغيير الـkey لوحده
-          // مابيرجّعش للجذر. بنصفّر الجذر على ستاك الزائر بعد ما الستاك الجديد
-          // يترسم، عشان شاشة الإعدادات تتقفل فورًا والرئيسية تظهر.
-          let tries = 0;
-          const dropToGuest = () => {
-            tries += 1;
-            const names = navigationRef.isReady() ? navigationRef.getRootState()?.routeNames : null;
-            if (names?.includes("GuestApp")) {
-              navigationRef.resetRoot({ index: 0, routes: [{ name: "GuestApp" }] });
-            } else if (tries < 6) {
-              setTimeout(dropToGuest, 80);
-            }
-          };
-          setTimeout(dropToGuest, 40);
-        })();
+          void (async () => {
+            const existing = await supabase.auth
+              .getSession()
+              .then(({ data }: { data: { session: unknown } }) => data?.session ?? null)
+              .catch(() => null);
+            if (existing) return;
+            dispatch(setSession(null));
+            dispatch(clearProfile());
+            // الـNavigationContainer بيمسك الـroute الحالية، فتغيير الـkey لوحده
+            // مابيرجّعش للجذر. بنصفّر الجذر على ستاك الزائر بعد ما الستاك الجديد
+            // يترسم، عشان شاشة الإعدادات تتقفل فورًا والرئيسية تظهر.
+            let tries = 0;
+            const dropToGuest = () => {
+              tries += 1;
+              const names = navigationRef.isReady()
+                ? navigationRef.getRootState()?.routeNames
+                : null;
+              if (names?.includes("GuestApp")) {
+                navigationRef.resetRoot({ index: 0, routes: [{ name: "GuestApp" }] });
+              } else if (tries < 6) {
+                setTimeout(dropToGuest, 80);
+              }
+            };
+            setTimeout(dropToGuest, 40);
+          })();
         }, 0);
-      } else if (
-        event === "SIGNED_IN" ||
-        event === "TOKEN_REFRESHED" ||
-        event === "USER_UPDATED"
-      ) {
+      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
         dispatch(setSession(nextSession ?? null));
       }
     });
@@ -404,12 +402,10 @@ export default function RootNavigator() {
       })),
     });
 
-    void initializePushNotifications(session.user.id, handleNotificationTap).then(
-      (cleanup) => {
-        if (cancelled) cleanup();
-        else unsubscribe = cleanup;
-      },
-    );
+    void initializePushNotifications(session.user.id, handleNotificationTap).then((cleanup) => {
+      if (cancelled) cleanup();
+      else unsubscribe = cleanup;
+    });
     return () => {
       cancelled = true;
       unsubscribe?.();

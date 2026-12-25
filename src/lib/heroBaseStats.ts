@@ -62,9 +62,7 @@ export type HeroBaseStats = {
 };
 
 export type HeroStatsResult =
-  | { state: "ok"; stats: HeroBaseStats }
-  | { state: "no_published" }
-  | { state: "missing" };
+  { state: "ok"; stats: HeroBaseStats } | { state: "no_published" } | { state: "missing" };
 
 /**
  * بيقرا base_stats من غير ما يفترض شكل واحد. بيرجع حالة صريحة بدل null مبهم.
@@ -157,11 +155,7 @@ export function readHeroBaseStats(raw: unknown): HeroStatsResult {
     "hpRegenPer5s",
     "hpRegen",
   ]);
-  push("resourceRegen", "استعادة المورد", [
-    "resource_regen_per_5s",
-    "resourceRegen",
-    "manaRegen",
-  ]);
+  push("resourceRegen", "استعادة المورد", ["resource_regen_per_5s", "resourceRegen", "manaRegen"]);
   push("attackSpeed", "سرعة الهجوم", ["attack_speed_pct", "attackSpeed", "attack_speed"], [], {
     percent: true,
   });

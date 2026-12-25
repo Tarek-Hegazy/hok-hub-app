@@ -90,7 +90,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
       };
       return rank(a) - rank(b);
     };
-    const readFormName = (list: (typeof raw)): string | null => {
+    const readFormName = (list: typeof raw): string | null => {
       for (const skill of list) {
         const value = (skill as { formName?: unknown }).formName;
         if (typeof value === "string" && value.trim()) return value.trim();
@@ -104,7 +104,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
     // إزالة التكرار الحرفي الوحيد المسموح: الكامنة لما تتكرر بنفس الاسم والصورة
     // والوصف في أكتر من هيئة (طلب طارق — أي اختلاف = مهارة حقيقية).
     const seenPassive = new Set<string>();
-    const dedupePassive = (list: (typeof raw)) =>
+    const dedupePassive = (list: typeof raw) =>
       list.filter((skill) => {
         const isPassive = skill.isPassive || skill.skillType === "passive";
         if (!isPassive) return true;
@@ -139,7 +139,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
           return {
             title:
               ordered.length > 1
-                ? fromData ?? titles[position] ?? `الهيئة ${position + 1}`
+                ? (fromData ?? titles[position] ?? `الهيئة ${position + 1}`)
                 : null,
             skills: skillsInForm,
           };
@@ -164,7 +164,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
     }
     if (current.length) chunks.push(current);
 
-    const dataTitle = (chunk: (typeof raw)): string | null => {
+    const dataTitle = (chunk: typeof raw): string | null => {
       const names = chunk
         .filter((skill) => !(skill.isPassive || skill.skillType === "passive"))
         .map((skill) => (skill.name?.ar ?? "").trim())
@@ -180,7 +180,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
     const groups = chunks
       .map((chunk, index) => ({
         title:
-          chunks.length > 1 ? dataTitle(chunk) ?? titles[index] ?? `الهيئة ${index + 1}` : null,
+          chunks.length > 1 ? (dataTitle(chunk) ?? titles[index] ?? `الهيئة ${index + 1}`) : null,
         skills: dedupePassive(chunk).slice().sort(byRank),
       }))
       .filter((group) => group.skills.length > 0);
@@ -198,9 +198,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
   // عشان المسافات الجانبية تفضل صغيرة وماتاكلش سطر كامل.
   const TAB_GAP = 4;
   const tabWidth =
-    rowWidth > 0
-      ? Math.max(44, Math.min(64, Math.floor((rowWidth - 4 * TAB_GAP - 2) / 5)))
-      : 64;
+    rowWidth > 0 ? Math.max(44, Math.min(64, Math.floor((rowWidth - 4 * TAB_GAP - 2) / 5))) : 64;
   const tabPadding = tabWidth >= 62 ? 4 : tabWidth >= 52 ? 2 : 1;
   const skillIconSize = Math.max(38, Math.min(50, tabWidth - 2 * tabPadding - 2));
   const onRowLayout = (event: LayoutChangeEvent) => {
@@ -217,8 +215,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
     for (const season of patchSeasons) {
       const match = season.heroes.find(
         (item) =>
-          String(item.heroId) === String(hero.id) ||
-          (!!heroNameEn && item.nameEn === heroNameEn),
+          String(item.heroId) === String(hero.id) || (!!heroNameEn && item.nameEn === heroNameEn),
       );
       if (!match) continue;
       const filled = attachHeroData(match, hero);
@@ -254,15 +251,13 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
 
   const getSkillLabel = (skill: (typeof normalizedSkills)[number], index: number) => {
     if (skill.isPassive || skill.skillType === "passive") return "\u0643\u0627\u0645\u0646\u0629";
-    if (skill.isUlt || skill.skillType === "ultimate")
-      return "\u0642\u0635\u0648\u0649";
+    if (skill.isUlt || skill.skillType === "ultimate") return "\u0642\u0635\u0648\u0649";
     return `\u0645\u0647\u0627\u0631\u0629 ${skill.skillIndex || index + 1}`;
   };
 
   // تفاصيل المهارة المختارة بتترسم جوه كتلة الهيئة اللي فيها المهارة نفسها،
   // مش آخر الكارت: الوصف كان بينزل تحت كل الصفوف ويطلع برة الشاشة.
   const selectedDetails = (
-    
     <View style={styles.skillDetails}>
       {/* <ImageWithFallback
         uri={selectedSkill.image_url}
@@ -270,9 +265,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
         contentFit="cover"
       /> */}
 
-      <Text style={styles.skillName}>
-        {decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}
-      </Text>
+      <Text style={styles.skillName}>{decodeUnicodeEscapes(selectedSkill.name?.ar, "مهارة")}</Text>
 
       {!!selectedSkill.tags?.length && (
         <View style={styles.tagsContainer}>
@@ -436,7 +429,6 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
             </View>
           );
         })}
-
       </View>
       <ToastAwareModal
         visible={!!videoUri}
@@ -473,14 +465,23 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
                       autoPlay: true,
                       playsInline: true,
                       onError: handleVideoError,
-                      style: { width: "100%", height: "100%", backgroundColor: theme.mediaBackdrop },
+                      style: {
+                        width: "100%",
+                        height: "100%",
+                        backgroundColor: theme.mediaBackdrop,
+                      },
                     }
                   : {
                       src: videoUri,
                       allow: "autoplay; fullscreen; picture-in-picture",
                       allowFullScreen: true,
                       onError: handleVideoError,
-                      style: { width: "100%", height: "100%", border: 0, backgroundColor: theme.mediaBackdrop },
+                      style: {
+                        width: "100%",
+                        height: "100%",
+                        border: 0,
+                        backgroundColor: theme.mediaBackdrop,
+                      },
                     },
               )}
             {isConnected !== false && videoUri && NativeWebView && (
@@ -839,7 +840,12 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 8,
     },
     videoFallbackButtonText: { ...TYPOGRAPHY.caption, color: theme.onPrimaryFill },
-    videoFallbackHint: { ...TYPOGRAPHY.caption, color: theme.onImage, opacity: 0.7, fontSize: 10.5 },
+    videoFallbackHint: {
+      ...TYPOGRAPHY.caption,
+      color: theme.onImage,
+      opacity: 0.7,
+      fontSize: 10.5,
+    },
     videoClose: {
       position: "absolute",
       zIndex: 2,

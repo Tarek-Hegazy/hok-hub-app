@@ -34,7 +34,10 @@ function entriesFor(section: ImageSection): Entry[] {
     carousel?: { data?: AnyRow[] };
     heroes?: {
       data?: AnyRow[];
-      details?: Record<string, { updated_at?: string | null; skills?: { image_url?: string | null }[] }>;
+      details?: Record<
+        string,
+        { updated_at?: string | null; skills?: { image_url?: string | null }[] }
+      >;
     };
     equipment?: { data?: AnyRow[] };
     talents?: { data?: AnyRow[] };

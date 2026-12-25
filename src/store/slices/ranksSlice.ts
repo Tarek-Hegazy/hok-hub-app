@@ -43,9 +43,9 @@ export const fetchRanks = createAsyncThunk(
   // اللي تتقفل أو تتشال بتختفي من الجهاز. لو الشبكة فشلت بنرجع للقايمة
   // الاحتياطية بدل ما نمسح اللي معانا.
   async (_: void, { getState }) => {
-    const current = (getState() as Record<string, { datasetVersion: string | null; items: unknown[] }>)[
-      "ranks"
-    ];
+    const current = (
+      getState() as Record<string, { datasetVersion: string | null; items: unknown[] }>
+    )["ranks"];
     try {
       const load = await loadVersionedDataset<HokRank>({
         table: "hok_ranks",
@@ -57,7 +57,9 @@ export const fetchRanks = createAsyncThunk(
         knownVersion: current?.datasetVersion ?? null,
         knownRows: current?.items.length ?? 0,
         normalize: (rows) =>
-          (rows as unknown as RankRow[]).map(normalizeRank).sort((a, b) => a.tier_order - b.tier_order),
+          (rows as unknown as RankRow[])
+            .map(normalizeRank)
+            .sort((a, b) => a.tier_order - b.tier_order),
       });
       return { items: load.rows, version: load.version, unchanged: load.unchanged };
     } catch {

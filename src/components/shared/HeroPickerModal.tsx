@@ -7,9 +7,16 @@
 // بيتكلم بنفس أسماء المسارات اللي في باقي التطبيق.
 
 import React, { useMemo, useRef, useState } from "react";
-import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 
 import { useTheme } from "../../context/ThemeContext";
 import HeroName from "../heroes/HeroName";
@@ -60,7 +67,10 @@ export default function HeroPickerModal({ visible, heroes, selectedId, onClose, 
             {filters.map((entry) => {
               const value = entry === "الكل" ? null : entry;
               const active = lane === value;
-              const label = entry === "الكل" ? entry : (COUNTER_LANES.find((l) => l.key === entry)?.label ?? entry);
+              const label =
+                entry === "الكل"
+                  ? entry
+                  : (COUNTER_LANES.find((l) => l.key === entry)?.label ?? entry);
               return (
                 <TouchableOpacity
                   key={entry}
@@ -70,7 +80,10 @@ export default function HeroPickerModal({ visible, heroes, selectedId, onClose, 
                   onPress={() => setLane(value)}
                   style={[styles.filterCell, active && styles.filterCellActive]}
                 >
-                  <Text numberOfLines={1} style={[styles.filterText, active && styles.filterTextActive]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.filterText, active && styles.filterTextActive]}
+                  >
                     {label}
                   </Text>
                 </TouchableOpacity>

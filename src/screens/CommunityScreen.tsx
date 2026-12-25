@@ -806,7 +806,9 @@ export default function CommunityScreen({ route }: Props) {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View>
-              {events.filter((event) => !blockedIds.has(event.created_by))[0] ? renderFeatured(events.filter((event) => !blockedIds.has(event.created_by))[0]) : null}
+              {events.filter((event) => !blockedIds.has(event.created_by))[0]
+                ? renderFeatured(events.filter((event) => !blockedIds.has(event.created_by))[0])
+                : null}
               {events.length > 1 && (
                 <View style={styles.sectionHead}>
                   <View style={styles.sectionRule} />
@@ -990,7 +992,14 @@ export default function CommunityScreen({ route }: Props) {
               multiline
               maxLength={100}
             />
-            <Text style={{ fontFamily: APP_FONT.regular, color: theme.textMuted, textAlign: "left", fontSize: TYPE.label }}>
+            <Text
+              style={{
+                fontFamily: APP_FONT.regular,
+                color: theme.textMuted,
+                textAlign: "left",
+                fontSize: TYPE.label,
+              }}
+            >
               {entryText.length}/100
             </Text>
             <Pressable style={styles.saveButton} onPress={() => void submitEntry()} disabled={busy}>

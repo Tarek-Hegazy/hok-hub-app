@@ -85,7 +85,10 @@ export default function HeroGuideScreen() {
 
           <View style={styles.body}>
             {hero.items.map((item, index) => (
-              <View key={`${hero.id}-${index}`} style={[styles.item, index === 0 ? styles.itemFirst : null]}>
+              <View
+                key={`${hero.id}-${index}`}
+                style={[styles.item, index === 0 ? styles.itemFirst : null]}
+              >
                 <View style={styles.itemIcon}>
                   <Ionicons name={iconForLabel(item.label)} size={13} color={theme.primary} />
                 </View>

@@ -51,9 +51,7 @@ function ChangeChip({ kind }: { kind: PatchFieldChange["kind"] }) {
         styles.chip,
         {
           borderColor:
-            kind === "note" || kind === "adjust" || kind === "flat"
-              ? theme.goldBorder
-              : tone.color,
+            kind === "note" || kind === "adjust" || kind === "flat" ? theme.goldBorder : tone.color,
         },
       ]}
     >
@@ -211,8 +209,7 @@ export function PatchGeneralCard({ changes }: { changes: PatchFieldChange[] }) {
   );
 }
 
-export const patchSourceNote =
-  "الأرقام من ملاحظات التحديث الرسمية للعبة · تُترجم وتتحدث مع كل موسم";
+export const patchSourceNote = "الأرقام من ملاحظات التحديث الرسمية للعبة · تُترجم وتتحدث مع كل موسم";
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
