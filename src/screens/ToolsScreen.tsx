@@ -12,7 +12,6 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 
 import { AppNavigationProp } from "../navigation/types";
 import { AppDispatch, RootState } from "../store/store";
@@ -21,7 +20,7 @@ import { fetchEquipment } from "../store/slices/equipmentSlice";
 import { fetchEmblems } from "../store/slices/emblemsSlice";
 import { fetchTalents } from "../store/slices/talentsSlice";
 import { APP_FONT, TYPE } from "../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
+import { RADIUS, SPACING, TAB_BAR_HEIGHT } from "../theme/layout";
 import { ThemeColors } from "../theme/theme";
 import { useTheme } from "../context/ThemeContext";
 import ToolArtMark, { ToolArtKey } from "../components/tools/ToolArtMark";
@@ -108,47 +107,7 @@ export default function ToolsScreen() {
     if (emblems.length === 0) void dispatch(fetchEmblems(null));
   }, [dispatch, heroes.length, equipment.length, talents.length, emblems.length]);
 
-  const heroArt = useMemo(
-    () => heroes.map((hero) => hero.image_url).filter((uri): uri is string => Boolean(uri)),
-    [heroes],
-  );
-  const itemArt = useMemo(
-    () => equipment.map((item) => item.image_url).filter((uri): uri is string => Boolean(uri)),
-    [equipment],
-  );
-  const arcanaArt = useMemo(() => {
-    const talentIcons = talents
-      .filter((talent) => Boolean(talent.arcana_color))
-      .map((talent) => talent.icon_url)
-      .filter((uri): uri is string => Boolean(uri));
-    if (talentIcons.length > 0) return talentIcons;
-    return emblems.map((emblem) => emblem.icon_url).filter((uri): uri is string => Boolean(uri));
-  }, [talents, emblems]);
 
-  /** شكل صورة كل كارت: صفوف من صور حقيقية. */
-  const artFor = (key: string): (string | null | undefined)[][] => {
-    const hero = (index: number) => heroArt[index % Math.max(1, heroArt.length)];
-    const item = (index: number) => itemArt[index % Math.max(1, itemArt.length)];
-    const arcana = (index: number) => arcanaArt[index % Math.max(1, arcanaArt.length)];
-    switch (key) {
-      case "hero":
-        return [[hero(0), hero(1)]];
-      case "team":
-        return [[hero(2), hero(3), hero(4)], [hero(5), hero(6)]];
-      case "versus":
-        return [[hero(7), hero(8), hero(9)], [hero(10), hero(11), hero(12)]];
-      case "equip":
-        return [[item(6), item(7)], [item(8), item(9)]];
-      case "sim":
-        return [[hero(13), item(0), item(1)]];
-      case "compare":
-        return [[item(2), item(3)], [item(4), item(5)]];
-      case "arcana":
-        return [[arcana(0), arcana(1)], [arcana(2), arcana(3)]];
-      default:
-        return [];
-    }
-  };
 
   return (
     <View style={styles.root}>
@@ -227,8 +186,9 @@ const createStyles = (theme: ThemeColors) =>
     card: {
       backgroundColor: theme.surfaceElevated,
       borderRadius: RADIUS.md,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.border,
+      // نفس حدود كارت «استكشف الأقسام» بالحرف: 1px بلون goldRim ونفس الاستدارة.
+      borderWidth: 1,
+      borderColor: theme.goldRim,
       overflow: "hidden",
     },
     cardInnerLight: {

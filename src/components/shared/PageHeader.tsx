@@ -6,7 +6,7 @@ import { OFFLINE_HEADER_INSET_RATIO, isOfflineBarVisible, subscribeOfflineBar } 
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, HEADER, SPACING, headerTopBreathing } from "../../theme/layout";
+import { BORDER, HEADER, MIN_TOUCH_TARGET, SPACING, headerTopBreathing } from "../../theme/layout";
 
 /** مسافة تحت السطر الفرعي في الهيدر — من توكن الثيم مش رقم عشوائي. */
 const SUBTITLE_GAP = SPACING.sm;
@@ -85,12 +85,14 @@ const createStyles = (theme: ThemeColors) =>
     },
     row: {
       flexDirection: "row-reverse",
-      // الصف بارتفاع ثابت وبيبدأ من فوق: مكان العنوان بيتحدد من paddingTop
-      // بس — وجود سطر فرعي أو زرار على اليمين مابيحركوش العنوان لأعلى.
-      alignItems: "flex-start",
+      // نفس CustomHeader بالحرف: الصف بيتوسّط رأسيًا جوه ارتفاع الهيدر،
+      // فالعنوان بيقعد 12px من فوق (28 سطر جوه 52) زي شاشات الهيدر التاني.
+      alignItems: "center",
       justifyContent: "space-between",
       paddingHorizontal: 12,
-      paddingTop: 6,
+      // ٨px فوق الصف: بيخلّي العنوان على ٢٤px من أعلى الشاشة بالظبط — نفس
+      // رقم CustomHeader المقيس على شاشات المحاكي والكونتر.
+      paddingTop: 8,
       height: HEADER.height,
       flex: 1,
     },
@@ -122,6 +124,8 @@ const createStyles = (theme: ThemeColors) =>
       // بارتفاع ثابت مش بيزح حاجة، وده اللي خلّى ٢px مش باينة خالص.
       paddingBottom: 0,
     },
-    leading: { flexDirection: "row-reverse", alignItems: "center" },
+    // بوكس السهم بنفس مقاس CustomHeader (28 عرض × 36 لمس) عشان مركز السهم
+    // والعنوان يبقوا على نفس الخط في كل الشاشات.
+    leading: { width: 28, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
     right: { flexDirection: "row-reverse", alignItems: "center", gap: 8, alignSelf: "center" },
   });
