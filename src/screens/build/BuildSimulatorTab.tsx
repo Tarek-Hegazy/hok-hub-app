@@ -33,7 +33,7 @@ import HeroName from "../../components/heroes/HeroName";
 
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
-import PageHeader from "../../components/shared/PageHeader";
+import CustomHeader from "../../components/shared/CustomHeader";
 import ItemPickerModal from "../../components/shared/ItemPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { arabicDigits, heroName, heroRole } from "../../lib/heroMatchups";
@@ -818,19 +818,7 @@ export default function BuildSimulatorTab({
       {/* بيكر البطل */}
       <Modal visible={heroPicker} animationType="slide" onRequestClose={() => setHeroPicker(false)}>
         <View style={{ flex: 1, backgroundColor: theme.background }}>
-          <PageHeader
-            title="اختار البطل"
-            leading={
-              <TouchableOpacity
-                onPress={() => setHeroPicker(false)}
-                accessibilityRole="button"
-                accessibilityLabel="رجوع"
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Ionicons name="chevron-forward" size={26} color={theme.primary} />
-              </TouchableOpacity>
-            }
-          />
+          <CustomHeader title="اختار البطل" canGoBack onBack={() => setHeroPicker(false)} />
           <View style={{ paddingHorizontal: SCREEN_PADDING, paddingTop: SPACING.sm, paddingBottom: SPACING.xs }}>
             <View
               style={{
