@@ -16,7 +16,16 @@ import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Defs, LinearGradient as SvgGradient, Path, Polygon, Stop, Text as SvgText } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient as SvgGradient,
+  Path,
+  Polygon,
+  RadialGradient,
+  Stop,
+  Text as SvgText,
+} from "react-native-svg";
 
 import { useTheme } from "../../context/ThemeContext";
 
@@ -36,12 +45,19 @@ export const GUIDE_COVER_ART: Record<CoverGuideId, number> = {
   ranks: require("../../assets/guides/covers/ranks.webp"),
 };
 
-/** قوة السحابة فوق كل سكين: الفاتح بيتغطى أكتر عشان الأيقونة تفضل مقروءة. */
-const VEIL: Record<CoverGuideId, [string, string, string]> = {
-  "pro-tips": ["rgba(12,10,8,0.30)", "rgba(12,10,8,0.52)", "rgba(12,10,8,0.74)"],
-  glossary: ["rgba(12,10,8,0.46)", "rgba(12,10,8,0.62)", "rgba(12,10,8,0.80)"],
-  settings: ["rgba(12,10,8,0.34)", "rgba(12,10,8,0.54)", "rgba(12,10,8,0.76)"],
-  ranks: ["rgba(12,10,8,0.30)", "rgba(12,10,8,0.52)", "rgba(12,10,8,0.76)"],
+/** بادج الرانك الرسمي المستخدم في التطبيق (hok_ranks.badge_url). */
+const RANK_BADGE = require("../../assets/guides/covers/rank_badge.webp");
+
+/** بادج جراند ماستر الرسمي (camp.honorofkings.com) — الرتبة اللي تحتها. */
+const RANK_GRANDMASTER = require("../../assets/guides/covers/rank_grandmaster.webp");
+
+
+/** غمقان الهالة اللي ورا الأيقونة (٠ لـ١): السكين الفاتحة بتحتاج هالة أغمق. */
+const HALO: Record<CoverGuideId, number> = {
+  "pro-tips": 0.5,
+  glossary: 0.66,
+  settings: 0.54,
+  ranks: 0.52,
 };
 
 /** أيقونة نوع الدليل اللي بتعوم فوق الخلفية الضبابية. */
@@ -67,15 +83,25 @@ export default function GuideCover({
         source={GUIDE_COVER_ART[guideId]}
         style={StyleSheet.absoluteFillObject}
         resizeMode="cover"
-        blurRadius={size * 0.035}
+        blurRadius={Math.max(1, size * 0.012)}
       />
-      {/* سحابة خفيفة فوق السكين: الصورة تفضل باينة، والأيقونة تفضل مقروءة.
-          السكين الفاتحة (القاموس) بتحتاج سحابة أتقل عشان الذهبي مايغرقش. */}
+      {/* غطا خفيف جدًا: الفن يفضل باين، والغطا الغامق بيتلم في دايرة ورا
+          الأيقونة بس عشان تفضل مقروءة. */}
       <LinearGradient
-        colors={VEIL[guideId]}
+        colors={["rgba(10,8,6,0.08)", "rgba(10,8,6,0.16)", "rgba(10,8,6,0.34)"]}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFillObject}
       />
+      <Svg width={size} height={size} style={StyleSheet.absoluteFillObject}>
+        <Defs>
+          <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#0A0806" stopOpacity={HALO[guideId]} />
+            <Stop offset="0.55" stopColor="#0A0806" stopOpacity={HALO[guideId] * 0.55} />
+            <Stop offset="1" stopColor="#0A0806" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size * 0.48} fill="url(#halo)" />
+      </Svg>
       <View style={styles.center}>
         {guideId === "ranks" ? (
           <RankLadder size={size} gold={theme.goldBright} goldSoft={theme.goldBorder} />
@@ -92,55 +118,42 @@ export default function GuideCover({
  * يعني اللاعب كان إيبك وطلع أعلى.
  */
 function RankLadder({ size, gold, goldSoft }: { size: number; gold: string; goldSoft: string }) {
-  const hex = (cx: number, cy: number, r: number) =>
-    Array.from({ length: 6 }, (_, i) => {
-      const a = (Math.PI / 3) * i - Math.PI / 2;
-      return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
-    }).join(" ");
-
+  const legendW = size * 0.36;
+  const epicW = size * 0.26;
+  const arrowH = size * 0.09;
   return (
-    <Svg width={size * 0.8} height={size * 0.8} viewBox="0 0 80 80">
-      <Defs>
-        <SvgGradient id="legendFill" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={gold} stopOpacity="0.95" />
-          <Stop offset="1" stopColor={goldSoft} stopOpacity="0.75" />
-        </SvgGradient>
-      </Defs>
-
-      {/* إيبك: بادج باهت في الركن السفلي */}
-      <Polygon points={hex(58, 57, 15)} fill="rgba(58,44,80,0.72)" stroke={goldSoft} strokeWidth="1.4" />
-      <SvgText
-        x="58"
-        y="60"
-        fill={gold}
-        fontSize="9"
-        fontWeight="700"
-        textAnchor="middle"
-        opacity="0.9"
-      >
-        Epic
-      </SvgText>
-
-      {/* السهم: من إيبك طالع لليجند */}
-      <Path
-        d="M45 46 L33 33"
-        stroke={gold}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        fill="none"
+    <View style={[styles.ladder, { width: size * 0.94, height: size * 0.94 }]}>
+      {/* ليجند فوق: بادج الرانك الحقيقي بالحجم الكامل */}
+      <Image
+        source={RANK_BADGE}
+        style={{ width: legendW, height: legendW * 1.27, flexShrink: 0 }}
+        resizeMode="contain"
       />
-      <Path d="M33 33 l7.5 1.6 M33 33 l1.6 7.5" stroke={gold} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-
-      {/* ليجند: بادج مضيء فوق */}
-      <Polygon points={hex(24, 22, 15)} fill="url(#legendFill)" stroke={gold} strokeWidth="1.6" />
-      <SvgText x="24" y="25" fill="#241A0C" fontSize="8" fontWeight="700" textAnchor="middle">
-        Legend
-      </SvgText>
-    </Svg>
+      {/* السهم: طالع من إيبك (تحت) لليجند (فوق) */}
+      <Svg
+        width={size * 0.16}
+        height={arrowH}
+        viewBox="0 0 16 14"
+        style={{ marginVertical: size * 0.012, flexShrink: 0 }}
+      >
+        <Path d="M8 13.5 V6.5" stroke={gold} strokeWidth="2" strokeLinecap="round" />
+        <Path d="M8 1 L13.5 8.5 H2.5 Z" fill={gold} stroke={goldSoft} strokeWidth="0.6" />
+      </Svg>
+      {/* جراند ماستر تحت: بادج الرانك الرسمي اللي تحتها */}
+      <Image
+        source={RANK_GRANDMASTER}
+        style={{ width: epicW, height: epicW * 1.27, opacity: 0.85, flexShrink: 0 }}
+        resizeMode="contain"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  ladder: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   wrap: {
     overflow: "hidden",
   },
