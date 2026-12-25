@@ -308,6 +308,9 @@ type RawSkill = {
   skill_no?: number | null;
   skill_label?: string;
   skill_name_en?: string;
+  /** الاسم العربي وأيقونة المهارة من كتالوج الأبطال (بيكمّلهم السحب). */
+  skill_name_ar?: string;
+  skill_icon_url?: string;
   changes?: RawChange[];
 };
 
@@ -315,6 +318,10 @@ type RawHero = {
   hero_slug?: string;
   hero_name_en?: string;
   hero_id?: string | number | null;
+  /** الاسم العربي والصورة من الكتالوج — للبطل ولعيلة نسخه («(All)»). */
+  hero_name_ar?: string;
+  portrait_url?: string;
+  hero_family?: string;
   season?: number;
   season_name?: string;
   kind_label_en?: string;
@@ -333,6 +340,8 @@ function buildSkill(raw: RawSkill): PatchSkillChange | null {
   return {
     skillLabelEn: raw.skill_label || (raw.skill_no ? `Skill ${raw.skill_no}` : undefined),
     nameEn: raw.skill_name_en || undefined,
+    nameAr: raw.skill_name_ar || undefined,
+    iconUrl: raw.skill_icon_url || undefined,
     changes,
   };
 }
@@ -351,6 +360,8 @@ function buildHero(raw: RawHero): PatchHeroChanges | null {
     heroId: raw.hero_id == null ? undefined : String(raw.hero_id),
     slug: raw.hero_slug,
     nameEn: raw.hero_name_en,
+    nameAr: raw.hero_name_ar || undefined,
+    portraitUrl: raw.portrait_url || undefined,
     skills,
     general,
   };
@@ -403,6 +414,8 @@ export function buildSeasonsFromChanges(value: unknown): PatchSeason[] {
         heroId: row.hero_id == null ? undefined : String(row.hero_id),
         slug: row.hero_slug,
         nameEn: row.hero_name_en,
+        nameAr: row.hero_name_ar || undefined,
+        portraitUrl: row.portrait_url || undefined,
         skills: [],
         general: [],
       };

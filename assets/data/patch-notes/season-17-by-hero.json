@@ -3,6 +3,9 @@
   "hero_slug": "dun",
   "hero_name_en": "Dun",
   "hero_id": "126",
+  "hero_family": null,
+  "hero_name_ar": "دون",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/23rrkYYy.png",
   "season": 17,
   "kind": "Quality",
   "kind_label_en": "Quality Upgrade",
@@ -12,6 +15,8 @@
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Wind Slash",
+    "skill_name_ar": "لطمة الرياح",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/12610.png",
     "changes": [
      {
       "id": "s17-001",
@@ -29,6 +34,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Gale's Benediction",
+    "skill_name_ar": "عاصفة الخير",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/12620.png",
     "changes": [
      {
       "id": "s17-002",
@@ -46,6 +53,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "Unruly Blade",
+    "skill_name_ar": "السيف الجامح",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/12630.png",
     "changes": [
      {
       "id": "s17-003",
@@ -112,13 +121,15 @@
      }
     ]
    }
-  ],
-  "changes": []
+  ]
  },
  {
   "hero_slug": "feyd",
   "hero_name_en": "Feyd",
   "hero_id": "542",
+  "hero_family": null,
+  "hero_name_ar": "فهد",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/m8aOqFQE.png",
   "season": 17,
   "kind": "Quality",
   "kind_label_en": "Quality Upgrade",
@@ -128,6 +139,8 @@
     "skill_no": null,
     "skill_label": "Passive",
     "skill_name_en": "Jade Carriage - View from Above",
+    "skill_name_ar": "عربة اليشم - عين النسر",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/54200.png",
     "changes": [
      {
       "id": "s17-010",
@@ -154,6 +167,8 @@
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Jade Chase - Returning Strike",
+    "skill_name_ar": "مطاردة اليشم: الضربة المرتدة",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/54222.png",
     "changes": [
      {
       "id": "s17-012",
@@ -180,6 +195,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "Hardened Jade Seal",
+    "skill_name_ar": "ختم اليشم المتين",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/54230.png",
     "changes": [
      {
       "id": "s17-014",
@@ -210,22 +227,45 @@
      }
     ]
    }
-  ],
-  "changes": []
+  ]
  },
  {
   "hero_slug": "zhuangzi",
   "hero_name_en": "Zhuangzi",
   "hero_id": "113",
+  "hero_family": null,
+  "hero_name_ar": "جوانغ زي",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/UZC54GWu.png",
   "season": 17,
   "kind": "Buff",
   "kind_label_en": "Stats Buffed",
   "skills": [
    {
+    "skill_order": null,
+    "skill_no": null,
+    "skill_label": null,
+    "skill_name_en": null,
+    "skill_name_ar": null,
+    "skill_icon_url": null,
+    "changes": [
+     {
+      "id": "s17-017",
+      "field_en": null,
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "Increased skill damage"
+     }
+    ]
+   },
+   {
     "skill_order": 1,
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Kaleidoscope",
+    "skill_name_ar": "المشكال",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/11310.png",
     "changes": [
      {
       "id": "s17-018",
@@ -243,6 +283,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Sleep Starts",
+    "skill_name_ar": "نومًا هنيئًا",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/11320.png",
     "changes": [
      {
       "id": "s17-019",
@@ -264,32 +306,45 @@
      }
     ]
    }
-  ],
-  "changes": [
-   {
-    "id": "s17-017",
-    "field_en": null,
-    "before": null,
-    "after": null,
-    "direction": null,
-    "is_new": false,
-    "note_en": "Increased skill damage"
-   }
   ]
  },
  {
   "hero_slug": "liu-bei",
   "hero_name_en": "Liu Bei",
   "hero_id": "170",
+  "hero_family": null,
+  "hero_name_ar": "ليو باي",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/argPlTxR.png",
   "season": 17,
   "kind": "Buff",
   "kind_label_en": "Stats Buffed",
   "skills": [
    {
+    "skill_order": null,
+    "skill_no": null,
+    "skill_label": null,
+    "skill_name_en": null,
+    "skill_name_ar": null,
+    "skill_icon_url": null,
+    "changes": [
+     {
+      "id": "s17-021",
+      "field_en": null,
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "Increased skill damage"
+     }
+    ]
+   },
+   {
     "skill_order": 1,
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Dual Shot",
+    "skill_name_ar": "الطلقة المزدوجة",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/17010.png",
     "changes": [
      {
       "id": "s17-022",
@@ -302,32 +357,45 @@
      }
     ]
    }
-  ],
-  "changes": [
-   {
-    "id": "s17-021",
-    "field_en": null,
-    "before": null,
-    "after": null,
-    "direction": null,
-    "is_new": false,
-    "note_en": "Increased skill damage"
-   }
   ]
  },
  {
   "hero_slug": "sima-yi",
   "hero_name_en": "Sima Yi",
   "hero_id": "137",
+  "hero_family": null,
+  "hero_name_ar": "سيما يي",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/sU3BsR6P.png",
   "season": 17,
   "kind": "Adjust",
   "kind_label_en": "Stats Adjusted",
   "skills": [
    {
+    "skill_order": null,
+    "skill_no": null,
+    "skill_label": null,
+    "skill_name_en": null,
+    "skill_name_ar": null,
+    "skill_icon_url": null,
+    "changes": [
+     {
+      "id": "s17-023",
+      "field_en": null,
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "Adjusted skill damage"
+     }
+    ]
+   },
+   {
     "skill_order": 1,
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Barren Lands",
+    "skill_name_ar": "الأراضي القاحلة",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/13720.png",
     "changes": [
      {
       "id": "s17-024",
@@ -345,6 +413,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "Death Descends",
+    "skill_name_ar": "حصاد الموت",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/13730.png",
     "changes": [
      {
       "id": "s17-025",
@@ -357,32 +427,45 @@
      }
     ]
    }
-  ],
-  "changes": [
-   {
-    "id": "s17-023",
-    "field_en": null,
-    "before": null,
-    "after": null,
-    "direction": null,
-    "is_new": false,
-    "note_en": "Adjusted skill damage"
-   }
   ]
  },
  {
   "hero_slug": "angela",
   "hero_name_en": "Angela",
   "hero_id": "142",
+  "hero_family": null,
+  "hero_name_ar": "أنجيلا",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/wjaExUFU.png",
   "season": 17,
   "kind": "Adjust",
   "kind_label_en": "Stats Adjusted",
   "skills": [
    {
+    "skill_order": null,
+    "skill_no": null,
+    "skill_label": null,
+    "skill_name_en": null,
+    "skill_name_ar": null,
+    "skill_icon_url": null,
+    "changes": [
+     {
+      "id": "s17-026",
+      "field_en": null,
+      "before": null,
+      "after": null,
+      "direction": null,
+      "is_new": false,
+      "note_en": "Adjusted skill damage"
+     }
+    ]
+   },
+   {
     "skill_order": 1,
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Scorching Barrage",
+    "skill_name_ar": "الوابل الناري",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/14210.png",
     "changes": [
      {
       "id": "s17-027",
@@ -394,17 +477,6 @@
       "note_en": null
      }
     ]
-   }
-  ],
-  "changes": [
-   {
-    "id": "s17-026",
-    "field_en": null,
-    "before": null,
-    "after": null,
-    "direction": null,
-    "is_new": false,
-    "note_en": "Adjusted skill damage"
    }
   ]
  }

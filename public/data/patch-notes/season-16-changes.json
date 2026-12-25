@@ -8,7 +8,7 @@
   "kind": "Adjust",
   "kind_label_en": "Stats Adjusted",
   "skill_no": null,
-  "skill_label": null,
+  "skill_label": "Passive",
   "skill_name_en": null,
   "skill_order": 0,
   "field_en": "Movement Speed Increase",
@@ -21,7 +21,12 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-001"
+  "id": "s16-001",
+  "hero_family": "Flowborn",
+  "hero_name_ar": "السيل الجارف",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/default/rlKkeGUd.png",
+  "skill_name_ar": "تدفق العالم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58100.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -45,7 +50,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-002"
+  "id": "s16-002",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "تدفق العالم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58100.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -69,7 +78,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-003"
+  "id": "s16-003",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "تدفق العالم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58100.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -93,7 +106,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-004"
+  "id": "s16-004",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "شلال تدفق النجوم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58220.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -117,7 +134,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-005"
+  "id": "s16-005",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "شلال تدفق النجوم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58220.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -141,7 +162,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-006"
+  "id": "s16-006",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "شلال تدفق النجوم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58220.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -165,7 +190,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-007"
+  "id": "s16-007",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "شلال تدفق النجوم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58220.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -189,7 +218,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-008"
+  "id": "s16-008",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "فنون السحر",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58231.png"
  },
  {
   "hero_slug": "flowborn-mage",
@@ -213,7 +246,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-009"
+  "id": "s16-009",
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
+  "skill_name_ar": "فنون السحر",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58231.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -237,7 +274,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-010"
+  "id": "s16-010",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "رقص محموم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55810.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -261,7 +302,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-011"
+  "id": "s16-011",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "رقص محموم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55810.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -285,7 +330,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-012"
+  "id": "s16-012",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "رقص محموم",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55810.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -309,7 +358,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-013"
+  "id": "s16-013",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "زوبعة الريش",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55820.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -333,7 +386,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-014"
+  "id": "s16-014",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "زوبعة الريش",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55820.png"
  },
  {
   "hero_slug": "umbrosa",
@@ -357,7 +414,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-015"
+  "id": "s16-015",
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
+  "skill_name_ar": "الجنون الأخير",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55830.png"
  },
  {
   "hero_slug": "da-qiao",
@@ -381,7 +442,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-016"
+  "id": "s16-016",
+  "hero_name_ar": "دا تشياو",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/IEPtzR5z.png",
+  "skill_name_ar": "تيار السمكة الواثبة",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/19110.png"
  },
  {
   "hero_slug": "da-qiao",
@@ -405,7 +470,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-017"
+  "id": "s16-017",
+  "hero_name_ar": "دا تشياو",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/IEPtzR5z.png",
+  "skill_name_ar": "الاندفاع الممزق",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/19140.png"
  },
  {
   "hero_slug": "chano",
@@ -429,7 +498,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-018"
+  "id": "s16-018",
+  "hero_name_ar": "تشانو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/default/sJURXorM.png",
+  "skill_name_ar": "الإشارة المحلقة",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/17710.png"
  },
  {
   "hero_slug": "chano",
@@ -453,7 +526,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-019"
+  "id": "s16-019",
+  "hero_name_ar": "تشانو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/default/sJURXorM.png",
+  "skill_name_ar": "مصيدة الذئب",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/17720.png"
  },
  {
   "hero_slug": "ukyo-tachibana",
@@ -477,7 +554,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-020"
+  "id": "s16-020",
+  "hero_name_ar": "أوكيو تاتشيبانا",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/8e9WRFgL.png",
+  "skill_name_ar": "التمزيق الساحق للسيف المخفي",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16320.png"
  },
  {
   "hero_slug": "ukyo-tachibana",
@@ -501,7 +582,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-021"
+  "id": "s16-021",
+  "hero_name_ar": "أوكيو تاتشيبانا",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/8e9WRFgL.png",
+  "skill_name_ar": "ضربة السيف المخفي الرباعية",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16330.png"
  },
  {
   "hero_slug": "florentino",
@@ -525,7 +610,11 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-022"
+  "id": "s16-022",
+  "hero_name_ar": "فلورينتينو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/skJXGWLF.png",
+  "skill_name_ar": "التهديد الثلاثي",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/63120.png"
  },
  {
   "hero_slug": "florentino",
@@ -549,6 +638,10 @@
   "source_content_id": "724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "source_url": "https://www.honorofkings.com/global-en/news-detail.html?content_id=724d0e35a5e53a4c7eab8a4ace13fde43bde",
   "update_date": "2026-09-23",
-  "id": "s16-023"
+  "id": "s16-023",
+  "hero_name_ar": "فلورينتينو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/skJXGWLF.png",
+  "skill_name_ar": "التهديد الثلاثي",
+  "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/63120.png"
  }
 ]

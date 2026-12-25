@@ -22,7 +22,7 @@ import json
 import os
 import re
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 CMS_HOST = "https://hok-sg-community.playerinfinite.com"
@@ -233,24 +233,185 @@ def slugify(value: str) -> str:
 
 def load_hero_ids() -> Dict[str, str]:
     """id البطل من قاعدة البيانات لو المتغيرات موجودة — وإلا {}."""
+    return {norm(row["name_en"]): row["id"] for row in load_hero_catalog() if row.get("name_en")}
+
+
+FAMILY_SUFFIX = re.compile(r"^(.+?)\s*\(\s*all\s*\)\s*$", re.I)
+FORM_SUFFIX = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def load_hero_catalog() -> List[Dict[str, Any]]:
+    """كل الأبطال من سوبابيز: id، الاسمين، الصورة، والمهارات.
+
+    المهارات هي نفس اللي شاشة البطل بتعرضها (`heroes.skills`)، وفيها الاسم
+    العربي والأيقونة — يعني أي تعديل في الباتش نوتس يقدر ياخد منهم اسم
+    المهارة وصورتها من غير ما التطبيق يخمّن.
+    """
     url = os.environ.get("SUPABASE_URL")
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
     if not url or not key:
-        return {}
+        return []
     try:
         request = urllib.request.Request(
-            f"{url}/rest/v1/heroes?select=id,name",
+            f"{url}/rest/v1/heroes?select=id,name,image_url,full_image_url,skills",
             headers={"apikey": key, "Authorization": f"Bearer {key}"},
         )
-        rows = json.loads(urllib.request.urlopen(request, timeout=30).read().decode("utf-8"))
-    except Exception:
-        return {}
-    out: Dict[str, str] = {}
+        rows = json.loads(urllib.request.urlopen(request, timeout=60).read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001 - غياب الكتالوج مش قاتل، الصفوف بتفضل زي ما هي
+        print(f"⚠️ تعذر قراءة كتالوج الأبطال: {exc}")
+        return []
+    catalog: List[Dict[str, Any]] = []
     for row in rows:
-        english = ((row.get("name") or {}).get("en") or "").strip()
-        if english:
-            out[norm(english)] = str(row["id"])
-    return out
+        name = row.get("name") or {}
+        catalog.append(
+            {
+                "id": str(row.get("id")),
+                "name_en": (name.get("en") or "").strip(),
+                "name_ar": (name.get("ar") or "").strip(),
+                "image_url": row.get("image_url") or row.get("full_image_url"),
+                "skills": row.get("skills") or [],
+            }
+        )
+    return catalog
+
+
+def skill_index_for_label(label: Optional[str], skills: List[Dict[str, Any]]) -> int:
+    """مكان المهارة في مصفوفة الأبطال من عنوانها في المقال (نفس منطق التطبيق)."""
+    value = (label or "").lower()
+    if value.startswith("ultimate"):
+        return next((i for i, s in enumerate(skills) if s.get("isUlt")), -1)
+    if value.startswith("passive"):
+        return next((i for i, s in enumerate(skills) if s.get("isPassive")), -1)
+    match = re.search(r"skill\s*(\d+)", value)
+    if match:
+        wanted = int(match.group(1))
+        by_index = next((i for i, s in enumerate(skills) if s.get("skillIndex") == wanted), -1)
+        if by_index >= 0:
+            return by_index
+        numbered = [s for s in skills if not s.get("isPassive") and not s.get("isUlt")]
+        if 1 <= wanted <= len(numbered):
+            return skills.index(numbered[wanted - 1])
+    return -1
+
+
+def hero_family(catalog: List[Dict[str, Any]], base: str) -> List[Dict[str, Any]]:
+    """نسخ البطل اللي بيخصها «(All)»: «Flowborn (All)» ← 581…585."""
+    target = norm(base)
+    if not target:
+        return []
+    return [h for h in catalog if norm(h["name_en"]).startswith(target + " ")]
+
+
+def family_arabic(members: List[Dict[str, Any]]) -> Optional[str]:
+    """الاسم العربي المشترك للعيلة: «السيل الجارف (ساحر)» ← «السيل الجارف»."""
+    names = [FORM_SUFFIX.sub("", m["name_ar"]).strip() for m in members if m.get("name_ar")]
+    if not names:
+        return None
+    return max(set(names), key=names.count)
+
+
+def enrich_change(change: Dict[str, Any], catalog: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """بيكمّل الصف من كتالوج الأبطال: البطل، اسمه العربي، صورته، واسم المهارة وأيقونتها.
+
+    القاعدة: مفيش تخمين. الاسم الإنجليزي لازم يطابق بطل حقيقي، والعنوان
+    (`Skill 2` / `Passive` / `Ultimate`) لازم يطابق مهارة موجودة عنده. أي حاجة
+    مش مطابقة بتفضل فاضية بدل ما تتخم بمعلومة غلط.
+    """
+    name_en = (change.get("hero_name_en") or "").strip()
+    hero = next((h for h in catalog if h["name_en"] and norm(h["name_en"]) == norm(name_en)), None)
+    family_members: List[Dict[str, Any]] = []
+    if hero is None:
+        match = FAMILY_SUFFIX.match(name_en)
+        if match:
+            family_members = hero_family(catalog, match.group(1))
+
+    if hero is not None:
+        change["hero_id"] = change.get("hero_id") or hero["id"]
+        change["hero_name_ar"] = change.get("hero_name_ar") or hero["name_ar"] or None
+        change["portrait_url"] = change.get("portrait_url") or hero["image_url"]
+        target = hero
+    elif family_members:
+        change["hero_family"] = FAMILY_SUFFIX.match(name_en).group(1).strip()
+        change["hero_name_ar"] = change.get("hero_name_ar") or family_arabic(family_members)
+        change["portrait_url"] = change.get("portrait_url") or family_members[0].get("image_url")
+        target = family_members[0]
+    else:
+        target = None
+
+    if target is None:
+        return change
+
+    skills = target.get("skills") or []
+    label = change.get("skill_label")
+    # تعديل على التأثير الكامن من غير سطر «Passive:» في المقال: النص بيقولها
+    # في الملاحظة، والمهارة الكامنة موجودة عند البطل — فبتتسجل مهارة كامنة.
+    if not label and "passive" in (change.get("note_en") or "").lower():
+        label = "Passive"
+        change["skill_label"] = "Passive"
+    index = skill_index_for_label(label, skills) if label else -1
+    if index >= 0:
+        skill = skills[index]
+        change["skill_name_ar"] = change.get("skill_name_ar") or skill.get("skillName") or None
+        change["skill_icon_url"] = change.get("skill_icon_url") or skill.get("skillIcon") or None
+    return change
+
+
+def push_changes(changes: List[Dict[str, Any]]) -> None:
+    """بيخزن الصفوف المكمّلة في `patch_changes` — القراءة للتطبيق مش محتاجة سحب."""
+    url = os.environ.get("SUPABASE_URL")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not url or not key:
+        print("⚠️ مفيش SUPABASE_URL/KEY — الصفوف اتكتبت في الملفات بس")
+        return
+    rows = []
+    for change in changes:
+        rows.append(
+            {
+                "id": change["id"],
+                "season": change["season"],
+                "season_name": change.get("season_name"),
+                "update_date": change.get("update_date") or change.get("date"),
+                "hero_slug": change.get("hero_slug"),
+                "hero_id": change.get("hero_id"),
+                "hero_family": change.get("hero_family"),
+                "hero_name_en": change.get("hero_name_en"),
+                "hero_name_ar": change.get("hero_name_ar"),
+                "portrait_url": change.get("portrait_url"),
+                "kind": change.get("kind"),
+                "kind_label_en": change.get("kind_label_en"),
+                "skill_label": change.get("skill_label"),
+                "skill_no": change.get("skill_no"),
+                "skill_order": change.get("skill_order"),
+                "skill_name_en": change.get("skill_name_en"),
+                "skill_name_ar": change.get("skill_name_ar"),
+                "skill_icon_url": change.get("skill_icon_url"),
+                "field_en": change.get("field_en"),
+                "before_value": change.get("before"),
+                "after_value": change.get("after"),
+                "direction": change.get("direction"),
+                "note_en": change.get("note_en"),
+                "is_new": bool(change.get("is_new")),
+                "source_content_id": change.get("source_content_id"),
+                "source_url": change.get("source_url"),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+    request = urllib.request.Request(
+        f"{url}/rest/v1/patch_changes?on_conflict=id",
+        data=json.dumps(rows, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "apikey": key,
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates",
+        },
+        method="POST",
+    )
+    try:
+        urllib.request.urlopen(request, timeout=60).read()
+        print(f"patch_changes: {len(rows)} صف")
+    except Exception as exc:  # noqa: BLE001
+        print(f"⚠️ تعذر تخزين patch_changes: {exc}")
 
 
 def update_date_from_lines(lines: List[str], fallback: str) -> str:
@@ -278,6 +439,9 @@ def build_files(changes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "hero_slug": change["hero_slug"],
                 "hero_name_en": change["hero_name_en"],
                 "hero_id": change["hero_id"],
+                "hero_family": change.get("hero_family"),
+                "hero_name_ar": change.get("hero_name_ar"),
+                "portrait_url": change.get("portrait_url"),
                 "season": change["season"],
                 "kind": change["kind"],
                 "kind_label_en": change["kind_label_en"],
@@ -299,6 +463,8 @@ def build_files(changes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "skill_no": change["skill_no"],
                 "skill_label": change["skill_label"],
                 "skill_name_en": change["skill_name_en"],
+                "skill_name_ar": change.get("skill_name_ar"),
+                "skill_icon_url": change.get("skill_icon_url"),
                 "changes": [],
             }
             hero["skills"].append(skill)
@@ -323,11 +489,38 @@ def main() -> int:
     parser.add_argument("--season-name", required=True)
     parser.add_argument("--date", required=True, help="تاريخ نشر المقال YYYY-MM-DD")
     parser.add_argument("--out-dir", default="public/data/patch-notes")
+    parser.add_argument(
+        "--enrich-only",
+        action="store_true",
+        help="ماتجيبش المقال تاني: كمّل الصفوف المحفوظة في --out-dir وبس (البطل، الاسم العربي، صورة المهارة)",
+    )
     args = parser.parse_args()
+
+    if args.enrich_only:
+        changes_path = os.path.join(args.out_dir, f"season-{args.season}-changes.json")
+        heroes_path = os.path.join(args.out_dir, f"season-{args.season}-by-hero.json")
+        with open(changes_path, encoding="utf-8") as handle:
+            changes = json.load(handle)
+        catalog = load_hero_catalog()
+        changes = [enrich_change(change, catalog) for change in changes]
+        by_hero = build_files(changes)
+        with open(changes_path, "w", encoding="utf-8") as handle:
+            json.dump(changes, handle, ensure_ascii=False, indent=1)
+            handle.write("\n")
+        with open(heroes_path, "w", encoding="utf-8") as handle:
+            json.dump(by_hero, handle, ensure_ascii=False, indent=1)
+            handle.write("\n")
+        push_changes(changes)
+        gaps = [c["id"] for c in changes if not c.get("hero_id") and not c.get("hero_family")]
+        no_ar = [c["id"] for c in changes if not c.get("hero_name_ar")]
+        print(f"enriched: {len(changes)} | بدون بطل: {gaps or 'مفيش'} | بدون اسم عربي: {no_ar or 'مفيش'}")
+        print(f"wrote {changes_path} and {heroes_path}")
+        return 0
 
     article = fetch_article(args.content_id)
     lines = html_to_lines(article["content_html"])
-    hero_ids = load_hero_ids()
+    catalog = load_hero_catalog()
+    hero_ids = {norm(row["name_en"]): row["id"] for row in catalog if row.get("name_en")}
     update_date = update_date_from_lines(lines, args.date)
 
     changes = parse_changes(
@@ -343,6 +536,7 @@ def main() -> int:
     for number, change in enumerate(changes, start=1):
         change["id"] = f"{prefix}-{number:03d}"
         change["update_date"] = update_date
+    changes = [enrich_change(change, catalog) for change in changes]
 
     by_hero = build_files(changes)
     os.makedirs(args.out_dir, exist_ok=True)
@@ -364,6 +558,7 @@ def main() -> int:
     print("heroes:", ", ".join(heroes))
     if missing_ids:
         print("بدون id:", ", ".join(missing_ids))
+    push_changes(changes)
     print(f"wrote {changes_path} and {heroes_path}")
     return 0
 

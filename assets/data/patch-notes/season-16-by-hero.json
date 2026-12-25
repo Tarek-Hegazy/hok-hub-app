@@ -3,6 +3,9 @@
   "hero_slug": "flowborn-all",
   "hero_name_en": "Flowborn (All)",
   "hero_id": null,
+  "hero_family": "Flowborn",
+  "hero_name_ar": "السيل الجارف",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/default/rlKkeGUd.png",
   "season": 16,
   "kind": "Adjust",
   "kind_label_en": "Stats Adjusted",
@@ -10,8 +13,10 @@
    {
     "skill_order": 0,
     "skill_no": null,
-    "skill_label": null,
+    "skill_label": "Passive",
     "skill_name_en": null,
+    "skill_name_ar": "تدفق العالم",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58100.png",
     "changes": [
      {
       "id": "s16-001",
@@ -30,6 +35,9 @@
   "hero_slug": "flowborn-mage",
   "hero_name_en": "Flowborn (Mage)",
   "hero_id": "582",
+  "hero_family": null,
+  "hero_name_ar": "السيل الجارف (ساحر)",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/66xErXNs.jpeg",
   "season": 16,
   "kind": "Quality",
   "kind_label_en": "Quality Upgrade",
@@ -39,6 +47,8 @@
     "skill_no": null,
     "skill_label": "Passive",
     "skill_name_en": "Flow of the World",
+    "skill_name_ar": "تدفق العالم",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58100.png",
     "changes": [
      {
       "id": "s16-002",
@@ -65,6 +75,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Starflow Cascade",
+    "skill_name_ar": "شلال تدفق النجوم",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58220.png",
     "changes": [
      {
       "id": "s16-004",
@@ -109,6 +121,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "Arcane Arts",
+    "skill_name_ar": "فنون السحر",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/58231.png",
     "changes": [
      {
       "id": "s16-008",
@@ -136,6 +150,9 @@
   "hero_slug": "umbrosa",
   "hero_name_en": "Umbrosa",
   "hero_id": "558",
+  "hero_family": null,
+  "hero_name_ar": "أمبروسا",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/ioDVAbAf.jpg",
   "season": 16,
   "kind": "Quality",
   "kind_label_en": "Quality Upgrade",
@@ -145,6 +162,8 @@
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Feverish Dance",
+    "skill_name_ar": "رقص محموم",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55810.png",
     "changes": [
      {
       "id": "s16-010",
@@ -180,6 +199,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Feathered Tempest",
+    "skill_name_ar": "زوبعة الريش",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55820.png",
     "changes": [
      {
       "id": "s16-013",
@@ -206,6 +227,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "Final Frenzy",
+    "skill_name_ar": "الجنون الأخير",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/55830.png",
     "changes": [
      {
       "id": "s16-015",
@@ -224,6 +247,9 @@
   "hero_slug": "da-qiao",
   "hero_name_en": "Da Qiao",
   "hero_id": "191",
+  "hero_family": null,
+  "hero_name_ar": "دا تشياو",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/IEPtzR5z.png",
   "season": 16,
   "kind": "Buff",
   "kind_label_en": "Stats Buffed",
@@ -233,6 +259,8 @@
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Leaping Koi Tide",
+    "skill_name_ar": "تيار السمكة الواثبة",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/19110.png",
     "changes": [
      {
       "id": "s16-016",
@@ -250,6 +278,8 @@
     "skill_no": 3,
     "skill_label": "Skill 3",
     "skill_name_en": "Severing Surge",
+    "skill_name_ar": "الاندفاع الممزق",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/19140.png",
     "changes": [
      {
       "id": "s16-017",
@@ -268,6 +298,9 @@
   "hero_slug": "chano",
   "hero_name_en": "Chano",
   "hero_id": "177",
+  "hero_family": null,
+  "hero_name_ar": "تشانو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/default/sJURXorM.png",
   "season": 16,
   "kind": "Buff",
   "kind_label_en": "Stats Buffed",
@@ -277,6 +310,8 @@
     "skill_no": 1,
     "skill_label": "Skill 1",
     "skill_name_en": "Soaring Signal",
+    "skill_name_ar": "الإشارة المحلقة",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/17710.png",
     "changes": [
      {
       "id": "s16-018",
@@ -294,6 +329,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Lupine Trap",
+    "skill_name_ar": "مصيدة الذئب",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/17720.png",
     "changes": [
      {
       "id": "s16-019",
@@ -312,6 +349,9 @@
   "hero_slug": "ukyo-tachibana",
   "hero_name_en": "Ukyo Tachibana",
   "hero_id": "163",
+  "hero_family": null,
+  "hero_name_ar": "أوكيو تاتشيبانا",
+  "portrait_url": "https://camp.honorofkings.com/social/game/src/image_hero_head_128*128/8e9WRFgL.png",
   "season": 16,
   "kind": "Buff",
   "kind_label_en": "Stats Buffed",
@@ -321,6 +361,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "CONCEALED SABRE HEAVENLY HACK",
+    "skill_name_ar": "التمزيق الساحق للسيف المخفي",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16320.png",
     "changes": [
      {
       "id": "s16-020",
@@ -338,6 +380,8 @@
     "skill_no": null,
     "skill_label": "Ultimate",
     "skill_name_en": "CONCEALED SABRE SNOWFALL SLASH",
+    "skill_name_ar": "ضربة السيف المخفي الرباعية",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/16330.png",
     "changes": [
      {
       "id": "s16-021",
@@ -356,6 +400,9 @@
   "hero_slug": "florentino",
   "hero_name_en": "Florentino",
   "hero_id": "631",
+  "hero_family": null,
+  "hero_name_ar": "فلورينتينو",
+  "portrait_url": "https://camp.honorofkings.com/camp/admin/hero/head_128-128/skJXGWLF.png",
   "season": 16,
   "kind": "Adjust",
   "kind_label_en": "Stats Adjusted",
@@ -365,6 +412,8 @@
     "skill_no": 2,
     "skill_label": "Skill 2",
     "skill_name_en": "Triple Threat",
+    "skill_name_ar": "التهديد الثلاثي",
+    "skill_icon_url": "https://camp.honorofkings.com/Global/Common/UGUI/SystemRes/902_HeroSkillIcon/63120.png",
     "changes": [
      {
       "id": "s16-022",
