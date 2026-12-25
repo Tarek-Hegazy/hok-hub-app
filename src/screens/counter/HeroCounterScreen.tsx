@@ -53,6 +53,33 @@ function evidenceLabel(score: number): string {
   return Math.abs(score) >= 3 ? "الطرفين متفقين" : "دليل من طرف واحد";
 }
 
+/** أسماء المصادر زي ما المستخدم يشوفها — نفس مفاتيح السحب في الداتا. */
+const SOURCE_LABELS: Record<string, string> = {
+  hokmeta_api: "HOKMeta API",
+  hokmeta_pages: "صفحات HOKMeta",
+  hokstats: "HOKStats",
+  cn_official: "المصدر الرسمي الصيني",
+  editorial: "تحريري",
+  legacy: "قديم (قبل المصادر)",
+};
+
+/** الميكانيكا اللي بتفسّر العلاقة — مفاتيح السحب، والترجمة هنا للعرض بس. */
+const MECHANISM_LABELS: Record<string, string> = {
+  cc_squishy: "تحكم صلب على بطل هش",
+  range_vs_melee: "مدى أطول ضد بطل قريب",
+  sustain: "استعادة في تبادل طويل",
+  dive_immobile: "اندفاع على بطل بلا حركة",
+  shield_vs_burst: "درع ضد ضرر مفاجئ",
+  untargetable: "فترة مايتضربش فيها",
+  silence: "إسكات",
+  true_damage: "ضرر حقيقي",
+  physical_immunity: "مناعة جسدية",
+  early_pressure: "ضغط بدري",
+  cleanse_vs_control: "تنضيف ضد التحكم",
+  source_only: "من المصدر بس، من غير تفسير من الكيت",
+  legacy: "سبب قديم محفوظ",
+};
+
 export default function HeroCounterScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -175,6 +202,11 @@ export default function HeroCounterScreen() {
   );
   const noEvidence = rows.filter((row) => row.evidence === 0).length;
 
+  // صف واحد مفتوح في المرة: الضغط على صف بيفتح أسباب العلاقة كاملة، والضغط
+  // تاني بيقفله. المفتاح بيشمل القسم (يغلبه/يغلبهم) عشان بطل واحد يقدر
+  // يظهر في القسمين من غير ما يفتحوا مع بعض.
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+
   const loading = !pool && heroes.length === 0;
 
   const row = (entry: MatchupRow, tone: "good" | "bad") => {
@@ -182,31 +214,87 @@ export default function HeroCounterScreen() {
     const points = Math.abs(entry.score);
     // السبب محسوب في السحب ومخزّن مع الصف، فالشاشة بتعرضه فورًا من غير أي
     // حساب وقت العرض. لو العلاقة دي مالهاش سبب مسجّل بنسيب السطر فاضي.
-    const reason = selected?.matchupReasons?.[String(hero.id)]?.ar ?? "";
+    const detail = selected?.matchupReasons?.[String(hero.id)] ?? null;
+    const reason = detail?.ar ?? "";
+    const key = `${tone}-${hero.id}`;
+    const expanded = expandedKey === key;
+    const sources = (detail?.sources ?? []).map((src) => SOURCE_LABELS[src] ?? src);
+    const mechanism = detail?.mechanism ? MECHANISM_LABELS[detail.mechanism] ?? detail.mechanism : "";
     return (
-      <View key={`${tone}-${hero.id}`} style={styles.row}>
-        <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
-        <View style={styles.rowText}>
-          <HeroName
-            hero={hero}
-            style={styles.rowName}
-            enStyle={styles.rowNameEn}
-            numberOfLines={1}
-          />
-          <Text style={styles.rowMeta} numberOfLines={1}>
-            {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-          {reason ? (
-            <Text style={styles.rowReason} numberOfLines={3}>
-              {reason}
+      <View key={key}>
+        <TouchableOpacity
+          activeOpacity={reason ? 0.7 : 1}
+          disabled={!reason}
+          onPress={() => setExpandedKey(expanded ? null : key)}
+          accessibilityRole="button"
+          accessibilityLabel={
+            reason
+              ? `${heroName(hero)} — ${expanded ? "اقفل أسباب المواجهة" : "اعرض كل أسباب المواجهة"}`
+              : heroName(hero)
+          }
+          style={styles.row}
+        >
+          <ImageWithFallback uri={hero.image_url} style={styles.portrait} />
+          <View style={styles.rowText}>
+            <HeroName
+              hero={hero}
+              style={styles.rowName}
+              enStyle={styles.rowNameEn}
+              numberOfLines={1}
+            />
+            <Text style={styles.rowMeta} numberOfLines={1}>
+              {[heroLane(hero), heroRole(hero), evidenceLabel(entry.score)]
+                .filter(Boolean)
+                .join(" · ")}
             </Text>
-          ) : null}
-        </View>
-        <View style={[styles.points, tone === "good" ? styles.pointsGood : styles.pointsBad]}>
-          <Text style={styles.pointsText}>{arabicDigits(points)}</Text>
-        </View>
+            {reason ? (
+              <Text style={styles.rowReason} numberOfLines={expanded ? undefined : 1}>
+                {reason}
+              </Text>
+            ) : null}
+            {reason && !expanded ? (
+              <View style={styles.moreRow}>
+                <Text style={styles.moreText}>اضغط للمزيد</Text>
+                <Ionicons name="chevron-down" size={12} color={theme.primary} />
+              </View>
+            ) : null}
+            {expanded ? (
+              <View style={styles.detailBox}>
+                {detail?.basis ? (
+                  <Text style={styles.detailLine}>
+                    <Text style={styles.detailKey}>الأساس: </Text>
+                    {detail.basis}
+                  </Text>
+                ) : null}
+                {mechanism ? (
+                  <Text style={styles.detailLine}>
+                    <Text style={styles.detailKey}>الميكانيكا: </Text>
+                    {mechanism}
+                  </Text>
+                ) : null}
+                {detail?.level ? (
+                  <Text style={styles.detailLine}>
+                    <Text style={styles.detailKey}>مستوى الدليل: </Text>
+                    {detail.level}
+                  </Text>
+                ) : null}
+                {sources.length ? (
+                  <Text style={styles.detailLine}>
+                    <Text style={styles.detailKey}>المصادر: </Text>
+                    {sources.join(" · ")}
+                  </Text>
+                ) : null}
+                <View style={styles.moreRow}>
+                  <Text style={styles.moreText}>اقفل</Text>
+                  <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                </View>
+              </View>
+            ) : null}
+          </View>
+          <View style={[styles.points, tone === "good" ? styles.pointsGood : styles.pointsBad]}>
+            <Text style={styles.pointsText}>{arabicDigits(points)}</Text>
+          </View>
+        </TouchableOpacity>
       </View>
     );
   };
@@ -434,6 +522,37 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       marginTop: 3,
       lineHeight: TYPE.caption * 1.6,
+    },
+    moreRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 3,
+      marginTop: 3,
+    },
+    moreText: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: TYPE.caption - 1,
+      color: theme.primary,
+      writingDirection: "rtl",
+    },
+    detailBox: {
+      marginTop: 5,
+      paddingTop: 5,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.goldHairline,
+      alignSelf: "stretch",
+    },
+    detailLine: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      lineHeight: TYPE.caption * 1.6,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    detailKey: {
+      fontFamily: APP_FONT.semibold,
+      color: theme.textPrimary,
     },
     points: {
       minWidth: 34,
