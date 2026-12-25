@@ -1079,9 +1079,13 @@ export default function UpdatesFeedScreen() {
             published && !Number.isNaN(published.getTime())
               ? `تحديث ${formatDate(published)}`
               : season.seasonName || "تحديث جديد";
-          const subtitle = [season.season ? `الموسم ${season.season}` : "", season.seasonName ?? ""]
-            .filter(Boolean)
-            .join(" · ");
+          // السطر كان بيكرر الاسم مرتين («الموسم 17 · الموسم 17») لأن seasonName
+          // نفسه «الموسم 17». بنشيل التكرار وبنسيب الموسم مرة واحدة.
+          const seasonTag = season.season ? `الموسم ${season.season}` : "";
+          const nameText = String(season.seasonName ?? "").trim();
+          // سطر تحت العنوان: اسم الموسم بس لو مختلف فعلاً (زي «Flow As One»).
+          // لو الاسم هو نفسه «الموسم 17» مفيش سطر خالص — العنوان فوقه بيقوله.
+          const subtitle = nameText && nameText !== seasonTag ? `${seasonTag} · ${nameText}` : "";
           return (
             <View key={`season-card-${season.season ?? index}`} style={styles.seasonCard}>
               <Pressable
