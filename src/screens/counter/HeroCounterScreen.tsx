@@ -53,16 +53,6 @@ function evidenceLabel(score: number): string {
   return Math.abs(score) >= 3 ? "الطرفين متفقين" : "دليل من طرف واحد";
 }
 
-/** أسماء المصادر زي ما المستخدم يشوفها — نفس مفاتيح السحب في الداتا. */
-const SOURCE_LABELS: Record<string, string> = {
-  hokmeta_api: "HOKMeta API",
-  hokmeta_pages: "صفحات HOKMeta",
-  hokstats: "HOKStats",
-  cn_official: "المصدر الرسمي الصيني",
-  editorial: "تحريري",
-  legacy: "قديم (قبل المصادر)",
-};
-
 /** الميكانيكا اللي بتفسّر العلاقة — مفاتيح السحب، والترجمة هنا للعرض بس. */
 const MECHANISM_LABELS: Record<string, string> = {
   cc_squishy: "تحكم صلب على بطل هش",
@@ -228,7 +218,6 @@ export default function HeroCounterScreen() {
     const reason = detail?.ar ?? "";
     const key = `${tone}-${hero.id}`;
     const expanded = expandedKey === key;
-    const sources = (detail?.sources ?? []).map((src) => SOURCE_LABELS[src] ?? src);
     // الأساس والميكانيكا بيتعرضوا بس لو فيهم تفسير حقيقي. القيمة الاحتياطية
     // («المصدر بس...») مش محتوى، وكانت بتطلع سطرين متطابقين تحت كل بطل.
     const basis = isPlaceholder(detail?.basis) ? "" : (detail?.basis ?? "");
@@ -238,7 +227,7 @@ export default function HeroCounterScreen() {
         : "";
     // لو مفيش أي حاجة زيادة على السطر المختصر، الصف مايتفتحش أصلاً: مفيش سهم
     // ولا «اضغط للمزيد» — عشان ما نوعدش بمحتوى مش موجود.
-    const expandable = Boolean(basis || mechanism || detail?.level || sources.length);
+    const expandable = Boolean(basis || mechanism || detail?.level);
     return (
       <View key={key}>
         <TouchableOpacity
@@ -295,12 +284,6 @@ export default function HeroCounterScreen() {
                   <Text style={styles.detailLine}>
                     <Text style={styles.detailKey}>مستوى الدليل: </Text>
                     {detail.level}
-                  </Text>
-                ) : null}
-                {sources.length ? (
-                  <Text style={styles.detailLine}>
-                    <Text style={styles.detailKey}>المصادر: </Text>
-                    {sources.join(" · ")}
                   </Text>
                 ) : null}
                 <View style={styles.moreRow}>
