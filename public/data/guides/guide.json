@@ -11,6 +11,7 @@
    "title_ar": "البوسز",
    "subtitle_ar": "الأهداف الكبيرة في النهر: إمتى تظهر، إيه اللي تديه، وإمتى تحاربها وإمتى تسيبها",
    "read_minutes": 6,
+   "source_label_ar": "Hub Game, HoKStats, Sportskeeda",
    "sections": [
     {
      "id": "rules",
@@ -259,6 +260,7 @@
    "title_ar": "دليل المبتدئين",
    "subtitle_ar": "مسار الماتش من 0 لـ20 دقيقة: المسارات، الاقتصاد، الأهداف، ومتى تحارب ومتى تنسحب",
    "read_minutes": 8,
+   "source_label_ar": "Hub Game, HoKStats",
    "sections": [
     {
      "id": "prep",
@@ -603,6 +605,7 @@
    "title_ar": "أبطال تبدأ بيهم",
    "subtitle_ar": "10 أبطال سهلين، اتنين لكل مسار: دورهم، ليه سهلين، كومبو بسيط، وأخطاء شائعة",
    "read_minutes": 10,
+   "source_label_ar": "Hub Game, HoKStats",
    "sections": [
     {
      "id": "how",
@@ -1159,6 +1162,7 @@
    "title_ar": "قاموس المصطلحات",
    "subtitle_ar": "كل الكلام اللي بتسمعه في اللعبة ومعناه بالعربي: من الـCS والجانك لحد الباونتي والماكرو",
    "read_minutes": 5,
+   "source_label_ar": "Hub Game",
    "sections": [
     {
      "id": "economy",

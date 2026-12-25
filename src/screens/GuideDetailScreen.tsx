@@ -638,13 +638,13 @@ export default function GuideDetailScreen() {
   );
 
   // الروابط مابتظهرش للمستخدم: المرجع الكامل في بيانات الدليل (guide.sources)
-  // بيفضل للتوثيق. اللي بيظهر اسم المصدر بس، والدليل اللي مابيسمّيش مصدره
-  // بيفضل على السطر العام — سطر من غير اسم مش بيفيد القارئ.
-  const sourceNote = (
+  // بيفضل للتوثيق. اللي بيظهر اسم المصدر بس. والدليل اللي مابيسمّيش مصدره
+  // مايجيلوش سطر خالص — «المصادر: مواقع موثوقة» سطر من غير اسم ومش بيفيد.
+  const sourceNote = guide.sourceLabel ? (
     <Text key="sources" style={styles.sourceNote}>
-      {guide.sourceLabel ? `المصادر: ${guide.sourceLabel}` : "المصادر: مواقع موثوقة"}
+      {`المصادر: ${guide.sourceLabel}`}
     </Text>
-  );
+  ) : null;
 
   // شريط الأقسام بيتخفي ويظهر بـrender عادي، من غير أي Animated: على أندرويد
   // الـAnimated node اللي بيتحرك بـuseNativeDriver بيتقفل عليه native، وأي
