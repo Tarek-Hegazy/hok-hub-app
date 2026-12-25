@@ -17,17 +17,17 @@
 
 ## الجدول
 
-| البيانات                                                 | المصدر                                                     | الشكل | الدور                                             | بيتحدّث            |
-| -------------------------------------------------------- | ---------------------------------------------------------- | ----- | ------------------------------------------------- | ----------------- |
-| الأبطال: اسم/لقب/دور/مسار/مهارات/صور/سكنات/تاريخ تعديلات | `api-camp.honorofkings.com` (region 608، لغة ar)           | JSON  | **أساسي وحيد**                                    | أسبوعيًا (الاثنين) |
-| شركاء الأبطال (`partnerHeroIds`)                         | نفس Camp                                                   | JSON  | **أساسي وحيد** — ممنوع أي مصدر تاني يعدّلهم        | أسبوعيًا           |
-| الموسم + فيد الرئيسية                                    | نفس Camp                                                   | JSON  | **أساسي وحيد**                                    | أسبوعيًا           |
-| المعدات (110)                                            | `hokmeta.com/api/items.json`                               | JSON  | **أساسي**                                         | يوميًا             |
-| المعدات الناقصة في hokmeta (5)                           | `hub-game.com/hok/en/items/simulator`                      | HTML  | **مكمّل** — بيتضاف بمعرّف اللعبة من الكتالوج الرسمي | يوميًا             |
-| الأركانا (30 لفل 5)                                      | `hokmeta.com/arcana/`                                      | HTML  | **أساسي**                                         | يوميًا             |
-| التعويذات (11)                                           | `hub-game.com/hok/en/spells`                               | HTML  | **أساسي** (مفيش CDN رسمي لأيقوناتها)              | يوميًا             |
-| المواجهات (مين يغلب مين)                                 | `hokmeta.com/api/heroes.json` (`counters` / `counteredBy`) | JSON  | **أساسي وحيد**                                    | يوميًا             |
-| معرّفات المعدات/الأركانا/التعويذات الرسمية                | `pvp.qq.com/web201605/js/{item,ming,summoner}.json`        | JSON  | **كشف + معرّفات بس**                               | كل سحب            |
+| البيانات | المصدر | الشكل | الدور | بيتحدّث |
+| --- | --- | --- | --- | --- |
+| الأبطال: اسم/لقب/دور/مسار/مهارات/صور/سكنات/تاريخ تعديلات | `api-camp.honorofkings.com` (region 608، لغة ar) | JSON | **أساسي وحيد** | أسبوعيًا (الاثنين) |
+| شركاء الأبطال (`partnerHeroIds`) | نفس Camp | JSON | **أساسي وحيد** — ممنوع أي مصدر تاني يعدّلهم | أسبوعيًا |
+| الموسم + فيد الرئيسية | نفس Camp | JSON | **أساسي وحيد** | أسبوعيًا |
+| المعدات (110) | `hokmeta.com/api/items.json` | JSON | **أساسي** | يوميًا |
+| المعدات الناقصة في hokmeta (5) | `hub-game.com/hok/en/items/simulator` | HTML | **مكمّل** — بيتضاف بمعرّف اللعبة من الكتالوج الرسمي | يوميًا |
+| الأركانا (30 لفل 5) | `hokmeta.com/arcana/` | HTML | **أساسي** | يوميًا |
+| التعويذات (11) | `hub-game.com/hok/en/spells` | HTML | **أساسي** (مفيش CDN رسمي لأيقوناتها) | يوميًا |
+| المواجهات (مين يغلب مين) | `hokmeta.com/api/heroes.json` (`counters` / `counteredBy`) | JSON | **أساسي وحيد** | يوميًا |
+| معرّفات المعدات/الأركانا/التعويذات الرسمية | `pvp.qq.com/web201605/js/{item,ming,summoner}.json` | JSON | **كشف + معرّفات بس** | كل سحب |
 
 ## المواجهات — ليه hokmeta
 
@@ -83,6 +83,22 @@ Ying Zheng. Camp بيرجّع 121 بطل بالظبط (`sync_runs` id=38, found=
 مبالغ فيه بحوالي 17 صف: الـparser بتاعه بيقرا «1,200» كـ«200»، فالصفوف اللي
 عندها أرقام بفاصلة آلاف بتطلع «فرق» وهو مش فرق (مثال: Crimson Shadow - Howl
 «HP: hub 200 / ours +1200» — الصح عندنا). الفرق الحقيقي كان 61 صف سمات + 15 سعر
++ 3 معدات ناقصة، وده اللي اتصلح فعلاً. أي مقارنة جاية لازم تتأكد إن الأرقام
+بتتقري كاملة الأول.
 
-- 3 معدات ناقصة، وده اللي اتصلح فعلاً. أي مقارنة جاية لازم تتأكد إن الأرقام
-  بتتقري كاملة الأول.
+## باتش نوتس المواسم (patch notes)
+
+المصدر: واجهة CMS بتاعة موقع Honor of Kings العالمي — من غير مفتاح.
+
+- **الفهرس**: `public/data/patch-notes/patch-notes-index.json` (فيه `content_id` لكل مقال).
+- **نص المقال**:
+  ```
+  POST https://hok-sg-community.playerinfinite.com/api/gpts.information_feeds_svr.InformationFeedsSvr/GetContentInfoById
+  Content-Type: application/json
+  {"content_id": "<content_id>"}
+  ```
+  الرد: `data.title`، `data.pub_timestamp`، و`data.content` = نص المقال HTML كامل.
+- **الرابط للقارئ**: `https://www.honorofkings.com/global-en/news-detail.html?content_id=<content_id>`
+- **السكربت**: `sync/patch_notes.py` — بيسحب المقال ويطلّع
+  `season-NN-changes.json` و`season-NN-by-hero.json` بنفس شكل الموسم 17،
+  وبتحتاج تضيف الموسم في `public/data/patch-notes/seasons.json`.

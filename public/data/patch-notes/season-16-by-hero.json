@@ -1,0 +1,391 @@
+[
+ {
+  "hero_slug": "flowborn-all",
+  "hero_name_en": "Flowborn (All)",
+  "hero_id": null,
+  "season": 16,
+  "kind": "Adjust",
+  "kind_label_en": "Stats Adjusted",
+  "skills": [
+   {
+    "skill_order": 0,
+    "skill_no": null,
+    "skill_label": null,
+    "skill_name_en": null,
+    "changes": [
+     {
+      "id": "s16-001",
+      "field_en": "Movement Speed Increase",
+      "before": "3.5%–7%",
+      "after": "12.5–25",
+      "direction": "up",
+      "is_new": false,
+      "note_en": "Passive Haste Effect"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "flowborn-mage",
+  "hero_name_en": "Flowborn (Mage)",
+  "hero_id": "582",
+  "season": 16,
+  "kind": "Quality",
+  "kind_label_en": "Quality Upgrade",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": null,
+    "skill_label": "Passive",
+    "skill_name_en": "Flow of the World",
+    "changes": [
+     {
+      "id": "s16-002",
+      "field_en": "Movement Speed",
+      "before": "3.5%–7% Movement Speed (increases with hero level)",
+      "after": "12.5–25 Movement Speed (increases with hero level)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-003",
+      "field_en": "Enhanced Basic Attack's Extra Damage",
+      "before": "60–120 (+12% Magical Attack)",
+      "after": "120–240 (+24% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Starflow Cascade",
+    "changes": [
+     {
+      "id": "s16-004",
+      "field_en": "Base Damage",
+      "before": "325–650 (+65% Magical Attack)",
+      "after": "250–500 (+50% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": "Can be used while moving The 0.5s launch effect from using the skill twice in a row is changed to a 0.333s stun. The range of the additional effect from using the skill 3 times in a row is increased by 25."
+     },
+     {
+      "id": "s16-005",
+      "field_en": "Damage Over Time",
+      "before": "65–130 (+13% Magical Attack)",
+      "after": "45–90 (+9% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-006",
+      "field_en": "Movement Speed Reduction",
+      "before": "30%–60%",
+      "after": "25%–50%",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-007",
+      "field_en": "Slow Duration",
+      "before": "1s",
+      "after": "0.75s",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 3,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "Arcane Arts",
+    "changes": [
+     {
+      "id": "s16-008",
+      "field_en": "Base Damage",
+      "before": "700–1,400 (+140% Magical Attack)",
+      "after": "250–500 (+50% Magical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-009",
+      "field_en": "Damage absorbed by the beam (total damage dealt to nearby heroes)",
+      "before": "350–700 (+70% Magical Attack)",
+      "after": "600–1,200 (+120% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": "New 25% slow effect for 0.75s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "umbrosa",
+  "hero_name_en": "Umbrosa",
+  "hero_id": "558",
+  "season": 16,
+  "kind": "Quality",
+  "kind_label_en": "Quality Upgrade",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Feverish Dance",
+    "changes": [
+     {
+      "id": "s16-010",
+      "field_en": "Base Damage",
+      "before": "250 (+50 per skill level) (+80% extra Physical Attack)",
+      "after": "Each Featherblade deals 45 (+9 per skill level) (+15% extra Physical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": "The area damage in a circular area effect is changed to launching 6 Featherblades at nearby enemies, which can mark the targets hit. If there are multiple enemies, the Featherblades will be split randomly. Targets hit by Feathered Tempest will take extra damage. Slow effect on targets is removed"
+     },
+     {
+      "id": "s16-011",
+      "field_en": "Movement Speed",
+      "before": "25% (+5% per skill level)",
+      "after": "60 (+12 per skill level)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-012",
+      "field_en": "Attack Speed",
+      "before": "60% (+12% per skill level)",
+      "after": "50% (+10% per skill level)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Feathered Tempest",
+    "changes": [
+     {
+      "id": "s16-013",
+      "field_en": "Self Recovery",
+      "before": "45 (+9 per skill level) (+0.8% extra Health)",
+      "after": "50 (+10 per skill level) (+0.8% extra Health)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": "Speed of throwing her flying blades is affected by her Attack Speed. The final heavy hit can be triggered even when not in the Indomitable state. Consumes 50% less Mana when the dance is not triggered, and the cooldown is reduced to 50% of the original (adjusted from 60%)."
+     },
+     {
+      "id": "s16-014",
+      "field_en": "Mark Damage",
+      "before": "40 (+8 per skill level) (+15% extra Physical Attack)",
+      "after": "45 (+9 per skill level) (+15% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 3,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "Final Frenzy",
+    "changes": [
+     {
+      "id": "s16-015",
+      "field_en": "Movement Speed",
+      "before": "50 (+25% per skill level)",
+      "after": "150 (+75 per skill level)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": "Increase Skill 2 and Basic Attack's counts when leveling up the skill. Skill 2 now deals 10 counts of damage, and Basic Attacks deal 4 counts of damage."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "da-qiao",
+  "hero_name_en": "Da Qiao",
+  "hero_id": "191",
+  "season": 16,
+  "kind": "Buff",
+  "kind_label_en": "Stats Buffed",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Leaping Koi Tide",
+    "changes": [
+     {
+      "id": "s16-016",
+      "field_en": "Damage Over Time",
+      "before": "75 (+25 per skill level) (+12% Magical Attack)",
+      "after": "90 (+30 per skill level) (+13% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 3,
+    "skill_label": "Skill 3",
+    "skill_name_en": "Severing Surge",
+    "changes": [
+     {
+      "id": "s16-017",
+      "field_en": "Damage Over Time",
+      "before": "75 (+25 per skill level) (+12% Magical Attack)",
+      "after": "90 (+30 per skill level) (+13% Magical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "chano",
+  "hero_name_en": "Chano",
+  "hero_id": "177",
+  "season": 16,
+  "kind": "Buff",
+  "kind_label_en": "Stats Buffed",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 1,
+    "skill_label": "Skill 1",
+    "skill_name_en": "Soaring Signal",
+    "changes": [
+     {
+      "id": "s16-018",
+      "field_en": "Base Damage",
+      "before": "230 (+46 per skill level) (+140% Physical Attack)",
+      "after": "300 (+80 per skill level) (+160% Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Lupine Trap",
+    "changes": [
+     {
+      "id": "s16-019",
+      "field_en": "Base Damage",
+      "before": "380 (+76 per skill level) (+90% extra Physical Attack)",
+      "after": "400 (+80 per skill level) (+100% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "ukyo-tachibana",
+  "hero_name_en": "Ukyo Tachibana",
+  "hero_id": "163",
+  "season": 16,
+  "kind": "Buff",
+  "kind_label_en": "Stats Buffed",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "CONCEALED SABRE HEAVENLY HACK",
+    "changes": [
+     {
+      "id": "s16-020",
+      "field_en": "Base Damage",
+      "before": "580 (+116 per skill level) (+190% extra Physical Attack)",
+      "after": "600 (+120 per skill level) (+200% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   },
+   {
+    "skill_order": 2,
+    "skill_no": null,
+    "skill_label": "Ultimate",
+    "skill_name_en": "CONCEALED SABRE SNOWFALL SLASH",
+    "changes": [
+     {
+      "id": "s16-021",
+      "field_en": "Base Damage",
+      "before": "210 (+105 per skill level) (+65% extra Physical Attack)",
+      "after": "240 (+120 per skill level) (+75% extra Physical Attack)",
+      "direction": "up",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "hero_slug": "florentino",
+  "hero_name_en": "Florentino",
+  "hero_id": "631",
+  "season": 16,
+  "kind": "Adjust",
+  "kind_label_en": "Stats Adjusted",
+  "skills": [
+   {
+    "skill_order": 1,
+    "skill_no": 2,
+    "skill_label": "Skill 2",
+    "skill_name_en": "Triple Threat",
+    "changes": [
+     {
+      "id": "s16-022",
+      "field_en": "Base Damage",
+      "before": "130 (+26 per skill level) (+40% extra Physical Attack)",
+      "after": "120 (+24 per skill level) (+35% extra Physical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     },
+     {
+      "id": "s16-023",
+      "field_en": "True Damage",
+      "before": "130 (+26 per skill level) (+40% extra Physical Attack)",
+      "after": "120 (+24 per skill level) (+35% extra Physical Attack)",
+      "direction": "down",
+      "is_new": false,
+      "note_en": null
+     }
+    ]
+   }
+  ]
+ }
+]
