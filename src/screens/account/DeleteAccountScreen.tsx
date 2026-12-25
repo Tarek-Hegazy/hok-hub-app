@@ -31,7 +31,7 @@ import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { RootState } from "../../store/store";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -380,3 +380,4 @@ const createStyles = (theme: ThemeColors) =>
     ghostBtn: { minHeight: 40, alignItems: "center", justifyContent: "center" },
     ghostText: { ...TYPOGRAPHY.body, color: theme.textSecondary },
   });
+
