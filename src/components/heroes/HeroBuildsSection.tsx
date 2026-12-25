@@ -250,7 +250,7 @@ function createStyles(theme: ThemeColors) {
       marginBottom: 6,
     },
     sourceBadgeText: {
-      fontFamily: APP_FONT,
+      fontFamily: APP_FONT.regular,
       fontSize: 11,
       color: theme.textSecondary,
     },
