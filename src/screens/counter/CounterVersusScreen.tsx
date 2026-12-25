@@ -26,7 +26,6 @@ import {
   COUNTER_LANES,
   arabicDigits,
   fetchMatchupHeroes,
-  heroName,
   teamVerdict,
 } from "../../lib/heroMatchups";
 

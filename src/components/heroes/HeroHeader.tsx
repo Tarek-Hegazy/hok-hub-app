@@ -6,7 +6,7 @@ import { Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
-import { BORDER, IMAGE_TOP_FADE, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { CHIP } from "../../theme/chips";
 import { getLaneLabels, getRoleLabels, getTopHeroStats, localizedText } from "./heroData";
 import { getTierColor } from "../../theme/tierColors";

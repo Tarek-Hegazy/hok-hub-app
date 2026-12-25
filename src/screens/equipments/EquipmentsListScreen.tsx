@@ -13,7 +13,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
-import { RADIUS, SPACING } from "../../theme/layout";
+import { SPACING } from "../../theme/layout";
 import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Modal, FlatList, useWindowDimensions } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import CustomHeader from "../components/shared/CustomHeader";
@@ -11,10 +11,10 @@ import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
-import { BORDER, RADIUS, TAB_BAR_HEIGHT } from "../theme/layout";
+import { BORDER, RADIUS } from "../theme/layout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, RouteProp } from "@react-navigation/native";
-import { RootStackParamList } from "../navigation/types";
+
 import {
   BuildItem,
   computeBuildTotals,

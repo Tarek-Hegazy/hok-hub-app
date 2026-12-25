@@ -4,7 +4,7 @@
 // under the copy, and the Arabic title on a single line.
 
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import FitText from "../shared/FitText";
 import { useTheme } from "../../context/ThemeContext";

@@ -30,7 +30,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { useTheme } from "../../context/ThemeContext";
 import HeroName from "../../components/heroes/HeroName";
-import { ThemeColors } from "../../theme/theme";
+
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import PageHeader from "../../components/shared/PageHeader";

@@ -11,7 +11,7 @@
 // ألوان المختار: primaryFill (الذهبي) مع onPrimaryFill — مش primary، لأن
 // primary في اللايت بني غامق (#815820) والكتابة عليه سودة فمش بتتقري.
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Modal,

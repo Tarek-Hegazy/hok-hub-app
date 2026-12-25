@@ -6,7 +6,7 @@
 // المسارات من نفس مصدر بيانات اللاعب (heroMatchups.COUNTER_LANES)، فالشريط
 // بيتكلم بنفس أسماء المسارات اللي في باقي التطبيق.
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

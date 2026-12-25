@@ -1,6 +1,6 @@
 // تاج الفرقة: شارة صغيرة بجانب اسم اللاعب أو اسم الفريق.
 import React, { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import FitText from "./FitText";
 import { useTheme } from "../../context/ThemeContext";
 import { CHIP_COMPACT } from "../../theme/chips";

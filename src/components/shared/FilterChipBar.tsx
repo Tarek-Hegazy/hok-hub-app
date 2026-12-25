@@ -10,7 +10,6 @@
 import React, { useMemo } from "react";
 import {
   View,
-  Text,
   Pressable,
   StyleSheet,
   ScrollView,

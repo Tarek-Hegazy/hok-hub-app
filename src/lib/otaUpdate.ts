@@ -18,7 +18,7 @@
 // بنضمن إن المحاولة بتبدأ تاني لوحدها في أول فرصة، مش استكمال بايتات.
 
 import { markWarmReload } from "./lastRoute";
-import { AppState, Platform } from "react-native";
+import { Platform } from "react-native";
 import * as Updates from "expo-updates";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

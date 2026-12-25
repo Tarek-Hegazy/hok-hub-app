@@ -6,7 +6,7 @@
 // الأركانا من جدول talents في سوبابيز (٣ ألوان × ١٠)، والصور من icon_url
 // بتاعها. مفيش صور مرسومة هنا.
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

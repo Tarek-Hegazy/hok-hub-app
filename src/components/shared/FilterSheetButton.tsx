@@ -15,7 +15,7 @@ import BottomSheet from "./BottomSheet";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS } from "../../theme/layout";
 
 export interface FilterSheetOption {
   value: string | null;

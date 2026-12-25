@@ -33,7 +33,7 @@ import {
 } from "../../constants/communityRoles";
 import { getAccountTypeLabelFromStyles } from "../../services/accountTypeStyles";
 import { getProfileBackground } from "../../constants/profileBackgrounds";
-import { IMAGE_TOP_FADE } from "../../theme/layout";
+
 import useAccountTypeStyles from "../../hooks/useAccountTypeStyles";
 
 interface Props {

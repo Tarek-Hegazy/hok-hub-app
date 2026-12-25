@@ -18,7 +18,7 @@ import { TYPOGRAPHY, APP_FONT } from "../../theme/typography";
 import { getTierColor, getTierTextColor } from "../../theme/tierColors";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import HeroName from "../../components/heroes/HeroName";
-import { localizedText } from "../../components/heroes/heroData";
+
 import { RADIUS } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
