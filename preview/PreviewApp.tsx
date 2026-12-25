@@ -14,6 +14,8 @@ import { useDispatch } from "react-redux";
 import { fetchEquipment } from "../src/store/slices/equipmentSlice";
 import { fetchEmblems } from "../src/store/slices/emblemsSlice";
 import { fetchTalents } from "../src/store/slices/talentsSlice";
+import { fetchSpells } from "../src/store/slices/spellsSlice";
+import { fetchHeroes } from "../src/store/slices/heroesSlice";
 import { ThemeProvider } from "../src/context/ThemeContext";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "../src/theme/typography";
 import GuideDetailScreen from "../src/screens/GuideDetailScreen";
@@ -74,7 +76,7 @@ const SCREENS: Record<string, { component: React.ComponentType<any>; params?: ob
   heroDetail: { component: HeroDetailScreen, params: { heroId: q.get("heroId") || "115" } },
   equipmentDetail: {
     component: EquipmentDetailScreen,
-    params: { equipmentId: q.get("equipmentId") || "1" },
+    params: { itemId: q.get("equipmentId") || "1" },
   },
   spells: { component: SpellsListScreen },
   about: { component: AboutScreen },
@@ -116,6 +118,15 @@ function Bootstrap({ screen }: { screen: string }) {
       void dispatch(fetchTalents(null));
     }
     if (screen === "equipmentDetail") void dispatch(fetchEquipment(null));
+    // تفاصيل البطل بتعرض أيقونات المعدات والتعويذات من الستور — من غيرهم
+    // الشبكة بتطلع فاضية في الماكت (التطبيق الحقيقي بيجيبهم من HeroPrefetch).
+    if (screen === "heroDetail") {
+      void dispatch(fetchEquipment(null));
+      void dispatch(fetchSpells(null));
+      void dispatch(fetchEmblems(null));
+      void dispatch(fetchTalents(null));
+    }
+    if (screen === "tier") void dispatch(fetchHeroes(null));
     if (screen === "equipCounter") void dispatch(fetchEquipment(null));
     if (screen === "emblemCalc") {
       void dispatch(fetchEmblems(null));

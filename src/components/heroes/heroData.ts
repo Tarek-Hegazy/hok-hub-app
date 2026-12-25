@@ -386,9 +386,11 @@ export function getTopHeroStats(hero: Hero): Array<{ label: string; value: strin
       ? { ...root, ...(root.rates as Record<string, unknown>) }
       : root;
   const fields = [
+    // الترتيب اللي طارق طلبه (٢٥ ديسمبر): الفوز، بعده الحظر، وبعدين الاختيار.
+    // الترتيب هنا هو اللي بيحدد ترتيب الشيبس في هيدر البطل.
     { label: "نسبة الفوز", keys: ["winrate", "win_rate", "win rate"] },
-    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate", "showrate", "show_rate", "show rate"] },
     { label: "نسبة الحظر", keys: ["banrate", "ban_rate", "ban rate"] },
+    { label: "نسبة الاختيار", keys: ["pickrate", "pick_rate", "pick rate", "showrate", "show_rate", "show rate"] },
   ];
   return fields.flatMap(({ label, keys }) => {
     const key = Object.keys(source).find(
