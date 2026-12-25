@@ -236,15 +236,34 @@ async function main() {
       );
     } catch (error) {
       const onScreen = await page
-        .evaluate(() => ({
-          text: (document.body.innerText || "").slice(0, 400),
-          ariaLabels: [...document.querySelectorAll("[aria-label]")]
-            .map((node) => node.getAttribute("aria-label"))
-            .slice(0, 20),
-          rootChildren: document.querySelector("#root")?.children.length ?? -1,
-        }))
-        .catch(() => null);
-      console.error("smoke: تاب الأدوات مش ظهر في ٣٠ ثانية. اللي كان على الشاشة:", onScreen);
+        .evaluate(async () => {
+          const scripts = [...document.scripts].map((node) => node.src).filter(Boolean);
+          const statuses = [];
+          for (const src of scripts) {
+            try {
+              const res = await fetch(src, { method: "HEAD" });
+              statuses.push(`${res.status} ${src.split("/").pop()}`);
+            } catch (error) {
+              statuses.push(`ERR ${src.split("/").pop()} ${String(error).slice(0, 60)}`);
+            }
+          }
+          return {
+            text: (document.body.innerText || "").slice(0, 400),
+            html: (document.body.innerHTML || "").slice(0, 300),
+            ariaLabels: [...document.querySelectorAll("[aria-label]")]
+              .map((node) => node.getAttribute("aria-label"))
+              .slice(0, 20),
+            rootChildren: document.querySelector("#root")?.children.length ?? -1,
+            scripts: statuses,
+          };
+        })
+        .catch((error) => ({ evalError: String(error).slice(0, 200) }));
+      console.error(
+        "smoke: تاب الأدوات مش ظهر في ٣٠ ثانية. اللي كان على الشاشة:",
+        onScreen,
+        "pageErrors:",
+        pageErrors.slice(0, 5),
+      );
       throw error;
     }
     await visit("الرئيسية (home)", null);
