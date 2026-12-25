@@ -5,6 +5,7 @@
 // مسجّلة مع البطل ده (عشان الداتا تفضل ظاهرة زي ما هي، مش رقم مخفي).
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { stripSourceNames } from "../../lib/sourceNames";
 import {
   View,
   Text,
@@ -114,7 +115,10 @@ export default function CounterResultsScreen() {
    * طرف واحد بس.
    */
   const reasonBetween = useCallback((a: Hero, b: Hero) => {
-    return a.matchupReasons?.[String(b.id)]?.ar ?? b.matchupReasons?.[String(a.id)]?.ar ?? "";
+    // حارس الرندر: جملة فيها اسم مصدر بتتشال قبل العرض.
+    return stripSourceNames(
+      a.matchupReasons?.[String(b.id)]?.ar ?? b.matchupReasons?.[String(a.id)]?.ar ?? "",
+    );
   }, []);
 
   const dots = (evidence: number, bad: boolean) => (

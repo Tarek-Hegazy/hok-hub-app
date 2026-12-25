@@ -8,6 +8,7 @@
 // والصورة وسبب الكونتر.
 
 import React, { useEffect, useMemo, useState } from "react";
+import { stripSourceNames } from "../../lib/sourceNames";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
@@ -280,7 +281,10 @@ export default function EquipmentCounterScreen() {
                           </Text>
                           <Text style={styles.rowReason} numberOfLines={3}>
                             {`بيكسر ${entry.answers.join("، ")}${
-                              entry.reasons.length > 0 ? ` — ${entry.reasons.join("، ")}` : ""
+                              // حارس الرندر: أي سبب فيه اسم مصدر بيتشال قبل العرض.
+                              stripSourceNames(entry.reasons.join("، "))
+                                ? ` — ${stripSourceNames(entry.reasons.join("، "))}`
+                                : ""
                             }`}
                           </Text>
                         </View>

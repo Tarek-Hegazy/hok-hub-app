@@ -9,6 +9,7 @@
 // ومفيش أي رقم غير كده: اللي مالهوش علاقة مسجّلة بيتقال في سطر تحت.
 
 import React, { useEffect, useMemo, useState } from "react";
+import { stripSourceNames } from "../../lib/sourceNames";
 import {
   ActivityIndicator,
   ScrollView,
@@ -215,12 +216,13 @@ export default function HeroCounterScreen() {
     // السبب محسوب في السحب ومخزّن مع الصف، فالشاشة بتعرضه فورًا من غير أي
     // حساب وقت العرض. لو العلاقة دي مالهاش سبب مسجّل بنسيب السطر فاضي.
     const detail = selected?.matchupReasons?.[String(hero.id)] ?? null;
-    const reason = detail?.ar ?? "";
+    // حارس الرندر: أي جملة فيها اسم مصدر بتتشال قبل العرض.
+    const reason = stripSourceNames(detail?.ar ?? "");
     const key = `${tone}-${hero.id}`;
     const expanded = expandedKey === key;
     // الأساس والميكانيكا بيتعرضوا بس لو فيهم تفسير حقيقي. القيمة الاحتياطية
     // («المصدر بس...») مش محتوى، وكانت بتطلع سطرين متطابقين تحت كل بطل.
-    const basis = isPlaceholder(detail?.basis) ? "" : (detail?.basis ?? "");
+    const basis = isPlaceholder(detail?.basis) ? "" : stripSourceNames(detail?.basis ?? "");
     const mechanism =
       detail?.mechanism && detail.mechanism !== "source_only"
         ? (MECHANISM_LABELS[detail.mechanism] ?? "")
