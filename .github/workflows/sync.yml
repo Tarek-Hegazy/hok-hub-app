@@ -28,9 +28,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "apply = سحب فعلي، check = كشف التغييرات بس"
+        description: "apply = سحب فعلي، check = كشف التغييرات بس، translate = ترجمة اللي لسه إنجليزي"
         type: choice
-        options: [apply, check]
+        options: [apply, check, translate]
         default: apply
       reason:
         description: "سبب التشغيل اليدوي (بيتسجل في السجل)"
@@ -49,7 +49,7 @@ jobs:
     name: Camp → Supabase
     # الأبطال أسبوعي (120 طلب)، فبيتشغل على كرون الاثنين بس — والزرار اليدوي
     # بيشغل الاتنين على طول.
-    if: github.event_name != 'schedule' || github.event.schedule == '23 4 * * 1'
+    if: github.event.inputs.mode != 'translate' && (github.event_name != 'schedule' || github.event.schedule == '23 4 * * 1')
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -134,7 +134,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SYNC_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == 'check' && 'check' || 'force-now') || 'schedule' }}
         run: |
-          if [ "${{ github.event.inputs.mode }}" = "check" ]; then
+          if [ "${{ github.event.inputs.mode }}" = "translate" ]; then
+            python sync/sync_game_data.py --translate-only
+          elif [ "${{ github.event.inputs.mode }}" = "check" ]; then
             python sync/sync_game_data.py --check --skip-matchups
           else
             python sync/sync_game_data.py --skip-matchups
@@ -171,6 +173,7 @@ jobs:
   # فيهم بيدوّر أحمر في الخطوة بتاعته ومابيوقفش الباقي ولا بيمنع بقية السحب.
   codes-and-skins:
     name: Codes · skins
+    if: github.event.inputs.mode != 'translate'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 

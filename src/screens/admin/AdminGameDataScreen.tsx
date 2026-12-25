@@ -22,12 +22,19 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import { userErrorMessage } from "../../lib/userMessages";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { toLatinDigits } from "../../lib/format";
+
+interface TranslationStatus {
+  lastRunAt?: string | null;
+  translationFailures?: number;
+  missingNames?: { items?: number; arcana?: number; spells?: number };
+  needsAttention?: boolean;
+}
 
 interface CategoryCounts {
   source?: number;
@@ -126,7 +133,8 @@ export default function AdminGameDataScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"check" | "apply" | null>(null);
+  const [busy, setBusy] = useState<"check" | "apply" | "translate" | null>(null);
+  const [translation, setTranslation] = useState<TranslationStatus | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -197,7 +205,20 @@ export default function AdminGameDataScreen() {
     return () => stopPolling();
   }, [load, stopPolling, waitForRun]);
 
-  const request = async (mode: "check" | "apply") => {
+  // حالة الترجمة: بتتقري من translation_status() عشان لو المزوّد وقع أو فيه
+  // صفوف لسه إنجليزي، الأدمن يشوف تحذير هنا مش في اللوج.
+  const loadTranslation = useCallback(async () => {
+    const { data } = await supabase.rpc("translation_status");
+    const row = (data ?? null) as TranslationStatus | null;
+    setTranslation(row);
+    return row;
+  }, []);
+
+  useEffect(() => {
+    void loadTranslation();
+  }, [loadTranslation]);
+
+  const request = async (mode: "check" | "apply" | "translate") => {
     setBusy(mode);
     setNotice(null);
     const before = await load();
@@ -221,7 +242,13 @@ export default function AdminGameDataScreen() {
       );
       return;
     }
-    setNotice(mode === "check" ? "بيفحص المصدر…" : "السحب اشتغل على السيرفر…");
+    setNotice(
+      mode === "check"
+        ? "بيفحص المصدر…"
+        : mode === "translate"
+          ? "بيترجم الصفوف اللي لسه إنجليزي…"
+          : "السحب اشتغل على السيرفر…",
+    );
     const startedAt = Date.now();
     pendingRun = { mode, startedAt, baselineId: previousId };
     waitForRun(previousId, mode, startedAt);
@@ -238,7 +265,16 @@ export default function AdminGameDataScreen() {
   const pendingTotal = totals?.pending ?? 0;
   const needsTranslationTotal = totals?.needsTranslation ?? 0;
 
-  const busyLabel = (mode: "check" | "apply") =>
+  const missingNames =
+    (translation?.missingNames?.items ?? 0) +
+    (translation?.missingNames?.arcana ?? 0) +
+    (translation?.missingNames?.spells ?? 0);
+  const translationWarning =
+    translation?.needsAttention === true ||
+    missingNames > 0 ||
+    (translation?.translationFailures ?? 0) > 0;
+
+  const busyLabel = (mode: "check" | "apply" | "translate") =>
     `${mode === "check" ? "بيفحص" : "بيسحب"}… ${elapsed} ث`;
 
   return (
@@ -252,6 +288,50 @@ export default function AdminGameDataScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        {translationWarning ? (
+          // تحذير الترجمة: بيتعرض لما المزوّد يفشل أو لما تبقى فيه صفوف لسه
+          // إنجليزي. البيانات نفسها محفوظة وماظاهرة، والمطلوب ترجمة بس.
+          <View
+            style={{
+              borderWidth: BORDER.hairline,
+              borderColor: theme.warning,
+              backgroundColor: theme.errorWash,
+              borderRadius: RADIUS.card,
+              padding: SPACING.md,
+              marginBottom: SPACING.md,
+              gap: 6,
+            }}
+          >
+            <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
+              <Ionicons name="language-outline" size={18} color={theme.warning} />
+              <Text style={{ color: theme.text, fontFamily: APP_FONT.regular, fontSize: 14, textAlign: "right", flex: 1 }}>
+                فيه صفوف لسه بالإنجليزي ومحتاجة ترجمة
+              </Text>
+            </View>
+            <Text style={{ color: theme.textMuted, fontFamily: APP_FONT.regular, fontSize: 12, textAlign: "right" }}>
+              معدات {toLatinDigits(translation?.missingNames?.items ?? 0)} · أركانا{" "}
+              {toLatinDigits(translation?.missingNames?.arcana ?? 0)} · تعويذات{" "}
+              {toLatinDigits(translation?.missingNames?.spells ?? 0)} — البيانات محفوظة وماظاهرة بالإنجليزي.
+            </Text>
+            <TouchableOpacity
+              onPress={() => void request("translate")}
+              disabled={busy !== null}
+              style={{
+                alignSelf: "flex-start",
+                backgroundColor: theme.primary,
+                borderRadius: RADIUS.button,
+                paddingHorizontal: SPACING.md,
+                paddingVertical: 8,
+                opacity: busy ? 0.6 : 1,
+              }}
+            >
+              <Text style={{ color: theme.onPrimaryFill, fontFamily: APP_FONT.regular, fontSize: 13 }}>
+                {busy === "translate" ? busyLabel("translate") : "ترجم الناقص"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
         {loading ? (
           <ActivityIndicator color={theme.primary} size="large" style={styles.loader} />
         ) : error && !status ? (

@@ -2069,6 +2069,11 @@ def main() -> int:
     parser.add_argument("--no-log", action="store_true", help="ماتسجلش في sync_runs (للتجارب المحلية)")
     parser.add_argument("--matchups-only", action="store_true", help="مواجهات الأبطال بس — بتتشغّل مع الأبطال")
     parser.add_argument("--skip-matchups", action="store_true", help="من غير مواجهات — الوظيفة اليومية")
+    parser.add_argument(
+        "--translate-only",
+        action="store_true",
+        help="ترجمة الصفوف اللي لسه إنجليزي بس، من غير سحب من أي مصدر",
+    )
     args = parser.parse_args()
 
     apply = not args.check
@@ -2083,6 +2088,50 @@ def main() -> int:
     sync = Sync(client, apply)
     status = 0
     details: Dict[str, Any] = {"mode": "apply" if apply else "check", "sources": {}}
+
+    if args.translate_only:
+        # مسار الترجمة لوحده: بيلف على الصفوف اللي لسه إنجليزي ويترجمها، من غير
+        # ما يلمس المصادر. ده اللي بيشتغل بعد ما مفتاح المزوّد يتصلح.
+        started = datetime.now(timezone.utc).isoformat()
+        summary: Dict[str, Any] = {}
+        failed = 0
+        for name, table, columns in (
+            ("items", "equipment", ["passives", "short_description", "story", "tips", "active_skill"]),
+            ("arcana", "talents", ["benefits", "description"]),
+            ("spells", "spells", ["description", "summary", "use_cases"]),
+        ):
+            rows = sync.read_table(table, "id,name," + ",".join(columns))
+            names_done = 0
+            for row in rows:
+                current = row.get("name") or {}
+                if (current.get("ar") or "").strip() or not (current.get("en") or "").strip():
+                    continue
+                arabic, how = sync.resolve_name_ar(name, current["en"], row["id"], {})
+                if arabic:
+                    sync.update_row(table, row["id"], {"name": {**current, "ar": arabic}})
+                    names_done += 1
+                else:
+                    failed += 1
+            texts = sync.translate_table(table, rows, columns)
+            failed += len(texts.get("failures") or [])
+            summary[name] = {
+                "names": names_done,
+                "texts": texts.get("translated", 0),
+                "pending": texts.get("needsTranslation", 0),
+                "ready": texts.get("ready", False),
+            }
+        details["translateOnly"] = summary
+        details["translationFailures"] = failed
+        print(f"\n=== ترجمة الناقص ===\n{summary}")
+        if not sync.translator.ready():
+            print("❌ الترجمة مش جاهزة (مفتاح المزوّد مش شغال) — الصفوف سايب زي ما هي")
+            status = 1
+        elif failed:
+            print(f"⚠️ {failed} نص لسه محتاج ترجمة")
+            status = 1
+        if not args.no_log:
+            sync.log_run(status == 0, details, started, 0, 0)
+        return status
     found = added = 0
 
     # خريطة الفئات بتتعلم من الصفوف المطابقة الموجودة (الاسم نفسه).
