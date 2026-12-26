@@ -244,9 +244,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
   }, [posterUri, sharing, data?.title]);
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
-  // البوستر بقى عريض (البانلات بتتكبّر لارتفاع الصف)، فالهيدر والفوتر بيكبروا
-  // معاه بنفس النسبة عشان مايبقوش سطر صغير في ركن صورة عريضة.
-  const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
   // عدد الأعمدة = أقل من ٤ لو الصور أقل (معدة ليها بانلين بس مش معنى كده بوستر
   // بعرض ٤ أعمدة نصّه فاضي): البوستر بيبقى بعرض المحتوى اللي فيه فعلًا.
   // الأعمدة = ٤، إلا لو كده بيسيب آخر صف فيه سكرين واحد وباقي العرض فاضي:
@@ -260,6 +257,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
     GRID_GAP * Math.max(0, panels.length - 1);
   // ارتفاع كل صف = أطول بانل فيه، وكل بانل بتتمدد لارتفاع صفها: الخلية بتتملى
   // بكارت كامل بدل ما تفضل مساحة فاضية تحت أقصر بانل.
+  // البوستر بقى عريض (البانلات بتتكبّر لارتفاع الصف)، فالهيدر والفوتر بيكبروا
+  // معاه بنفس النسبة عشان مايبقوش سطر صغير في ركن صورة عريضة.
+  const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
   const rowHeights = useMemo(() => {
     const heights: number[] = [];
     for (let start = 0; start < panels.length; start += cols) {
