@@ -209,6 +209,10 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // القياس بيقرا النافذة بنفسه، فمفيش اعتماد على dims.width هنا.
   const measuredWidth = useMemo(() => measureCarouselWidth(), []);
   const boxWidth = width && width > 0 ? width : measuredWidth;
+  // نفس معيار createStyles بالظبط (أقل من ٣٦٠ نقطة = شاشة ضيقة) بس في نطاق
+  // الكومبوننت عشان renderRemote يشوفه. قبل كده كان معرّف جوه createStyles
+  // بس، والبادج كان بيستخدمه هنا فالشاشة كانت بتضرب ReferenceError (٢٧ ديسمبر).
+  const compact = boxWidth > 0 && boxWidth < 360;
   const boxHeight = useMemo(() => carouselHeightFor(boxWidth), [boxWidth]);
   const styles = useMemo(
     () => createStyles(theme, mode, boxWidth, boxHeight),
