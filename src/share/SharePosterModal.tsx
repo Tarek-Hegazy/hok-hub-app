@@ -201,19 +201,42 @@ export default function SharePosterModal({ data, onClose }: Props) {
           offset: top + skip,
           height: points[index + 1] - top,
         }));
-        // لو البلوكات كتير، بندمج الأصغر في اللي جنبه بدل ما نعمل ١٥ كارت.
-        const maxCards = 8;
-        while (segments.length > maxCards) {
-          let smallest = 0;
-          for (let index = 1; index < segments.length; index += 1) {
-            if (segments[index].height < segments[smallest].height) smallest = index;
+        // صف واحد بس (شاشات المعدات/التعاويذ/الأدوات): بنلم البلوكات في ٢-٤
+        // كروت متساوية تقريبًا، وكل كارت بيقف عند حد بلوك كامل.
+        const totalHeight = segments.reduce((sum, segment) => sum + segment.height, 0);
+        const headerGuess = 150;
+        let groupCount = Math.min(3, Math.max(2, segments.length));
+        let bestScore = Number.POSITIVE_INFINITY;
+        for (let count = 2; count <= Math.min(4, segments.length); count += 1) {
+          const width = count * PANEL_WIDTH + GRID_GAP * (count - 1) + POSTER_PAD * 2;
+          const ratio = width / (totalHeight / count + headerGuess);
+          const score = Math.abs(ratio - 1.33);
+          if (score < bestScore) {
+            bestScore = score;
+            groupCount = count;
           }
-          const target = smallest === 0 ? 1 : smallest - 1;
-          segments[target].height += segments[smallest].height;
-          segments.splice(smallest, 1);
         }
-        segments.forEach((segment) => {
-          cards.push({ captureIndex, ...segment });
+        const target = totalHeight / groupCount;
+        const groups: Array<{ offset: number; height: number }> = [];
+        let startIndex = 0;
+        let accHeight = 0;
+        let made = 0;
+        for (let index = 0; index < segments.length; index += 1) {
+          accHeight += segments[index].height;
+          const remaining = segments.length - index - 1;
+          const groupsLeft = groupCount - made - 1;
+          if (remaining > 0 && groupsLeft >= 0 && accHeight >= target && remaining > groupsLeft) {
+            groups.push({ offset: segments[startIndex].offset + skip, height: accHeight });
+            startIndex = index + 1;
+            accHeight = 0;
+            made += 1;
+          }
+        }
+        if (startIndex < segments.length) {
+          groups.push({ offset: segments[startIndex].offset + skip, height: accHeight });
+        }
+        groups.forEach((group) => {
+          cards.push({ captureIndex, ...group });
         });
       });
     }
@@ -280,6 +303,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const columns = useMemo(() => {
     const heights = panels.map((panel) => panel.cellHeight);
     if (!heights.length) return [] as number[][];
+    // شاشة من غير كروت محددة (معدات/تعاويذ/أدوات): صف واحد، كارت لكل عمود.
+    if (!data?.cards || !data.cards.length) {
+      return heights.map((_, index) => [index]);
+    }
     if (heights.length <= 2) return [heights.map((_, index) => index)];
     // صفّين × ٤ أعمدة (خلية زيادة بتفضل فاضية): كل عمود بياخد كارتين على
     // الأكتر، والتوزيع بيروح للعمود الأقصر عشان الفاضي يبقى أقل ما يمكن.
@@ -298,7 +325,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
     });
     cols.forEach((col) => col.sort((a, b) => a - b));
     return cols;
-  }, [panels]);
+  }, [panels, data]);
 
   const capturePoster = useCallback(async () => {
     if (!posterSize.width || !posterSize.height) return;
