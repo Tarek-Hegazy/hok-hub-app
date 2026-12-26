@@ -305,16 +305,29 @@ export default function SharePosterModal({ data, onClose }: Props) {
               })}
             </View>
 
+            {/* بلوك التحميل: هو اللي بيفتح باب التطبيق، فلازم يبقى كبير وواضح
+                مش سطر رفيع في آخر الصورة (تصميم طارق). */}
             <View style={styles.posterFoot}>
               <Text style={[styles.posterTagline, { fontSize: TYPE.label * headScale }]}>
                 الباقي كله في تطبيق HOK Hub
               </Text>
-              <Text style={[styles.posterSubtagline, { fontSize: TYPE.caption * headScale }]}>
-                {data.tagline}
+              <View style={styles.ctaRow}>
+                <AppLogo size={Math.round(46 * headScale)} />
+                <Text style={[styles.ctaBrand, { fontSize: 30 * headScale }]}>HOK Hub</Text>
+              </View>
+              <Text style={[styles.ctaLine, { fontSize: TYPE.section * headScale }]}>
+                دليلك لاحتراف أونر أوف كينجز
               </Text>
-              <Text style={[styles.posterStore, { fontSize: TYPE.caption * headScale }]}>
-                حمّل التطبيق: HOK Hub على Google Play
-              </Text>
+              <View style={styles.ctaPill}>
+                <Ionicons
+                  name="logo-google-playstore"
+                  size={Math.round(18 * headScale)}
+                  color={theme.onPrimaryFill}
+                />
+                <Text style={[styles.ctaPillText, { fontSize: TYPE.label * headScale }]}>
+                  حمّل دلوقتي من جوجل بلاي
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -484,18 +497,36 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       textAlign: "right",
       writingDirection: "rtl",
     },
-    posterSubtagline: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.caption,
-      color: theme.textSecondary,
+    ctaRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      marginTop: SPACING.xs,
+    },
+    ctaBrand: {
+      fontFamily: APP_FONT.bold,
+      color: theme.goldBright,
+      writingDirection: "ltr",
+    },
+    ctaLine: {
+      fontFamily: APP_FONT.bold,
+      color: theme.textPrimary,
       textAlign: "right",
       writingDirection: "rtl",
     },
-    posterStore: {
-      fontFamily: APP_FONT.regular,
-      fontSize: TYPE.caption,
-      color: theme.textMuted,
-      textAlign: "right",
+    ctaPill: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.xs,
+      marginTop: SPACING.xs,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.xs,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+    },
+    ctaPillText: {
+      fontFamily: APP_FONT.bold,
+      color: theme.onPrimaryFill,
       writingDirection: "rtl",
     },
   });
