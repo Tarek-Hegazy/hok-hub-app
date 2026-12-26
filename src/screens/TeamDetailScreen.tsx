@@ -118,6 +118,12 @@ export default function TeamDetailScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const route = useRoute<RouteProp<RootStackParamList, "TeamDetail">>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  /** رجوع لليستة الفرق مع تفريغ الستاك: الشات والإعدادات بتوع الفريق
+   *  المحذوف مايفضلوش في التاريخ، فمستحيل حد يرجع لهم. */
+  const exitToTeams = useCallback(() => {
+    navigation.reset({ index: 0, routes: [{ name: "Tabs", params: { screen: "الفرق" } }] });
+  }, [navigation]);
   const settingsOnly = !!route.params.settingsOnly;
   const insets = useSafeAreaInsets();
   const headerTopPad = Math.round(insets.top) + headerTopBreathing();
@@ -125,6 +131,9 @@ export default function TeamDetailScreen() {
   const session = useSelector((s: RootState) => s.auth.session);
   const userId = session?.user?.id ?? "";
   const [team, setTeam] = useState<Team | null>(null);
+  // الفريق مش موجود في الداتا (اتحذف أو اللينك قديم): بنرجع لليستة
+  // الفرق بدل ما نعرض شات فاضي أو إعدادات من غير تحكم (٢٧ ديسمبر).
+  const [teamGone, setTeamGone] = useState(false);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [requestsSeen, setRequestsSeen] = useState<string | null>(null);
@@ -190,20 +199,28 @@ export default function TeamDetailScreen() {
   const isLeader = me?.role === "leader";
 
   const load = useCallback(async () => {
-    const [{ data: teamRow }, memberRows] = await Promise.all([
+    const [{ data: teamRow, error: teamError }, memberRows] = await Promise.all([
       supabase.from("teams").select("*").eq("id", teamId).maybeSingle(),
       fetchTeamMembers(teamId),
     ]);
+    // «مفيش صف» مش زي «الطلب فشل»: لو الطلب نجح ومفيش صف يبقى الفريق اتحذف.
+    setTeamGone(!teamError && !teamRow);
     if (teamRow) {
       setTeam({
         ...teamRow,
         needed_roles: teamRow.needed_roles ?? [],
         member_count: memberRows.length,
       });
+    } else {
+      setTeam(null);
     }
     setMembers(memberRows);
     setLoading(false);
   }, [teamId]);
+
+  useEffect(() => {
+    if (teamGone) exitToTeams();
+  }, [teamGone, exitToTeams]);
 
   const openEdit = () => {
     if (!team) return;
@@ -652,7 +669,9 @@ export default function TeamDetailScreen() {
             const { error } = await supabase.rpc("leave_team");
             if (!error) {
               Toast.show({ type: "success", text1: isLeader ? "تم حذف الفريق" : "غادرت الفريق" });
-              await load();
+              // الفريق خلاص راح: بنرجع لليستة فورًا بدل ما نعمل reload لصف
+              // مش موجود ونسيب المستخدم في شات فاضي (٢٧ ديسمبر).
+              exitToTeams();
             }
           },
         },
