@@ -81,7 +81,10 @@ export default function EquipmentDetailScreen() {
           بيمشي وراه طبيعي — مفيش بادينج مخمّن ولا ارتفاع محتاج يتقاس. */}
       <PageHeader
         title={decodeUnicodeEscapes(item.name?.ar)}
-        subtitle={decodeUnicodeEscapes(item.name?.en)}
+        subtitle={
+          // فئة البطل سطر تاني صغير تحت الاسم: الاسم نفسه سطر واحد بس.
+          variant ? variant.role_ar : decodeUnicodeEscapes(item.name?.en)
+        }
         leading={
           <TouchableOpacity
             onPress={() => navigation.goBack()}
