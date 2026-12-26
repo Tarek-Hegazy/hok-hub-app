@@ -262,7 +262,6 @@ export default function HeroDetailScreen() {
       setActiveTab(previousTab);
       setPreparingShare(false);
     }
-    console.warn("[share] shots", shots.length);
     if (shots.length === 0) return;
     const heroNameAr = localizedText(hero.name, "بطل");
     setPosterData({
