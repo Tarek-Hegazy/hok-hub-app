@@ -183,9 +183,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
           Math.max(0, item.total - 1),
         );
         const total = item.total - skip;
+        // حدود الأقسام الخارجية بس: الحدود الداخلية كانت بتقطع عنصر كبير
+        // (دايرة «مناسبة لـ») في نصه، والعنوان بيفضل مع محتواه.
         const cuts = Array.from(
           new Set(
-            [...(item.capture.innerBreaks ?? []), ...(item.capture.breaks ?? [])]
+            (item.capture.breaks ?? [])
               .map((value) => Math.round(value) - skip)
               .filter((value) => value > 60 && value < total - 60),
           ),
