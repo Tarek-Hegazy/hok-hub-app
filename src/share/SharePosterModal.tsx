@@ -240,45 +240,32 @@ export default function SharePosterModal({ data, onClose }: Props) {
   }, [data]);
 
   /**
-   * توزيع الكروت على أعمدة (masonry): الصف الواحد بكروت مختلفة الأطوال كان
-   * بيسيب أكتر من نص البوستر فاضي (رفض طارق). بنجرّب ٢..٤ أعمدة وبنختار
-   * التوزيع اللي بيسيب أقل مساحة فاضية، بشرط إن كارت البطل يبقى أول كارت في
-   * أول عمود (أقصى اليمين) عشان ترتيب القراءة يفضل زي ما هو.
+   * توزيع الكروت على ٤ أعمدة: الكارت الطويل (المواجهات) بياخد عمود لوحده
+   * بطول صفّين، والباقي بيتوزّع على الأعمدة التانية بترتيب القراءة. ده اللي
+   * بيخلّي البوستر عريض (لاندسكيب) من غير ما نقصّ أي قسم.
    */
   const columns = useMemo(() => {
     const heights = panels.map((panel) => panel.cellHeight);
     if (!heights.length) return [] as number[][];
-    const total = heights.reduce((sum, height) => sum + height, 0);
-    let best: { cols: number[][]; empty: number; count: number } | null = null;
-    const maxCols = Math.min(4, heights.length);
-    for (let count = 2; count <= maxCols; count += 1) {
-      const assign: number[] = new Array(heights.length).fill(0);
-      const walk = (index: number) => {
-        if (index === heights.length) {
-          if (!assign.includes(0)) return;
-          const cols: number[][] = Array.from({ length: count }, () => []);
-          assign.forEach((col, cardIndex) => cols[col].push(cardIndex));
-          if (cols.some((col) => col.length === 0)) return;
-          if (!cols[0].includes(0)) return;
-          const colHeights = cols.map(
-            (col) => col.reduce((sum, i) => sum + heights[i], 0) + GRID_GAP * (col.length - 1),
-          );
-          const tallest = Math.max(...colHeights);
-          const empty = count * tallest - total;
-          if (!best || empty < best.empty || (empty === best.empty && count < best.count)) {
-            best = { cols, empty, count };
-          }
-          return;
-        }
-        for (let col = 0; col < count; col += 1) {
-          assign[index] = col;
-          walk(index + 1);
-        }
-      };
-      walk(0);
-    }
-    const found = best as { cols: number[][] } | null;
-    return found ? found.cols : [heights.map((_, index) => index)];
+    const count = Math.min(4, heights.length);
+    if (count < 3) return [heights.map((_, index) => index)];
+    let tallest = 0;
+    heights.forEach((height, index) => {
+      if (height > heights[tallest]) tallest = index;
+    });
+    const cols: number[][] = Array.from({ length: count }, () => []);
+    const order = heights.map((_, index) => index).filter((index) => index !== tallest);
+    // الأعمدة القصيرة الأول (كلها ما عدا عمود الكارت الطويل في آخر عمود).
+    const shortCount = count - 1;
+    order.slice(0, shortCount).forEach((cardIndex, slot) => {
+      cols[slot].push(cardIndex);
+    });
+    // أي كارت زيادة بيروح لآخر عمود قصير، عشان ترتيب القراءة يفضل زي ما هو.
+    order.slice(shortCount).forEach((cardIndex) => {
+      cols[shortCount - 1].push(cardIndex);
+    });
+    cols[count - 1].push(tallest);
+    return cols;
   }, [panels]);
 
   const capturePoster = useCallback(async () => {
@@ -461,6 +448,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
               </Text>
             </View>
 
+            {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}
+            <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
+              فيه تفاصيل كتير عن الهيرو مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
+            </Text>
+
             <View style={styles.grid}>
               {columns.map((column, columnIndex) => (
                 <View key={`col-${columnIndex}`} style={styles.gridColumn}>
@@ -603,6 +595,13 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       marginBottom: SPACING.xs,
       borderBottomWidth: BORDER.hairline,
       borderBottomColor: theme.goldHairline,
+    },
+    posterCtaLine: {
+      fontFamily: APP_FONT.bold,
+      color: theme.goldBright,
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 2,
     },
     posterIntro: {
       fontFamily: APP_FONT.regular,
