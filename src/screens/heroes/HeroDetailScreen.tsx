@@ -310,7 +310,8 @@ export default function HeroDetailScreen() {
       const add = (tab: string, offset: number, height: number) => {
         const captureIndex = indexByTab[tab];
         if (captureIndex === undefined) return;
-        const h = Math.min(viewport, Math.max(120, Math.round(height)));
+        // سقف الكارت سكرينين: القسم الطويل (المواجهة) بيتكمّل بدل ما يتقطع.
+        const h = Math.min(viewport * 2, Math.max(120, Math.round(height)));
         cards.push({ captureIndex, offset: Math.max(0, Math.round(offset)), height: h });
       };
       add("overview", 0, heroHeaderHeightRef.current);
