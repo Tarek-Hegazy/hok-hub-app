@@ -18,6 +18,8 @@ import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
 import { decodeUnicodeEscapes } from "../../components/heroes/heroData";
+import SeasonalBadge from "../../components/equipments/SeasonalBadge";
+import { isSeasonal } from "../../lib/seasonal";
 
 type LocalizedField = string | { ar?: string; en?: string } | null | undefined;
 
@@ -227,7 +229,16 @@ export default function EquipmentsListScreen() {
               })
             }
           >
-            <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+            <View style={styles.itemImageWrap}>
+              <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+              {/* شارة «موسمي» فوق صورة المعدة نفسها: مبتزودش ارتفاع الكارت
+                  فصفوف الشبكة تفضل مستوية. */}
+              {isSeasonal(item) ? (
+                <View style={styles.seasonBadge}>
+                  <SeasonalBadge size="small" />
+                </View>
+              ) : null}
+            </View>
 
             {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
                 بـ«...» على طول. السطر التاني بيكمّل الاسم، والارتفاع ثابت
@@ -338,6 +349,8 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: `${theme.primary}BF`,
       backgroundColor: theme.surfaceElevated,
     },
+    itemImageWrap: { width: 60, height: 60 },
+    seasonBadge: { position: "absolute", top: -4, left: -10 },
 
     itemName: {
       fontFamily: APP_FONT.semibold,

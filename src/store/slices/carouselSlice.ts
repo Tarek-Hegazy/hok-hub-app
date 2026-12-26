@@ -84,18 +84,29 @@ export const fetchCarousel = createAsyncThunk(
 
     // بننزّل صور كل الشرائح مش الشريحة الظاهرة بس: الكاروسيل بيرسم شريحة أو
     // اتنين، فالباقي كان بيفضل من غير صورة محلية.
-    if (!load.unchanged && load.rows.length) {
+    // الشريحة اللي ليها بداية/نهاية بتظهر في ميعادها وتختفي لوحدها بعد
+    // النهاية — نفس فكرة المعدة الموسمية، من غير خطوة يدوية.
+    const now = Date.now();
+    const rows = load.rows.filter((item) => {
+      const starts = item.start_date ? Date.parse(item.start_date) : NaN;
+      const ends = item.end_date ? Date.parse(item.end_date) : NaN;
+      if (!Number.isNaN(starts) && starts > now) return false;
+      if (!Number.isNaN(ends) && ends <= now) return false;
+      return true;
+    });
+
+    if (!load.unchanged && rows.length) {
       void (async () => {
-        await saveVersionedCache(CACHE_KEYS.carousel, load.version, load.rows);
-        load.rows.forEach((item) => cacheImageOnView(item.image_url));
+        await saveVersionedCache(CACHE_KEYS.carousel, load.version, rows);
+        rows.forEach((item) => cacheImageOnView(item.image_url));
       })();
     }
 
     return {
-      carousel: load.rows,
+      carousel: rows,
       version: load.version,
       unchanged: load.unchanged,
-      signature: carouselSignature(load.rows),
+      signature: carouselSignature(rows),
       syncTime: new Date().toISOString(),
     };
   },

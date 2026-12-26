@@ -31,6 +31,7 @@ import { fetchHomeSections, HomeSection } from "../services/homeSections";
 import useUiStrings from "../hooks/useUiStrings";
 import ToolCard from "../components/home/ToolCard";
 import GuideRow from "../components/home/GuideRow";
+import SeasonalNotice from "../components/home/SeasonalNotice";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
 import { supabase } from "../lib/supabaseClient";
@@ -467,6 +468,12 @@ export default function HomeScreen() {
               <AppLoader visible mode="inline" />
             </View>
           )}
+        </View>
+
+        {/* إشعار الموسم: بيظهر لوحده أول ما معدة موسمية توصل، وبيختفي لوحده
+            آخر الموسم أو لما المستخدم يقفله. */}
+        <View style={{ marginTop: HOME_CAROUSEL_GAP }}>
+          <SeasonalNotice />
         </View>
 
         {/* باب «دليل اللاعب»: تحت الكاروسيل على طول وفوق «استكشف الأقسام».

@@ -17,6 +17,8 @@ export interface CommunityEvent {
   event_label: string;
   image_url: string | null;
   stream_url: string | null;
+  /** وجهة زرار جوه البوست (زي EquipmentDetail?itemId=...). */
+  link_destination?: string | null;
   allow_comments: boolean;
   views_count: number;
   expires_at: string | null;

@@ -2139,8 +2139,13 @@ class Sync:
         source_rows = source_rows + supplements
         db_rows = self.read_table(
             "equipment",
-            "id,name,cost,category,image_url,attributes,passives,item_level,is_visible,source_id,source_hash,source_description",
+            "id,name,cost,category,image_url,attributes,passives,item_level,is_visible,source_id,source_hash,source_description,season_key",
         )
+        # المعدات الموسمية (زي «النصل الزئبقي» في موسم 17) صفوف بيديرها التطبيق:
+        # مفتاح موسم + تاريخ انتهاء، ومش موجودة في أي مصدر. بنشيلها من القايمة
+        # هنا عشان السحب ما يلمسهاش، وما يعتبرهاش «في الداتابيز ومش في المصدر»،
+        # وما يخفيهاش كتكرار ولا يحاول يترجمها.
+        db_rows = [r for r in db_rows if not r.get("season_key")]
         by_source_id = {r["source_id"]: r for r in db_rows if r.get("source_id")}
         by_name = {norm_name((r.get("name") or {}).get("en")): r for r in db_rows}
         claimed: set = set()
@@ -2801,7 +2806,10 @@ def main() -> int:
             ("arcana", "talents", ["benefits", "description"]),
             ("spells", "spells", ["description", "summary", "use_cases"]),
         ):
-            rows = sync.read_table(table, "id,name," + ",".join(columns))
+            extra = ",season_key" if table == "equipment" else ""
+            rows = sync.read_table(table, "id,name," + ",".join(columns) + extra)
+            # الصفوف الموسمية بتتكتب عربي كامل من الأصل — مش محتاجة ترجمة.
+            rows = [row for row in rows if not row.get("season_key")]
             names_done = 0
             for row in rows:
                 current = row.get("name") or {}

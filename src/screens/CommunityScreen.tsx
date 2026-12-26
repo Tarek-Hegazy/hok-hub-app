@@ -20,6 +20,7 @@ import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { resolveDestination } from "../services/destinations";
 import { subscribeReconnect } from "../lib/reconnectBus";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
@@ -101,6 +102,13 @@ const EVENTS_STRINGS: Record<string, string> = {
   "events.tab_active": "النشطة",
   "events.tab_archived": "المؤرشفة",
 };
+
+/** اسم زرار اللينك حسب نوع الوجهة — نفس صيغة الوجهات المخزنة في destinations. */
+function linkButtonLabel(destination: string): string {
+  if (destination.startsWith("EquipmentDetail")) return "افتح المعدة";
+  if (destination.startsWith("HeroDetail")) return "افتح البطل";
+  return "افتح التفاصيل";
+}
 
 export default function CommunityScreen({ route }: Props) {
   const { theme, mode } = useTheme();
@@ -302,7 +310,11 @@ export default function CommunityScreen({ route }: Props) {
   const saveEvent = async () => {
     // أوفلاين: إنشاء/تعديل حدث محتاج شبكة.
     if (isConnected === false) {
-      Toast.show({ type: "error", text1: "مفيش نت", text2: "إنشاء أو تعديل حدث محتاج اتصال بالإنترنت." });
+      Toast.show({
+        type: "error",
+        text1: "مفيش نت",
+        text2: "إنشاء أو تعديل حدث محتاج اتصال بالإنترنت.",
+      });
       return;
     }
     if (!sessionUser?.id || !title.trim() || !description.trim() || !eventLabel.trim()) {
@@ -514,6 +526,9 @@ export default function CommunityScreen({ route }: Props) {
 
   const renderExpanded = (item: CommunityEvent) => {
     if (!expandedEventIds.includes(item.id)) return null;
+    // الوجهة بتتحسب مرة واحدة هنا: جوه الـclosure النوع مش بيتضيّق، فبنحتفظ
+    // بالنتيجة نفسها بدل ما نعيد الحساب في مكانين.
+    const linkTarget = item.link_destination ? resolveDestination(item.link_destination) : null;
     return (
       <View style={styles.expandedContent}>
         {isManager && (
@@ -536,6 +551,19 @@ export default function CommunityScreen({ route }: Props) {
             </Pressable>
           </View>
         )}
+        {linkTarget ? (
+          <Pressable
+            style={styles.linkButton}
+            accessibilityRole="button"
+            accessibilityLabel={linkButtonLabel(item.link_destination ?? "")}
+            onPress={() => navigation.push(linkTarget.route, linkTarget.params)}
+          >
+            <Ionicons name="pricetag-outline" size={14} color={theme.onPrimaryFill} />
+            <Text style={styles.linkButtonText}>
+              {linkButtonLabel(item.link_destination ?? "")}
+            </Text>
+          </Pressable>
+        ) : null}
         {!item.allow_comments && (
           <View style={styles.closedNotice}>
             <Ionicons name="lock-closed-outline" size={17} color={theme.warning} />
@@ -1148,6 +1176,21 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       paddingVertical: 10,
     },
     entryButtonText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.onPrimaryFill,
+      fontFamily: APP_FONT.bold,
+    },
+    linkButton: {
+      flexDirection: "row-reverse",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: theme.primaryFill,
+      borderRadius: RADIUS.md,
+      minHeight: 38,
+      paddingVertical: 8,
+    },
+    linkButtonText: {
       ...TYPOGRAPHY.caption,
       color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,

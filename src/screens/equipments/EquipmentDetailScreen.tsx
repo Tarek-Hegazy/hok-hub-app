@@ -28,6 +28,8 @@ import EquipmentActiveSkill from "../../components/equipments/EquipmentActiveSki
 import EquipmentRecipe from "../../components/equipments/EquipmentRecipe";
 import EquipmentTags from "../../components/equipments/EquipmentTags";
 import EquipmentDescription from "../../components/equipments/EquipmentDescription";
+import SeasonalItemHeader from "../../components/equipments/SeasonalItemHeader";
+import { isSeasonal } from "../../lib/seasonal";
 
 type EquipmentDetailRouteProp = RouteProp<
   { EquipmentDetail: { itemId: string } },
@@ -43,6 +45,11 @@ export default function EquipmentDetailScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const item = useSelector((state: RootState) => state.equipment.data.find((i) => i.id === itemId));
+  // نسخ نفس العيلة (الستة حسب فئة البطل) — بتعرض كشرائح تحت اسم الموسم.
+  const itemFamily = item?.item_family ?? null;
+  const family = useSelector((state: RootState) =>
+    itemFamily ? state.equipment.data.filter((i) => i.item_family === itemFamily) : [],
+  );
 
   if (!item) {
     return (
@@ -85,6 +92,13 @@ export default function EquipmentDetailScreen() {
           { paddingBottom: TAB_BAR_HEIGHT + bottomPadding + SPACING.lg },
         ]}
       >
+        {isSeasonal(item) ? (
+          <SeasonalItemHeader
+            item={item}
+            family={family}
+            onOpenVariant={(id) => navigation.push("EquipmentDetail", { itemId: id })}
+          />
+        ) : null}
         <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
         <EquipmentTags tags={item.tags} category={item.category} />
         {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي

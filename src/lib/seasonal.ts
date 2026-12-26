@@ -1,0 +1,108 @@
+// src/lib/seasonal.ts
+//
+// المعدات الموسمية: صف في جدول equipment عليه مفتاح موسم وتاريخ انتهاء،
+// والتطبيق هو اللي بيقرر الظهور من البيانات نفسها — مفيش خطوة يدوية لكل معدة.
+//
+// الصف الموسمي بيختفي في حالتين:
+//  1. تاريخ انتهاء الموسم (season_ends_at) عدّى.
+//  2. الموسم النشط في app_settings.active_season بقى موسم تاني — يعني أول ما
+//     موسم 18 يبدأ، كل صفوف موسم 17 تختفي من غير ما حد يلمس صف صف.
+//
+// لو مفيش تاريخ ولا موسم نشط معروف، المعدة بتفضل ظاهرة: إخفاء معدة شغالة في
+// اللعبة بالغلط أسوأ من سيبها يوم زيادة.
+
+import { supabase } from "./supabaseClient";
+import { formatDate } from "./format";
+
+export const SEASONAL_TAG = "موسمي";
+
+export interface SeasonalFields {
+  /** مفتاح الموسم زي "S17" — فاضي يعني معدة عادية. */
+  season_key?: string | null;
+  season_name_ar?: string | null;
+  season_name_en?: string | null;
+  /** تاريخ انتهاء الموسم. فاضي = مش منشور رسميًا. */
+  season_ends_at?: string | null;
+  /** عيلة المعدة: النسخ الستة بتتجمّع بنفس القيمة. */
+  item_family?: string | null;
+  /** نسخة العيلة: tank / fighter / assassin / mage / marksman / mage_support. */
+  variant_role?: string | null;
+}
+
+export function isSeasonal(item: SeasonalFields | null | undefined): boolean {
+  return Boolean(item?.season_key);
+}
+
+/** الصف الموسمي ظاهر ولا لأ — الحساب كله في مكان واحد. */
+export function isSeasonExpired(
+  item: SeasonalFields | null | undefined,
+  activeSeason: string | null,
+  now: number = Date.now(),
+): boolean {
+  if (!isSeasonal(item)) return false;
+  const endsAt = item?.season_ends_at ? Date.parse(item.season_ends_at) : NaN;
+  if (!Number.isNaN(endsAt) && endsAt <= now) return true;
+  if (activeSeason && item?.season_key && item.season_key !== activeSeason) return true;
+  return false;
+}
+
+/** "S17" → "موسم 17" (أرقام لاتينية زي باقي التطبيق). */
+export function seasonShortAr(item: SeasonalFields | null | undefined): string {
+  const key = (item?.season_key ?? "").trim();
+  if (!key) return "";
+  const number = key.replace(/^[Ss]/, "");
+  return /^\d+$/.test(number) ? `موسم ${number}` : key;
+}
+
+/** الاسم الكامل: "موسم 17 — بلا قيود". */
+export function seasonNameAr(item: SeasonalFields | null | undefined): string {
+  const full = (item?.season_name_ar ?? "").trim();
+  return full || seasonShortAr(item);
+}
+
+/** "متاح لحد نهاية موسم 17" أو "متاح لحد 11 فبراير 2027" لو التاريخ معروف. */
+export function seasonExpiryLabel(item: SeasonalFields | null | undefined): string {
+  const endsAt = item?.season_ends_at ? Date.parse(item.season_ends_at) : NaN;
+  if (!Number.isNaN(endsAt)) return `متاح لحد ${formatDate(item?.season_ends_at)}`;
+  const season = seasonShortAr(item);
+  return season ? `متاح لحد نهاية ${season}` : "متاح لحد نهاية الموسم";
+}
+
+export const VARIANT_ROLE_ORDER = [
+  "tank",
+  "fighter",
+  "assassin",
+  "mage",
+  "marksman",
+  "mage_support",
+] as const;
+
+const VARIANT_ROLE_LABELS: Record<string, string> = {
+  tank: "مدافع / دعم",
+  fighter: "مقاتل",
+  assassin: "قاتل",
+  mage: "ساحر",
+  marksman: "قناص",
+  mage_support: "دعم ساحر",
+};
+
+export function variantRoleLabel(role: string | null | undefined): string {
+  if (!role) return "";
+  return VARIANT_ROLE_LABELS[role] ?? role;
+}
+
+/** الموسم النشط على السيرفر — مفتاح واحد بيتغيّر مع كل موسم. */
+export async function fetchActiveSeason(): Promise<string | null> {
+  try {
+    const { data, error } = await supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", "active_season")
+      .maybeSingle();
+    if (error) return null;
+    const value = typeof data?.value === "string" ? data.value.trim() : "";
+    return value || null;
+  } catch {
+    return null;
+  }
+}
