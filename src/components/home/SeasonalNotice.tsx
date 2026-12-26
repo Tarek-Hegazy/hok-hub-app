@@ -13,7 +13,7 @@ import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SeasonalBadge from "../equipments/SeasonalBadge";
-import { isSeasonal, seasonExpiryLabel, seasonShortAr, variantRoleLabel } from "../../lib/seasonal";
+import { isSeasonal, seasonExpiryLabel, seasonShortAr } from "../../lib/seasonal";
 
 const DISMISS_KEY = "hokhub:seasonal-notice";
 
@@ -59,9 +59,7 @@ export default function SeasonalNotice() {
   const itemName = decodeUnicodeEscapes(head.name?.ar ?? "")
     .split("(")[0]
     .trim();
-  const roles = [...new Set(seasonal.map((item) => variantRoleLabel(item.variant_role)))].filter(
-    Boolean,
-  );
+  const roles = (head.season_variants ?? []).map((variant) => variant.role_ar).filter(Boolean);
 
   const dismiss = () => {
     const season = head.season_key ?? "";

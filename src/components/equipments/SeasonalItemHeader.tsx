@@ -5,43 +5,34 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
-import { decodeUnicodeEscapes } from "../heroes/heroData";
 import SeasonalBadge from "./SeasonalBadge";
 import {
   seasonExpiryLabel,
   seasonNameAr,
-  variantRoleLabel,
-  VARIANT_ROLE_ORDER,
+  type SeasonVariant,
   type SeasonalFields,
 } from "../../lib/seasonal";
 
-interface Variant extends SeasonalFields {
-  id: string;
-  name: { ar?: string; en?: string } | null;
-}
-
-interface Props {
-  item: Variant;
-  /** كل نسخ نفس العيلة — بتتعرض كشرائح عشان المستخدم يبدّل بينها. */
-  family: Variant[];
-  onOpenVariant: (itemId: string) => void;
+interface Props extends SeasonalFields {
+  /** كل نسخ المعدة حسب فئة البطل. */
+  variants: SeasonVariant[];
+  /** النسخة المعروضة دلوقتي. */
+  selectedRole: string | null;
+  onSelectRole: (role: string) => void;
 }
 
 /**
- * بلوك الموسم في شاشة المعدة: الشارة، اسم الموسم، آخر يوم، ونسخ المعدة حسب
- * فئة البطل. النص كله من الداتا — مفيش رقم موسم محروق في الكود.
+ * بلوك الموسم في شاشة المعدة: الشارة، اسم الموسم، آخر يوم، ومفتاح فئات
+ * البطل. المعدة واحدة في القايمة، والست نسخ بتتبدل من هنا.
  */
-export default function SeasonalItemHeader({ item, family, onOpenVariant }: Props) {
+export default function SeasonalItemHeader({
+  variants,
+  selectedRole,
+  onSelectRole,
+  ...item
+}: Props) {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-
-  const variants = useMemo(() => {
-    const rank = (role?: string | null) => {
-      const index = VARIANT_ROLE_ORDER.indexOf((role ?? "") as never);
-      return index === -1 ? VARIANT_ROLE_ORDER.length : index;
-    };
-    return [...family].sort((a, b) => rank(a.variant_role) - rank(b.variant_role));
-  }, [family]);
 
   return (
     <View style={styles.card}>
@@ -53,7 +44,7 @@ export default function SeasonalItemHeader({ item, family, onOpenVariant }: Prop
       </View>
       <Text style={styles.expiry}>{seasonExpiryLabel(item)}</Text>
       <Text style={styles.note}>
-        إحصاءات المعدة وتأثيرها بيتغيّروا حسب فئة البطل، والتأثير بيشتغل بعد المهارة الخارقة.
+        إحصاءات المعدة والوصفة وتأثير المهارة الخارقة بيتغيّروا حسب فئة البطل — اختار فئة بطلك تحت.
       </Text>
 
       {variants.length > 1 ? (
@@ -65,19 +56,20 @@ export default function SeasonalItemHeader({ item, family, onOpenVariant }: Prop
             contentContainerStyle={styles.chipsRow}
           >
             {variants.map((variant) => {
-              const active = variant.id === item.id;
+              const active = variant.role === selectedRole;
               return (
                 <Pressable
-                  key={variant.id}
+                  key={variant.role}
                   onPress={() => {
-                    if (!active) onOpenVariant(variant.id);
+                    if (!active) onSelectRole(variant.role);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={decodeUnicodeEscapes(variant.name?.ar) || variant.id}
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={variant.role_ar}
                   style={[styles.chip, active && styles.chipActive]}
                 >
                   <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                    {variantRoleLabel(variant.variant_role) || variant.id}
+                    {variant.role_ar}
                   </Text>
                 </Pressable>
               );
@@ -100,11 +92,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.goldBorder,
       backgroundColor: theme.goldWash,
     },
-    topRow: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 6,
-    },
+    topRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
     seasonName: {
       flex: 1,
       fontFamily: APP_FONT.bold,
@@ -141,12 +129,7 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
     },
-    chipsRow: {
-      flexDirection: "row-reverse",
-      gap: 6,
-      paddingTop: 6,
-      paddingBottom: 2,
-    },
+    chipsRow: { flexDirection: "row-reverse", gap: 6, paddingTop: 6, paddingBottom: 2 },
     chip: {
       height: 30,
       justifyContent: "center",
@@ -156,10 +139,7 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    chipActive: {
-      backgroundColor: theme.goldBorder,
-      borderColor: theme.goldBright,
-    },
+    chipActive: { backgroundColor: theme.goldBorder, borderColor: theme.goldBright },
     chipText: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12,
@@ -167,7 +147,5 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.textSecondary,
       writingDirection: "rtl",
     },
-    chipTextActive: {
-      color: theme.textPrimary,
-    },
+    chipTextActive: { color: theme.textPrimary },
   });

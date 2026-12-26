@@ -16,6 +16,16 @@ import { formatDate } from "./format";
 
 export const SEASONAL_TAG = "موسمي";
 
+/** نسخة المعدة حسب فئة البطل — بتتخزن جوه الصف الواحد في season_variants. */
+export interface SeasonVariant {
+  role: string;
+  role_ar: string;
+  attributes: { name: { ar?: string; en?: string } | null; value: string | number }[];
+  recipe: { item_id: string; quantity: number }[];
+  ultimate_ar: string;
+  ultimate_en: string;
+}
+
 export interface SeasonalFields {
   /** مفتاح الموسم زي "S17" — فاضي يعني معدة عادية. */
   season_key?: string | null;
@@ -27,6 +37,10 @@ export interface SeasonalFields {
   item_family?: string | null;
   /** نسخة العيلة: tank / fighter / assassin / mage / marksman / mage_support. */
   variant_role?: string | null;
+  /** النسخ الستة جوه الصف الواحد (معدة واحدة، شرح لكل فئة). */
+  season_variants?: SeasonVariant[] | null;
+  /** true = تاريخ الانتهاء تقديري، مش منشور رسميًا. */
+  season_ends_provisional?: boolean | null;
 }
 
 export function isSeasonal(item: SeasonalFields | null | undefined): boolean {
@@ -63,7 +77,13 @@ export function seasonNameAr(item: SeasonalFields | null | undefined): string {
 /** "متاح لحد نهاية موسم 17" أو "متاح لحد 11 فبراير 2027" لو التاريخ معروف. */
 export function seasonExpiryLabel(item: SeasonalFields | null | undefined): string {
   const endsAt = item?.season_ends_at ? Date.parse(item.season_ends_at) : NaN;
-  if (!Number.isNaN(endsAt)) return `متاح لحد ${formatDate(item?.season_ends_at)}`;
+  if (!Number.isNaN(endsAt)) {
+    const date = formatDate(item?.season_ends_at);
+    // التاريخ التقديري بيقول إنه تقديري — مانعرضوش كأنه رسمي.
+    return item?.season_ends_provisional
+      ? `متاح لحد ${date} (تقديري — مش رسمي)`
+      : `متاح لحد ${date}`;
+  }
   const season = seasonShortAr(item);
   return season ? `متاح لحد نهاية ${season}` : "متاح لحد نهاية الموسم";
 }
