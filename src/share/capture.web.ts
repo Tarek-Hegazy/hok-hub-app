@@ -62,17 +62,35 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
 function measureBreaks(root: HTMLElement, total: number): number[] {
   if (!total) return [];
   const rootTop = root.getBoundingClientRect().top;
-  const seen = new Set<number>();
   const nodes = root.querySelectorAll<HTMLElement>("*");
   const limit = Math.min(nodes.length, 4000);
+  const blocks: HTMLElement[] = [];
+  const tops = new Map<HTMLElement, number>();
   for (let index = 0; index < limit; index += 1) {
-    const rect = nodes[index].getBoundingClientRect();
+    const node = nodes[index];
+    const rect = node.getBoundingClientRect();
     // بلوكات كبيرة بس: الأفاتار والشيبس الصغيرة مش نقط قطع كويسة.
     if (rect.height < 64 || rect.width < 140) continue;
     const top = Math.round(rect.top - rootTop);
-    if (top > 24 && top < total - 24) seen.add(top);
+    if (top <= 24 || top >= total - 24) continue;
+    blocks.push(node);
+    tops.set(node, top);
   }
-  return Array.from(seen).sort((a, b) => a - b);
+  // نقط القطع = بداية الأقسام الخارجية بس. القطع جوه كارت (زي بلوك الدايرة
+  // جوه كارت «مناسبة لـ») بيسيب عنوان الكارت في آخر بانل والمحتوى في اللي بعدها.
+  const known = new Set(blocks);
+  const outer: number[] = [];
+  blocks.forEach((node) => {
+    let parent = node.parentElement;
+    while (parent && parent !== root) {
+      if (known.has(parent)) return;
+      parent = parent.parentElement;
+    }
+    const top = tops.get(node);
+    if (typeof top === "number") outer.push(top);
+  });
+  const cuts = outer.length >= 2 ? outer : blocks.map((node) => tops.get(node) ?? 0);
+  return Array.from(new Set(cuts)).sort((a, b) => a - b);
 }
 
 /**
