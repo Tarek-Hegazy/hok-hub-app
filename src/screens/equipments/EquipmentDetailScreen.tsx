@@ -11,7 +11,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
-import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
+import { BORDER, RADIUS, SCREEN_TOP_GAP, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 
 // استيراد كل المكونات المفصولة
@@ -112,6 +112,9 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surface,
     },
     scrollContent: {
+      // نفس المسافة الموحّدة تحت الهيدر في كل الشاشات — صف البدجات مكانش
+      // ملزوق في الخط الذهبي (طلب طارق ٢٦ ديسمبر).
+      paddingTop: SCREEN_TOP_GAP,
       // --- 👇 التعديل هنا 👇 ---
       // تم زيادة القيمة لتكون أكبر من ارتفاع الـ Tab Bar
       paddingBottom: 0,
