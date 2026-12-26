@@ -12,6 +12,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
 import { formatNumber } from "../../utils/formatNumber";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import { AppNavigationProp } from "../../navigation/types";
 import { RootState } from "../../store/store";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
@@ -187,6 +190,13 @@ export default function HeroRankingScreen() {
     const hero = getHero(row);
     return hero ? localizedText(hero.name, row.hero_name || "بطل") : row.hero_name || "بطل";
   };
+  // مشاركة ترتيب الأبطال كبوستر.
+  const share = useSharePoster({
+    title: "ترتيب الأبطال",
+    subtitle: "تصويت المجتمع في هوك هاب",
+    tagline: "جرّب ترتيب الأبطال من تطبيق هوك هاب",
+  });
+
   const getHeroImage = (row: LeaderboardRow) => {
     const hero = getHero(row);
     return row.image_url || hero?.image_url || row.full_image_url || hero?.full_image_url;
@@ -197,6 +207,12 @@ export default function HeroRankingScreen() {
     // خلاص، فكانت بتتحجز تاني وبتعمل فراغ كبير تحت الهيدر. نفس اللي بتعمله
     // HeroesListScreen وHeroDetailScreen.
     <ScreenContainer withImage edges={["left", "right", "bottom"]}>
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
       <ScrollView contentContainerStyle={styles.content}>
         {/* العنوان موجود أصلاً في هيدر الراوت (StackNavigator: title «ترتيب الأبطال»)،
             فكتير كان بيظهر مرتين فوق بعض. بنسيب السطر التوضيحي بس. */}
@@ -333,6 +349,9 @@ export default function HeroRankingScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
     </ScreenContainer>
   );
 }
