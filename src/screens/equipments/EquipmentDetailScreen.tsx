@@ -29,8 +29,8 @@ import EquipmentRecipe from "../../components/equipments/EquipmentRecipe";
 import EquipmentTags from "../../components/equipments/EquipmentTags";
 import EquipmentDescription from "../../components/equipments/EquipmentDescription";
 import SeasonalItemHeader from "../../components/equipments/SeasonalItemHeader";
+import SeasonVariantCards from "../../components/equipments/SeasonVariantCards";
 import { isSeasonal } from "../../lib/seasonal";
-import type { Equipment } from "../../store/slices/equipmentSlice";
 
 type EquipmentDetailRouteProp = RouteProp<
   { EquipmentDetail: { itemId: string } },
@@ -46,22 +46,19 @@ export default function EquipmentDetailScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const item = useSelector((state: RootState) => state.equipment.data.find((i) => i.id === itemId));
-  // المعدة الموسمية صف واحد، والنسخ الستة جواه: الحالة دي بتحدد النسخة
-  // المعروضة، والإحصاءات والوصفة والتأثير بيتغيّروا معاها من غير تنقّل.
+  // المعدة الموسمية صف واحد، والنسخ الستة جواه: بنعرض كارت لكل فئة تحت بعضه.
   const variants = item?.season_variants ?? [];
-  const [selectedRole, setSelectedRole] = React.useState<string | null>(null);
-  const variant = variants.find((entry) => entry.role === selectedRole) ?? variants[0] ?? null;
-  const shownAttributes = (variant ? variant.attributes : item?.attributes) ?? null;
-  const shownRecipe = (variant ? variant.recipe : item?.recipe) ?? null;
-  const shownPassives = variant
-    ? [
-        ...(item?.passives?.slice(0, 1) ?? []),
-        {
-          name: { ar: "بعد استخدام المهارة الخارقة", en: "After Ultimate" },
-          description: { ar: variant.ultimate_ar, en: variant.ultimate_en },
-        },
-      ]
-    : (item?.passives ?? null);
+  // أسماء مكوّنات الوصفة بالعربي: الوصفة متخزنة بالـid، والترجمة في نفس الداتا.
+  const allItems = useSelector((state: RootState) => state.equipment.data);
+  const componentNames = useMemo(() => {
+    const names: Record<string, string> = {};
+    for (const row of allItems) {
+      const arabic = row.name?.ar;
+      if (arabic) names[row.id] = decodeUnicodeEscapes(arabic);
+    }
+    return names;
+  }, [allItems]);
+  const seasonal = isSeasonal(item);
 
   if (!item) {
     return (
@@ -81,10 +78,7 @@ export default function EquipmentDetailScreen() {
           بيمشي وراه طبيعي — مفيش بادينج مخمّن ولا ارتفاع محتاج يتقاس. */}
       <PageHeader
         title={decodeUnicodeEscapes(item.name?.ar)}
-        subtitle={
-          // فئة البطل سطر تاني صغير تحت الاسم: الاسم نفسه سطر واحد بس.
-          variant ? variant.role_ar : decodeUnicodeEscapes(item.name?.en)
-        }
+        subtitle={decodeUnicodeEscapes(item.name?.en)}
         leading={
           <TouchableOpacity
             onPress={() => navigation.goBack()}
@@ -107,25 +101,18 @@ export default function EquipmentDetailScreen() {
           { paddingBottom: TAB_BAR_HEIGHT + bottomPadding + SPACING.lg },
         ]}
       >
-        {isSeasonal(item) ? (
-          <SeasonalItemHeader
-            {...item}
-            variants={variants}
-            selectedRole={variant?.role ?? null}
-            onSelectRole={setSelectedRole}
-          />
-        ) : null}
-        <EquipmentAttributes
-          attributes={shownAttributes as unknown as Equipment["attributes"]}
-          cost={item.cost}
-        />
+        {seasonal ? <SeasonalItemHeader {...item} /> : null}
+        {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
         <EquipmentTags tags={item.tags} category={item.category} />
         {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
             في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
         <EquipmentDescription description={item.short_description} />
-        <EquipmentPassives passives={shownPassives as unknown as Equipment["passives"]} />
+        {seasonal ? null : <EquipmentPassives passives={item.passives} />}
         <EquipmentActiveSkill activeSkill={item.active_skill} />
-        <EquipmentRecipe recipe={shownRecipe as unknown as Equipment["recipe"]} />
+        {seasonal ? null : <EquipmentRecipe recipe={item.recipe} />}
+        {seasonal ? (
+          <SeasonVariantCards variants={variants} componentNames={componentNames} />
+        ) : null}
         <EquipmentTips tips={item.tips} />
         <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
         {/* --- 2. إضافة المكون الجديد هنا --- */}
