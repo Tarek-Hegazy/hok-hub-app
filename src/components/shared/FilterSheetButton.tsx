@@ -15,7 +15,7 @@ import BottomSheet from "./BottomSheet";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT } from "../../theme/typography";
-import { BORDER, MIN_TOUCH_TARGET, RADIUS } from "../../theme/layout";
+import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING } from "../../theme/layout";
 
 export interface FilterSheetOption {
   value: string | null;
@@ -191,6 +191,8 @@ const createStyles = (theme: ThemeColors) =>
       flexWrap: "wrap",
       justifyContent: "space-between",
       rowGap: 6,
+      // فاصل بين صف «كل ...» الكامل والشبكة اللي تحته (طلب طارق ٢٦ ديسمبر).
+      marginTop: SPACING.sm,
     },
     optionFull: { width: "100%" },
     optionCell: { width: "48.5%", paddingHorizontal: 10 },
