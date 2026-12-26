@@ -86,7 +86,7 @@ export default function EquipmentDetailScreen() {
         ]}
       >
         <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
-        <EquipmentTags tags={item.tags} />
+        <EquipmentTags tags={item.tags} category={item.category} />
         {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
             في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
         <EquipmentDescription description={item.short_description} />

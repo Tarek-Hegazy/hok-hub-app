@@ -10,6 +10,8 @@ import { RADIUS, BORDER } from "../../theme/layout";
 
 interface Props {
   tags?: string[] | null;
+  /** بديل للـtags لما تبقى فاضية: تصنيف المعدة من الداتا (عربي/إنجليزي). */
+  category?: { ar: string; en: string }[] | null;
 }
 
 const translateTag = (tag: string): string => {
@@ -66,12 +68,20 @@ const translateTag = (tag: string): string => {
   return map[tag] || tag;
 };
 
-export default function EquipmentTags({ tags }: Props) {
+export default function EquipmentTags({ tags, category }: Props) {
   const { theme } = useTheme();
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  if (!tags?.length) {
+  // الـtags هي المصدر الأساسي. لو فاضية، بنعرض category كشيب واحد بنفس الشكل
+  // بدل ما القسم يختفي والشاشة تفضل فاضية (طلب طارق ٢٦ ديسمبر).
+  const labels: string[] = tags?.length
+    ? tags.map((rawTag) => translateTag(decodeUnicodeEscapes(rawTag)))
+    : (category ?? [])
+        .map((entry) => decodeUnicodeEscapes(entry?.ar || entry?.en || "").trim())
+        .filter((label) => label.length > 0);
+
+  if (labels.length === 0) {
     return null;
   }
 
@@ -80,14 +90,11 @@ export default function EquipmentTags({ tags }: Props) {
       <SectionHead title="التصنيفات" />
 
       <View style={styles.tagsContainer}>
-        {tags.map((rawTag, index) => {
-          const tag = decodeUnicodeEscapes(rawTag);
-          return (
-            <View key={`${tag}-${index}`} style={styles.tag}>
-              <Text style={styles.tagText}>{translateTag(tag)}</Text>
-            </View>
-          );
-        })}
+        {labels.map((label, index) => (
+          <View key={`${label}-${index}`} style={styles.tag}>
+            <Text style={styles.tagText}>{label}</Text>
+          </View>
+        ))}
       </View>
     </View>
   );
