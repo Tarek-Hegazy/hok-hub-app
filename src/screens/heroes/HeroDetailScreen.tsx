@@ -324,6 +324,7 @@ export default function HeroDetailScreen() {
     const heroNameAr = localizedText(hero.name, "بطل");
     setPosterData({
       title: heroNameAr,
+      imageUri: hero.full_image_url || hero.image_url,
       subtitle: [heroLane(hero), heroRole(hero), hero.tier].filter(Boolean).join(" · "),
       tagline: `جرّب دليل ${heroNameAr} من تطبيق هوك هاب`,
       captures: shots,

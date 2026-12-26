@@ -235,6 +235,45 @@ export default function SharePosterModal({ data, onClose }: Props) {
     };
   }, [data]);
 
+  const capturePoster = useCallback(async () => {
+    if (!posterSize.width || !posterSize.height) return;
+    try {
+      // مهلة صارمة: لو تصوير البوستر علّق لأي سبب، المستخدم يشوف خطأ بدل ما
+      // يفضل على «جاري تجهيز البوستر…» للأبد.
+      const image = await Promise.race([
+        captureView(posterRef, posterSize.width, posterSize.height, 1.5),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error("poster-timeout")), 20000);
+        }),
+      ]);
+      setPosterUri(image.uri);
+    } catch {
+      setError("تعذر تجهيز صورة البوستر. جرّب تاني.");
+    }
+  }, [posterSize.width, posterSize.height]);
+
+  // لما البوستر يترسم بمقاسه الكامل، بنصوّره بعد ما المقاس يهدى.
+  useEffect(() => {
+    if (!data || posterUri || !posterSize.height) return;
+    const timer = setTimeout(() => {
+      void capturePoster();
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [data, posterUri, posterSize.height, capturePoster]);
+
+  const handleShare = useCallback(async () => {
+    if (!posterUri || sharing) return;
+    setSharing(true);
+    try {
+      const done = await shareImage(posterUri, `${data?.title || "hok-hub"}-poster.png`);
+      if (!done) setError("مفيش طريقة مشاركة متاحة على الجهاز ده.");
+    } catch {
+      setError("المشاركة ما تمتش. جرّب تاني.");
+    } finally {
+      setSharing(false);
+    }
+  }, [posterUri, sharing, data?.title]);
+
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
   const posterWidth =
@@ -327,7 +366,17 @@ export default function SharePosterModal({ data, onClose }: Props) {
             />
             <View style={styles.posterHead}>
               <View style={styles.posterHeadTop}>
-                <AppLogo size={Math.round(40 * headScale)} />
+                {/* صورة العنصر نفسه (أيقونة المعدة/صورة البطل) مش لوجو التطبيق:
+                    اللاعب بيعرف الشكل مش الاسم، واللوجو مكانه بلوك التحميل. */}
+                {data.imageUri ? (
+                  <Image
+                    source={{ uri: data.imageUri }}
+                    style={[styles.headImage, { width: 64 * headScale, height: 64 * headScale }]}
+                    resizeMode="contain"
+                  />
+                ) : (
+                  <AppLogo size={Math.round(40 * headScale)} />
+                )}
                 <View style={styles.posterHeadText}>
                   <Text style={[styles.posterBrand, { fontSize: TYPE.label * headScale }]}>
                     HOK Hub
@@ -516,6 +565,12 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
+    headImage: {
+      borderRadius: RADIUS.md,
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
     },
     posterHeadTop: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     posterHeadText: { flex: 1, alignItems: "flex-end" },

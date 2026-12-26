@@ -111,6 +111,7 @@ export default function EquipmentDetailScreen() {
     const itemNameAr = decodeUnicodeEscapes(item.name?.ar ?? "معدة");
     setPosterData({
       title: itemNameAr,
+      imageUri: item.image_url,
       subtitle: seasonal ? seasonNameAr(item) : decodeUnicodeEscapes(item.name?.en ?? ""),
       tagline: `شوف ${itemNameAr} من تطبيق هوك هاب`,
       captures: [shot],
