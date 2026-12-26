@@ -328,7 +328,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
     POSTER_PAD * 2 +
     GRID_GAP * Math.max(0, columns.length - 1);
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
-  const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
+  // بوستر بعمود واحد (زي شاشة المعدة) أضيق من إن الهيدر ياخد اسم العنصر
+  // وبلوك التحميل جنب بعض: بنصغّر الهيدر عشان مايحصلش تراكب.
+  const headScale = Math.min(2.4, Math.max(0.7, posterWidth / 1100));
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
@@ -660,10 +662,11 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
+      flexWrap: "wrap",
       gap: SPACING.sm,
     },
     headItem: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, flexShrink: 1 },
-    headCta: { alignItems: "flex-start", gap: 2 },
+    headCta: { alignItems: "flex-start", gap: 2, flexShrink: 0 },
     posterHeadText: { alignItems: "flex-end" },
     posterBrand: {
       fontFamily: APP_FONT.bold,
