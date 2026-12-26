@@ -1,0 +1,74 @@
+// src/share/useSharePoster.ts
+//
+// هوك واحد بيجهّز البوستر لأي شاشة: بيفتح الأكورديونات، بيستنى الليّاوت،
+// بيصوّر محتوى الشاشة، ويرجّع بيانات البوستر للـSharePosterModal.
+// الشاشة عليها بس: contentRef + onContentLayout + الزرار.
+
+import { useCallback, useRef, useState } from "react";
+import { LayoutChangeEvent, useWindowDimensions, View } from "react-native";
+
+import { captureView } from "./capture";
+import { setShareExpanded, wait } from "./shareMode";
+import type { SharePosterData } from "./types";
+
+type Options = {
+  /** عنوان البوستر (اسم البطل/المعدة/الأداة). */
+  title: string;
+  /** سطر صغير تحت العنوان. */
+  subtitle?: string;
+  /** سطر الدعوة آخر البوستر. */
+  tagline?: string;
+  /** رسالة الخطأ لو الكابتشر فشل. */
+  errorText?: string;
+};
+
+export function useSharePoster({ title, subtitle, tagline, errorText }: Options) {
+  const windowSize = useWindowDimensions();
+  const contentRef = useRef<View>(null);
+  const sizeRef = useRef({ width: 0, height: 0 });
+  const [posterData, setPosterData] = useState<SharePosterData | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onContentLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    sizeRef.current = { width, height };
+  }, []);
+
+  const capture = useCallback(async () => {
+    if (preparing) return;
+    setPreparing(true);
+    setError(null);
+    try {
+      // كل الأكورديونات تفتح قبل الكابتشر، وبعدين نقفلها.
+      setShareExpanded(true);
+      await wait(450);
+      const size = sizeRef.current;
+      const image = await captureView(contentRef, size.width, size.height, 2);
+      setPosterData({
+        title,
+        subtitle: subtitle ?? "",
+        tagline: tagline ?? `جرّب ${title} من تطبيق هوك هاب`,
+        captures: [
+          {
+            ...image,
+            label: title,
+            logicalHeight:
+              size.height || image.height / (image.width / (size.width || windowSize.width)),
+          },
+        ],
+        viewportHeight: windowSize.height,
+        viewportWidth: size.width || windowSize.width,
+      });
+    } catch {
+      setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
+    } finally {
+      setShareExpanded(false);
+      setPreparing(false);
+    }
+  }, [preparing, title, subtitle, tagline, errorText, windowSize.height, windowSize.width]);
+
+  const closePoster = useCallback(() => setPosterData(null), []);
+
+  return { contentRef, onContentLayout, capture, preparing, posterData, closePoster, error };
+}
