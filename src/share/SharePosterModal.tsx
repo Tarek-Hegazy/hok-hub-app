@@ -210,7 +210,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
             <View style={styles.grid}>
               {panels.map((panel) => {
                 const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
-                const viewportHeight = data.viewportHeight > 0 ? data.viewportHeight : 844;
                 const scale = (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS / viewportWidth;
                 return (
                   <View
