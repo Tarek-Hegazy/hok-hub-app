@@ -170,7 +170,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عدد الأعمدة = أقل من ٤ لو الصور أقل (معدة ليها بانلين بس مش معنى كده بوستر
   // بعرض ٤ أعمدة نصّه فاضي): البوستر بيبقى بعرض المحتوى اللي فيه فعلًا.
-  const cols = Math.max(1, Math.min(COLS, panels.length));
+  // الأعمدة = ٤، إلا لو كده بيسيب آخر صف فيه سكرين واحد وباقي العرض فاضي:
+  // بنقلّل لـ٣ لو ٣ بيقسّم الصور على صفوف كاملة (٩ صور: ٣+٣+٣ أحسن من ٤+٤+١).
+  const rowCount = Math.max(1, Math.ceil(panels.length / COLS));
+  const cols = Math.max(1, Math.min(COLS, Math.ceil(panels.length / rowCount)));
   const posterWidth = POSTER_PAD * 2 + PANEL_WIDTH * cols + GRID_GAP * (cols - 1);
 
   return (
