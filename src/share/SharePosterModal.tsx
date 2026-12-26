@@ -185,13 +185,17 @@ export default function SharePosterModal({ data, onClose }: Props) {
       cards = cards.slice(0, 3);
     }
 
-    // ارتفاع موحّد لكل الكروت (شاشة واحدة كحد أقصى): كل الكروت بنفس المقاس.
+    // إطار كل كارت بيقف عند آخر محتواه: مفيش صندوق فاضي تحت الكارت. الكروت
+    // بتتحاذى من فوق، وطول الصف بيتبع أطول كارت، والتدرّج بيبان تحت الأقصر.
+    // سقف الكارت سكرينين عشان القسم الطويل يتكمّل بدل ما يتقطع.
     const viewport = info.length ? info[0].viewport : fallbackViewport;
-    const tallest = cards.reduce((max, card) => Math.max(max, card.height), 1);
-    planRef.current = cards;
-    const cardHeight = Math.min(tallest, viewport);
+    const maxCard = Math.round(viewport * 2);
+    planRef.current = cards.map((card) => ({
+      ...card,
+      height: Math.min(Math.round(card.height), maxCard),
+    }));
     const imageScale = PANEL_WIDTH / contentWidth;
-    return cards.map((card, index) => {
+    return planRef.current.map((card, index) => {
       const item = info[card.captureIndex] ?? info[0];
       const key = `card-${index}`;
       const croppedUri = cropped[key];
@@ -203,7 +207,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         logicalHeight: croppedUri ? card.height : item.total,
         offset: croppedUri ? 0 : card.offset,
         panelWidth: PANEL_WIDTH,
-        cellHeight: cardHeight * imageScale,
+        cellHeight: card.height * imageScale,
         imageScale,
       };
     });
@@ -597,6 +601,7 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     grid: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
+      alignItems: "flex-start",
       gap: GRID_GAP,
     },
     panel: {
