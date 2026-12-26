@@ -96,11 +96,14 @@ export default function EquipmentDetailScreen() {
     try {
       setShareExpanded(true);
       await wait(450);
+      // بنبعت المقاس اللي عندنا ولو صفر: على الويب الـonLayout مش بييجي،
+      // والكابتشر بيقيس الـnode بنفسه. من غير ده الزرار كان بيبقى ميت.
       const size = contentSizeRef.current;
-      if (size.width && size.height) {
-        const image = await captureView(contentRef, size.width, size.height, 2);
-        shot = { ...image, label: "المعدة", logicalHeight: size.height };
-      }
+      const image = await captureView(contentRef, size.width, size.height, 2);
+      const logicalHeight =
+        size.height ||
+        (image.height * (size.width || windowSize.width)) / (image.width || 1);
+      shot = { ...image, label: "المعدة", logicalHeight };
     } catch {
       Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });
     } finally {
