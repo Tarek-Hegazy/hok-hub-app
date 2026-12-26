@@ -238,7 +238,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
   );
 }
 
-const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
+const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
