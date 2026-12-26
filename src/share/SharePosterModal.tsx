@@ -330,7 +330,7 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
       color: theme.textPrimary,
       writingDirection: "rtl",
     },
-    hiddenHost: { position: "absolute", left: -POSTER_WIDTH - 40, top: 0 },
+    hiddenHost: { position: "absolute", left: -4000, top: 0 },
     poster: {
       width: POSTER_WIDTH,
       padding: POSTER_PAD,

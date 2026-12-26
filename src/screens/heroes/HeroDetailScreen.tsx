@@ -260,7 +260,9 @@ export default function HeroDetailScreen() {
       tagline: `جرّب دليل ${heroNameAr} من تطبيق هوك هاب`,
       captures: shots,
       viewportHeight: windowSize.height,
-      viewportWidth: windowSize.width,
+      // عرض المحتوى نفسه (مش عرض النافذة): على الويب التطبيق جوه فريم ٤٣٠px
+      // والنافذة أوسع، فكانت البانلات بتطلع عريضة ومضغوطة.
+      viewportWidth: contentSizeRef.current.width || windowSize.width,
     });
   };
 
