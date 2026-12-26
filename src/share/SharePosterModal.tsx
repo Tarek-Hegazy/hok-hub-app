@@ -69,21 +69,16 @@ function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand
   let start = 0;
   for (let index = 1; index < count; index += 1) {
     const want = Math.round(index * ideal);
+    // بنفضّل حد قطع قبل النقطة المطلوبة (مش بعدها): البانل تفضل مليانة
+    // ومحتواها كامل، والزيادة تبقى فراغ بسيط مش نص شاشة.
     let best = -1;
-    let bestDist = Infinity;
     cuts.forEach((cut) => {
-      if (cut <= start + 60) return;
-      if (cut - start > maxPanel) return;
-      const dist = Math.abs(cut - want);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = cut;
-      }
+      if (cut <= start + 60 || cut > want) return;
+      best = cut;
     });
     if (best < 0) {
-      // مفيش حد قسم قريب: بناخد أقرب حد بعد الحد الأقصى بدل ما نقطع في نص عنصر.
-      const next = cuts.find((cut) => cut > start + 60);
-      best = next && next - start <= maxPanel * 1.25 ? next : want;
+      const next = cuts.find((cut) => cut > start + 60 && cut - start <= maxPanel * 1.25);
+      best = next ?? want;
     }
     if (best <= start || best >= safeTotal - 20) continue;
     bands.push({ offset: start, height: best - start });
