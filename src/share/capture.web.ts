@@ -59,7 +59,10 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
  * مواضع الحدود الطبيعية جوه الصورة: بداية كل بلوك كبير (قسم/كارت/صف).
  * البوستر بيقصّ البانلات على الحدود دي، فمفيش عنصر بيتقطع في نصه.
  */
+let innerCuts: number[] = [];
+
 function measureBreaks(root: HTMLElement, total: number): number[] {
+  innerCuts = [];
   if (!total) return [];
   const rootTop = root.getBoundingClientRect().top;
   const nodes = root.querySelectorAll<HTMLElement>("*");
@@ -90,7 +93,13 @@ function measureBreaks(root: HTMLElement, total: number): number[] {
     if (typeof top === "number") outer.push(top);
   });
   const cuts = outer.length >= 2 ? outer : blocks.map((node) => tops.get(node) ?? 0);
-  return Array.from(new Set(cuts)).sort((a, b) => a - b);
+  const sorted = Array.from(new Set(cuts)).sort((a, b) => a - b);
+  // حدود أدق (بلوكات جوه القسم) — البوستر بيقصّر بيها الكروت الطويلة من غير
+  // ما يقطع صف في نصه.
+  innerCuts = Array.from(new Set(blocks.map((node) => tops.get(node) ?? 0)))
+    .filter((value) => value > 24 && value < total - 24)
+    .sort((a, b) => a - b);
+  return sorted;
 }
 
 /**
@@ -193,6 +202,7 @@ export async function captureView(
     height: Math.round(measuredHeight * scale),
     viewportHeight: viewportHeight > 0 ? viewportHeight : undefined,
     breaks: measureBreaks(node, measuredHeight),
+    innerBreaks: innerCuts,
     // آخر بيكسل فيه محتوى: البوستر بيستخدمه عشان مايعرضش جزء فاضي من الصفحة.
     contentBottom: Math.round(Math.min(measuredHeight, drawn)),
   };
