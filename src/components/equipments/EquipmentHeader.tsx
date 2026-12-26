@@ -12,20 +12,30 @@ import { BORDER, RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 import { decodeUnicodeEscapes } from "../heroes/heroData";
 
-const HEADER_HEIGHT = 82;
+/** الارتفاع الأساسي للهيدر قبل إضافة inset شريط الحالة — الشاشة بتستخدمه كقيمة أولى بس، وبعد الرسم بتحسب الارتفاع الحقيقي. */
+export const EQUIPMENT_HEADER_BASE_HEIGHT = 82;
 
 interface Props {
   item: Equipment;
+  /**
+   * بيرجّع ارتفاع الهيدر الحقيقي بعد الرسم. الشاشة بتستخدمه كبادينج فوق
+   * المحتوى بدل رقم ثابت مخمّن، فالاسم العربي اللي بيلفّ على سطرين أو
+   * شريط حالة أعلى مبيخلّوش المحتوى يستخبى تحت الهيدر.
+   */
+  onHeight?: (height: number) => void;
 }
 
-export default function EquipmentHeader({ item }: Props) {
+export default function EquipmentHeader({ item, onHeight }: Props) {
   const navigation = useNavigation();
   const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   return (
-    <View style={[styles.header, { height: HEADER_HEIGHT + insets.top, paddingTop: insets.top }]}>
+    <View
+      style={[styles.header, { minHeight: EQUIPMENT_HEADER_BASE_HEIGHT + insets.top, paddingTop: insets.top }]}
+      onLayout={(event) => onHeight?.(event.nativeEvent.layout.height)}
+    >
       {/* الجزء الأيمن: زر الرجوع */}
       <View style={styles.sideContainer}>
         <TouchableOpacity
@@ -74,6 +84,8 @@ const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
 
       backgroundColor: theme.navbar,
 
+      // مفيش height ثابت: الهيدر بيكبر مع محتواه (اسم عربي على سطرين + الاسم
+      // الإنجليزي)، والارتفاع الحقيقي بيتبعت للشاشة عن طريق onHeight.
       borderBottomWidth: 1,
       borderBottomColor: theme.separator,
 
