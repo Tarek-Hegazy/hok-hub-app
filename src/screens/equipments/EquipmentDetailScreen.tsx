@@ -27,6 +27,7 @@ import EquipmentCounteredBy from "../../components/equipments/EquipmentCountered
 import EquipmentActiveSkill from "../../components/equipments/EquipmentActiveSkill";
 import EquipmentRecipe from "../../components/equipments/EquipmentRecipe";
 import EquipmentTags from "../../components/equipments/EquipmentTags";
+import EquipmentDescription from "../../components/equipments/EquipmentDescription";
 
 type EquipmentDetailRouteProp = RouteProp<
   { EquipmentDetail: { itemId: string } },
@@ -86,6 +87,9 @@ export default function EquipmentDetailScreen() {
       >
         <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
         <EquipmentTags tags={item.tags} />
+        {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
+            في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
+        <EquipmentDescription description={item.short_description} />
         <EquipmentPassives passives={item.passives} />
         <EquipmentActiveSkill activeSkill={item.active_skill} />
         <EquipmentRecipe recipe={item.recipe} />

@@ -53,6 +53,9 @@ export interface Equipment {
 
   story: LocalizedText | null;
 
+  /** الوصف القصير اللي بيتعرض في قسم «الوصف» — نص واحد، وبيفضل null لبعض المعدات. */
+  short_description?: string | null;
+
   tips: string | null;
 
   image_url: string | null;
