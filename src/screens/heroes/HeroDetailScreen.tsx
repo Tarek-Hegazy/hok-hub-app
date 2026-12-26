@@ -326,7 +326,14 @@ export default function HeroDetailScreen() {
         const inner = (captureIndex !== undefined ? shots[captureIndex]?.innerBreaks ?? [] : [])
           .filter((value) => value > metrics.counters.top + 60 && value < bottom - 60)
           .sort((a, b) => a - b);
-        const points = [metrics.counters.top, ...inner.slice(0, 2), bottom];
+        // نقط القطع لازم تبقى متباعدة: الحدود اللي جوه بعضها بتعمل كروت
+        // بعرض شريط فاضي (كان بيطلع كارتين ٧٢px).
+        const picked: number[] = [];
+        inner.forEach((value) => {
+          const previous = picked.length ? picked[picked.length - 1] : metrics.counters.top;
+          if (value - previous > 160) picked.push(value);
+        });
+        const points = [metrics.counters.top, ...picked.slice(0, 2), bottom];
         points.slice(0, -1).forEach((top, index) => {
           const height = points[index + 1] - top;
           add("matchups", top, height);
