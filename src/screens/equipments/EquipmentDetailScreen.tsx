@@ -81,6 +81,9 @@ export default function EquipmentDetailScreen() {
   const [posterData, setPosterData] = React.useState<SharePosterData | null>(null);
   const [preparingShare, setPreparingShare] = React.useState(false);
 
+  // الارتفاع من onLayout بتاع نفس الـView اللي بيتكابتشر: هو اللي بيعرف
+  // آخر المحتوى فين بالظبط. حجم محتوى الـScrollView بيرجّع أكتر من المحتوى
+  // الفعلي، فالبوستر كان بيخلص بباند فاضي تحت.
   const handleContentLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     contentSizeRef.current = { width, height };
@@ -164,10 +167,6 @@ export default function EquipmentDetailScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        onContentSizeChange={(_width, height) => {
-          // الارتفاع الحقيقي للمحتوى كله: قسم بيتحمّل بعد أول رسم مايتقصّش.
-          contentSizeRef.current = { ...contentSizeRef.current, height };
-        }}
         contentContainerStyle={[
           styles.scrollContent,
           // ١٦px زيادة فوق المساحة المعتادة: آخر سطر كان بيتقطع شوية ورا
