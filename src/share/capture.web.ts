@@ -17,6 +17,7 @@ export { captureScaleFor };
 const PROXIED_HOSTS: Record<string, string> = {
   "camp.honorofkings.com": "/media",
   "static.wikia.nocookie.net": "/media-wikia",
+  "zilliongamer.com": "/media-zg",
 };
 
 type AnyRef = { current: unknown };

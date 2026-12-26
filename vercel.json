@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/media-zg/:path*",
+      "destination": "https://zilliongamer.com/:path*"
+    },
+    {
       "source": "/media/:path*",
       "destination": "https://camp.honorofkings.com/:path*"
     },
