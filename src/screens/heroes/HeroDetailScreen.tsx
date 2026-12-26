@@ -1,7 +1,8 @@
 // src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity, ActivityIndicator, useWindowDimensions } from "react-native";
+import type { LayoutChangeEvent } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -37,6 +38,12 @@ import HeroSkinsSection from "../../components/heroes/HeroSkinsSection";
 import HeroStatsSection from "../../components/heroes/HeroStatsSection";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
+import Toast from "react-native-toast-message";
+import SharePosterModal from "../../share/SharePosterModal";
+import { captureView } from "../../share/capture";
+import { setShareExpanded, wait } from "../../share/shareMode";
+import type { ShareCapture, SharePosterData } from "../../share/types";
+import { heroLane, heroRole } from "../../lib/heroMatchups";
 import { getHeroBuilds, getHeroVideos, localizedText } from "../../components/heroes/heroData";
 import { supabase } from "../../lib/supabaseClient";
 import type { HeroBuild } from "../../store/slices/heroesSlice";
@@ -67,6 +74,13 @@ const HERO_STRINGS: Record<string, string> = {
   "hero.tab.gameplay": "أسلوب اللعب",
   "hero.tab.matchups": "المواجهات",
 };
+
+/** التابات اللي بتتصوّر في البوستر، بترتيبها. */
+const HERO_SHARE_TABS: Array<["overview" | "playstyle" | "matchups", string]> = [
+  ["overview", "نظرة عامة"],
+  ["playstyle", "أسلوب اللعب"],
+  ["matchups", "المواجهات"],
+];
 
 export default function HeroDetailScreen() {
   const { theme, mode } = useTheme();
@@ -190,10 +204,57 @@ export default function HeroDetailScreen() {
   // بيبان ومش بيعمل حاجة. بنقفل اللمس على الطبقة المخفية، والعكس بالعكس.
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
+  // ==== مشاركة البوستر ====
+  const windowSize = useWindowDimensions();
+  const contentRef = useRef<View>(null);
+  const contentSizeRef = useRef({ width: 0, height: 0 });
+  const [posterData, setPosterData] = useState<SharePosterData | null>(null);
+  const [preparingShare, setPreparingShare] = useState(false);
+
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    contentSizeRef.current = { width, height };
+  };
+
   // قايمة المواجهات الكاملة: نفس الدالة اللي شاشة «كونتر الهيرو» بتستخدمها،
   // عشان القايمتين والأرقام يبقوا متطابقين (قايمة المتجر ممكن تكون ناقصة
   // أو من غير أعمدة المواجهات).
   const [matchupHeroes, setMatchupHeroes] = useState<Hero[] | null>(null);
+
+  const handleSharePress = async () => {
+    if (preparingShare || !hero) return;
+    setPreparingShare(true);
+    const previousTab = activeTab;
+    const shots: ShareCapture[] = [];
+    try {
+      // كل الأكورديونات تفتح قبل أي كابتشر.
+      setShareExpanded(true);
+      for (const [key, label] of HERO_SHARE_TABS) {
+        setActiveTab(key);
+        await wait(450);
+        const size = contentSizeRef.current;
+        if (!size.width || !size.height) continue;
+        const image = await captureView(contentRef, size.width, size.height, 2);
+        shots.push({ ...image, label, logicalHeight: size.height });
+      }
+    } catch {
+      Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });
+    } finally {
+      setShareExpanded(false);
+      setActiveTab(previousTab);
+      setPreparingShare(false);
+    }
+    if (shots.length === 0) return;
+    const heroNameAr = localizedText(hero.name, "بطل");
+    setPosterData({
+      title: heroNameAr,
+      subtitle: [heroLane(hero), heroRole(hero), hero.tier].filter(Boolean).join(" · "),
+      tagline: `جرّب دليل ${heroNameAr} من تطبيق هوك هاب`,
+      captures: shots,
+      viewportHeight: windowSize.height,
+      viewportWidth: windowSize.width,
+    });
+  };
 
   const handleVideoPress = (videoId: string) => {
     const videoItem = guideVideos.find((v) => v.youtubeId === videoId);
@@ -311,6 +372,20 @@ export default function HeroDetailScreen() {
             style={styles.backIconShadow}
           />
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => void handleSharePress()}
+          accessibilityRole="button"
+          accessibilityLabel="مشاركة"
+        >
+          <Ionicons
+            name="share-social-outline"
+            size={24}
+            color={theme.primaryFill}
+            style={styles.backIconShadow}
+          />
+        </TouchableOpacity>
       </Animated.View>
 
       <Animated.View
@@ -376,7 +451,8 @@ export default function HeroDetailScreen() {
       >
         {/* صفحة البطل للعرض بس: التعديل بقى من لوحة الإدارة («تعديل محتوى
             الأبطال») ومفيش زرار هنا. */}
-        <HeroHeader hero={hero} />
+        <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
+          <HeroHeader hero={hero} />
 
         <View style={styles.sectionsContainer}>
           <View style={styles.tabs} accessibilityRole="tablist">
@@ -470,7 +546,17 @@ export default function HeroDetailScreen() {
             </>
           )}
         </View>
+        </View>
       </Animated.ScrollView>
+
+      {preparingShare && (
+        <View style={styles.shareOverlay}>
+          <ActivityIndicator size="large" color={theme.primary} />
+          <Text style={styles.shareOverlayText}>جاري تجهيز البوستر…</Text>
+        </View>
+      )}
+
+      <SharePosterModal data={posterData} onClose={() => setPosterData(null)} />
 
       <VideoPlayerModal
         visible={videoModal.visible}
@@ -557,6 +643,20 @@ const createStyles = (theme: ThemeColors) =>
 
     scrollContent: {
       paddingBottom: SPACING.lg,
+    },
+
+    shareOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: "rgba(0,0,0,0.72)",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.sm,
+      zIndex: 2000,
+    },
+    shareOverlayText: {
+      ...TYPOGRAPHY.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
     },
 
     collapsedHeader: {

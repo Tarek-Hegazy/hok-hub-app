@@ -14,6 +14,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS, BORDER } from "../../theme/layout";
+import { useShareExpanded } from "../../share/shareMode";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -31,6 +32,9 @@ export default function CollapsibleSection({ title, children, defaultExpanded = 
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
 
   const [isCollapsed, setIsCollapsed] = useState(!defaultExpanded);
+  // وقت تجهيز بوستر المشاركة كل الأقسام بتتفتح عشان السكرين شوت تاخد المحتوى كله.
+  const shareExpanded = useShareExpanded();
+  const collapsed = shareExpanded ? false : isCollapsed;
 
   const toggleCollapse = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -39,7 +43,7 @@ export default function CollapsibleSection({ title, children, defaultExpanded = 
   };
 
   return (
-    <View style={[styles.container, !isCollapsed && styles.containerExpanded]}>
+    <View style={[styles.container, !collapsed && styles.containerExpanded]}>
       <TouchableOpacity activeOpacity={0.85} style={styles.header} onPress={toggleCollapse}>
         <View style={styles.titleContainer}>
           <View style={styles.titleAccent} />
@@ -47,16 +51,16 @@ export default function CollapsibleSection({ title, children, defaultExpanded = 
           <Text style={styles.title}>{title}</Text>
         </View>
 
-        <View style={[styles.iconContainer, !isCollapsed && styles.iconContainerExpanded]}>
+        <View style={[styles.iconContainer, !collapsed && styles.iconContainerExpanded]}>
           <Ionicons
-            name={isCollapsed ? "chevron-down-outline" : "chevron-up-outline"}
+            name={collapsed ? "chevron-down-outline" : "chevron-up-outline"}
             size={18}
             color={theme.primary}
           />
         </View>
       </TouchableOpacity>
 
-      {!isCollapsed && <View style={styles.content}>{children}</View>}
+      {!collapsed && <View style={styles.content}>{children}</View>}
     </View>
   );
 }

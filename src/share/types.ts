@@ -1,0 +1,42 @@
+// src/share/types.ts
+//
+// أنواع مشتركة بين نسختي الكابتشر (نيتيف / ويب) وبين البوستر.
+
+/** صورة اتكابتشرت من الشاشة: الـuri إما ملف مؤقت على الموبايل أو data URL على الويب. */
+export type CapturedImage = {
+  uri: string;
+  /** العرض والارتفاع بالبكسل الفعلي للصورة الناتجة. */
+  width: number;
+  height: number;
+};
+
+/** سكرين شوت واحدة + اسم الشاشة/التاب اللي جت منه. */
+export type ShareCapture = CapturedImage & {
+  label: string;
+  /** ارتفاع المحتوى المنطقي (dp) وقت الكابتشر — البوستر بيقصّ على أساسه. */
+  logicalHeight: number;
+};
+
+export type SharePosterData = {
+  /** اسم البطل/المعدة. */
+  title: string;
+  /** سطر صغير تحت الاسم: الدور واللين والتير. */
+  subtitle: string;
+  /** سطر الدعوة: «جرّب … من تطبيق هوك هاب». */
+  tagline: string;
+  captures: ShareCapture[];
+  /** ارتفاع الشاشة المنطقي وقت الكابتشر (اللي بيتحدد بيه حجم كل بانل). */
+  viewportHeight: number;
+  /** عرض الشاشة المنطقي. */
+  viewportWidth: number;
+};
+
+/** أقصى عدد بكسلات للصورة الواحدة — حماية من الـOOM على الأجهزة الضعيفة. */
+export const MAX_CAPTURE_PIXELS = 6_000_000;
+
+/** مقياس الكابتشر: أعلى جودة ممكنة من غير ما نعدّي ميزانية البكسلات. */
+export function captureScaleFor(width: number, height: number, preferred = 2): number {
+  if (!width || !height) return 1;
+  const byBudget = Math.sqrt(MAX_CAPTURE_PIXELS / (width * height));
+  return Math.max(1, Math.min(preferred, byBudget));
+}

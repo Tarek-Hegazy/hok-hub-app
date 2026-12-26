@@ -1,0 +1,389 @@
+// src/share/SharePosterModal.tsx
+//
+// البوستر الجديد: سكرين شوتس حقيقية للشاشة (بمقاس الجهاز) متجمّعة في شبكة
+// عمودين، بترويسة فيها اللوجو واسم البطل/المعدة، وتحت سطر التحميل.
+//
+// البوستر نفسه بيتصوّر (view-shot) عشان يطلع صورة واحدة المشاركة بتاعة
+// النظام تبعتها. المعاينة اللي بتظهر للمستخدم هي نفس الصورة النهائية — مش
+// معاينة تصميم مختلفة عن اللي هيتشارك.
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+
+import AppLogo from "../components/shared/AppLogo";
+import { useTheme } from "../context/ThemeContext";
+import { ThemeColors } from "../theme/theme";
+import { APP_FONT, TYPE } from "../theme/typography";
+import { BORDER, RADIUS, SPACING } from "../theme/layout";
+import { SharePosterData } from "./types";
+import { captureView, shareImage } from "./capture";
+
+/** عرض البوستر المنطقي — بيتصوّر بعد كده بمقياس أعلى. */
+const POSTER_WIDTH = 560;
+const POSTER_PAD = 16;
+const GRID_GAP = 10;
+const COLS = 2;
+
+type Props = {
+  data: SharePosterData | null;
+  onClose: () => void;
+};
+
+export default function SharePosterModal({ data, onClose }: Props) {
+  const { theme, mode } = useTheme();
+  const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
+  const posterRef = useRef<View>(null);
+  const [posterUri, setPosterUri] = useState<string | null>(null);
+  const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
+  const [error, setError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const capturedFor = useRef<SharePosterData | null>(null);
+
+  const panels = useMemo(() => {
+    if (!data) return [];
+    const { captures } = data;
+    const viewportHeight = data.viewportHeight > 0 ? data.viewportHeight : 844;
+    const rows: Array<{
+      key: string;
+      uri: string;
+      logicalHeight: number;
+      offset: number;
+      sliceHeight: number;
+    }> = [];
+    captures.forEach((capture, captureIndex) => {
+      const total = capture.logicalHeight || viewportHeight;
+      const count = Math.max(1, Math.ceil(total / viewportHeight));
+      for (let index = 0; index < count; index += 1) {
+        const sliceHeight = Math.min(viewportHeight, total - index * viewportHeight);
+        if (sliceHeight < viewportHeight * 0.15) continue;
+        rows.push({
+          key: `${captureIndex}-${index}`,
+          uri: capture.uri,
+          logicalHeight: total,
+          offset: index * viewportHeight,
+          sliceHeight,
+        });
+      }
+    });
+    return rows;
+  }, [data]);
+
+  const capturePoster = useCallback(async () => {
+    if (!posterSize.width || !posterSize.height) return;
+    try {
+      const image = await captureView(posterRef, posterSize.width, posterSize.height, 1.5);
+      setPosterUri(image.uri);
+    } catch {
+      setError("تعذر تجهيز صورة البوستر. جرّب تاني.");
+    }
+  }, [posterSize.width, posterSize.height]);
+
+  // لما البوستر يترسم بمقاسه الكامل، بنصوّره.
+  useEffect(() => {
+    if (!data || posterUri || !posterSize.height) return;
+    if (capturedFor.current === data) return;
+    capturedFor.current = data;
+    const timer = setTimeout(() => {
+      void capturePoster();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [data, posterUri, posterSize.height, capturePoster]);
+
+  const handleShare = useCallback(async () => {
+    if (!posterUri || sharing) return;
+    setSharing(true);
+    try {
+      const done = await shareImage(posterUri, `${data?.title || "hok-hub"}-poster.png`);
+      if (!done) setError("مفيش طريقة مشاركة متاحة على الجهاز ده.");
+    } catch {
+      setError("المشاركة ما تمتش. جرّب تاني.");
+    } finally {
+      setSharing(false);
+    }
+  }, [posterUri, sharing, data?.title]);
+
+  const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
+
+  return (
+    <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <View style={styles.sheet}>
+          <View style={styles.sheetHead}>
+            <Text style={styles.sheetTitle}>البوستر</Text>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
+              <Ionicons name="close" size={22} color={theme.textSecondary} />
+            </TouchableOpacity>
+          </View>
+
+          {posterUri ? (
+            <ScrollView style={styles.preview} contentContainerStyle={styles.previewContent}>
+              <Image
+                source={{ uri: posterUri }}
+                style={{ width: "100%", aspectRatio: 1 / aspect }}
+                resizeMode="contain"
+              />
+            </ScrollView>
+          ) : (
+            <View style={styles.loading}>
+              {error ? (
+                <Text style={styles.errorText}>{error}</Text>
+              ) : (
+                <>
+                  <ActivityIndicator color={theme.primary} />
+                  <Text style={styles.loadingText}>جاري تجهيز البوستر…</Text>
+                </>
+              )}
+            </View>
+          )}
+
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={[styles.primaryAction, (!posterUri || sharing) && styles.actionDisabled]}
+              onPress={() => void handleShare()}
+              disabled={!posterUri || sharing}
+              accessibilityRole="button"
+            >
+              <Ionicons name="share-social-outline" size={17} color={theme.onPrimaryFill} />
+              <Text style={styles.primaryActionText}>{sharing ? "جاري المشاركة…" : "مشاركة"}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryAction} onPress={onClose} accessibilityRole="button">
+              <Text style={styles.secondaryActionText}>إغلاق</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+
+      {/* البوستر الحقيقي: بره الشاشة، بيتصوّر بعد ما يترسم. */}
+      {data ? (
+        <View style={styles.hiddenHost} pointerEvents="none">
+          <View
+            ref={posterRef}
+            collapsable={false}
+            onLayout={(event) => {
+              const { width, height } = event.nativeEvent.layout;
+              setPosterSize((prev) =>
+                prev.width === width && prev.height === height ? prev : { width, height },
+              );
+            }}
+            style={styles.poster}
+          >
+            <View style={styles.posterHead}>
+              <View style={styles.posterHeadTop}>
+                <AppLogo size={40} />
+                <View style={styles.posterHeadText}>
+                  <Text style={styles.posterBrand}>HOK Hub</Text>
+                  <Text style={styles.posterTitle} numberOfLines={2}>
+                    {data.title}
+                  </Text>
+                </View>
+              </View>
+              {data.subtitle ? <Text style={styles.posterSubtitle}>{data.subtitle}</Text> : null}
+            </View>
+
+            <View style={styles.grid}>
+              {panels.map((panel) => {
+                const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
+                const scale = (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS / viewportWidth;
+                return (
+                  <View
+                    key={panel.key}
+                    style={[
+                      styles.panel,
+                      {
+                        width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
+                        height: panel.sliceHeight * scale,
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: panel.uri }}
+                      style={{
+                        width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
+                        height: panel.logicalHeight * scale,
+                        marginTop: -panel.offset * scale,
+                      }}
+                      resizeMode="stretch"
+                    />
+                  </View>
+                );
+              })}
+            </View>
+
+            <View style={styles.posterFoot}>
+              <Text style={styles.posterTagline}>{data.tagline}</Text>
+              <Text style={styles.posterStore}>حمّل التطبيق: HOK Hub على Google Play</Text>
+            </View>
+          </View>
+        </View>
+      ) : null}
+    </Modal>
+  );
+}
+
+const createStyles = (theme: ThemeColors, mode: "light" | "dark") =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.72)",
+      justifyContent: "flex-end",
+    },
+    sheet: {
+      maxHeight: "92%",
+      backgroundColor: theme.background,
+      borderTopLeftRadius: RADIUS.xl,
+      borderTopRightRadius: RADIUS.xl,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      paddingTop: SPACING.md,
+    },
+    sheetHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: SPACING.lg,
+      paddingBottom: SPACING.sm,
+    },
+    sheetTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.section,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    preview: { maxHeight: 520 },
+    previewContent: { paddingHorizontal: SPACING.md, paddingBottom: SPACING.sm },
+    loading: {
+      minHeight: 220,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.sm,
+    },
+    loadingText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
+    },
+    errorText: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.body,
+      color: theme.error,
+      textAlign: "center",
+      paddingHorizontal: SPACING.lg,
+      writingDirection: "rtl",
+    },
+    actions: {
+      flexDirection: "row-reverse",
+      gap: SPACING.sm,
+      paddingHorizontal: SPACING.lg,
+      paddingTop: SPACING.sm,
+      paddingBottom: SPACING.xl,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.goldHairline,
+    },
+    primaryAction: {
+      flex: 1,
+      minHeight: 46,
+      borderRadius: RADIUS.pill,
+      backgroundColor: theme.primaryFill,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.xs,
+    },
+    actionDisabled: { opacity: 0.5 },
+    primaryActionText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.body,
+      color: theme.onPrimaryFill,
+      writingDirection: "rtl",
+    },
+    secondaryAction: {
+      minWidth: 96,
+      minHeight: 46,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    secondaryActionText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.body,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+    },
+    hiddenHost: { position: "absolute", left: -POSTER_WIDTH - 40, top: 0 },
+    poster: {
+      width: POSTER_WIDTH,
+      padding: POSTER_PAD,
+      backgroundColor: theme.background,
+      gap: SPACING.sm,
+    },
+    posterHead: { gap: 4 },
+    posterHeadTop: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    posterHeadText: { flex: 1, alignItems: "flex-end" },
+    posterBrand: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.label,
+      color: theme.primary,
+      writingDirection: "ltr",
+    },
+    posterTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.title,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    posterSubtitle: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    grid: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      gap: GRID_GAP,
+    },
+    panel: {
+      borderRadius: RADIUS.md,
+      overflow: "hidden",
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    posterFoot: {
+      marginTop: SPACING.xs,
+      paddingTop: SPACING.sm,
+      borderTopWidth: BORDER.hairline,
+      borderTopColor: theme.goldHairline,
+      alignItems: "flex-end",
+      gap: 2,
+    },
+    posterTagline: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.label,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    posterStore: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textMuted,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+  });

@@ -5,6 +5,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/media/:path*",
+      "destination": "https://camp.honorofkings.com/:path*"
+    },
+    {
+      "source": "/media-wikia/:path*",
+      "destination": "https://static.wikia.nocookie.net/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
