@@ -1869,6 +1869,69 @@ class Sync:
             "failures": self.translator.failures[-10:],
         }
 
+    # -- وصف المعدة بالعربي ---------------------------------------------
+    def fill_short_descriptions(self) -> Dict[str, Any]:
+        """بيكتب وصف المعدة العربي من النص الإنجليزي اللي في `source_description`.
+
+        قواعد:
+          - وصف عربي موجود أصلًا مابيتلمسش (مكتوب بإيد أو في seed).
+          - الترجمة اللي تفشل مابتسيبش الحقل فاضي: النص الإنجليزي بينزل زي ما
+            هو و`needs_translation` بيترفع، فالشاشة بتعرض حاجة والتقرير بيقراها.
+          - الصفوف اللي `needs_translation` بتاعتها true بتتحاول تاني في كل سحب،
+            وأول ما الترجمة تنجح بترجع عربي والعلم بينزل.
+        """
+        rows = self.read_table_optional(
+            "equipment",
+            "id,short_description,source_description",
+            "needs_translation",
+        )
+        pending: List[Dict[str, Any]] = []
+        for row in rows:
+            english = (row.get("source_description") or "").strip()
+            if not english:
+                continue
+            arabic = (row.get("short_description") or "").strip()
+            if arabic and not row.get("needs_translation"):
+                continue
+            pending.append(row)
+        if not pending:
+            return {"translated": 0, "fallback": 0, "pending": 0, "ready": self.translator.ready()}
+
+        wanted = [
+            (row["source_description"].strip(), "short_description", "equipment", row["id"])
+            for row in pending
+        ]
+        results = (
+            self.translator.translate_many(wanted)
+            if self.translator.ready()
+            else [None] * len(wanted)
+        )
+        translated = 0
+        fallback = 0
+        for row, arabic in zip(pending, results):
+            english = row["source_description"].strip()
+            if arabic:
+                self.update_row(
+                    "equipment",
+                    row["id"],
+                    {"short_description": arabic, "needs_translation": False},
+                )
+                translated += 1
+            else:
+                self.update_row(
+                    "equipment",
+                    row["id"],
+                    {"short_description": english, "needs_translation": True},
+                )
+                fallback += 1
+        return {
+            "translated": translated,
+            "fallback": fallback,
+            "pending": len(pending),
+            "ready": self.translator.ready(),
+            "failures": self.translator.failures[-5:],
+        }
+
     # -- الصفوف اللي المصدر شالها -----------------------------------------
     def previous_stale(self) -> Dict[str, Any]:
         """حالة الإخفاء من التشغيل اللي قبله، من `sync_runs.details`.
@@ -2272,6 +2335,8 @@ class Sync:
             "items",
             self.stale_ids(db_rows, (s["source_id"] for s in source_rows), official_ids),
         )
+        # وصف المعدة العربي: بيتكتب هنا وقت المزامنة، مش بإيد في seed.
+        descriptions = self.fill_short_descriptions()
         return {
             "sourceCount": len(source_rows),
             "sourceIds": [s["source_id"] for s in source_rows],
@@ -2289,6 +2354,7 @@ class Sync:
             "duplicates": duplicates,
             "attributesFixed": attributes_fixed,
             "priceFixed": price_fixed,
+            "descriptions": descriptions,
             "unknownStatLabels": unknown_stat_labels(source_rows),
         }
 
@@ -2690,6 +2756,11 @@ def main() -> int:
         action="store_true",
         help="ترجمة الصفوف اللي لسه إنجليزي بس، من غير سحب من أي مصدر",
     )
+    parser.add_argument(
+        "--descriptions-only",
+        action="store_true",
+        help="وصف المعدات العربي بس: بيكمّل اللي فاضي أو اللي نازل إنجليزي fallback",
+    )
     args = parser.parse_args()
 
     apply = not args.check
@@ -2707,6 +2778,17 @@ def main() -> int:
     sync.only_missing = args.only_missing
     status = 0
     details: Dict[str, Any] = {"mode": "apply" if apply else "check", "sources": {}}
+
+    if args.descriptions_only:
+        # وصف المعدات لوحده: بيكمّل اللي فاضي أو اللي نازل إنجليزي fallback،
+        # من غير ما يلمس أي حاجة تانية في الصف.
+        started = datetime.now(timezone.utc).isoformat()
+        summary = sync.fill_short_descriptions()
+        details["descriptions"] = summary
+        print(f"\n=== وصف المعدات ===\n{summary}")
+        if not args.no_log:
+            sync.log_run((summary.get("fallback") or 0) == 0, details, started, 0, 0)
+        return 0
 
     if args.translate_only:
         # مسار الترجمة لوحده: بيلف على الصفوف اللي لسه إنجليزي ويترجمها، من غير
@@ -2739,6 +2821,9 @@ def main() -> int:
                 "pending": texts.get("needsTranslation", 0),
                 "ready": texts.get("ready", False),
             }
+        # وصف المعدات العربي: الصف اللي نازل إنجليزي fallback بيتحاول تاني هنا
+        # (مابيتحسبش فشل: الـfallback مسموح، والعلم هو اللي بيقول الحقيقة).
+        summary["descriptions"] = sync.fill_short_descriptions()
         # بيلدات وكومبوز الأبطال: الصف اللي اتخزن إنجليزي بعد فشل ترجمة بيتصلح هنا.
         for table, pairs in (
             ("hero_builds", (("label", "label_en", "label_ar"), ("when", "when_en", "when_ar"))),

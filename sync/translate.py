@@ -185,13 +185,34 @@ class Translator:
             print(f"⚠️ تعذر تخزين ترجمة {table}.{row_id}: {exc}")
 
     # -- المزوّد -----------------------------------------------------------
+    def _terms(self) -> Dict[str, str]:
+        """كل مصطلحات القاموس مسطّحة في خريطة واحدة (en ← ar).
+
+        القاموس متقسم أقسام (terms، stats، items، arcana، spells) — وكل قسم
+        قاموس لوحده. من غير التسكين ده، التعليمات كانت بتوصل للمزوّد من غير
+        أي مصطلحات، فالترجمة كانت بتسيب كلمات لاتينية زي PDEF و CDR زي ما هي.
+        """
+        flat: Dict[str, str] = {}
+        for section in ("stats", "terms", "items", "arcana", "spells"):
+            values = self.glossary.get(section)
+            if not isinstance(values, dict):
+                continue
+            for english, arabic in values.items():
+                if isinstance(english, str) and isinstance(arabic, str) and english.strip() and arabic.strip():
+                    flat.setdefault(english.strip(), arabic.strip())
+        return flat
+
     def _system_prompt(self, text: str) -> str:
         # المصطلحات اللي فعلًا موجودة في النص بس — عشان التعليمات تفضل مركزة.
-        terms = [
-            f"{en} = {ar}"
-            for en, ar in self.glossary.items()
-            if en and ar and en.lower() in text.lower()
+        lowered = text.lower()
+        found = [
+            (english, arabic)
+            for english, arabic in self._terms().items()
+            if english.lower() in lowered
         ]
+        # العبارات الأطول الأول: «Physical Defense» قبل «Defense».
+        found.sort(key=lambda pair: len(pair[0]), reverse=True)
+        terms = [f"{en} = {ar}" for en, ar in found]
         constraints = "; ".join(terms[:40])
         return (
             "أنت مترجم بيانات لعبة Honor of Kings إلى العربية. ترجم كما هو بلا زيادة أو نقص. "
