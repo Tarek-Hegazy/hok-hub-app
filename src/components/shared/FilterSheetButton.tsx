@@ -202,7 +202,11 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 12,
       borderRadius: RADIUS.chip,
       borderWidth: BORDER.hairline,
-      borderColor: "transparent",
+      // كل خيار شيب بخلفية وحد رفيع بدل كلمة سايبة على الفراغ — من غير ما
+      // الارتفاع يزيد: نفس minHeight ونفس الـ padding، الحد كان موجود أصلاً
+      // بس شفاف (طلب طارق ٢٦ ديسمبر).
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
       marginBottom: 6,
     },
     optionSelected: {
