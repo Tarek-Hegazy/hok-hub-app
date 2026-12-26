@@ -247,22 +247,25 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const columns = useMemo(() => {
     const heights = panels.map((panel) => panel.cellHeight);
     if (!heights.length) return [] as number[][];
-    // ٣ أعمدة × صفّين، والكارت الطويل (المواجهات) بياخد عمود كامل لوحده.
-    if (heights.length < 4) return [heights.map((_, index) => index)];
-    let tallest = 0;
-    heights.forEach((height, index) => {
-      if (height > heights[tallest]) tallest = index;
-    });
-    const cols: number[][] = [[], []];
-    const order = heights.map((_, index) => index).filter((index) => index !== tallest);
-    // كل كارت بيروح للعمود الأقصر، عشان العمودين يخلصوا على نفس الطول تقريبًا
-    // والمساحة الفاضية تبقى أقل ما يمكن.
+    if (heights.length <= 2) return [heights.map((_, index) => index)];
+    // صفّين × ٤ أعمدة (خلية زيادة بتفضل فاضية): كل عمود بياخد كارتين على
+    // الأكتر، والتوزيع بيروح للعمود الأقصر عشان الفاضي يبقى أقل ما يمكن.
+    const count = Math.min(4, Math.ceil(heights.length / 2));
+    const cols: number[][] = Array.from({ length: count }, () => []);
+    const colHeight = new Array(count).fill(0);
+    const order = heights.map((_, index) => index).sort((a, b) => heights[b] - heights[a]);
     order.forEach((cardIndex) => {
-      const firstHeight = cols[0].reduce((sum, i) => sum + heights[i] + GRID_GAP, 0);
-      const secondHeight = cols[1].reduce((sum, i) => sum + heights[i] + GRID_GAP, 0);
-      (firstHeight <= secondHeight ? cols[0] : cols[1]).push(cardIndex);
+      let best = -1;
+      for (let slot = 0; slot < count; slot += 1) {
+        if (cols[slot].length >= 2) continue;
+        if (best < 0 || colHeight[slot] < colHeight[best]) best = slot;
+      }
+      if (best < 0) return;
+      cols[best].push(cardIndex);
+      colHeight[best] += heights[cardIndex] + GRID_GAP;
     });
-    return [...cols, [tallest]];
+    cols.forEach((col) => col.sort((a, b) => a - b));
+    return cols;
   }, [panels]);
 
   const capturePoster = useCallback(async () => {

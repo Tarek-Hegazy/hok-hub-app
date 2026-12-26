@@ -317,7 +317,21 @@ export default function HeroDetailScreen() {
       add("overview", 0, heroHeaderHeightRef.current);
       if (metrics.skills) add("overview", metrics.skills.top, metrics.skills.height);
       if (metrics.builds) add("overview", metrics.builds.top, metrics.builds.height);
-      if (metrics.counters) add("matchups", metrics.counters.top, metrics.counters.height);
+      // المواجهات تلات قوايم (شركاء الفريق / قوي ضد / ضيف ضد). كارت واحد بطول
+      // سكرينين كان بيخلّي البوستر مربّع؛ بنقسّمه تلات كروت كاملة عند حدود
+      // القوايم اللي الكابتشر قاسها.
+      if (metrics.counters) {
+        const captureIndex = indexByTab["matchups"];
+        const bottom = metrics.counters.top + metrics.counters.height;
+        const inner = (captureIndex !== undefined ? shots[captureIndex]?.innerBreaks ?? [] : [])
+          .filter((value) => value > metrics.counters.top + 60 && value < bottom - 60)
+          .sort((a, b) => a - b);
+        const points = [metrics.counters.top, ...inner.slice(0, 2), bottom];
+        points.slice(0, -1).forEach((top, index) => {
+          const height = points[index + 1] - top;
+          add("matchups", top, height);
+        });
+      }
       if (metrics.tips) add("playstyle", metrics.tips.top, metrics.tips.height);
       return cards.length >= 2 ? cards : undefined;
     };
