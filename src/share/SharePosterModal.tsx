@@ -96,7 +96,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
-  const capturedFor = useRef<SharePosterData | null>(null);
 
   const panels = useMemo(() => {
     if (!data) return [];
@@ -146,14 +145,16 @@ export default function SharePosterModal({ data, onClose }: Props) {
     }
   }, [posterSize.width, posterSize.height]);
 
-  // لما البوستر يترسم بمقاسه الكامل، بنصوّره.
+  // لما البوستر يترسم بمقاسه الكامل، بنصوّره — بعد ما المقاس يهدى.
+  // مفيش «صوّرنا خلاص» هنا بقصد: ارتفاع البوستر بيتغيّر أكتر من مرة (الصور
+  // بتحمّل والبانلات بتترتب) وكل تغيير بيلغي المؤقت اللي قبله. الحارس القديم
+  // كان بيخلّي أول تغيير يلغي المؤقت ويمنع الجدولة التانية، فالبوستر يفضل
+  // «جاري تجهيز البوستر…» للأبد (حصل في قايمة المعدات).
   useEffect(() => {
     if (!data || posterUri || !posterSize.height) return;
-    if (capturedFor.current === data) return;
-    capturedFor.current = data;
     const timer = setTimeout(() => {
       void capturePoster();
-    }, 500);
+    }, 600);
     return () => clearTimeout(timer);
   }, [data, posterUri, posterSize.height, capturePoster]);
 
