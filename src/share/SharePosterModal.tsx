@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import AppLogo from "../components/shared/AppLogo";
 import { useTheme } from "../context/ThemeContext";
@@ -259,6 +260,16 @@ export default function SharePosterModal({ data, onClose }: Props) {
             }}
             style={[styles.poster, { width: posterWidth }]}
           >
+            {/* خلفية البوستر تدرّج ذهبي→أسود: الخلفية السودا الفلات كانت بتقرأ
+                كأن البوستر فاضي (طلب طارق ٢٦ ديسمبر). */}
+            <LinearGradient
+              colors={[theme.primary, theme.background, theme.background]}
+              locations={[0, 0.42, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
             <View style={styles.posterHead}>
               <View style={styles.posterHeadTop}>
                 <AppLogo size={40} />
@@ -270,6 +281,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 </View>
               </View>
               {data.subtitle ? <Text style={styles.posterSubtitle}>{data.subtitle}</Text> : null}
+              <Text style={styles.posterIntro}>
+                أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد
+              </Text>
             </View>
 
             <View style={styles.grid}>
@@ -412,7 +426,20 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       backgroundColor: theme.background,
       gap: SPACING.sm,
     },
-    posterHead: { gap: 4 },
+    posterHead: {
+      gap: 4,
+      paddingBottom: SPACING.sm,
+      marginBottom: SPACING.xs,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.goldHairline,
+    },
+    posterIntro: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
     posterHeadTop: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
     posterHeadText: { flex: 1, alignItems: "flex-end" },
     posterBrand: {
