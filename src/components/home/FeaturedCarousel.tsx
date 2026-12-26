@@ -556,18 +556,25 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
         ) : null}
 
         {!artOnly ? (
-          <View style={styles.bakedText}>
+          // نفس مكان النص بتاع باقي الشرائح (يمين الكارت، فوق شريط الزرار) —
+          // مش طاير في نص الصورة. المقاسات بتكبر مع عرض الكارت زي سلايد الموسم.
+          <View style={[styles.bakedText, styles.bakedTextRight, styles.remoteText]}>
             {item.title ? (
-              <GradientText colors={theme.titleGradientOnImage} style={styles.bakedTitle}>
+              <GradientText
+                colors={theme.titleGradientOnImage}
+                style={[styles.bakedTitle, styles.remoteTitle]}
+              >
                 {decodeUnicodeEscapes(item.title)}
               </GradientText>
             ) : null}
             {bullets.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
-                <Text numberOfLines={1} style={[styles.bakedBullet, styles.copyShadow]}>
+                {/* النقطة الأول في الشجرة: مع row-reverse بتقع على اليمين
+                    قبل النص، زي سطور باقي الشرائح العربية. */}
+                <View style={styles.bakedBulletDot} />
+                <Text numberOfLines={1} style={[styles.remoteBullet, styles.copyShadow]}>
                   {decodeUnicodeEscapes(line)}
                 </Text>
-                <View style={styles.bakedBulletDot} />
               </View>
             ))}
           </View>
@@ -744,6 +751,25 @@ const createStyles = (
       textAlign: "right",
       writingDirection: "rtl",
       marginTop: 3,
+    },
+
+    // بلوك نص الشريحة اللي من الجدول: نفس محاذاة الشرائح المصمّمة.
+    remoteText: { alignItems: "flex-end", gap: 2 },
+    remoteTitle: {
+      fontSize: Math.round(Math.min(23, Math.max(14, boxWidth * 0.058))),
+      lineHeight: Math.round(Math.min(32, Math.max(20, boxWidth * 0.081))),
+      textAlign: "right",
+      writingDirection: "rtl",
+      marginBottom: 2,
+    },
+    remoteBullet: {
+      ...TYPOGRAPHY.bodySmall,
+      fontSize: Math.round(Math.min(13.5, Math.max(10, boxWidth * 0.034))),
+      lineHeight: Math.round(Math.min(20, Math.max(15, boxWidth * 0.05))),
+      color: theme.onImage,
+      textAlign: "right",
+      writingDirection: "rtl",
+      fontFamily: APP_FONT.semibold,
     },
 
     bakedTitle: {
