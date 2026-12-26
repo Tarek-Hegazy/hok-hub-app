@@ -1,5 +1,14 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+} from "react-native";
 import { useSelector } from "react-redux";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -7,7 +16,7 @@ import type { RootStackParamList } from "../../navigation/types";
 import { Ionicons } from "@expo/vector-icons";
 import { RootState } from "../../store/store";
 import ScreenContainer from "../../components/shared/ScreenContainer";
-import { TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { useTheme } from "../../context/ThemeContext";
 import { useMemo } from "react";
 import { ThemeColors } from "../../theme/theme";
@@ -30,7 +39,12 @@ import EquipmentTags from "../../components/equipments/EquipmentTags";
 import EquipmentDescription from "../../components/equipments/EquipmentDescription";
 import SeasonalItemHeader from "../../components/equipments/SeasonalItemHeader";
 import SeasonVariantCards from "../../components/equipments/SeasonVariantCards";
-import { isSeasonal } from "../../lib/seasonal";
+import SharePosterModal from "../../share/SharePosterModal";
+import { captureView } from "../../share/capture";
+import { setShareExpanded, wait } from "../../share/shareMode";
+import type { ShareCapture, SharePosterData } from "../../share/types";
+import Toast from "react-native-toast-message";
+import { isSeasonal, seasonNameAr } from "../../lib/seasonal";
 
 type EquipmentDetailRouteProp = RouteProp<
   { EquipmentDetail: { itemId: string } },
@@ -59,6 +73,48 @@ export default function EquipmentDetailScreen() {
     return names;
   }, [allItems]);
   const seasonal = isSeasonal(item);
+
+  // ==== مشاركة البوستر: نفس نمط شاشة البطل (كابتشر للمحتوى + بوستر) ====
+  const windowSize = useWindowDimensions();
+  const contentRef = React.useRef<View>(null);
+  const contentSizeRef = React.useRef({ width: 0, height: 0 });
+  const [posterData, setPosterData] = React.useState<SharePosterData | null>(null);
+  const [preparingShare, setPreparingShare] = React.useState(false);
+
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    contentSizeRef.current = { width, height };
+  };
+
+  const handleSharePress = async () => {
+    if (preparingShare || !item) return;
+    setPreparingShare(true);
+    let shot: ShareCapture | null = null;
+    try {
+      setShareExpanded(true);
+      await wait(450);
+      const size = contentSizeRef.current;
+      if (size.width && size.height) {
+        const image = await captureView(contentRef, size.width, size.height, 2);
+        shot = { ...image, label: "المعدة", logicalHeight: size.height };
+      }
+    } catch {
+      Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });
+    } finally {
+      setShareExpanded(false);
+      setPreparingShare(false);
+    }
+    if (!shot) return;
+    const itemNameAr = decodeUnicodeEscapes(item.name?.ar ?? "معدة");
+    setPosterData({
+      title: itemNameAr,
+      subtitle: seasonal ? seasonNameAr(item) : decodeUnicodeEscapes(item.name?.en ?? ""),
+      tagline: `شوف ${itemNameAr} من تطبيق هوك هاب`,
+      captures: [shot],
+      viewportHeight: windowSize.height,
+      viewportWidth: windowSize.width,
+    });
+  };
 
   if (!item) {
     return (
@@ -89,7 +145,19 @@ export default function EquipmentDetailScreen() {
             <Ionicons name="chevron-forward" size={26} color={theme.primaryFill} />
           </TouchableOpacity>
         }
-        right={<ImageWithFallback uri={item.image_url} style={styles.headerImage} />}
+        right={
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              onPress={() => void handleSharePress()}
+              accessibilityRole="button"
+              accessibilityLabel="مشاركة"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="share-social-outline" size={22} color={theme.primaryFill} />
+            </TouchableOpacity>
+            <ImageWithFallback uri={item.image_url} style={styles.headerImage} />
+          </View>
+        }
       />
 
       <ScrollView
@@ -101,24 +169,35 @@ export default function EquipmentDetailScreen() {
           { paddingBottom: TAB_BAR_HEIGHT + bottomPadding + SPACING.lg },
         ]}
       >
-        {seasonal ? <SeasonalItemHeader {...item} /> : null}
-        {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
-        <EquipmentTags tags={item.tags} category={item.category} />
-        {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
+        <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
+          {seasonal ? <SeasonalItemHeader {...item} /> : null}
+          {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
+          <EquipmentTags tags={item.tags} category={item.category} />
+          {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
             في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
-        <EquipmentDescription description={item.short_description} />
-        {seasonal ? null : <EquipmentPassives passives={item.passives} />}
-        <EquipmentActiveSkill activeSkill={item.active_skill} />
-        {seasonal ? null : <EquipmentRecipe recipe={item.recipe} />}
-        {seasonal ? (
-          <SeasonVariantCards variants={variants} componentNames={componentNames} />
-        ) : null}
-        <EquipmentTips tips={item.tips} />
-        <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
-        {/* --- 2. إضافة المكون الجديد هنا --- */}
-        <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
-        <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
+          <EquipmentDescription description={item.short_description} />
+          {seasonal ? null : <EquipmentPassives passives={item.passives} />}
+          <EquipmentActiveSkill activeSkill={item.active_skill} />
+          {seasonal ? null : <EquipmentRecipe recipe={item.recipe} />}
+          {seasonal ? (
+            <SeasonVariantCards variants={variants} componentNames={componentNames} />
+          ) : null}
+          <EquipmentTips tips={item.tips} />
+          <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
+          {/* --- 2. إضافة المكون الجديد هنا --- */}
+          <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
+          <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
+        </View>
       </ScrollView>
+
+      {preparingShare && (
+        <View style={styles.shareOverlay}>
+          <ActivityIndicator size="large" color={theme.primary} />
+          <Text style={styles.shareOverlayText}>جاري تجهيز البوستر…</Text>
+        </View>
+      )}
+
+      <SharePosterModal data={posterData} onClose={() => setPosterData(null)} />
     </ScreenContainer>
   );
 }
@@ -127,6 +206,19 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     centered: { flex: 1, justifyContent: "center", alignItems: "center" },
     errorText: { ...TYPOGRAPHY.h2, color: theme.textSecondary },
+    headerActions: { flexDirection: "row", alignItems: "center", gap: 10 },
+    shareOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+      backgroundColor: theme.backdrop,
+    },
+    shareOverlayText: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textPrimary,
+      fontFamily: APP_FONT.regular,
+    },
     headerImage: {
       width: 40,
       height: 40,
