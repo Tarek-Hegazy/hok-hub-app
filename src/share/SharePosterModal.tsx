@@ -247,25 +247,22 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const columns = useMemo(() => {
     const heights = panels.map((panel) => panel.cellHeight);
     if (!heights.length) return [] as number[][];
-    const count = Math.min(4, heights.length);
-    if (count < 3) return [heights.map((_, index) => index)];
+    // ٣ أعمدة × صفّين، والكارت الطويل (المواجهات) بياخد عمود كامل لوحده.
+    if (heights.length < 4) return [heights.map((_, index) => index)];
     let tallest = 0;
     heights.forEach((height, index) => {
       if (height > heights[tallest]) tallest = index;
     });
-    const cols: number[][] = Array.from({ length: count }, () => []);
+    const cols: number[][] = [[], []];
     const order = heights.map((_, index) => index).filter((index) => index !== tallest);
-    // الأعمدة القصيرة الأول (كلها ما عدا عمود الكارت الطويل في آخر عمود).
-    const shortCount = count - 1;
-    order.slice(0, shortCount).forEach((cardIndex, slot) => {
-      cols[slot].push(cardIndex);
+    // كل كارت بيروح للعمود الأقصر، عشان العمودين يخلصوا على نفس الطول تقريبًا
+    // والمساحة الفاضية تبقى أقل ما يمكن.
+    order.forEach((cardIndex) => {
+      const firstHeight = cols[0].reduce((sum, i) => sum + heights[i] + GRID_GAP, 0);
+      const secondHeight = cols[1].reduce((sum, i) => sum + heights[i] + GRID_GAP, 0);
+      (firstHeight <= secondHeight ? cols[0] : cols[1]).push(cardIndex);
     });
-    // أي كارت زيادة بيروح لآخر عمود قصير، عشان ترتيب القراءة يفضل زي ما هو.
-    order.slice(shortCount).forEach((cardIndex) => {
-      cols[shortCount - 1].push(cardIndex);
-    });
-    cols[count - 1].push(tallest);
-    return cols;
+    return [...cols, [tallest]];
   }, [panels]);
 
   const capturePoster = useCallback(async () => {
