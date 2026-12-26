@@ -81,6 +81,14 @@ export default function AdminDashboardScreen() {
         <View style={styles.grid}>
           {accountType === "ADMIN" ? (
             <AdminCard
+              title="ترجمات ناقصة"
+              subtitle="معدات الوصف العربي فيها نص إنجليزي"
+              icon="language-outline"
+              onPress={() => navigation.navigate("AdminEquipmentTranslations")}
+            />
+          ) : null}
+          {accountType === "ADMIN" ? (
+            <AdminCard
               title="بيانات اللعبة"
               subtitle="سحب الأبطال والموسم من المصدر الرسمي"
               icon="cloud-download-outline"

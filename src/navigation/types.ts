@@ -83,6 +83,7 @@ export type RootStackParamList = {
   AdminDashboard: undefined;
   AdminStats: undefined;
   AdminDataSync: undefined;
+  AdminEquipmentTranslations: undefined;
   AdminGameData: undefined;
   AdminSectionViews: undefined;
   AdminMessages: undefined;

@@ -38,6 +38,9 @@ const AdminPushScreen = React.lazy(() => import("../screens/admin/AdminPushScree
 const AdminDashboardScreen = React.lazy(() => import("../screens/AdminDashboardScreen"));
 const AdminStatsScreen = React.lazy(() => import("../screens/admin/AdminStatsScreen"));
 const AdminDataSyncScreen = React.lazy(() => import("../screens/admin/AdminDataSyncScreen"));
+const AdminEquipmentTranslationsScreen = React.lazy(
+  () => import("../screens/admin/AdminEquipmentTranslationsScreen"),
+);
 const AdminGameDataScreen = React.lazy(() => import("../screens/admin/AdminGameDataScreen"));
 const AdminSectionViewsScreen = React.lazy(
   () => import("../screens/admin/AdminSectionViewsScreen"),
@@ -271,6 +274,10 @@ export default function StackNavigator() {
           </Stack.Screen>
           <Stack.Screen name="AdminGameData" options={{ headerShown: false }}>
             {() => <AdminGameDataScreen />}
+          </Stack.Screen>
+          {/* تقرير قراءة بس: كل معدة الوصف العربي بتاعها نازل بالإنجليزي. */}
+          <Stack.Screen name="AdminEquipmentTranslations" options={{ headerShown: false }}>
+            {() => <AdminEquipmentTranslationsScreen />}
           </Stack.Screen>
           <Stack.Screen name="AdminSectionViews" options={{ headerShown: false }}>
             {() => (
