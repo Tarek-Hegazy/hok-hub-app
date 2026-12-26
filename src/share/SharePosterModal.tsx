@@ -54,32 +54,46 @@ type PanelBand = { offset: number; height: number };
 function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand[] {
   const safeTotal = Math.max(1, Math.round(total));
   const safeViewport = Math.max(200, Math.round(viewport));
-  const maxPanel = Math.round(safeViewport * 1.35);
-  // آخر شريحة قصيرة (أقل من نص شاشة) بتتضمّ للبانل اللي قبلها: بانل صغيرة
-  // لوحدها في صف = خلية فاضية في البوستر.
-  const minTail = Math.round(safeViewport * 0.55);
+  // البانلات كلها بنفس الطول تقريبًا (شاشة واحدة): الخلايا بتبقى متساوية فمفيش
+  // فراغ تحت الكارت القصير. كل حد قطع بيتقرّب لأقرب بداية قسم، فمفيش عنصر
+  // بيتقطع في نصه.
+  const count = Math.max(1, Math.round(safeTotal / safeViewport));
+  const ideal = safeTotal / count;
+  const maxPanel = Math.round(ideal * 1.6);
   const cuts = (breaks ?? [])
-    .filter((value) => value > 24 && value < safeTotal - 24)
+    .filter((value) => value > 40 && value < safeTotal - 40)
     .sort((a, b) => a - b);
   const bands: PanelBand[] = [];
   let start = 0;
-  for (let guard = 0; guard < 40 && start < safeTotal - 1; guard += 1) {
-    const limit = Math.min(safeTotal, start + maxPanel);
-    let end = limit;
-    const inside = cuts.filter((value) => value > start + 80 && value <= limit);
-    if (inside.length) {
-      end = inside[inside.length - 1];
-    } else {
-      const next = cuts.find((value) => value > limit);
-      if (next && next - start <= maxPanel * 1.6) end = next;
+  for (let index = 1; index < count; index += 1) {
+    const want = Math.round(index * ideal);
+    let best = -1;
+    let bestDist = Infinity;
+    cuts.forEach((cut) => {
+      if (cut <= start + 60) return;
+      if (cut - start > maxPanel) return;
+      const dist = Math.abs(cut - want);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = cut;
+      }
+    });
+    if (best < 0) {
+      // مفيش حد قسم قريب: بناخد أقرب حد بعد الحد الأقصى بدل ما نقطع في نص عنصر.
+      const next = cuts.find((cut) => cut > start + 60);
+      best = next && next - start <= maxPanel * 1.25 ? next : want;
     }
-    if (end <= start) end = limit;
-    // الباقي الضئيل بيتضم للبانل الحالية عشان آخر حافة تبقى نهاية الصورة.
-    if (safeTotal - end < minTail) end = safeTotal;
-    bands.push({ offset: start, height: end - start });
-    start = end;
+    if (best <= start || best >= safeTotal - 20) continue;
+    bands.push({ offset: start, height: best - start });
+    start = best;
   }
-  if (!bands.length) bands.push({ offset: 0, height: safeTotal });
+  // آخر بانل بتكمّل لآخر الصورة، ولو الباقي ضئيل بيتضمّ للي قبلها.
+  const tail = safeTotal - start;
+  if (bands.length && tail < Math.round(safeViewport * 0.5)) {
+    bands[bands.length - 1].height += tail;
+  } else {
+    bands.push({ offset: start, height: tail });
+  }
   return bands;
 }
 
