@@ -15,10 +15,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  StyleProp,
   TextInput,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -38,7 +41,7 @@ import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
-import { RADIUS, BORDER, SPACING } from "../theme/layout";
+import { RADIUS, BORDER, SPACING, headerTopBreathing } from "../theme/layout";
 import { RootState } from "../store/store";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -92,12 +95,32 @@ interface JoinRequest {
   account_type?: string | null;
 }
 
+/**
+ * هيدر شات الفريق وهيدر إعدادات الفريق بيشاركوا نفس الكارت، فالـsafe-area
+ * العلوي بيتحسب هنا مرة واحدة بنفس معادلة CustomHeader (inset + مساحة
+ * التنفس) بدل ما كل فرع يحسبه لوحده — قبل كده الهيدرين كانوا لازقين في
+ * شريط الحالة (٢٧ ديسمبر).
+ */
+function TeamScreenHeader({
+  topPad,
+  style,
+  children,
+}: {
+  topPad: number;
+  style: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  return <View style={[style, { marginTop: topPad }]}>{children}</View>;
+}
+
 export default function TeamDetailScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const route = useRoute<RouteProp<RootStackParamList, "TeamDetail">>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const settingsOnly = !!route.params.settingsOnly;
+  const insets = useSafeAreaInsets();
+  const headerTopPad = Math.round(insets.top) + headerTopBreathing();
   const teamId: string = route.params.teamId;
   const session = useSelector((s: RootState) => s.auth.session);
   const userId = session?.user?.id ?? "";
@@ -672,7 +695,7 @@ export default function TeamDetailScreen() {
   if (settingsOnly) {
     return (
       <ScreenContainer>
-        <View style={styles.chatHeader}>
+        <TeamScreenHeader topPad={headerTopPad} style={styles.chatHeader}>
           <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.goBack()}>
             <Ionicons name="chevron-forward" size={22} color={theme.primary} />
           </TouchableOpacity>
@@ -682,7 +705,7 @@ export default function TeamDetailScreen() {
             </Text>
           </View>
           <ImageWithFallback uri={team.image_url} style={styles.headerImage} contentFit="cover" />
-        </View>
+        </TeamScreenHeader>
         <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 60 }}>
           <View style={styles.settingsPanel}>
             <View style={styles.nameRow}>
@@ -954,7 +977,7 @@ export default function TeamDetailScreen() {
         keyboardVerticalOffset={0}
       >
         <View style={{ gap: 8, marginBottom: 12 }}>
-          <View style={styles.chatHeader}>
+          <TeamScreenHeader topPad={headerTopPad} style={styles.chatHeader}>
             <TouchableOpacity
               style={styles.settingsButton}
               onPress={() => navigation.goBack()}
@@ -984,7 +1007,7 @@ export default function TeamDetailScreen() {
                 {hasUnseenRequests ? <View style={styles.redDot} /> : null}
               </TouchableOpacity>
             ) : null}
-          </View>
+          </TeamScreenHeader>
 
           {isMember && messagesLoading ? (
             <View style={{ alignItems: "center", gap: 8, paddingVertical: 24 }}>
