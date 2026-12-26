@@ -242,8 +242,12 @@ export default function HeroDetailScreen() {
         await wait(450);
         const size = contentSizeRef.current;
         if (!size.width || !size.height) continue;
-        const image = await captureView(contentRef, size.width, size.height, 2);
-        shots.push({ ...image, label, logicalHeight: size.height });
+        try {
+          const image = await captureView(contentRef, size.width, size.height, 2);
+          shots.push({ ...image, label, logicalHeight: size.height });
+        } catch {
+          // تاب واحد فشل مايوقفش البوستر كله — بنكمّل بالباقي.
+        }
       }
     } catch {
       Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });

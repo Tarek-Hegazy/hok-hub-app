@@ -79,8 +79,10 @@ export async function captureView(
   preferredScale = 2,
 ): Promise<CapturedImage> {
   const node = domNode(ref);
-  if (!node) throw new Error("capture-no-node");
-  if (!width || !height) throw new Error("capture-no-size");
+  if (!node || !width || !height) {
+    console.error("[share] capture skipped", { hasNode: Boolean(node), width, height });
+    throw new Error(node ? "capture-no-size" : "capture-no-node");
+  }
   const scale = captureScaleFor(width, height, preferred);
   // صورة بديلة لأي صورة بترفض تتحوّل data URL: من غيرها صورة واحدة فاشلة
   // بتوقّع البوستر كله (حصل في شاشة المعدة).
