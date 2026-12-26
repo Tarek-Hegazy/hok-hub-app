@@ -178,6 +178,11 @@ export default function VideoPlayerModal({ visible, onClose, onPlaybackError, vi
                 src: `https://www.youtube.com/embed/${video.videoId}`,
                 allow: "autoplay; fullscreen; picture-in-picture",
                 allowFullScreen: true,
+                // App.tsx بيحط no-referrer على المستند كله عشان صور Fandom،
+                // وده بيمنع يوتيوب من تشغيل الـembed (Error 153). سياسة
+                // العنصر بتغلب سياسة المستند، فالفيديوهات تشتغل من غير ما
+                // نرجّع الـreferrer للصور.
+                referrerPolicy: "strict-origin-when-cross-origin",
                 onError: reportPlaybackError,
                 style: { width: "100%", height: VIDEO_HEIGHT, border: 0 },
               })}
