@@ -153,9 +153,9 @@ const createStyles = (theme: ThemeColors) =>
     creatorName: {
       ...TYPOGRAPHY.caption,
 
-      // كان لون ثابت من الثيم الفاتح: في الغامق كان بيقع على كارت غامق
-      // ويبقى 2.8:1. توكن الثيم بيتغيّر مع الوضع (9.5:1 غامق).
-      color: theme.textSecondary,
+      // اسم القناة دهبي بلون التطبيق الأساسي بدل الرمادي: في الغامق دهبي
+      // فاتح، وفي الفاتح بيغمج عشان يفضل مقروء على الكريمي.
+      color: theme.primary,
 
       marginTop: 4,
     },
