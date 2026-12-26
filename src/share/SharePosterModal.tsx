@@ -35,9 +35,7 @@ import { captureView, shareImage } from "./capture";
  * عرض كل اسكرين بيتحسب من ارتفاع الصف (عشان كل كارت يبقى مليان)، وعرض
  * البوستر = مجموع عروضهم + الفواصل + الهوامش.
  */
-const COLS = 5;
-/** أقصى عدد سكرين شوتس في البوستر: صف واحد أفقي (لاندسكيب). */
-const MAX_PANELS = 5;
+const COLS = 6;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
 
@@ -58,7 +56,9 @@ function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand
   // البانلات كلها بنفس الطول تقريبًا (شاشة واحدة): الخلايا بتبقى متساوية فمفيش
   // فراغ تحت الكارت القصير. كل حد قطع بيتقرّب لأقرب بداية قسم، فمفيش عنصر
   // بيتقطع في نصه.
-  const count = Math.max(1, Math.round(safeTotal / safeViewport));
+  // كل كارت ممكن يوصل لسكرين ونص، عشان الأقسام تكمّل والكارت يبان شاشة
+  // كاملة مش شريحة.
+  const count = Math.max(1, Math.ceil(safeTotal / (safeViewport * 1.7)));
   const ideal = safeTotal / count;
   const maxPanel = Math.round(ideal * 1.6);
   const cuts = (breaks ?? [])
@@ -173,15 +173,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
         else partial.push(row);
       });
     });
-    const chosen = full.slice(0, MAX_PANELS);
-    if (chosen.length < MAX_PANELS) {
-      [...partial]
-        .sort((a, b) => b.ratio - a.ratio)
-        .forEach((row) => {
-          if (chosen.length < MAX_PANELS) chosen.push(row);
-        });
-    }
-    chosen.sort((a, b) => a.captureIndex - b.captureIndex || a.offset - b.offset);
+    // كل الأقسام بتظهر: بناخد كل البانلات بالترتيب، ومفيش بانل بتترمي.
+    const chosen = [...full, ...partial].sort(
+      (a, b) => a.captureIndex - b.captureIndex || a.offset - b.offset,
+    );
     const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     chosen.forEach((row, index) => {
       const bottom = perCapture[row.captureIndex].capture.contentBottom ?? row.total;
