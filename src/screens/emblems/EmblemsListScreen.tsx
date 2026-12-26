@@ -2,6 +2,9 @@ import React, { useState, useMemo } from "react";
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import EmblemCard from "../../components/emblems/EmblemCard";
 import EmblemDetailModal from "../../components/emblems/EmblemDetailModal";
@@ -21,6 +24,12 @@ import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import ArcanaDetailModal from "../../components/emblems/ArcanaDetailModal";
 import { localizedText } from "../../components/heroes/heroData";
 export default function EmblemsListScreen() {
+  // مشاركة الأركانا كبوستر (الزرار مخفي ورا فلاج المشاركة).
+  const share = useSharePoster({
+    title: "الأركانا",
+    subtitle: "شعارات وأحجار الأركانا في هوك هاب",
+    tagline: "جرّب دليل الأركانا من تطبيق هوك هاب",
+  });
   const [selectedEmblem, setSelectedEmblem] = useState<Emblem | null>(null);
   const [selectedArcana, setSelectedArcana] = useState<Talent | null>(null);
   const [selectedArcanaTab, setSelectedArcanaTab] = useState<"red" | "blue" | "green">("red");
@@ -123,6 +132,12 @@ export default function EmblemsListScreen() {
         subtitle="الشعارات وأحجار الأركانا"
         canGoBack={navigation.canGoBack()}
       />
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
       <FlatList
         data={emblems}
         numColumns={3}
@@ -193,6 +208,9 @@ export default function EmblemsListScreen() {
           </View>
         }
       />
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       <EmblemDetailModal emblem={selectedEmblem} onClose={() => setSelectedEmblem(null)} />
       <ArcanaDetailModal arcana={selectedArcana} onClose={() => setSelectedArcana(null)} />
     </ScreenContainer>

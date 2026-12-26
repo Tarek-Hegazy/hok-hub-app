@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { formatDate } from "../../lib/format";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -42,6 +45,12 @@ const LANE_TABS: Array<{ key: string; label: string }> = [
 ];
 
 export default function TierListScreen() {
+  // مشاركة التيير ليست كبوستر.
+  const share = useSharePoster({
+    title: "تيير ليست",
+    subtitle: "ترتيب أبطال هوك حسب المستوى",
+    tagline: "جرّب تيير ليست هوك هاب",
+  });
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -185,10 +194,16 @@ export default function TierListScreen() {
   }, [viewportH, contentH, tiersWithHeroes.length]);
 
   return (
+    <View
+      ref={share.contentRef}
+      collapsable={false}
+      onLayout={share.onContentLayout}
+      style={{ flex: 1 }}
+    >
     <ScrollView
+      onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
       contentContainerStyle={styles.container}
       scrollEventThrottle={32}
-      onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
       onContentSizeChange={(_width, height) => setContentH(height)}
       onScroll={(event) => {
         const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -355,6 +370,9 @@ export default function TierListScreen() {
         );
       })}
     </ScrollView>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
+    </View>
   );
 }
 const createStyles = (theme: ThemeColors) =>
