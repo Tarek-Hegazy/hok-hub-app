@@ -147,42 +147,58 @@ export default function SharePosterModal({ data, onClose }: Props) {
       return { capture, total, bands };
     });
 
-    // توزيع الخانات على الشاشات: كل شاشة تاخد نصيبها بعدد بانلاتها، وبانل
-    // واحدة على الأقل لكل شاشة، عشان البوستر مايتحوّلش لسكرين واحد مكرر.
-    const wanted = Math.min(
-      MAX_PANELS,
-      perCapture.reduce((sum, item) => sum + item.bands.length, 0),
-    );
-    const quotas = perCapture.map(() => 1);
-    let assigned = quotas.length;
-    while (assigned < wanted) {
-      let bestIndex = -1;
-      let bestGap = 0;
-      perCapture.forEach((item, index) => {
-        if (quotas[index] >= item.bands.length) return;
-        const gap = item.bands.length / quotas[index];
-        if (gap > bestGap) {
-          bestGap = gap;
-          bestIndex = index;
-        }
-      });
-      if (bestIndex < 0) break;
-      quotas[bestIndex] += 1;
-      assigned += 1;
-    }
-
+    // اختيار الخانات: الأفضل بانلات مليانة (محتوى حقيقي)، ومن غير تكرار
+    // نفس الشاشة. البانل اللي آخرها فاضي بتتقصّر على آخر محتوى فيها.
+    type Row = {
+      captureIndex: number;
+      uri: string;
+      total: number;
+      offset: number;
+      height: number;
+      ratio: number;
+    };
+    const full: Row[] = [];
+    const partial: Row[] = [];
     perCapture.forEach(({ capture, total, bands }, captureIndex) => {
-      bands.slice(0, quotas[captureIndex]).forEach((band, index) => {
-        rows.push({
-          key: `${captureIndex}-${index}`,
+      const bottom = capture.contentBottom ?? total;
+      bands.forEach((band) => {
+        const filled = Math.min(band.height, Math.max(0, bottom - band.offset));
+        const ratio = band.height > 0 ? filled / band.height : 0;
+        const row: Row = {
+          captureIndex,
           uri: capture.uri,
-          logicalHeight: total,
+          total,
           offset: band.offset,
-          sliceHeight: band.height,
-        });
+          height: band.height,
+          ratio,
+        };
+        if (ratio >= 0.65) full.push(row);
+        else partial.push(row);
       });
     });
-    return rows.slice(0, MAX_PANELS);
+    const chosen = full.slice(0, MAX_PANELS);
+    if (chosen.length < MAX_PANELS) {
+      [...partial]
+        .sort((a, b) => b.ratio - a.ratio)
+        .forEach((row) => {
+          if (chosen.length < MAX_PANELS) chosen.push(row);
+        });
+    }
+    chosen.sort((a, b) => a.captureIndex - b.captureIndex || a.offset - b.offset);
+    chosen.forEach((row, index) => {
+      const bottom = perCapture[row.captureIndex].capture.contentBottom ?? row.total;
+      // البانل الجزئية بتتقصّر على آخر محتوى فيها: مفيش شريط فاضي تحت الكارت.
+      const height =
+        row.ratio < 1 ? Math.max(120, Math.min(row.height, bottom - row.offset)) : row.height;
+      rows.push({
+        key: `${row.captureIndex}-${index}`,
+        uri: row.uri,
+        logicalHeight: row.total,
+        offset: row.offset,
+        sliceHeight: height,
+      });
+    });
+    return rows;
   }, [data]);
 
   const capturePoster = useCallback(async () => {

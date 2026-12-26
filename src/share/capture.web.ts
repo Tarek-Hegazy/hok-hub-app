@@ -193,6 +193,8 @@ export async function captureView(
     height: Math.round(measuredHeight * scale),
     viewportHeight: viewportHeight > 0 ? viewportHeight : undefined,
     breaks: measureBreaks(node, measuredHeight),
+    // آخر بيكسل فيه محتوى: البوستر بيستخدمه عشان مايعرضش جزء فاضي من الصفحة.
+    contentBottom: Math.round(Math.min(measuredHeight, drawn)),
   };
 }
 
