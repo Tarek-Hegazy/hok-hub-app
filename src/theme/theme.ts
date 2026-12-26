@@ -147,6 +147,11 @@ export interface ThemeColors {
   onSuccess: string;
   onError: string;
   info: string;
+  /**
+   * اسم قناة الفيديو: أزرق ماية فاتح على الكارت الغامق، وأزرق أغمق شوية في
+   * الفاتح — أفتح من كده على الكريمي بيبهت. مش نفس اللون في الوضعين عن قصد.
+   */
+  channelBlue: string;
   disabled: string;
   skeleton: string;
   skeletonHighlight: string;
@@ -329,6 +334,7 @@ export const darkColors: ThemeColors = {
   infoWash: "rgba(93,169,233,0.12)",
   onError: "#2B0D0D",
   info: "#5DA9E9",
+  channelBlue: "#8FD6FF",
   disabled: "#2E2E2E",
   skeleton: "#252525",
   skeletonHighlight: "#333333",
@@ -471,6 +477,7 @@ export const lightColors: ThemeColors = {
   infoWash: "rgba(29,111,184,0.10)",
   onError: "#FFFFFF",
   info: "#175E9E",
+  channelBlue: "#1F6AAE",
   disabled: "#E7DFCE",
   skeleton: "#EFE6D4",
   skeletonHighlight: "#FAF5EA",

@@ -153,13 +153,14 @@ const createStyles = (theme: ThemeColors) =>
     creatorName: {
       ...TYPOGRAPHY.caption,
 
-      // درجة واحدة أكبر من الكابشن على مقياس التايب (TYPE.label)، عشان
-      // الاسم يبان من غير ما يسبق عنوان الفيديو اللي فوقه.
-      fontSize: TYPE.label,
+      // درجتين فوق الكابشن على مقياس التايب (TYPE.body)، وبولد.
+      fontSize: TYPE.body,
+      fontFamily: APP_FONT.bold,
 
-      // اسم القناة أزرق (توكن info): في الغامق أزرق فاتح، وفي الفاتح أزرق
-      // غامق. اتغيّر من الدهبي لأنه كان بيتلخبط مع لون اسم الأدمن في الأحداث.
-      color: theme.info,
+      // أزرق الماية: توكن channelBlue — فاتح في الغامق، وأغمق في الفاتح
+      // عشان يفضل مقروء على الكريمي. اتغيّر من الدهبي عشان ميتلخبطش مع
+      // اسم الأدمن في الأحداث.
+      color: theme.channelBlue,
 
       marginTop: 4,
     },
