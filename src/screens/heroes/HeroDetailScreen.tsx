@@ -219,6 +219,11 @@ export default function HeroDetailScreen() {
   // ارتفاع كارت البطل في أول الشاشة — بيتشال من كابتشر التابات التانية عشان
   // البوستر مايبقاش فيه نفس الكارت ٣ مرات.
   const heroHeaderHeightRef = useRef(0);
+  // أقسام بتتحوّل لكروت في البوستر (المهارات، بناء المعدات، النصائح، المواجهة).
+  const skillsRef = useRef<View>(null);
+  const buildsRef = useRef<View>(null);
+  const tipsRef = useRef<View>(null);
+  const countersRef = useRef<View>(null);
   const [posterData, setPosterData] = useState<SharePosterData | null>(null);
   const [preparingShare, setPreparingShare] = useState(false);
 
@@ -237,6 +242,27 @@ export default function HeroDetailScreen() {
     setPreparingShare(true);
     const previousTab = activeTab;
     const shots: ShareCapture[] = [];
+    const indexByTab: Record<string, number> = {};
+    const metrics: Record<string, { top: number; height: number }> = {};
+    // قياس قسم بالنسبة لصندوق المحتوى (عشان نعرف مكانه جوه الصورة).
+    const measure = (ref: React.RefObject<View | null>, key: string) =>
+      new Promise<void>((resolve) => {
+        const node = ref.current;
+        const root = contentRef.current;
+        if (!node || !root) return resolve();
+        try {
+          node.measureLayout(
+            root as never,
+            (_x: number, y: number, _w: number, height: number) => {
+              metrics[key] = { top: Math.round(y), height: Math.round(height) };
+              resolve();
+            },
+            () => resolve(),
+          );
+        } catch {
+          resolve();
+        }
+      });
     try {
       // كل الأكورديونات تفتح قبل أي كابتشر.
       setShareExpanded(true);
@@ -248,6 +274,13 @@ export default function HeroDetailScreen() {
           // بنبعت المقاس اللي عندنا ولو صفر: الكابتشر بيقيس الـnode بنفسه لو
           // onLayout ماجاش (كان بيطلع صفر على الويب فيفشل البوستر كله).
           const image = await captureView(contentRef, size.width, size.height, 2);
+          indexByTab[key] = shots.length;
+          // قياس الأقسام اللي في التاب ده بعد ما الليّاوت استقر.
+          if (key === "overview") {
+            await Promise.all([measure(skillsRef, "skills"), measure(buildsRef, "builds")]);
+          }
+          if (key === "playstyle") await measure(tipsRef, "tips");
+          if (key === "matchups") await measure(countersRef, "counters");
           const isFirstTab = key === HERO_SHARE_TABS[0][0];
           shots.push({
             ...image,
@@ -269,6 +302,24 @@ export default function HeroDetailScreen() {
       setActiveTab(previousTab);
       setPreparingShare(false);
     }
+    // ٥ كروت بس: كارت البطل، المهارات، بناء المعدات، المواجهة، النصائح.
+    // الباقي بيتساب للتطبيق — البوستر إعلان مش تفريغ للشاشة.
+    const buildCards = () => {
+      const viewport = windowSize.height;
+      const cards: Array<{ captureIndex: number; offset: number; height: number }> = [];
+      const add = (tab: string, offset: number, height: number) => {
+        const captureIndex = indexByTab[tab];
+        if (captureIndex === undefined) return;
+        const h = Math.min(viewport, Math.max(120, Math.round(height)));
+        cards.push({ captureIndex, offset: Math.max(0, Math.round(offset)), height: h });
+      };
+      add("overview", 0, heroHeaderHeightRef.current);
+      if (metrics.skills) add("overview", metrics.skills.top, metrics.skills.height);
+      if (metrics.builds) add("overview", metrics.builds.top, metrics.builds.height);
+      if (metrics.counters) add("matchups", metrics.counters.top, metrics.counters.height);
+      if (metrics.tips) add("playstyle", metrics.tips.top, metrics.tips.height);
+      return cards.length >= 2 ? cards : undefined;
+    };
     if (shots.length === 0) return;
     const heroNameAr = localizedText(hero.name, "بطل");
     setPosterData({
@@ -276,6 +327,7 @@ export default function HeroDetailScreen() {
       subtitle: [heroLane(hero), heroRole(hero), hero.tier].filter(Boolean).join(" · "),
       tagline: `جرّب دليل ${heroNameAr} من تطبيق هوك هاب`,
       captures: shots,
+      cards: buildCards(),
       viewportHeight: windowSize.height,
       // عرض المحتوى نفسه (مش عرض النافذة): على الويب التطبيق جوه فريم ٤٣٠px
       // والنافذة أوسع، فكانت البانلات بتطلع عريضة ومضغوطة.
@@ -522,19 +574,23 @@ export default function HeroDetailScreen() {
             {activeTab === "overview" && (
               <>
                 <HeroSkinsSection hero={hero} />
-                <HeroSkillsSection hero={hero} skills={hero.skills} />
+                <View ref={skillsRef} collapsable={false}>
+                  <HeroSkillsSection hero={hero} skills={hero.skills} />
+                </View>
                 <HeroComboSection hero={hero} />
-                <HeroBuildsSection
-                  builds={
-                    pulledBuilds && pulledBuilds.length
-                      ? pulledBuilds
-                      : getHeroBuilds(hero.builds).map((build) => ({
-                          ...build,
-                          source: { ar: "محتوى تحريري", en: "Editorial" },
-                        }))
-                  }
-                  recommendedArcana={hero.recommended_arcana}
-                />
+                <View ref={buildsRef} collapsable={false}>
+                  <HeroBuildsSection
+                    builds={
+                      pulledBuilds && pulledBuilds.length
+                        ? pulledBuilds
+                        : getHeroBuilds(hero.builds).map((build) => ({
+                            ...build,
+                            source: { ar: "محتوى تحريري", en: "Editorial" },
+                          }))
+                    }
+                    recommendedArcana={hero.recommended_arcana}
+                  />
+                </View>
                 <HeroPatchHistorySection hero={hero} history={hero.patch_history} />
                 {/* «الستات» آخر تاب نظرة عامة: ظاهرة على طول مش أكورديون. */}
                 <HeroStatsSection baseStats={hero.base_stats} />
@@ -552,13 +608,15 @@ export default function HeroDetailScreen() {
                   وذروة القوة والأخطاء الشائعة (اللي كانوا هنا) مع «اختر/تجنب
                   البطل» (اللي كانوا في تاب المواجهات) — عنوان واحد، بدون
                   تكرار. */}
-                <HeroAdvancedTipsSection
-                  playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
-                  powerSpikes={hero.power_spikes || undefined}
-                  commonMistakes={hero.common_mistakes || undefined}
-                  pickWhen={hero.pick_when || undefined}
-                  avoidWhen={hero.avoid_when || undefined}
-                />
+                <View ref={tipsRef} collapsable={false}>
+                  <HeroAdvancedTipsSection
+                    playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
+                    powerSpikes={hero.power_spikes || undefined}
+                    commonMistakes={hero.common_mistakes || undefined}
+                    pickWhen={hero.pick_when || undefined}
+                    avoidWhen={hero.avoid_when || undefined}
+                  />
+                </View>
                 <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
               </>
             )}
@@ -571,11 +629,13 @@ export default function HeroDetailScreen() {
                   (hero.strengths / hero.weaknesses) بتتعرض في تاب «أسلوب
                   اللعب» جوه HeroStoryAndGuide، فكانوا مكررين. المضادات
                   وملاحظات المواجهة فضلوا زي ما هم. */}
-                <HeroCountersSection
-                  hero={hero}
-                  partnerHeroIds={hero.partnerHeroIds}
-                  allHeroes={matchupHeroes ?? allHeroes}
-                />
+                <View ref={countersRef} collapsable={false}>
+                  <HeroCountersSection
+                    hero={hero}
+                    partnerHeroIds={hero.partnerHeroIds}
+                    allHeroes={matchupHeroes ?? allHeroes}
+                  />
+                </View>
               </>
             )}
           </View>

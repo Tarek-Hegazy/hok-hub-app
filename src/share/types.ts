@@ -36,6 +36,13 @@ export type ShareCapture = CapturedImage & {
   logicalHeight: number;
 };
 
+/** كارت واحد في البوستر: شريحة من كابتشر (offset + height بالـdp). */
+export type ShareCard = {
+  captureIndex: number;
+  offset: number;
+  height: number;
+};
+
 export type SharePosterData = {
   /** اسم البطل/المعدة. */
   title: string;
@@ -48,6 +55,11 @@ export type SharePosterData = {
   viewportHeight: number;
   /** عرض الشاشة المنطقي. */
   viewportWidth: number;
+  /**
+   * كروت محددة بالشاشة (بدل التقسيم التلقائي): البطل بيختار ٥ أقسام بعينها
+   * (كارت البطل، المهارات، بناء المعدات، المواجهة، النصائح).
+   */
+  cards?: ShareCard[];
 };
 
 /** أقصى عدد بكسلات للصورة الواحدة — حماية من الـOOM على الأجهزة الضعيفة. */

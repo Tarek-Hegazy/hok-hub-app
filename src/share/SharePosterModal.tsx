@@ -35,7 +35,8 @@ import { captureView, shareImage } from "./capture";
  * عرض كل اسكرين بيتحسب من ارتفاع الصف (عشان كل كارت يبقى مليان)، وعرض
  * البوستر = مجموع عروضهم + الفواصل + الهوامش.
  */
-const COLS = 6;
+/** عرض الكارت الواحد في البوستر (dp) — كل الكروت بنفس المقاس. */
+const PANEL_WIDTH = 259;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
 
@@ -111,163 +112,66 @@ export default function SharePosterModal({ data, onClose }: Props) {
     if (!data) return [];
     const { captures } = data;
     const fallbackViewport = data.viewportHeight > 0 ? data.viewportHeight : 844;
-    const rows: Array<{
-      key: string;
-      uri: string;
-      logicalHeight: number;
-      offset: number;
-      sliceHeight: number;
-      viewport: number;
-      panelWidth: number;
-      imageScale: number;
-    }> = [];
-    // بانلات كل كابتشر لوحدها، بعد ما نشيل الجزء المكرر من أولها (skipTop).
-    const perCapture = captures.map((capture) => {
-      // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout /
-      // onContentSizeChange، اللي ممكن يقول رقم أكبر من اللي اتصوّر فعلاً
-      // فالبوستر بيطلع فيه بانلات فاضية في الآخر.
+    const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
+    const info = captures.map((capture) => {
+      // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout.
       const total =
         capture.width > 0
-          ? (capture.height * (data.viewportWidth > 0 ? data.viewportWidth : 390)) / capture.width
+          ? (capture.height * contentWidth) / capture.width
           : capture.logicalHeight || fallbackViewport;
-      // ارتفاع الشاشة الظاهر: الكابتشر بيقيسه بنفسه (منطقة السكرول على الويب)،
-      // ولولا كده البانلات كانت بتطلع أطول من الشاشة الحقيقية وآخر بانل شريط رفيع.
       const viewport =
         capture.viewportHeight && capture.viewportHeight > 0
           ? capture.viewportHeight
           : fallbackViewport;
-      const skip = Math.min(Math.max(0, Math.round(capture.skipTop ?? 0)), Math.max(0, total - 1));
-      const bands = bandsFor(total - skip, viewport, capture.breaks).map((band) => ({
-        offset: band.offset + skip,
-        height: band.height,
-      }));
-      return { capture, total, bands };
+      return { capture, total, viewport };
     });
 
-    // اختيار الخانات: الأفضل بانلات مليانة (محتوى حقيقي)، ومن غير تكرار
-    // نفس الشاشة. البانل اللي آخرها فاضي بتتقصّر على آخر محتوى فيها.
-    type Row = {
-      captureIndex: number;
-      uri: string;
-      total: number;
-      offset: number;
-      height: number;
-      ratio: number;
-    };
-    const full: Row[] = [];
-    const partial: Row[] = [];
-    perCapture.forEach(({ capture, total, bands }, captureIndex) => {
-      const bottom = capture.contentBottom ?? total;
-      bands.forEach((band) => {
-        const filled = Math.min(band.height, Math.max(0, bottom - band.offset));
-        const ratio = band.height > 0 ? filled / band.height : 0;
-        const row: Row = {
-          captureIndex,
-          uri: capture.uri,
-          total,
-          offset: band.offset,
-          height: band.height,
-          ratio,
-        };
-        if (ratio >= 0.65) full.push(row);
-        else partial.push(row);
+    type Card = { captureIndex: number; offset: number; height: number };
+    let cards: Card[] = [];
+    if (data.cards && data.cards.length) {
+      // الشاشة حدّدت الكروت بنفسها (البطل: ٥ أقسام محددة).
+      cards = data.cards;
+    } else {
+      // تلقائي: كروت بارتفاع شاشة تقريبًا، بحد أقصى ٣ كروت للشاشة.
+      info.forEach((item, captureIndex) => {
+        const skip = Math.min(
+          Math.max(0, Math.round(item.capture.skipTop ?? 0)),
+          Math.max(0, item.total - 1),
+        );
+        bandsFor(item.total - skip, item.viewport, item.capture.breaks).forEach((band) => {
+          cards.push({ captureIndex, offset: band.offset + skip, height: band.height });
+        });
       });
-    });
-    // كل الأقسام بتظهر: بناخد كل البانلات بالترتيب، ومفيش بانل بتترمي.
-    const chosen = [...full, ...partial].sort(
-      (a, b) => a.captureIndex - b.captureIndex || a.offset - b.offset,
-    );
-    const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
-    chosen.forEach((row, index) => {
-      const bottom = perCapture[row.captureIndex].capture.contentBottom ?? row.total;
-      // البانل الجزئية بتتقصّر على آخر محتوى فيها: مفيش شريط فاضي تحت الكارت.
-      const height =
-        row.ratio < 1 ? Math.max(120, Math.min(row.height, bottom - row.offset)) : row.height;
-      rows.push({
-        key: `${row.captureIndex}-${index}`,
-        uri: row.uri,
-        logicalHeight: row.total,
-        offset: row.offset,
-        sliceHeight: height,
-        viewport: perCapture[row.captureIndex].capture.viewportWidth || viewportWidth,
-        panelWidth: 0,
-        imageScale: 1,
-      });
-    });
-    // كل بانل بتتكبّر عشان تملأ ارتفاع الصف: العرض بيبقى مختلف من بانل للتانية
-    // (صف بعرض متفاوت) بس كل الكروت مليانة لآخرها من غير فراغ تحتيها.
-    const rowHeight = rows.reduce((max, row) => Math.max(max, row.sliceHeight), 0);
-    return rows.map((row) => {
-      const imageScale = row.sliceHeight > 0 ? rowHeight / row.sliceHeight : 1;
+      cards = cards.slice(0, 3);
+    }
+
+    // ارتفاع موحّد لكل الكروت (شاشة واحدة كحد أقصى): كل الكروت بنفس المقاس.
+    const viewport = info.length ? info[0].viewport : fallbackViewport;
+    const tallest = cards.reduce((max, card) => Math.max(max, card.height), 1);
+    const cardHeight = Math.min(tallest, viewport);
+    const imageScale = PANEL_WIDTH / contentWidth;
+    return cards.map((card, index) => {
+      const item = info[card.captureIndex] ?? info[0];
       return {
-        ...row,
-        panelWidth: Math.max(80, Math.round(row.viewport * imageScale)),
+        key: `card-${index}`,
+        uri: item.capture.uri,
+        logicalHeight: item.total,
+        offset: card.offset,
+        panelWidth: PANEL_WIDTH,
+        cellHeight: cardHeight * imageScale,
         imageScale,
       };
     });
   }, [data]);
 
-  const capturePoster = useCallback(async () => {
-    if (!posterSize.width || !posterSize.height) return;
-    try {
-      const image = await captureView(posterRef, posterSize.width, posterSize.height, 1.5);
-      setPosterUri(image.uri);
-    } catch {
-      setError("تعذر تجهيز صورة البوستر. جرّب تاني.");
-    }
-  }, [posterSize.width, posterSize.height]);
-
-  // لما البوستر يترسم بمقاسه الكامل، بنصوّره — بعد ما المقاس يهدى.
-  // مفيش «صوّرنا خلاص» هنا بقصد: ارتفاع البوستر بيتغيّر أكتر من مرة (الصور
-  // بتحمّل والبانلات بتترتب) وكل تغيير بيلغي المؤقت اللي قبله. الحارس القديم
-  // كان بيخلّي أول تغيير يلغي المؤقت ويمنع الجدولة التانية، فالبوستر يفضل
-  // «جاري تجهيز البوستر…» للأبد (حصل في قايمة المعدات).
-  useEffect(() => {
-    if (!data || posterUri || !posterSize.height) return;
-    const timer = setTimeout(() => {
-      void capturePoster();
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [data, posterUri, posterSize.height, capturePoster]);
-
-  const handleShare = useCallback(async () => {
-    if (!posterUri || sharing) return;
-    setSharing(true);
-    try {
-      const done = await shareImage(posterUri, `${data?.title || "hok-hub"}-poster.png`);
-      if (!done) setError("مفيش طريقة مشاركة متاحة على الجهاز ده.");
-    } catch {
-      setError("المشاركة ما تمتش. جرّب تاني.");
-    } finally {
-      setSharing(false);
-    }
-  }, [posterUri, sharing, data?.title]);
-
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
-  // عدد الأعمدة = أقل من ٤ لو الصور أقل (معدة ليها بانلين بس مش معنى كده بوستر
-  // بعرض ٤ أعمدة نصّه فاضي): البوستر بيبقى بعرض المحتوى اللي فيه فعلًا.
-  // الأعمدة = ٤، إلا لو كده بيسيب آخر صف فيه سكرين واحد وباقي العرض فاضي:
-  // بنقلّل لـ٣ لو ٣ بيقسّم الصور على صفوف كاملة (٩ صور: ٣+٣+٣ أحسن من ٤+٤+١).
-  const rowCount = Math.max(1, Math.ceil(panels.length / COLS));
-  const cols = Math.max(1, Math.min(COLS, Math.ceil(panels.length / rowCount)));
-  // عرض البوستر = مجموع عروض البانلات (كل واحدة بعرضها) + الفواصل والهوامش.
+  // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
   const posterWidth =
     panels.reduce((sum, panel) => sum + panel.panelWidth, 0) +
     POSTER_PAD * 2 +
     GRID_GAP * Math.max(0, panels.length - 1);
-  // ارتفاع كل صف = أطول بانل فيه، وكل بانل بتتمدد لارتفاع صفها: الخلية بتتملى
-  // بكارت كامل بدل ما تفضل مساحة فاضية تحت أقصر بانل.
-  // البوستر بقى عريض (البانلات بتتكبّر لارتفاع الصف)، فالهيدر والفوتر بيكبروا
-  // معاه بنفس النسبة عشان مايبقوش سطر صغير في ركن صورة عريضة.
+  // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
   const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
-  const rowHeights = useMemo(() => {
-    const heights: number[] = [];
-    for (let start = 0; start < panels.length; start += cols) {
-      const slice = panels.slice(start, start + cols);
-      heights.push(Math.max(...slice.map((panel) => panel.sliceHeight)));
-    }
-    return heights;
-  }, [panels, cols]);
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
@@ -376,25 +280,16 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             <View style={styles.grid}>
-              {panels.map((panel, panelIndex) => {
+              {panels.map((panel) => {
                 const scale = panel.imageScale;
-                const cellHeight = rowHeights[Math.floor(panelIndex / cols)] ?? panel.sliceHeight;
                 return (
                   <View
                     key={panel.key}
-                    style={[
-                      styles.panel,
-                      {
-                        width: panel.panelWidth,
-                        // كل البانلات بنفس ارتفاع الصف (العرض هو اللي بيتغيّر).
-                        height: cellHeight,
-                      },
-                    ]}
+                    style={[styles.panel, { width: panel.panelWidth, height: panel.cellHeight }]}
                   >
-                    {/* القص على ارتفاع البانل نفسه: الخلية ممكن تكون أطول (عشان
-                        الصف يبقى مليان) والباقي بيتساب خلفية، مش محتوى البانل
-                        اللي بعدها. */}
-                    <View style={{ height: cellHeight, overflow: "hidden" }}>
+                    {/* كل الكروت بنفس المقاس؛ الجزء اللي مش فيه محتوى بيفضل خلفية
+                        الكارت نفسه مش محتوى الكارت اللي بعده. */}
+                    <View style={{ height: panel.cellHeight, overflow: "hidden" }}>
                       <Image
                         source={{ uri: panel.uri }}
                         style={{
@@ -412,6 +307,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
             <View style={styles.posterFoot}>
               <Text style={[styles.posterTagline, { fontSize: TYPE.label * headScale }]}>
+                الباقي كله في تطبيق HOK Hub
+              </Text>
+              <Text style={[styles.posterSubtagline, { fontSize: TYPE.caption * headScale }]}>
                 {data.tagline}
               </Text>
               <Text style={[styles.posterStore, { fontSize: TYPE.caption * headScale }]}>
@@ -583,6 +481,13 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       fontFamily: APP_FONT.medium,
       fontSize: TYPE.label,
       color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    posterSubtagline: {
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",
     },
