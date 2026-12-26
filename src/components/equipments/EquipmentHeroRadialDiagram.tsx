@@ -131,7 +131,10 @@ export default function EquipmentHeroRadialDiagram({ heroIds, label, color, icon
   const fittedLayout = getRadialLayout(heroIds, width);
   const { avatarSize, avatarBox, rings } = fittedLayout;
   const radius = Math.max(...rings.map((ring) => ring.radius));
-  const height = width > 0 ? Math.ceil((radius + avatarBox / 2) * 2 + 16) : 1;
+  // ارتفاع الحاوية = آخر حرف في الدايره + هامش: الأفاتار نفسه صندوق avatarBox
+  // متوسّط على نصف القطر، فالحد الخارجي هو radius + avatarBox/2 من كل ناحية.
+  // الهامش 24 مش 16 لأن الحافة والظل بيترسموا بره الصندوق بحبة.
+  const height = width > 0 ? Math.ceil((radius + avatarBox / 2) * 2 + 24) : 1;
   const diagramWidth = width;
   const centerX = width / 2;
   const centerY = height / 2;
@@ -240,7 +243,9 @@ const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     viewport: {
       width: "100%",
-      overflow: "hidden",
+      // مفيش overflow: hidden هنا بقصد: الحاوية بارتفاع محسوب، وأي بيكسل
+      // بره الحساب كان بيتقصّ (دايرة «مناسبة لـ» كانت بتتكسر من تحت).
+      overflow: "visible",
     },
     diagram: {
       width: "100%",
