@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Modal,
   ScrollView,
   StyleSheet,
@@ -94,6 +95,40 @@ function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand
   return bands;
 }
 
+/**
+ * قص كارت من صورة الكابتشر الكبيرة (ويب بس).
+ * السبب: البوستر كان بيحط الصورة الكبيرة كاملة في كل كارت، ولما الكارت يتكرر
+ * ٣ مرات من نفس الكابتشر الصورة بتتضاعف جوه الـSVG وتصوير البوستر يعلّق.
+ */
+async function cropCard(
+  uri: string,
+  offset: number,
+  height: number,
+  total: number,
+): Promise<string | null> {
+  if (Platform.OS !== "web") return null;
+  try {
+    const image = new window.Image();
+    image.src = uri;
+    await image.decode();
+    const sourceHeight = image.naturalHeight;
+    const sourceWidth = image.naturalWidth;
+    if (!sourceHeight || !sourceWidth || total <= 0) return null;
+    const ratio = sourceHeight / total;
+    const sy = Math.max(0, Math.round(offset * ratio));
+    const sh = Math.max(1, Math.min(Math.round(height * ratio), sourceHeight - sy));
+    const canvas = document.createElement("canvas");
+    canvas.width = sourceWidth;
+    canvas.height = sh;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(image, 0, sy, sourceWidth, sh, 0, 0, sourceWidth, sh);
+    return canvas.toDataURL("image/png");
+  } catch {
+    return null;
+  }
+}
+
 type Props = {
   data: SharePosterData | null;
   onClose: () => void;
@@ -107,6 +142,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  // كروت مقصوصة (ويب): كل كارت صورة صغيرة لوحده بدل تكرار الكابتشر الكبير.
+  const [cropped, setCropped] = useState<Record<string, string>>({});
 
   const panels = useMemo(() => {
     if (!data) return [];
@@ -152,16 +189,46 @@ export default function SharePosterModal({ data, onClose }: Props) {
     const imageScale = PANEL_WIDTH / contentWidth;
     return cards.map((card, index) => {
       const item = info[card.captureIndex] ?? info[0];
+      const key = `card-${index}`;
+      const croppedUri = cropped[key];
       return {
-        key: `card-${index}`,
-        uri: item.capture.uri,
-        logicalHeight: item.total,
-        offset: card.offset,
+        key,
+        // لو الكارت اتقص (ويب) بنستخدم صورته الصغيرة: الكابتشر الكبير متكرر
+        // في أكتر من كارت وكان بيعلّق تصوير البوستر.
+        uri: croppedUri ?? item.capture.uri,
+        logicalHeight: croppedUri ? card.height : item.total,
+        offset: croppedUri ? 0 : card.offset,
         panelWidth: PANEL_WIDTH,
         cellHeight: cardHeight * imageScale,
         imageScale,
       };
     });
+  }, [data, cropped]);
+
+  useEffect(() => {
+    if (!data || Platform.OS !== "web") return;
+    const cards = data.cards;
+    if (!cards || !cards.length) return;
+    let cancelled = false;
+    const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
+    void (async () => {
+      const entries: Record<string, string> = {};
+      for (let index = 0; index < cards.length; index += 1) {
+        const card = cards[index];
+        const capture = data.captures[card.captureIndex];
+        if (!capture) continue;
+        const total =
+          capture.width > 0
+            ? (capture.height * contentWidth) / capture.width
+            : capture.logicalHeight;
+        const uri = await cropCard(capture.uri, card.offset, card.height, total);
+        if (uri) entries[`card-${index}`] = uri;
+      }
+      if (!cancelled) setCropped(entries);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [data]);
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
