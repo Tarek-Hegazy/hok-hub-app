@@ -85,7 +85,25 @@ export async function captureView(
   }
   // لو الشاشة مبعتتش مقاس (onLayout ماجاش)، بنقيس الـnode نفسه بدل ما نفشل.
   const measuredWidth = width || node.offsetWidth || node.clientWidth || 0;
-  const measuredHeight = height || node.offsetHeight || node.scrollHeight || 0;
+  // الارتفاع = آخر حاجة **مرسومة** جوّه الـnode، مش صندوق الليّاوت بس: عناصر
+  // بتطلع بره الصندوق (زي دايرة «مناسبة لـ») كانت بتتقص في آخر بانل.
+  let paintedBottom = 0;
+  try {
+    const base = node.getBoundingClientRect().top;
+    const nodes = node.querySelectorAll("*");
+    for (let index = 0; index < nodes.length; index += 1) {
+      const rect = nodes[index].getBoundingClientRect();
+      if (rect.height > 0) paintedBottom = Math.max(paintedBottom, rect.bottom - base);
+    }
+  } catch {
+    paintedBottom = 0;
+  }
+  const measuredHeight = Math.max(
+    height || 0,
+    node.offsetHeight || 0,
+    node.scrollHeight || 0,
+    paintedBottom,
+  );
   if (!measuredWidth || !measuredHeight) {
     console.error("[share] capture: no size", { width, height, measuredWidth, measuredHeight });
     throw new Error("capture-no-size");
