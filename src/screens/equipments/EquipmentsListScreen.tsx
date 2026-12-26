@@ -5,6 +5,9 @@ import { useNavigation } from "@react-navigation/native";
 import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
 import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import LoadErrorState from "../../components/shared/LoadErrorState";
 import FilterControls from "../../components/shared/FilterControls";
 import FilterSheetButton from "../../components/shared/FilterSheetButton";
@@ -59,6 +62,12 @@ const getArabicCategories = (field: unknown): string[] => {
 // };
 
 export default function EquipmentsListScreen() {
+  // مشاركة القايمة: صورة الشاشة زي ما هي في بوستر (الزرار مخفي ورا فلاج).
+  const share = useSharePoster({
+    title: "المعدات",
+    subtitle: "دليل معدات هوك هاب",
+    tagline: "جرّب دليل المعدات من تطبيق هوك هاب",
+  });
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>(); // 2. تعريف dispatch
@@ -214,68 +223,78 @@ export default function EquipmentsListScreen() {
   return (
     <ScreenContainer withImage edges={["left", "right", "bottom"]}>
       {/* {filtersVisible && ( */}
-      <FlatList
-        data={shownItems}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.4}
-        numColumns={4}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.itemCard}
-            onPress={() =>
-              navigation.navigate("EquipmentDetail", {
-                itemId: item.id,
-              })
-            }
-          >
-            <View style={styles.itemImageWrap}>
-              <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
-              {/* شارة «موسمي» فوق صورة المعدة نفسها: مبتزودش ارتفاع الكارت
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={styles.shareHost}
+      >
+        <FlatList
+          data={shownItems}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          numColumns={4}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.itemCard}
+              onPress={() =>
+                navigation.navigate("EquipmentDetail", {
+                  itemId: item.id,
+                })
+              }
+            >
+              <View style={styles.itemImageWrap}>
+                <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+                {/* شارة «موسمي» فوق صورة المعدة نفسها: مبتزودش ارتفاع الكارت
                   فصفوف الشبكة تفضل مستوية. */}
-              {isSeasonal(item) ? (
-                <View style={styles.seasonBadge}>
-                  <SeasonalBadge size="small" />
-                </View>
-              ) : null}
-            </View>
+                {isSeasonal(item) ? (
+                  <View style={styles.seasonBadge}>
+                    <SeasonalBadge size="small" />
+                  </View>
+                ) : null}
+              </View>
 
-            {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
+              {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
                 بـ«...» على طول. السطر التاني بيكمّل الاسم، والارتفاع ثابت
                 عشان الصفوف تفضل مستوية. */}
-            <Text
-              style={styles.itemName}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.85}
-            >
-              {getArabicName(item.name) || getEnglishName(item.name)}
-            </Text>
-            {item.cost != null ? (
-              <View style={styles.costRow}>
-                <View style={styles.coin} />
-                <Text style={styles.costText}>{item.cost}</Text>
-              </View>
-            ) : null}
-          </TouchableOpacity>
-        )}
-        ListHeaderComponent={HeaderSection}
-        stickyHeaderIndices={[0]}
-        showsVerticalScrollIndicator={false}
-        columnWrapperStyle={styles.columnWrapper}
-        contentContainerStyle={styles.scrollContent}
-        ListEmptyComponent={
-          <View style={styles.noResultsContainer}>
-            <Text style={styles.noResultsText}>لا توجد نتائج مطابقة للبحث</Text>
-          </View>
-        }
-      />
+              <Text
+                style={styles.itemName}
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+              >
+                {getArabicName(item.name) || getEnglishName(item.name)}
+              </Text>
+              {item.cost != null ? (
+                <View style={styles.costRow}>
+                  <View style={styles.coin} />
+                  <Text style={styles.costText}>{item.cost}</Text>
+                </View>
+              ) : null}
+            </TouchableOpacity>
+          )}
+          ListHeaderComponent={HeaderSection}
+          stickyHeaderIndices={[0]}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={styles.columnWrapper}
+          contentContainerStyle={styles.scrollContent}
+          ListEmptyComponent={
+            <View style={styles.noResultsContainer}>
+              <Text style={styles.noResultsText}>لا توجد نتائج مطابقة للبحث</Text>
+            </View>
+          }
+        />
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
     </ScreenContainer>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    shareHost: { flex: 1 },
     scrollContent: {
       // paddingHorizontal: 15,
       // 8px تحت خط الهيدر — نفس المسافة في كل شاشات القوايم.
