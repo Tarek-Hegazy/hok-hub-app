@@ -241,13 +241,16 @@ export default function HeroDetailScreen() {
         setActiveTab(key);
         await wait(450);
         const size = contentSizeRef.current;
-        if (!size.width || !size.height) {
-          console.warn("[share] skip tab (no size)", key, size);
-          continue;
-        }
         try {
+          // بنبعت المقاس اللي عندنا ولو صفر: الكابتشر بيقيس الـnode بنفسه لو
+          // onLayout ماجاش (كان بيطلع صفر على الويب فيفشل البوستر كله).
           const image = await captureView(contentRef, size.width, size.height, 2);
-          shots.push({ ...image, label, logicalHeight: size.height });
+          shots.push({
+            ...image,
+            label,
+            logicalHeight:
+              size.height || image.height / (image.width / (size.width || windowSize.width)),
+          });
         } catch {
           // تاب واحد فشل مايوقفش البوستر كله — بنكمّل بالباقي.
         }

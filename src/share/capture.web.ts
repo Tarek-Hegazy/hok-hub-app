@@ -76,14 +76,21 @@ export async function captureView(
   ref: AnyRef,
   width: number,
   height: number,
-  preferredScale = 2,
+  preferred = 2,
 ): Promise<CapturedImage> {
   const node = domNode(ref);
-  if (!node || !width || !height) {
-    console.error("[share] capture skipped", { hasNode: Boolean(node), width, height });
-    throw new Error(node ? "capture-no-size" : "capture-no-node");
+  if (!node) {
+    console.error("[share] capture: no node");
+    throw new Error("capture-no-node");
   }
-  const scale = captureScaleFor(width, height, preferred);
+  // لو الشاشة مبعتتش مقاس (onLayout ماجاش)، بنقيس الـnode نفسه بدل ما نفشل.
+  const measuredWidth = width || node.offsetWidth || node.clientWidth || 0;
+  const measuredHeight = height || node.offsetHeight || node.scrollHeight || 0;
+  if (!measuredWidth || !measuredHeight) {
+    console.error("[share] capture: no size", { width, height, measuredWidth, measuredHeight });
+    throw new Error("capture-no-size");
+  }
+  const scale = captureScaleFor(measuredWidth, measuredHeight, preferred);
   // صورة بديلة لأي صورة بترفض تتحوّل data URL: من غيرها صورة واحدة فاشلة
   // بتوقّع البوستر كله (حصل في شاشة المعدة).
   const placeholder =
@@ -92,8 +99,8 @@ export async function captureView(
   try {
     dataUrl = await withProxiedImages(node, () =>
       toPng(node, {
-        width,
-        height,
+        width: measuredWidth,
+        height: measuredHeight,
         pixelRatio: scale,
         cacheBust: false,
         skipFonts: false,
@@ -106,8 +113,8 @@ export async function captureView(
   }
   return {
     uri: dataUrl,
-    width: Math.round(width * scale),
-    height: Math.round(height * scale),
+    width: Math.round(measuredWidth * scale),
+    height: Math.round(measuredHeight * scale),
   };
 }
 
