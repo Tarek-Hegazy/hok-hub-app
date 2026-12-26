@@ -61,7 +61,13 @@ export default function SharePosterModal({ data, onClose }: Props) {
       sliceHeight: number;
     }> = [];
     captures.forEach((capture, captureIndex) => {
-      const total = capture.logicalHeight || viewportHeight;
+      // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout /
+      // onContentSizeChange، اللي ممكن يقول رقم أكبر من اللي اتصوّر فعلاً
+      // فالبوستر بيطلع فيه بانلات فاضية في الآخر.
+      const total =
+        capture.width > 0
+          ? (capture.height * (data.viewportWidth > 0 ? data.viewportWidth : 390)) / capture.width
+          : capture.logicalHeight || viewportHeight;
       const count = Math.max(1, Math.ceil(total / viewportHeight));
       for (let index = 0; index < count; index += 1) {
         const sliceHeight = Math.min(viewportHeight, total - index * viewportHeight);
