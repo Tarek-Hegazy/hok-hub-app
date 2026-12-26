@@ -44,6 +44,55 @@ function proxiedUrl(raw: string): string {
   }
 }
 
+/** أقرب أصل بيسكرول حوالين الـnode — ده اللي بيحدد ارتفاع الشاشة الظاهر. */
+function scrollParent(node: HTMLElement): HTMLElement | null {
+  let current = node.parentElement;
+  while (current) {
+    const style = window.getComputedStyle(current);
+    if (/(auto|scroll)/.test(style.overflowY) && current.clientHeight > 120) return current;
+    current = current.parentElement;
+  }
+  return null;
+}
+
+/**
+ * مواضع الحدود الطبيعية جوه الصورة: بداية كل بلوك كبير (قسم/كارت/صف).
+ * البوستر بيقصّ البانلات على الحدود دي، فمفيش عنصر بيتقطع في نصه.
+ */
+function measureBreaks(root: HTMLElement, total: number): number[] {
+  if (!total) return [];
+  const rootTop = root.getBoundingClientRect().top;
+  const seen = new Set<number>();
+  const nodes = root.querySelectorAll<HTMLElement>("*");
+  const limit = Math.min(nodes.length, 4000);
+  for (let index = 0; index < limit; index += 1) {
+    const rect = nodes[index].getBoundingClientRect();
+    // بلوكات كبيرة بس: الأفاتار والشيبس الصغيرة مش نقط قطع كويسة.
+    if (rect.height < 64 || rect.width < 140) continue;
+    const top = Math.round(rect.top - rootTop);
+    if (top > 24 && top < total - 24) seen.add(top);
+  }
+  return Array.from(seen).sort((a, b) => a - b);
+}
+
+/**
+ * آخر بيكسل مرسوم جوه الـnode. العناصر اللي بتطلع بره صندوقها (overflow:
+ * visible) مش داخلة في offsetHeight، ولو قصّينا عند الصندوق بنقطعها.
+ */
+function paintedBottom(root: HTMLElement): number {
+  const rootRect = root.getBoundingClientRect();
+  let bottom = rootRect.height;
+  const nodes = root.querySelectorAll<HTMLElement>("*");
+  const limit = Math.min(nodes.length, 4000);
+  for (let index = 0; index < limit; index += 1) {
+    const rect = nodes[index].getBoundingClientRect();
+    if (rect.height <= 0) continue;
+    const relative = rect.bottom - rootRect.top;
+    if (relative > bottom) bottom = relative;
+  }
+  return bottom;
+}
+
 async function withProxiedImages<T>(root: HTMLElement, run: () => Promise<T>): Promise<T> {
   const images = Array.from(root.querySelectorAll("img"));
   const saved = images.map((img) => img.getAttribute("src"));
@@ -85,7 +134,12 @@ export async function captureView(
   }
   // لو الشاشة مبعتتش مقاس (onLayout ماجاش)، بنقيس الـnode نفسه بدل ما نفشل.
   const measuredWidth = width || node.offsetWidth || node.clientWidth || 0;
-  const measuredHeight = Math.max(height || 0, node.offsetHeight || 0, node.scrollHeight || 0);
+  const layoutHeight = Math.max(height || 0, node.offsetHeight || 0, node.scrollHeight || 0);
+  // ارتفاع الكابتشر = آخر بيكسل مرسوم، لكن بحد أقصى ٦٤px زيادة على صندوق
+  // الليّاوت: الزيادة دي بتغطي عنصر طالع بره صندوقه (زي دايرة «مناسبة لـ»)،
+  // وأي رقم أكبر من كده معناه قياس غلط وبيعمل فراغ في آخر الصورة.
+  const drawn = paintedBottom(node);
+  const measuredHeight = Math.max(layoutHeight, Math.min(drawn + 16, layoutHeight + 64));
   if (!measuredWidth || !measuredHeight) {
     console.error("[share] capture: no size", { width, height, measuredWidth, measuredHeight });
     throw new Error("capture-no-size");
@@ -111,10 +165,16 @@ export async function captureView(
     console.error("[share] capture failed", error);
     throw error;
   }
+  // ارتفاع الشاشة الظاهر فعلًا + حدود الأقسام: البوستر بيستخدمهم عشان كل
+  // بانل يبقى سكرين شوت حقيقية تنتهي عند حد قسم، مش قصّة في نص عنصر.
+  const scroller = scrollParent(node);
+  const viewportHeight = scroller ? Math.round(scroller.clientHeight) : 0;
   return {
     uri: dataUrl,
     width: Math.round(measuredWidth * scale),
     height: Math.round(measuredHeight * scale),
+    viewportHeight: viewportHeight > 0 ? viewportHeight : undefined,
+    breaks: measureBreaks(node, measuredHeight),
   };
 }
 

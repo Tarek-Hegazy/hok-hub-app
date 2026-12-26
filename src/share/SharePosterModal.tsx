@@ -34,6 +34,47 @@ const POSTER_PAD = 16;
 const GRID_GAP = 10;
 const COLS = 2;
 
+/** بانل واحدة في البوستر: شريحة من الصورة بتبدأ عند offset وطولها height (dp). */
+type PanelBand = { offset: number; height: number };
+
+/**
+ * تقسيم الصورة لبانلات:
+ * - البانل بتنتهي عند حد قسم طبيعي (بداية كارت/سكشن) لو الكابتشر بعت الحدود،
+ *   عشان مفيش عنصر يتقطع في نصه — ده اللي كان بيكسر دايرة «مناسبة لـ».
+ * - طول البانل مايزيدش عن ~١.٣٥ شاشة، وأول بانل مابتقلّش عن شاشة تقريبًا.
+ * - آخر بانل بتنتهي عند آخر بيكسل في الصورة بالظبط: لو الباقي صغير بنضمّه
+ *   للبانل اللي قبله بدل ما نعمل شريط رفيع مقطوع في آخر البوستر.
+ */
+function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand[] {
+  const safeTotal = Math.max(1, Math.round(total));
+  const safeViewport = Math.max(200, Math.round(viewport));
+  const maxPanel = Math.round(safeViewport * 1.35);
+  const minTail = Math.min(160, Math.round(safeViewport * 0.3));
+  const cuts = (breaks ?? [])
+    .filter((value) => value > 24 && value < safeTotal - 24)
+    .sort((a, b) => a - b);
+  const bands: PanelBand[] = [];
+  let start = 0;
+  for (let guard = 0; guard < 40 && start < safeTotal - 1; guard += 1) {
+    const limit = Math.min(safeTotal, start + maxPanel);
+    let end = limit;
+    const inside = cuts.filter((value) => value > start + 80 && value <= limit);
+    if (inside.length) {
+      end = inside[inside.length - 1];
+    } else {
+      const next = cuts.find((value) => value > limit);
+      if (next && next - start <= maxPanel * 1.6) end = next;
+    }
+    if (end <= start) end = limit;
+    // الباقي الضئيل بيتضم للبانل الحالية عشان آخر حافة تبقى نهاية الصورة.
+    if (safeTotal - end < minTail) end = safeTotal;
+    bands.push({ offset: start, height: end - start });
+    start = end;
+  }
+  if (!bands.length) bands.push({ offset: 0, height: safeTotal });
+  return bands;
+}
+
 type Props = {
   data: SharePosterData | null;
   onClose: () => void;
@@ -52,7 +93,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const panels = useMemo(() => {
     if (!data) return [];
     const { captures } = data;
-    const viewportHeight = data.viewportHeight > 0 ? data.viewportHeight : 844;
+    const fallbackViewport = data.viewportHeight > 0 ? data.viewportHeight : 844;
     const rows: Array<{
       key: string;
       uri: string;
@@ -67,22 +108,22 @@ export default function SharePosterModal({ data, onClose }: Props) {
       const total =
         capture.width > 0
           ? (capture.height * (data.viewportWidth > 0 ? data.viewportWidth : 390)) / capture.width
-          : capture.logicalHeight || viewportHeight;
-      const count = Math.max(1, Math.ceil(total / viewportHeight));
-      for (let index = 0; index < count; index += 1) {
-        const sliceHeight = Math.min(viewportHeight, total - index * viewportHeight);
-        // الشريحة الأخيرة بتفضل — لو رميناها آخر سطر في الصفحة بيتقطع في نصه.
-        // ولو الباقي ضئيل جدًا بنعرض البانل بارتفاع كامل والباقي خلفية،
-        // عشان مايبقاش شريط رفيع مقطوع.
-        if (sliceHeight <= 0) continue;
+          : capture.logicalHeight || fallbackViewport;
+      // ارتفاع الشاشة الظاهر: الكابتشر بيقيسه بنفسه (منطقة السكرول على الويب)،
+      // ولولا كده البانلات كانت بتطلع أطول من الشاشة الحقيقية وآخر بانل شريط رفيع.
+      const viewport =
+        capture.viewportHeight && capture.viewportHeight > 0
+          ? capture.viewportHeight
+          : fallbackViewport;
+      bandsFor(total, viewport, capture.breaks).forEach((band, index) => {
         rows.push({
           key: `${captureIndex}-${index}`,
           uri: capture.uri,
           logicalHeight: total,
-          offset: index * viewportHeight,
-          sliceHeight,
+          offset: band.offset,
+          sliceHeight: band.height,
         });
-      }
+      });
     });
     return rows;
   }, [data]);
