@@ -547,16 +547,17 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           />
         ) : null}
 
-        {!artOnly && item.badge_text ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
-          </View>
-        ) : null}
-
         {!artOnly ? (
           // نفس مكان النص بتاع باقي الشرائح (يمين الكارت، فوق شريط الزرار) —
           // مش طاير في نص الصورة. المقاسات بتكبر مع عرض الكارت زي سلايد الموسم.
           <View style={[styles.bakedText, styles.bakedTextRight, styles.remoteText]}>
+            {/* البادج جوه بلوك النص مش فوقه: على الشاشات الضيقة كان بيقع على
+                العنوان نفسه لما النص كبر. */}
+            {item.badge_text ? (
+              <View style={styles.remoteBadge}>
+                <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
+              </View>
+            ) : null}
             {item.title ? (
               <GradientText
                 colors={theme.titleGradientOnImage}
@@ -756,6 +757,13 @@ const createStyles = (
 
     // بلوك نص الشريحة اللي من الجدول: نفس محاذاة الشرائح المصمّمة.
     remoteText: { alignItems: "flex-end", gap: 2 },
+    remoteBadge: {
+      backgroundColor: theme.primaryFill,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: 2,
+      marginBottom: 4,
+    },
     remoteTitle: {
       fontSize: Math.round(Math.min(23, Math.max(compact ? 12.5 : 14, boxWidth * 0.058))),
       lineHeight: Math.round(Math.min(32, Math.max(compact ? 18 : 20, boxWidth * 0.081))),
