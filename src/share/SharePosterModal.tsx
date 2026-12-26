@@ -412,27 +412,43 @@ export default function SharePosterModal({ data, onClose }: Props) {
             />
             <View style={styles.posterHead}>
               <View style={styles.posterHeadTop}>
-                {/* صورة العنصر نفسه (أيقونة المعدة/صورة البطل) مش لوجو التطبيق:
-                    اللاعب بيعرف الشكل مش الاسم، واللوجو مكانه بلوك التحميل. */}
-                {data.imageUri ? (
-                  <Image
-                    source={{ uri: data.imageUri }}
-                    style={[styles.headImage, { width: 64 * headScale, height: 64 * headScale }]}
-                    resizeMode="contain"
-                  />
-                ) : (
-                  <AppLogo size={Math.round(40 * headScale)} />
-                )}
-                <View style={styles.posterHeadText}>
-                  <Text style={[styles.posterBrand, { fontSize: TYPE.label * headScale }]}>
-                    HOK Hub
+                {/* يمين: صورة العنصر نفسه (أيقونة المعدة/صورة البطل) + اسمه.
+                    شمال: بلوك التحميل، في الفراغ اللي كان فاضي في الهيدر. */}
+                <View style={styles.headItem}>
+                  {data.imageUri ? (
+                    <Image
+                      source={{ uri: data.imageUri }}
+                      style={[styles.headImage, { width: 64 * headScale, height: 64 * headScale }]}
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <AppLogo size={Math.round(40 * headScale)} />
+                  )}
+                  <View style={styles.posterHeadText}>
+                    <Text
+                      style={[styles.posterTitle, { fontSize: TYPE.title * headScale }]}
+                      numberOfLines={2}
+                    >
+                      {data.title}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.headCta}>
+                  <View style={styles.ctaRow}>
+                    <AppLogo size={Math.round(24 * headScale)} />
+                    <Text style={[styles.ctaBrand, { fontSize: 20 * headScale }]}>HOK Hub</Text>
+                  </View>
+                  <Text style={[styles.ctaLine, { fontSize: TYPE.caption * headScale }]}>
+                    دليلك لاحتراف أونر أوف كينجز
                   </Text>
-                  <Text
-                    style={[styles.posterTitle, { fontSize: TYPE.title * headScale }]}
-                    numberOfLines={2}
-                  >
-                    {data.title}
-                  </Text>
+                  <View style={styles.ctaPill}>
+                    {/* سهم مرسوم بـView مش أيقونة خط: تصوير البوستر (html-to-image)
+                        بيعمل embed لملف خط الأيقونات وده اللي كان بيعلّق الكابتشر. */}
+                    <View style={styles.ctaTriangle} />
+                    <Text style={[styles.ctaPillText, { fontSize: TYPE.caption * headScale }]}>
+                      حمّل دلوقتي من جوجل بلاي
+                    </Text>
+                  </View>
                 </View>
               </View>
               {data.subtitle ? (
@@ -476,28 +492,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
               ))}
             </View>
 
-            {/* بلوك التحميل: هو اللي بيفتح باب التطبيق، فلازم يبقى كبير وواضح
-                مش سطر رفيع في آخر الصورة (تصميم طارق). */}
-            <View style={styles.posterFoot}>
-              <Text style={[styles.posterTagline, { fontSize: TYPE.label * headScale }]}>
-                الباقي كله في تطبيق HOK Hub
-              </Text>
-              <View style={styles.ctaRow}>
-                <AppLogo size={Math.round(46 * headScale)} />
-                <Text style={[styles.ctaBrand, { fontSize: 30 * headScale }]}>HOK Hub</Text>
-              </View>
-              <Text style={[styles.ctaLine, { fontSize: TYPE.section * headScale }]}>
-                دليلك لاحتراف أونر أوف كينجز
-              </Text>
-              <View style={styles.ctaPill}>
-                {/* سهم مرسوم بـView مش أيقونة خط: تصوير البوستر (html-to-image)
-                    بيعمل embed لملف خط الأيقونات وده اللي كان بيعلّق الكابتشر. */}
-                <View style={styles.ctaTriangle} />
-                <Text style={[styles.ctaPillText, { fontSize: TYPE.label * headScale }]}>
-                  حمّل دلوقتي من جوجل بلاي
-                </Text>
-              </View>
-            </View>
           </View>
         </View>
       ) : null}
@@ -623,8 +617,15 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
-    posterHeadTop: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
-    posterHeadText: { flex: 1, alignItems: "flex-end" },
+    posterHeadTop: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: SPACING.sm,
+    },
+    headItem: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, flexShrink: 1 },
+    headCta: { alignItems: "flex-start", gap: 2 },
+    posterHeadText: { alignItems: "flex-end" },
     posterBrand: {
       fontFamily: APP_FONT.bold,
       fontSize: TYPE.label,
@@ -678,8 +679,7 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     ctaRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
-      gap: SPACING.sm,
-      marginTop: SPACING.xs,
+      gap: SPACING.xs,
     },
     ctaBrand: {
       fontFamily: APP_FONT.bold,
@@ -696,9 +696,9 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: SPACING.xs,
-      marginTop: SPACING.xs,
-      paddingHorizontal: SPACING.md,
-      paddingVertical: SPACING.xs,
+      marginTop: 2,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: 3,
       borderRadius: RADIUS.pill,
       backgroundColor: theme.primaryFill,
     },
