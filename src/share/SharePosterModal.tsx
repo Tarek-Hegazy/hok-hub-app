@@ -249,6 +249,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   }, [posterUri, sharing, data?.title]);
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
+  // البوستر بقى عريض (البانلات بتتكبّر لارتفاع الصف)، فالهيدر والفوتر بيكبروا
+  // معاه بنفس النسبة عشان مايبقوش سطر صغير في ركن صورة عريضة.
+  const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
   // عدد الأعمدة = أقل من ٤ لو الصور أقل (معدة ليها بانلين بس مش معنى كده بوستر
   // بعرض ٤ أعمدة نصّه فاضي): البوستر بيبقى بعرض المحتوى اللي فيه فعلًا.
   // الأعمدة = ٤، إلا لو كده بيسيب آخر صف فيه سكرين واحد وباقي العرض فاضي:
@@ -354,16 +357,25 @@ export default function SharePosterModal({ data, onClose }: Props) {
             />
             <View style={styles.posterHead}>
               <View style={styles.posterHeadTop}>
-                <AppLogo size={40} />
+                <AppLogo size={Math.round(40 * headScale)} />
                 <View style={styles.posterHeadText}>
-                  <Text style={styles.posterBrand}>HOK Hub</Text>
-                  <Text style={styles.posterTitle} numberOfLines={2}>
+                  <Text style={[styles.posterBrand, { fontSize: TYPE.label * headScale }]}>
+                    HOK Hub
+                  </Text>
+                  <Text
+                    style={[styles.posterTitle, { fontSize: TYPE.title * headScale }]}
+                    numberOfLines={2}
+                  >
                     {data.title}
                   </Text>
                 </View>
               </View>
-              {data.subtitle ? <Text style={styles.posterSubtitle}>{data.subtitle}</Text> : null}
-              <Text style={styles.posterIntro}>
+              {data.subtitle ? (
+                <Text style={[styles.posterSubtitle, { fontSize: TYPE.label * headScale }]}>
+                  {data.subtitle}
+                </Text>
+              ) : null}
+              <Text style={[styles.posterIntro, { fontSize: TYPE.caption * headScale }]}>
                 أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد
               </Text>
             </View>
@@ -404,8 +416,12 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             <View style={styles.posterFoot}>
-              <Text style={styles.posterTagline}>{data.tagline}</Text>
-              <Text style={styles.posterStore}>حمّل التطبيق: HOK Hub على Google Play</Text>
+              <Text style={[styles.posterTagline, { fontSize: TYPE.label * headScale }]}>
+                {data.tagline}
+              </Text>
+              <Text style={[styles.posterStore, { fontSize: TYPE.caption * headScale }]}>
+                حمّل التطبيق: HOK Hub على Google Play
+              </Text>
             </View>
           </View>
         </View>
