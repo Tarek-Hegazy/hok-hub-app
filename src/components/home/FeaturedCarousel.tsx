@@ -553,7 +553,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           <View style={[styles.bakedText, styles.bakedTextRight, styles.remoteText]}>
             {/* البادج جوه بلوك النص مش فوقه: على الشاشات الضيقة كان بيقع على
                 العنوان نفسه لما النص كبر. */}
-            {item.badge_text ? (
+            {item.badge_text && !compact ? (
               <View style={styles.remoteBadge}>
                 <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
               </View>
