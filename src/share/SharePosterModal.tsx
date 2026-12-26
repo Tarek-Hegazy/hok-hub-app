@@ -28,11 +28,17 @@ import { BORDER, RADIUS, SPACING } from "../theme/layout";
 import { SharePosterData } from "./types";
 import { captureView, shareImage } from "./capture";
 
-/** عرض البوستر المنطقي — بيتصوّر بعد كده بمقياس أعلى. */
-const POSTER_WIDTH = 560;
+/**
+ * تخطيط البوستر: صفوف أفقية فيها ٤ سكرين شوتس، مش عمودين طويلين — البوستر
+ * بيطلع عريض وقصير (صورة طويلة ٥٦٠×٥٨٠٠ مش عملية للمشاركة).
+ * عرض الاسكرين ثابت ٢٥٩dp (نفس المقاس اللي النص العربي فيه مقروء)، وعرض
+ * البوستر بيتحسب منه: ٤ اسكرينات + الفواصل + الهوامش.
+ */
+const COLS = 4;
+const PANEL_WIDTH = 259;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
-const COLS = 2;
+const POSTER_WIDTH = POSTER_PAD * 2 + PANEL_WIDTH * COLS + GRID_GAP * (COLS - 1);
 
 /** بانل واحدة في البوستر: شريحة من الصورة بتبدأ عند offset وطولها height (dp). */
 type PanelBand = { offset: number; height: number };
@@ -251,14 +257,14 @@ export default function SharePosterModal({ data, onClose }: Props) {
             <View style={styles.grid}>
               {panels.map((panel) => {
                 const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
-                const scale = (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS / viewportWidth;
+                const scale = PANEL_WIDTH / viewportWidth;
                 return (
                   <View
                     key={panel.key}
                     style={[
                       styles.panel,
                       {
-                        width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
+                        width: PANEL_WIDTH,
                         // البانل بارتفاع اللي فاضل منه فعلًا: آخر شريحة تبقى
                         // قصيرة بس مليانة، مش بانل طويل فاضي.
                         height: panel.sliceHeight * scale,
@@ -268,7 +274,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
                     <Image
                       source={{ uri: panel.uri }}
                       style={{
-                        width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
+                        width: PANEL_WIDTH,
                         height: panel.logicalHeight * scale,
                         marginTop: -panel.offset * scale,
                       }}
