@@ -37,6 +37,7 @@ import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import DestinationPicker from "../../components/admin/DestinationPicker";
+import CarouselCardPreview from "../../components/admin/CarouselCardPreview";
 import { CarouselItem } from "../../store/slices/carouselSlice";
 import { resolveDestination } from "../../services/destinations";
 import { uploadImageAnywhere } from "../../lib/storage";
@@ -74,6 +75,8 @@ export default function AdminCarouselScreen() {
   const [priorityText, setPriorityText] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // عرض بلوك المعاينة الحيّة — الكارت بيتحسب بنفس نسبة كارت الرئيسية.
+  const [previewWidth, setPreviewWidth] = useState(0);
   const userId = useSelector((state: RootState) => state.auth.session?.user?.id) ?? null;
 
   // مقاس معاينة الصورة، عشان سحب الزرار يتحول لنسبة من الكارت.
@@ -227,6 +230,17 @@ export default function AdminCarouselScreen() {
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
           keyboardShouldPersistTaps="handled"
         >
+          <Text style={styles.label}>معاينة الشريحة</Text>
+          {/* معاينة حيّة بنفس ترتيب كارت الرئيسية: العنوان، العنوان الفرعي،
+              السطور، الشارة، والزرار — بتتحدّث مع كل حرف بيتكتب. */}
+          <View
+            style={styles.livePreview}
+            onLayout={(event) => setPreviewWidth(event.nativeEvent.layout.width)}
+          >
+            {previewWidth > 0 ? <CarouselCardPreview draft={draft} width={previewWidth} /> : null}
+          </View>
+          <Text style={styles.hint}>دي الشريحة زي ما هتظهر في الرئيسية بالظبط.</Text>
+
           <Text style={styles.label}>العنوان</Text>
           <TextInput
             value={draft.title ?? ""}
@@ -567,6 +581,7 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.surfaceElevated,
     },
     previewWrap: { position: "relative" },
+    livePreview: { alignItems: "center", marginBottom: SPACING.sm },
     buttonGhost: {
       position: "absolute",
       maxWidth: 150,

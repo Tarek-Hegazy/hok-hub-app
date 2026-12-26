@@ -532,15 +532,19 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // الكارت نفسه مش زرار — التنقل على الزرار لوحده.
   const renderRemote = (item: CarouselItem) => {
     const bullets = (item.bullets ?? []).filter((line) => !!line && line.trim().length > 0);
-    // الشرائح المعتمدة فنّها فيه النص محروق جوه الصورة. لو الصف مفيهوش سطور
-    // نص من الداتا، معناها إن الصورة هي الشريحة الكاملة — فمنعرضش سكريم ولا
-    // عنوان ولا زرار فوقها، عشان مايبقاش فيه نص مكرر.
-    const artOnly = bullets.length === 0;
+    const subtitle = (item.subtitle ?? "").trim();
+    const title = (item.title ?? "").trim();
+    // الشرائح المعتمدة فنّها فيه النص محروق جوه الصورة. لو الصف مفيهوش أي نص
+    // خالص (عنوان/عنوان فرعي/سطور)، معناها إن الصورة هي الشريحة الكاملة —
+    // فمنعرضش سكريم ولا نص فوقها. قبل كده الشرط كان «مفيش سطور» بس، فأي
+    // شريحة الأدمن كتب لها عنوان من غير سطور كانت بتطلع صورة فاضية
+    // (شكوى طارق ٢٧ ديسمبر).
+    const hasText = Boolean(title || subtitle || bullets.length);
     return (
       <View style={styles.card}>
         <ImageWithFallback uri={item.image_url} style={styles.image} />
 
-        {!artOnly ? (
+        {hasText ? (
           <LinearGradient
             pointerEvents="none"
             colors={theme.scrimArtText}
@@ -551,7 +555,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           />
         ) : null}
 
-        {!artOnly ? (
+        {hasText ? (
           // نفس مكان النص بتاع باقي الشرائح (يمين الكارت، فوق شريط الزرار) —
           // مش طاير في نص الصورة. المقاسات بتكبر مع عرض الكارت زي سلايد الموسم.
           <View style={[styles.bakedText, styles.bakedTextRight, styles.remoteText]}>
@@ -562,13 +566,20 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
                 <Text style={styles.badgeText}>{decodeUnicodeEscapes(item.badge_text)}</Text>
               </View>
             ) : null}
-            {item.title ? (
+            {title ? (
               <GradientText
                 colors={theme.titleGradientOnImage}
                 style={[styles.bakedTitle, styles.remoteTitle]}
               >
-                {decodeUnicodeEscapes(item.title)}
+                {decodeUnicodeEscapes(title)}
               </GradientText>
+            ) : null}
+            {/* العنوان الفرعي بين العنوان والسطور — كان مكتوب في فورم الأدمن
+                ومش بيتعرض في الكارت خالص (شكوى طارق ٢٧ ديسمبر). */}
+            {subtitle ? (
+              <Text numberOfLines={2} style={[styles.remoteSubtitle, styles.copyShadow]}>
+                {decodeUnicodeEscapes(subtitle)}
+              </Text>
             ) : null}
             {bullets.map((line) => (
               <View key={line} style={styles.bakedBulletRow}>
@@ -773,6 +784,18 @@ const createStyles = (
       lineHeight: Math.round(Math.min(32, Math.max(compact ? 18 : 20, boxWidth * 0.081))),
       textAlign: "right",
       writingDirection: "rtl",
+      marginBottom: 2,
+    },
+    // العنوان الفرعي: بين العنوان والسطور، أفتح من العنوان وبخط الوسط.
+    // نفس مقياس سطور الشرائح المصممة (بس من غير نقطة).
+    remoteSubtitle: {
+      fontSize: Math.round(Math.min(14, Math.max(compact ? 9.5 : 10.5, boxWidth * 0.036))),
+      lineHeight: Math.round(Math.min(21, Math.max(compact ? 13.5 : 15, boxWidth * 0.052))),
+      color: theme.onImage,
+      opacity: 0.88,
+      textAlign: "right",
+      writingDirection: "rtl",
+      fontFamily: APP_FONT.medium,
       marginBottom: 2,
     },
     remoteBullet: {
