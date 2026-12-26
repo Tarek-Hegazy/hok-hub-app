@@ -144,6 +144,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const [sharing, setSharing] = useState(false);
   // كروت مقصوصة (ويب): كل كارت صورة صغيرة لوحده بدل تكرار الكابتشر الكبير.
   const [cropped, setCropped] = useState<Record<string, string>>({});
+  // خطة الكروت اللي البوستر رسمها فعلًا — القص بيقراها عشان يشتغل على نفس
+  // الكروت سواء كانت محددة من الشاشة أو مقسومة تلقائي.
+  const planRef = useRef<Array<{ captureIndex: number; offset: number; height: number }>>([]);
 
   const panels = useMemo(() => {
     if (!data) return [];
@@ -185,6 +188,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
     // ارتفاع موحّد لكل الكروت (شاشة واحدة كحد أقصى): كل الكروت بنفس المقاس.
     const viewport = info.length ? info[0].viewport : fallbackViewport;
     const tallest = cards.reduce((max, card) => Math.max(max, card.height), 1);
+    planRef.current = cards;
     const cardHeight = Math.min(tallest, viewport);
     const imageScale = PANEL_WIDTH / contentWidth;
     return cards.map((card, index) => {
@@ -207,8 +211,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
   useEffect(() => {
     if (!data || Platform.OS !== "web") return;
-    const cards = data.cards;
-    if (!cards || !cards.length) return;
+    const cards = planRef.current;
+    if (!cards.length) return;
     let cancelled = false;
     const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     void (async () => {
