@@ -54,7 +54,9 @@ function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand
   const safeTotal = Math.max(1, Math.round(total));
   const safeViewport = Math.max(200, Math.round(viewport));
   const maxPanel = Math.round(safeViewport * 1.35);
-  const minTail = Math.min(160, Math.round(safeViewport * 0.3));
+  // آخر شريحة قصيرة (أقل من نص شاشة) بتتضمّ للبانل اللي قبلها: بانل صغيرة
+  // لوحدها في صف = خلية فاضية في البوستر.
+  const minTail = Math.round(safeViewport * 0.55);
   const cuts = (breaks ?? [])
     .filter((value) => value > 24 && value < safeTotal - 24)
     .sort((a, b) => a - b);
@@ -175,6 +177,16 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const rowCount = Math.max(1, Math.ceil(panels.length / COLS));
   const cols = Math.max(1, Math.min(COLS, Math.ceil(panels.length / rowCount)));
   const posterWidth = POSTER_PAD * 2 + PANEL_WIDTH * cols + GRID_GAP * (cols - 1);
+  // ارتفاع كل صف = أطول بانل فيه، وكل بانل بتتمدد لارتفاع صفها: الخلية بتتملى
+  // بكارت كامل بدل ما تفضل مساحة فاضية تحت أقصر بانل.
+  const rowHeights = useMemo(() => {
+    const heights: number[] = [];
+    for (let start = 0; start < panels.length; start += cols) {
+      const slice = panels.slice(start, start + cols);
+      heights.push(Math.max(...slice.map((panel) => panel.sliceHeight)));
+    }
+    return heights;
+  }, [panels, cols]);
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
@@ -261,9 +273,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             <View style={styles.grid}>
-              {panels.map((panel) => {
+              {panels.map((panel, panelIndex) => {
                 const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
                 const scale = PANEL_WIDTH / viewportWidth;
+                const cellHeight = rowHeights[Math.floor(panelIndex / cols)] ?? panel.sliceHeight;
                 return (
                   <View
                     key={panel.key}
@@ -271,9 +284,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       styles.panel,
                       {
                         width: PANEL_WIDTH,
-                        // البانل بارتفاع اللي فاضل منه فعلًا: آخر شريحة تبقى
-                        // قصيرة بس مليانة، مش بانل طويل فاضي.
-                        height: panel.sliceHeight * scale,
+                        // ارتفاع الخلية = أطول بانل في الصف، فالخلية مليانة.
+                        height: cellHeight * scale,
                       },
                     ]}
                   >
