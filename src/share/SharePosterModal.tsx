@@ -141,6 +141,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const [posterUri, setPosterUri] = useState<string | null>(null);
   const [posterSize, setPosterSize] = useState({ width: 0, height: 0 });
   const [error, setError] = useState<string | null>(null);
+  // شريط تقدّم: البوستر بياخد وقته، والمستخدم لازم يشوف إنه بيتجهّز مش واقف.
+  const [progress, setProgress] = useState(0);
   const [sharing, setSharing] = useState(false);
   // كروت مقصوصة (ويب): كل كارت صورة صغيرة لوحده بدل تكرار الكابتشر الكبير.
   const [cropped, setCropped] = useState<Record<string, string>>({});
@@ -276,7 +278,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
       const image = await Promise.race([
         captureView(posterRef, posterSize.width, posterSize.height, 1.5),
         new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error("poster-timeout")), 20000);
+          setTimeout(() => reject(new Error("poster-timeout")), 60000);
         }),
       ]);
       setPosterUri(image.uri);
@@ -293,6 +295,19 @@ export default function SharePosterModal({ data, onClose }: Props) {
     }, 600);
     return () => clearTimeout(timer);
   }, [data, posterUri, posterSize.height, capturePoster]);
+
+  // تقدّم وهمي بيقرب من ٩٥٪ وبيقف: بيقول للمستخدم إن الشغل ماشي، وبيسيب
+  // ١٠٠٪ للحظة ما الصورة تخلص فعلًا.
+  useEffect(() => {
+    if (!data || posterUri || error) {
+      setProgress(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setProgress((value) => Math.min(95, value + 1.6));
+    }, 400);
+    return () => clearInterval(timer);
+  }, [data, posterUri, error]);
 
   const handleShare = useCallback(async () => {
     if (!posterUri || sharing) return;
@@ -346,7 +361,13 @@ export default function SharePosterModal({ data, onClose }: Props) {
               ) : (
                 <>
                   <ActivityIndicator color={theme.primary} />
-                  <Text style={styles.loadingText}>جاري تجهيز البوستر…</Text>
+                  <Text style={styles.loadingText}>بنجهّز بوستر مخصص ليك، خد ثانية</Text>
+                  <View style={styles.progressTrack}>
+                    <View style={[styles.progressFill, { width: `${Math.round(progress)}%` }]} />
+                  </View>
+                  <Text style={styles.progressHint}>
+                    {`${Math.round(progress)}٪ — ممكن ياخد لحد دقيقة`}
+                  </Text>
                 </>
               )}
             </View>
@@ -595,6 +616,26 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       marginBottom: SPACING.xs,
       borderBottomWidth: BORDER.hairline,
       borderBottomColor: theme.goldHairline,
+    },
+    progressTrack: {
+      width: "78%",
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: theme.surface,
+      overflow: "hidden",
+      marginTop: 10,
+    },
+    progressFill: {
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: theme.primaryFill,
+    },
+    progressHint: {
+      marginTop: 6,
+      fontFamily: APP_FONT.regular,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      writingDirection: "rtl",
     },
     posterCtaLine: {
       fontFamily: APP_FONT.bold,
