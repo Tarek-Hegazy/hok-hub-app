@@ -35,7 +35,9 @@ import { captureView, shareImage } from "./capture";
  * عرض الاسكرين ثابت ٢٥٩dp (نفس المقاس اللي النص العربي فيه مقروء)، وعرض
  * البوستر بيتحسب منه: ٤ اسكرينات + الفواصل + الهوامش.
  */
-const COLS = 4;
+const COLS = 5;
+/** أقصى عدد سكرين شوتس في البوستر: صف واحد أفقي (لاندسكيب). */
+const MAX_PANELS = 5;
 const PANEL_WIDTH = 259;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
@@ -122,7 +124,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
       offset: number;
       sliceHeight: number;
     }> = [];
-    captures.forEach((capture, captureIndex) => {
+    // بانلات كل كابتشر لوحدها، بعد ما نشيل الجزء المكرر من أولها (skipTop).
+    const perCapture = captures.map((capture) => {
       // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout /
       // onContentSizeChange، اللي ممكن يقول رقم أكبر من اللي اتصوّر فعلاً
       // فالبوستر بيطلع فيه بانلات فاضية في الآخر.
@@ -136,7 +139,40 @@ export default function SharePosterModal({ data, onClose }: Props) {
         capture.viewportHeight && capture.viewportHeight > 0
           ? capture.viewportHeight
           : fallbackViewport;
-      bandsFor(total, viewport, capture.breaks).forEach((band, index) => {
+      const skip = Math.min(Math.max(0, Math.round(capture.skipTop ?? 0)), Math.max(0, total - 1));
+      const bands = bandsFor(total - skip, viewport, capture.breaks).map((band) => ({
+        offset: band.offset + skip,
+        height: band.height,
+      }));
+      return { capture, total, bands };
+    });
+
+    // توزيع الخانات على الشاشات: كل شاشة تاخد نصيبها بعدد بانلاتها، وبانل
+    // واحدة على الأقل لكل شاشة، عشان البوستر مايتحوّلش لسكرين واحد مكرر.
+    const wanted = Math.min(
+      MAX_PANELS,
+      perCapture.reduce((sum, item) => sum + item.bands.length, 0),
+    );
+    const quotas = perCapture.map(() => 1);
+    let assigned = quotas.length;
+    while (assigned < wanted) {
+      let bestIndex = -1;
+      let bestGap = 0;
+      perCapture.forEach((item, index) => {
+        if (quotas[index] >= item.bands.length) return;
+        const gap = item.bands.length / quotas[index];
+        if (gap > bestGap) {
+          bestGap = gap;
+          bestIndex = index;
+        }
+      });
+      if (bestIndex < 0) break;
+      quotas[bestIndex] += 1;
+      assigned += 1;
+    }
+
+    perCapture.forEach(({ capture, total, bands }, captureIndex) => {
+      bands.slice(0, quotas[captureIndex]).forEach((band, index) => {
         rows.push({
           key: `${captureIndex}-${index}`,
           uri: capture.uri,
@@ -146,7 +182,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         });
       });
     });
-    return rows;
+    return rows.slice(0, MAX_PANELS);
   }, [data]);
 
   const capturePoster = useCallback(async () => {

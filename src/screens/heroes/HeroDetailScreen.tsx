@@ -216,6 +216,9 @@ export default function HeroDetailScreen() {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
   const contentSizeRef = useRef({ width: 0, height: 0 });
+  // ارتفاع كارت البطل في أول الشاشة — بيتشال من كابتشر التابات التانية عشان
+  // البوستر مايبقاش فيه نفس الكارت ٣ مرات.
+  const heroHeaderHeightRef = useRef(0);
   const [posterData, setPosterData] = useState<SharePosterData | null>(null);
   const [preparingShare, setPreparingShare] = useState(false);
 
@@ -245,9 +248,13 @@ export default function HeroDetailScreen() {
           // بنبعت المقاس اللي عندنا ولو صفر: الكابتشر بيقيس الـnode بنفسه لو
           // onLayout ماجاش (كان بيطلع صفر على الويب فيفشل البوستر كله).
           const image = await captureView(contentRef, size.width, size.height, 2);
+          const isFirstTab = key === HERO_SHARE_TABS[0][0];
           shots.push({
             ...image,
             label,
+            // كارت البطل في أول كل تاب: بنشيله من التابات التانية (نفس الشاشة
+            // مكررة في البوستر = مساحة ضايعة).
+            skipTop: isFirstTab ? 0 : heroHeaderHeightRef.current,
             logicalHeight:
               size.height || image.height / (image.width / (size.width || windowSize.width)),
           });
@@ -472,7 +479,13 @@ export default function HeroDetailScreen() {
         {/* صفحة البطل للعرض بس: التعديل بقى من لوحة الإدارة («تعديل محتوى
             الأبطال») ومفيش زرار هنا. */}
         <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
-          <HeroHeader hero={hero} />
+          <View
+            onLayout={(event) => {
+              heroHeaderHeightRef.current = event.nativeEvent.layout.height;
+            }}
+          >
+            <HeroHeader hero={hero} />
+          </View>
 
           <View style={styles.sectionsContainer}>
             <View style={styles.tabs} accessibilityRole="tablist">
