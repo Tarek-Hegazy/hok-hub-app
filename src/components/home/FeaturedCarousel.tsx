@@ -22,7 +22,7 @@ import { RootState } from "../../store/store";
 import { CarouselItem } from "../../store/slices/carouselSlice";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY, SECTION_TYPE, TYPE } from "../../theme/typography";
+import { APP_FONT, TYPOGRAPHY, SECTION_TYPE, TYPE } from "../../theme/typography";
 import { SPACING, RADIUS } from "../../theme/layout";
 import { getSchemeShadows } from "../../theme/shadows";
 
