@@ -386,11 +386,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 دليلك لاحتراف أونر أوف كينجز
               </Text>
               <View style={styles.ctaPill}>
-                <Ionicons
-                  name="logo-google-playstore"
-                  size={Math.round(18 * headScale)}
-                  color={theme.onPrimaryFill}
-                />
+                {/* سهم مرسوم بـView مش أيقونة خط: تصوير البوستر (html-to-image)
+                    بيعمل embed لملف خط الأيقونات وده اللي كان بيعلّق الكابتشر. */}
+                <View style={styles.ctaTriangle} />
                 <Text style={[styles.ctaPillText, { fontSize: TYPE.label * headScale }]}>
                   حمّل دلوقتي من جوجل بلاي
                 </Text>
@@ -590,6 +588,16 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       paddingVertical: SPACING.xs,
       borderRadius: RADIUS.pill,
       backgroundColor: theme.primaryFill,
+    },
+    ctaTriangle: {
+      width: 0,
+      height: 0,
+      borderTopWidth: 6,
+      borderBottomWidth: 6,
+      borderLeftWidth: 10,
+      borderTopColor: "transparent",
+      borderBottomColor: "transparent",
+      borderLeftColor: theme.onPrimaryFill,
     },
     ctaPillText: {
       fontFamily: APP_FONT.bold,
