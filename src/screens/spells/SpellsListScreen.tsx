@@ -7,6 +7,9 @@ import ScreenContainer from "../../components/shared/ScreenContainer";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import SpellDetailModal from "../../components/spells/SpellDetailModal";
 import { useTheme } from "../../context/ThemeContext";
 import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
@@ -54,6 +57,12 @@ export default function SpellsListScreen() {
   const bottomPadding = useBottomSafeAreaPadding();
   const lastFetchKey = useRef<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<Spell | null>(null);
+  // مشاركة قايمة التعويذات كبوستر (الزرار مخفي ورا فلاج المشاركة).
+  const share = useSharePoster({
+    title: "التعويذات",
+    subtitle: "دليل تعويذات هوك هاب",
+    tagline: "جرّب دليل التعويذات من تطبيق هوك هاب",
+  });
   const { data: spells, status, lastSync } = useSelector((state: RootState) => state.spells);
 
   useEffect(() => {
@@ -107,6 +116,12 @@ export default function SpellsListScreen() {
     <ScreenContainer edges={["left", "right", "bottom"]}>
       <CustomHeader title="التعويذات" canGoBack />
       <SpellDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={styles.shareHost}
+      >
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -149,12 +164,16 @@ export default function SpellsListScreen() {
           </View>
         ))}
       </ScrollView>
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
     </ScreenContainer>
   );
 }
 
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
+    shareHost: { flex: 1 },
     stateContainer: {
       flex: 1,
       justifyContent: "center",
