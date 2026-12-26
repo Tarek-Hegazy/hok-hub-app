@@ -839,26 +839,35 @@ const createStyles = (
     },
 
     bakedCta: {
-      // زرار الشريحة: بادينج للنص بس (كان أوسع من اللازم)، والارتفاع على قد
-      // السطر + مسافة صغيرة. على الشاشات الضيقة بينزل درجة.
-      minHeight: compact ? 26 : 30,
+      // زرار الشريحة: صف أفقي واحد (نص + سهم) بيتمركز رأسيًا بالـalignItems،
+      // مش سهم بـposition:absolute بارتفاع ثابت. قبل كده السهم كان top:9 مطلق
+      // وصندوق سطر النص (lineHeight: 22) أطول من الخط، فالنص كان بيبان أعلى
+      // من السهم بحوالي 2px (ملاحظة طارق ٢٧ ديسمبر).
+      flexDirection: "row-reverse",
+      alignItems: "center",
       justifyContent: "center",
-      paddingVertical: compact ? 3 : 4,
-      paddingLeft: compact ? 20 : 24,
-      paddingRight: compact ? 10 : 12,
+      gap: 6,
+      minHeight: compact ? 26 : 30,
+      paddingHorizontal: compact ? 10 : 12,
       borderRadius: RADIUS.pill,
     },
 
     bakedCtaText: {
       ...TYPOGRAPHY.button,
       ...(compact ? { fontSize: 11.5 } : null),
+      // ارتفاع سطر قريب من الخط نفسه بدل 22: صندوق السطر الأطول هو اللي كان
+      // بيرفع مركز النص عن مركز السهم. includeFontPadding: false بيشيل
+      // المسافة الزايدة اللي أندرويد بيحطها فوق الخط.
+      lineHeight: compact ? 15 : 17,
+      includeFontPadding: false,
+      textAlignVertical: "center",
       color: theme.onPrimaryFill,
     },
 
+    // السهم بقى عنصر عادي جوه الصف — مفيش position ولا top ثابت يتصادم مع
+    // مقاس الزرار المضغوط.
     bakedCtaArrow: {
-      position: "absolute",
-      left: 9,
-      top: 9,
+      marginTop: 0,
     },
 
     // الدوتس بقت تحت الكاروسيل بره الصورة: مكانها جوه الكارت كان بيتصادم
