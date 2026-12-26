@@ -1,7 +1,15 @@
 // src/screens/HeroDetailScreen.tsx (أو أي اسم لشاشتك)
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity, ActivityIndicator, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  StatusBar,
+  TouchableOpacity,
+  ActivityIndicator,
+  useWindowDimensions,
+} from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
@@ -454,98 +462,98 @@ export default function HeroDetailScreen() {
         <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
           <HeroHeader hero={hero} />
 
-        <View style={styles.sectionsContainer}>
-          <View style={styles.tabs} accessibilityRole="tablist">
-            {(
-              [
-                ["overview", heroStrings["hero.tab.overview"], "grid-outline"],
-                ["playstyle", heroStrings["hero.tab.gameplay"], "flash-outline"],
-                ["matchups", heroStrings["hero.tab.matchups"], "git-branch-outline"],
-              ] as const
-            ).map(([key, label, icon]) => {
-              const selected = activeTab === key;
-              return (
-                <TouchableOpacity
-                  key={key}
-                  activeOpacity={0.7}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected }}
-                  onPress={() => setActiveTab(key)}
-                  style={[styles.tab, selected && styles.tabSelected]}
-                >
-                  <Ionicons
-                    name={icon}
-                    size={16}
-                    color={selected ? theme.primary : theme.textSecondary}
-                  />
-                  <Text style={[styles.tabLabel, selected && styles.tabLabelSelected]}>
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <View style={styles.sectionsContainer}>
+            <View style={styles.tabs} accessibilityRole="tablist">
+              {(
+                [
+                  ["overview", heroStrings["hero.tab.overview"], "grid-outline"],
+                  ["playstyle", heroStrings["hero.tab.gameplay"], "flash-outline"],
+                  ["matchups", heroStrings["hero.tab.matchups"], "git-branch-outline"],
+                ] as const
+              ).map(([key, label, icon]) => {
+                const selected = activeTab === key;
+                return (
+                  <TouchableOpacity
+                    key={key}
+                    activeOpacity={0.7}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    onPress={() => setActiveTab(key)}
+                    style={[styles.tab, selected && styles.tabSelected]}
+                  >
+                    <Ionicons
+                      name={icon}
+                      size={16}
+                      color={selected ? theme.primary : theme.textSecondary}
+                    />
+                    <Text style={[styles.tabLabel, selected && styles.tabLabelSelected]}>
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
 
-          {activeTab === "overview" && (
-            <>
-              <HeroSkinsSection hero={hero} />
-              <HeroSkillsSection hero={hero} skills={hero.skills} />
-              <HeroComboSection hero={hero} />
-              <HeroBuildsSection
-                builds={
-                  pulledBuilds && pulledBuilds.length
-                    ? pulledBuilds
-                    : getHeroBuilds(hero.builds).map((build) => ({
-                        ...build,
-                        source: { ar: "محتوى تحريري", en: "Editorial" },
-                      }))
-                }
-                recommendedArcana={hero.recommended_arcana}
-              />
-              <HeroPatchHistorySection hero={hero} history={hero.patch_history} />
-              {/* «الستات» آخر تاب نظرة عامة: ظاهرة على طول مش أكورديون. */}
-              <HeroStatsSection baseStats={hero.base_stats} />
-            </>
-          )}
+            {activeTab === "overview" && (
+              <>
+                <HeroSkinsSection hero={hero} />
+                <HeroSkillsSection hero={hero} skills={hero.skills} />
+                <HeroComboSection hero={hero} />
+                <HeroBuildsSection
+                  builds={
+                    pulledBuilds && pulledBuilds.length
+                      ? pulledBuilds
+                      : getHeroBuilds(hero.builds).map((build) => ({
+                          ...build,
+                          source: { ar: "محتوى تحريري", en: "Editorial" },
+                        }))
+                  }
+                  recommendedArcana={hero.recommended_arcana}
+                />
+                <HeroPatchHistorySection hero={hero} history={hero.patch_history} />
+                {/* «الستات» آخر تاب نظرة عامة: ظاهرة على طول مش أكورديون. */}
+                <HeroStatsSection baseStats={hero.base_stats} />
+              </>
+            )}
 
-          {activeTab === "playstyle" && (
-            <>
-              <HeroStoryAndGuide
-                hero={hero}
-                hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)}
-                onPlayVideo={handleStoryVideoPress}
-              />
-              {/* قسم «نصائح متقدمة» الوحيد في التطبيق: بيجمع نصائح اللعب
+            {activeTab === "playstyle" && (
+              <>
+                <HeroStoryAndGuide
+                  hero={hero}
+                  hideStoryVideo={hiddenStoryVideoHeroId === String(hero.id)}
+                  onPlayVideo={handleStoryVideoPress}
+                />
+                {/* قسم «نصائح متقدمة» الوحيد في التطبيق: بيجمع نصائح اللعب
                   وذروة القوة والأخطاء الشائعة (اللي كانوا هنا) مع «اختر/تجنب
                   البطل» (اللي كانوا في تاب المواجهات) — عنوان واحد، بدون
                   تكرار. */}
-              <HeroAdvancedTipsSection
-                playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
-                powerSpikes={hero.power_spikes || undefined}
-                commonMistakes={hero.common_mistakes || undefined}
-                pickWhen={hero.pick_when || undefined}
-                avoidWhen={hero.avoid_when || undefined}
-              />
-              <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
-            </>
-          )}
+                <HeroAdvancedTipsSection
+                  playstyleTips={hero.playstyle_tips || hero.playstyleGuide || undefined}
+                  powerSpikes={hero.power_spikes || undefined}
+                  commonMistakes={hero.common_mistakes || undefined}
+                  pickWhen={hero.pick_when || undefined}
+                  avoidWhen={hero.avoid_when || undefined}
+                />
+                <HeroVideosSection videos={guideVideos} onPlayVideo={handleVideoPress} />
+              </>
+            )}
 
-          {activeTab === "matchups" && (
-            <>
-              {/* تاب المواجهات: المضادات بس (شركاء الفريق / جيد ضد / ضعيف
+            {activeTab === "matchups" && (
+              <>
+                {/* تاب المواجهات: المضادات بس (شركاء الفريق / جيد ضد / ضعيف
                   ضد). نصائح متقدمة ونقاط القوة/الضعف اتنقلوا/اتشالوا من هنا. */}
-              {/* «نقاط القوة» و«نقاط الضعف» اتشالوا من هنا: نفس الداتا
+                {/* «نقاط القوة» و«نقاط الضعف» اتشالوا من هنا: نفس الداتا
                   (hero.strengths / hero.weaknesses) بتتعرض في تاب «أسلوب
                   اللعب» جوه HeroStoryAndGuide، فكانوا مكررين. المضادات
                   وملاحظات المواجهة فضلوا زي ما هم. */}
-              <HeroCountersSection
-                hero={hero}
-                partnerHeroIds={hero.partnerHeroIds}
-                allHeroes={matchupHeroes ?? allHeroes}
-              />
-            </>
-          )}
-        </View>
+                <HeroCountersSection
+                  hero={hero}
+                  partnerHeroIds={hero.partnerHeroIds}
+                  allHeroes={matchupHeroes ?? allHeroes}
+                />
+              </>
+            )}
+          </View>
         </View>
       </Animated.ScrollView>
 

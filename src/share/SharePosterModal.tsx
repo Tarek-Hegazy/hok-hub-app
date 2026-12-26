@@ -120,7 +120,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
         <View style={styles.sheet}>
           <View style={styles.sheetHead}>
             <Text style={styles.sheetTitle}>البوستر</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق">
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق"
+            >
               <Ionicons name="close" size={22} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -156,7 +160,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
               <Ionicons name="share-social-outline" size={17} color={theme.onPrimaryFill} />
               <Text style={styles.primaryActionText}>{sharing ? "جاري المشاركة…" : "مشاركة"}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryAction} onPress={onClose} accessibilityRole="button">
+            <TouchableOpacity
+              style={styles.secondaryAction}
+              onPress={onClose}
+              accessibilityRole="button"
+            >
               <Text style={styles.secondaryActionText}>إغلاق</Text>
             </TouchableOpacity>
           </View>

@@ -23,9 +23,7 @@ type AnyRef = { current: unknown };
 
 function domNode(ref: AnyRef): HTMLElement | null {
   const current = ref?.current as
-    | (HTMLElement & { getScrollableNode?: () => HTMLElement })
-    | null
-    | undefined;
+    (HTMLElement & { getScrollableNode?: () => HTMLElement }) | null | undefined;
   if (!current) return null;
   if (typeof HTMLElement !== "undefined" && current instanceof HTMLElement) return current;
   if (typeof current.getScrollableNode === "function") {
