@@ -139,6 +139,10 @@ const createStyles = (theme: ThemeColors) =>
     title: {
       ...TYPOGRAPHY.caption,
 
+      // عنوان الفيديو هو النص الغالب على الكارت: درجة فوق اسم القناة على
+      // مقياس التايب، بولد، وبلون النص الأساسي.
+      fontSize: TYPE.sub,
+
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
     },
