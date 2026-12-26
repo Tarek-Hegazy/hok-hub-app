@@ -174,17 +174,48 @@ export default function SharePosterModal({ data, onClose }: Props) {
       // الشاشة حدّدت الكروت بنفسها (البطل: ٥ أقسام محددة).
       cards = data.cards;
     } else {
-      // تلقائي: كروت بارتفاع شاشة تقريبًا، بحد أقصى ٣ كروت للشاشة.
+      // تلقائي: كل بلوك (قسم صغير) بيبقى كارت لوحده. القطع عند حدود البلوكات
+      // اللي الكابتشر قاسها، فمفيش صف بيتقطع في نصه، والبוסטر بيطلع عريض من
+      // أعمدة كروت قصيرة بدل عمود واحد طويل.
       info.forEach((item, captureIndex) => {
         const skip = Math.min(
           Math.max(0, Math.round(item.capture.skipTop ?? 0)),
           Math.max(0, item.total - 1),
         );
-        bandsFor(item.total - skip, item.viewport, item.capture.breaks).forEach((band) => {
-          cards.push({ captureIndex, offset: band.offset + skip, height: band.height });
+        const total = item.total - skip;
+        const cuts = Array.from(
+          new Set(
+            [...(item.capture.innerBreaks ?? []), ...(item.capture.breaks ?? [])]
+              .map((value) => Math.round(value) - skip)
+              .filter((value) => value > 60 && value < total - 60),
+          ),
+        ).sort((a, b) => a - b);
+        // نقط متباعدة: الحدود المتلاصقة بتعمل كروت شريط فاضية.
+        const picked: number[] = [];
+        cuts.forEach((value) => {
+          const previous = picked.length ? picked[picked.length - 1] : 0;
+          if (value - previous > 120) picked.push(value);
+        });
+        const points = [0, ...picked, total];
+        const segments = points.slice(0, -1).map((top, index) => ({
+          offset: top + skip,
+          height: points[index + 1] - top,
+        }));
+        // لو البلوكات كتير، بندمج الأصغر في اللي جنبه بدل ما نعمل ١٥ كارت.
+        const maxCards = 8;
+        while (segments.length > maxCards) {
+          let smallest = 0;
+          for (let index = 1; index < segments.length; index += 1) {
+            if (segments[index].height < segments[smallest].height) smallest = index;
+          }
+          const target = smallest === 0 ? 1 : smallest - 1;
+          segments[target].height += segments[smallest].height;
+          segments.splice(smallest, 1);
+        }
+        segments.forEach((segment) => {
+          cards.push({ captureIndex, ...segment });
         });
       });
-      cards = cards.slice(0, 3);
     }
 
     // إطار كل كارت بيقف عند آخر محتواه: مفيش صندوق فاضي تحت الكارت. الكروت
