@@ -532,8 +532,6 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     // نص من الداتا، معناها إن الصورة هي الشريحة الكاملة — فمنعرضش سكريم ولا
     // عنوان ولا زرار فوقها، عشان مايبقاش فيه نص مكرر.
     const artOnly = bullets.length === 0;
-    const buttonX = typeof item.button_x === "number" ? item.button_x : 4;
-    const buttonY = typeof item.button_y === "number" ? item.button_y : 77;
     return (
       <View style={styles.card}>
         <ImageWithFallback uri={item.image_url} style={styles.image} />
@@ -585,10 +583,11 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
             onPress={() => handlePress({ kind: "remote", id: item.id, item })}
             accessibilityRole="button"
             accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
-            style={[
-              styles.remoteCtaHit,
-              artOnly ? { left: 12, bottom: 16 } : { left: `${buttonX}%`, top: `${buttonY}%` },
-            ]}
+            // مكان واحد مشترك لكل الشرائح: نفس المسافة من تحت ونفس الحشو
+            // الأفقي. قبل كده الشرائح اللي من الجدول كانت بتاخد top/left
+            // بالنسبة المئوية من الصف، فالزرار كان بيقف على ارتفاع مختلف في
+            // كل شريحة (طلب طارق ٢٧ ديسمبر).
+            style={styles.bakedCtaHit}
           >
             <LinearGradient
               colors={theme.ctaGradientOnImage}
@@ -658,8 +657,10 @@ const createStyles = (
   mode: "light" | "dark",
   boxWidth: number,
   boxHeight: number,
-) =>
-  StyleSheet.create({
+) => {
+  // شاشة ضيقة (أقل من 360 نقطة): الزرار والنص بينزلوا درجة.
+  const compact = boxWidth > 0 && boxWidth < 360;
+  return StyleSheet.create({
     wrapper: {
       alignItems: "center",
       marginBottom: SPACING.md,
@@ -756,16 +757,16 @@ const createStyles = (
     // بلوك نص الشريحة اللي من الجدول: نفس محاذاة الشرائح المصمّمة.
     remoteText: { alignItems: "flex-end", gap: 2 },
     remoteTitle: {
-      fontSize: Math.round(Math.min(23, Math.max(14, boxWidth * 0.058))),
-      lineHeight: Math.round(Math.min(32, Math.max(20, boxWidth * 0.081))),
+      fontSize: Math.round(Math.min(23, Math.max(compact ? 12.5 : 14, boxWidth * 0.058))),
+      lineHeight: Math.round(Math.min(32, Math.max(compact ? 18 : 20, boxWidth * 0.081))),
       textAlign: "right",
       writingDirection: "rtl",
       marginBottom: 2,
     },
     remoteBullet: {
       ...TYPOGRAPHY.bodySmall,
-      fontSize: Math.round(Math.min(13.5, Math.max(10, boxWidth * 0.034))),
-      lineHeight: Math.round(Math.min(20, Math.max(15, boxWidth * 0.05))),
+      fontSize: Math.round(Math.min(13.5, Math.max(compact ? 9 : 10, boxWidth * 0.034))),
+      lineHeight: Math.round(Math.min(20, Math.max(compact ? 13 : 15, boxWidth * 0.05))),
       color: theme.onImage,
       textAlign: "right",
       writingDirection: "rtl",
@@ -827,17 +828,18 @@ const createStyles = (
 
     bakedCta: {
       // زرار الشريحة: بادينج للنص بس (كان أوسع من اللازم)، والارتفاع على قد
-      // السطر + مسافة صغيرة.
-      minHeight: 30,
+      // السطر + مسافة صغيرة. على الشاشات الضيقة بينزل درجة.
+      minHeight: compact ? 26 : 30,
       justifyContent: "center",
-      paddingVertical: 4,
-      paddingLeft: 24,
-      paddingRight: 12,
+      paddingVertical: compact ? 3 : 4,
+      paddingLeft: compact ? 20 : 24,
+      paddingRight: compact ? 10 : 12,
       borderRadius: RADIUS.pill,
     },
 
     bakedCtaText: {
       ...TYPOGRAPHY.button,
+      ...(compact ? { fontSize: 11.5 } : null),
       color: theme.onPrimaryFill,
     },
 
@@ -955,3 +957,4 @@ const createStyles = (
       color: theme.onPrimaryFill,
     },
   });
+};
