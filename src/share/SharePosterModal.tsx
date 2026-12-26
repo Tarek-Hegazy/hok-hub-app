@@ -259,7 +259,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
     order.forEach((cardIndex) => {
       let best = -1;
       for (let slot = 0; slot < count; slot += 1) {
-        if (cols[slot].length >= 2) continue;
         if (best < 0 || colHeight[slot] < colHeight[best]) best = slot;
       }
       if (best < 0) return;
