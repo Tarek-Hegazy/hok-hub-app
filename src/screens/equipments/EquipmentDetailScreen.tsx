@@ -112,7 +112,9 @@ export default function EquipmentDetailScreen() {
       tagline: `شوف ${itemNameAr} من تطبيق هوك هاب`,
       captures: [shot],
       viewportHeight: windowSize.height,
-      viewportWidth: windowSize.width,
+      // عرض الإطار اللي المحتوى اتركب جواه، مش عرض النافذة: على الويب النافذة
+      // أوسع من عمود التطبيق، والعرض الغلط بيسحق بانلات البوستر.
+      viewportWidth: contentSizeRef.current.width || windowSize.width,
     });
   };
 
@@ -162,6 +164,10 @@ export default function EquipmentDetailScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        onContentSizeChange={(_width, height) => {
+          // الارتفاع الحقيقي للمحتوى كله: قسم بيتحمّل بعد أول رسم مايتقصّش.
+          contentSizeRef.current = { ...contentSizeRef.current, height };
+        }}
         contentContainerStyle={[
           styles.scrollContent,
           // ١٦px زيادة فوق المساحة المعتادة: آخر سطر كان بيتقطع شوية ورا
