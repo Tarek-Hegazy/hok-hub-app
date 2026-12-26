@@ -57,6 +57,40 @@ export default function FilterSheetButton({
   const activeGroup = groups.find((group) => group.key === activeKey) ?? groups[0];
   const hasMultipleGroups = groups.length > 1;
 
+  const activeOptions = activeGroup?.options ?? [];
+  // «الكل» هو الخيار اللي قيمته null — بيفضل صف كامل فوق الشبكة.
+  const allOption = activeOptions.find((option) => option.value === null) ?? null;
+  const optionCells = activeOptions.filter((option) => option.value !== null);
+
+  const renderOption = (option: FilterSheetOption, fullWidth: boolean) => {
+    const selected = (values[activeGroup.key] ?? null) === option.value;
+    return (
+      <TouchableOpacity
+        key={`${activeGroup.key}:${option.value ?? "all"}`}
+        style={[
+          styles.option,
+          fullWidth ? styles.optionFull : styles.optionCell,
+          selected && styles.optionSelected,
+        ]}
+        activeOpacity={0.85}
+        onPress={() => {
+          onChange(activeGroup.key, option.value);
+          setVisible(false);
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+      >
+        <Text
+          numberOfLines={1}
+          style={[styles.optionText, selected && styles.optionTextSelected]}
+        >
+          {option.label}
+        </Text>
+        {selected ? <Ionicons name="checkmark" size={17} color={theme.onSelectedFill} /> : null}
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <>
       <TouchableOpacity
@@ -96,29 +130,12 @@ export default function FilterSheetButton({
         )}
 
         <ScrollView style={styles.options} showsVerticalScrollIndicator={false}>
-          {(activeGroup?.options ?? []).map((option) => {
-            const selected = (values[activeGroup.key] ?? null) === option.value;
-            return (
-              <TouchableOpacity
-                key={`${activeGroup.key}:${option.value ?? "all"}`}
-                style={[styles.option, selected && styles.optionSelected]}
-                activeOpacity={0.85}
-                onPress={() => {
-                  onChange(activeGroup.key, option.value);
-                  setVisible(false);
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-              >
-                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                  {option.label}
-                </Text>
-                {selected ? (
-                  <Ionicons name="checkmark" size={17} color={theme.onSelectedFill} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
+          {/* «الكل» واخد صف كامل فوق، وبعده الخيارات في عمودين قصاد بعض —
+              الصف الواحد لكل خيار كان بياكل ضعف الارتفاع (طلب طارق ٢٦ ديسمبر). */}
+          {allOption ? renderOption(allOption, true) : null}
+          <View style={styles.grid}>
+            {optionCells.map((option) => renderOption(option, false))}
+          </View>
         </ScrollView>
       </BottomSheet>
     </>
@@ -169,6 +186,14 @@ const createStyles = (theme: ThemeColors) =>
     tabText: { fontFamily: APP_FONT.semibold, fontSize: 12.5, color: theme.sectionSubtitle },
     tabTextActive: { color: theme.onSelectedFill },
     options: { maxHeight: 360 },
+    grid: {
+      flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      rowGap: 6,
+    },
+    optionFull: { width: "100%" },
+    optionCell: { width: "48.5%", paddingHorizontal: 10 },
     option: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -185,6 +210,7 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: theme.selectedFill,
     },
     optionText: {
+      flexShrink: 1,
       fontFamily: APP_FONT.medium,
       fontSize: 13,
       color: theme.textPrimary,
