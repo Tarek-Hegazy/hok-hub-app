@@ -5,12 +5,11 @@
 // اللي بيتنزّل على جهازه، إيه اللي محتاج نت، وإزاي يبلّغ عن حاجة غلط.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import * as Updates from "expo-updates";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { markWarmReload } from "../lib/lastRoute";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
@@ -21,7 +20,7 @@ import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
 import { LAST_UPDATE_NAME } from "../lib/releaseNotes";
-import { getLastUpdateCheckAt } from "../lib/otaUpdate";
+import { applyUpdateNow, getLastUpdateCheckAt, getOtaStatus, runUpdateCycle, subscribeOtaStatus, type OtaStatus } from "../lib/otaUpdate";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
 // 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.
@@ -160,48 +159,49 @@ const SECTIONS: Section[] = [
 
 export default function AboutScreen() {
   const { theme } = useTheme();
-  // فحص التحديث الهوائي من جوّه التطبيق: من غير الزرار ده المستخدم لازم يقفل
-  // ويفتح مرتين وينتظر تنزيل في الخلفية. هنا بيسأل، ينزّل، ويعيد التشغيل.
-  const [updateState, setUpdateState] = useState<
-    "idle" | "checking" | "downloading" | "uptodate" | "error"
-  >("idle");
+  // الزرار ده بيستخدم نفس دورة التحديث المشتركة (otaUpdate) اللي البيل العائم
+  // بيستخدمها — مصدر حالة واحد. مهم: مفيش reload تلقائي هنا. قبل كده كان
+  // بينزّل وبعدين يعيد التشغيل لوحده، فالمستخدم كان بيقع على شاشة بيضا وهو
+  // واقف على شاشة الإعدادات. دلوقتي: بينزّل، وبعدين بيطلع «رستر الآن» وهو
+  // اللي يدوس بنفسه (طلب طارق ٢٧ ديسمبر).
+  const [otaStatus, setOtaStatus] = useState<OtaStatus>(getOtaStatus());
+  // «التطبيق محدّث بالفعل» بيبان بس بعد فحص يدوي خلص ومالقاش حاجة.
+  const [checkedNow, setCheckedNow] = useState(false);
   // وقت آخر فحص — بيتقري من نفس المفتاح اللي دورة التحديث بتكتبه.
   const [lastCheckAt, setLastCheckAt] = useState<number | null>(null);
   useEffect(() => {
     void getLastUpdateCheckAt().then(setLastCheckAt);
   }, []);
+  useEffect(() => subscribeOtaStatus(setOtaStatus), []);
+  useEffect(() => {
+    if (otaStatus !== "idle") setCheckedNow(false);
+  }, [otaStatus]);
 
   const checkForUpdate = async () => {
-    if (Platform.OS === "web" || !Updates.isEnabled) {
-      setUpdateState("error");
+    // التحديث نزل خلاص: الدوسة بقت «رستر الآن» بدل ما تعيد الفحص.
+    if (otaStatus === "ready") {
+      await applyUpdateNow();
       return;
     }
-    try {
-      setUpdateState("checking");
-      const result = await Updates.checkForUpdateAsync();
-      if (!result.isAvailable) {
-        setUpdateState("uptodate");
-        return;
-      }
-      setUpdateState("downloading");
-      await Updates.fetchUpdateAsync();
-      await markWarmReload();
-      await Updates.reloadAsync();
-    } catch {
-      setUpdateState("error");
-    }
+    setCheckedNow(false);
+    await runUpdateCycle(true);
+    setCheckedNow(true);
+    void getLastUpdateCheckAt().then(setLastCheckAt);
   };
 
   const updateLabel =
-    updateState === "checking"
+    otaStatus === "checking"
       ? "بيدوّر على تحديث…"
-      : updateState === "downloading"
-        ? "بينزّل التحديث…"
-        : updateState === "uptodate"
-          ? "التطبيق محدّث بالفعل"
-          : updateState === "error"
+      : otaStatus === "downloading"
+        ? "بيتم تنزيل التحديث…"
+        : otaStatus === "ready"
+          ? "رستر الآن"
+          : otaStatus === "error"
             ? "تعذّر التحقق — جرّب تاني"
-            : "تحقق من التحديث";
+            : checkedNow
+              ? "التطبيق محدّث بالفعل"
+              : "تحقق من التحديث";
+  const updateBusy = otaStatus === "checking" || otaStatus === "downloading";
   const navigation = useNavigation<{
     navigate: (name: string, params?: object) => void;
     goBack: () => void;
@@ -254,9 +254,13 @@ export default function AboutScreen() {
             onPress={() => void checkForUpdate()}
             accessibilityRole="button"
             accessibilityLabel={updateLabel}
-            disabled={updateState === "checking" || updateState === "downloading"}
+            disabled={updateBusy}
           >
-            <Ionicons name="refresh-outline" size={13} color={theme.primary} />
+            <Ionicons
+              name={otaStatus === "ready" ? "refresh" : "refresh-outline"}
+              size={13}
+              color={theme.primary}
+            />
             <Text style={styles.updateText}>{updateLabel}</Text>
           </TouchableOpacity>
         </View>
