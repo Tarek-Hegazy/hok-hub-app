@@ -10,7 +10,7 @@ import { RootState } from "../../store/store";
 import { GuideVideo } from "../../store/slices/heroesSlice";
 
 import { useTheme } from "../../context/ThemeContext";
-import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { APP_FONT, TYPE, TYPOGRAPHY } from "../../theme/typography";
 import { ThemeColors } from "../../theme/theme";
 import { localizedText } from "./heroData";
 import { RADIUS, BORDER } from "../../theme/layout";
@@ -152,6 +152,10 @@ const createStyles = (theme: ThemeColors) =>
 
     creatorName: {
       ...TYPOGRAPHY.caption,
+
+      // درجة واحدة أكبر من الكابشن على مقياس التايب (TYPE.label)، عشان
+      // الاسم يبان من غير ما يسبق عنوان الفيديو اللي فوقه.
+      fontSize: TYPE.label,
 
       // اسم القناة أزرق (توكن info): في الغامق أزرق فاتح، وفي الفاتح أزرق
       // غامق. اتغيّر من الدهبي لأنه كان بيتلخبط مع لون اسم الأدمن في الأحداث.
