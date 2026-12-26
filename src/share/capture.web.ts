@@ -81,11 +81,7 @@ export async function captureView(
   const node = domNode(ref);
   if (!node) throw new Error("capture-no-node");
   if (!width || !height) throw new Error("capture-no-size");
-  // الارتفاع اللي بنرسمه ما يعدّيش ارتفاع الـnode نفسه: بعض الشاشات بتبلّغ
-  // ارتفاع أكبر من محتواها، فالبانل الأخير كان بيطلع فاضي.
-  const nodeHeight = Math.max(node.scrollHeight || 0, node.offsetHeight || 0);
-  const renderHeight = nodeHeight > 0 && nodeHeight < height ? nodeHeight : height;
-  const scale = captureScaleFor(width, renderHeight, preferred);
+  const scale = captureScaleFor(width, height, preferred);
   // صورة بديلة لأي صورة بترفض تتحوّل data URL: من غيرها صورة واحدة فاشلة
   // بتوقّع البوستر كله (حصل في شاشة المعدة).
   const placeholder =
@@ -95,7 +91,7 @@ export async function captureView(
     dataUrl = await withProxiedImages(node, () =>
       toPng(node, {
         width,
-        height: renderHeight,
+        height,
         pixelRatio: scale,
         cacheBust: false,
         skipFonts: false,
@@ -109,7 +105,7 @@ export async function captureView(
   return {
     uri: dataUrl,
     width: Math.round(width * scale),
-    height: Math.round(renderHeight * scale),
+    height: Math.round(height * scale),
   };
 }
 
