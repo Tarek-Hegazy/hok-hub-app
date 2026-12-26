@@ -38,7 +38,6 @@ const COLS = 4;
 const PANEL_WIDTH = 259;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
-const POSTER_WIDTH = POSTER_PAD * 2 + PANEL_WIDTH * COLS + GRID_GAP * (COLS - 1);
 
 /** بانل واحدة في البوستر: شريحة من الصورة بتبدأ عند offset وطولها height (dp). */
 type PanelBand = { offset: number; height: number };
@@ -169,6 +168,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
   }, [posterUri, sharing, data?.title]);
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
+  // عدد الأعمدة = أقل من ٤ لو الصور أقل (معدة ليها بانلين بس مش معنى كده بوستر
+  // بعرض ٤ أعمدة نصّه فاضي): البوستر بيبقى بعرض المحتوى اللي فيه فعلًا.
+  const cols = Math.max(1, Math.min(COLS, panels.length));
+  const posterWidth = POSTER_PAD * 2 + PANEL_WIDTH * cols + GRID_GAP * (cols - 1);
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
@@ -239,7 +242,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 prev.width === width && prev.height === height ? prev : { width, height },
               );
             }}
-            style={styles.poster}
+            style={[styles.poster, { width: posterWidth }]}
           >
             <View style={styles.posterHead}>
               <View style={styles.posterHeadTop}>
@@ -390,7 +393,6 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     },
     hiddenHost: { position: "absolute", left: -4000, top: 0 },
     poster: {
-      width: POSTER_WIDTH,
       padding: POSTER_PAD,
       backgroundColor: theme.background,
       gap: SPACING.sm,
