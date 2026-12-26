@@ -241,7 +241,10 @@ export default function HeroDetailScreen() {
         setActiveTab(key);
         await wait(450);
         const size = contentSizeRef.current;
-        if (!size.width || !size.height) continue;
+        if (!size.width || !size.height) {
+          console.warn("[share] skip tab (no size)", key, size);
+          continue;
+        }
         try {
           const image = await captureView(contentRef, size.width, size.height, 2);
           shots.push({ ...image, label, logicalHeight: size.height });
@@ -256,6 +259,7 @@ export default function HeroDetailScreen() {
       setActiveTab(previousTab);
       setPreparingShare(false);
     }
+    console.warn("[share] shots", shots.length);
     if (shots.length === 0) return;
     const heroNameAr = localizedText(hero.name, "بطل");
     setPosterData({
