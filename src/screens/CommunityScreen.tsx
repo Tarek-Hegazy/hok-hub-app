@@ -189,6 +189,9 @@ export default function CommunityScreen({ route }: Props) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [eventLabel, setEventLabel] = useState("");
+  const [badgeLabel, setBadgeLabel] = useState("");
+  // النقاط القصيرة: سطر لكل نقطة — أسهل في الكتابة من مصفوفة في فورم موبايل.
+  const [bulletsText, setBulletsText] = useState("");
   const [allowComments, setAllowComments] = useState(true);
   const [streamUrl, setStreamUrl] = useState("");
   const [expirationChoice, setExpirationChoice] = useState<ExpirationChoice>("never");
@@ -282,6 +285,8 @@ export default function CommunityScreen({ route }: Props) {
     setTitle(event?.title ?? "");
     setDescription(event?.description ?? "");
     setEventLabel(event?.event_label ?? "");
+    setBadgeLabel(event?.badge_label ?? "");
+    setBulletsText((event?.bullets ?? []).join("\n"));
     setAllowComments(event?.allow_comments ?? true);
     setStreamUrl(event?.stream_url ?? "");
     setExpirationChoice(getExpirationChoice(event?.expires_at ?? null));
@@ -329,6 +334,11 @@ export default function CommunityScreen({ route }: Props) {
         title: title.trim(),
         description: description.trim(),
         event_label: eventLabel.trim(),
+        badge_label: badgeLabel.trim() || null,
+        bullets: bulletsText
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean),
         image_url: uploadedImageUrl,
         stream_url: streamUrl.trim() || null,
         allow_comments: allowComments,
@@ -564,6 +574,16 @@ export default function CommunityScreen({ route }: Props) {
             </Text>
           </Pressable>
         ) : null}
+        {(item.bullets ?? []).length ? (
+          <View style={styles.bulletsBox}>
+            {(item.bullets ?? []).map((line, index) => (
+              <View key={`${item.id}-bullet-${index}`} style={styles.bulletRow}>
+                <View style={styles.bulletDot} />
+                <Text style={styles.bulletText}>{line}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {!item.allow_comments && (
           <View style={styles.closedNotice}>
             <Ionicons name="lock-closed-outline" size={17} color={theme.warning} />
@@ -609,10 +629,16 @@ export default function CommunityScreen({ route }: Props) {
   const entriesLabel = (count: number) => `${count} مشاركة`;
 
   const postBadges = (item: CommunityEvent, onImage = false) => {
-    if (item.is_pinned !== true && item.is_official !== true) return null;
+    const freeBadge = (item.badge_label ?? "").trim();
+    if (item.is_pinned !== true && item.is_official !== true && !freeBadge) return null;
     const textColor = onImage ? theme.onImage : theme.primary;
     return (
       <View style={styles.badgeRow}>
+        {freeBadge ? (
+          <View style={[styles.badge, onImage ? styles.badgeOnImage : styles.badgePlain]}>
+            <Text style={[styles.badgeText, { color: textColor }]}>{freeBadge}</Text>
+          </View>
+        ) : null}
         {item.is_pinned === true && (
           <View style={[styles.badge, onImage ? styles.badgeOnImage : styles.badgePlain]}>
             <Ionicons name="pin" size={9} color={textColor} />
@@ -922,6 +948,24 @@ export default function CommunityScreen({ route }: Props) {
                   </Pressable>
                 ))}
               </View>
+              <Text style={styles.fieldLabel}>الشارة (اختياري)</Text>
+              <TextInput
+                style={styles.input}
+                value={badgeLabel}
+                onChangeText={setBadgeLabel}
+                placeholder="مثال: جديد / موسمي"
+                placeholderTextColor={theme.textMuted}
+              />
+              <Text style={styles.fieldLabel}>نقاط قصيرة (سطر لكل نقطة)</Text>
+              <TextInput
+                style={[styles.input, styles.multilineInput]}
+                value={bulletsText}
+                onChangeText={setBulletsText}
+                placeholder="مدافع: عاصفة ثلجية 5 ث\nمقاتل: استعادة صحة وهجوم أعلى"
+                placeholderTextColor={theme.textMuted}
+                multiline
+                textAlignVertical="top"
+              />
               <TextInput
                 style={styles.input}
                 value={title}
@@ -1179,6 +1223,25 @@ const createStyles = (theme: ThemeColors, bottom: number) =>
       ...TYPOGRAPHY.caption,
       color: theme.onPrimaryFill,
       fontFamily: APP_FONT.bold,
+    },
+    multilineInput: { minHeight: 86, paddingTop: 10 },
+    bulletsBox: { gap: 6 },
+    bulletRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 7 },
+    bulletDot: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      marginTop: 7,
+      backgroundColor: theme.primary,
+    },
+    bulletText: {
+      flex: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 13,
+      lineHeight: 21,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
     },
     linkButton: {
       flexDirection: "row-reverse",

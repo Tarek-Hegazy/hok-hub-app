@@ -19,6 +19,10 @@ export interface CommunityEvent {
   stream_url: string | null;
   /** وجهة زرار جوه البوست (زي EquipmentDetail?itemId=...). */
   link_destination?: string | null;
+  /** نقاط قصيرة بتتعرض كنقاط تحت العنوان. */
+  bullets?: string[] | null;
+  /** شارة البوست الحرة (جديد / موسمي …) — مش «إعلان رسمي». */
+  badge_label?: string | null;
   allow_comments: boolean;
   views_count: number;
   expires_at: string | null;
@@ -48,6 +52,8 @@ export interface CommunityEventInput {
   title: string;
   description: string;
   event_label: string;
+  bullets?: string[] | null;
+  badge_label?: string | null;
   image_url: string | null;
   stream_url: string | null;
   allow_comments: boolean;
