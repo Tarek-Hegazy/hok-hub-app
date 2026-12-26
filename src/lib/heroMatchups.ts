@@ -119,8 +119,7 @@ export async function fetchMatchupHeroes(): Promise<Hero[]> {
 export async function fetchHeroBaseStatsRaw(heroId: string): Promise<unknown> {
   const pool = await fetchMatchupHeroes();
   const row = pool.find((hero) => String(hero.id) === String(heroId)) as unknown as
-    | { base_stats?: unknown }
-    | undefined;
+    { base_stats?: unknown } | undefined;
   return row?.base_stats ?? null;
 }
 
@@ -152,7 +151,8 @@ async function refreshMatchupHeroes(version: string | null = null): Promise<Hero
     return hero;
   });
   if (heroes.length > 0) {
-    const stamp = version ?? (await probeDatasetVersion("heroes").catch(() => null))?.version ?? null;
+    const stamp =
+      version ?? (await probeDatasetVersion("heroes").catch(() => null))?.version ?? null;
     void setItem(MATCHUP_CACHE_KEY, { v: stamp, rows: heroes });
   }
   return heroes;

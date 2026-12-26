@@ -8,14 +8,7 @@
 // الشاشة قراءة بس — مفيش تعديل ولا كتابة من هنا.
 
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  RefreshControl,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -117,10 +110,7 @@ export default function AdminEquipmentTranslationsScreen() {
                 </View>
 
                 {text ? (
-                  <Text
-                    selectable
-                    style={[styles.body, !hasArabic(text) && styles.bodyLtr]}
-                  >
+                  <Text selectable style={[styles.body, !hasArabic(text) && styles.bodyLtr]}>
                     {text}
                   </Text>
                 ) : (

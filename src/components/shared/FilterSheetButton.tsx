@@ -80,10 +80,7 @@ export default function FilterSheetButton({
         accessibilityRole="button"
         accessibilityState={{ selected }}
       >
-        <Text
-          numberOfLines={1}
-          style={[styles.optionText, selected && styles.optionTextSelected]}
-        >
+        <Text numberOfLines={1} style={[styles.optionText, selected && styles.optionTextSelected]}>
           {option.label}
         </Text>
         {selected ? <Ionicons name="checkmark" size={17} color={theme.onSelectedFill} /> : null}

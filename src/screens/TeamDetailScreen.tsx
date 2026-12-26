@@ -549,7 +549,11 @@ export default function TeamDetailScreen() {
     if (!text) return;
     // أوفلاين: الإرسال محتاج شبكة — بنقولها صريحة بدل ما نستنى فشل الطلب.
     if (isConnected === false) {
-      Toast.show({ type: "error", text1: "مفيش نت", text2: "إرسال الرسالة محتاج اتصال بالإنترنت." });
+      Toast.show({
+        type: "error",
+        text1: "مفيش نت",
+        text2: "إرسال الرسالة محتاج اتصال بالإنترنت.",
+      });
       return;
     }
     setDraft("");
