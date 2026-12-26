@@ -65,7 +65,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
       const count = Math.max(1, Math.ceil(total / viewportHeight));
       for (let index = 0; index < count; index += 1) {
         const sliceHeight = Math.min(viewportHeight, total - index * viewportHeight);
-        if (sliceHeight < viewportHeight * 0.15) continue;
+        // الشريحة الأخيرة بتفضل — لو رميناها آخر سطر في الصفحة بيتقطع في نصه.
+        // ولو الباقي ضئيل جدًا بنعرض البانل بارتفاع كامل والباقي خلفية،
+        // عشان مايبقاش شريط رفيع مقطوع.
+        if (sliceHeight <= 0) continue;
         rows.push({
           key: `${captureIndex}-${index}`,
           uri: capture.uri,
@@ -201,6 +204,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
             <View style={styles.grid}>
               {panels.map((panel) => {
                 const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
+                const viewportHeight = data.viewportHeight > 0 ? data.viewportHeight : 844;
                 const scale = (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS / viewportWidth;
                 return (
                   <View
@@ -209,7 +213,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       styles.panel,
                       {
                         width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
-                        height: panel.sliceHeight * scale,
+                        height:
+                          panel.sliceHeight < viewportHeight * 0.25
+                            ? ((POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS) *
+                              (viewportHeight / viewportWidth)
+                            : panel.sliceHeight * scale,
                       },
                     ]}
                   >
@@ -370,7 +378,7 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       overflow: "hidden",
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      backgroundColor: theme.surface,
+      backgroundColor: theme.background,
     },
     posterFoot: {
       marginTop: SPACING.xs,
