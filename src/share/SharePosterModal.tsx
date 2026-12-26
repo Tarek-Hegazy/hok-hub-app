@@ -219,11 +219,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       styles.panel,
                       {
                         width: (POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS,
-                        height:
-                          panel.sliceHeight < viewportHeight * 0.25
-                            ? ((POSTER_WIDTH - POSTER_PAD * 2 - GRID_GAP) / COLS) *
-                              (viewportHeight / viewportWidth)
-                            : panel.sliceHeight * scale,
+                        // البانل بارتفاع اللي فاضل منه فعلًا: آخر شريحة تبقى
+                        // قصيرة بس مليانة، مش بانل طويل فاضي.
+                        height: panel.sliceHeight * scale,
                       },
                     ]}
                   >
