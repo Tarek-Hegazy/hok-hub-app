@@ -118,6 +118,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
       logicalHeight: number;
       offset: number;
       sliceHeight: number;
+      viewport: number;
+      panelWidth: number;
+      imageScale: number;
     }> = [];
     // بانلات كل كابتشر لوحدها، بعد ما نشيل الجزء المكرر من أولها (skipTop).
     const perCapture = captures.map((capture) => {
@@ -180,6 +183,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         });
     }
     chosen.sort((a, b) => a.captureIndex - b.captureIndex || a.offset - b.offset);
+    const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     chosen.forEach((row, index) => {
       const bottom = perCapture[row.captureIndex].capture.contentBottom ?? row.total;
       // البانل الجزئية بتتقصّر على آخر محتوى فيها: مفيش شريط فاضي تحت الكارت.
@@ -191,9 +195,22 @@ export default function SharePosterModal({ data, onClose }: Props) {
         logicalHeight: row.total,
         offset: row.offset,
         sliceHeight: height,
+        viewport: perCapture[row.captureIndex].capture.viewportWidth || viewportWidth,
+        panelWidth: 0,
+        imageScale: 1,
       });
     });
-    return rows;
+    // كل بانل بتتكبّر عشان تملأ ارتفاع الصف: العرض بيبقى مختلف من بانل للتانية
+    // (صف بعرض متفاوت) بس كل الكروت مليانة لآخرها من غير فراغ تحتيها.
+    const rowHeight = rows.reduce((max, row) => Math.max(max, row.sliceHeight), 0);
+    return rows.map((row) => {
+      const imageScale = row.sliceHeight > 0 ? rowHeight / row.sliceHeight : 1;
+      return {
+        ...row,
+        panelWidth: Math.max(80, Math.round(row.viewport * imageScale)),
+        imageScale,
+      };
+    });
   }, [data]);
 
   const capturePoster = useCallback(async () => {
@@ -239,7 +256,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
   // بنقلّل لـ٣ لو ٣ بيقسّم الصور على صفوف كاملة (٩ صور: ٣+٣+٣ أحسن من ٤+٤+١).
   const rowCount = Math.max(1, Math.ceil(panels.length / COLS));
   const cols = Math.max(1, Math.min(COLS, Math.ceil(panels.length / rowCount)));
-  const posterWidth = POSTER_PAD * 2 + PANEL_WIDTH * cols + GRID_GAP * (cols - 1);
+  // عرض البوستر = مجموع عروض البانلات (كل واحدة بعرضها) + الفواصل والهوامش.
+  const posterWidth =
+    panels.reduce((sum, panel) => sum + panel.panelWidth, 0) +
+    POSTER_PAD * 2 +
+    GRID_GAP * Math.max(0, panels.length - 1);
   // ارتفاع كل صف = أطول بانل فيه، وكل بانل بتتمدد لارتفاع صفها: الخلية بتتملى
   // بكارت كامل بدل ما تفضل مساحة فاضية تحت أقصر بانل.
   const rowHeights = useMemo(() => {
@@ -350,8 +371,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
             <View style={styles.grid}>
               {panels.map((panel, panelIndex) => {
-                const viewportWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
-                const scale = PANEL_WIDTH / viewportWidth;
+                const scale = panel.imageScale;
                 const cellHeight = rowHeights[Math.floor(panelIndex / cols)] ?? panel.sliceHeight;
                 return (
                   <View
@@ -359,20 +379,20 @@ export default function SharePosterModal({ data, onClose }: Props) {
                     style={[
                       styles.panel,
                       {
-                        width: PANEL_WIDTH,
-                        // ارتفاع الخلية = أطول بانل في الصف، فالخلية مليانة.
-                        height: cellHeight * scale,
+                        width: panel.panelWidth,
+                        // كل البانلات بنفس ارتفاع الصف (العرض هو اللي بيتغيّر).
+                        height: cellHeight,
                       },
                     ]}
                   >
                     {/* القص على ارتفاع البانل نفسه: الخلية ممكن تكون أطول (عشان
                         الصف يبقى مليان) والباقي بيتساب خلفية، مش محتوى البانل
                         اللي بعدها. */}
-                    <View style={{ height: panel.sliceHeight * scale, overflow: "hidden" }}>
+                    <View style={{ height: cellHeight, overflow: "hidden" }}>
                       <Image
                         source={{ uri: panel.uri }}
                         style={{
-                          width: PANEL_WIDTH,
+                          width: panel.panelWidth,
                           height: panel.logicalHeight * scale,
                           marginTop: -panel.offset * scale,
                         }}
