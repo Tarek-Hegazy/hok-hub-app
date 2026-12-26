@@ -239,6 +239,48 @@ export default function SharePosterModal({ data, onClose }: Props) {
     };
   }, [data]);
 
+  /**
+   * توزيع الكروت على أعمدة (masonry): الصف الواحد بكروت مختلفة الأطوال كان
+   * بيسيب أكتر من نص البوستر فاضي (رفض طارق). بنجرّب ٢..٤ أعمدة وبنختار
+   * التوزيع اللي بيسيب أقل مساحة فاضية، بشرط إن كارت البطل يبقى أول كارت في
+   * أول عمود (أقصى اليمين) عشان ترتيب القراءة يفضل زي ما هو.
+   */
+  const columns = useMemo(() => {
+    const heights = panels.map((panel) => panel.cellHeight);
+    if (!heights.length) return [] as number[][];
+    const total = heights.reduce((sum, height) => sum + height, 0);
+    let best: { cols: number[][]; empty: number; count: number } | null = null;
+    const maxCols = Math.min(4, heights.length);
+    for (let count = 2; count <= maxCols; count += 1) {
+      const assign: number[] = new Array(heights.length).fill(0);
+      const walk = (index: number) => {
+        if (index === heights.length) {
+          if (!assign.includes(0)) return;
+          const cols: number[][] = Array.from({ length: count }, () => []);
+          assign.forEach((col, cardIndex) => cols[col].push(cardIndex));
+          if (cols.some((col) => col.length === 0)) return;
+          if (!cols[0].includes(0)) return;
+          const colHeights = cols.map(
+            (col) => col.reduce((sum, i) => sum + heights[i], 0) + GRID_GAP * (col.length - 1),
+          );
+          const tallest = Math.max(...colHeights);
+          const empty = count * tallest - total;
+          if (!best || empty < best.empty || (empty === best.empty && count < best.count)) {
+            best = { cols, empty, count };
+          }
+          return;
+        }
+        for (let col = 0; col < count; col += 1) {
+          assign[index] = col;
+          walk(index + 1);
+        }
+      };
+      walk(0);
+    }
+    const found = best as { cols: number[][] } | null;
+    return found ? found.cols : [heights.map((_, index) => index)];
+  }, [panels]);
+
   const capturePoster = useCallback(async () => {
     if (!posterSize.width || !posterSize.height) return;
     try {
@@ -281,9 +323,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
   const posterWidth =
-    panels.reduce((sum, panel) => sum + panel.panelWidth, 0) +
+    columns.length * PANEL_WIDTH +
     POSTER_PAD * 2 +
-    GRID_GAP * Math.max(0, panels.length - 1);
+    GRID_GAP * Math.max(0, columns.length - 1);
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
   const headScale = Math.min(2.4, Math.max(1, posterWidth / 1100));
 
@@ -404,29 +446,34 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             <View style={styles.grid}>
-              {panels.map((panel) => {
-                const scale = panel.imageScale;
-                return (
-                  <View
-                    key={panel.key}
-                    style={[styles.panel, { width: panel.panelWidth, height: panel.cellHeight }]}
-                  >
-                    {/* كل الكروت بنفس المقاس؛ الجزء اللي مش فيه محتوى بيفضل خلفية
-                        الكارت نفسه مش محتوى الكارت اللي بعده. */}
-                    <View style={{ height: panel.cellHeight, overflow: "hidden" }}>
-                      <Image
-                        source={{ uri: panel.uri }}
-                        style={{
-                          width: panel.panelWidth,
-                          height: panel.logicalHeight * scale,
-                          marginTop: -panel.offset * scale,
-                        }}
-                        resizeMode="stretch"
-                      />
-                    </View>
-                  </View>
-                );
-              })}
+              {columns.map((column, columnIndex) => (
+                <View key={`col-${columnIndex}`} style={styles.gridColumn}>
+                  {column.map((cardIndex) => {
+                    const panel = panels[cardIndex];
+                    if (!panel) return null;
+                    const scale = panel.imageScale;
+                    return (
+                      <View
+                        key={panel.key}
+                        style={[styles.panel, { width: panel.panelWidth, height: panel.cellHeight }]}
+                      >
+                        {/* إطار الكارت = طول محتواه بالظبط: مفيش صندوق فاضي تحته. */}
+                        <View style={{ height: panel.cellHeight, overflow: "hidden" }}>
+                          <Image
+                            source={{ uri: panel.uri }}
+                            style={{
+                              width: panel.panelWidth,
+                              height: panel.logicalHeight * scale,
+                              marginTop: -panel.offset * scale,
+                            }}
+                            resizeMode="stretch"
+                          />
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              ))}
             </View>
 
             {/* بلوك التحميل: هو اللي بيفتح باب التطبيق، فلازم يبقى كبير وواضح
@@ -600,8 +647,10 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     },
     grid: {
       flexDirection: "row-reverse",
-      flexWrap: "wrap",
       alignItems: "flex-start",
+      gap: GRID_GAP,
+    },
+    gridColumn: {
       gap: GRID_GAP,
     },
     panel: {
