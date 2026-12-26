@@ -81,15 +81,26 @@ export async function captureView(
   if (!node) throw new Error("capture-no-node");
   if (!width || !height) throw new Error("capture-no-size");
   const scale = captureScaleFor(width, height, preferredScale);
-  const dataUrl = await withProxiedImages(node, () =>
-    toPng(node, {
-      width,
-      height,
-      pixelRatio: scale,
-      cacheBust: false,
-      skipFonts: false,
-    }),
-  );
+  // صورة بديلة لأي صورة بترفض تتحوّل data URL: من غيرها صورة واحدة فاشلة
+  // بتوقّع البوستر كله (حصل في شاشة المعدة).
+  const placeholder =
+    "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  let dataUrl: string;
+  try {
+    dataUrl = await withProxiedImages(node, () =>
+      toPng(node, {
+        width,
+        height,
+        pixelRatio: scale,
+        cacheBust: false,
+        skipFonts: false,
+        imagePlaceholder: placeholder,
+      }),
+    );
+  } catch (error) {
+    console.error("[share] capture failed", error);
+    throw error;
+  }
   return {
     uri: dataUrl,
     width: Math.round(width * scale),
