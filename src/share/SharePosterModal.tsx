@@ -263,8 +263,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
             {/* خلفية البوستر تدرّج ذهبي→أسود: الخلفية السودا الفلات كانت بتقرأ
                 كأن البوستر فاضي (طلب طارق ٢٦ ديسمبر). */}
             <LinearGradient
-              colors={[theme.primary, theme.background, theme.background]}
-              locations={[0, 0.42, 1]}
+              colors={["rgba(231,194,122,0.30)", "rgba(231,194,122,0.07)", theme.background]}
+              locations={[0, 0.38, 1]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -303,15 +303,20 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       },
                     ]}
                   >
-                    <Image
-                      source={{ uri: panel.uri }}
-                      style={{
-                        width: PANEL_WIDTH,
-                        height: panel.logicalHeight * scale,
-                        marginTop: -panel.offset * scale,
-                      }}
-                      resizeMode="stretch"
-                    />
+                    {/* القص على ارتفاع البانل نفسه: الخلية ممكن تكون أطول (عشان
+                        الصف يبقى مليان) والباقي بيتساب خلفية، مش محتوى البانل
+                        اللي بعدها. */}
+                    <View style={{ height: panel.sliceHeight * scale, overflow: "hidden" }}>
+                      <Image
+                        source={{ uri: panel.uri }}
+                        style={{
+                          width: PANEL_WIDTH,
+                          height: panel.logicalHeight * scale,
+                          marginTop: -panel.offset * scale,
+                        }}
+                        resizeMode="stretch"
+                      />
+                    </View>
                   </View>
                 );
               })}
