@@ -155,10 +155,24 @@ export default function EquipmentDetailScreen() {
       captures: [shot],
       // صف واحد من كروت كاملة: كل مجموعة أقسام = كارت.
       layout: "row",
-      cards: (["a", "b", "c", "d"] as const)
-        .map((key) => groupMetrics.current[key])
-        .filter((value): value is { top: number; height: number } => Boolean(value && value.height > 80))
-        .map((value) => ({ captureIndex: 0, offset: value.top, height: value.height })),
+      // ٣ كروت متوازنة: (إحصائيات+وصف+قدرات+وصفة) / (نصائح+مناسبة) / (مواجهات).
+      // ٣ كروت بتملا البوستر أكتر من ٤ (الأربعة بتسيب فراغ تحت الكروت القصيرة).
+      cards: (() => {
+        const metrics = groupMetrics.current;
+        const first = metrics.a;
+        const second = metrics.b;
+        if (!first || !second) return undefined;
+        const merged = {
+          captureIndex: 0,
+          offset: first.top,
+          height: second.top + second.height - first.top,
+        };
+        const rest = (["c", "d"] as const)
+          .map((key) => metrics[key])
+          .filter((value): value is { top: number; height: number } => Boolean(value && value.height > 80))
+          .map((value) => ({ captureIndex: 0, offset: value.top, height: value.height }));
+        return [merged, ...rest];
+      })(),
       viewportHeight: windowSize.height,
       // عرض الإطار اللي المحتوى اتركب جواه، مش عرض النافذة: على الويب النافذة
       // أوسع من عمود التطبيق، والعرض الغلط بيسحق بانلات البوستر.
