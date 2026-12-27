@@ -187,7 +187,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
           accHeight += segments[index].height;
           const remaining = segments.length - index - 1;
           const groupsLeft = groupCount - made - 1;
-          if (remaining > 0 && groupsLeft >= 0 && accHeight >= target && remaining > groupsLeft) {
+          // باقي أقسام كفاية للأعمدة اللي لسه محتاجة كارت: من غير كده كل
+          // الأقسام كانت بتتلم في كارت واحد.
+          if (remaining > 0 && groupsLeft >= 0 && accHeight >= target && remaining >= groupsLeft) {
             groups.push({ offset: segments[startIndex].offset + skip, height: accHeight });
             startIndex = index + 1;
             accHeight = 0;
