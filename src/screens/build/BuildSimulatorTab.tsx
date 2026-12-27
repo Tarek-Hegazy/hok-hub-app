@@ -16,9 +16,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Modal,
-  FlatList,
-  TextInput,
   ActivityIndicator,
   useWindowDimensions,
 } from "react-native";
@@ -33,10 +30,10 @@ import HeroName from "../../components/heroes/HeroName";
 
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
-import CustomHeader from "../../components/shared/CustomHeader";
 import ItemPickerModal from "../../components/shared/ItemPickerModal";
+import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import { arabicDigits, heroName, heroRole } from "../../lib/heroMatchups";
+import { arabicDigits, heroRole } from "../../lib/heroMatchups";
 import { supabase } from "../../lib/supabaseClient";
 import { applyItemsToHero, readHeroBaseStats, HeroStatsResult } from "../../lib/heroBaseStats";
 import {
@@ -123,7 +120,6 @@ export default function BuildSimulatorTab({
   const [build, setBuild] = useState<(BuildItem | null)[]>(Array(MAX_ITEMS).fill(null));
   const [heroPicker, setHeroPicker] = useState(false);
   const [itemPicker, setItemPicker] = useState<{ index: number | null } | null>(null);
-  const [search, setSearch] = useState("");
   const [pickCategory, setPickCategory] = useState<string | null>(null);
   // القيمة نفسها مش مقروءة، بس الـsetter مستخدم في مسح الاختيار المتعدد.
   const [, setDraft] = useState<BuildItem[]>([]);
@@ -192,15 +188,6 @@ export default function BuildSimulatorTab({
 
   const picked = useMemo(() => build.filter(Boolean) as BuildItem[], [build]);
 
-  const searchResults = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return heroes;
-    return heroes.filter((h) => {
-      const name = `${h.name?.ar ?? ""} ${h.name?.en ?? ""}`.toLowerCase();
-      return name.includes(q);
-    });
-  }, [heroes, search]);
-
   const pickCategories = useMemo(() => {
     const all = items.flatMap((item) => itemCategories(item.category));
     return [...new Set(all)];
@@ -257,7 +244,6 @@ export default function BuildSimulatorTab({
     <>
       <TouchableOpacity
         onPress={() => {
-          setSearch("");
           setHeroPicker(true);
         }}
         accessibilityRole="button"
@@ -847,114 +833,17 @@ export default function BuildSimulatorTab({
         )}
       </ScrollView>
 
-      {/* بيكر البطل */}
-      <Modal visible={heroPicker} animationType="slide" onRequestClose={() => setHeroPicker(false)}>
-        <View style={{ flex: 1, backgroundColor: theme.background }}>
-          <CustomHeader title="اختار البطل" canGoBack onBack={() => setHeroPicker(false)} />
-          <View
-            style={{
-              paddingHorizontal: SCREEN_PADDING,
-              paddingTop: SPACING.sm,
-              paddingBottom: SPACING.xs,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "row-reverse",
-                alignItems: "center",
-                gap: SPACING.sm,
-                borderWidth: BORDER.hairline,
-                borderColor: theme.border,
-                borderRadius: RADIUS.pill,
-                paddingHorizontal: SPACING.md,
-                minHeight: 40,
-              }}
-            >
-              <Ionicons name="search" size={16} color={theme.textMuted} />
-              <TextInput
-                value={search}
-                onChangeText={setSearch}
-                placeholder="دور على بطل"
-                placeholderTextColor={theme.textMuted}
-                accessibilityLabel="بحث عن بطل"
-                style={{
-                  flex: 1,
-                  color: theme.textPrimary,
-                  fontFamily: APP_FONT.regular,
-                  fontSize: TYPE.body,
-                  textAlign: "right",
-                  writingDirection: "rtl",
-                  paddingVertical: 8,
-                }}
-              />
-            </View>
-          </View>
-          <FlatList
-            data={searchResults}
-            keyExtractor={(h) => String(h.id)}
-            numColumns={4}
-            initialNumToRender={16}
-            maxToRenderPerBatch={16}
-            windowSize={5}
-            contentContainerStyle={{ padding: SCREEN_PADDING, paddingBottom: insets.bottom + 16 }}
-            ListEmptyComponent={
-              <View style={{ alignItems: "center", gap: SPACING.sm, paddingVertical: SPACING.lg }}>
-                <Text
-                  style={{
-                    color: theme.textSecondary,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: TYPE.label,
-                    textAlign: "center",
-                    writingDirection: "rtl",
-                  }}
-                >
-                  {search.trim()
-                    ? "مفيش بطل بالاسم ده"
-                    : heroStatus === "loading"
-                      ? "بنحمّل الأبطال…"
-                      : "قايمة الأبطال مش جاية"}
-                </Text>
-                {!search.trim() && heroStatus !== "loading" ? (
-                  <RetryButton
-                    label="إعادة المحاولة"
-                    onPress={() => void dispatch(fetchHeroes(null))}
-                  />
-                ) : null}
-              </View>
-            }
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={{ flex: 1, alignItems: "center", margin: 6 }}
-                onPress={() => {
-                  setHero(item);
-                  setHeroPicker(false);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={heroName(item)}
-              >
-                <ImageWithFallback
-                  uri={item.image_url}
-                  style={{ width: 56, height: 56, borderRadius: RADIUS.md }}
-                />
-                <HeroName
-                  hero={item}
-                  stacked
-                  numberOfLines={1}
-                  style={{
-                    color: theme.textSecondary,
-                    fontFamily: APP_FONT.regular,
-                    fontSize: TYPE.caption,
-                    lineHeight: 13,
-                    textAlign: "center",
-                    marginTop: 4,
-                  }}
-                  enStyle={{ fontSize: 9 }}
-                />
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      </Modal>
+      {/* بيكر البطل المشترك، بنفس فلاتر المسارات المستخدمة في شاشة الكاونتر */}
+      <HeroPickerModal
+        visible={heroPicker}
+        heroes={heroes}
+        selectedId={hero ? String(hero.id) : null}
+        onClose={() => setHeroPicker(false)}
+        onPick={(heroId) => {
+          const selectedHero = heroes.find((entry) => String(entry.id) === heroId);
+          if (selectedHero) setHero(selectedHero);
+        }}
+      />
 
       {/* بيكر المعدات — نفس شرائح شاشة المعدات */}
       {/* اختيار المعدات: شبكة المرجع المشتركة بدل النسخة اللي كانت هنا. */}
