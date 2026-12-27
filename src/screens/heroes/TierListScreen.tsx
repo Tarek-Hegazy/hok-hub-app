@@ -200,176 +200,176 @@ export default function TierListScreen() {
       onLayout={share.onContentLayout}
       style={{ flex: 1 }}
     >
-    <ScrollView
-      onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
-      contentContainerStyle={styles.container}
-      scrollEventThrottle={32}
-      onContentSizeChange={(_width, height) => setContentH(height)}
-      onScroll={(event) => {
-        const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-        const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 400;
-        if (nearBottom) {
-          setVisibleTiers((count) => (count < tiersWithHeroes.length ? count + 1 : count));
-        }
-      }}
-    >
-      <View style={styles.headRow}>
-        <Text style={styles.subtitle}>
-          ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.
-        </Text>
-        {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
-      </View>
-      {/* تابات المسارات الخمسة: كل تاب بياخد تيراته من مصدره. */}
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.laneTabsScroll}
-        contentContainerStyle={styles.laneTabs}
+        onLayout={(event) => setViewportH(event.nativeEvent.layout.height)}
+        contentContainerStyle={styles.container}
+        scrollEventThrottle={32}
+        onContentSizeChange={(_width, height) => setContentH(height)}
+        onScroll={(event) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 400;
+          if (nearBottom) {
+            setVisibleTiers((count) => (count < tiersWithHeroes.length ? count + 1 : count));
+          }
+        }}
       >
-        {LANE_TABS.map((tab) => {
-          const active = tab.key === laneKey;
+        <View style={styles.headRow}>
+          <Text style={styles.subtitle}>
+            ترتيب الأبطال حسب قوة الموسم الحالي، ويتحدث مع تحديث بيانات اللعبة.
+          </Text>
+          {lastUpdated ? <Text style={styles.lastUpdated}>آخر تحديث: {lastUpdated}</Text> : null}
+        </View>
+        {/* تابات المسارات الخمسة: كل تاب بياخد تيراته من مصدره. */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.laneTabsScroll}
+          contentContainerStyle={styles.laneTabs}
+        >
+          {LANE_TABS.map((tab) => {
+            const active = tab.key === laneKey;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  setLaneKey(tab.key);
+                  setVisibleTiers(1);
+                }}
+                style={[styles.laneTab, active && styles.laneTabActive]}
+              >
+                <Text style={[styles.laneTabText, active && styles.laneTabTextActive]}>
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+        {/* الفلترة بقت بوتوم شيت زي الأبطال والمعدات بالظبط: الدور والتيير،
+          والافتراضي «الكل» (طلب طارق 21 ديسمبر). */}
+        <View style={styles.filterRow}>
+          <View style={styles.filterCell}>
+            <CustomPicker
+              placeholder="الدور"
+              items={LANES.map((option) => ({
+                label: option,
+                value: option === "الكل" ? null : option,
+              }))}
+              selectedValue={lane === "الكل" ? null : lane}
+              onValueChange={(value) => setLane(value ?? "الكل")}
+              modalTitle="تصفية حسب الدور"
+              compact
+            />
+          </View>
+          <View style={styles.filterCell}>
+            <CustomPicker
+              placeholder="التيير"
+              items={[
+                { label: "الكل", value: null },
+                ...TIERS.map((tier) => ({ label: tier, value: tier as string | null })),
+              ]}
+              selectedValue={tierFilter}
+              onValueChange={(value) => setTierFilter(value)}
+              modalTitle="تصفية حسب التيير"
+              compact
+            />
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
+            onPress={() => setCompact((v) => !v)}
+            style={styles.viewToggle}
+          >
+            <Ionicons
+              name={compact ? "grid-outline" : "reorder-four-outline"}
+              size={18}
+              color={theme.primary}
+            />
+          </TouchableOpacity>
+        </View>
+        {heroes.length === 0 && heroesStatus === "failed" ? (
+          <LoadErrorState
+            message="تعذر تحميل الأبطال. جرّب تاني."
+            offline={isConnected === false}
+            onRetry={() => void dispatch(fetchHeroes(null))}
+          />
+        ) : null}
+        {/* الشاشة كانت بتفضل فاضية تحت الفلاتر لحد ما الـ١٣١ صورة تنزل.
+          السكلتون بيرسم نفس الصفوف بمقاساتها فمفيش قفزة عند الوصول. */}
+        {heroes.length === 0 && heroesStatus !== "failed" ? <TierListSkeleton /> : null}
+        {shownTiers.map(({ tier, list }) => {
           return (
-            <TouchableOpacity
-              key={tab.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => {
-                setLaneKey(tab.key);
-                setVisibleTiers(1);
-              }}
-              style={[styles.laneTab, active && styles.laneTabActive]}
-            >
-              <Text style={[styles.laneTabText, active && styles.laneTabTextActive]}>
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
+            <View key={tier} style={[styles.row, compact && styles.rowCompact]}>
+              <View
+                style={[
+                  styles.badge,
+                  compact && styles.badgeCompact,
+                  { backgroundColor: getTierColor(tier, theme) },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.badgeText,
+                    compact && styles.badgeTextCompact,
+                    { color: getTierTextColor(tier, theme) },
+                  ]}
+                >
+                  {tier}
+                </Text>
+              </View>
+              {compact ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.stripScroll}
+                  contentContainerStyle={styles.strip}
+                >
+                  {list.map((h) => (
+                    <TouchableOpacity
+                      key={h.id}
+                      style={styles.heroStrip}
+                      onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}
+                    >
+                      <ImageWithFallback
+                        uri={h.image_url}
+                        style={styles.imgStrip}
+                        contentFit="cover"
+                      />
+                      <HeroName
+                        hero={h}
+                        style={styles.nameStrip}
+                        enStyle={styles.nameEn}
+                        stacked
+                        numberOfLines={1}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              ) : (
+                <View style={styles.grid}>
+                  {list.map((h) => (
+                    <TouchableOpacity
+                      key={h.id}
+                      style={styles.hero}
+                      onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}
+                    >
+                      <ImageWithFallback uri={h.image_url} style={styles.img} contentFit="cover" />
+                      <HeroName
+                        hero={h}
+                        style={styles.name}
+                        enStyle={styles.nameEn}
+                        stacked
+                        numberOfLines={1}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
           );
         })}
       </ScrollView>
-      {/* الفلترة بقت بوتوم شيت زي الأبطال والمعدات بالظبط: الدور والتيير،
-          والافتراضي «الكل» (طلب طارق 21 ديسمبر). */}
-      <View style={styles.filterRow}>
-        <View style={styles.filterCell}>
-          <CustomPicker
-            placeholder="الدور"
-            items={LANES.map((option) => ({
-              label: option,
-              value: option === "الكل" ? null : option,
-            }))}
-            selectedValue={lane === "الكل" ? null : lane}
-            onValueChange={(value) => setLane(value ?? "الكل")}
-            modalTitle="تصفية حسب الدور"
-            compact
-          />
-        </View>
-        <View style={styles.filterCell}>
-          <CustomPicker
-            placeholder="التيير"
-            items={[
-              { label: "الكل", value: null },
-              ...TIERS.map((tier) => ({ label: tier, value: tier as string | null })),
-            ]}
-            selectedValue={tierFilter}
-            onValueChange={(value) => setTierFilter(value)}
-            modalTitle="تصفية حسب التيير"
-            compact
-          />
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={compact ? "عرض الأقسام" : "عرض صف واحد"}
-          onPress={() => setCompact((v) => !v)}
-          style={styles.viewToggle}
-        >
-          <Ionicons
-            name={compact ? "grid-outline" : "reorder-four-outline"}
-            size={18}
-            color={theme.primary}
-          />
-        </TouchableOpacity>
-      </View>
-      {heroes.length === 0 && heroesStatus === "failed" ? (
-        <LoadErrorState
-          message="تعذر تحميل الأبطال. جرّب تاني."
-          offline={isConnected === false}
-          onRetry={() => void dispatch(fetchHeroes(null))}
-        />
-      ) : null}
-      {/* الشاشة كانت بتفضل فاضية تحت الفلاتر لحد ما الـ١٣١ صورة تنزل.
-          السكلتون بيرسم نفس الصفوف بمقاساتها فمفيش قفزة عند الوصول. */}
-      {heroes.length === 0 && heroesStatus !== "failed" ? <TierListSkeleton /> : null}
-      {shownTiers.map(({ tier, list }) => {
-        return (
-          <View key={tier} style={[styles.row, compact && styles.rowCompact]}>
-            <View
-              style={[
-                styles.badge,
-                compact && styles.badgeCompact,
-                { backgroundColor: getTierColor(tier, theme) },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.badgeText,
-                  compact && styles.badgeTextCompact,
-                  { color: getTierTextColor(tier, theme) },
-                ]}
-              >
-                {tier}
-              </Text>
-            </View>
-            {compact ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.stripScroll}
-                contentContainerStyle={styles.strip}
-              >
-                {list.map((h) => (
-                  <TouchableOpacity
-                    key={h.id}
-                    style={styles.heroStrip}
-                    onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}
-                  >
-                    <ImageWithFallback
-                      uri={h.image_url}
-                      style={styles.imgStrip}
-                      contentFit="cover"
-                    />
-                    <HeroName
-                      hero={h}
-                      style={styles.nameStrip}
-                      enStyle={styles.nameEn}
-                      stacked
-                      numberOfLines={1}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : (
-              <View style={styles.grid}>
-                {list.map((h) => (
-                  <TouchableOpacity
-                    key={h.id}
-                    style={styles.hero}
-                    onPress={() => navigation.navigate("HeroDetail", { heroId: String(h.id) })}
-                  >
-                    <ImageWithFallback uri={h.image_url} style={styles.img} contentFit="cover" />
-                    <HeroName
-                      hero={h}
-                      style={styles.name}
-                      enStyle={styles.nameEn}
-                      stacked
-                      numberOfLines={1}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-          </View>
-        );
-      })}
-    </ScrollView>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
     </View>

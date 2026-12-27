@@ -20,7 +20,14 @@ import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
 import { LAST_UPDATE_NAME } from "../lib/releaseNotes";
-import { applyUpdateNow, getLastUpdateCheckAt, getOtaStatus, runUpdateCycle, subscribeOtaStatus, type OtaStatus } from "../lib/otaUpdate";
+import {
+  applyUpdateNow,
+  getLastUpdateCheckAt,
+  getOtaStatus,
+  runUpdateCycle,
+  subscribeOtaStatus,
+  type OtaStatus,
+} from "../lib/otaUpdate";
 
 // الإصدار بيتقرا من app.json نفسه بدل ما يتكتب هنا — النسخة دي كانت بتفضل
 // 1.0.1 بعد ما التطبيق بقى 1.0.2، وده بيخلي الشاشة تقول رقم غلط.

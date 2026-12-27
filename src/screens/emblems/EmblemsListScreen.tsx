@@ -138,76 +138,76 @@ export default function EmblemsListScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <FlatList
-        data={emblems}
-        numColumns={3}
-        columnWrapperStyle={{
-          justifyContent: "space-between",
-        }}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <EmblemCard emblem={item} onPress={() => setSelectedEmblem(item)} />
-        )}
-        contentContainerStyle={[styles.scrollContent]}
-        ListHeaderComponent={sectionHead("الشعارات", "اختر شعارًا لعرض تفاصيله")}
-        ListFooterComponent={
-          <View style={styles.arcanaSection}>
-            {sectionHead("أحجار الأركانا", "اختر الحجر لعرض تفاصيله")}
+        <FlatList
+          data={emblems}
+          numColumns={3}
+          columnWrapperStyle={{
+            justifyContent: "space-between",
+          }}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <EmblemCard emblem={item} onPress={() => setSelectedEmblem(item)} />
+          )}
+          contentContainerStyle={[styles.scrollContent]}
+          ListHeaderComponent={sectionHead("الشعارات", "اختر شعارًا لعرض تفاصيله")}
+          ListFooterComponent={
+            <View style={styles.arcanaSection}>
+              {sectionHead("أحجار الأركانا", "اختر الحجر لعرض تفاصيله")}
 
-            <View style={styles.tabsContainer}>
-              {(
-                [
-                  { key: "red", label: "أحمر", color: theme.error },
-                  { key: "blue", label: "أزرق", color: theme.info },
-                  { key: "green", label: "أخضر", color: theme.success },
-                ] as const
-              ).map((tab) => {
-                const active = selectedArcanaTab === tab.key;
-                return (
+              <View style={styles.tabsContainer}>
+                {(
+                  [
+                    { key: "red", label: "أحمر", color: theme.error },
+                    { key: "blue", label: "أزرق", color: theme.info },
+                    { key: "green", label: "أخضر", color: theme.success },
+                  ] as const
+                ).map((tab) => {
+                  const active = selectedArcanaTab === tab.key;
+                  return (
+                    <TouchableOpacity
+                      key={tab.key}
+                      // الخلفية زي التاب غير المفعّل. اللون بقى في الكلمة والنقطة،
+                      // والتاب المفعّل بيتميّز بحدود أتخن + نقطة مليانة (مش بخلفية ملوّنة).
+                      style={[styles.tabChip, active && { borderWidth: 2, borderColor: tab.color }]}
+                      onPress={() => setSelectedArcanaTab(tab.key)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <View
+                        style={[
+                          styles.tabDot,
+                          active
+                            ? { backgroundColor: tab.color, borderColor: tab.color }
+                            : { backgroundColor: "transparent", borderColor: tab.color },
+                        ]}
+                      />
+                      <Text style={[styles.tabText, { color: tab.color }]}>{tab.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={styles.itemsGrid}>
+                {currentArcana.map((item) => (
                   <TouchableOpacity
-                    key={tab.key}
-                    // الخلفية زي التاب غير المفعّل. اللون بقى في الكلمة والنقطة،
-                    // والتاب المفعّل بيتميّز بحدود أتخن + نقطة مليانة (مش بخلفية ملوّنة).
-                    style={[styles.tabChip, active && { borderWidth: 2, borderColor: tab.color }]}
-                    onPress={() => setSelectedArcanaTab(tab.key)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
+                    key={item.id}
+                    style={styles.itemCard}
+                    onPress={() => setSelectedArcana(item)}
                   >
-                    <View
-                      style={[
-                        styles.tabDot,
-                        active
-                          ? { backgroundColor: tab.color, borderColor: tab.color }
-                          : { backgroundColor: "transparent", borderColor: tab.color },
-                      ]}
+                    <ImageWithFallback
+                      uri={item.icon_url}
+                      style={[styles.itemImage, { borderColor: arcanaColor }]}
                     />
-                    <Text style={[styles.tabText, { color: tab.color }]}>{tab.label}</Text>
+
+                    <Text style={styles.itemName} numberOfLines={2}>
+                      {localizedText(item.name, "أركانا")}
+                    </Text>
                   </TouchableOpacity>
-                );
-              })}
+                ))}
+              </View>
             </View>
-
-            <View style={styles.itemsGrid}>
-              {currentArcana.map((item) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.itemCard}
-                  onPress={() => setSelectedArcana(item)}
-                >
-                  <ImageWithFallback
-                    uri={item.icon_url}
-                    style={[styles.itemImage, { borderColor: arcanaColor }]}
-                  />
-
-                  <Text style={styles.itemName} numberOfLines={2}>
-                    {localizedText(item.name, "أركانا")}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        }
-      />
+          }
+        />
       </View>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />

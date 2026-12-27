@@ -108,8 +108,7 @@ export default function EquipmentDetailScreen() {
       const size = contentSizeRef.current;
       const image = await captureView(contentRef, size.width, size.height, 2);
       const logicalHeight =
-        size.height ||
-        (image.height * (size.width || windowSize.width)) / (image.width || 1);
+        size.height || (image.height * (size.width || windowSize.width)) / (image.width || 1);
       shot = { ...image, label: "المعدة", logicalHeight };
       // قياس المجموعات التلاتة عشان كل واحدة تبقى كارت كامل في البوستر.
       const measure = (ref: React.RefObject<View>, key: string) =>
@@ -169,7 +168,9 @@ export default function EquipmentDetailScreen() {
         };
         const rest = (["c", "d"] as const)
           .map((key) => metrics[key])
-          .filter((value): value is { top: number; height: number } => Boolean(value && value.height > 80))
+          .filter((value): value is { top: number; height: number } =>
+            Boolean(value && value.height > 80),
+          )
           .map((value) => ({ captureIndex: 0, offset: value.top, height: value.height }));
         return [merged, ...rest];
       })(),
@@ -236,7 +237,9 @@ export default function EquipmentDetailScreen() {
         <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
           <View ref={groupARef} collapsable={false}>
             {seasonal ? <SeasonalItemHeader {...item} /> : null}
-            {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
+            {seasonal ? null : (
+              <EquipmentAttributes attributes={item.attributes} cost={item.cost} />
+            )}
             <EquipmentTags tags={item.tags} category={item.category} />
             {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
               في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
@@ -257,7 +260,10 @@ export default function EquipmentDetailScreen() {
           <View ref={groupDRef} collapsable={false}>
             {/* --- 2. إضافة المكون الجديد هنا --- */}
             <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
-            <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
+            <EquipmentCounteredBy
+              counteredBy={item.countered_by}
+              counterNotes={item.counter_notes}
+            />
           </View>
         </View>
       </ScrollView>

@@ -213,142 +213,142 @@ export default function HeroRankingScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* العنوان موجود أصلاً في هيدر الراوت (StackNavigator: title «ترتيب الأبطال»)،
+        <ScrollView contentContainerStyle={styles.content}>
+          {/* العنوان موجود أصلاً في هيدر الراوت (StackNavigator: title «ترتيب الأبطال»)،
             فكتير كان بيظهر مرتين فوق بعض. بنسيب السطر التوضيحي بس. */}
-        <View style={styles.heading}>
-          <Text style={styles.subtitle}>تصويت المجتمع لأفضل الأبطال في كل دور</Text>
-        </View>
-        {loading ? (
-          <ActivityIndicator color={theme.primary} size="large" style={styles.loader} />
-        ) : null}
-        {!loading && error ? (
-          isConnected === false ? (
-            <NoInternetState />
-          ) : (
-            <Text style={styles.message}>{error}</Text>
-          )
-        ) : null}
-        {!loading && !error && !hasNoVotes && overallWinner ? (
-          <View style={styles.overallCard}>
-            <Ionicons name="trophy" size={30} color={theme.primary} />
-            <Text style={styles.overallLabel}>أفضل بطل على الإطلاق</Text>
-            <ImageWithFallback
-              uri={getHeroImage(overallWinner)}
-              style={styles.overallAvatar}
-              contentFit="cover"
-            />
-            <Text style={styles.overallName}>{getName(overallWinner)}</Text>
-            <Text style={styles.voteCount}>{formatNumber(overallVoteCount)} صوت</Text>
+          <View style={styles.heading}>
+            <Text style={styles.subtitle}>تصويت المجتمع لأفضل الأبطال في كل دور</Text>
           </View>
-        ) : null}
-        {!loading && !error && hasNoVotes ? (
-          <Text style={styles.message}>
-            لا توجد أصوات مسجلة بعد — ابدأ بالتصويت لأبطالك المفضلين!
-          </Text>
-        ) : null}
-        {!loading && !error
-          ? HERO_VOTE_ROLES.map((role) => {
-              const rows = rankedByRole[role.key] ?? [];
-              const top = rows[0];
-              const expanded = expandedRole === role.key;
-              return (
-                <View key={role.key} style={styles.section}>
-                  <TouchableOpacity
-                    style={styles.sectionHeader}
-                    activeOpacity={0.8}
-                    onPress={() => setExpandedRole(expanded ? null : role.key)}
-                  >
-                    <View style={styles.sectionHeaderText}>
-                      <Text style={styles.sectionTitle}>{role.title}</Text>
-                      {top ? (
-                        <Text numberOfLines={1} style={styles.topHeroText}>
-                          {getName(top)} ·{" "}
-                          {formatNumber(
-                            Number(
-                              top.votes_count ??
-                                top.total_votes ??
-                                top.vote_count ??
-                                top.votes ??
-                                0,
-                            ),
-                          )}{" "}
-                          صوت
-                        </Text>
-                      ) : (
-                        <Text style={styles.topHeroText}>لا يوجد حتى الآن</Text>
-                      )}
-                    </View>
-                    {top ? (
-                      <ImageWithFallback
-                        uri={getHeroImage(top)}
-                        style={styles.rankAvatar}
-                        contentFit="cover"
-                      />
-                    ) : null}
-                    <Ionicons
-                      name={expanded ? "chevron-up" : "chevron-down"}
-                      size={20}
-                      color={theme.primary}
-                    />
-                  </TouchableOpacity>
-                  {expanded ? (
-                    rows.length ? (
-                      rows.map((row, index) => (
-                        <View key={`${role.key}-${row.hero_id}`} style={styles.rankRow}>
-                          <Text style={styles.rankNumber}>{index + 1}</Text>
-                          <ImageWithFallback
-                            uri={getHeroImage(row)}
-                            style={styles.rankAvatar}
-                            contentFit="cover"
-                          />
-                          <Text numberOfLines={1} style={styles.heroName}>
-                            {getName(row)}
-                          </Text>
-                          <Text style={styles.voteCount}>
+          {loading ? (
+            <ActivityIndicator color={theme.primary} size="large" style={styles.loader} />
+          ) : null}
+          {!loading && error ? (
+            isConnected === false ? (
+              <NoInternetState />
+            ) : (
+              <Text style={styles.message}>{error}</Text>
+            )
+          ) : null}
+          {!loading && !error && !hasNoVotes && overallWinner ? (
+            <View style={styles.overallCard}>
+              <Ionicons name="trophy" size={30} color={theme.primary} />
+              <Text style={styles.overallLabel}>أفضل بطل على الإطلاق</Text>
+              <ImageWithFallback
+                uri={getHeroImage(overallWinner)}
+                style={styles.overallAvatar}
+                contentFit="cover"
+              />
+              <Text style={styles.overallName}>{getName(overallWinner)}</Text>
+              <Text style={styles.voteCount}>{formatNumber(overallVoteCount)} صوت</Text>
+            </View>
+          ) : null}
+          {!loading && !error && hasNoVotes ? (
+            <Text style={styles.message}>
+              لا توجد أصوات مسجلة بعد — ابدأ بالتصويت لأبطالك المفضلين!
+            </Text>
+          ) : null}
+          {!loading && !error
+            ? HERO_VOTE_ROLES.map((role) => {
+                const rows = rankedByRole[role.key] ?? [];
+                const top = rows[0];
+                const expanded = expandedRole === role.key;
+                return (
+                  <View key={role.key} style={styles.section}>
+                    <TouchableOpacity
+                      style={styles.sectionHeader}
+                      activeOpacity={0.8}
+                      onPress={() => setExpandedRole(expanded ? null : role.key)}
+                    >
+                      <View style={styles.sectionHeaderText}>
+                        <Text style={styles.sectionTitle}>{role.title}</Text>
+                        {top ? (
+                          <Text numberOfLines={1} style={styles.topHeroText}>
+                            {getName(top)} ·{" "}
                             {formatNumber(
                               Number(
-                                row.votes_count ??
-                                  row.total_votes ??
-                                  row.vote_count ??
-                                  row.votes ??
+                                top.votes_count ??
+                                  top.total_votes ??
+                                  top.vote_count ??
+                                  top.votes ??
                                   0,
                               ),
                             )}{" "}
                             صوت
                           </Text>
-                        </View>
-                      ))
-                    ) : (
-                      <Text style={styles.empty}>
-                        لا يوجد حتى الآن — كن أول من يصوّت في هذا الدور.
-                      </Text>
-                    )
-                  ) : null}
-                </View>
-              );
-            })
-          : null}
-        {/* الزائر مش قادر يصوّت (التصويت مربوط بالحساب)، فبدل ما الزرار يقول
+                        ) : (
+                          <Text style={styles.topHeroText}>لا يوجد حتى الآن</Text>
+                        )}
+                      </View>
+                      {top ? (
+                        <ImageWithFallback
+                          uri={getHeroImage(top)}
+                          style={styles.rankAvatar}
+                          contentFit="cover"
+                        />
+                      ) : null}
+                      <Ionicons
+                        name={expanded ? "chevron-up" : "chevron-down"}
+                        size={20}
+                        color={theme.primary}
+                      />
+                    </TouchableOpacity>
+                    {expanded ? (
+                      rows.length ? (
+                        rows.map((row, index) => (
+                          <View key={`${role.key}-${row.hero_id}`} style={styles.rankRow}>
+                            <Text style={styles.rankNumber}>{index + 1}</Text>
+                            <ImageWithFallback
+                              uri={getHeroImage(row)}
+                              style={styles.rankAvatar}
+                              contentFit="cover"
+                            />
+                            <Text numberOfLines={1} style={styles.heroName}>
+                              {getName(row)}
+                            </Text>
+                            <Text style={styles.voteCount}>
+                              {formatNumber(
+                                Number(
+                                  row.votes_count ??
+                                    row.total_votes ??
+                                    row.vote_count ??
+                                    row.votes ??
+                                    0,
+                                ),
+                              )}{" "}
+                              صوت
+                            </Text>
+                          </View>
+                        ))
+                      ) : (
+                        <Text style={styles.empty}>
+                          لا يوجد حتى الآن — كن أول من يصوّت في هذا الدور.
+                        </Text>
+                      )
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
+          {/* الزائر مش قادر يصوّت (التصويت مربوط بالحساب)، فبدل ما الزرار يقول
             «صوّت الآن» ويوديه شاشة مش هيعرف يصوّت فيها، بنقوله الحقيقة. */}
-        {session ? (
-          <TouchableOpacity
-            style={styles.voteNow}
-            onPress={() => navigation.navigate("HeroesList")}
-          >
-            <Ionicons name="heart" size={20} color={theme.onPrimaryFill} />
-            <Text style={styles.voteNowText}>صوّت الآن</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={styles.voteNow}
-            onPress={() => navigation.navigate("Auth" as never)}
-          >
-            <Ionicons name="log-in-outline" size={20} color={theme.onPrimaryFill} />
-            <Text style={styles.voteNowText}>سجّل دخول عشان تصوّت</Text>
-          </TouchableOpacity>
-        )}
-      </ScrollView>
+          {session ? (
+            <TouchableOpacity
+              style={styles.voteNow}
+              onPress={() => navigation.navigate("HeroesList")}
+            >
+              <Ionicons name="heart" size={20} color={theme.onPrimaryFill} />
+              <Text style={styles.voteNowText}>صوّت الآن</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.voteNow}
+              onPress={() => navigation.navigate("Auth" as never)}
+            >
+              <Ionicons name="log-in-outline" size={20} color={theme.onPrimaryFill} />
+              <Text style={styles.voteNowText}>سجّل دخول عشان تصوّت</Text>
+            </TouchableOpacity>
+          )}
+        </ScrollView>
       </View>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />

@@ -330,9 +330,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
   const posterWidth =
-    columns.length * PANEL_WIDTH +
-    POSTER_PAD * 2 +
-    GRID_GAP * Math.max(0, columns.length - 1);
+    columns.length * PANEL_WIDTH + POSTER_PAD * 2 + GRID_GAP * Math.max(0, columns.length - 1);
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
   // بوستر بعمود واحد (زي شاشة المعدة) أضيق من إن الهيدر ياخد اسم العنصر
   // وبلوك التحميل جنب بعض: بنصغّر الهيدر عشان مايحصلش تراكب.
@@ -491,7 +489,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
                     return (
                       <View
                         key={panel.key}
-                        style={[styles.panel, { width: panel.panelWidth, height: panel.cellHeight }]}
+                        style={[
+                          styles.panel,
+                          { width: panel.panelWidth, height: panel.cellHeight },
+                        ]}
                       >
                         {/* إطار الكارت = طول محتواه بالظبط: مفيش صندوق فاضي تحته. */}
                         <View style={{ height: panel.cellHeight, overflow: "hidden" }}>
@@ -511,7 +512,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 </View>
               ))}
             </View>
-
           </View>
         </View>
       ) : null}
@@ -671,7 +671,12 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       flexWrap: "wrap",
       gap: SPACING.sm,
     },
-    headItem: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm, flexShrink: 1 },
+    headItem: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: SPACING.sm,
+      flexShrink: 1,
+    },
     headCta: { alignItems: "flex-start", gap: 2, flexShrink: 0 },
     posterHeadText: { alignItems: "flex-end" },
     posterBrand: {

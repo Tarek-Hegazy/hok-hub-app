@@ -323,7 +323,7 @@ export default function HeroDetailScreen() {
       if (metrics.counters) {
         const captureIndex = indexByTab["matchups"];
         const bottom = metrics.counters.top + metrics.counters.height;
-        const inner = (captureIndex !== undefined ? shots[captureIndex]?.innerBreaks ?? [] : [])
+        const inner = (captureIndex !== undefined ? (shots[captureIndex]?.innerBreaks ?? []) : [])
           .filter((value) => value > metrics.counters.top + 60 && value < bottom - 60)
           .sort((a, b) => a - b);
         // نقط القطع لازم تبقى متباعدة: الحدود اللي جوه بعضها بتعمل كروت

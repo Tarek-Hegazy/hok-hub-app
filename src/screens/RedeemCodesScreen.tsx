@@ -33,7 +33,11 @@ export default function RedeemCodesScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 15, paddingTop: SPACING.sm, paddingBottom: 40 }}
+          contentContainerStyle={{
+            paddingHorizontal: 15,
+            paddingTop: SPACING.sm,
+            paddingBottom: 40,
+          }}
         >
           <RedeemCodesSection />
         </ScrollView>

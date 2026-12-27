@@ -122,48 +122,50 @@ export default function SpellsListScreen() {
         onLayout={share.onContentLayout}
         style={styles.shareHost}
       >
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          // ٨ بالظبط زي فراغ «عن التطبيق» تحت الهيدر.
-          { paddingTop: SPACING.sm, paddingBottom: bottomPadding },
-        ]}
-      >
-        {status === "failed" ? (
-          <Text style={styles.refreshMessage}>تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.</Text>
-        ) : null}
-        {groupedSpells.map((group) => (
-          <View key={group.key} style={styles.group}>
-            <View style={styles.groupHead}>
-              <Text style={styles.groupTitle}>{group.label}</Text>
-              <View style={styles.groupLine} />
-              <Text style={styles.groupCount}>{group.items.length}</Text>
-            </View>
-            {group.items.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                activeOpacity={0.85}
-                style={styles.spellRow}
-                onPress={() => setSelectedItem(item)}
-                accessibilityRole="button"
-                accessibilityLabel={item.name?.ar || item.name?.en || "تعويذة"}
-              >
-                {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            // ٨ بالظبط زي فراغ «عن التطبيق» تحت الهيدر.
+            { paddingTop: SPACING.sm, paddingBottom: bottomPadding },
+          ]}
+        >
+          {status === "failed" ? (
+            <Text style={styles.refreshMessage}>
+              تعذر تحديث القائمة. يتم عرض التعويذات المحفوظة.
+            </Text>
+          ) : null}
+          {groupedSpells.map((group) => (
+            <View key={group.key} style={styles.group}>
+              <View style={styles.groupHead}>
+                <Text style={styles.groupTitle}>{group.label}</Text>
+                <View style={styles.groupLine} />
+                <Text style={styles.groupCount}>{group.items.length}</Text>
+              </View>
+              {group.items.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  activeOpacity={0.85}
+                  style={styles.spellRow}
+                  onPress={() => setSelectedItem(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.name?.ar || item.name?.en || "تعويذة"}
+                >
+                  {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
                     اليمين، فالنص على اليمين والصورة على الشمال (عكس اللي كان). */}
-                <View style={styles.spellInfo}>
-                  <Text style={styles.spellName} numberOfLines={1}>
-                    {item.name?.ar || item.name?.en || "تعويذة"}
-                  </Text>
-                  <Text style={styles.spellDescription} numberOfLines={1}>
-                    {item.summary?.ar || item.summary?.en || ""}
-                  </Text>
-                </View>
-                <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
-              </TouchableOpacity>
-            ))}
-          </View>
-        ))}
-      </ScrollView>
+                  <View style={styles.spellInfo}>
+                    <Text style={styles.spellName} numberOfLines={1}>
+                      {item.name?.ar || item.name?.en || "تعويذة"}
+                    </Text>
+                    <Text style={styles.spellDescription} numberOfLines={1}>
+                      {item.summary?.ar || item.summary?.en || ""}
+                    </Text>
+                  </View>
+                  <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ))}
+        </ScrollView>
       </View>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
