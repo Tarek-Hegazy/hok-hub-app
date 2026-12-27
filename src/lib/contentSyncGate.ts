@@ -19,6 +19,17 @@ import { getItem, setItem } from "./offlineStore";
 const SYNC_DATE_KEY = "hok-cache:content-sync-date:v1";
 const MANUAL_DATE_KEY = "hok-cache:content-manual-refresh-date:v1";
 
+/**
+ * مفتاح الميزة (feature flag).
+ *
+ * false = السلوك الحالي زي ما هو: فحص نسخة المحتوى مع كل فتحة، فأي تعديل من
+ * اللوحة يظهر فورًا. true = بوابة السحب اليومية (مرة واحدة في اليوم) + زرار
+ * «تحديث المحتوى» في الإعدادات.
+ *
+ * عشان تشغّلها: غيّر السطر ده لـtrue وابعت أوتا.
+ */
+export const CONTENT_DAILY_SYNC_ENABLED = false;
+
 /** تاريخ محلي بصيغة yyyy-mm-dd (مش UTC، عشان نص الليل يبقى بتوقيت الجهاز). */
 export function localDateKey(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -42,6 +53,8 @@ export async function syncedToday(): Promise<boolean> {
 
 /** هل نتخطى طلبات المحتوى في الفتحة دي؟ */
 export async function shouldSkipContentSync(): Promise<boolean> {
+  // الميزة مقفولة: مفيش أي تخطي، السلوك القديم بالحرف.
+  if (!CONTENT_DAILY_SYNC_ENABLED) return false;
   if (forcedOnce) return false;
   return syncedToday();
 }
@@ -54,6 +67,7 @@ export async function markContentSynced(): Promise<void> {
 
 /** هل الزرار اليدوي مسموح النهاردة؟ (مرة واحدة في اليوم) */
 export async function canManualRefreshToday(): Promise<boolean> {
+  if (!CONTENT_DAILY_SYNC_ENABLED) return false;
   const stored = await getItem<string>(MANUAL_DATE_KEY);
   return !(typeof stored === "string" && stored === localDateKey());
 }

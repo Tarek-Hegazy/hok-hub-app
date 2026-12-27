@@ -28,6 +28,7 @@ import { fetchEmblems } from "../../store/slices/emblemsSlice";
 import { fetchTalents } from "../../store/slices/talentsSlice";
 import { fetchCarousel } from "../../store/slices/carouselSlice";
 import {
+  CONTENT_DAILY_SYNC_ENABLED,
   canManualRefreshToday,
   forceContentSyncOnce,
   markManualRefresh,
@@ -303,14 +304,16 @@ export default function AccountSettingsScreen() {
             )}
           </SectionCard>
 
-          <SectionCard title="المحتوى">
-            <ActionRow
-              icon="refresh-outline"
-              label="تحديث المحتوى"
-              hint="مرة واحدة في اليوم"
-              onPress={() => void handleManualRefresh()}
-            />
-          </SectionCard>
+          {CONTENT_DAILY_SYNC_ENABLED ? (
+            <SectionCard title="المحتوى">
+              <ActionRow
+                icon="refresh-outline"
+                label="تحديث المحتوى"
+                hint="مرة واحدة في اليوم"
+                onPress={() => void handleManualRefresh()}
+              />
+            </SectionCard>
+          ) : null}
 
           <SectionCard title="الخصوصية">
             <ActionRow
