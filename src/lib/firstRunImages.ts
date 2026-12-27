@@ -36,7 +36,13 @@ function entriesFor(section: ImageSection): Entry[] {
       data?: AnyRow[];
       details?: Record<
         string,
-        { updated_at?: string | null; skills?: { image_url?: string | null }[] }
+        {
+          updated_at?: string | null;
+          // أيقونة المهارة في الداتا اسمها skillIcon (روابط Camp)، ومفيش حقل
+          // اسمه image_url — القراءة منه كانت بترجّع صفر صور، فمهارات الأبطال
+          // ماكانتش بتتحفظ أصلًا وأوفلاين كانت بتطلع من غير أيقونات (٢٧ ديسمبر).
+          skills?: { image_url?: string | null; skillIcon?: string | null }[];
+        }
       >;
     };
     equipment?: { data?: AnyRow[] };
@@ -71,7 +77,7 @@ function entriesFor(section: ImageSection): Entry[] {
       const details = state.heroes?.details ?? {};
       for (const detail of Object.values(details)) {
         for (const skill of detail?.skills ?? []) {
-          push(skill.image_url, detail?.updated_at ?? null);
+          push(skill.skillIcon ?? skill.image_url, detail?.updated_at ?? null);
         }
       }
       break;
