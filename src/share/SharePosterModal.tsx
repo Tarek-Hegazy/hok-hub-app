@@ -498,7 +498,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
                     <Image
                       source={{ uri: data.imageUri }}
                       style={[styles.headImage, { width: 64 * headScale, height: 64 * headScale }]}
-                      resizeMode="contain"
+                      // cover: صورة البطل الطولية كانت بتطلع بشرايط سودة جوه الإطار
+                      // المربع. القص من فوق وتحت مش من الجنب، والوش في النص العلوي.
+                      resizeMode="cover"
                     />
                   ) : (
                     <AppLogo size={Math.round(40 * headScale)} />
