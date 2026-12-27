@@ -157,13 +157,17 @@ export default function AdminCarouselScreen() {
       Toast.show({ type: "error", text1: "أولوية غير صحيحة", text2: "اكتب رقم صحيح من 0 لـ999." });
       return;
     }
-    if (!draft.title?.trim() || !draft.image_url?.trim()) {
-      Toast.show({ type: "error", text1: "ناقص بيانات", text2: "العنوان والصورة مطلوبين." });
+    // العنوان بقى اختياري (طلب طارق ٢٧ ديسمبر): كتير من الصور بيبقى فيها الكلام
+    // محروق أصلًا، ومافيش لازمة يتكتب تاني فوقها. الصورة لوحدها هي الإجبارية.
+    if (!draft.image_url?.trim()) {
+      Toast.show({ type: "error", text1: "ناقص بيانات", text2: "الصورة مطلوبة." });
       return;
     }
     setSaving(true);
     const payload = {
-      title: draft.title?.trim(),
+      // العمود في الداتابيز NOT NULL، فالفاضي بيتخزن نص فاضي مش null —
+      // والكارت بيعتبر النص الفاضي «مفيش عنوان» فمايرسمش بلوك العنوان.
+      title: draft.title?.trim() ?? "",
       subtitle: draft.subtitle?.trim() || null,
       image_url: draft.image_url?.trim(),
       action_type: draft.action_type ?? "none",
@@ -241,7 +245,7 @@ export default function AdminCarouselScreen() {
           </View>
           <Text style={styles.hint}>دي الشريحة زي ما هتظهر في الرئيسية بالظبط.</Text>
 
-          <Text style={styles.label}>العنوان</Text>
+          <Text style={styles.label}>العنوان (اختياري)</Text>
           <TextInput
             value={draft.title ?? ""}
             onChangeText={(value) => setDraft({ ...draft, title: value })}
