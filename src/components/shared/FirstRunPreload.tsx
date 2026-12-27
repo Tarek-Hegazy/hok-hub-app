@@ -36,6 +36,12 @@ import { fetchSpells } from "../../store/slices/spellsSlice";
 import { fetchEmblems } from "../../store/slices/emblemsSlice";
 import { fetchTalents } from "../../store/slices/talentsSlice";
 import { prefetchHeroDetails } from "../../store/slices/heroesSlice";
+import { fetchRanks } from "../../store/slices/ranksSlice";
+import { fetchRecipeComponents } from "../../store/slices/recipeComponentsSlice";
+import { fetchHomeSections } from "../../services/homeSections";
+import { fetchUiStrings } from "../../services/uiStrings";
+import { fetchFreeBlocks } from "../../services/freeScreen";
+import { fetchAllAppSettings } from "../../services/appSettings";
 import { prefetchImageSection } from "../../lib/firstRunImages";
 
 /** المفتاح اللي معناه «التحميل الأول خلص بالكامل». */
@@ -215,6 +221,26 @@ const PRELOAD_STEPS: PreloadStep[] = [
     id: "events",
     label: "الأحداث",
     run: async (dispatch) => void (await dispatch(fetchActiveEvents()).unwrap()),
+  },
+  {
+    // إعدادات ونصوص وأقسام وأركانا الصور: محتواها ثابت ومابتتغيرش لحظيًا،
+    // فبتتسحب مرة واحدة في أول فتحة عشان مفيش شاشة تطلع فاضية أوفلاين.
+    id: "config",
+    label: "الإعدادات والنصوص",
+    run: async (dispatch) => {
+      await Promise.all([
+        fetchHomeSections().catch(() => undefined),
+        fetchUiStrings().catch(() => undefined),
+        fetchFreeBlocks().catch(() => undefined),
+        fetchAllAppSettings().catch(() => undefined),
+        dispatch(fetchRecipeComponents(null))
+          .unwrap()
+          .catch(() => undefined),
+        dispatch(fetchRanks(null))
+          .unwrap()
+          .catch(() => undefined),
+      ]);
+    },
   },
   {
     id: "images:profile",
