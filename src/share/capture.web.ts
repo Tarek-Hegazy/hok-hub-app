@@ -166,7 +166,18 @@ export async function captureView(
   // الليّاوت: الزيادة دي بتغطي عنصر طالع بره صندوقه (زي دايرة «مناسبة لـ»)،
   // وأي رقم أكبر من كده معناه قياس غلط وبيعمل فراغ في آخر الصورة.
   const drawn = paintedBottom(node);
-  const measuredHeight = Math.max(layoutHeight, Math.min(drawn + 16, layoutHeight + 64));
+  // لو المحتوى جوه ScrollView أطول من الصندوق (شاشة ملفوفة في View بارتفاع
+  // الشاشة)، لازم نسيب الكابتشر يطول لآخر المحتوى بدل ما نقطعه عند الصندوق.
+  let scrollContentHeight = 0;
+  const scrollNodes = node.querySelectorAll<HTMLElement>("*");
+  for (let index = 0; index < scrollNodes.length; index += 1) {
+    const candidate = scrollNodes[index];
+    if (candidate.scrollHeight > candidate.clientHeight + 32) {
+      scrollContentHeight = Math.max(scrollContentHeight, candidate.scrollHeight);
+    }
+  }
+  const contentCap = Math.max(layoutHeight + 64, scrollContentHeight + 8);
+  const measuredHeight = Math.max(layoutHeight, Math.min(drawn + 16, contentCap));
   if (!measuredWidth || !measuredHeight) {
     console.error("[share] capture: no size", { width, height, measuredWidth, measuredHeight });
     throw new Error("capture-no-size");
