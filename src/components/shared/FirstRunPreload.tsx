@@ -42,6 +42,7 @@ import { fetchHomeSections } from "../../services/homeSections";
 import { fetchUiStrings } from "../../services/uiStrings";
 import { fetchFreeBlocks } from "../../services/freeScreen";
 import { fetchAllAppSettings } from "../../services/appSettings";
+import { refreshAccountTypeStyles } from "../../services/accountTypeStyles";
 import { prefetchImageSection } from "../../lib/firstRunImages";
 
 /** المفتاح اللي معناه «التحميل الأول خلص بالكامل». */
@@ -233,6 +234,7 @@ const PRELOAD_STEPS: PreloadStep[] = [
         fetchUiStrings().catch(() => undefined),
         fetchFreeBlocks().catch(() => undefined),
         fetchAllAppSettings().catch(() => undefined),
+        refreshAccountTypeStyles().catch(() => undefined),
         dispatch(fetchRecipeComponents(null))
           .unwrap()
           .catch(() => undefined),
