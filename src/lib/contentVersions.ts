@@ -15,6 +15,7 @@
 
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
+import { markContentSynced, shouldSkipContentSync } from "./contentSyncGate";
 
 export interface TableVersion {
   /** بيزيد مع أي INSERT/UPDATE/DELETE على الجدول. */
@@ -30,6 +31,14 @@ const MANIFEST_TTL_MS = 2 * 60 * 1000;
 
 let snapshot: { at: number; map: ContentManifest | null } | null = null;
 let inflight: Promise<ContentManifest | null> | null = null;
+
+/** نسخة المانيفست المحفوظة على الجهاز — بتُستخدم في الأيام المقفولة (بوابة اليوم). */
+const MANIFEST_CACHE_KEY = "hok-cache:content-manifest:v1";
+
+async function readCachedManifest(): Promise<ContentManifest | null> {
+  const cached = await readCache<ContentManifest>(MANIFEST_CACHE_KEY);
+  return cached && typeof cached === "object" ? cached : null;
+}
 
 async function fetchManifest(): Promise<ContentManifest | null> {
   const { data, error } = await supabase
@@ -51,15 +60,28 @@ async function fetchManifest(): Promise<ContentManifest | null> {
  * بتشارك نفس الطلب الجاري. لو الشبكة فشلت بترجّع آخر نسخة معروفة أو null —
  * يعني «مش عارفين»، مش «مفيش تغيير».
  */
-export function getContentManifest(force = false): Promise<ContentManifest | null> {
+export async function getContentManifest(force = false): Promise<ContentManifest | null> {
   const now = Date.now();
   if (!force && snapshot && now - snapshot.at < MANIFEST_TTL_MS) {
-    return Promise.resolve(snapshot.map);
+    return snapshot.map;
+  }
+  // بوابة اليوم: لو المحتوى اتسحب النهاردة، بنرد من النسخة المحفوظة على الجهاز
+  // من غير أي طلب شبكة. أول فتحة بعد نص الليل (أو تحديث يدوي) بتعدّي عادي.
+  if (!force && (await shouldSkipContentSync())) {
+    const cached = await readCachedManifest();
+    if (cached) {
+      snapshot = { at: Date.now(), map: cached };
+      return cached;
+    }
   }
   if (inflight) return inflight;
   inflight = fetchManifest()
     .then((map) => {
       snapshot = { at: Date.now(), map };
+      if (map) {
+        void saveCache(MANIFEST_CACHE_KEY, map);
+        void markContentSynced();
+      }
       return map;
     })
     .catch(() => snapshot?.map ?? null)

@@ -12,6 +12,8 @@
 export type HeroFreshnessFields =
   | {
       updated_at?: unknown;
+      /** نسخة أساسية من الـprefetch (من غير skins/wallpapers/patch_history). */
+      detail_core?: unknown;
     }
   | null
   | undefined;
@@ -33,6 +35,9 @@ export function isHeroDetailStale(
 ): boolean {
   // مفيش نسخة مخزنة أصلاً: لازم نجيبها.
   if (!detail) return true;
+  // نسخة أساسية من الـprefetch: ماعلاش skins/wallpapers/patch_history،
+  // فشاشة البطل بتجيب الصف الكامل مرة واحدة عند الفتح.
+  if ((detail as { detail_core?: unknown }).detail_core) return true;
   const detailStamp = stampOf(detail);
   const listStamp = stampOf(listHero);
   // نسخة من غير بصمة: بنعتبرها قديمة مهما كانت.

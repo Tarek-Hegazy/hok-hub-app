@@ -166,6 +166,58 @@ export const HERO_LIST_COLUMNS = [
   "hero_tags",
 ].join(",");
 
+/**
+ * أعمدة تفاصيل البطل اللي الشاشات محتاجاها في الـprefetch.
+ *
+ * مابناخدش skins/hero_skins/wallpapers/patch_history هنا: دول أعمدة ضخمة
+ * (حوالى ٣.٧ ميجا من الـ٤ اللي بيتحملوا) وبيستخدموا في شاشة البطل بس،
+ * فبيتجابوا وقت فتح الشاشة (fetchHeroDetail بـselect *) ويتخزنوا في كاشها.
+ * الصفوف اللي بتتخزن بالطريقة دي بتتعلم بـdetail_core عشان شاشة البطل تعرف
+ * إنها ناقصة وتجيب الصف الكامل أول ما تفتح.
+ */
+export const HERO_DETAIL_COLUMNS = [
+  "id",
+  "created_at",
+  "updated_at",
+  "name",
+  "role",
+  "lane",
+  "image_url",
+  "full_image_url",
+  "image_webp_url",
+  "full_image_webp_url",
+  "description",
+  "playstyleGuide",
+  "skills",
+  "combo",
+  "builds",
+  "goodAgainstHeroIds",
+  "weakAgainstHeroIds",
+  "guideVideos",
+  "heartsCount",
+  "hero_title",
+  "hero_story",
+  "difficulty",
+  "hero_tags",
+  "strengths",
+  "weaknesses",
+  "partnerHeroIds",
+  "recommended_arcana",
+  "playstyle_tips",
+  "pick_when",
+  "avoid_when",
+  "power_spikes",
+  "common_mistakes",
+  "tier",
+  "stats",
+  "arabic_comments",
+  "tier_locked",
+  "tier_locked_at",
+  "base_stats",
+  "matchupReasons",
+  "pick_rate",
+].join(",");
+
 // Supabase JSON columns and older cached/API payloads can arrive as JSON text.
 function parseJson(value: unknown): unknown {
   if (typeof value !== "string") return value;
@@ -274,9 +326,17 @@ export const prefetchHeroDetails = createAsyncThunk(
   "heroes/prefetchHeroDetails",
   async (ids: string[]) => {
     if (ids.length === 0) return [] as Hero[];
-    const { data, error } = await supabase.from("heroes").select("*").in("id", ids);
+    const { data, error } = await supabase
+      .from("heroes")
+      .select(HERO_DETAIL_COLUMNS)
+      .in("id", ids);
     if (error) throw new Error(error.message);
-    const heroes = (data ?? []).map(normalizeHero).filter((hero): hero is Hero => hero !== null);
+    const heroes = (data ?? [])
+      .map(normalizeHero)
+      .filter((hero): hero is Hero => hero !== null)
+      // علامة إن الصف ده نسخة "أساسية" من غير skins/wallpapers/patch_history،
+      // فشاشة البطل تجيب الصف الكامل أول ما تفتح.
+      .map((hero) => ({ ...hero, detail_core: true }) as Hero);
     const overrides = await fetchHeroOverrides();
     return heroes.map((hero) => applyHeroOverrides(hero, overrides?.[String(hero.id)]));
   },

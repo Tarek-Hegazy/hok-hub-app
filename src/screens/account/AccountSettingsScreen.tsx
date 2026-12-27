@@ -21,6 +21,17 @@ import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT, SCREEN_TOP_GAP } from "../../t
 import { RootState, AppDispatch } from "../../store/store";
 import { fetchProfile } from "../../store/slices/profileSlice";
 import { fetchRanks } from "../../store/slices/ranksSlice";
+import { fetchHeroes } from "../../store/slices/heroesSlice";
+import { fetchEquipment } from "../../store/slices/equipmentSlice";
+import { fetchSpells } from "../../store/slices/spellsSlice";
+import { fetchEmblems } from "../../store/slices/emblemsSlice";
+import { fetchTalents } from "../../store/slices/talentsSlice";
+import { fetchCarousel } from "../../store/slices/carouselSlice";
+import {
+  canManualRefreshToday,
+  forceContentSyncOnce,
+  markManualRefresh,
+} from "../../lib/contentSyncGate";
 import { AppNavigationProp } from "../../navigation/types";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
@@ -231,6 +242,37 @@ export default function AccountSettingsScreen() {
     ? (ranks.find((item) => item.id === profile.highest_rank_id)?.name_ar ?? null)
     : null;
 
+  // «تحديث المحتوى»: بيتخطى بوابة اليوم، ومسموح مرة واحدة في اليوم لكل جهاز.
+  const handleManualRefresh = useCallback(async () => {
+    if (!(await canManualRefreshToday())) {
+      Toast.show({
+        type: "info",
+        text1: "المحتوى محدّث بالفعل",
+        text2: "تقدر تسحب المحتوى تاني بكرة.",
+      });
+      return;
+    }
+    forceContentSyncOnce();
+    try {
+      await Promise.all([
+        dispatch(fetchHeroes(null)).unwrap(),
+        dispatch(fetchEquipment(null)).unwrap(),
+        dispatch(fetchSpells(null)).unwrap(),
+        dispatch(fetchEmblems(null)).unwrap(),
+        dispatch(fetchTalents(null)).unwrap(),
+        dispatch(fetchCarousel(null)).unwrap(),
+      ]);
+      await markManualRefresh();
+      Toast.show({ type: "success", text1: "المحتوى اتحدّث" });
+    } catch {
+      Toast.show({
+        type: "error",
+        text1: "التحديث ماحصلش",
+        text2: "اتأكد من النت وجرّب تاني.",
+      });
+    }
+  }, [dispatch]);
+
   const renderTab = () => {
     if (tab === "account") {
       return (
@@ -259,6 +301,15 @@ export default function AccountSettingsScreen() {
                 <Text style={styles.noteText}>أنت مسجل الدخول بجوجل، مش محتاج كلمة مرور.</Text>
               </View>
             )}
+          </SectionCard>
+
+          <SectionCard title="المحتوى">
+            <ActionRow
+              icon="refresh-outline"
+              label="تحديث المحتوى"
+              hint="مرة واحدة في اليوم"
+              onPress={() => void handleManualRefresh()}
+            />
           </SectionCard>
 
           <SectionCard title="الخصوصية">

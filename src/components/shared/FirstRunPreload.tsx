@@ -169,10 +169,12 @@ const PRELOAD_STEPS: PreloadStep[] = [
     label: "الأبطال — مهارات وأسلوب لعب",
     run: async (dispatch, onProgress) => {
       const ids = (store.getState().heroes.data ?? []).map((hero) => String(hero.id));
-      const BATCH = 10;
-      for (let index = 0; index < ids.length; index += BATCH) {
-        await dispatch(prefetchHeroDetails(ids.slice(index, index + BATCH)));
-        onProgress(Math.min(1, (index + BATCH) / Math.max(1, ids.length)));
+      // طلب واحد لكل التفاصيل بدل دفعات ١٠: نفس الحجم، طلب واحد بدل ١٣،
+      // والأوفرايدز بتتجاب مرة واحدة جواه بدل مرة مع كل دفعة.
+      if (ids.length) {
+        await dispatch(prefetchHeroDetails(ids))
+          .unwrap()
+          .catch(() => undefined);
       }
       onProgress(1);
     },
