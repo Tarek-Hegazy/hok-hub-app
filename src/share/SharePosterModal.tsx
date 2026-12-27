@@ -150,8 +150,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
         });
         // لو مفيش أي حد بلوك (شاشة قايمة مفيهاش عناوين كفاية) بنقسم بالتساوي
         // على ٢-٤ كروت: بوستر عريض أحسن من عمود واحد طويل.
-        if (!picked.length && total > item.viewport * 1.2) {
-          const bandCount = Math.min(4, Math.max(2, Math.round(total / item.viewport)));
+        if (!picked.length) {
+          // كروت أقصر من الشاشة: ٣-٤ كروت قصيرة بتطلّع بوستر عريض، أما كارت
+          // بطول شاشة كاملة فبيطلّع عمود طويل حتى لو اتقسم لاتنين.
+          const bandCount = Math.min(4, Math.max(2, Math.round(total / (item.viewport * 0.4))));
           for (let index = 1; index < bandCount; index += 1) {
             picked.push(Math.round((total * index) / bandCount));
           }
