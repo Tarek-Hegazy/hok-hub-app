@@ -339,6 +339,19 @@ export default function SharePosterModal({ data, onClose }: Props) {
     return cols;
   }, [panels, data]);
 
+  // أطول عمود في الشبكة: بيحدد الفراغ اللي فاضل تحت كروت العمود الأول
+  // (بوستر البطل: تحت كارت المهارات) — بيتحط فيه شريط فيديوهات الشرح.
+  const gridHeight = useMemo(
+    () =>
+      columns.reduce((max, column) => {
+        const height =
+          column.reduce((sum, index) => sum + (panels[index]?.cellHeight ?? 0), 0) +
+          GRID_GAP * Math.max(0, column.length - 1);
+        return Math.max(max, height);
+      }, 0),
+    [columns, panels],
+  );
+
   const capturePoster = useCallback(async () => {
     if (!posterSize.width || !posterSize.height) return;
     try {
@@ -548,88 +561,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       حمّل دلوقتي من جوجل بلاي
                     </Text>
                   </View>
-                {/* شريط فيديوهات الشرح: بيملا الفراغ اللي تحت بلوك HOK Hub
-                    (طلب طارق ٢٧ ديسمبر) — ٣ ثامبنيل بأيقونة تشغيل، أو بديل
-                    لو البطل مالوش فيديوهات. بوستر الأبطال بس دلوقتي. */}
-                {data.videos ? (
-                  <View
-                    style={[
-                      styles.videoStrip,
-                      { marginTop: Math.round(6 * headScale), gap: Math.round(6 * headScale) },
-                    ]}
-                  >
-                    {data.videos.length ? (
-                      data.videos.slice(0, 3).map((video, index) => (
-                        <View
-                          key={`video-${index}`}
-                          style={[
-                            styles.videoThumb,
-                            {
-                              width: Math.round(68 * headScale),
-                              height: Math.round(38 * headScale),
-                              borderRadius: Math.round(5 * headScale),
-                            },
-                          ]}
-                        >
-                          {video.thumbnail ? (
-                            <Image
-                              source={{ uri: video.thumbnail }}
-                              style={styles.videoThumbImage}
-                              resizeMode="cover"
-                            />
-                          ) : null}
-                          <View style={styles.videoPlay}>
-                            <View
-                              style={[
-                                styles.videoPlayTriangle,
-                                {
-                                  borderTopWidth: Math.round(7 * headScale),
-                                  borderBottomWidth: Math.round(7 * headScale),
-                                  borderLeftWidth: Math.round(11 * headScale),
-                                },
-                              ]}
-                            />
-                          </View>
-                        </View>
-                      ))
-                    ) : (
-                      <View
-                        style={[
-                          styles.videoFallback,
-                          {
-                            gap: Math.round(6 * headScale),
-                            paddingHorizontal: Math.round(8 * headScale),
-                            paddingVertical: Math.round(4 * headScale),
-                          },
-                        ]}
-                      >
-                        <View style={styles.videoPlay}>
-                          <View
-                            style={[
-                              styles.videoPlayTriangle,
-                              {
-                                borderTopWidth: Math.round(6 * headScale),
-                                borderBottomWidth: Math.round(6 * headScale),
-                                borderLeftWidth: Math.round(9 * headScale),
-                              },
-                            ]}
-                          />
-                        </View>
-                        <Text
-                          style={[
-                            styles.videoFallbackText,
-                            {
-                              fontSize: TYPE.caption * headScale,
-                              lineHeight: Math.round(TYPE.caption * headScale * 1.4),
-                            },
-                          ]}
-                        >
-                          فيديوهات الشرح جوه التطبيق
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                ) : null}
                 </View>
               </View>
               {data.subtitle ? (
@@ -648,7 +579,14 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </Text>
 
             <View style={styles.grid}>
-              {columns.map((column, columnIndex) => (
+              {columns.map((column, columnIndex) => {
+                const columnHeight =
+                  column.reduce((sum, index) => sum + (panels[index]?.cellHeight ?? 0), 0) +
+                  GRID_GAP * Math.max(0, column.length - 1);
+                // الفرق ناقص الفاصل: الكارت الجديد بيضيف gap فلو ماشلناهوش
+                // البوستر بيطول ١٠dp.
+                const leftover = Math.round(gridHeight - columnHeight - GRID_GAP);
+                return (
                 <View key={`col-${columnIndex}`} style={styles.gridColumn}>
                   {column.map((cardIndex) => {
                     const panel = panels[cardIndex];
@@ -677,8 +615,58 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       </View>
                     );
                   })}
+                  {/* فيديوهات الشرح: بتملا الفراغ اللي تحت كروت العمود الأول
+                      (بوستر البطل) — بنفس ارتفاع الفراغ بالظبط، فمفيش قص ولا
+                      زيادة في طول البوستر (طلب طارق ٢٧ ديسمبر). */}
+                  {columnIndex === 0 && data.videos && leftover > 90 ? (
+                    <View
+                      style={[
+                        styles.panel,
+                        styles.videoCard,
+                        { width: PANEL_WIDTH, height: leftover },
+                      ]}
+                    >
+                      <View style={styles.videoCardHead}>
+                        <View style={styles.videoPlayCircle}>
+                          <View style={styles.videoPlayTriangle} />
+                        </View>
+                        <Text style={styles.videoCardTitle}>فيديوهات الشرح</Text>
+                      </View>
+                      {data.videos.length ? (
+                        <View style={styles.videoRows}>
+                          {data.videos.slice(0, 3).map((video, index) => (
+                            <View key={`video-${index}`} style={styles.videoRow}>
+                              <View style={styles.videoRowThumb}>
+                                {video.thumbnail ? (
+                                  <Image
+                                    source={{ uri: video.thumbnail }}
+                                    style={styles.videoThumbImage}
+                                    resizeMode="cover"
+                                  />
+                                ) : null}
+                                <View style={styles.videoPlay}>
+                                  <View style={styles.videoPlayTriangle} />
+                                </View>
+                              </View>
+                              <Text style={styles.videoRowTitle} numberOfLines={2}>
+                                {video.title}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      ) : (
+                        <View style={styles.videoEmpty}>
+                          <View style={styles.videoPlayCircle}>
+                            <View style={styles.videoPlayTriangle} />
+                          </View>
+                          <Text style={styles.videoEmptyText}>فيديوهات الشرح جوه التطبيق</Text>
+                        </View>
+                      )}
+                    </View>
+                  ) : null}
                 </View>
-              ))}
+                );
+              })}
             </View>
           </View>
         </View>
@@ -846,14 +834,36 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       flexShrink: 1,
     },
     headCta: { alignItems: "flex-start", gap: 2, flexShrink: 0 },
-    videoStrip: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      flexWrap: "wrap",
-    },
-    videoThumb: {
-      overflow: "hidden",
+    videoCard: {
+      padding: SPACING.sm,
+      gap: 6,
       backgroundColor: theme.surface,
+    },
+    videoCardHead: { flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    videoCardTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: TYPE.caption,
+      color: theme.goldBright,
+      writingDirection: "rtl",
+    },
+    videoPlayCircle: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      borderWidth: 1,
+      borderColor: theme.goldBright,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    videoRows: { flex: 1, gap: 6 },
+    videoRow: { flex: 1, flexDirection: "row-reverse", alignItems: "center", gap: 6 },
+    videoRowThumb: {
+      height: "100%",
+      aspectRatio: 16 / 9,
+      maxWidth: "52%",
+      borderRadius: 4,
+      overflow: "hidden",
+      backgroundColor: theme.background,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
     },
@@ -874,17 +884,20 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       borderBottomColor: "transparent",
       borderLeftColor: "#FFFFFF",
     },
-    videoFallback: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.hairline,
-      borderColor: theme.goldHairline,
-      backgroundColor: "rgba(231,194,122,0.10)",
-    },
-    videoFallbackText: {
+    videoRowTitle: {
+      flex: 1,
       fontFamily: APP_FONT.medium,
-      color: theme.goldBright,
+      fontSize: TYPE.caption,
+      color: theme.textPrimary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    videoEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
+    videoEmptyText: {
+      fontFamily: APP_FONT.medium,
+      fontSize: TYPE.caption,
+      color: theme.textSecondary,
+      textAlign: "center",
       writingDirection: "rtl",
     },
     posterHeadText: { alignItems: "flex-end" },
