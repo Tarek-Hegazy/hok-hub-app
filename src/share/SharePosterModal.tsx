@@ -41,60 +41,6 @@ const PANEL_WIDTH = 259;
 const POSTER_PAD = 16;
 const GRID_GAP = 10;
 
-/** بانل واحدة في البوستر: شريحة من الصورة بتبدأ عند offset وطولها height (dp). */
-type PanelBand = { offset: number; height: number };
-
-/**
- * تقسيم الصورة لبانلات:
- * - البانل بتنتهي عند حد قسم طبيعي (بداية كارت/سكشن) لو الكابتشر بعت الحدود،
- *   عشان مفيش عنصر يتقطع في نصه — ده اللي كان بيكسر دايرة «مناسبة لـ».
- * - طول البانل مايزيدش عن ~١.٣٥ شاشة، وأول بانل مابتقلّش عن شاشة تقريبًا.
- * - آخر بانل بتنتهي عند آخر بيكسل في الصورة بالظبط: لو الباقي صغير بنضمّه
- *   للبانل اللي قبله بدل ما نعمل شريط رفيع مقطوع في آخر البوستر.
- */
-function bandsFor(total: number, viewport: number, breaks?: number[]): PanelBand[] {
-  const safeTotal = Math.max(1, Math.round(total));
-  const safeViewport = Math.max(200, Math.round(viewport));
-  // البانلات كلها بنفس الطول تقريبًا (شاشة واحدة): الخلايا بتبقى متساوية فمفيش
-  // فراغ تحت الكارت القصير. كل حد قطع بيتقرّب لأقرب بداية قسم، فمفيش عنصر
-  // بيتقطع في نصه.
-  // كل كارت ممكن يوصل لسكرين ونص، عشان الأقسام تكمّل والكارت يبان شاشة
-  // كاملة مش شريحة.
-  const count = Math.max(1, Math.ceil(safeTotal / (safeViewport * 1.7)));
-  const ideal = safeTotal / count;
-  const maxPanel = Math.round(ideal * 1.6);
-  const cuts = (breaks ?? [])
-    .filter((value) => value > 40 && value < safeTotal - 40)
-    .sort((a, b) => a - b);
-  const bands: PanelBand[] = [];
-  let start = 0;
-  for (let index = 1; index < count; index += 1) {
-    const want = Math.round(index * ideal);
-    // بنفضّل حد قطع قبل النقطة المطلوبة (مش بعدها): البانل تفضل مليانة
-    // ومحتواها كامل، والزيادة تبقى فراغ بسيط مش نص شاشة.
-    let best = -1;
-    cuts.forEach((cut) => {
-      if (cut <= start + 60 || cut > want) return;
-      best = cut;
-    });
-    if (best < 0) {
-      const next = cuts.find((cut) => cut > start + 60 && cut - start <= maxPanel * 1.25);
-      best = next ?? want;
-    }
-    if (best <= start || best >= safeTotal - 20) continue;
-    bands.push({ offset: start, height: best - start });
-    start = best;
-  }
-  // آخر بانل بتكمّل لآخر الصورة، ولو الباقي ضئيل بيتضمّ للي قبلها.
-  const tail = safeTotal - start;
-  if (bands.length && tail < Math.round(safeViewport * 0.5)) {
-    bands[bands.length - 1].height += tail;
-  } else {
-    bands.push({ offset: start, height: tail });
-  }
-  return bands;
-}
-
 /**
  * قص كارت من صورة الكابتشر الكبيرة (ويب بس).
  * السبب: البوستر كان بيحط الصورة الكبيرة كاملة في كل كارت، ولما الكارت يتكرر
