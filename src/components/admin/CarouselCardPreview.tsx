@@ -16,7 +16,7 @@ import ImageWithFallback from "../shared/ImageWithFallback";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
-import { BORDER, RADIUS, SPACING } from "../../theme/layout";
+import { RADIUS, SPACING } from "../../theme/layout";
 
 export type PreviewDraft = {
   title?: string | null;

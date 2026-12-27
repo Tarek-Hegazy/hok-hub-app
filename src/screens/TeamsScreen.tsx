@@ -60,7 +60,7 @@ import { uploadImageAnywhere } from "../lib/storage";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HEADER } from "../theme/layout";
-import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
+import ImageCropSheet from "../components/shared/ImageCropSheet";
 
 const rankLabel = (key: string | null) =>
   HOK_RANKS.find((r) => r.rank_key === key)?.name_ar ?? null;
@@ -132,6 +132,8 @@ export default function TeamsScreen() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [filterPickerOpen, setFilterPickerOpen] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(null);
+  // الصورة اللي جاية من البيكر قبل ما تتقص في شاشتنا.
+  const [cropUri, setCropUri] = useState<string | null>(null);
   const [myRequests, setMyRequests] = useState<MyJoinRequest[]>([]);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [joinTarget, setJoinTarget] = useState<Team | null>(null);
@@ -219,12 +221,20 @@ export default function TeamsScreen() {
 
   const sorted = [...teams].sort((a, b) => (a.id === myTeamId ? -1 : b.id === myTeamId ? 1 : 0));
   const visible = sorted.filter((t) => {
-    if (activeTab === "mine" && t.id !== myTeamId) return false;
-    if (activeTab === "others" && t.id === myTeamId) return false;
+    const isMine = t.id === myTeamId;
+    if (activeTab === "mine" && !isMine) return false;
+    // فريقك بيظهر في التابين «فريقي» و«فرق أخرى» (قرار طارق 27 ديسمبر 2026
+    // بعد شكوى المتابع). قبل كده كان مستبعد من «فرق أخرى».
     if (search.trim() && !t.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
-    if (availableOnly && t.member_count >= 10) return false;
+    // فلاتر «متاح» و«مناسب ليا» مش بتنطبق على فريقك — إنت عضو فيه بالفعل.
+    if (availableOnly && !isMine && t.member_count >= 10) return false;
     if (countryFilter && (t.country ?? "") !== countryFilter) return false;
-    if (forMe && t.needed_roles.length > 0 && !t.needed_roles.some((r) => myRoles.includes(r)))
+    if (
+      forMe &&
+      !isMine &&
+      t.needed_roles.length > 0 &&
+      !t.needed_roles.some((r) => myRoles.includes(r))
+    )
       return false;
     return true;
   });
@@ -411,7 +421,8 @@ export default function TeamsScreen() {
     await load();
   };
 
-  const confirmImage = useImageConfirm();
+  // بيكر النظام بيفتح شاشة قص زرّها مش باين (أسود على أسود)، فبناخد الصورة
+  // زي ما هي وبنقصها في شاشة من عندنا (ImageCropSheet) — JS بس، بتنزل مع الأوتا.
   const pickTeamImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
@@ -420,13 +431,11 @@ export default function TeamsScreen() {
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
+      allowsEditing: false,
+      quality: 1,
     });
     if (result.canceled) return;
-    if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
-    setImageUri(result.assets[0].uri);
+    setCropUri(result.assets[0].uri);
   };
 
   // شاشة «مفيش اتصال» بقت للحالة اللي مفيش فيها كاش خالص؛ لو فيه قايمة محفوظة
@@ -563,9 +572,10 @@ export default function TeamsScreen() {
             const mine = item.id === myTeamId;
             const full = item.member_count >= 10;
             return (
-              // الكارت بيفتح بس لفريقك في تبويب «فريقي». في «فرق أخرى» الكارت
-              // مالوش أي مفعول (لا شات ولا تفاصيل ولا إعدادات) — الشغال بس زرار
-              // «طلب انضمام». قرار طارق 19 ديسمبر (180511320).
+              // الكارت بيفتح لفريقك بس. فريقك بقى ظاهر في «فريقي» و«فرق أخرى»
+              // (قرار طارق 27 ديسمبر)، والدخول منه شغال في التابين. كارت فرق
+              // الناس التانية مالوش مفعول — الشغال بس «طلب انضمام»
+              // (قرار طارق 19 ديسمبر، 180511320).
               <TouchableOpacity
                 style={[styles.card, mine && styles.myCard]}
                 onPress={
@@ -904,6 +914,17 @@ export default function TeamsScreen() {
         title="تصفية الفرق حسب الدولة"
         allowAll
         allLabel="كل الدول"
+      />
+
+      <ImageCropSheet
+        visible={!!cropUri}
+        uri={cropUri}
+        title="صورة الفريق"
+        onCancel={() => setCropUri(null)}
+        onDone={(cropped) => {
+          setCropUri(null);
+          setImageUri(cropped);
+        }}
       />
     </ScreenContainer>
   );
@@ -1268,7 +1289,7 @@ function RolesRow({
   roles: string[];
   want: boolean;
   labelOf: (role: string) => string;
-  styles: any;
+  styles: ReturnType<typeof createStyles>;
 }) {
   return (
     <View style={styles.rolesRow}>

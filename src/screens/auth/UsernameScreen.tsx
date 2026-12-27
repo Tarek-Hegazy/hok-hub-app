@@ -1,6 +1,6 @@
 // src/screens/Onboarding/UsernameScreen.tsx
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { useImageConfirm } from "../../components/shared/ImageConfirmProvider";
@@ -41,6 +41,10 @@ export default function UsernameScreen() {
 
   const [localUsername, setLocalUsername] = useState(reduxUsername);
   const [validationError, setValidationError] = useState<string | null>(null);
+  // المسح بالكامل مسموح: أول ما المستخدم يمس حرف بنفسه مفيش أي إعادة تعبئة
+  // تلقائية بعد كده، والاسم الأولي بيتحسب مرة واحدة بس وقت فتح الشاشة.
+  const touchedUsername = useRef(false);
+  const seededInitialUsername = useRef(false);
 
   const [loading, setLoading] = useState(false);
   const [isPickerOpening, setIsPickerOpening] = useState(false);
@@ -135,17 +139,28 @@ export default function UsernameScreen() {
     }
   };
 
+  // الاسم الأولي من إيميل جوجل بيتحسب مرة واحدة وقت فتح الشاشة.
+  // قبل كده كان الـeffect بيرجّع الاسم كل ما الحقل يبقى فاضي، فالمستخدم مكنش
+  // يقدر يمسح الاسم: أول ما يمسح آخر حرف الاسم كان بيرجع لوحده (شكوى المتابع،
+  // 27 ديسمبر). دلوقتي المسح مسموح والتحقق بيحصل عند «التالي» بس.
   useEffect(() => {
-    if (!localUsername && user?.email) {
-      const initialUsername = sanitizeUsernameInput(user.email.split("@")[0]).slice(
-        0,
-        USERNAME_MAX_LENGTH,
-      );
-      setLocalUsername(initialUsername);
+    if (seededInitialUsername.current) return;
+    if (reduxUsername.trim()) {
+      seededInitialUsername.current = true;
+      return;
     }
-  }, [user, localUsername]);
+    const email = user?.email;
+    // لسه الجلسة مش جاهزة: بنستنى من غير ما نعلّم إننا عبّينا.
+    if (!email) return;
+    seededInitialUsername.current = true;
+    if (touchedUsername.current) return;
+    setLocalUsername((current) =>
+      current || sanitizeUsernameInput(email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH),
+    );
+  }, [reduxUsername, user?.email]);
 
   const handleUsernameChange = (text: string) => {
+    touchedUsername.current = true;
     const sanitizedText = sanitizeUsernameInput(text);
     if (sanitizedText.length > USERNAME_MAX_LENGTH) {
       setLocalUsername(sanitizedText.slice(0, USERNAME_MAX_LENGTH));
@@ -154,6 +169,13 @@ export default function UsernameScreen() {
       setLocalUsername(sanitizedText);
       if (validationError) setValidationError(null);
     }
+  };
+
+  // زرار الإكس: يمسح الاسم بالكامل والحقل يفضل فاضي (مفيش رجوع تلقائي).
+  const clearUsername = () => {
+    touchedUsername.current = true;
+    setLocalUsername("");
+    setValidationError(null);
   };
 
   const handleNext = async () => {
@@ -165,12 +187,16 @@ export default function UsernameScreen() {
       return;
     }
 
-    if (!cleanedUsername || cleanedUsername.length < 3) {
+    if (!cleanedUsername) {
+      setValidationError("اكتب اسم المستخدم الأول، وبعدين دوس التالي.");
+      return;
+    }
+    if (cleanedUsername.length < 3) {
       setValidationError("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.");
       return;
     }
     if (!USERNAME_ALLOWED_PATTERN.test(cleanedUsername)) {
-      setValidationError("يحتوي على حروف غير مسموحة (فقط A-Z, _, ومسافة)");
+      setValidationError("الاسم بيقبل حروف عربي وإنجليزي وأرقام و _ ومسافة بس.");
       return;
     }
 
@@ -193,8 +219,12 @@ export default function UsernameScreen() {
         }
         if (message.includes("USERNAME_INVALID")) {
           setLoading(false);
+          // لو الاسم أطول من الحد اللي السيرفر بيقبله، بنقولها بصراحة بدل رسالة
+          // عامة عن الحروف المسموحة (الحد في الداتابيز بيزيد بـmigration).
           setValidationError(
-            "الاسم لازم يكون 3 إلى 14 حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.",
+            cleanedUsername.length > 14
+              ? "الاسم ده طويل، قصّره لـ14 حرف وجرب تاني."
+              : `الاسم لازم يكون 3 إلى ${USERNAME_MAX_LENGTH} حرفًا: حروف عربية أو إنجليزية أو أرقام أو _ ومسافة.`,
           );
           return;
         }
@@ -253,14 +283,30 @@ export default function UsernameScreen() {
           </View>
         </TouchableOpacity>
 
-        <TextInput
-          style={[styles.input, validationError && styles.errorInput]}
-          value={localUsername}
-          onChangeText={handleUsernameChange}
-          placeholder="اسم المستخدم"
-          placeholderTextColor={theme.textSecondary}
-          autoCapitalize="none"
-        />
+        <View style={styles.inputWrap}>
+          <TextInput
+            style={[styles.input, validationError && styles.errorInput]}
+            value={localUsername}
+            onChangeText={handleUsernameChange}
+            placeholder="اسم المستخدم"
+            placeholderTextColor={theme.textSecondary}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={USERNAME_MAX_LENGTH}
+            accessibilityLabel="اسم المستخدم"
+          />
+          {localUsername.length > 0 ? (
+            <TouchableOpacity
+              style={styles.clearButton}
+              onPress={clearUsername}
+              accessibilityRole="button"
+              accessibilityLabel="مسح الاسم"
+              hitSlop={10}
+            >
+              <Ionicons name="close-circle" size={20} color={theme.textSecondary} />
+            </TouchableOpacity>
+          ) : null}
+        </View>
         {validationError && <Text style={styles.errorText}>{validationError}</Text>}
 
         <TouchableOpacity
@@ -330,6 +376,16 @@ const createStyles = (theme: ThemeColors) =>
       borderWidth: 2,
       borderColor: theme.surface,
       transform: [{ translateX: 10 }, { translateY: 10 }],
+    },
+    inputWrap: {
+      width: "100%",
+      justifyContent: "center",
+    },
+    clearButton: {
+      position: "absolute",
+      left: 12,
+      height: 50,
+      justifyContent: "center",
     },
     input: {
       ...TYPOGRAPHY.h3,

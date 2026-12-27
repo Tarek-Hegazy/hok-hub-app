@@ -65,7 +65,7 @@ import { uploadImageAnywhere } from "../lib/storage";
 import { showAppAlert } from "../lib/appAlert";
 import { CACHE_KEYS, readCache, saveCache, TEAM_MESSAGES_CACHE_LIMIT } from "../lib/offlineCache";
 import { formatTime, toLatinDigits } from "../lib/format";
-import { useImageConfirm } from "../components/shared/ImageConfirmProvider";
+import ImageCropSheet from "../components/shared/ImageCropSheet";
 
 interface Message {
   id: string;
@@ -178,6 +178,8 @@ export default function TeamDetailScreen() {
   const [editRoles, setEditRoles] = useState<string[]>([]);
   const [editQuestion, setEditQuestion] = useState("");
   const [editImage, setEditImage] = useState<string | null>(null);
+  // الصورة اللي جاية من البيكر قبل ما تتقص في شاشتنا.
+  const [cropUri, setCropUri] = useState<string | null>(null);
   const [editCountry, setEditCountry] = useState<string | null>(null);
   const [editTag, setEditTag] = useState("");
   const [tagStatus, setTagStatus] = useState<"idle" | "checking" | "available" | "taken">("idle");
@@ -233,19 +235,18 @@ export default function TeamDetailScreen() {
     setEditImage(team.image_url);
     setEditOpen(true);
   };
-  const confirmImage = useImageConfirm();
+  // بيكر النظام بيفتح شاشة قص زرّها مش باين (أسود على أسود)، فبناخد الصورة
+  // زي ما هي وبنقصها في شاشة من عندنا (ImageCropSheet) — JS بس، بتنزل مع الأوتا.
   const pickEditImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return;
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
+      allowsEditing: false,
+      quality: 1,
     });
     if (result.canceled) return;
-    if (!(await confirmImage(result.assets[0].uri, "صورة الفريق"))) return;
-    setEditImage(result.assets[0].uri);
+    setCropUri(result.assets[0].uri);
   };
   // فحص التاج على السيرفر بعد الكتابة: متاح ولا محجوز.
   useEffect(() => {
@@ -1300,6 +1301,17 @@ export default function TeamDetailScreen() {
           </View>
         ) : null}
       </KeyboardAvoidingView>
+
+      <ImageCropSheet
+        visible={!!cropUri}
+        uri={cropUri}
+        title="صورة الفريق"
+        onCancel={() => setCropUri(null)}
+        onDone={(cropped) => {
+          setCropUri(null);
+          setEditImage(cropped);
+        }}
+      />
     </ScreenContainer>
   );
 }

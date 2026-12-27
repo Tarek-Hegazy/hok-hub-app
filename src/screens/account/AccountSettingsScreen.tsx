@@ -153,7 +153,7 @@ export default function AccountSettingsScreen() {
           Toast.show({
             type: "error",
             text1: "اسم غير صالح",
-            text2: "استخدم 3 إلى 14 حرفًا عربي أو إنجليزي.",
+            text2: `استخدم 3 إلى ${USERNAME_MAX_LENGTH} حرفًا عربي أو إنجليزي.`,
           });
           return;
         }

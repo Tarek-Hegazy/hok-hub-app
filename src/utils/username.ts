@@ -1,4 +1,8 @@
-export const USERNAME_MAX_LENGTH = 14;
+// 16 حرفًا: طارق طلب الزيادة من 14 لـ16 (27 ديسمبر 2026، فويس 272374871)،
+// والحد ده لازم يطابق شرط الدالتين set_initial_username وchange_username في
+// supabase/migrations/20261273_username_max_16.sql — لو اختلفوا الشاشة بتسمح
+// باسم والسيرفر بيرفضه.
+export const USERNAME_MAX_LENGTH = 16;
 
 // المسموح: حروف إنجليزي وعربي (بما فيها أ إ آ ة ى ئ ؤ والپارسي), أرقام, شرطة سفلية, ومسافة.
 const USERNAME_ALLOWED_CHARS =

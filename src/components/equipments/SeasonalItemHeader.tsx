@@ -9,11 +9,11 @@ import SeasonalBadge from "./SeasonalBadge";
 import {
   seasonExpiryLabel,
   seasonNameAr,
-  type SeasonVariant,
   type SeasonalFields,
 } from "../../lib/seasonal";
 
-interface Props extends SeasonalFields {}
+// SeasonalFields هو نفس شكل الـprops، فالتعريف المباشر أوضح من interface فاضي.
+type Props = SeasonalFields;
 
 /**
  * بلوك الموسم في شاشة المعدة: الشارة، اسم الموسم، آخر يوم، ومفتاح فئات
