@@ -398,7 +398,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
   // بوستر بعمود واحد (زي شاشة المعدة) أضيق من إن الهيدر ياخد اسم العنصر
   // وبلوك التحميل جنب بعض: بنصغّر الهيدر عشان مايحصلش تراكب.
-  const headScale = Math.min(2.4, Math.max(0.7, posterWidth / 1100));
+  // الهيدر بيكبر مع عرض البوستر، فالشكل يبقى واحد في كل البوسترات (بطل /
+  // معدات / تيير ليست). طارق طلب الهيدر يبقى الضعف وواضح (٢٧ ديسمبر).
+  const headScale = Math.min(2.6, Math.max(1.2, posterWidth / 400));
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
