@@ -180,6 +180,20 @@ async function withProxiedImages<T>(root: HTMLElement, run: () => Promise<T>): P
   const images = Array.from(root.querySelectorAll("img"));
   const saved = images.map((img) => img.getAttribute("src"));
   const swapped: Array<{ img: HTMLImageElement; src: string }> = [];
+  // صور كتير في التطبيق بتترسم كـbackground-image على div (مش <img>) — زي صورة
+  // البطل الكبيرة في هيدر البوستر، وكانت بتطلع مربع أسود لأن الـworker مش بيبعت
+  // CORS. بنمرّرها على نفس البروكسي قبل التصوير.
+  const backgrounds: Array<{ element: HTMLElement; value: string }> = [];
+  Array.from(root.querySelectorAll<HTMLElement>("*")).forEach((element) => {
+    const computed = window.getComputedStyle(element).backgroundImage;
+    if (!computed || computed.indexOf("url(") < 0) return;
+    const match = computed.match(/url\(["']?(.*?)["']?\)/);
+    if (!match) return;
+    const next = proxiedUrl(match[1]);
+    if (next === match[1]) return;
+    backgrounds.push({ element, value: element.style.backgroundImage });
+    element.style.backgroundImage = `url("${next}")`;
+  });
 
   await Promise.all(
     images.map(async (img, index) => {
@@ -201,6 +215,9 @@ async function withProxiedImages<T>(root: HTMLElement, run: () => Promise<T>): P
     return await run();
   } finally {
     swapped.forEach(({ img, src }) => img.setAttribute("src", src));
+    backgrounds.forEach(({ element, value }) => {
+      element.style.backgroundImage = value;
+    });
   }
 }
 

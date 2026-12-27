@@ -520,11 +520,29 @@ export default function SharePosterModal({ data, onClose }: Props) {
                   <Text style={[styles.ctaLine, { fontSize: TYPE.caption * headScale }]}>
                     دليلك لاحتراف أونر أوف كينجز
                   </Text>
-                  <View style={styles.ctaPill}>
+                  <View
+                    style={[
+                      styles.ctaPill,
+                      {
+                        paddingHorizontal: Math.round(9 * headScale),
+                        paddingVertical: Math.round(5 * headScale),
+                      },
+                    ]}
+                  >
                     {/* سهم مرسوم بـView مش أيقونة خط: تصوير البوستر (html-to-image)
                         بيعمل embed لملف خط الأيقونات وده اللي كان بيعلّق الكابتشر. */}
                     <View style={styles.ctaTriangle} />
-                    <Text style={[styles.ctaPillText, { fontSize: TYPE.caption * headScale }]}>
+                    <Text
+                      style={[
+                        styles.ctaPillText,
+                        {
+                          fontSize: TYPE.caption * headScale,
+                          // lineHeight ثابت: من غيره الكابتشر بيرسم النص بخط
+                          // أطول من الصندوق فحروفه كانت بتتقص من فوق.
+                          lineHeight: Math.round(TYPE.caption * headScale * 1.5),
+                        },
+                      ]}
+                    >
                       حمّل دلوقتي من جوجل بلاي
                     </Text>
                   </View>
