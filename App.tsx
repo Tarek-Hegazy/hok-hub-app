@@ -94,7 +94,8 @@ import {
 } from "./src/store/slices/carouselSlice";
 import { bindAutoApply, runUpdateCycle } from "./src/lib/otaUpdate";
 import UpdatePill from "./src/components/shared/UpdatePill";
-import FirstRunPreload from "./src/components/shared/FirstRunPreload";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import FirstRunPreload, { FIRST_RUN_DONE_KEY } from "./src/components/shared/FirstRunPreload";
 import StartupSplash from "./src/components/shared/StartupSplash";
 import { onInitialNavigationSettled, primeNotificationTap } from "./src/lib/pendingNotificationTap";
 
@@ -385,8 +386,25 @@ function AppShell() {
   // بقت بتترسم مرة واحدة، ومدتها بتتكفّل هنا بدل ما تتكرر في شجرة تانية.
   const [minHoldDone, setMinHoldDone] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setMinHoldDone(true), 2000);
-    return () => clearTimeout(timer);
+    // الانتظار الثابت ثانيتين كان بيتحسب في **كل** فتحة، فالفتحة الدافية كانت
+    // بتبدأ بشاشة تحميل ثانيتين حتى والكاش جاهز — وده اللي كان بيخلي الكاروسيل
+    // ياخد ٣-٤ ثواني كل مرة (شكوى طارق ٢٧ ديسمبر).
+    //
+    // أول تثبيت (مفيش كاش ولا تحميل أول): الانتظار زي ما هو عشان الشاشة تبان
+    // وتتحمّل البيانات. أي فتحة بعد كده: ٢٥٠ مللي بس — كفاية إن شاشة التحميل
+    // تترسم من غير وميض، ومش بتأخّر المحتوى الجاهز.
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    void AsyncStorage.getItem(FIRST_RUN_DONE_KEY)
+      .catch(() => null)
+      .then((done) => {
+        if (cancelled) return;
+        timer = setTimeout(() => setMinHoldDone(true), done ? 250 : 2000);
+      });
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const fontsReady = fontsEmbedded || fontsLoaded || Boolean(fontError) || fontTimeout;
