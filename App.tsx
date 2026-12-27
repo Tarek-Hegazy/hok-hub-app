@@ -110,6 +110,24 @@ import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
 
+/**
+ * أقل مدة تفضل فيها شاشة التحميل ظاهرة (مللي).
+ *
+ * ٢٠٠٠ مش تأخير: تحتها جملة «لا تنسى ذكر الله» اللي طارق عايز اليوزر يقراها.
+ * الشاشة تفضل لحد ما تعدّي المدة دي أو الشغل يخلص — أيهما أطول، ومفيش
+ * انتظار زيادة بعد ما الشغل يخلص.
+ */
+const SPLASH_MIN_HOLD_MS = 2000;
+
+/**
+ * أقصى انتظار لقرار الأوث (وجود الجلسة والبروفايل).
+ *
+ * كان ٣٠٠٠ وكان هو اللي بيخلي الفتحة الدافية ٣ ثواني لما البروفايل يتأخر:
+ * الشاشة كانت بتستنى النداء كامل. دلوقتي بنستنى ١٢٠٠ بس، والبروفايل بيكمّل
+ * تحميله في الخلفية (والرول بيتحدّث أول ما يوصل).
+ */
+const AUTH_DECISION_FALLBACK_MS = 1200;
+
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import { fetchHokFeed } from "./src/store/slices/hokFeedSlice";
 import { resetContentManifest } from "./src/lib/contentVersions";
@@ -371,14 +389,13 @@ function AppShell() {
   const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
   const session = useSelector((state: RootState) => state.auth.session);
   const profile = useSelector((state: RootState) => state.profile.profile);
-  const [authDecision, setAuthDecision] = useState(false);
-  useEffect(() => {
+  const [authDecision, setAuthDecision] = useState(false);  useEffect(() => {
     if (authDecision) return;
     if (isInitialized && (!session || profile)) {
       setAuthDecision(true);
       return;
     }
-    const timer = setTimeout(() => setAuthDecision(true), 3000);
+    const timer = setTimeout(() => setAuthDecision(true), AUTH_DECISION_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [authDecision, isInitialized, session, profile]);
 
@@ -399,7 +416,7 @@ function AppShell() {
       .catch(() => null)
       .then((done) => {
         if (cancelled) return;
-        timer = setTimeout(() => setMinHoldDone(true), done ? 250 : 2000);
+        timer = setTimeout(() => setMinHoldDone(true), SPLASH_MIN_HOLD_MS);
       });
     return () => {
       cancelled = true;
