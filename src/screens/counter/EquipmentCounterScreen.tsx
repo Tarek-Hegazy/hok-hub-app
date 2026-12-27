@@ -215,151 +215,151 @@ export default function EquipmentCounterScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={build.length > 0 ? [2] : undefined}
-        scrollEventThrottle={16}
-        onScroll={(event) => {
-          const next = event.nativeEvent.contentOffset.y > slotsY - 1;
-          setSlotsStuck((current) => (current === next ? current : next));
-        }}
-      >
-        <Text style={styles.lead}>
-          {`حط بيلد الخصم (لحد ${arabicDigits(MAX_ITEMS)} معدات)، والشاشة تقول إيه اللي بيانات اللعبة بتقول إنه بيكسره.`}
-        </Text>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="اختار المعدات"
-          style={styles.pickButton}
-          onPress={() => setPickerOpen(true)}
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          stickyHeaderIndices={build.length > 0 ? [2] : undefined}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            const next = event.nativeEvent.contentOffset.y > slotsY - 1;
+            setSlotsStuck((current) => (current === next ? current : next));
+          }}
         >
-          <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
-          <Text style={styles.pickLabel}>اختار المعدات</Text>
-        </TouchableOpacity>
+          <Text style={styles.lead}>
+            {`حط بيلد الخصم (لحد ${arabicDigits(MAX_ITEMS)} معدات)، والشاشة تقول إيه اللي بيانات اللعبة بتقول إنه بيكسره.`}
+          </Text>
 
-        {build.length > 0 ? (
-          <View
-            style={[styles.slotsBar, slotsStuck ? styles.slotsBarStuck : null]}
-            onLayout={(event) => setSlotsY(event.nativeEvent.layout.y)}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="اختار المعدات"
+            style={styles.pickButton}
+            onPress={() => setPickerOpen(true)}
           >
-            {slotsStuck ? (
-              <LinearGradient
-                pointerEvents="none"
-                colors={["rgba(204,156,83,0.20)", "rgba(204,156,83,0)"]}
-                style={styles.slotsScrim}
-              />
-            ) : null}
-            {build.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityLabel={`شيل ${itemName(item)}`}
-                style={styles.buildCell}
-                onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
-              >
-                <View style={styles.buildArtWrap}>
-                  <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
-                  <View style={styles.removeBadge}>
-                    <Ionicons name="close" size={12} color={theme.onSelectedFill} />
-                  </View>
-                </View>
-                <Text numberOfLines={2} style={styles.buildName}>
-                  {itemName(item)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : (
-          <Text style={styles.empty}>البيلد فاضي — اختار معدات عشان نحسب.</Text>
-        )}
+            <Ionicons name="add" size={17} color={theme.onPrimaryFill} />
+            <Text style={styles.pickLabel}>اختار المعدات</Text>
+          </TouchableOpacity>
 
-        {build.length > 0 ? (
-          <>
-            <SectionHead title="إيه اللي بيكسر البيلد" />
-            {!hasCounters ? (
-              <Text style={styles.empty}>
-                المعدات دي مالهاش بيانات «بيتكسر بإيه» في داتا اللعبة، فمفيش حاجة أقولها من غير
-                تخمين.
-              </Text>
-            ) : (
-              <>
-                {counters.items.length > 0 ? (
-                  <View style={styles.card}>
-                    {counters.items.map((entry) => (
-                      <View key={entry.id} style={styles.row}>
-                        <ImageWithFallback uri={entry.image} style={styles.rowArt} />
-                        <View style={styles.rowText}>
-                          <Text style={styles.rowName} numberOfLines={1}>
-                            {entry.name}
-                          </Text>
-                          <Text style={styles.rowReason} numberOfLines={3}>
-                            {`بيكسر ${entry.answers.join("، ")}${
-                              // حارس الرندر: أي سبب فيه اسم مصدر بيتشال قبل العرض.
-                              stripSourceNames(entry.reasons.join("، "))
-                                ? ` — ${stripSourceNames(entry.reasons.join("، "))}`
-                                : ""
-                            }`}
-                          </Text>
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
-
-                {counters.effects.length > 0 ? (
-                  <>
-                    <SectionHead title="بأي تأثير" compact />
-                    <View style={styles.card}>
-                      {counters.effects.map((entry) => (
-                        <View key={entry.label} style={styles.row}>
-                          <View style={styles.effectDot} />
-                          <View style={styles.rowText}>
-                            <Text style={styles.rowName} numberOfLines={2}>
-                              {entry.label}
-                            </Text>
-                            <Text style={styles.rowReason} numberOfLines={2}>
-                              {`بيوقف ${entry.answers.join("، ")}`}
-                            </Text>
-                          </View>
-                        </View>
-                      ))}
+          {build.length > 0 ? (
+            <View
+              style={[styles.slotsBar, slotsStuck ? styles.slotsBarStuck : null]}
+              onLayout={(event) => setSlotsY(event.nativeEvent.layout.y)}
+            >
+              {slotsStuck ? (
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={["rgba(204,156,83,0.20)", "rgba(204,156,83,0)"]}
+                  style={styles.slotsScrim}
+                />
+              ) : null}
+              {build.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`شيل ${itemName(item)}`}
+                  style={styles.buildCell}
+                  onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
+                >
+                  <View style={styles.buildArtWrap}>
+                    <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
+                    <View style={styles.removeBadge}>
+                      <Ionicons name="close" size={12} color={theme.onSelectedFill} />
                     </View>
-                  </>
-                ) : null}
+                  </View>
+                  <Text numberOfLines={2} style={styles.buildName}>
+                    {itemName(item)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.empty}>البيلد فاضي — اختار معدات عشان نحسب.</Text>
+          )}
 
-                {counters.heroes.length > 0 ? (
-                  <>
-                    <SectionHead title="أبطال بيكسروه" compact />
+          {build.length > 0 ? (
+            <>
+              <SectionHead title="إيه اللي بيكسر البيلد" />
+              {!hasCounters ? (
+                <Text style={styles.empty}>
+                  المعدات دي مالهاش بيانات «بيتكسر بإيه» في داتا اللعبة، فمفيش حاجة أقولها من غير
+                  تخمين.
+                </Text>
+              ) : (
+                <>
+                  {counters.items.length > 0 ? (
                     <View style={styles.card}>
-                      {counters.heroes.map((entry) => (
-                        <View key={entry.label} style={styles.row}>
-                          <View style={styles.effectDot} />
+                      {counters.items.map((entry) => (
+                        <View key={entry.id} style={styles.row}>
+                          <ImageWithFallback uri={entry.image} style={styles.rowArt} />
                           <View style={styles.rowText}>
                             <Text style={styles.rowName} numberOfLines={1}>
-                              {entry.label}
+                              {entry.name}
                             </Text>
-                            <Text style={styles.rowReason} numberOfLines={2}>
-                              {`ضد ${entry.answers.join("، ")}`}
+                            <Text style={styles.rowReason} numberOfLines={3}>
+                              {`بيكسر ${entry.answers.join("، ")}${
+                                // حارس الرندر: أي سبب فيه اسم مصدر بيتشال قبل العرض.
+                                stripSourceNames(entry.reasons.join("، "))
+                                  ? ` — ${stripSourceNames(entry.reasons.join("، "))}`
+                                  : ""
+                              }`}
                             </Text>
                           </View>
                         </View>
                       ))}
                     </View>
-                  </>
-                ) : null}
+                  ) : null}
 
-                <Text style={styles.honest}>
-                  {`${arabicDigits(withData)} من ${arabicDigits(build.length)} معدات في البيلد عندها بيانات كونتر مسجّلة.`}
-                </Text>
-              </>
-            )}
-          </>
-        ) : null}
-      </ScrollView>
-      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
-      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
+                  {counters.effects.length > 0 ? (
+                    <>
+                      <SectionHead title="بأي تأثير" compact />
+                      <View style={styles.card}>
+                        {counters.effects.map((entry) => (
+                          <View key={entry.label} style={styles.row}>
+                            <View style={styles.effectDot} />
+                            <View style={styles.rowText}>
+                              <Text style={styles.rowName} numberOfLines={2}>
+                                {entry.label}
+                              </Text>
+                              <Text style={styles.rowReason} numberOfLines={2}>
+                                {`بيوقف ${entry.answers.join("، ")}`}
+                              </Text>
+                            </View>
+                          </View>
+                        ))}
+                      </View>
+                    </>
+                  ) : null}
+
+                  {counters.heroes.length > 0 ? (
+                    <>
+                      <SectionHead title="أبطال بيكسروه" compact />
+                      <View style={styles.card}>
+                        {counters.heroes.map((entry) => (
+                          <View key={entry.label} style={styles.row}>
+                            <View style={styles.effectDot} />
+                            <View style={styles.rowText}>
+                              <Text style={styles.rowName} numberOfLines={1}>
+                                {entry.label}
+                              </Text>
+                              <Text style={styles.rowReason} numberOfLines={2}>
+                                {`ضد ${entry.answers.join("، ")}`}
+                              </Text>
+                            </View>
+                          </View>
+                        ))}
+                      </View>
+                    </>
+                  ) : null}
+
+                  <Text style={styles.honest}>
+                    {`${arabicDigits(withData)} من ${arabicDigits(build.length)} معدات في البيلد عندها بيانات كونتر مسجّلة.`}
+                  </Text>
+                </>
+              )}
+            </>
+          ) : null}
+        </ScrollView>
+        <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+        <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </View>
 
       <ItemPickerModal

@@ -134,7 +134,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         // حدود الأقسام الخارجية لو موجودة؛ ولو الشاشة مالهاش أقسام خارجية
         // (قوايم زي التيير ليست والأركانا) بنستخدم حدود البلوكات الأدق.
         const sectionCuts = item.capture.breaks ?? [];
-        const cutSource = sectionCuts.length ? sectionCuts : item.capture.innerBreaks ?? [];
+        const cutSource = sectionCuts.length ? sectionCuts : (item.capture.innerBreaks ?? []);
         const cuts = Array.from(
           new Set(
             cutSource

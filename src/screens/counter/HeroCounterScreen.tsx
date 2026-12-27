@@ -345,77 +345,77 @@ export default function HeroCounterScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        ) : !selected ? (
-          <LoadErrorState
-            message="تعذر تحميل الأبطال."
-            onRetry={() => void dispatch(fetchHeroes(null))}
-          />
-        ) : (
-          <>
-            <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
-            {beats.length > 0 ? (
-              <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
-            ) : (
-              <Text style={styles.empty}>
-                مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {loading ? (
+            <View style={styles.loading}>
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          ) : !selected ? (
+            <LoadErrorState
+              message="تعذر تحميل الأبطال."
+              onRetry={() => void dispatch(fetchHeroes(null))}
+            />
+          ) : (
+            <>
+              <SectionHead title={`يغلبه (${arabicDigits(beats.length)})`} />
+              {beats.length > 0 ? (
+                <View style={styles.card}>{beats.map((entry) => row(entry, "good"))}</View>
+              ) : (
+                <Text style={styles.empty}>
+                  مفيش بطل مسجّل إنه بيغلب {heroName(selected)} في الداتا.
+                </Text>
+              )}
+
+              <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
+              {beaten.length > 0 ? (
+                <View style={styles.card}>{beaten.map((entry) => row(entry, "bad"))}</View>
+              ) : (
+                <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
+              )}
+
+              {notes && notes.weaknesses.length > 0 ? (
+                <>
+                  <SectionHead title="نقاط ضعفه" />
+                  <View style={styles.card}>
+                    {notes.weaknesses.map((line, index) => (
+                      <View key={`weak-${index}`} style={styles.tipRow}>
+                        <View style={styles.tipDot} />
+                        <Text style={styles.tipText}>{line}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </>
+              ) : null}
+
+              {notes && notes.tips ? (
+                <>
+                  <SectionHead title="إزاي بيلعب" compact />
+                  <View style={styles.card}>
+                    <Text style={styles.tipParagraph}>{notes.tips}</Text>
+                  </View>
+                </>
+              ) : null}
+
+              {guide?.tips ? (
+                <>
+                  <SectionHead title="إزاي تلعب ضده" />
+                  <View style={styles.card}>
+                    <Text style={styles.tipParagraph}>{guide.tips}</Text>
+                  </View>
+                </>
+              ) : null}
+
+              <Text style={styles.honest}>
+                {`${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
               </Text>
-            )}
-
-            <SectionHead title={`${heroName(selected)} يغلب (${arabicDigits(beaten.length)})`} />
-            {beaten.length > 0 ? (
-              <View style={styles.card}>{beaten.map((entry) => row(entry, "bad"))}</View>
-            ) : (
-              <Text style={styles.empty}>مفيش بطل مسجّل إنه بيخسر قدامه.</Text>
-            )}
-
-            {notes && notes.weaknesses.length > 0 ? (
-              <>
-                <SectionHead title="نقاط ضعفه" />
-                <View style={styles.card}>
-                  {notes.weaknesses.map((line, index) => (
-                    <View key={`weak-${index}`} style={styles.tipRow}>
-                      <View style={styles.tipDot} />
-                      <Text style={styles.tipText}>{line}</Text>
-                    </View>
-                  ))}
-                </View>
-              </>
-            ) : null}
-
-            {notes && notes.tips ? (
-              <>
-                <SectionHead title="إزاي بيلعب" compact />
-                <View style={styles.card}>
-                  <Text style={styles.tipParagraph}>{notes.tips}</Text>
-                </View>
-              </>
-            ) : null}
-
-            {guide?.tips ? (
-              <>
-                <SectionHead title="إزاي تلعب ضده" />
-                <View style={styles.card}>
-                  <Text style={styles.tipParagraph}>{guide.tips}</Text>
-                </View>
-              </>
-            ) : null}
-
-            <Text style={styles.honest}>
-              {`${arabicDigits(noEvidence)} بطل مالهومش أي علاقة مسجّلة بـ${heroName(selected)}، فمش ظاهرين في القايمتين.`}
-            </Text>
-            <Text style={styles.honest}>
-              الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.
-            </Text>
-          </>
-        )}
-      </ScrollView>
-      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
-      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
+              <Text style={styles.honest}>
+                الأرقام من العلاقات المسجّلة في بيانات اللعبة بس: ٣ = الطرفين متفقين، ١ = طرف واحد.
+              </Text>
+            </>
+          )}
+        </ScrollView>
+        <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+        <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </View>
 
       <HeroPickerModal

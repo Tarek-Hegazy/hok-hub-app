@@ -174,151 +174,152 @@ export default function CounterVersusScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + SPACING.huge + MIN_TOUCH_TARGET },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        {strip("تيمك", mine, "good")}
-        <View style={{ height: SPACING.sm }} />
-        {strip("الخصم", enemy, "bad")}
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + SPACING.huge + MIN_TOUCH_TARGET },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          {strip("تيمك", mine, "good")}
+          <View style={{ height: SPACING.sm }} />
+          {strip("الخصم", enemy, "bad")}
 
-        {pool === null ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        ) : (
-          <>
-            <View style={styles.verdict}>
-              <View style={styles.verdictTop}>
-                <View style={styles.verdictLabel}>
-                  <Ionicons name="analytics-outline" size={14} color={theme.primary} />
-                  <Text style={styles.verdictLabelText}>مرجّح</Text>
+          {pool === null ? (
+            <View style={styles.loading}>
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          ) : (
+            <>
+              <View style={styles.verdict}>
+                <View style={styles.verdictTop}>
+                  <View style={styles.verdictLabel}>
+                    <Ionicons name="analytics-outline" size={14} color={theme.primary} />
+                    <Text style={styles.verdictLabelText}>مرجّح</Text>
+                  </View>
+                  <Text style={styles.verdictHeadline}>
+                    {headline}
+                    {verdict.gap === 0 ? "" : ` ${gapPhrase(verdict.gap)}`}
+                  </Text>
                 </View>
-                <Text style={styles.verdictHeadline}>
-                  {headline}
-                  {verdict.gap === 0 ? "" : ` ${gapPhrase(verdict.gap)}`}
+
+                <View style={styles.sideRow}>
+                  <Text style={styles.sideName}>فريقك</Text>
+                  <View style={styles.sideBar}>{bar(verdict.myTotal, "good")}</View>
+                  <Text style={styles.sideValue}>{signed(verdict.myTotal)}</Text>
+                </View>
+                <View style={styles.sideRow}>
+                  <Text style={styles.sideName}>الخصم</Text>
+                  <View style={styles.sideBar}>{bar(verdict.enemyTotal, "bad")}</View>
+                  <Text style={styles.sideValue}>{signed(verdict.enemyTotal)}</Text>
+                </View>
+
+                {/* شرح الموديل على الشاشة نفسها — طارق ٢٤ ديسمبر: أي حد لازم
+                  يفهم الرقم من غير ما حد يقولله. */}
+                <Text style={styles.verdictNote}>
+                  كل بطل بياخد 3 لو الطرفين متفقين إنه بيغلبه، و1 لو طرف واحد، وناقص 1 أو 3 لو
+                  بيخسر.
+                </Text>
+                <Text style={styles.verdictNote}>
+                  فريقك ناقص الخصم = الفارق. السالب = خسر علاقات أكتر مما كسب. مفيش نسبة فوز —
+                  علاقات مسجّلة بس.
                 </Text>
               </View>
 
-              <View style={styles.sideRow}>
-                <Text style={styles.sideName}>فريقك</Text>
-                <View style={styles.sideBar}>{bar(verdict.myTotal, "good")}</View>
-                <Text style={styles.sideValue}>{signed(verdict.myTotal)}</Text>
-              </View>
-              <View style={styles.sideRow}>
-                <Text style={styles.sideName}>الخصم</Text>
-                <View style={styles.sideBar}>{bar(verdict.enemyTotal, "bad")}</View>
-                <Text style={styles.sideValue}>{signed(verdict.enemyTotal)}</Text>
-              </View>
-
-              {/* شرح الموديل على الشاشة نفسها — طارق ٢٤ ديسمبر: أي حد لازم
-                  يفهم الرقم من غير ما حد يقولله. */}
-              <Text style={styles.verdictNote}>
-                كل بطل بياخد 3 لو الطرفين متفقين إنه بيغلبه، و1 لو طرف واحد، وناقص 1 أو 3 لو بيخسر.
-              </Text>
-              <Text style={styles.verdictNote}>
-                فريقك ناقص الخصم = الفارق. السالب = خسر علاقات أكتر مما كسب. مفيش نسبة فوز — علاقات
-                مسجّلة بس.
-              </Text>
-            </View>
-
-            <View style={styles.sectionHead}>
-              <View style={styles.sectionTitleRow}>
-                <View style={styles.mark} />
-                <Text style={styles.sectionTitle}>الصفوف اللي بتفرق</Text>
-              </View>
-              <Text style={styles.sectionCount}>
-                {`${arabicDigits(verdict.relationCoverage)} من ${arabicDigits(25)} زوج`}
-              </Text>
-            </View>
-
-            {edges.length === 0 ? (
-              <Text style={styles.emptyRow}>مفيش علاقة مسجّلة بين الفريقين في الداتا</Text>
-            ) : (
-              edges.map((edge) => (
-                <View key={`${edge.mine.id}-${edge.enemy.id}`} style={styles.edgeRow}>
-                  <View style={styles.edgeSide}>
-                    <ImageWithFallback
-                      uri={edge.mine.image_url ?? edge.mine.full_image_url}
-                      style={styles.edgeAvatar}
-                    />
-                    <HeroName
-                      hero={edge.mine}
-                      style={styles.edgeName}
-                      enStyle={styles.edgeNameEn}
-                      stacked
-                      numberOfLines={1}
-                    />
-                  </View>
-                  <Text style={[styles.edgeScore, edge.score < 0 && styles.edgeScoreBad]}>
-                    {signed(edge.score)}
-                  </Text>
-                  <View style={[styles.edgeSide, styles.edgeSideEnemy]}>
-                    <HeroName
-                      hero={edge.enemy}
-                      style={styles.edgeName}
-                      enStyle={styles.edgeNameEn}
-                      stacked
-                      numberOfLines={1}
-                    />
-                    <ImageWithFallback
-                      uri={edge.enemy.image_url ?? edge.enemy.full_image_url}
-                      style={styles.edgeAvatar}
-                    />
-                  </View>
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.mark} />
+                  <Text style={styles.sectionTitle}>الصفوف اللي بتفرق</Text>
                 </View>
-              ))
-            )}
-
-            <View style={styles.sectionHead}>
-              <View style={styles.sectionTitleRow}>
-                <View style={styles.mark} />
-                <Text style={styles.sectionTitle}>التوافق</Text>
+                <Text style={styles.sectionCount}>
+                  {`${arabicDigits(verdict.relationCoverage)} من ${arabicDigits(25)} زوج`}
+                </Text>
               </View>
-              <Text style={styles.sectionCount}>شركاء مسجّلين</Text>
-            </View>
 
-            <View style={styles.synergyRow}>
-              <Text style={styles.synergyTeam}>فريقك</Text>
-              <Text style={styles.synergyValue}>
-                {`${arabicDigits(verdict.myPartnerPairs)} زوج · `}
-                {signed(verdict.mySynergy)}
+              {edges.length === 0 ? (
+                <Text style={styles.emptyRow}>مفيش علاقة مسجّلة بين الفريقين في الداتا</Text>
+              ) : (
+                edges.map((edge) => (
+                  <View key={`${edge.mine.id}-${edge.enemy.id}`} style={styles.edgeRow}>
+                    <View style={styles.edgeSide}>
+                      <ImageWithFallback
+                        uri={edge.mine.image_url ?? edge.mine.full_image_url}
+                        style={styles.edgeAvatar}
+                      />
+                      <HeroName
+                        hero={edge.mine}
+                        style={styles.edgeName}
+                        enStyle={styles.edgeNameEn}
+                        stacked
+                        numberOfLines={1}
+                      />
+                    </View>
+                    <Text style={[styles.edgeScore, edge.score < 0 && styles.edgeScoreBad]}>
+                      {signed(edge.score)}
+                    </Text>
+                    <View style={[styles.edgeSide, styles.edgeSideEnemy]}>
+                      <HeroName
+                        hero={edge.enemy}
+                        style={styles.edgeName}
+                        enStyle={styles.edgeNameEn}
+                        stacked
+                        numberOfLines={1}
+                      />
+                      <ImageWithFallback
+                        uri={edge.enemy.image_url ?? edge.enemy.full_image_url}
+                        style={styles.edgeAvatar}
+                      />
+                    </View>
+                  </View>
+                ))
+              )}
+
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.mark} />
+                  <Text style={styles.sectionTitle}>التوافق</Text>
+                </View>
+                <Text style={styles.sectionCount}>شركاء مسجّلين</Text>
+              </View>
+
+              <View style={styles.synergyRow}>
+                <Text style={styles.synergyTeam}>فريقك</Text>
+                <Text style={styles.synergyValue}>
+                  {`${arabicDigits(verdict.myPartnerPairs)} زوج · `}
+                  {signed(verdict.mySynergy)}
+                </Text>
+              </View>
+              <View style={styles.synergyRow}>
+                <Text style={styles.synergyTeam}>الخصم</Text>
+                <Text style={styles.synergyValue}>
+                  {`${arabicDigits(verdict.enemyPartnerPairs)} زوج · `}
+                  {signed(verdict.enemySynergy)}
+                </Text>
+              </View>
+
+              <Text style={styles.note}>
+                العلاقة بين الأبطال مش دايمًا متطابقة في الاتجاهين، و
+                {arabicDigits(verdict.contradictions)} زوج هنا الطرفين قالوا فيهم حاجة متضاربة، فمش
+                محسوبين في المرجّح.
               </Text>
-            </View>
-            <View style={styles.synergyRow}>
-              <Text style={styles.synergyTeam}>الخصم</Text>
-              <Text style={styles.synergyValue}>
-                {`${arabicDigits(verdict.enemyPartnerPairs)} زوج · `}
-                {signed(verdict.enemySynergy)}
+
+              <TouchableOpacity
+                style={styles.hook}
+                disabled
+                accessibilityRole="button"
+                accessibilityState={{ disabled: true }}
+              >
+                <Ionicons name="trophy-outline" size={16} color={theme.textMuted} />
+                <Text style={styles.hookText}>مين كسب؟</Text>
+              </TouchableOpacity>
+              <Text style={styles.hookNote}>
+                هيتفتح لما يبقى عندنا نتايج ماتشات نسجّلها — دلوقتي مفيش.
               </Text>
-            </View>
-
-            <Text style={styles.note}>
-              العلاقة بين الأبطال مش دايمًا متطابقة في الاتجاهين، و
-              {arabicDigits(verdict.contradictions)} زوج هنا الطرفين قالوا فيهم حاجة متضاربة، فمش
-              محسوبين في المرجّح.
-            </Text>
-
-            <TouchableOpacity
-              style={styles.hook}
-              disabled
-              accessibilityRole="button"
-              accessibilityState={{ disabled: true }}
-            >
-              <Ionicons name="trophy-outline" size={16} color={theme.textMuted} />
-              <Text style={styles.hookText}>مين كسب؟</Text>
-            </TouchableOpacity>
-            <Text style={styles.hookNote}>
-              هيتفتح لما يبقى عندنا نتايج ماتشات نسجّلها — دلوقتي مفيش.
-            </Text>
-          </>
-        )}
-      </ScrollView>
-      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
-      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
+            </>
+          )}
+        </ScrollView>
+        <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+        <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>

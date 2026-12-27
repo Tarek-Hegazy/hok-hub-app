@@ -156,209 +156,209 @@ export default function CounterResultsScreen() {
         onLayout={share.onContentLayout}
         style={{ flex: 1 }}
       >
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + MIN_TOUCH_TARGET + SPACING.md },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.lineup}>
-          <View style={styles.lineupLabel}>
-            <Text style={styles.lineupTitle}>تيم الخصم</Text>
-            <Text style={styles.lineupSub}>{arabicDigits(COUNTER_LANES.length)} مسارات</Text>
-          </View>
-          <View style={styles.lineupAvatars}>
-            {lineup.map((hero) => (
-              <ImageWithFallback
-                key={String(hero.id)}
-                uri={hero.image_url ?? hero.full_image_url}
-                style={styles.lineupAvatar}
-              />
-            ))}
-          </View>
-        </View>
-
-        {matchupHeroes === null ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
-          </View>
-        ) : (
-          <>
-            <View style={styles.sectionHead}>
-              <View style={styles.sectionTitleRow}>
-                <View style={styles.mark} />
-                <Text style={styles.sectionTitle}>أفضل اختيار لكل مسار</Text>
-              </View>
-              <Text style={styles.sectionCount}>{arabicDigits(COUNTER_LANES.length)} مسارات</Text>
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + MIN_TOUCH_TARGET + SPACING.md },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.lineup}>
+            <View style={styles.lineupLabel}>
+              <Text style={styles.lineupTitle}>تيم الخصم</Text>
+              <Text style={styles.lineupSub}>{arabicDigits(COUNTER_LANES.length)} مسارات</Text>
             </View>
+            <View style={styles.lineupAvatars}>
+              {lineup.map((hero) => (
+                <ImageWithFallback
+                  key={String(hero.id)}
+                  uri={hero.image_url ?? hero.full_image_url}
+                  style={styles.lineupAvatar}
+                />
+              ))}
+            </View>
+          </View>
 
-            {perLane.map(({ laneKey, row, basis }) => {
-              if (!row) {
+          {matchupHeroes === null ? (
+            <View style={styles.loading}>
+              <ActivityIndicator color={theme.primary} />
+            </View>
+          ) : (
+            <>
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.mark} />
+                  <Text style={styles.sectionTitle}>أفضل اختيار لكل مسار</Text>
+                </View>
+                <Text style={styles.sectionCount}>{arabicDigits(COUNTER_LANES.length)} مسارات</Text>
+              </View>
+
+              {perLane.map(({ laneKey, row, basis }) => {
+                if (!row) {
+                  return (
+                    <View key={laneKey} style={styles.row}>
+                      <View style={styles.rowText}>
+                        <View style={styles.rowTitle}>
+                          <Text style={styles.rowName}>{laneLabel(laneKey)}</Text>
+                        </View>
+                        <Text style={styles.rowWhy}>مفيش بيانات كافية للمسار ده</Text>
+                      </View>
+                    </View>
+                  );
+                }
+                const pairs = row.beats;
+                const key = `good-${row.hero.id}`;
+                const expanded = expandedKey === key;
+                const canExpand = basis !== "recommendation" && pairs.length > 0;
                 return (
                   <View key={laneKey} style={styles.row}>
-                    <View style={styles.rowText}>
-                      <View style={styles.rowTitle}>
-                        <Text style={styles.rowName}>{laneLabel(laneKey)}</Text>
+                    <TouchableOpacity
+                      activeOpacity={canExpand ? 0.7 : 1}
+                      disabled={!canExpand}
+                      onPress={() => setExpandedKey(expanded ? null : key)}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        canExpand
+                          ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب الترشيح" : "اعرض كل أسباب الترشيح"}`
+                          : heroName(row.hero)
+                      }
+                    >
+                      <View style={styles.rowTop}>
+                        <ImageWithFallback
+                          uri={row.hero.image_url ?? row.hero.full_image_url}
+                          style={styles.rowAvatar}
+                        />
+                        <View style={styles.rowText}>
+                          <View style={styles.rowTitle}>
+                            <HeroName
+                              hero={row.hero}
+                              style={styles.rowName}
+                              enStyle={styles.rowNameEn}
+                            />
+                            <View style={styles.laneChip}>
+                              <Text style={styles.laneChipText}>{laneLabel(laneKey)}</Text>
+                            </View>
+                            <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
+                          </View>
+                          <Text style={styles.rowWhy} numberOfLines={1}>
+                            {basis === "recommendation"
+                              ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
+                              : reasonFor(row, true)}
+                          </Text>
+                          {canExpand && !expanded ? (
+                            <View style={styles.moreRow}>
+                              <Text style={styles.moreText}>اضغط للمزيد</Text>
+                              <Ionicons name="chevron-down" size={12} color={theme.primary} />
+                            </View>
+                          ) : null}
+                          {expanded ? (
+                            <View style={styles.detailBox}>
+                              {pairs.map((enemy) => {
+                                const why = reasonBetween(row.hero, enemy);
+                                return (
+                                  <Text key={String(enemy.id)} style={styles.detailLine}>
+                                    <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
+                                    {why || "مفيش سبب مسجّل للعلاقة دي"}
+                                  </Text>
+                                );
+                              })}
+                              <View style={styles.moreRow}>
+                                <Text style={styles.moreText}>اقفل</Text>
+                                <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                              </View>
+                            </View>
+                          ) : null}
+                        </View>
                       </View>
-                      <Text style={styles.rowWhy}>مفيش بيانات كافية للمسار ده</Text>
-                    </View>
+                    </TouchableOpacity>
+                    {dots(row.evidence, false)}
                   </View>
                 );
-              }
-              const pairs = row.beats;
-              const key = `good-${row.hero.id}`;
-              const expanded = expandedKey === key;
-              const canExpand = basis !== "recommendation" && pairs.length > 0;
-              return (
-                <View key={laneKey} style={styles.row}>
-                  <TouchableOpacity
-                    activeOpacity={canExpand ? 0.7 : 1}
-                    disabled={!canExpand}
-                    onPress={() => setExpandedKey(expanded ? null : key)}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      canExpand
-                        ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب الترشيح" : "اعرض كل أسباب الترشيح"}`
-                        : heroName(row.hero)
-                    }
-                  >
-                    <View style={styles.rowTop}>
-                      <ImageWithFallback
-                        uri={row.hero.image_url ?? row.hero.full_image_url}
-                        style={styles.rowAvatar}
-                      />
-                      <View style={styles.rowText}>
-                        <View style={styles.rowTitle}>
-                          <HeroName
-                            hero={row.hero}
-                            style={styles.rowName}
-                            enStyle={styles.rowNameEn}
-                          />
-                          <View style={styles.laneChip}>
-                            <Text style={styles.laneChipText}>{laneLabel(laneKey)}</Text>
-                          </View>
-                          <Text style={styles.rowMeta}>{heroRole(row.hero)}</Text>
-                        </View>
-                        <Text style={styles.rowWhy} numberOfLines={1}>
-                          {basis === "recommendation"
-                            ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
-                            : reasonFor(row, true)}
-                        </Text>
-                        {canExpand && !expanded ? (
-                          <View style={styles.moreRow}>
-                            <Text style={styles.moreText}>اضغط للمزيد</Text>
-                            <Ionicons name="chevron-down" size={12} color={theme.primary} />
-                          </View>
-                        ) : null}
-                        {expanded ? (
-                          <View style={styles.detailBox}>
-                            {pairs.map((enemy) => {
-                              const why = reasonBetween(row.hero, enemy);
-                              return (
-                                <Text key={String(enemy.id)} style={styles.detailLine}>
-                                  <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
-                                  {why || "مفيش سبب مسجّل للعلاقة دي"}
-                                </Text>
-                              );
-                            })}
-                            <View style={styles.moreRow}>
-                              <Text style={styles.moreText}>اقفل</Text>
-                              <Ionicons name="chevron-up" size={12} color={theme.primary} />
-                            </View>
-                          </View>
-                        ) : null}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                  {dots(row.evidence, false)}
-                </View>
-              );
-            })}
+              })}
 
-            <View style={styles.sectionHead}>
-              <View style={styles.sectionTitleRow}>
-                <View style={[styles.mark, styles.markBad]} />
-                <Text style={styles.sectionTitle}>متختارش</Text>
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.mark, styles.markBad]} />
+                  <Text style={styles.sectionTitle}>متختارش</Text>
+                </View>
+                <Text style={styles.sectionCount}>{arabicDigits(avoid.length)} أبطال</Text>
               </View>
-              <Text style={styles.sectionCount}>{arabicDigits(avoid.length)} أبطال</Text>
-            </View>
 
-            {avoid.map((row) => {
-              const pairs = row.loses;
-              const key = `bad-${row.hero.id}`;
-              const expanded = expandedKey === key;
-              const canExpand = pairs.length > 0;
-              return (
-                <View key={String(row.hero.id)} style={[styles.row, styles.rowBad]}>
-                  <TouchableOpacity
-                    activeOpacity={canExpand ? 0.7 : 1}
-                    disabled={!canExpand}
-                    onPress={() => setExpandedKey(expanded ? null : key)}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      canExpand
-                        ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب التجنّب" : "اعرض كل أسباب التجنّب"}`
-                        : heroName(row.hero)
-                    }
-                  >
-                    <View style={styles.rowTop}>
-                      <ImageWithFallback
-                        uri={row.hero.image_url ?? row.hero.full_image_url}
-                        style={styles.rowAvatar}
-                      />
-                      <View style={styles.rowText}>
-                        <View style={styles.rowTitle}>
-                          <HeroName
-                            hero={row.hero}
-                            style={styles.rowName}
-                            enStyle={styles.rowNameEn}
-                          />
-                          <Text style={styles.rowMeta}>
-                            {heroRole(row.hero)} · {heroLane(row.hero)}
+              {avoid.map((row) => {
+                const pairs = row.loses;
+                const key = `bad-${row.hero.id}`;
+                const expanded = expandedKey === key;
+                const canExpand = pairs.length > 0;
+                return (
+                  <View key={String(row.hero.id)} style={[styles.row, styles.rowBad]}>
+                    <TouchableOpacity
+                      activeOpacity={canExpand ? 0.7 : 1}
+                      disabled={!canExpand}
+                      onPress={() => setExpandedKey(expanded ? null : key)}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        canExpand
+                          ? `${heroName(row.hero)} — ${expanded ? "اقفل أسباب التجنّب" : "اعرض كل أسباب التجنّب"}`
+                          : heroName(row.hero)
+                      }
+                    >
+                      <View style={styles.rowTop}>
+                        <ImageWithFallback
+                          uri={row.hero.image_url ?? row.hero.full_image_url}
+                          style={styles.rowAvatar}
+                        />
+                        <View style={styles.rowText}>
+                          <View style={styles.rowTitle}>
+                            <HeroName
+                              hero={row.hero}
+                              style={styles.rowName}
+                              enStyle={styles.rowNameEn}
+                            />
+                            <Text style={styles.rowMeta}>
+                              {heroRole(row.hero)} · {heroLane(row.hero)}
+                            </Text>
+                          </View>
+                          <Text style={styles.rowWhy} numberOfLines={1}>
+                            {reasonFor(row, false)}
                           </Text>
-                        </View>
-                        <Text style={styles.rowWhy} numberOfLines={1}>
-                          {reasonFor(row, false)}
-                        </Text>
-                        {canExpand && !expanded ? (
-                          <View style={styles.moreRow}>
-                            <Text style={styles.moreText}>اضغط للمزيد</Text>
-                            <Ionicons name="chevron-down" size={12} color={theme.primary} />
-                          </View>
-                        ) : null}
-                        {expanded ? (
-                          <View style={styles.detailBox}>
-                            {pairs.map((enemy) => {
-                              const why = reasonBetween(row.hero, enemy);
-                              return (
-                                <Text key={String(enemy.id)} style={styles.detailLine}>
-                                  <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
-                                  {why || "مفيش سبب مسجّل للعلاقة دي"}
-                                </Text>
-                              );
-                            })}
+                          {canExpand && !expanded ? (
                             <View style={styles.moreRow}>
-                              <Text style={styles.moreText}>اقفل</Text>
-                              <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                              <Text style={styles.moreText}>اضغط للمزيد</Text>
+                              <Ionicons name="chevron-down" size={12} color={theme.primary} />
                             </View>
-                          </View>
-                        ) : null}
+                          ) : null}
+                          {expanded ? (
+                            <View style={styles.detailBox}>
+                              {pairs.map((enemy) => {
+                                const why = reasonBetween(row.hero, enemy);
+                                return (
+                                  <Text key={String(enemy.id)} style={styles.detailLine}>
+                                    <Text style={styles.detailKey}>{heroName(enemy)}: </Text>
+                                    {why || "مفيش سبب مسجّل للعلاقة دي"}
+                                  </Text>
+                                );
+                              })}
+                              <View style={styles.moreRow}>
+                                <Text style={styles.moreText}>اقفل</Text>
+                                <Ionicons name="chevron-up" size={12} color={theme.primary} />
+                              </View>
+                            </View>
+                          ) : null}
+                        </View>
                       </View>
-                    </View>
-                  </TouchableOpacity>
-                  {dots(row.evidence, true)}
-                </View>
-              );
-            })}
-          </>
-        )}
+                    </TouchableOpacity>
+                    {dots(row.evidence, true)}
+                  </View>
+                );
+              })}
+            </>
+          )}
 
-        <Text style={styles.note}>
-          الترتيب على قد البيانات اللي عندنا: {arabicDigits(withoutEvidence)} بطل مالهومش أي علاقة
-          مسجّلة باختيارك، فمش ظاهرين هنا. النقط الخمسة = كام بطل من اختيارك عنده علاقة مسجّلة معاه.
-        </Text>
-      </ScrollView>
+          <Text style={styles.note}>
+            الترتيب على قد البيانات اللي عندنا: {arabicDigits(withoutEvidence)} بطل مالهومش أي علاقة
+            مسجّلة باختيارك، فمش ظاهرين هنا. النقط الخمسة = كام بطل من اختيارك عنده علاقة مسجّلة معاه.
+          </Text>
+        </ScrollView>
       </View>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
