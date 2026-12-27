@@ -113,9 +113,13 @@ function paintedBottom(root: HTMLElement): number {
   let bottom = 0;
   const nodes = root.querySelectorAll<HTMLElement>("*");
   const limit = Math.min(nodes.length, 12000);
+  // الحاويات اللي بطول الشاشة تقريبًا (السكرول وكارت المحتوى اللي جواه) مش
+  // محتوى: آخرها هو آخر الصندوق نفسه، والـpadding بتاعها مش جزء من الصورة.
+  const containerLimit = rootRect.height * 0.85;
   for (let index = 0; index < limit; index += 1) {
     const rect = nodes[index].getBoundingClientRect();
     if (rect.height <= 0) continue;
+    if (rect.height >= containerLimit) continue;
     const relative = rect.bottom - rootRect.top;
     if (relative > bottom) bottom = relative;
   }
