@@ -21,6 +21,10 @@
       "destination": "https://hokhub-images.tarek95506.workers.dev/:path*"
     },
     {
+      "source": "/media-yt/:path*",
+      "destination": "https://img.youtube.com/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

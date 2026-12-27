@@ -20,6 +20,8 @@ const PROXIED_HOSTS: Record<string, string> = {
   // الأركانا) — من غير بروكسي بترجع سودة/فاضية في الكابتشر لأن الـworker مش
   // بيبعت Access-Control-Allow-Origin.
   "hokhub-images.tarek95506.workers.dev": "/media-hok",
+  // ثامبنيلات فيديوهات الشرح في هيدر بوستر البطل.
+  "img.youtube.com": "/media-yt",
   "static.wikia.nocookie.net": "/media-wikia",
   "zilliongamer.com": "/media-zg",
 };

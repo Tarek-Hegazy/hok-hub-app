@@ -548,6 +548,88 @@ export default function SharePosterModal({ data, onClose }: Props) {
                       حمّل دلوقتي من جوجل بلاي
                     </Text>
                   </View>
+                {/* شريط فيديوهات الشرح: بيملا الفراغ اللي تحت بلوك HOK Hub
+                    (طلب طارق ٢٧ ديسمبر) — ٣ ثامبنيل بأيقونة تشغيل، أو بديل
+                    لو البطل مالوش فيديوهات. بوستر الأبطال بس دلوقتي. */}
+                {data.videos ? (
+                  <View
+                    style={[
+                      styles.videoStrip,
+                      { marginTop: Math.round(6 * headScale), gap: Math.round(6 * headScale) },
+                    ]}
+                  >
+                    {data.videos.length ? (
+                      data.videos.slice(0, 3).map((video, index) => (
+                        <View
+                          key={`video-${index}`}
+                          style={[
+                            styles.videoThumb,
+                            {
+                              width: Math.round(68 * headScale),
+                              height: Math.round(38 * headScale),
+                              borderRadius: Math.round(5 * headScale),
+                            },
+                          ]}
+                        >
+                          {video.thumbnail ? (
+                            <Image
+                              source={{ uri: video.thumbnail }}
+                              style={styles.videoThumbImage}
+                              resizeMode="cover"
+                            />
+                          ) : null}
+                          <View style={styles.videoPlay}>
+                            <View
+                              style={[
+                                styles.videoPlayTriangle,
+                                {
+                                  borderTopWidth: Math.round(7 * headScale),
+                                  borderBottomWidth: Math.round(7 * headScale),
+                                  borderLeftWidth: Math.round(11 * headScale),
+                                },
+                              ]}
+                            />
+                          </View>
+                        </View>
+                      ))
+                    ) : (
+                      <View
+                        style={[
+                          styles.videoFallback,
+                          {
+                            gap: Math.round(6 * headScale),
+                            paddingHorizontal: Math.round(8 * headScale),
+                            paddingVertical: Math.round(4 * headScale),
+                          },
+                        ]}
+                      >
+                        <View style={styles.videoPlay}>
+                          <View
+                            style={[
+                              styles.videoPlayTriangle,
+                              {
+                                borderTopWidth: Math.round(6 * headScale),
+                                borderBottomWidth: Math.round(6 * headScale),
+                                borderLeftWidth: Math.round(9 * headScale),
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.videoFallbackText,
+                            {
+                              fontSize: TYPE.caption * headScale,
+                              lineHeight: Math.round(TYPE.caption * headScale * 1.4),
+                            },
+                          ]}
+                        >
+                          فيديوهات الشرح جوه التطبيق
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                ) : null}
                 </View>
               </View>
               {data.subtitle ? (
@@ -764,6 +846,47 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       flexShrink: 1,
     },
     headCta: { alignItems: "flex-start", gap: 2, flexShrink: 0 },
+    videoStrip: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      flexWrap: "wrap",
+    },
+    videoThumb: {
+      overflow: "hidden",
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    videoThumbImage: { width: "100%", height: "100%" },
+    videoPlay: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(0,0,0,0.32)",
+    },
+    videoPlayTriangle: {
+      width: 0,
+      height: 0,
+      borderTopWidth: 7,
+      borderBottomWidth: 7,
+      borderLeftWidth: 11,
+      borderTopColor: "transparent",
+      borderBottomColor: "transparent",
+      borderLeftColor: "#FFFFFF",
+    },
+    videoFallback: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: "rgba(231,194,122,0.10)",
+    },
+    videoFallbackText: {
+      fontFamily: APP_FONT.medium,
+      color: theme.goldBright,
+      writingDirection: "rtl",
+    },
     posterHeadText: { alignItems: "flex-end" },
     posterBrand: {
       fontFamily: APP_FONT.bold,

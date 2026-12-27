@@ -349,6 +349,14 @@ export default function HeroDetailScreen() {
       imageUri: hero.full_image_url || hero.image_url,
       subtitle: [heroLane(hero), heroRole(hero), hero.tier].filter(Boolean).join(" · "),
       tagline: `جرّب دليل ${heroNameAr} من تطبيق هوك هاب`,
+      // شريط فيديوهات الشرح في هيدر البوستر (طلب طارق ٢٧ ديسمبر): ٣ ثامبنيل
+      // بأيقونة تشغيل، ولو مفيش فيديوهات بيتبعت [] والبوستر بيحط البديل.
+      videos: guideVideos.slice(0, 3).map((video) => ({
+        thumbnail: video.youtubeId
+          ? `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`
+          : null,
+        title: localizedText(video.title, "شرح البطل"),
+      })),
       captures: shots,
       cards: buildCards(),
       viewportHeight: windowSize.height,
