@@ -65,43 +65,6 @@ const styles = {
   },
 };
 
-// زرار إعادة المحاولة: نفس شكل Retry اللي في LoadErrorState المشترك، لكن
-// نسخة مدمجة تنفع جوه مودال البيكر (مش شاشة كاملة).
-function RetryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const { theme } = useTheme();
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={{
-        flexDirection: "row-reverse",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 6,
-        minHeight: 40,
-        paddingHorizontal: SPACING.md,
-        borderRadius: RADIUS.md,
-        borderWidth: BORDER.hairline,
-        borderColor: theme.primary,
-        backgroundColor: theme.primaryFill,
-      }}
-    >
-      <Ionicons name="refresh-outline" size={16} color={theme.onPrimaryFill} />
-      <Text
-        style={{
-          color: theme.onPrimaryFill,
-          fontFamily: APP_FONT.bold,
-          fontSize: TYPE.label,
-          writingDirection: "rtl",
-        }}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
 export default function BuildSimulatorTab({
   items,
   onRetryItems,
