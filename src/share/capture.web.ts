@@ -16,6 +16,10 @@ export { captureScaleFor };
 /** هوستات محتاجة المرور على الـproxy عشان تدخل الصورة. */
 const PROXIED_HOSTS: Record<string, string> = {
   "camp.honorofkings.com": "/media",
+  // صور اللعبة بقت بتتحوّل من worker على Cloudflare (صورة البطل الكبيرة وحجارة
+  // الأركانا) — من غير بروكسي بترجع سودة/فاضية في الكابتشر لأن الـworker مش
+  // بيبعت Access-Control-Allow-Origin.
+  "hokhub-images.tarek95506.workers.dev": "/media-hok",
   "static.wikia.nocookie.net": "/media-wikia",
   "zilliongamer.com": "/media-zg",
 };

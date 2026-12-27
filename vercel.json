@@ -17,6 +17,10 @@
       "destination": "https://static.wikia.nocookie.net/:path*"
     },
     {
+      "source": "/media-hok/:path*",
+      "destination": "https://hokhub-images.tarek95506.workers.dev/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
