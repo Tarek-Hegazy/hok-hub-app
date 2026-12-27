@@ -23,11 +23,10 @@ const SELECT =
  */
 const READ_TTL_MS = 60 * 1000;
 let cachedRead: { at: number; row: LiveTournament | null } | null = null;
+/** الطلب الجاري نفسه: الصفحة الرئيسية والإشعار بيسألوا في نفس اللحظة. */
+let inflightRead: Promise<{ row: LiveTournament | null; error: string | null }> | null = null;
 
-async function readTournament(): Promise<{ row: LiveTournament | null; error: string | null }> {
-  if (cachedRead && Date.now() - cachedRead.at < READ_TTL_MS) {
-    return { row: cachedRead.row, error: null };
-  }
+async function readOnce(): Promise<{ row: LiveTournament | null; error: string | null }> {
   const { data, error } = await supabase
     .from("live_tournament")
     .select(SELECT)
@@ -39,6 +38,17 @@ async function readTournament(): Promise<{ row: LiveTournament | null; error: st
   const row = raw && raw.video_id && raw.scheduled_start_at ? raw : null;
   cachedRead = { at: Date.now(), row };
   return { row, error: null };
+}
+
+async function readTournament(): Promise<{ row: LiveTournament | null; error: string | null }> {
+  if (cachedRead && Date.now() - cachedRead.at < READ_TTL_MS) {
+    return { row: cachedRead.row, error: null };
+  }
+  if (inflightRead) return inflightRead;
+  inflightRead = readOnce().finally(() => {
+    inflightRead = null;
+  });
+  return inflightRead;
 }
 
 /** Returns the current upcoming or live event for the home card. */
