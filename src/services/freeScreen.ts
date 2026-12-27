@@ -3,6 +3,8 @@
 // بتحصل من شاشة الأدمن.
 
 import { supabase } from "../lib/supabaseClient";
+import { refreshVersionedCache } from "../lib/datasetVersion";
+import { CACHE_KEYS } from "../lib/offlineCache";
 
 export type FreeBlockKind = "image" | "text" | "badge" | "button";
 
@@ -30,13 +32,23 @@ const SELECT = "id,kind,title,body,image_url,link_url,sort_order,is_visible,crea
 
 /** البلوكات الظاهرة بالترتيب. أي خطأ (الجدول لسه مش موجود) = شاشة فاضية. */
 export async function fetchFreeBlocks(): Promise<FreeBlock[]> {
-  const { data, error } = await supabase
-    .from("free_screen_blocks")
-    .select(SELECT)
-    .eq("is_visible", true)
-    .order("sort_order", { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as FreeBlock[];
+  // بالإصدار: البلوكات الظاهرة بتتنزّل مرة وبتتخزن، ومابتتقراش تاني إلا لو
+  // نسخة الجدول اتغيّرت (كانت بتتنزّل كاملة في كل فتحة).
+  const { rows } = await refreshVersionedCache<FreeBlock>({
+    key: CACHE_KEYS.freeBlocks,
+    table: "free_screen_blocks",
+    visibleOnly: true,
+    fetchRows: async () => {
+      const { data, error } = await supabase
+        .from("free_screen_blocks")
+        .select(SELECT)
+        .eq("is_visible", true)
+        .order("sort_order", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as FreeBlock[];
+    },
+  });
+  return rows;
 }
 
 /** كل البلوكات للأدمن، الظاهر والمخفي. */

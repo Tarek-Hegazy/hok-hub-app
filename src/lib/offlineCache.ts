@@ -53,6 +53,8 @@ export const CACHE_KEYS = {
   uiStrings: "ui-strings:v1",
   appSettings: "app-settings:v1",
   homeSections: "home-sections:v1",
+  freeBlocks: "free-screen-blocks:v1",
+  recipeComponents: "recipe-components:v1",
   sections: "sections:v1",
   // شرائح كاروسيل الرئيسية: نص خفيف (روابط + عناوين) عشان أول فتح أوفلاين
   // يعرض آخر شرائح معروفة بدل ما يرجع للشرائح المدمجة أو مكان فاضي.

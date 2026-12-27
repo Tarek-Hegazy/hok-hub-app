@@ -7,6 +7,7 @@
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabaseClient";
+import { probeDatasetVersion } from "../lib/datasetVersion";
 
 export type AccountTypeStyleKey =
   "USER" | "ADMIN" | "MODERATOR" | "STREAMER" | "CONTENT_CREATOR" | "SHOP_OWNER";
@@ -125,13 +126,21 @@ export const hydrateAccountTypeStyles = async () => {
   }
 };
 
+const VERSION_KEY = "hok-cache:account-type-styles-version";
+
 export const refreshAccountTypeStyles = async () => {
   try {
+    // بالإصدار: الجدول بيتغيّر نادرًا (ألوان أنواع الحسابات)، فالسؤال عن
+    // نسخته مجاني (من النسخة الموحّدة) والتنزيل بيحصل لما يتغيّر بس.
+    const probe = await probeDatasetVersion("account_type_styles");
+    const known = await AsyncStorage.getItem(VERSION_KEY).catch(() => null);
+    if (probe && known === probe.version) return;
     const { data, error } = await supabase.from("account_type_styles").select("*");
     if (error || !Array.isArray(data) || !data.length) return;
     styles = mergeRows(data);
     notify();
     void AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
+    if (probe) void AsyncStorage.setItem(VERSION_KEY, probe.version).catch(() => {});
   } catch {
     // الجدول مش موجود بعد أو الشبكة وقعت: القيم الحالية تفضل شغالة
   }

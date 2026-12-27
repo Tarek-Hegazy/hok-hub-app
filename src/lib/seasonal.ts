@@ -11,8 +11,8 @@
 // لو مفيش تاريخ ولا موسم نشط معروف، المعدة بتفضل ظاهرة: إخفاء معدة شغالة في
 // اللعبة بالغلط أسوأ من سيبها يوم زيادة.
 
-import { supabase } from "./supabaseClient";
 import { formatDate } from "./format";
+import { fetchAllAppSettings } from "../services/appSettings";
 
 export const SEASONAL_TAG = "موسمي";
 
@@ -114,13 +114,11 @@ export function variantRoleLabel(role: string | null | undefined): string {
 /** الموسم النشط على السيرفر — مفتاح واحد بيتغيّر مع كل موسم. */
 export async function fetchActiveSeason(): Promise<string | null> {
   try {
-    const { data, error } = await supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", "active_season")
-      .maybeSingle();
-    if (error) return null;
-    const value = typeof data?.value === "string" ? data.value.trim() : "";
+    // من كاش الإعدادات بالإصدار: مفيش طلب لكل فتحة، والقيمة بتتحدّث لما
+    // جدول app_settings يتغيّر بس.
+    const rows = await fetchAllAppSettings();
+    const row = rows.find((entry) => entry.key === "active_season");
+    const value = typeof row?.value === "string" ? row.value.trim() : "";
     return value || null;
   } catch {
     return null;

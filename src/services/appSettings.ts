@@ -11,20 +11,29 @@ export const FREE_SCREEN_BANNER_SUBTITLE = "free_screen.banner_subtitle";
 
 export type AppSettings = Record<string, string>;
 
+export type AppSettingRow = { key: string; value: string | null };
+
+/**
+ * كل الإعدادات من الكاش بالإصدار: الجدول صغير (٥ صفوف) وبيتنزّل مرة واحدة،
+ * وأي قراءة تانية (الموسم النشط مثلًا) بتاخده من نفس الكاش من غير طلب.
+ */
+export async function fetchAllAppSettings(): Promise<AppSettingRow[]> {
+  const { rows } = await refreshVersionedCache<AppSettingRow>({
+    key: CACHE_KEYS.appSettings,
+    table: "app_settings",
+    fetchRows: async () => {
+      const { data, error } = await supabase.from("app_settings").select("key,value");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as AppSettingRow[];
+    },
+  });
+  return rows;
+}
+
 export async function fetchAppSettings(keys: string[]): Promise<AppSettings> {
   if (!keys.length) return {};
-  // بالإصدار: الجدول صغير (٥ صفوف) وبنخزنه كله مرة واحدة، والفلتر بيحصل محليًا.
-  // قبل كده كان بيتقرا كامل في كل فتحة.
   try {
-    const { rows } = await refreshVersionedCache<{ key: string; value: string | null }>({
-      key: CACHE_KEYS.appSettings,
-      table: "app_settings",
-      fetchRows: async () => {
-        const { data, error } = await supabase.from("app_settings").select("key,value");
-        if (error) throw new Error(error.message);
-        return (data ?? []) as { key: string; value: string | null }[];
-      },
-    });
+    const rows = await fetchAllAppSettings();
     const map: AppSettings = {};
     for (const row of rows) {
       if (keys.includes(row.key) && typeof row.value === "string" && row.value.trim()) {

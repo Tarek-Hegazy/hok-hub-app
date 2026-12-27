@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { refreshVersionedCache } from "../../lib/datasetVersion";
+import { CACHE_KEYS } from "../../lib/offlineCache";
 
 type LocalizedText = {
   [languageCode: string]: string;
@@ -39,21 +41,20 @@ const initialState: RecipeComponentsState = {
 export const fetchRecipeComponents = createAsyncThunk(
   "recipeComponents/fetchRecipeComponents",
   async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("recipe_components").select("*");
-
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-
-    // const { data, error } = await query;
-    const { data, error } = await query;
-
-    if (error) {
-      throw new Error(error.message);
-    }
+    // بالإصدار: قبل كده كان بيضرب استعلام دلتا بالوقت في كل فتحة. دلوقتي
+    // بيتقرا من الكاش وبيتنزّل لما نسخة الجدول تتغيّر بس.
+    const { rows } = await refreshVersionedCache<RecipeComponent>({
+      key: CACHE_KEYS.recipeComponents,
+      table: "recipe_components",
+      fetchRows: async () => {
+        const { data, error } = await supabase.from("recipe_components").select("*");
+        if (error) throw new Error(error.message);
+        return (data ?? []) as RecipeComponent[];
+      },
+    });
 
     return {
-      recipeComponents: data as RecipeComponent[],
+      recipeComponents: rows,
       syncTime: new Date().toISOString(),
     };
   },
@@ -76,13 +77,9 @@ const recipeComponentsSlice = createSlice({
       .addCase(fetchRecipeComponents.fulfilled, (state, action) => {
         state.status = "succeeded";
 
-        const map = new Map(state.data.map((item) => [item.id, item]));
-
-        action.payload.recipeComponents.forEach((item) => {
-          map.set(item.id, item);
-        });
-
-        state.data = Array.from(map.values());
+        // القايمة كاملة كل مرة (من الكاش أو من السيرفر)، فبنستبدل — الصف اللي
+        // اتشال من السيرفر بيختفي بدل ما يفضل معروض.
+        state.data = action.payload.recipeComponents;
 
         state.lastSync = action.payload.syncTime;
 
