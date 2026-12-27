@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
-import { APP_FONT } from "../theme/typography";
+import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS } from "../theme/layout";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
@@ -164,8 +164,8 @@ const createStyles = (theme: ThemeColors) =>
     },
     sourceNote: {
       fontFamily: APP_FONT.regular,
-      fontSize: 9.5,
-      lineHeight: 15,
+      fontSize: TYPE.label,
+      lineHeight: 17,
       color: theme.textMuted,
       textAlign: "center",
       writingDirection: "rtl",
