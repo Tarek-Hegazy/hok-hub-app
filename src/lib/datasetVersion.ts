@@ -237,8 +237,17 @@ export async function refreshVersionedCache<T>(options: {
     return { rows: cached.rows, changed: false };
   }
   const rows = await options.fetchRows();
-  // فشل أو رد فاضي: مش بنمسح اللي على الجهاز.
-  if (!rows.length) return { rows: cached?.rows ?? [], changed: false };
+  if (!rows.length) {
+    // السيرفر رد فعلًا (عندنا نسخة) ورد فاضي: الجدول فاضي بجد. بنخزّن النسخة
+    // مع قايمة فاضية، وإلا كل فتحة كانت هتسأل تاني وتنزّل نفس الرد الفاضي
+    // (حصل مع free_screen_blocks: كان بيتبعت كل فتحة).
+    if (probe) {
+      await saveVersionedCache(options.key, probe.version, []);
+      return { rows: [], changed: true };
+    }
+    // مفيش نسخة معروفة (الشبكة وقعت): مش بنمسح اللي على الجهاز.
+    return { rows: cached?.rows ?? [], changed: false };
+  }
   await saveVersionedCache(options.key, probe?.version ?? null, rows);
   return { rows, changed: true };
 }
