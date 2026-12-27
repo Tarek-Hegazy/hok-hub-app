@@ -13,8 +13,7 @@ export interface PlaystyleGuide {
   lateGame: LocalizedText;
 }
 export type HeroSkillTag =
-  | string
-  | { name?: string | null; textColor?: string | null; backgroundColor?: string | null };
+  string | { name?: string | null; textColor?: string | null; backgroundColor?: string | null };
 export interface HeroSkill {
   id?: string;
   name?: LocalizedText | null;
