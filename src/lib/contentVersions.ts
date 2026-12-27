@@ -60,6 +60,19 @@ async function fetchManifest(): Promise<ContentManifest | null> {
  * بتشارك نفس الطلب الجاري. لو الشبكة فشلت بترجّع آخر نسخة معروفة أو null —
  * يعني «مش عارفين»، مش «مفيش تغيير».
  */
+/**
+ * هل آخر نسخة معروفة جات من الشبكة فعلاً؟
+ *
+ * مهم جدًا: لما نكون أوفلاين بنرد من مانيفست محفوظ، وساعتها «الرد الفاضي من
+ * السيرفر» مش رد سيرفر — هو فشل شبكة. من غير العلامة دي كان في كود بيعتبر
+ * القايمة الفاضية «الجدول اتفضي بجد» ويمسح كاش الجهاز (حصل مع مقارن البيلد).
+ */
+let lastManifestLive = false;
+
+export function isManifestLive(): boolean {
+  return lastManifestLive;
+}
+
 export async function getContentManifest(force = false): Promise<ContentManifest | null> {
   const now = Date.now();
   if (!force && snapshot && now - snapshot.at < MANIFEST_TTL_MS) {
@@ -78,13 +91,17 @@ export async function getContentManifest(force = false): Promise<ContentManifest
   inflight = fetchManifest()
     .then((map) => {
       snapshot = { at: Date.now(), map };
+      lastManifestLive = map !== null;
       if (map) {
         void saveCache(MANIFEST_CACHE_KEY, map);
         void markContentSynced();
       }
       return map;
     })
-    .catch(() => snapshot?.map ?? null)
+    .catch(() => {
+      lastManifestLive = false;
+      return snapshot?.map ?? null;
+    })
     .finally(() => {
       inflight = null;
     });

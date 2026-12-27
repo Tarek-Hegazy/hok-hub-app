@@ -24,7 +24,13 @@
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
 import { withWebpImages } from "./imageUrl";
-import { getContentManifest, manifestVersion, readSyncMeta, saveSyncMeta } from "./contentVersions";
+import {
+  getContentManifest,
+  isManifestLive,
+  manifestVersion,
+  readSyncMeta,
+  saveSyncMeta,
+} from "./contentVersions";
 
 export interface DatasetVersion {
   /** بصمة الإصدار: "<عدد الصفوف>:<آخر updated_at>" */
@@ -241,11 +247,15 @@ export async function refreshVersionedCache<T>(options: {
     // السيرفر رد فعلًا (عندنا نسخة) ورد فاضي: الجدول فاضي بجد. بنخزّن النسخة
     // مع قايمة فاضية، وإلا كل فتحة كانت هتسأل تاني وتنزّل نفس الرد الفاضي
     // (حصل مع free_screen_blocks: كان بيتبعت كل فتحة).
-    if (probe) {
+    //
+    // شرط isManifestLive: من غير كدا، وانت أوفلاين، البصمة بتيجي من مانيفست
+    // محفوظ و«الرد الفاضي» بيكون فشل شبكة — والكود كان بيعتبره جدول فاضي
+    // ويمسح كاش الجهاز (حصل فعلاً مع مقارن البيلد: القايمة اختفت أوفلاين).
+    if (probe && isManifestLive()) {
       await saveVersionedCache(options.key, probe.version, []);
       return { rows: [], changed: true };
     }
-    // مفيش نسخة معروفة (الشبكة وقعت): مش بنمسح اللي على الجهاز.
+    // مفيش نسخة لايف (الشبكة وقعت): مش بنمسح اللي على الجهاز.
     return { rows: cached?.rows ?? [], changed: false };
   }
   await saveVersionedCache(options.key, probe?.version ?? null, rows);
