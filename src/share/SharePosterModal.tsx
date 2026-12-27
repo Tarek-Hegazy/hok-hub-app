@@ -131,9 +131,13 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const total = item.total - skip;
         // حدود الأقسام الخارجية بس: الحدود الداخلية كانت بتقطع عنصر كبير
         // (دايرة «مناسبة لـ») في نصه، والعنوان بيفضل مع محتواه.
+        // حدود الأقسام الخارجية لو موجودة؛ ولو الشاشة مالهاش أقسام خارجية
+        // (قوايم زي التيير ليست والأركانا) بنستخدم حدود البلوكات الأدق.
+        const sectionCuts = item.capture.breaks ?? [];
+        const cutSource = sectionCuts.length ? sectionCuts : item.capture.innerBreaks ?? [];
         const cuts = Array.from(
           new Set(
-            (item.capture.breaks ?? [])
+            cutSource
               .map((value) => Math.round(value) - skip)
               .filter((value) => value > 60 && value < total - 60),
           ),
