@@ -47,6 +47,20 @@ const blobKey = (url: string) => `${BLOB_PREFIX}${hashUrl(url)}`;
 
 const isWeb = Platform.OS === "web";
 
+/**
+ * خريطة فورية للروابط اللي عرفنا إنها متخزنة على الجهاز. الفحص الحقيقي
+ * غير متزامن (AsyncStorage + نظام الملفات)، ولو الشاشة استنت كده كانت هترسم
+ * الصورة برابط الشبكة الأول وتطلبها من السيرفر كل مرة قبل ما تعرف إنها محلية.
+ * الخريطة دي بتخلّي أول رسمة تقرأ من الملف على طول.
+ */
+const resolvedLocalUris = new Map<string, string>();
+
+/** نسخة فورية من getCachedImageUri: المسار المحلي لو عرفناه قبل كده، أو null. */
+export function getCachedImageUriSync(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return resolvedLocalUris.get(url) ?? null;
+}
+
 type NativeFs = {
   documentDirectory: string | null;
   getInfoAsync: (path: string) => Promise<{ exists: boolean; size?: number }>;
@@ -84,7 +98,10 @@ async function nativePath(url: string): Promise<string | null> {
 export async function getCachedImageUri(url: string | null | undefined): Promise<string | null> {
   if (!url) return null;
   const entry = await getItem<ImageIndexEntry>(indexKey(url));
-  if (!entry) return null;
+  if (!entry) {
+    resolvedLocalUris.delete(url);
+    return null;
+  }
   if (isWeb) {
     // الـservice worker بيقدّم الصورة من الكاش لما الرابط نفسه يتطلب، فمفيش
     // داعي لـobject URL هنا.
@@ -95,7 +112,12 @@ export async function getCachedImageUri(url: string | null | undefined): Promise
   const fs = await nativeFs();
   if (!fs) return null;
   const info = await fs.getInfoAsync(path);
-  return info.exists ? path : null;
+  if (!info.exists) {
+    resolvedLocalUris.delete(url);
+    return null;
+  }
+  resolvedLocalUris.set(url, path);
+  return path;
 }
 
 /** بتحمّل الصورة كـ<img> عشان الـservice worker يحفظها. */
@@ -184,6 +206,7 @@ export async function cacheImage(
       bytes,
       mime: null,
     } satisfies ImageIndexEntry);
+    resolvedLocalUris.set(url, path);
     return true;
   } catch {
     return false;
@@ -199,6 +222,7 @@ export async function listCachedImages(): Promise<ImageIndexEntry[]> {
 
 /** بتمسح صورة متخزنة (لما الرابط يتغيّر أو المستخدم يمسح البيانات). */
 export async function evictImage(url: string): Promise<void> {
+  resolvedLocalUris.delete(url);
   await removeItem(blobKey(url));
   await removeItem(indexKey(url));
   if (!isWeb) {

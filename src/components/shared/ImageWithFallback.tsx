@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
-import { cacheImageOnView, getCachedImageUri } from "../../lib/imageCache";
+import { cacheImageOnView, getCachedImageUri, getCachedImageUriSync } from "../../lib/imageCache";
 import { subscribeReconnect } from "../../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -67,10 +67,15 @@ export default function ImageWithFallback({
 
   // الصورة المتخزنة محليًا بتغلب الرابط: أوفلاين بتظهر من الملف، وأونلاين
   // بتظهر أسرع من غير ما نستنى الشبكة.
-  const [cachedUri, setCachedUri] = useState<string | null>(null);
+  //
+  // البداية من الخريطة الفورية: لو الصورة عرفناها محلية من رسمة سابقة، أول
+  // رسمة بقت من الملف مباشرة. قبل كده كانت أول رسمة دايمًا برابط الشبكة
+  // والتبديل بيجي بعد await — يعني كل صورة كانت بتتبعت للسيرفر كل ما الشاشة
+  // تتركب من جديد (ده اللي كان بيخلّي قايمة المعدات تنزّل ميجابايتات كل فتحة).
+  const [cachedUri, setCachedUri] = useState<string | null>(() => getCachedImageUriSync(uri));
   useEffect(() => {
     let alive = true;
-    setCachedUri(null);
+    setCachedUri(getCachedImageUriSync(uri));
     if (!uri)
       return () => {
         alive = false;
