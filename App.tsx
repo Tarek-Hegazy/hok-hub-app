@@ -280,6 +280,15 @@ function AppShell() {
   const { themeReady } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
 
+  // أول رسم فعلي للشل: لو الفتحة وقفت قبل كده يبان إن المشكلة قبل الرسم
+  // (تحميل موديولات/نيتيف)، ولو بعده يبان إنها في الرسم أو اللي بعده.
+  useEffect(() => {
+    markLaunchStage("splash:firstRender");
+  }, []);
+  useEffect(() => {
+    if (themeReady) markLaunchStage("splash:theme");
+  }, [themeReady]);
+
   // ⬇️ تجهيز الكاش قبل ما أي شاشة تتركّب. الكاروسيل وأقسام الرئيسية بيتقروا
   // من التخزين هنا (كاش فقط، من غير شبكة) وبعدين الشاشات بتلاقيهم جاهزين في
   // أول رسم. قبل كده كانت الرئيسية بتتركّب وهي فاضية، فتطلع «جاري تحميل
@@ -289,7 +298,9 @@ function AppShell() {
     let alive = true;
     const done = () => {
       if (alive) setCacheHydrated(true);
+      markLaunchStage("splash:hydrate:done");
     };
+    markLaunchStage("splash:hydrate");
     void (async () => {
       try {
         await Promise.all([dispatch(hydrateCarouselCacheOnly()), hydrateHomeSectionsCache()]);
@@ -393,7 +404,10 @@ function AppShell() {
   useEffect(() => {
     if (Platform.OS === "web") return;
     if (!fontsReady) return;
-    void SplashScreen.hideAsync().catch(() => undefined);
+    markLaunchStage("splash:hide");
+    void SplashScreen.hideAsync()
+      .then(() => markLaunchStage("splash:hide:done"))
+      .catch(() => undefined);
   }, [fontsReady]);
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها

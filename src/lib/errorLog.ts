@@ -27,6 +27,8 @@ const LAUNCH_MARKER_STORAGE = "hok-cache:launch-marker:v1";
 const LAUNCH_MARKER_MAX_AGE_MS = 10 * 60 * 1000;
 const INTENTIONAL_RELOAD_STORAGE = "hok-cache:intentional-reload:v1";
 const INTENTIONAL_RELOAD_MAX_AGE_MS = 2 * 60 * 1000;
+/** أقصى عدد مراحل بنحفظها في علامة التشغيل (الخط الزمني للفتحة). */
+const STAGE_TIMELINE_LIMIT = 40;
 const FINGERPRINT_MESSAGE_LIMIT = 200;
 /** قد إيه بنستنى قبل تسليم الخطأ القاتل للمعالج القديم اللي بيقتل العملية. */
 const FATAL_HANDOFF_DELAY_MS = 2500;
@@ -58,6 +60,8 @@ export interface AppErrorInput {
   stack?: string | null;
   componentStack?: string | null;
   screen?: string | null;
+  /** حقول زيادة بتتحط في device_info (مثلًا خط زمني لفتحة ماتت). */
+  deviceInfoExtra?: Record<string, unknown>;
 }
 
 type AppErrorRow = Record<string, unknown>;
@@ -78,6 +82,8 @@ const primed = {
 let primedStarted = false;
 let launchId = "";
 let launchStage = "boot";
+let launchStartedAt = 0;
+const stageTimeline: { s: string; ms: number }[] = [];
 
 /** بصمات اتبعت في الجلسة دي. */
 const sentThisSession = new Set<string>();
@@ -114,7 +120,19 @@ function createLaunchId(): string {
 export function markLaunchStage(stage: string): void {
   launchStage = stage;
   if (!launchId) launchId = createLaunchId();
-  const marker = JSON.stringify({ launchId, stage, ts: Date.now() });
+  if (!launchStartedAt) launchStartedAt = Date.now();
+  const ms = Date.now() - launchStartedAt;
+  if (stageTimeline.length < STAGE_TIMELINE_LIMIT) stageTimeline.push({ s: stage, ms });
+  const marker = JSON.stringify({
+    launchId,
+    stage,
+    ts: Date.now(),
+    startedAt: launchStartedAt,
+    stages: stageTimeline,
+    // هوية النسخة اللي الفتحة دي شغالة عليها: لو العملية ماتت، الصف اللي
+    // التشغيل اللي بعده بيكتبه بيبقى فيه أنهي أوتا كانت شغالة بالظبط.
+    update: updateInfo(),
+  });
   void onStorage(() => AsyncStorage.setItem(LAUNCH_MARKER_STORAGE, marker));
 }
 
@@ -135,6 +153,7 @@ export function primeErrorContext(): void {
   if (primedStarted) return;
   primedStarted = true;
   launchId = createLaunchId();
+  launchStartedAt = Date.now();
   // مفتاح في الذاكرة من أول لحظة، عشان أي كراش قبل قراءة التخزين يتسجل.
   primed.clientKey = createClientKey();
 
@@ -188,7 +207,18 @@ async function reportPreviousLaunchIfCrashed(): Promise<void> {
     // وإلا بنقرا علامتنا إحنا ومش بنشوف موت التشغيل اللي فات.
     const raw = await onStorage(() => AsyncStorage.getItem(LAUNCH_MARKER_STORAGE));
     if (!raw) return;
-    const marker = JSON.parse(raw) as { launchId?: string; stage?: string; ts?: number };
+    const marker = JSON.parse(raw) as {
+      launchId?: string;
+      stage?: string;
+      ts?: number;
+      startedAt?: number;
+      stages?: { s?: string; ms?: number }[];
+      update?: {
+        update_id?: string | null;
+        runtime_version?: string | null;
+        embedded_launch?: boolean | null;
+      };
+    };
     if (!marker?.ts || !marker?.stage) return;
     if (marker.launchId === launchId) return;
     if (Date.now() - marker.ts > LAUNCH_MARKER_MAX_AGE_MS) return;
@@ -197,6 +227,17 @@ async function reportPreviousLaunchIfCrashed(): Promise<void> {
       errorType: "process_death",
       message: `التطبيق قفل قبل ما يوصل للمحتوى — آخر مرحلة: ${marker.stage}`,
       screen: marker.stage,
+      // الخط الزمني للفتحة اللي ماتت (مرحلة + مللي ثانية من بداية التشغيل) +
+      // هوية النسخة اللي كانت شغالة. ده اللي بيقول فين وقف بالظبط.
+      deviceInfoExtra: {
+        prev_launch_stages: Array.isArray(marker.stages)
+          ? marker.stages.slice(0, STAGE_TIMELINE_LIMIT)
+          : null,
+        prev_launch_started_at: marker.startedAt ?? null,
+        prev_launch_update_id: marker.update?.update_id ?? null,
+        prev_launch_runtime_version: marker.update?.runtime_version ?? null,
+        prev_launch_embedded: marker.update?.embedded_launch ?? null,
+      },
     });
   } catch {
     // العلامة مش موجودة أو بايظة.
@@ -244,7 +285,7 @@ function updateInfo(): Record<string, unknown> {
   }
 }
 
-function deviceInfo(): string {
+function deviceInfo(extra?: Record<string, unknown>): string {
   try {
     return JSON.stringify({
       os: Platform.OS,
@@ -252,6 +293,7 @@ function deviceInfo(): string {
       is_web: Platform.OS === "web",
       launch_stage: launchStage,
       ...updateInfo(),
+      ...(extra ?? {}),
     });
   } catch {
     return "";
@@ -294,7 +336,7 @@ function buildRow(input: AppErrorInput): AppErrorRow | null {
     screen,
     app_version: appVersion(),
     platform: Platform.OS,
-    device_info: deviceInfo(),
+    device_info: deviceInfo(input.deviceInfoExtra),
     connection_state: primed.connection,
     screenshot_path: null,
   };
