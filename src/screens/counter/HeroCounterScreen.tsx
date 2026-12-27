@@ -413,10 +413,10 @@ export default function HeroCounterScreen() {
             </Text>
           </>
         )}
-      </View>
+      </ScrollView>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
-      </ScrollView>
+      </View>
 
       <HeroPickerModal
         visible={pickerOpen}

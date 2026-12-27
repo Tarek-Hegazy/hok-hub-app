@@ -22,11 +22,14 @@ import GuideDetailScreen from "../src/screens/GuideDetailScreen";
 import GuideScreen from "../src/screens/GuideScreen";
 import HomeScreen from "../src/screens/HomeScreen";
 import TeamsScreen from "../src/screens/TeamsScreen";
+import TeamDetailScreen from "../src/screens/TeamDetailScreen";
+import CommunityScreen from "../src/screens/CommunityScreen";
 import StoreScreen from "../src/screens/StoreScreen";
 import ProfileScreen from "../src/screens/ProfileScreen";
 import RedeemCodesScreen from "../src/screens/RedeemCodesScreen";
 import UpdatesFeedScreen from "../src/screens/UpdatesFeedScreen";
 import AdminDashboardScreen from "../src/screens/AdminDashboardScreen";
+import AdminEquipmentTranslationsScreen from "../src/screens/admin/AdminEquipmentTranslationsScreen";
 import SpellsListScreen from "../src/screens/spells/SpellsListScreen";
 import AboutScreen from "../src/screens/AboutScreen";
 import PosterPreview from "./PosterPreview";
@@ -83,6 +86,12 @@ const SCREENS: Record<string, { component: React.ComponentType<any>; params?: ob
   poster: { component: PosterPreview },
   tier: { component: TierListScreen },
   teams: { component: TeamsScreen },
+  community: { component: CommunityScreen },
+  teamDetail: { component: TeamDetailScreen, params: { teamId: q.get("teamId") || "" } },
+  teamSettings: {
+    component: TeamDetailScreen,
+    params: { teamId: q.get("teamId") || "", settingsOnly: true },
+  },
   store: { component: StoreScreen },
   topup: { component: TopUpSitesScreen },
   tools: { component: ToolsScreen },
@@ -100,6 +109,11 @@ const SCREENS: Record<string, { component: React.ComponentType<any>; params?: ob
   redeem: { component: RedeemCodesScreen },
   updates: { component: UpdatesFeedScreen },
   admin: { component: AdminDashboardScreen },
+  adminEquipmentTranslations: { component: AdminEquipmentTranslationsScreen },
+  counterResults: {
+    component: CounterResultsScreen,
+    params: { heroIds: (q.get("heroIds") || "115,196,121,542,118").split(",") },
+  },
   versus: {
     component: CounterVersusScreen,
     params: {
@@ -127,6 +141,7 @@ function Bootstrap({ screen }: { screen: string }) {
       void dispatch(fetchTalents(null));
     }
     if (screen === "tier") void dispatch(fetchHeroes(null));
+    if (screen === "heroes") void dispatch(fetchHeroes(null));
     if (screen === "equipCounter") void dispatch(fetchEquipment(null));
     if (screen === "emblemCalc") {
       void dispatch(fetchEmblems(null));
@@ -187,6 +202,9 @@ export default function PreviewApp() {
                       component={target.component}
                       initialParams={target.params}
                     />
+                    {/* شاشة "Tabs" الحقيقية في التطبيق؛ هنا بنركب ليستة الفرق
+                        عشان نقدر نشوف الهبوط بعد الحذف في المعاينة. */}
+                    <Stack.Screen name="Tabs" component={TeamsScreen} />
                   </Stack.Navigator>
                 </NavigationContainer>
               </SafeAreaInsetsContext.Provider>

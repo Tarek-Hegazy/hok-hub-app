@@ -357,10 +357,10 @@ export default function EquipmentCounterScreen() {
             )}
           </>
         ) : null}
-      </View>
+      </ScrollView>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
-      </ScrollView>
+      </View>
 
       <ItemPickerModal
         visible={pickerOpen}

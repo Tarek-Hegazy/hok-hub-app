@@ -111,7 +111,9 @@ export default function EquipmentDetailScreen() {
         size.height || (image.height * (size.width || windowSize.width)) / (image.width || 1);
       shot = { ...image, label: "المعدة", logicalHeight };
       // قياس المجموعات التلاتة عشان كل واحدة تبقى كارت كامل في البوستر.
-      const measure = (ref: React.RefObject<View>, key: string) =>
+      // useRef<View>(null) بيرجّع RefObject<View | null> في أنواع React 19،
+      // والدالة أصلاً بتتحقق من ref.current فالنوع لازم يسمح بـnull.
+      const measure = (ref: React.RefObject<View | null>, key: string) =>
         new Promise<void>((resolve) => {
           const node = ref.current;
           const root = contentRef.current;

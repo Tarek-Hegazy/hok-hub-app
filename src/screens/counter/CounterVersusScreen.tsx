@@ -316,10 +316,10 @@ export default function CounterVersusScreen() {
             </Text>
           </>
         )}
-      </View>
+      </ScrollView>
       <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
       <SharePosterModal data={share.posterData} onClose={share.closePoster} />
-      </ScrollView>
+      </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>
         <TouchableOpacity
