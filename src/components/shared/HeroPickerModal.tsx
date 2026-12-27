@@ -182,7 +182,9 @@ const createStyles = (theme: ThemeColors) =>
     artWrap: {
       width: 60,
       height: 60,
-      borderRadius: 30,
+      // مربع بحدود مدورة خفيفة زي صور التيير ليست (٥٢ بكسل / RADIUS.md) —
+      // نفس النسبة (١:١) ونفس قيمة الاستدارة، بدل الدايرة (طلب طارق ٢٧ ديسمبر).
+      borderRadius: RADIUS.md,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       overflow: "hidden",

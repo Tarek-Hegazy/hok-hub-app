@@ -582,7 +582,9 @@ const createStyles = (theme: ThemeColors) =>
     },
     cellRingFocused: { borderColor: theme.primary },
     cellDim: { opacity: 0.32 },
-    cellImage: { width: 62, height: 62, borderRadius: 31 },
+    // مربع بحدود مدورة خفيفة زي التيير ليست (RADIUS.md) بدل الدايرة —
+    // نفس النسبة (١:١) ونفس قيمة الاستدارة (طلب طارق ٢٧ ديسمبر).
+    cellImage: { width: 62, height: 62, borderRadius: RADIUS.md },
     cellName: {
       width: "100%",
       marginTop: 4,
