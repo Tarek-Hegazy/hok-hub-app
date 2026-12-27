@@ -48,7 +48,13 @@ export default function CarouselCardPreview({
   const subtitle = (draft.subtitle ?? "").trim();
   const badge = (draft.badge_text ?? "").trim();
   const button = (draft.button_text ?? "").trim();
-  const bullets = (draft.bullets ?? []).map((line) => (line ?? "").trim()).filter(Boolean);
+  // نفس قواعد الكارت الحقيقي: السطر اللي بيكرر العنوان الفرعي بيتشال،
+  // وأكتر من ٤ سطور بيتقصروا (بيدخلوا تحت الزرار).
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ");
+  const bullets = (draft.bullets ?? [])
+    .map((line) => (line ?? "").trim())
+    .filter((line) => line.length > 0 && (!subtitle || norm(line) !== norm(subtitle)))
+    .slice(0, 4);
   const hasText = Boolean(title || subtitle || bullets.length);
 
   const titleSize = Math.round(Math.min(23, Math.max(compact ? 12.5 : 14, boxWidth * 0.058)));
@@ -161,8 +167,9 @@ const createStyles = (theme: ThemeColors) =>
       right: SPACING.md,
       bottom: SPACING.sm,
       width: "60%",
-      justifyContent: "center",
+      justifyContent: "flex-start",
       alignItems: "flex-end",
+      overflow: "hidden",
       gap: 2,
     },
     badge: {

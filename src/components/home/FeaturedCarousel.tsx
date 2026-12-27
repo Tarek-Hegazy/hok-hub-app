@@ -531,9 +531,16 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
   // النص، السكريم الخفيف، والزرار بيتحط على الصورة بالنسبة اللي الأدمن اختارها.
   // الكارت نفسه مش زرار — التنقل على الزرار لوحده.
   const renderRemote = (item: CarouselItem) => {
-    const bullets = (item.bullets ?? []).filter((line) => !!line && line.trim().length > 0);
     const subtitle = (item.subtitle ?? "").trim();
     const title = (item.title ?? "").trim();
+    // السطور اللي بيكرر فيها العنوان الفرعي بيتشالوا: «حصرية لموسم 17» كانت
+    // بتظهر مرتين (سطر تحت العنوان + بوليت) — شكوى طارق ٢٧ ديسمبر.
+    const norm = (v: string) => v.trim().replace(/\s+/g, " ");
+    const bullets = (item.bullets ?? [])
+      .map((line) => (line ?? "").trim())
+      .filter((line) => line.length > 0 && (!subtitle || norm(line) !== norm(subtitle)))
+      // سقف للسطور: أكتر من ٤ بيدخل تحت الزرار.
+      .slice(0, 4);
     // الشرائح المعتمدة فنّها فيه النص محروق جوه الصورة. لو الصف مفيهوش أي نص
     // خالص (عنوان/عنوان فرعي/سطور)، معناها إن الصورة هي الشريحة الكاملة —
     // فمنعرضش سكريم ولا نص فوقها. قبل كده الشرط كان «مفيش سطور» بس، فأي
@@ -569,6 +576,7 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
             {title ? (
               <GradientText
                 colors={theme.titleGradientOnImage}
+                numberOfLines={2}
                 style={[styles.bakedTitle, styles.remoteTitle]}
               >
                 {decodeUnicodeEscapes(title)}
@@ -721,8 +729,12 @@ const createStyles = (
       position: "absolute",
       top: SPACING.sm,
       width: "60%",
-      justifyContent: "center",
+      // النص بيبدأ من فوق وينزل — مش متوسّط رأسيًا: التوسيط كان بيطلّع
+      // العنوان فوق حد الكارت ويقصّه لما المحتوى يطول (شكوى طارق ٢٧ ديسمبر).
+      justifyContent: "flex-start",
       alignItems: "flex-end",
+      // أي محتوى أطول من المساحة بيتقص جوه البلوك، مش بره الكارت.
+      overflow: "hidden",
     },
 
     // ناحية النص: الافتراضي يمين (زي ما كان)، وسلايد الموسم نصّه على الشمال
