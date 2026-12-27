@@ -37,7 +37,15 @@ describe("USERNAME_ALLOWED_PATTERN", () => {
     expect(USERNAME_ALLOWED_PATTERN.test("a😀")).toBe(false);
   });
 
-  test("حد الطول 14", () => {
-    expect(USERNAME_MAX_LENGTH).toBe(14);
+  test("حد الطول 16", () => {
+    expect(USERNAME_MAX_LENGTH).toBe(16);
+  });
+
+  test("اسم 16 حرف بيعدي، و17 حرف بيترفض", () => {
+    const sixteen = "a".repeat(16);
+    const seventeen = "a".repeat(17);
+    expect(USERNAME_ALLOWED_PATTERN.test(sixteen)).toBe(true);
+    expect(sixteen.length <= USERNAME_MAX_LENGTH).toBe(true);
+    expect(seventeen.length <= USERNAME_MAX_LENGTH).toBe(false);
   });
 });
