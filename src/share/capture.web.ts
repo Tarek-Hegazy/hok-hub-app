@@ -108,7 +108,9 @@ function measureBreaks(root: HTMLElement, total: number): number[] {
  */
 function paintedBottom(root: HTMLElement): number {
   const rootRect = root.getBoundingClientRect();
-  let bottom = rootRect.height;
+  // بنقيس آخر عنصر مرسوم جوه الصندوق، مش الصندوق نفسه: الـpadding اللي تحت
+  // آخر عنصر كان بيتحسب «محتوى» فيدخل في البوستر كصندوق فاضي في آخر كارت.
+  let bottom = 0;
   const nodes = root.querySelectorAll<HTMLElement>("*");
   const limit = Math.min(nodes.length, 12000);
   for (let index = 0; index < limit; index += 1) {
@@ -137,12 +139,31 @@ async function withCleanOverlays<T>(root: HTMLElement, run: () => Promise<T>): P
   overlays.forEach((element) => {
     element.style.visibility = "hidden";
   });
+  // شريط السكرول: html-to-image بياخد نسخة من الـDOM وبيرسمها، والشريط بيتصور
+  // جوه الكارت (شريط رفيع على جنب). إخفاؤه بالـCSS مش مضمون إنه يوصل للنسخة،
+  // فبنحوّل كل حاوية سكرول لصندوق بطول محتواه (overflow: hidden) وقت التصوير
+  // بس: مفيش سكرول = مفيش شريط، والمحتوى كله بيفضل ظاهر.
+  const scrollers: Array<{ element: HTMLElement; cssText: string }> = [];
+  const candidates = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
+  candidates.forEach((element) => {
+    const computed = window.getComputedStyle(element);
+    if (!/(auto|scroll)/.test(computed.overflowY)) return;
+    if (element.scrollHeight <= element.clientHeight + 4) return;
+    scrollers.push({ element, cssText: element.style.cssText });
+    element.style.setProperty("scrollbar-width", "none");
+    element.style.setProperty("-ms-overflow-style", "none");
+    element.style.setProperty("overflow", "hidden");
+    element.style.setProperty("height", `${element.scrollHeight}px`);
+  });
   try {
     return await run();
   } finally {
     style.remove();
     overlays.forEach((element, index) => {
       element.style.visibility = saved[index];
+    });
+    scrollers.forEach(({ element, cssText }) => {
+      element.style.cssText = cssText;
     });
   }
 }

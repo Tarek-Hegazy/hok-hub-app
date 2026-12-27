@@ -199,7 +199,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
         });
         // لو مفيش أي حد بلوك (شاشة قايمة مفيهاش عناوين كفاية) بنقسم بالتساوي.
         if (!picked.length) {
-          const bandCount = Math.min(4, Math.max(2, Math.round(total / (item.viewport * 0.4))));
+          const wantedBands = data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : 0;
+          const bandCount = Math.min(
+            4,
+            Math.max(wantedBands || 2, Math.round(total / (item.viewport * 0.4))),
+          );
           for (let index = 1; index < bandCount; index += 1) {
             picked.push(Math.round((total * index) / bandCount));
           }
@@ -209,17 +213,23 @@ export default function SharePosterModal({ data, onClose }: Props) {
           offset: top + skip,
           height: points[index + 1] - top,
         }));
-        // عدد الكروت: اللي بيقرّب نسبة البوستر من اللاندسكيب.
+        // عدد الكروت: لو الشاشة طالبة رقم معيّن (التيير ليست: ٢) بنلتزم بيه،
+        // غير كده بنختار اللي بيقرّب نسبة البوستر من اللاندسكيب.
         const headerGuess = 150;
         let groupCount = Math.min(3, Math.max(2, segments.length));
-        let bestScore = Number.POSITIVE_INFINITY;
-        for (let count = 2; count <= Math.min(4, segments.length); count += 1) {
-          const width = count * PANEL_WIDTH + GRID_GAP * (count - 1) + POSTER_PAD * 2;
-          const ratio = width / (total / count + headerGuess);
-          const score = Math.abs(ratio - 1.33);
-          if (score < bestScore) {
-            bestScore = score;
-            groupCount = count;
+        const wanted = data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : 0;
+        if (wanted > 0) {
+          groupCount = Math.min(wanted, segments.length);
+        } else {
+          let bestScore = Number.POSITIVE_INFINITY;
+          for (let count = 2; count <= Math.min(4, segments.length); count += 1) {
+            const width = count * PANEL_WIDTH + GRID_GAP * (count - 1) + POSTER_PAD * 2;
+            const ratio = width / (total / count + headerGuess);
+            const score = Math.abs(ratio - 1.33);
+            if (score < bestScore) {
+              bestScore = score;
+              groupCount = count;
+            }
           }
         }
         // حدود الكروت: كل كارت بيبدأ وينتهي عند حد قسم كامل، والتوزيع بيقلّل

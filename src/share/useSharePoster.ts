@@ -20,9 +20,11 @@ type Options = {
   tagline?: string;
   /** رسالة الخطأ لو الكابتشر فشل. */
   errorText?: string;
+  /** عدد كروت البوستر المطلوب (التيير ليست: ٢). */
+  cardTarget?: number;
 };
 
-export function useSharePoster({ title, subtitle, tagline, errorText }: Options) {
+export function useSharePoster({ title, subtitle, tagline, errorText, cardTarget }: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
   const sizeRef = useRef({ width: 0, height: 0 });
@@ -59,6 +61,7 @@ export function useSharePoster({ title, subtitle, tagline, errorText }: Options)
         ],
         viewportHeight: windowSize.height,
         viewportWidth: size.width || windowSize.width,
+        ...(cardTarget ? { cardTarget } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
@@ -66,7 +69,16 @@ export function useSharePoster({ title, subtitle, tagline, errorText }: Options)
       setShareExpanded(false);
       setPreparing(false);
     }
-  }, [preparing, title, subtitle, tagline, errorText, windowSize.height, windowSize.width]);
+  }, [
+    preparing,
+    title,
+    subtitle,
+    tagline,
+    errorText,
+    cardTarget,
+    windowSize.height,
+    windowSize.width,
+  ]);
 
   const closePoster = useCallback(() => setPosterData(null), []);
 

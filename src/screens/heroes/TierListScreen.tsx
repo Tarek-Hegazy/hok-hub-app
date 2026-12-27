@@ -50,6 +50,9 @@ export default function TierListScreen() {
     title: "تيير ليست",
     subtitle: "ترتيب أبطال هوك حسب المستوى",
     tagline: "جرّب تيير ليست هوك هاب",
+    // كرتين بس: الأول الهيدر والتابات والفلاتر و S و A، والتاني B و C كاملين
+    // (طلب طارق ٢٧ ديسمبر).
+    cardTarget: 2,
   });
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
