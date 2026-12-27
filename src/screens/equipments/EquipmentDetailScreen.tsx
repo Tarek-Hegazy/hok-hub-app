@@ -83,6 +83,7 @@ export default function EquipmentDetailScreen() {
   const groupARef = React.useRef<View>(null);
   const groupBRef = React.useRef<View>(null);
   const groupCRef = React.useRef<View>(null);
+  const groupDRef = React.useRef<View>(null);
   const groupMetrics = React.useRef<Record<string, { top: number; height: number }>>({});
   const [posterData, setPosterData] = React.useState<SharePosterData | null>(null);
   const [preparingShare, setPreparingShare] = React.useState(false);
@@ -136,6 +137,7 @@ export default function EquipmentDetailScreen() {
         measure(groupARef, "a"),
         measure(groupBRef, "b"),
         measure(groupCRef, "c"),
+        measure(groupDRef, "d"),
       ]);
     } catch {
       Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });
@@ -153,7 +155,7 @@ export default function EquipmentDetailScreen() {
       captures: [shot],
       // صف واحد من كروت كاملة: كل مجموعة أقسام = كارت.
       layout: "row",
-      cards: (["a", "b", "c"] as const)
+      cards: (["a", "b", "c", "d"] as const)
         .map((key) => groupMetrics.current[key])
         .filter((value): value is { top: number; height: number } => Boolean(value && value.height > 80))
         .map((value) => ({ captureIndex: 0, offset: value.top, height: value.height })),
@@ -237,6 +239,8 @@ export default function EquipmentDetailScreen() {
           <View ref={groupCRef} collapsable={false}>
             <EquipmentTips tips={item.tips} />
             <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
+          </View>
+          <View ref={groupDRef} collapsable={false}>
             {/* --- 2. إضافة المكون الجديد هنا --- */}
             <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
             <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
