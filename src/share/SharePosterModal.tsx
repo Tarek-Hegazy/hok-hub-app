@@ -75,6 +75,50 @@ async function cropCard(
   }
 }
 
+/**
+ * تقسيم أقسام الشاشة على الكروت: كل كارت بيبدأ وينتهي عند حد قسم، والتوزيع
+ * بيقلّل مجموع الفرق عن الطول المتوسط (بدل التجميع الجشع اللي كان بيسيب
+ * كارت طويل وكارت شريط). بترجّع عدد الأقسام في كل كارت.
+ */
+function partitionSections(heights: number[], groupCount: number, minHeight: number): number[] {
+  const count = heights.length;
+  if (!count) return [];
+  const groups = Math.max(1, Math.min(groupCount, count));
+  const prefix = [0];
+  heights.forEach((height, index) => prefix.push(prefix[index] + height));
+  const target = prefix[count] / groups;
+  const cost = (from: number, to: number) => {
+    const height = prefix[to] - prefix[from];
+    const short = height < minHeight ? (minHeight - height) * 4 : 0;
+    return Math.abs(height - target) + short;
+  };
+  const INF = Number.POSITIVE_INFINITY;
+  const dp: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(INF));
+  const cut: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(-1));
+  dp[0][0] = 0;
+  for (let group = 1; group <= groups; group += 1) {
+    for (let index = group; index <= count; index += 1) {
+      for (let previous = group - 1; previous < index; previous += 1) {
+        if (dp[group - 1][previous] === INF) continue;
+        const value = dp[group - 1][previous] + cost(previous, index);
+        if (value < dp[group][index]) {
+          dp[group][index] = value;
+          cut[group][index] = previous;
+        }
+      }
+    }
+  }
+  const sizes: number[] = [];
+  let index = count;
+  for (let group = groups; group >= 1; group -= 1) {
+    const previous = cut[group][index];
+    if (previous < 0) return [count];
+    sizes.unshift(index - previous);
+    index = previous;
+  }
+  return sizes;
+}
+
 type Props = {
   data: SharePosterData | null;
   onClose: () => void;
@@ -128,9 +172,14 @@ export default function SharePosterModal({ data, onClose }: Props) {
           Math.max(0, Math.round(item.capture.skipTop ?? 0)),
           Math.max(0, item.total - 1),
         );
-        const total = item.total - skip;
-        // حدود الأقسام الخارجية بس: الحدود الداخلية كانت بتقطع عنصر كبير
-        // (دايرة «مناسبة لـ») في نصه، والعنوان بيفضل مع محتواه.
+        // آخر بيكسل فيه محتوى: الفراغ اللي تحت آخر عنصر مايدخلش في البوستر
+        // (كان بيطلع صندوق مبروز فاضي في آخر كارت).
+        const contentBottom = item.capture.contentBottom ?? 0;
+        const usable =
+          contentBottom > 0
+            ? Math.min(item.total, contentBottom - skip + 4)
+            : item.total - skip;
+        const total = Math.max(120, Math.round(usable));
         // حدود الأقسام الخارجية لو موجودة؛ ولو الشاشة مالهاش أقسام خارجية
         // (قوايم زي التيير ليست والأركانا) بنستخدم حدود البلوكات الأدق.
         const sectionCuts = item.capture.breaks ?? [];
@@ -142,17 +191,14 @@ export default function SharePosterModal({ data, onClose }: Props) {
               .filter((value) => value > 60 && value < total - 60),
           ),
         ).sort((a, b) => a - b);
-        // نقط متباعدة: الحدود المتلاصقة بتعمل كروت شريط فاضية.
+        // حدود متلاصقة (فرق أقل من ٤٠dp) مش نقط قطع مفيدة — بتعمل كروت شريط.
         const picked: number[] = [];
         cuts.forEach((value) => {
           const previous = picked.length ? picked[picked.length - 1] : 0;
-          if (value - previous > 120) picked.push(value);
+          if (value - previous > 40) picked.push(value);
         });
-        // لو مفيش أي حد بلوك (شاشة قايمة مفيهاش عناوين كفاية) بنقسم بالتساوي
-        // على ٢-٤ كروت: بوستر عريض أحسن من عمود واحد طويل.
+        // لو مفيش أي حد بلوك (شاشة قايمة مفيهاش عناوين كفاية) بنقسم بالتساوي.
         if (!picked.length) {
-          // كروت أقصر من الشاشة: ٣-٤ كروت قصيرة بتطلّع بوستر عريض، أما كارت
-          // بطول شاشة كاملة فبيطلّع عمود طويل حتى لو اتقسم لاتنين.
           const bandCount = Math.min(4, Math.max(2, Math.round(total / (item.viewport * 0.4))));
           for (let index = 1; index < bandCount; index += 1) {
             picked.push(Math.round((total * index) / bandCount));
@@ -163,44 +209,36 @@ export default function SharePosterModal({ data, onClose }: Props) {
           offset: top + skip,
           height: points[index + 1] - top,
         }));
-        // صف واحد بس (شاشات المعدات/التعاويذ/الأدوات): بنلم البلوكات في ٢-٤
-        // كروت متساوية تقريبًا، وكل كارت بيقف عند حد بلوك كامل.
-        const totalHeight = segments.reduce((sum, segment) => sum + segment.height, 0);
+        // عدد الكروت: اللي بيقرّب نسبة البوستر من اللاندسكيب.
         const headerGuess = 150;
         let groupCount = Math.min(3, Math.max(2, segments.length));
         let bestScore = Number.POSITIVE_INFINITY;
         for (let count = 2; count <= Math.min(4, segments.length); count += 1) {
           const width = count * PANEL_WIDTH + GRID_GAP * (count - 1) + POSTER_PAD * 2;
-          const ratio = width / (totalHeight / count + headerGuess);
+          const ratio = width / (total / count + headerGuess);
           const score = Math.abs(ratio - 1.33);
           if (score < bestScore) {
             bestScore = score;
             groupCount = count;
           }
         }
-        const target = totalHeight / groupCount;
-        const groups: Array<{ offset: number; height: number }> = [];
-        let startIndex = 0;
-        let accHeight = 0;
-        let made = 0;
-        for (let index = 0; index < segments.length; index += 1) {
-          accHeight += segments[index].height;
-          const remaining = segments.length - index - 1;
-          const groupsLeft = groupCount - made - 1;
-          // باقي أقسام كفاية للأعمدة اللي لسه محتاجة كارت: من غير كده كل
-          // الأقسام كانت بتتلم في كارت واحد.
-          if (remaining > 0 && groupsLeft >= 0 && accHeight >= target && remaining >= groupsLeft) {
-            groups.push({ offset: segments[startIndex].offset + skip, height: accHeight });
-            startIndex = index + 1;
-            accHeight = 0;
-            made += 1;
-          }
-        }
-        if (startIndex < segments.length) {
-          groups.push({ offset: segments[startIndex].offset + skip, height: accHeight });
-        }
-        groups.forEach((group) => {
-          cards.push({ captureIndex, ...group });
+        // حدود الكروت: كل كارت بيبدأ وينتهي عند حد قسم كامل، والتوزيع بيقلّل
+        // الفرق بين أطوال الكروت (التجميع الجشع كان بيسيب كارت طويل وكارت شريط).
+        const sizes = partitionSections(
+          segments.map((segment) => segment.height),
+          groupCount,
+          Math.max(160, item.viewport * 0.3),
+        );
+        let cursor = 0;
+        sizes.forEach((size) => {
+          const slice = segments.slice(cursor, cursor + size);
+          if (!slice.length) return;
+          cards.push({
+            captureIndex,
+            offset: slice[0].offset,
+            height: slice.reduce((sum, segment) => sum + segment.height, 0),
+          });
+          cursor += size;
         });
       });
     }

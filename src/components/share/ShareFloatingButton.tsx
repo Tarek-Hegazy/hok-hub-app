@@ -42,6 +42,9 @@ export default function ShareFloatingButton({
       style={[styles.button, { bottom: insets.bottom + 72 + bottomOffset }]}
       onPress={onPress}
       disabled={busy}
+      // الزرار العايم بيبان جوه كابتشر البوستر كدايرة فوق الكارت — الكابتشر
+      // على الويب بيخفي العنصر ده بالـid وقت التصوير بس.
+      nativeID="share-fab"
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}

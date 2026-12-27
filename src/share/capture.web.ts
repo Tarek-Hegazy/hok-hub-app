@@ -66,7 +66,7 @@ function measureBreaks(root: HTMLElement, total: number): number[] {
   if (!total) return [];
   const rootTop = root.getBoundingClientRect().top;
   const nodes = root.querySelectorAll<HTMLElement>("*");
-  const limit = Math.min(nodes.length, 4000);
+  const limit = Math.min(nodes.length, 12000);
   const blocks: HTMLElement[] = [];
   const tops = new Map<HTMLElement, number>();
   for (let index = 0; index < limit; index += 1) {
@@ -110,7 +110,7 @@ function paintedBottom(root: HTMLElement): number {
   const rootRect = root.getBoundingClientRect();
   let bottom = rootRect.height;
   const nodes = root.querySelectorAll<HTMLElement>("*");
-  const limit = Math.min(nodes.length, 4000);
+  const limit = Math.min(nodes.length, 12000);
   for (let index = 0; index < limit; index += 1) {
     const rect = nodes[index].getBoundingClientRect();
     if (rect.height <= 0) continue;
@@ -118,6 +118,33 @@ function paintedBottom(root: HTMLElement): number {
     if (relative > bottom) bottom = relative;
   }
   return bottom;
+}
+
+/**
+ * وقت التصوير بس: بنخفي شريط السكرول والزرار العايم. الاتنين كانوا بيطلعوا
+ * جوه كارت البوستر (شريط رفيع على جنب الكارت وزرار دايري فوق المحتوى).
+ */
+async function withCleanOverlays<T>(root: HTMLElement, run: () => Promise<T>): Promise<T> {
+  const style = document.createElement("style");
+  style.setAttribute("data-share-capture", "1");
+  style.textContent =
+    "*{scrollbar-width:none!important;}*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}";
+  document.head.appendChild(style);
+  const overlays = Array.from(
+    root.querySelectorAll<HTMLElement>("#share-fab, [data-share-hide]"),
+  );
+  const saved = overlays.map((element) => element.style.visibility);
+  overlays.forEach((element) => {
+    element.style.visibility = "hidden";
+  });
+  try {
+    return await run();
+  } finally {
+    style.remove();
+    overlays.forEach((element, index) => {
+      element.style.visibility = saved[index];
+    });
+  }
 }
 
 async function withProxiedImages<T>(root: HTMLElement, run: () => Promise<T>): Promise<T> {
@@ -190,14 +217,16 @@ export async function captureView(
   let dataUrl: string;
   try {
     dataUrl = await withProxiedImages(node, () =>
-      toPng(node, {
-        width: measuredWidth,
-        height: measuredHeight,
-        pixelRatio: scale,
-        cacheBust: false,
-        skipFonts: false,
-        imagePlaceholder: placeholder,
-      }),
+      withCleanOverlays(node, () =>
+        toPng(node, {
+          width: measuredWidth,
+          height: measuredHeight,
+          pixelRatio: scale,
+          cacheBust: false,
+          skipFonts: false,
+          imagePlaceholder: placeholder,
+        }),
+      ),
     );
   } catch (error) {
     console.error("[share] capture failed", error);
