@@ -833,7 +833,7 @@ export default function BuildSimulatorTab({
         )}
       </ScrollView>
 
-      {/* بيكر البطل المشترك، بنفس فلاتر المسارات المستخدمة في شاشة الكاونتر */}
+      {/* استخدام منتقي البطل المشترك يضمن نفس الفلاتر والدوائر في محاكي البيلد والكاونتر */}
       <HeroPickerModal
         visible={heroPicker}
         heroes={heroes}
