@@ -154,8 +154,9 @@ export default function UsernameScreen() {
     if (!email) return;
     seededInitialUsername.current = true;
     if (touchedUsername.current) return;
-    setLocalUsername((current) =>
-      current || sanitizeUsernameInput(email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH),
+    setLocalUsername(
+      (current) =>
+        current || sanitizeUsernameInput(email.split("@")[0]).slice(0, USERNAME_MAX_LENGTH),
     );
   }, [reduxUsername, user?.email]);
 

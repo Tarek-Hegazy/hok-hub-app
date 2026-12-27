@@ -143,7 +143,11 @@ const createStyles = (theme: ThemeColors) =>
       alignSelf: "center",
     },
     image: { width: "100%", height: "100%" },
-    imageEmpty: { alignItems: "center", justifyContent: "center", backgroundColor: theme.surfaceElevated },
+    imageEmpty: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.surfaceElevated,
+    },
     emptyText: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
@@ -188,7 +192,13 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
     },
     bulletRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "flex-end" },
-    bulletDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: theme.onImage, marginLeft: 6 },
+    bulletDot: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: theme.onImage,
+      marginLeft: 6,
+    },
     bullet: {
       color: theme.onImage,
       fontFamily: APP_FONT.semibold,

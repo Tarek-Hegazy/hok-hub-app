@@ -6,11 +6,7 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import SeasonalBadge from "./SeasonalBadge";
-import {
-  seasonExpiryLabel,
-  seasonNameAr,
-  type SeasonalFields,
-} from "../../lib/seasonal";
+import { seasonExpiryLabel, seasonNameAr, type SeasonalFields } from "../../lib/seasonal";
 
 // SeasonalFields هو نفس شكل الـprops، فالتعريف المباشر أوضح من interface فاضي.
 type Props = SeasonalFields;

@@ -188,10 +188,7 @@ export default function ImageCropSheet({
               {uri && source ? (
                 <GestureDetector gesture={gesture}>
                   <Animated.View
-                    style={[
-                      { width: source.w * base, height: source.h * base },
-                      imageStyle,
-                    ]}
+                    style={[{ width: source.w * base, height: source.h * base }, imageStyle]}
                   >
                     <Image source={{ uri }} style={styles.image} resizeMode="cover" />
                   </Animated.View>
