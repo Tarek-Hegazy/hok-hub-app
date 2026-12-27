@@ -145,6 +145,11 @@ const createStyles = (theme: ThemeColors) =>
 
       color: theme.textPrimary,
       fontFamily: APP_FONT.bold,
+
+      // محاذاة النص بس: عنوان الفيديو يبدأ من اليمين جوه مساحته. الصورة
+      // مكانها ومقاسات الكارت زي ما هي (طلب طارق ٢٧ ديسمبر).
+      textAlign: "right",
+      writingDirection: "rtl",
     },
 
     metaRow: {
@@ -167,6 +172,9 @@ const createStyles = (theme: ThemeColors) =>
       color: theme.channelBlue,
 
       marginTop: 4,
+
+      textAlign: "right",
+      writingDirection: "rtl",
     },
     noLinkNotice: { ...TYPOGRAPHY.chip, color: theme.warning, marginTop: 6 },
     metaText: {

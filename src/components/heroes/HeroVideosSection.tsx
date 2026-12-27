@@ -56,7 +56,9 @@ function createStyles(theme: ThemeColors) {
     helperText: {
       ...TYPOGRAPHY.chip,
       color: theme.textMuted,
-      // textAlign: "right",
+      // سطر الوصف تحت عنوان القسم بيبدأ من اليمين زي باقي القسم (٢٧ ديسمبر).
+      textAlign: "right",
+      writingDirection: "rtl",
       marginBottom: 12,
     },
 
