@@ -2,13 +2,17 @@
 
 import { StyleSheet } from "react-native";
 
+// ملفات الخط محلية جوه المشروع (assets/fonts) مش من node_modules: نفس الملفات
+// دي بتتدمج نيتيف في الـAPK عن طريق إضافة expo-font في app.json، والاسم على
+// الديسك مطابق لاسم العيلة اللي بنستخدمه في الكود (Tajawal-Regular …) عشان
+// أندرويد يلاقيها مدمجة من غير أي تحميل.
 const FONT_FAMILIES = {
   Tajawal: {
-    regular: require("@expo-google-fonts/tajawal/400Regular/Tajawal_400Regular.ttf"),
-    medium: require("@expo-google-fonts/tajawal/500Medium/Tajawal_500Medium.ttf"),
-    // Tajawal مالوش وزن 600، فأقرب وزن للسمي-بولد هو 700.
-    semibold: require("@expo-google-fonts/tajawal/700Bold/Tajawal_700Bold.ttf"),
-    bold: require("@expo-google-fonts/tajawal/700Bold/Tajawal_700Bold.ttf"),
+    regular: require("../../assets/fonts/Tajawal-Regular.ttf"),
+    medium: require("../../assets/fonts/Tajawal-Medium.ttf"),
+    // Tajawal مالوش وزن 600، فأقرب وزن للسمي-بولد هو 700 (نفس ملف الـBold).
+    semibold: require("../../assets/fonts/Tajawal-SemiBold.ttf"),
+    bold: require("../../assets/fonts/Tajawal-Bold.ttf"),
   },
 } as const;
 

@@ -24,7 +24,7 @@
       "package": "com.hokhub.app",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
-      "versionCode": 7,
+      "versionCode": 8,
       "blockedPermissions": ["android.permission.CAMERA"]
     },
     "web": {
@@ -33,7 +33,17 @@
       "output": "single"
     },
     "plugins": [
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Tajawal-Regular.ttf",
+            "./assets/fonts/Tajawal-Medium.ttf",
+            "./assets/fonts/Tajawal-SemiBold.ttf",
+            "./assets/fonts/Tajawal-Bold.ttf"
+          ]
+        }
+      ],
       [
         "expo-notifications",
         {

@@ -72,6 +72,7 @@ import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { APP_FONT, APP_FONT_ALIASES, APP_FONT_ASSETS } from "./src/theme/typography";
+import { fontsAreEmbedded } from "./src/theme/embeddedFonts";
 
 // السبليش النيتف بيفضل ظاهر لحد أول فريم من شاشة التحميل بتاعتنا، وبعدها
 // بيتشال — بدل الفجوة السودة اللي كانت بين سبليش أندرويد وأول رسم من التطبيق
@@ -313,13 +314,20 @@ function AppShell() {
     void dispatch(hydrateCarouselFromCache());
   }, [booted, dispatch]);
 
-  const [fontsLoaded, fontError] = useFonts({
-    [APP_FONT.regular]: APP_FONT_ASSETS.regular,
-    [APP_FONT.medium]: APP_FONT_ASSETS.medium,
-    [APP_FONT.semibold]: APP_FONT_ASSETS.semibold,
-    [APP_FONT.bold]: APP_FONT_ASSETS.bold,
-    ...APP_FONT_ALIASES,
-  });
+  // لو الباينري فيه الخطوط مدمجة (versionCode 8+)، مفيش أي تحميل خالص:
+  // useFonts بترجع جاهز على طول والخط موجود نيتيف من أول فريم.
+  const fontsEmbedded = fontsAreEmbedded();
+  const [fontsLoaded, fontError] = useFonts(
+    fontsEmbedded
+      ? {}
+      : {
+          [APP_FONT.regular]: APP_FONT_ASSETS.regular,
+          [APP_FONT.medium]: APP_FONT_ASSETS.medium,
+          [APP_FONT.semibold]: APP_FONT_ASSETS.semibold,
+          [APP_FONT.bold]: APP_FONT_ASSETS.bold,
+          ...APP_FONT_ALIASES,
+        },
+  );
   const [fontTimeout, setFontTimeout] = useState(false);
   const [rehydrated, setRehydrated] = useState(() => persistor.getState().bootstrapped);
 
@@ -370,13 +378,10 @@ function AppShell() {
     return () => clearTimeout(timer);
   }, []);
 
+  const fontsReady = fontsEmbedded || fontsLoaded || Boolean(fontError) || fontTimeout;
+
   const ready =
-    (fontsLoaded || Boolean(fontError) || fontTimeout) &&
-    rehydrated &&
-    themeReady &&
-    cacheHydrated &&
-    authDecision &&
-    minHoldDone;
+    fontsReady && rehydrated && themeReady && cacheHydrated && authDecision && minHoldDone;
 
   // السبليش النيتف بيتشال أول ما شاشة التحميل بتاعتنا تبقى مرسومة على الشاشة
   // — مش لما المحتوى يبقى جاهز. قبل كده كان بيتشال عند الجاهزية، يعني كان
@@ -387,16 +392,16 @@ function AppShell() {
   // بعدها بنسلّم لشاشة التحميل بتاعتنا وهي بتترسم بالخط الصح من أول فريم.
   useEffect(() => {
     if (Platform.OS === "web") return;
-    if (!(fontsLoaded || fontError || fontTimeout)) return;
+    if (!fontsReady) return;
     void SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, fontError, fontTimeout]);
+  }, [fontsReady]);
 
   // علامة المرحلة: لو العملية ماتت قبل "content" التشغيل اللي بعده بيسجلها
   // كموت غامض (كراش نيتف أو قتل من النظام) في لوحة الأدمن. المراحل الفرعية دي
   // بتقول بالظبط فين مات: تحميل الخط ولا قراءة التخزين ولا قرار الجلسة.
   useEffect(() => {
-    if (fontsLoaded || fontError || fontTimeout) markLaunchStage("splash:fonts");
-  }, [fontsLoaded, fontError, fontTimeout]);
+    if (fontsReady) markLaunchStage("splash:fonts");
+  }, [fontsReady]);
   useEffect(() => {
     if (rehydrated) markLaunchStage("splash:storage");
   }, [rehydrated]);

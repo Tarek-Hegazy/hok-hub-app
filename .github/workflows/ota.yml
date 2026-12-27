@@ -52,6 +52,11 @@ jobs:
             exit 1
           fi
 
+      # قبل أي نشر: نمنع باندل بيستورد موديول نيتيف مش موجود في الباينري المثبّت.
+      # ده اللي كان بيخلي الأوتا تنشر والتطبيق يموت عند الفتح ويرجع للباندل القديم.
+      - name: Native module guard
+        run: node scripts/check-native-modules.mjs
+
       - name: Publish update
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

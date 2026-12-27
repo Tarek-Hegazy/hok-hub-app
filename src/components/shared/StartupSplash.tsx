@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import AppLogo from "./AppLogo";
+import { fontsAreEmbedded } from "../../theme/embeddedFonts";
 
 /**
  * شاشة الافتتاح الوحيدة: اللوجو + سبينر + سطر التحميل + جملة الذكر، بألوان
@@ -13,13 +14,19 @@ import AppLogo from "./AppLogo";
  * التخزين، قراءة وضع الثيم، فحص الجلسة) بتعرض الشاشة دي — مش شاشة سودة فاضية
  * ولا سبينر على خلفية غامقة.
  */
+
+/** أقصى انتظار لتحميل الخط قبل ما نعرض النص بخط النظام. */
+const FONT_WAIT_MAX_MS = 8000;
+
 export default function StartupSplash() {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  // شاشة الافتتاح بتترسم **قبل** ما خط Cairo يتحمّل (هي نفسها اللي بتغطي
-  // وقت التحميل)، فأي نص فيها كان بيطلع بخط النظام. بنستنى تحميل الخط
-  // (أو ثانية ونص كحد أقصى لو التحميل فشل) وبعدها بنعرض السطرين.
+  // شاشة الافتتاح بتترسم **قبل** ما الخط يتحمّل (هي نفسها اللي بتغطي وقت
+  // التحميل)، فأي نص فيها كان بيطلع بخط النظام. بنستنى تحميل الخط (بسقف
+  // FONT_WAIT_MAX_MS) وبعدها بنعرض السطرين.
   const [fontReady, setFontReady] = useState(() => {
+    // الخط المدمج نيتيف جاهز من أول فريم — مفيش انتظار ولا استعلام.
+    if (fontsAreEmbedded()) return true;
     try {
       return Font.isLoaded(APP_FONT.regular);
     } catch {
@@ -28,9 +35,10 @@ export default function StartupSplash() {
   });
   useEffect(() => {
     if (fontReady) return;
-    // من غير سقف زمني: السطرين مايظهروش غير لما الخط يبقى متحمّل فعلًا.
-    // السقف القديم (1.5 ثانية) كان بيخلي النص يظهر بخط النظام في الـcold start
-    // لأن تحميل الخط على الجهاز بياخد أطول من كده (طلب طارق ٢٣ ديسمبر).
+    const startedAt = Date.now();
+    // سقف ٨ ثواني: لو الخط ماحمّلش (أصل ناقص في أوتا، تخزين واقع، جهاز بطيء)
+    // بنعرض السطرين بخط النظام بدل شاشة بيضا واقفة للأبد. قبل كده كان الـpoll
+    // من غير سقف خالص، فأي تعليق في تحميل الخط كان بيخلي الشاشة بيضا ومفيش نص.
     const timer = setInterval(() => {
       let loaded = false;
       try {
@@ -38,7 +46,7 @@ export default function StartupSplash() {
       } catch {
         loaded = false;
       }
-      if (loaded) {
+      if (loaded || Date.now() - startedAt >= FONT_WAIT_MAX_MS) {
         setFontReady(true);
         clearInterval(timer);
       }

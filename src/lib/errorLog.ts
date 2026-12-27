@@ -18,12 +18,15 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from "./supabaseClient";
 import { md5 } from "./md5";
+import * as Updates from "expo-updates";
 
 const CLIENT_KEY_STORAGE = "hok-cache:error-client-key:v1";
 const OUTBOX_STORAGE = "hok-cache:error-outbox:v1";
 const OUTBOX_LIMIT = 20;
 const LAUNCH_MARKER_STORAGE = "hok-cache:launch-marker:v1";
 const LAUNCH_MARKER_MAX_AGE_MS = 10 * 60 * 1000;
+const INTENTIONAL_RELOAD_STORAGE = "hok-cache:intentional-reload:v1";
+const INTENTIONAL_RELOAD_MAX_AGE_MS = 2 * 60 * 1000;
 const FINGERPRINT_MESSAGE_LIMIT = 200;
 /** قد إيه بنستنى قبل تسليم الخطأ القاتل للمعالج القديم اللي بيقتل العملية. */
 const FATAL_HANDOFF_DELAY_MS = 2500;
@@ -115,6 +118,19 @@ export function markLaunchStage(stage: string): void {
   void onStorage(() => AsyncStorage.setItem(LAUNCH_MARKER_STORAGE, marker));
 }
 
+/**
+ * ريستارت مقصود (زرار «رستر الآن» أو أي reloadAsync من التطبيق): بنحط علامة
+ * قبل إعادة التشغيل، فالتشغيل اللي بعده مايسجلش «موت غامض» وهو كان ريستارت
+ * إحنا اللي طلبناه. العلامة بتتقري وتتمسح مرة واحدة.
+ */
+export async function markIntentionalReload(): Promise<void> {
+  try {
+    await onStorage(() => AsyncStorage.setItem(INTENTIONAL_RELOAD_STORAGE, String(Date.now())));
+  } catch {
+    // لو الكتابة فشلت، أسوأ حاجة صف موت وهمي واحد — مش مشكلة أكبر.
+  }
+}
+
 export function primeErrorContext(): void {
   if (primedStarted) return;
   primedStarted = true;
@@ -157,6 +173,17 @@ export function primeErrorContext(): void {
 
 async function reportPreviousLaunchIfCrashed(): Promise<void> {
   try {
+    // ريستارت مقصود؟ العلامة بتتكتب قبل reloadAsync وبتتمسح أول قراءة.
+    const reloadRaw = await onStorage(() => AsyncStorage.getItem(INTENTIONAL_RELOAD_STORAGE));
+    let intentionalReload = false;
+    if (reloadRaw) {
+      const reloadAt = Number(reloadRaw);
+      intentionalReload =
+        Number.isFinite(reloadAt) && Date.now() - reloadAt < INTENTIONAL_RELOAD_MAX_AGE_MS;
+      await onStorage(() => AsyncStorage.removeItem(INTENTIONAL_RELOAD_STORAGE));
+    }
+    if (intentionalReload) return;
+
     // القراءة من نفس سلسلة التخزين: لازم تسبق كتابة علامة التشغيل الحالي،
     // وإلا بنقرا علامتنا إحنا ومش بنشوف موت التشغيل اللي فات.
     const raw = await onStorage(() => AsyncStorage.getItem(LAUNCH_MARKER_STORAGE));
@@ -198,6 +225,25 @@ function appVersion(): string {
   }
 }
 
+/**
+ * هوية نسخة الكود اللي التطبيق شغال عليها. من غيرها كل الصفوف بتقول
+ * app_version نفسه (1.0.5) للـAPK ولكل أوتا، فمستحيل تعرف أنهي نسخة كراشت.
+ * expo-updates بيقول: updateId (null لو الباندل المدمج)، runtimeVersion،
+ * وisEmbeddedLaunch (true لو شغال على الباندل اللي جوه الـAPK).
+ */
+function updateInfo(): Record<string, unknown> {
+  try {
+    return {
+      update_id: Updates.updateId ?? null,
+      runtime_version: Updates.runtimeVersion ?? null,
+      embedded_launch:
+        typeof Updates.isEmbeddedLaunch === "boolean" ? Updates.isEmbeddedLaunch : null,
+    };
+  } catch {
+    return {};
+  }
+}
+
 function deviceInfo(): string {
   try {
     return JSON.stringify({
@@ -205,6 +251,7 @@ function deviceInfo(): string {
       os_version: String(Platform.Version ?? ""),
       is_web: Platform.OS === "web",
       launch_stage: launchStage,
+      ...updateInfo(),
     });
   } catch {
     return "";

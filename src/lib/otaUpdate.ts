@@ -18,6 +18,7 @@
 // بنضمن إن المحاولة بتبدأ تاني لوحدها في أول فرصة، مش استكمال بايتات.
 
 import { markWarmReload } from "./lastRoute";
+import { markIntentionalReload } from "./errorLog";
 import { Platform } from "react-native";
 import * as Updates from "expo-updates";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -110,6 +111,9 @@ export async function applyUpdateNow(): Promise<void> {
   reloading = true;
   try {
     await markWarmReload();
+    // علامة الريستارت المقصود قبل إعادة التشغيل: من غيرها الفتحة اللي بعدها
+    // كانت بتسجل «موت غامض عند splash:fonts» وهو كان ريستارت إحنا طلبناه.
+    await markIntentionalReload();
     await Updates.reloadAsync();
   } catch {
     reloading = false;
