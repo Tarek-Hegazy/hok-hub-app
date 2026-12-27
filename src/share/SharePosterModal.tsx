@@ -251,8 +251,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
   const columns = useMemo(() => {
     const heights = panels.map((panel) => panel.cellHeight);
     if (!heights.length) return [] as number[][];
-    // شاشة من غير كروت محددة (معدات/تعاويذ/أدوات): صف واحد، كارت لكل عمود.
-    if (!data?.cards || !data.cards.length) {
+    // صف واحد (معدات/تعاويذ/أدوات) أو شاشة من غير كروت محددة: كارت لكل عمود.
+    if (data?.layout === "row" || !data?.cards || !data.cards.length) {
       return heights.map((_, index) => [index]);
     }
     if (heights.length <= 2) return [heights.map((_, index) => index)];

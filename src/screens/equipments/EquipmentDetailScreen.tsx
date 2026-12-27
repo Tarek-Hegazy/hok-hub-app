@@ -78,6 +78,12 @@ export default function EquipmentDetailScreen() {
   const windowSize = useWindowDimensions();
   const contentRef = React.useRef<View>(null);
   const contentSizeRef = React.useRef({ width: 0, height: 0 });
+  // مجموعات أقسام المعدة: كل مجموعة بتطلع كارت كامل في البوستر، والبوستر
+  // بيعرضهم في صف واحد عريض بدل عمود واحد طويل.
+  const groupARef = React.useRef<View>(null);
+  const groupBRef = React.useRef<View>(null);
+  const groupCRef = React.useRef<View>(null);
+  const groupMetrics = React.useRef<Record<string, { top: number; height: number }>>({});
   const [posterData, setPosterData] = React.useState<SharePosterData | null>(null);
   const [preparingShare, setPreparingShare] = React.useState(false);
 
@@ -104,6 +110,33 @@ export default function EquipmentDetailScreen() {
         size.height ||
         (image.height * (size.width || windowSize.width)) / (image.width || 1);
       shot = { ...image, label: "المعدة", logicalHeight };
+      // قياس المجموعات التلاتة عشان كل واحدة تبقى كارت كامل في البوستر.
+      const measure = (ref: React.RefObject<View>, key: string) =>
+        new Promise<void>((resolve) => {
+          const node = ref.current;
+          const root = contentRef.current;
+          if (!node || !root) {
+            resolve();
+            return;
+          }
+          try {
+            node.measureLayout(
+              root as never,
+              (_x: number, y: number, _w: number, height: number) => {
+                groupMetrics.current[key] = { top: Math.round(y), height: Math.round(height) };
+                resolve();
+              },
+              () => resolve(),
+            );
+          } catch {
+            resolve();
+          }
+        });
+      await Promise.all([
+        measure(groupARef, "a"),
+        measure(groupBRef, "b"),
+        measure(groupCRef, "c"),
+      ]);
     } catch {
       Toast.show({ type: "error", text1: "تعذر تجهيز البوستر", text2: "جرّب تاني بعد لحظة." });
     } finally {
@@ -118,6 +151,12 @@ export default function EquipmentDetailScreen() {
       subtitle: seasonal ? seasonNameAr(item) : decodeUnicodeEscapes(item.name?.en ?? ""),
       tagline: `شوف ${itemNameAr} من تطبيق هوك هاب`,
       captures: [shot],
+      // صف واحد من كروت كاملة: كل مجموعة أقسام = كارت.
+      layout: "row",
+      cards: (["a", "b", "c"] as const)
+        .map((key) => groupMetrics.current[key])
+        .filter((value): value is { top: number; height: number } => Boolean(value && value.height > 80))
+        .map((value) => ({ captureIndex: 0, offset: value.top, height: value.height })),
       viewportHeight: windowSize.height,
       // عرض الإطار اللي المحتوى اتركب جواه، مش عرض النافذة: على الويب النافذة
       // أوسع من عمود التطبيق، والعرض الغلط بيسحق بانلات البوستر.
@@ -179,23 +218,29 @@ export default function EquipmentDetailScreen() {
         ]}
       >
         <View ref={contentRef} collapsable={false} onLayout={handleContentLayout}>
-          {seasonal ? <SeasonalItemHeader {...item} /> : null}
-          {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
-          <EquipmentTags tags={item.tags} category={item.category} />
-          {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
-            في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
-          <EquipmentDescription description={item.short_description} />
-          {seasonal ? null : <EquipmentPassives passives={item.passives} />}
-          <EquipmentActiveSkill activeSkill={item.active_skill} />
-          {seasonal ? null : <EquipmentRecipe recipe={item.recipe} />}
-          {seasonal ? (
-            <SeasonVariantCards variants={variants} componentNames={componentNames} />
-          ) : null}
-          <EquipmentTips tips={item.tips} />
-          <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
-          {/* --- 2. إضافة المكون الجديد هنا --- */}
-          <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
-          <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
+          <View ref={groupARef} collapsable={false}>
+            {seasonal ? <SeasonalItemHeader {...item} /> : null}
+            {seasonal ? null : <EquipmentAttributes attributes={item.attributes} cost={item.cost} />}
+            <EquipmentTags tags={item.tags} category={item.category} />
+            {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
+              في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
+            <EquipmentDescription description={item.short_description} />
+          </View>
+          <View ref={groupBRef} collapsable={false}>
+            {seasonal ? null : <EquipmentPassives passives={item.passives} />}
+            <EquipmentActiveSkill activeSkill={item.active_skill} />
+            {seasonal ? null : <EquipmentRecipe recipe={item.recipe} />}
+            {seasonal ? (
+              <SeasonVariantCards variants={variants} componentNames={componentNames} />
+            ) : null}
+          </View>
+          <View ref={groupCRef} collapsable={false}>
+            <EquipmentTips tips={item.tips} />
+            <EquipmentSuitableFor suitableFor={item.suitable_for_heroes} withBox={false} />
+            {/* --- 2. إضافة المكون الجديد هنا --- */}
+            <EquipmentGoodAgainst goodAgainst={item.good_against_heroes} withBox={false} />
+            <EquipmentCounteredBy counteredBy={item.countered_by} counterNotes={item.counter_notes} />
+          </View>
         </View>
       </ScrollView>
 
