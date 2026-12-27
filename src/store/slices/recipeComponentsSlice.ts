@@ -40,7 +40,7 @@ const initialState: RecipeComponentsState = {
 
 export const fetchRecipeComponents = createAsyncThunk(
   "recipeComponents/fetchRecipeComponents",
-  async (lastSyncTimestamp: string | null) => {
+  async (_lastSyncTimestamp: string | null) => {
     // بالإصدار: قبل كده كان بيضرب استعلام دلتا بالوقت في كل فتحة. دلوقتي
     // بيتقرا من الكاش وبيتنزّل لما نسخة الجدول تتغيّر بس.
     const { rows } = await refreshVersionedCache<RecipeComponent>({
