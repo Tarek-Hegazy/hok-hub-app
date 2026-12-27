@@ -48,6 +48,12 @@ export const CACHE_KEYS = {
   communityEvents: "community-events",
   buildCompareItems: "build-compare-items:v4",
   redeemCodes: "redeem-codes",
+  // نصوص الواجهة وإعداداتها وأقسام الرئيسية: صغيرة وبتتقرا في كل فتحة،
+  // فبتتخزن مع نسختها ومابتتنزّلش غير لما نسختها تتغيّر.
+  uiStrings: "ui-strings:v1",
+  appSettings: "app-settings:v1",
+  homeSections: "home-sections:v1",
+  sections: "sections:v1",
   // شرائح كاروسيل الرئيسية: نص خفيف (روابط + عناوين) عشان أول فتح أوفلاين
   // يعرض آخر شرائح معروفة بدل ما يرجع للشرائح المدمجة أو مكان فاضي.
   carousel: "carousel-items",

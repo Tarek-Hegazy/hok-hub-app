@@ -1,5 +1,5 @@
 import { initAccountTypeStyles } from "./src/services/accountTypeStyles";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 // Wikia/Fandom answer any image request that carries a Referer with a generic
 // "no image" graphic instead of the real file, so remote artwork only loads
@@ -104,15 +104,13 @@ import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import { runStartupPrewarm } from "./src/lib/startupPrewarm";
 import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
-import ContentRealtime from "./src/components/shared/ContentRealtime";
 import { setSession } from "./src/store/slices/authSlice";
 import { fetchProfile, clearProfile } from "./src/store/slices/profileSlice";
 import "react-native-url-polyfill/auto";
 
-import { applyVideoViewCount } from "./src/store/slices/videoViewsSlice";
-import { RealtimeChannel } from "@supabase/supabase-js"; // ١
-import { applySectionViewCount } from "./src/store/slices/sectionViewsSlice";
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
+import { fetchHokFeed } from "./src/store/slices/hokFeedSlice";
+import { resetContentManifest } from "./src/lib/contentVersions";
 import ToastHost from "./src/components/shared/ToastHost";
 import ImageConfirmProvider from "./src/components/shared/ImageConfirmProvider";
 import AppAlertHost from "./src/components/shared/AppAlertHost";
@@ -190,97 +188,25 @@ function AuthManager() {
 
 function RealtimeManager() {
   const dispatch = useDispatch<AppDispatch>();
-  const user = useSelector((state: RootState) => state.auth.session?.user);
 
+  // ريال تايم للمحتوى اللي لازم يظهر فورًا: البوستات بس (hok_feed) — البوست
+  // الجديد والردود بتوصل من غير ما المستخدم يعمل حاجة.
+  //
+  // باقي المحتوى (أبطال/أقسام/نصوص/كاروسيل) قنواته اتشالت: كل قناة كانت فتحة
+  // websocket ورسالة في اللوج، والتعديل بيوصل مع أول فتحة أو رجوع من الخلفية
+  // بطلب نسخة واحد. عدّادات المشاهدات كذلك بتتقرا عند فتح الشاشة بدل البث.
   useEffect(() => {
-    // مصفوفة لتخزين كل القنوات لسهولة التنظيف
-    const allChannels: RealtimeChannel[] = [];
-
-    const setupRealtime = () => {
-      // --- المستمعات العامة (تعمل دائمًا) ---
-
-      // عداد مشاهدات الفيديو
-      allChannels.push(
-        supabase
-          .channel("public:video_views")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "video_views" },
-            (payload) => {
-              const row = payload.eventType === "DELETE" ? payload.old : payload.new;
-              const videoId = typeof row.video_id === "string" ? row.video_id : null;
-              if (!videoId) return;
-              dispatch(
-                applyVideoViewCount({
-                  videoId,
-                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-                }),
-              );
-            },
-          )
-          .subscribe(),
-      );
-      // عداد مشاهدات الأقسام
-      allChannels.push(
-        supabase
-          .channel("public:section_views")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "section_views" },
-            (payload) => {
-              const row = payload.eventType === "DELETE" ? payload.old : payload.new;
-              const sectionKey = typeof row.section_key === "string" ? row.section_key : null;
-              if (!sectionKey) return;
-              dispatch(
-                applySectionViewCount({
-                  sectionKey,
-                  count: payload.eventType === "DELETE" ? null : Number(row.view_count) || 0,
-                }),
-              );
-            },
-          )
-          .subscribe(),
-      );
-
-      allChannels.push(
-        supabase
-          .channel("public:app_promotions")
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "app_promotions" },
-            (_payload) => {
-              dispatch(fetchActiveEvents());
-            },
-          )
-          .subscribe(),
-      );
-    };
-
-    setupRealtime();
-
-    return () => {
-      allChannels.forEach((channel) => supabase.removeChannel(channel));
-    };
-  }, [dispatch]); // الاعتمادية الصحيحة ليعمل مرة واحدة فقط
-
-  useEffect(() => {
-    if (!user) return;
-    const signedInUser = user;
-    const profileChannel = supabase
-      .channel(`profile:${user.id}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "profiles", filter: `id=eq.${user.id}` },
-        () => {
-          void dispatch(fetchProfile({ user: signedInUser, lastSync: null }));
-        },
-      )
+    const channel = supabase
+      .channel("public:hok_feed")
+      .on("postgres_changes", { event: "*", schema: "public", table: "hok_feed" }, () => {
+        void dispatch(fetchHokFeed(null));
+      })
       .subscribe();
 
     return () => {
-      void supabase.removeChannel(profileChannel);
+      void supabase.removeChannel(channel);
     };
-  }, [dispatch, user]);
+  }, [dispatch]);
 
   return null;
 }
@@ -297,6 +223,12 @@ function AppContent() {
     // تسخين كاش الأوفلاين مرة واحدة لكل تحديث: عشان أول فتحة أونلاين بعد أي
     // OTA تملّي الكاش من غير ما المستخدم يفتح الشاشات بنفسه.
     void runStartupPrewarm(dispatch, isConnected);
+    // رجوع التطبيق من الخلفية = أول ما نعرف لو فيه محتوى جديد: بنصفّر النسخة
+    // اللي في الذاكرة، فأول شاشة تسأل بتعمل طلب نسخة واحد.
+    const appStateSub = AppState.addEventListener("change", (state) => {
+      if (state === "active") resetContentManifest();
+    });
+    return () => appStateSub.remove();
     dispatch(fetchActiveEvents()); // ✨ إضافة
     // isConnected جزء من المنطق (الـprewarm بيستنى الاتصال)، فبيتسجّل هنا.
   }, [dispatch, isConnected]);
@@ -507,7 +439,6 @@ function AppShell() {
     <SafeAreaProvider>
       {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
       <HeroPrefetch />
-      <ContentRealtime />
       <ImageConfirmProvider>
         <AppContent />
       </ImageConfirmProvider>

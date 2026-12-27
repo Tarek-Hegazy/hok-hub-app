@@ -3,6 +3,8 @@
 // فمفيش شاشة بتفرغ لو الجدول لسه مش موجود.
 
 import { supabase } from "../lib/supabaseClient";
+import { refreshVersionedCache } from "../lib/datasetVersion";
+import { CACHE_KEYS } from "../lib/offlineCache";
 
 export interface UiStringRow {
   key: string;
@@ -11,12 +13,21 @@ export interface UiStringRow {
 }
 
 export async function fetchUiStrings(): Promise<UiStringRow[]> {
-  const { data, error } = await supabase
-    .from("ui_strings")
-    .select("key,value_ar,scope")
-    .order("key", { ascending: true });
-  if (error) return [];
-  return (data ?? []) as UiStringRow[];
+  // بالإصدار: لو النصوص ماتغيّرتش مفيش طلب خالص (النسخة جاية من النسخة
+  // الموحّدة)، ولو اتغيّرت بنستبدل الكاش كله.
+  const { rows } = await refreshVersionedCache<UiStringRow>({
+    key: CACHE_KEYS.uiStrings,
+    table: "ui_strings",
+    fetchRows: async () => {
+      const { data, error } = await supabase
+        .from("ui_strings")
+        .select("key,value_ar,scope")
+        .order("key", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as UiStringRow[];
+    },
+  });
+  return rows;
 }
 
 export async function saveUiString(

@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { isHeroDetailStale } from "../../lib/heroDetailFreshness";
 import { supabase } from "../../lib/supabaseClient";
-import { loadVersionedDataset } from "../../lib/datasetVersion";
+import { loadDeltaDataset } from "../../lib/datasetVersion";
 import { withWebpImages } from "../../lib/imageUrl";
 import { applyHeroOverrides, fetchHeroOverrides } from "../../services/heroContentOverrides";
 import { CACHE_KEYS, saveCache } from "../../lib/offlineCache";
@@ -13,7 +13,8 @@ export interface PlaystyleGuide {
   lateGame: LocalizedText;
 }
 export type HeroSkillTag =
-  string | { name?: string | null; textColor?: string | null; backgroundColor?: string | null };
+  | string
+  | { name?: string | null; textColor?: string | null; backgroundColor?: string | null };
 export interface HeroSkill {
   id?: string;
   name?: LocalizedText | null;
@@ -224,14 +225,16 @@ export const fetchHeroes = createAsyncThunk(
     const current = (
       getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
     )["heroes"];
-    const load = await loadVersionedDataset<Hero>({
+    const load = await loadDeltaDataset<Hero>({
       table: "heroes",
       // تعديلات النصوص في جدول تاني: أي تعديل فيه لازم يحرّك الإصدار كمان،
       // وإلا التعديل ماكانش هيوصل للجهاز لأن قايمة الأبطال نفسها ماتغيّرتش.
       versionTables: [{ table: "heroes" }, { table: "hero_content_overrides" }],
       select: HERO_LIST_COLUMNS,
+      knownRows: (current?.data as Hero[] | undefined) ?? [],
       knownVersion: current?.datasetVersion ?? null,
-      knownRows: current?.data.length ?? 0,
+      idOf: (hero) => String(hero.id),
+      updatedAtOf: (hero) => hero.updated_at ?? null,
       normalize: (rows) => rows.map(normalizeHero).filter((hero): hero is Hero => hero !== null),
     });
     // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.

@@ -3,6 +3,8 @@
 // أقسام معروضة» — قبل كده الاتنين كانوا بيوصلوا كقايمة فاضية.
 
 import { supabase } from "../lib/supabaseClient";
+import { refreshVersionedCache } from "../lib/datasetVersion";
+import { CACHE_KEYS } from "../lib/offlineCache";
 
 export interface HomeSection {
   key: string;
@@ -22,13 +24,25 @@ export interface HomeSectionsResult {
 }
 
 export async function fetchHomeSections(): Promise<HomeSectionsResult> {
-  const { data, error } = await supabase
-    .from("home_sections")
-    .select("key,title_ar,subtitle_ar,route,sort_order,is_visible,scope,row")
-    .order("sort_order", { ascending: true });
-  // الخطأ مبقاش بيتبلع: «فشل قراءة» ≠ «الأدمن خبّى كل الأقسام».
-  if (error) return { data: [], error: error.message };
-  return { data: (data ?? []) as HomeSection[], error: null };
+  try {
+    // بالإصدار: أقسام الرئيسية صغيرة وثابتة، فبتتنزّل مرة وبتتخزن، ومابتتقراش
+    // تاني إلا لو نسختها على السيرفر اتغيّرت.
+    const { rows } = await refreshVersionedCache<HomeSection>({
+      key: CACHE_KEYS.homeSections,
+      table: "home_sections",
+      fetchRows: async () => {
+        const { data, error } = await supabase
+          .from("home_sections")
+          .select("key,title_ar,subtitle_ar,route,sort_order,is_visible,scope,row")
+          .order("sort_order", { ascending: true });
+        if (error) throw new Error(error.message);
+        return (data ?? []) as HomeSection[];
+      },
+    });
+    return { data: rows, error: null };
+  } catch (error) {
+    return { data: [], error: error instanceof Error ? error.message : "read failed" };
+  }
 }
 
 export async function setSectionVisibility(key: string, visible: boolean): Promise<string | null> {

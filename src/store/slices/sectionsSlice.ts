@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { supabase } from "../../lib/supabaseClient";
+import { refreshVersionedCache } from "../../lib/datasetVersion";
+import { CACHE_KEYS } from "../../lib/offlineCache";
 
 type LocalizedText = { [languageCode: string]: string };
 
@@ -27,14 +29,19 @@ const initialState: SectionsState = {
 
 export const fetchSections = createAsyncThunk(
   "sections/fetchSections",
-  async (lastSyncTimestamp: string | null) => {
-    let query = supabase.from("sections").select("*").order("order");
-    if (lastSyncTimestamp) {
-      query = query.gt("updated_at", lastSyncTimestamp);
-    }
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
-    return { sections: data as Section[], syncTime: new Date().toISOString() };
+  async (_lastSyncTimestamp: string | null) => {
+    // بالإصدار: الجدول صغير (٤ صفوف) وكان بيتقرا كامل في كل فتحة. دلوقتي بيتقرا
+    // مرة وبيتخزن مع نسخته، وأي تعديل من اللوحة بيحرّك النسخة فالقراءة بتحصل.
+    const { rows } = await refreshVersionedCache<Section>({
+      key: CACHE_KEYS.sections,
+      table: "sections",
+      fetchRows: async () => {
+        const { data, error } = await supabase.from("sections").select("*").order("order");
+        if (error) throw new Error(error.message);
+        return (data ?? []) as Section[];
+      },
+    });
+    return { sections: rows, syncTime: new Date().toISOString() };
   },
 );
 

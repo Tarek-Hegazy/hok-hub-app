@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { loadVersionedDataset } from "../../lib/datasetVersion";
+import { loadDeltaDataset } from "../../lib/datasetVersion";
 import { fetchActiveSeason, isSeasonExpired, type SeasonalFields } from "../../lib/seasonal";
 
 type LocalizedText = { [languageCode: string]: string };
@@ -124,12 +124,14 @@ export const fetchEquipment = createAsyncThunk(
     const current = (
       getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
     )["equipment"];
-    const load = await loadVersionedDataset<Equipment>({
+    const load = await loadDeltaDataset<Equipment>({
       table: "equipment",
       select: "*",
       visibleOnly: true,
+      knownRows: (current?.data as Equipment[] | undefined) ?? [],
       knownVersion: current?.datasetVersion ?? null,
-      knownRows: current?.data.length ?? 0,
+      idOf: (item) => String(item.id),
+      updatedAtOf: (item) => item.updated_at ?? null,
     });
     // المعدة الموسمية بتختفي لوحدها: تاريخ الموسم عدّى، أو الموسم النشط بقى
     // موسم تاني. الفلترة هنا عشان كل الشاشات تشوف نفس الحقيقة.

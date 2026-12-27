@@ -24,6 +24,7 @@
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
 import { withWebpImages } from "./imageUrl";
+import { getContentManifest, manifestVersion, readSyncMeta, saveSyncMeta } from "./contentVersions";
 
 export interface DatasetVersion {
   /** بصمة الإصدار: "<عدد الصفوف>:<آخر updated_at>" */
@@ -56,6 +57,14 @@ export async function probeDatasetVersion(
   table: string,
   options: { visibleOnly?: boolean; filters?: DatasetFilter[] } = {},
 ): Promise<DatasetVersion | null> {
+  // الطريق السريع: نسخة المحتوى الموحّدة. طلب واحد لكل فتحة بيرجّع نسخة كل
+  // الجداول، فمفيش فحص منفصل لكل جدول. لو النسخة مش متاحة (أول طلب لسه ما وصلش
+  // أو الشبكة فشلت) بنرجع للفحص القديم عشان ما نغلطش ونقول «مفيش تغيير».
+  const manifest = await getContentManifest();
+  const known = manifestVersion(manifest, table);
+  if (known) {
+    return { version: known.version, count: known.count, latest: null };
+  }
   // لازم نختار updated_at نفسه: select("id") بيرجّع الصف من غير العمود،
   // والبصمة تبقى العدّاد لوحده — يعني تعديل صف موجود مايتحسّش.
   let query = supabase
@@ -232,4 +241,78 @@ export async function refreshVersionedCache<T>(options: {
   if (!rows.length) return { rows: cached?.rows ?? [], changed: false };
   await saveVersionedCache(options.key, probe?.version ?? null, rows);
   return { rows, changed: true };
+}
+
+/**
+ * تحميل بدلتا: بيسأل عن النسخة (من النسخة الموحّدة، من غير طلب إضافي)، ولو
+ * اتغيّرت بينزّل الصفوف اللي updated_at بتاعها أحدث من آخر مزامنة بس، ويدمجهم
+ * في اللي على الجهاز بدل ما يستبدل الجدول كله.
+ *
+ * الحذف مابيسيبش أثر في updated_at، فلو عدد صفوف الجدول على السيرفر اتغيّر عن
+ * آخر تنزيل كامل، بنعمل استبدال كامل مرة واحدة (نادر: حذف بطل/معدة).
+ */
+export async function loadDeltaDataset<T>(options: {
+  table: string;
+  select: string;
+  knownRows: T[];
+  knownVersion: string | null;
+  versionTables?: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[];
+  visibleOnly?: boolean;
+  filters?: DatasetFilter[];
+  normalize?: (rows: Record<string, unknown>[]) => T[];
+  idOf: (row: T) => string;
+  updatedAtOf: (row: T) => string | null;
+}): Promise<VersionedLoad<T>> {
+  const probe = await probeDatasetVersion(options.table, {
+    visibleOnly: options.visibleOnly,
+    filters: options.filters,
+  });
+  const version = options.versionTables?.length
+    ? ((await probeCompositeVersion(options.versionTables)) ?? probe?.version ?? null)
+    : (probe?.version ?? null);
+
+  if (
+    probe &&
+    version &&
+    options.knownVersion &&
+    version === options.knownVersion &&
+    options.knownRows.length > 0
+  ) {
+    return { rows: [], version, unchanged: true };
+  }
+
+  const meta = await readSyncMeta(options.table);
+  const canDelta =
+    !!probe && !!meta?.watermark && meta.count === probe.count && options.knownRows.length > 0;
+
+  if (canDelta && probe && meta?.watermark) {
+    const watermark = meta.watermark;
+    let query = supabase.from(options.table).select(options.select).gt("updated_at", watermark);
+    query = applyFilters(query, options.filters, options.visibleOnly);
+    const { data, error } = await query;
+    if (!error && Array.isArray(data)) {
+      const raw = data as unknown as Record<string, unknown>[];
+      const changed = options.normalize ? options.normalize(raw) : (raw as unknown as T[]);
+      const merged = new Map<string, T>();
+      for (const row of options.knownRows) merged.set(options.idOf(row), row);
+      let nextWatermark = watermark;
+      for (const row of changed) {
+        merged.set(options.idOf(row), row);
+        const stamp = options.updatedAtOf(row);
+        if (stamp && Date.parse(stamp) > Date.parse(nextWatermark)) nextWatermark = stamp;
+      }
+      await saveSyncMeta(options.table, { watermark: nextWatermark, count: probe.count });
+      return { rows: [...merged.values()], version, unchanged: false };
+    }
+  }
+
+  const rows = await fetchFullRows<T>(options, probe?.count ?? -1);
+  let watermark: string | null = null;
+  for (const row of rows) {
+    const stamp = options.updatedAtOf(row);
+    if (!stamp) continue;
+    if (!watermark || Date.parse(stamp) > Date.parse(watermark)) watermark = stamp;
+  }
+  await saveSyncMeta(options.table, { watermark, count: probe?.count ?? rows.length });
+  return { rows, version, unchanged: false };
 }
