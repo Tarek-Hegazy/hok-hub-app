@@ -26,6 +26,9 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { RADIUS, SPACING, MIN_TOUCH_TARGET } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import { Hero } from "../../store/slices/heroesSlice";
@@ -60,6 +63,12 @@ function signed(value: number): string {
 }
 
 export default function CounterVersusScreen() {
+  // مشاركة النتيجة كبوستر (الزرار مخفي ورا فلاج المشاركة).
+  const share = useSharePoster({
+    title: "المواجهة",
+    subtitle: "نتيجة المواجهة من هوك هاب",
+    tagline: "جرّب المواجهة من تطبيق هوك هاب",
+  });
   const navigation = useNavigation<AppNavigationProp>();
   const route = useRoute<VersusRoute>();
   const insets = useSafeAreaInsets();
@@ -159,6 +168,12 @@ export default function CounterVersusScreen() {
   return (
     <ScreenContainer withImage bare>
       <CustomHeader title="كونتر التيم" canGoBack />
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -301,6 +316,9 @@ export default function CounterVersusScreen() {
             </Text>
           </>
         )}
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </ScrollView>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + SPACING.sm }]}>

@@ -32,6 +32,9 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import CustomHeader from "../../components/shared/CustomHeader";
 import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
@@ -82,6 +85,12 @@ const isPlaceholder = (value?: string | null): boolean => {
 };
 
 export default function HeroCounterScreen() {
+  // مشاركة النتيجة كبوستر (الزرار مخفي ورا فلاج المشاركة).
+  const share = useSharePoster({
+    title: "كونتر الهيرو",
+    subtitle: "إزاي تلعب ضده",
+    tagline: "جرّب كونتر الهيرو من تطبيق هوك هاب",
+  });
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const dispatch = useDispatch<AppDispatch>();
@@ -330,6 +339,12 @@ export default function HeroCounterScreen() {
           <Ionicons name="chevron-back" size={14} color={theme.primary} />
         </TouchableOpacity>
       ) : null}
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? (
           <View style={styles.loading}>
@@ -398,6 +413,9 @@ export default function HeroCounterScreen() {
             </Text>
           </>
         )}
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </ScrollView>
 
       <HeroPickerModal

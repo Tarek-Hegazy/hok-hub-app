@@ -21,6 +21,9 @@ import { ThemeColors } from "../../theme/theme";
 import { APP_FONT, TYPE } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import ScreenContainer from "../../components/shared/ScreenContainer";
+import ShareFloatingButton from "../../components/share/ShareFloatingButton";
+import SharePosterModal from "../../share/SharePosterModal";
+import { useSharePoster } from "../../share/useSharePoster";
 import CustomHeader from "../../components/shared/CustomHeader";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
 import SectionHead from "../../components/shared/SectionHead";
@@ -66,6 +69,12 @@ interface CounterItem {
 }
 
 export default function EquipmentCounterScreen() {
+  // مشاركة النتيجة كبوستر (الزرار مخفي ورا فلاج المشاركة).
+  const share = useSharePoster({
+    title: "كونتر المعدات",
+    subtitle: "إيه اللي بيكسر البيلد",
+    tagline: "جرّب كونتر المعدات من تطبيق هوك هاب",
+  });
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   // الصف بتاع المعدات المختارة بيلزق تحت الهيدر: بنقيس مكانه في المحتوى،
@@ -200,6 +209,12 @@ export default function EquipmentCounterScreen() {
   return (
     <ScreenContainer bare>
       <CustomHeader title="كونتر المعدات" canGoBack />
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -342,6 +357,9 @@ export default function EquipmentCounterScreen() {
             )}
           </>
         ) : null}
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
       </ScrollView>
 
       <ItemPickerModal
