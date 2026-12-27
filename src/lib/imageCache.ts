@@ -61,6 +61,39 @@ export function getCachedImageUriSync(url: string | null | undefined): string | 
   return resolvedLocalUris.get(url) ?? null;
 }
 
+/**
+ * بتحضّر خريطة «الصورة متخزنة على الجهاز» قبل أول رسم.
+ *
+ * المشكلة اللي بتحلها: الخريطة الفورية فاضية في أول الجلسة، فالصورة الأولى في
+ * كل فتحة بتترسم بالرابط البعيد رغم إن ملفها على الجهاز — فتستنى الشبكة ٣-٤
+ * ثواني (شكوى طارق عن الكاروسيل ٢٧ ديسمبر). بنديها الروابط اللي هنرسمها
+ * فورًا، وهي بتقرا الفهرس المحلي وتملا الخريطة قبل ما الشاشة ترسم.
+ */
+export async function primeImageCacheIndex(urls: (string | null | undefined)[]): Promise<void> {
+  if (isWeb) return;
+  const unique = [
+    ...new Set(urls.filter((url): url is string => typeof url === "string" && url.length > 0)),
+  ];
+  if (!unique.length) return;
+  const fs = await nativeFs();
+  if (!fs?.documentDirectory) return;
+  await Promise.all(
+    unique.map(async (url) => {
+      if (resolvedLocalUris.has(url)) return;
+      const entry = await getItem<ImageIndexEntry>(indexKey(url));
+      if (!entry) return;
+      const path = await nativePath(url);
+      if (!path) return;
+      try {
+        const info = await fs.getInfoAsync(path);
+        if (info.exists) resolvedLocalUris.set(url, path);
+      } catch {
+        // فشل فحص الملف: بنسيبها للشبكة زي ما كانت.
+      }
+    }),
+  );
+}
+
 type NativeFs = {
   documentDirectory: string | null;
   getInfoAsync: (path: string) => Promise<{ exists: boolean; size?: number }>;

@@ -404,34 +404,18 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     return () => clearTimeout(timer);
   }, [carouselStatus]);
 
-  // الكشف: مرة واحدة، مابيرجعش false أبدًا.
-  //
-  // في شرائح موجودة (من الكاش المحلي أو من الستور) بنكشف **فورًا** من غير ما
-  // نستنى تحميل الصور: الشريحة والصور بقت محلية، والانتظار كان بيخلّي كل فتحة
-  // تبدأ بلودر بيلف (شكوى طارق ٢٧ ديسمبر). الصور بتظهر وهي بتترسم
-  // (ImageWithFallback بيقرا الملف المحلي الأول)، والتحديث من الشبكة بيحصل في
-  // الخلفية من غير ما يوقف الرسم.
-  //
-  // اللودر بيفضل للحالة الوحيدة اللي مفيش فيها حاجة نعرضها: أول تثبيت أو كاش
-  // فاضي — بنستنى الصور والسيرفر.
+  // الكشف: مرة واحدة، لما الصور تتحمّل والحالة تستقر. مابيرجعش false أبدًا،
+  // فاللودر بيترندر من أول فريم لحد الكشف ومابيتعملوش remount في النص.
   useEffect(() => {
-    if (revealed) return;
-    const reveal = () =>
-      Animated.timing(fadeIn, {
-        toValue: 1,
-        duration: 220,
-        easing: Easing.out(Easing.quad),
-        useNativeDriver: Platform.OS !== "web",
-      }).start();
-    if (slides.length > 0) {
-      setRevealed(true);
-      reveal();
-      return;
-    }
-    if (!imagesLoaded || !statusSettled) return;
+    if (!imagesLoaded || !statusSettled || revealed) return;
     setRevealed(true);
-    reveal();
-  }, [imagesLoaded, statusSettled, revealed, fadeIn, slides.length]);
+    Animated.timing(fadeIn, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [imagesLoaded, statusSettled, revealed, fadeIn]);
 
   // مفيش شرائح خالص؟ بنفضل على اللودر لحد ما الحالة تستقر، وبعد كده منعرضش
   // حاجة. (الرجوع null قبل الكشف كان بيشيل اللودر من الشجرة ويرجّعه.)

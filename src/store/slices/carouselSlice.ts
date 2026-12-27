@@ -5,7 +5,7 @@ import {
   readVersionedCache,
   saveVersionedCache,
 } from "../../lib/datasetVersion";
-import { cacheImageOnView } from "../../lib/imageCache";
+import { cacheImageOnView, primeImageCacheIndex } from "../../lib/imageCache";
 
 export interface CarouselItem {
   id: string;
@@ -130,6 +130,9 @@ export const hydrateCarouselCacheOnly = createAsyncThunk(
     const cached = await readVersionedCache<CarouselItem>(CACHE_KEYS.carousel);
     if (cached?.rows.length) {
       cached.rows.forEach((item) => cacheImageOnView(item.image_url));
+      // قبل الرسم: نخلي مسارات الصور المحلية معروفة عشان الشرائح ترسم من
+      // الملف المحلي من أول فريم بدل ما تستنى الشبكة.
+      await primeImageCacheIndex(cached.rows.map((item) => item.image_url));
       return cached.rows;
     }
     return [] as CarouselItem[];
@@ -142,6 +145,7 @@ export const hydrateCarouselFromCache = createAsyncThunk(
     const cached = await readVersionedCache<CarouselItem>(CACHE_KEYS.carousel);
     if (cached?.rows.length) {
       cached.rows.forEach((item) => cacheImageOnView(item.image_url));
+      await primeImageCacheIndex(cached.rows.map((item) => item.image_url));
       return cached.rows;
     }
     try {
