@@ -173,7 +173,7 @@ const createStyles = (theme: ThemeColors) =>
       marginBottom: 4,
     },
     badgeText: {
-      ...TYPE.caption,
+      fontSize: TYPE.caption,
       fontFamily: APP_FONT.semibold,
       color: theme.onPrimaryFill,
       writingDirection: "rtl",
