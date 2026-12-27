@@ -39,7 +39,7 @@ import { toLatinDigits } from "./format";
 
 /** الخمس مسارات زي ما هي مكتوبة في الداتا بالحرف. */
 export const COUNTER_LANES = [
-  { key: "مسار الاشتباك", label: "كلاش لين", art: "clash" as const },
+  { key: "مسار الاشتباك", label: "كلاش", art: "clash" as const },
   { key: "قتال الأدغال", label: "أدغال", art: "jungle" as const },
   { key: "المسار الأوسط", label: "وسط", art: "mid" as const },
   { key: "مسار الحصاد", label: "حصاد", art: "farm" as const },

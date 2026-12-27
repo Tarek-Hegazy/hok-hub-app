@@ -37,7 +37,7 @@ const TIERS = ["S", "A", "B", "C", "D", "F"];
 type TierRow = { tier: string; list: Hero[] };
 
 const LANE_TABS: Array<{ key: string; label: string }> = [
-  { key: "clash", label: "كلاش لين" },
+  { key: "clash", label: "كلاش" },
   { key: "jungle", label: "الغابة" },
   { key: "mid", label: "الأوسط" },
   { key: "farm", label: "الحصاد" },

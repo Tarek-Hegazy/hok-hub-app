@@ -562,7 +562,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
             {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}
             <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
-              فيه تفاصيل كتير عن الهيرو مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
+              فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
             </Text>
 
             <View style={styles.grid}>
