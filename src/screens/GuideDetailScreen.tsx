@@ -52,6 +52,7 @@ import {
   readMinutesLabel,
   sectionCountLabel,
 } from "../lib/guideContent";
+import { bossJumpTarget, shouldJumpToBoss } from "../lib/guideScroll";
 
 const HERO_HEIGHT = 168;
 const BOSS_BANNER = 104;
@@ -484,6 +485,8 @@ export default function GuideDetailScreen() {
   const offsets = useRef<Record<string, number>>({});
   const barH = useRef(0);
   const stripH = useRef(0);
+  // مكان كارت البوس في المحتوى. الكارت واحد لكل البوسز، فقياس واحد يكفي.
+  const bossBodyY = useRef<number | null>(null);
   // الأقسام اللي جوه حاوية (التايم لاين والجريد) بتقيس مكانها جوّاها،
   // فبنحتفظ بمكان الحاوية ونضيفه — وبنعيد الحساب لو الحاوية اتقاست بعدهم.
   const timelineTop = useRef(0);
@@ -609,12 +612,15 @@ export default function GuideDetailScreen() {
 
   const selectBoss = (id: string) => {
     setBossId(id);
-    // لو كان نازل جوّه كارت بوس، بيرجع لكارت البوس الجديد تحت الشريط.
+    // لو كان نازل تحت كارت البوس، بيرجع لكارت البوس تحت الشريط على طول.
+    // الهدف من مكان الكارت نفسه (bossBodyY) مش من offsets[id]: القياس ده
+    // بيتسجل للبوس المفتوح بس، فالبوس اللي لسه ماتفتحش كان النزول عليه
+    // بيتخطّى بالكامل — الدوسة تبقى من غير أي أثر ظاهر وانت نازل في الصفحة،
+    // وتبان شغالة بس بعد الخروج من الدليل والرجوع (وانت في أول الصفحة).
     setTimeout(() => {
-      const y = offsets.current[id];
-      if (typeof y !== "number") return;
-      const target = Math.max(0, y - stripH.current - 6);
-      if (scrollY.current > target + 1) {
+      const target = bossJumpTarget(bossBodyY.current, stripH.current);
+      if (target === null) return;
+      if (shouldJumpToBoss(scrollY.current, target)) {
         scrollRef.current?.scrollTo({ y: target, animated: true });
       }
     }, 80);
@@ -691,7 +697,15 @@ export default function GuideDetailScreen() {
     );
 
     children.push(
-      <View key="boss-body" {...sectionAnchor(selectedBoss?.id ?? "boss-body")}>
+      <View
+        key="boss-body"
+        onLayout={(event) => {
+          const y = event.nativeEvent.layout.y;
+          bossBodyY.current = y;
+          // بنسجل قياس البوس المفتوح كمان، عشان أي حساب تاني بيقرا offsets.
+          if (selectedBoss) offsets.current[selectedBoss.id] = y;
+        }}
+      >
         {selectedBoss ? (
           <BossCard section={selectedBoss} />
         ) : (
