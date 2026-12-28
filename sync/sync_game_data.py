@@ -53,6 +53,7 @@ import json
 import os
 import re
 import sys
+import traceback
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -1039,19 +1040,63 @@ def icon_key(url: Optional[str]) -> Optional[str]:
     return name or None
 
 
-def merge_localized(current: Any, english: Optional[str]) -> Optional[Dict[str, str]]:
-    """بيملا `en` بس لو فاضي، وبيحتفظ بالعربي اللي موجود."""
-    if not english:
+def merge_localized(
+    current: Any, english: Optional[str], drop_stale_arabic: bool = True
+) -> Optional[Dict[str, str]]:
+    """النص الإنجليزي بيتحدّث لو المصدر قال حاجة مختلفة (مش بس لو فاضي).
+
+    لو الإنجليزي اتغيّر، العربي القديم بيتشال معاه عشان يترجم من جديد في نفس
+    التشغيل — ترجمة قديمة لنص تاني أسوأ من إنجليزي مؤقت. الأسماء بتستدعي
+    الدالة بـ`drop_stale_arabic=False` عشان الاسم العربي المعدّل بإيد يفضل.
+    """
+    if not english or not english.strip():
         return None
+    english = english.strip()
     if isinstance(current, dict):
-        if current.get("en"):
+        old_en = str(current.get("en") or "").strip()
+        if old_en == english:
             return None
         merged = dict(current)
         merged["en"] = english
+        if drop_stale_arabic and old_en:
+            merged.pop("ar", None)
         return merged
     if current is None:
         return {"en": english}
     return None
+
+
+def localized_en(node: Any) -> str:
+    """النص الإنجليزي من عمود نصه {en, ar} (أو سلسلة قديمة)."""
+    if isinstance(node, dict):
+        return str(node.get("en") or "").strip()
+    if isinstance(node, str):
+        return node.strip()
+    return ""
+
+
+def passive_signature(passives: Any) -> List[Tuple[str, str]]:
+    """بصمة الباسيف للمقارنة: (الاسم، الوصف) بالإنجليزي وبالترتيب."""
+    out: List[Tuple[str, str]] = []
+    if not isinstance(passives, list):
+        return out
+    for entry in passives:
+        if not isinstance(entry, dict):
+            continue
+        out.append(
+            (
+                localized_en(entry.get("name")),
+                localized_en(entry.get("description")),
+            )
+        )
+    return out
+
+
+def category_signature(category: Any) -> List[str]:
+    """بصمة الفئة: أسماء الفئات بالإنجليزي مرتبة."""
+    if not isinstance(category, list):
+        return []
+    return sorted(localized_en(entry) for entry in category if localized_en(entry))
 
 
 def merge_source_attributes(
@@ -2261,7 +2306,7 @@ class Sync:
             if not row.get("source_id"):
                 # أول مرة يتعرف على الصف: بنسجل الـid بس (من غير لمس أي محتوى).
                 pass
-            name_patch = merge_localized(row.get("name"), source["name_en"])
+            name_patch = merge_localized(row.get("name"), source["name_en"], drop_stale_arabic=False)
             if name_patch:
                 changes["name"] = name_patch
             elif how and how.startswith("rename") and (row.get("name") or {}).get("en") != source["name_en"]:
@@ -2313,16 +2358,15 @@ class Sync:
                     # أيقونة مستضافة عند طرف تالت (hotlink) بتتبدل بأيقونة
                     # الـCDN الرسمي، عشان ماتبقاش معتمدة على موقع حد تاني.
                     changes["image_url"] = source["icon"]
-            if not row.get("category"):
-                category = pick_category(source, category_map)
-                if category:
-                    changes["category"] = [category]
-            if not row.get("passives"):
-                parsed = parse_passives(source["passives"])
-                if parsed:
-                    changes["passives"] = parsed
-            if not row.get("source_description") and (source["description"] or "").strip():
-                changes["source_description"] = source["description"].strip()
+            category = pick_category(source, category_map)
+            if category and category_signature([category]) != category_signature(row.get("category")):
+                changes["category"] = [category]
+            parsed = parse_passives(source["passives"])
+            if parsed and passive_signature(parsed) != passive_signature(row.get("passives")):
+                changes["passives"] = parsed
+            description = (source["description"] or "").strip()
+            if description and description != str(row.get("source_description") or "").strip():
+                changes["source_description"] = description
 
             updates.append({"id": row["id"], "changes": changes})
 
@@ -2446,7 +2490,7 @@ class Sync:
                 "source_synced_at": self.now,
                 "source_hash": source_hash,
             }
-            name_patch = merge_localized(row.get("name"), source["name_en"])
+            name_patch = merge_localized(row.get("name"), source["name_en"], drop_stale_arabic=False)
             if name_patch:
                 changes["name"] = name_patch
             if not (row.get("name") or {}).get("ar"):
@@ -2466,14 +2510,15 @@ class Sync:
                 # أركانا الأيقونات بتاعتها كانت مستضافة عند zilliongamer؛
                 # بنستبدلها بأيقونة Symbol من CDN اللعبة الرسمي.
                 changes["icon_url"] = source["icon"]
-            if not row.get("arcana_color"):
-                color = color_by_prefix.get(source["source_id"][:1])
-                if color:
-                    changes["arcana_color"] = color
-                    changes["arcana_type"] = color
-            if not row.get("max_level"):
+            color = color_by_prefix.get(source["source_id"][:1])
+            if color and (
+                row.get("arcana_color") != color or row.get("arcana_type") != color
+            ):
+                changes["arcana_color"] = color
+                changes["arcana_type"] = color
+            if source["level"] is not None and str(row.get("max_level") or "") != str(source["level"]):
                 changes["max_level"] = source["level"]
-            if not row.get("quantity"):
+            if row.get("quantity") != 10:
                 changes["quantity"] = 10
             benefits_patch = merge_localized(row.get("benefits"), source["stat"])
             if benefits_patch:
@@ -2614,7 +2659,7 @@ class Sync:
                 "source_synced_at": self.now,
                 "source_hash": source_hash,
             }
-            name_patch = merge_localized(row.get("name"), source["name_en"])
+            name_patch = merge_localized(row.get("name"), source["name_en"], drop_stale_arabic=False)
             if name_patch:
                 changes["name"] = name_patch
             if not (row.get("name") or {}).get("ar"):
@@ -2632,8 +2677,16 @@ class Sync:
                 ("image_url", source["icon"]),
                 ("cooldown", source["cooldown"]),
             ):
-                if desired is not None and row.get(key) in (None, ""):
-                    changes[key] = desired
+                if desired is None:
+                    continue
+                current_value = row.get(key)
+                if key == "image_url" and current_value not in (None, ""):
+                    # الأيقونة المستضافة عند طرف تالت بتتبدل بالرسمية بس.
+                    if is_official_icon(current_value) or not is_official_icon(desired):
+                        continue
+                elif str(current_value or "") == str(desired):
+                    continue
+                changes[key] = desired
             description_patch = merge_localized(row.get("description"), source["description"])
             if description_patch:
                 changes["description"] = description_patch
@@ -2746,7 +2799,42 @@ class Sync:
             print(f"⚠️ تعذر تسجيل السحب في sync_runs: {exc}")
 
 
+# آخر تشغيل: بيتسجل هنا عشان لو أي استثناء طلع بره المسار العادي،
+# السجل في `sync_runs` يبقى فيه سبب الفشل مش بس exit code.
+_RUN: Dict[str, Any] = {}
+
+
+def _log_fatal(exc: BaseException) -> None:
+    sync = _RUN.get("sync")
+    started_at = _RUN.get("started_at") or datetime.now(timezone.utc).isoformat()
+    error = f"{type(exc).__name__}: {exc}"
+    print(f"\n❌ السحب وقع قبل ما يخلص: {error}")
+    traceback.print_exc()
+    if sync is None or _RUN.get("no_log"):
+        return
+    details = {
+        "fatal": True,
+        "error": error,
+        "traceback": traceback.format_exc()[-4000:],
+        "apply": bool(getattr(sync, "apply", False)),
+    }
+    sync.log_run(False, details, started_at, 0, 0)
+
+
 def main() -> int:
+    """المسار العادي، وأي استثناء بيطلع منه بيتسجل في `sync_runs` قبل الخروج."""
+    try:
+        return _run_sync()
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001 - أي فشل بيتسجل ويفشّل التشغيل
+        _log_fatal(exc)
+        return 1
+
+
+def _run_sync() -> int:
     parser = argparse.ArgumentParser(description="سحب المعدات والأركانا والتعويذات إلى Supabase")
     parser.add_argument("--check", action="store_true", help="فحص بس: بيحسب الفرق ويسجله من غير أي كتابة في الجداول")
     parser.add_argument("--no-log", action="store_true", help="ماتسجلش في sync_runs (للتجارب المحلية)")
@@ -2778,6 +2866,7 @@ def main() -> int:
     started_at = datetime.now(timezone.utc).isoformat()
     client = create_client(url, key)
     sync = Sync(client, apply)
+    _RUN.update({"sync": sync, "started_at": started_at, "no_log": args.no_log})
     sync.builds_limit = args.builds_limit
     sync.builds_offset = args.builds_offset
     sync.only_missing = args.only_missing
@@ -2903,9 +2992,11 @@ def main() -> int:
         print(f"\n=== ترجمة الناقص ===\n{summary}")
         if not sync.translator.ready():
             print("❌ الترجمة مش جاهزة (مفتاح المزوّد مش شغال) — الصفوف سايب زي ما هي")
+            details["error"] = "ترجمة: مفتاح المزوّد مش شغال"
             status = 1
         elif failed:
-            print(f"⚠️ {failed} نص لسه محتاج ترجمة")
+            print(f"❌ {failed} نص لسه محتاج ترجمة — التشغيل بيفشل عشان يبان مش يعدي صامت")
+            details["error"] = f"ترجمة: {failed} نص لسه محتاج ترجمة"
             status = 1
         if not args.no_log:
             sync.log_run(status == 0, details, started, 0, 0)
@@ -3109,6 +3200,8 @@ def main() -> int:
         details["translation"] = translation
         total = sum(entry.get("translated", 0) for entry in translation.values())
         pending = sum(entry.get("needsTranslation", 0) for entry in translation.values())
+        if pending:
+            details["translationPending"] = pending
         calls = sum(entry.get("apiCalls", 0) for entry in translation.values())
         print(f"\n=== الترجمة ===\nمترجم: {total} | محتاج مراجعة: {pending} | نداءات المزوّد: {calls}")
         for name, entry in translation.items():
