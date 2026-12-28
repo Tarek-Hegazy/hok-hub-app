@@ -51,6 +51,7 @@ export const CACHE_KEYS = {
   // نصوص الواجهة وإعداداتها وأقسام الرئيسية: صغيرة وبتتقرا في كل فتحة،
   // فبتتخزن مع نسختها ومابتتنزّلش غير لما نسختها تتغيّر.
   uiStrings: "ui-strings:v1",
+  heroOverrides: "hero-content-overrides:v1",
   appSettings: "app-settings:v1",
   homeSections: "home-sections:v1",
   freeBlocks: "free-screen-blocks:v1",

@@ -6,6 +6,8 @@
 
 import { supabase } from "../lib/supabaseClient";
 import type { Hero } from "../store/slices/heroesSlice";
+import { readVersionedCache, refreshVersionedCache } from "../lib/datasetVersion";
+import { CACHE_KEYS } from "../lib/offlineCache";
 
 export const HERO_OVERRIDE_FIELDS = [
   "name",
@@ -30,6 +32,8 @@ export type HeroOverrideField = (typeof HERO_OVERRIDE_FIELDS)[number];
 export type HeroFieldOverrides = Partial<Record<HeroOverrideField, unknown>>;
 export type HeroOverridesByHero = Record<string, HeroFieldOverrides>;
 
+type OverrideRow = { hero_id: unknown; field: unknown; value: unknown };
+
 const isOverrideField = (value: string): value is HeroOverrideField =>
   (HERO_OVERRIDE_FIELDS as readonly string[]).includes(value);
 
@@ -46,13 +50,32 @@ function collect(rows: unknown): HeroOverridesByHero {
   return map;
 }
 
-/** كل التعديلات مرة واحدة — التطبيق بيحمّلها مع قايمة الأبطال. */
+/**
+ * كل التعديلات مرة واحدة — التطبيق بيحمّلها مع قايمة الأبطال.
+ *
+ * بالإصدار: الجدول ده أكبر حاجة بتتنزّل في الفتحة (أكتر من ألف صف)، وكان
+ * بيتسحب كامل كل فتحة. دلوقتي بنقارن نسخته من المانيفست الموحّد، ولو مفيش
+ * تغيير بنقرا من الكاش على الجهاز من غير أي طلب. لو المانيفست مش متاح
+ * (أوفلاين) بنرجع للكاش، ولو مفيش كاش بنسحب عادي زي الأول.
+ */
 export async function fetchHeroOverrides(): Promise<HeroOverridesByHero> {
-  const { data, error } = await supabase
-    .from("hero_content_overrides")
-    .select("hero_id,field,value");
-  if (error) return {};
-  return collect(data);
+  try {
+    const { rows } = await refreshVersionedCache<OverrideRow>({
+      key: CACHE_KEYS.heroOverrides,
+      table: "hero_content_overrides",
+      fetchRows: async () => {
+        const { data, error } = await supabase
+          .from("hero_content_overrides")
+          .select("hero_id,field,value");
+        if (error) throw new Error(error.message);
+        return (data ?? []) as OverrideRow[];
+      },
+    });
+    return collect(rows);
+  } catch {
+    const cached = await readVersionedCache<OverrideRow>(CACHE_KEYS.heroOverrides);
+    return collect(cached?.rows ?? []);
+  }
 }
 
 /** تعديلات بطل واحد — شاشة التعديل بتستخدمها. */
