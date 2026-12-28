@@ -28,7 +28,7 @@ const MANUAL_DATE_KEY = "hok-cache:content-manual-refresh-date:v1";
  *
  * عشان تشغّلها: غيّر السطر ده لـtrue وابعت أوتا.
  */
-export const CONTENT_DAILY_SYNC_ENABLED = true;
+export const CONTENT_DAILY_SYNC_ENABLED = false;
 
 /** تاريخ محلي بصيغة yyyy-mm-dd (مش UTC، عشان نص الليل يبقى بتوقيت الجهاز). */
 export function localDateKey(date: Date = new Date()): string {
