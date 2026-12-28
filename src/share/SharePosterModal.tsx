@@ -583,9 +583,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}
-            <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
-              فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
-            </Text>
+            {data.hideCta ? null : (
+              <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
+                فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
+              </Text>
+            )}
 
             {sectionsMode ? (
               <View style={[styles.grid, { alignItems: "stretch" }]}>
