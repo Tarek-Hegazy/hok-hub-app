@@ -992,6 +992,28 @@ export default function UpdatesFeedScreen() {
   const { seasons } = usePatchNotes();
   // مشاركة شاشة التحديثات كبوستر: بنفتح القايمة كلها وقت التصوير عشان
   // الـFlatList مايقصّرش المحتوى على العناصر المرسومة.
+  // قياس البلوكات: طارق عايز كل كارت بلوك كامل من أوله لآخره، فبنقيس
+  // كارت الموسم وكل عنصر في اللستة ونحسب مواضعهم من أول المحتوى.
+  const headerHeightRef = useRef(0);
+  const seasonBlockRef = useRef<{ y: number; height: number } | null>(null);
+  const itemHeightsRef = useRef<Array<{ id: string; height: number }>>([]);
+  const getBlockRects = useCallback(() => {
+    const blocks: Array<{ offset: number; height: number }> = [];
+    const seasonBlock = seasonBlockRef.current;
+    if (seasonBlock && seasonBlock.height > 0) {
+      blocks.push({
+        offset: SCREEN_TOP_GAP + seasonBlock.y,
+        height: seasonBlock.height,
+      });
+    }
+    let y = SCREEN_TOP_GAP + headerHeightRef.current + SPACING.md;
+    itemHeightsRef.current.forEach((entry) => {
+      if (entry.height > 0) blocks.push({ offset: y, height: entry.height });
+      y += entry.height + SPACING.md;
+    });
+    return blocks;
+  }, []);
+
   const share = useSharePoster({
     title: "تحديثات الموسم",
     subtitle: "آخر تحديثات الموسم",
@@ -1007,6 +1029,7 @@ export default function UpdatesFeedScreen() {
     cardTarget: 3,
     // كل كارت بلوك كامل من أوله لآخره — مفيش قص جوه أي عنصر.
     blockCards: true,
+    getBlockRects,
   });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
@@ -1063,13 +1086,27 @@ export default function UpdatesFeedScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: HokFeedItem }) => (
-      <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
+      <View
+        onLayout={(event) => {
+          const height = event.nativeEvent.layout.height;
+          const list = itemHeightsRef.current;
+          const found = list.find((entry) => entry.id === item.id);
+          if (found) found.height = height;
+          else list.push({ id: item.id, height });
+        }}
+      >
+        <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
+      </View>
     ),
     [heroes, styles],
   );
   const listHeader = useMemo(
     () => (
-      <View>
+      <View
+        onLayout={(event) => {
+          headerHeightRef.current = event.nativeEvent.layout.height;
+        }}
+      >
         {latestUpdate ? (
           <View style={styles.appUpdateCard}>
             <View style={styles.appUpdateHead}>
@@ -1110,7 +1147,20 @@ export default function UpdatesFeedScreen() {
           // لو الاسم هو نفسه «الموسم 17» مفيش سطر خالص — العنوان فوقه بيقوله.
           const subtitle = nameText && nameText !== seasonTag ? `${seasonTag} · ${nameText}` : "";
           return (
-            <View key={`season-card-${season.season ?? index}`} style={styles.seasonCard}>
+            <View
+              key={`season-card-${season.season ?? index}`}
+              style={styles.seasonCard}
+              onLayout={
+                index === 0
+                  ? (event) => {
+                      seasonBlockRef.current = {
+                        y: event.nativeEvent.layout.y,
+                        height: event.nativeEvent.layout.height,
+                      };
+                    }
+                  : undefined
+              }
+            >
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={title}

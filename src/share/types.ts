@@ -94,6 +94,8 @@ export type SharePosterData = {
   hideCta?: boolean;
   /** كروت = بلوكات كاملة من غير أي قص (اختياري). */
   blockCards?: boolean;
+  /** بلوكات جاهزة قاستها الشاشة بنفسها (dp من أول المحتوى). */
+  blockRects?: Array<{ offset: number; height: number }>;
 };
 
 /** أقصى عدد بكسلات للصورة الواحدة — حماية من الـOOM على الأجهزة الضعيفة. */

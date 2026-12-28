@@ -130,6 +130,24 @@ export default function SharePosterModal({ data, onClose }: Props) {
     if (data.cards && data.cards.length) {
       // الشاشة حدّدت الكروت بنفسها (البطل: ٥ أقسام محددة).
       cards = data.cards;
+    } else if (data?.blockRects && data.blockRects.length) {
+      // الشاشة قاست البلوكات بنفسها: كل كارت = بلوك كامل، مفيش أي قص.
+      const wanted =
+        data.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : data.blockRects.length;
+      data.blockRects
+        .filter((block) => block.height >= 140)
+        .slice(0, wanted)
+        .forEach((block) => {
+          cards.push({
+            captureIndex: 0,
+            offset: Math.max(0, Math.round(block.offset)),
+            height: Math.round(block.height),
+          });
+        });
+      const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
+      if (tallest > 0) {
+        cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
+      }
     } else if (data?.blockCards) {
       // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
       // أوله لآخره، مفيش قص جوه أي عنصر. لو الشاشة مالهاش أقسام خارجية،

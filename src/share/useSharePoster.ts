@@ -30,6 +30,8 @@ type Options = {
   hideCta?: boolean;
   /** كروت = بلوكات كاملة من غير أي قص. */
   blockCards?: boolean;
+  /** الشاشة بتقيس البلوكات بنفسها وترجّعها وقت الكابتشر. */
+  getBlockRects?: () => Array<{ offset: number; height: number }>;
 };
 
 export function useSharePoster({
@@ -42,6 +44,7 @@ export function useSharePoster({
   intro,
   hideCta,
   blockCards,
+  getBlockRects,
 }: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
@@ -65,6 +68,7 @@ export function useSharePoster({
       await wait(450);
       const size = sizeRef.current;
       const image = await captureView(contentRef, size.width, size.height, 2);
+      const blockRects = getBlockRects ? getBlockRects() : [];
       setPosterData({
         title,
         subtitle: subtitle ?? "",
@@ -84,6 +88,7 @@ export function useSharePoster({
         ...(intro !== undefined ? { intro } : {}),
         ...(hideCta ? { hideCta } : {}),
         ...(blockCards ? { blockCards } : {}),
+        ...(blockRects.length ? { blockRects } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
@@ -102,6 +107,7 @@ export function useSharePoster({
     intro,
     hideCta,
     blockCards,
+    getBlockRects,
     windowSize.height,
     windowSize.width,
   ]);
