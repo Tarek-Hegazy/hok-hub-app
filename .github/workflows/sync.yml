@@ -187,7 +187,9 @@ jobs:
   # فيهم بيدوّر أحمر في الخطوة بتاعته ومابيوقفش الباقي ولا بيمنع بقية السحب.
   codes-and-skins:
     name: Codes · skins
-    if: github.event.inputs.mode != 'translate'
+    # الفحص (check) مابيكتبش أكواد: الكتابة في وضع السحب بس، عشان الفحص
+    # يبقى فحص فعلاً وميغيّرش أي داتا.
+    if: github.event.inputs.mode != 'translate' && github.event.inputs.mode != 'check'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 

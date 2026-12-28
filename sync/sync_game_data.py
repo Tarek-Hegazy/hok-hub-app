@@ -1294,6 +1294,9 @@ class Sync:
         self.builds_limit = 0
         self.builds_offset = 0
         self.only_missing = False
+        # رقم صف التشغيل في sync_runs — بيتفتح في الأول وبيتختم في الآخر،
+        # عشان الشاشة تعرض تقدّم حقيقي وتلاقي رقم التشغيل على GitHub.
+        self.run_id: Optional[int] = None
 
     # -- helpers -----------------------------------------------------------
     def read_table_optional(self, table: str, columns: str, extra: str) -> List[Dict[str, Any]]:
@@ -2774,23 +2777,93 @@ class Sync:
         return {"checked": len(components), "updated": len(updates), "changes": changes_log}
 
     # -- السجل -------------------------------------------------------------
+    def start_run(self) -> None:
+        """بيفتح صف «جاري» في `sync_runs` قبل أي خطوة.
+
+        ليه: الشاشة تعرف تعرض تقدّم حقيقي (الخطوة الحالية) وتلاقي رقم تشغيل
+        GitHub (`runId`) عشان زرار الإلغاء يبقى ليه هدف. الصف بيتقفل في
+        `log_run`؛ ولو العملية اتقتلت، الصف بيفضل مفتوح (finished_at فاضي)
+        والشاشة بتعرضه كـ«متوقف».
+        """
+        if not self.apply or self.no_log:
+            return
+        trigger = os.environ.get("SYNC_TRIGGER", "manual")
+        details: Dict[str, Any] = {"running": True, "progress": {"step": "بدء"}}
+        run_id = (os.environ.get("GITHUB_RUN_ID") or "").strip()
+        if run_id:
+            details["runId"] = run_id
+        try:
+            data = (
+                self.client.table("sync_runs")
+                .insert(
+                    {
+                        "started_at": self.started_at,
+                        "finished_at": None,
+                        "mode": trigger,
+                        "source": "game_data",
+                        "actor": trigger,
+                        "found": 0,
+                        "added": 0,
+                        "pending": 0,
+                        "errors": 0,
+                        "ok": False,
+                        "details": details,
+                    }
+                )
+                .execute()
+                .data
+                or []
+            )
+            self.run_id = (data[0] or {}).get("id") if data else None
+        except Exception as exc:  # noqa: BLE001 - فشل التسجيل مايفشّلش السحب
+            print(f"⚠️ تعذر فتح سجل التشغيل: {exc}")
+
+    def progress(self, step: str, **extra: Any) -> None:
+        """بيحدّث خطوة التشغيل الحالية — للعرض بس، وفشله مايوقفش حاجة."""
+        print(f"… {step}")
+        if not self.run_id:
+            return
+        payload: Dict[str, Any] = {"running": True, "progress": {"step": step}}
+        payload["progress"].update(extra)
+        try:
+            self.client.table("sync_runs").update({"details": payload}).eq("id", self.run_id).execute()
+        except Exception as exc:  # noqa: BLE001
+            print(f"⚠️ تعذر تحديث تقدّم التشغيل: {exc}")
+
     def log_run(self, ok: bool, details: Dict[str, Any], started_at: str, found: int, added: int) -> None:
         """تسجيل كل تشغيل — حتى وضع الفحص، عشان لوحة الأدمن تشوفه."""
-        try:
-            self.client.table("sync_runs").insert(
-                {
-                    "started_at": started_at,
-                    "finished_at": datetime.now(timezone.utc).isoformat(),
-                    "mode": "check" if not self.apply else os.environ.get("SYNC_TRIGGER", "manual"),
-                    "source": "game_data",
-                    "actor": os.environ.get("SYNC_TRIGGER", "manual"),
-                    "found": found,
-                    "added": added,
-                    "pending": sum(
+        row = {
+            "started_at": started_at,
+            "finished_at": datetime.now(timezone.utc).isoformat(),
+            "mode": "check" if not self.apply else os.environ.get("SYNC_TRIGGER", "manual"),
+            "source": "game_data",
+            "actor": os.environ.get("SYNC_TRIGGER", "manual"),
+            "found": found,
+            "added": added,
+            "pending": sum(
                 len((entry or {}).get("pendingIds") or [])
                 for entry in (details.get("sources") or {}).values()
             ),
-                    "errors": 0 if ok else 1,
+            "errors": 0 if ok else 1,
+            "ok": ok,
+            "details": details,
+        }
+        try:
+            if self.run_id:
+                # الصف مفتوح من `start_run`: بنقفله بدل ما نضيف صف تاني.
+                self.client.table("sync_runs").update(row).eq("id", self.run_id).execute()
+                return
+            self.client.table("sync_runs").insert(
+                {
+                    "started_at": started_at,
+                    "finished_at": row["finished_at"],
+                    "mode": row["mode"],
+                    "source": row["source"],
+                    "actor": row["actor"],
+                    "found": found,
+                    "added": added,
+                    "pending": row["pending"],
+                    "errors": row["errors"],
                     "ok": ok,
                     "details": details,
                 }
@@ -2867,11 +2940,16 @@ def _run_sync() -> int:
     client = create_client(url, key)
     sync = Sync(client, apply)
     _RUN.update({"sync": sync, "started_at": started_at, "no_log": args.no_log})
+    sync.started_at = started_at
+    sync.no_log = args.no_log
     sync.builds_limit = args.builds_limit
     sync.builds_offset = args.builds_offset
     sync.only_missing = args.only_missing
     status = 0
     details: Dict[str, Any] = {"mode": "apply" if apply else "check", "sources": {}}
+    # صف «جاري» بيتفتح في وضع السحب بس (الفحص مايكتبش صفوف مؤقتة).
+    if apply and not (args.translate_only or args.builds_only or args.descriptions_only):
+        sync.start_run()
 
     if args.descriptions_only:
         # وصف المعدات لوحده: بيكمّل اللي فاضي أو اللي نازل إنجليزي fallback،
@@ -3020,6 +3098,7 @@ def _run_sync() -> int:
             key_: {"en": en, "ar": ar} for key_, (en, ar) in TYPE_CATEGORY_FALLBACK.items()
         }
     details["categoryMap"] = category_map
+    sync.progress("خريطة الفئات")
 
     runners = () if (args.matchups_only or args.builds_only) else (
         ("items", lambda official: sync.sync_items(category_map, official), lambda: watchlist_ids(WATCH_ITEMS_URL, "item_id")),
@@ -3030,7 +3109,9 @@ def _run_sync() -> int:
         ),
         ("spells", sync.sync_spells, lambda: watchlist_ids(WATCH_SPELLS_URL, "summoner_id")),
     )
+    source_labels = {"items": "المعدات", "arcana": "الأركانا", "spells": "التعويذات"}
     for name, runner, watcher in runners:
+        sync.progress(source_labels.get(name, name))
         print(f"\n=== {name} ===")
         try:
             official = set(watcher())
@@ -3102,6 +3183,7 @@ def _run_sync() -> int:
     try:
         if args.matchups_only or args.translate_only:
             raise _SkipMatchups()
+        sync.progress("بيلدات وكومبوز الأبطال")
         hokstats = sync.sync_hero_builds_hokstats()
         details["heroBuildsHokstats"] = hokstats
         print(
@@ -3143,6 +3225,7 @@ def _run_sync() -> int:
     try:
         if args.skip_matchups:
             raise _SkipMatchups()
+        sync.progress("مواجهات الأبطال")
         matchups = sync.sync_matchups()
         details["matchups"] = matchups
         print(
@@ -3170,6 +3253,7 @@ def _run_sync() -> int:
     try:
         if args.matchups_only:
             raise _SkipMatchups()
+        sync.progress("وصفة المعدات")
         recipe_result = sync.sync_recipe_components()
         details["recipeComponents"] = recipe_result
         print(
@@ -3189,6 +3273,7 @@ def _run_sync() -> int:
     try:
         if args.matchups_only:
             raise _SkipMatchups()
+        sync.progress("الترجمة")
         translation = {}
         for name, table, columns in (
             ("items", "equipment", ["passives", "short_description", "story", "tips", "active_skill"]),
@@ -3222,6 +3307,29 @@ def _run_sync() -> int:
     if sync.report:
         details["aux"] = sync.report
     details["apply"] = apply
+    # «فيه تغييرات؟» بتحسب من نتيجة التشغيل نفسه: صفوف جديدة أو متغيّرة في أي
+    # مصدر + بيلدات/كومبوز + مواجهات. الـworkflow بيقراها من صف الفحص عشان
+    # يقرر يكمل سحب ولا لأ في وضع auto.
+    sources_changed = sum(
+        int((entry or {}).get("added") or 0) + int((entry or {}).get("updated") or 0)
+        for entry in (details.get("sources") or {}).values()
+        if isinstance(entry, dict)
+    )
+    builds_result = details.get("heroBuilds") or {}
+    builds_changed = 0
+    if isinstance(builds_result, dict):
+        builds_changed = int(builds_result.get("builds") or 0) + int(builds_result.get("combos") or 0)
+    matchups_result = details.get("matchups") or {}
+    matchups_changed = 0
+    if isinstance(matchups_result, dict):
+        matchups_changed = int(matchups_result.get("updated") or 0) + int(
+            matchups_result.get("addedRelations") or 0
+        )
+    changed_rows = sources_changed + builds_changed + matchups_changed
+    details["changedRows"] = changed_rows
+    details["hasChanges"] = bool(changed_rows)
+    if sync.run_id:
+        details["runId"] = (os.environ.get("GITHUB_RUN_ID") or "").strip() or details.get("runId")
     if not args.no_log:
         sync.log_run(status == 0, details, started_at, found, added)
     print("\n✅ خلص" if status == 0 else "\n⚠️ خلص بأخطاء")

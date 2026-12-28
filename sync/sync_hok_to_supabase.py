@@ -375,6 +375,54 @@ def arabic_season_name(raw: str, season_id: str = "") -> str:
     return raw
 
 
+def start_sync_run(supabase: Client, started_at: str) -> Optional[int]:
+    """بيفتح صف «جاري» قبل السحب — عشان الشاشة تعرض تقدّم وزرار الإلغاء يلاقي
+    رقم تشغيل GitHub (`GITHUB_RUN_ID` موجود في Actions كمتغير افتراضي)."""
+    trigger = os.environ.get("SYNC_TRIGGER", "manual")
+    details: Dict[str, Any] = {"running": True, "progress": {"step": "بدء"}}
+    run_id = (os.environ.get("GITHUB_RUN_ID") or "").strip()
+    if run_id:
+        details["runId"] = run_id
+    try:
+        data = (
+            supabase.table("sync_runs")
+            .insert(
+                {
+                    "started_at": started_at,
+                    "finished_at": None,
+                    "mode": trigger,
+                    "source": "camp",
+                    "actor": trigger,
+                    "found": 0,
+                    "added": 0,
+                    "pending": 0,
+                    "errors": 0,
+                    "ok": False,
+                    "details": details,
+                }
+            )
+            .execute()
+            .data
+            or []
+        )
+        return (data[0] or {}).get("id") if data else None
+    except Exception as exc:  # noqa: BLE001 - فشل التسجيل مايفشّلش السحب
+        print(f"⚠️ تعذر فتح سجل التشغيل: {exc}")
+        return None
+
+
+def report_progress(supabase: Client, run_id: Optional[int], step: str, **extra: Any) -> None:
+    """تحديث خطوة التشغيل الحالية للعرض — فشله مايوقفش السحب."""
+    if not run_id:
+        return
+    payload: Dict[str, Any] = {"running": True, "progress": {"step": step}}
+    payload["progress"].update(extra)
+    try:
+        supabase.table("sync_runs").update({"details": payload}).eq("id", run_id).execute()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def log_sync_run(
     supabase: Client,
     *,
@@ -386,8 +434,13 @@ def log_sync_run(
     season_name: str,
     ok: bool,
     error: Optional[str] = None,
+    run_id: Optional[int] = None,
 ) -> None:
-    """تسجيل نتيجة السحب في جدول sync_runs — فشل التسجيل ما بيفشّلش السحب نفسه."""
+    """تسجيل نتيجة السحب في جدول sync_runs — فشل التسجيل ما بيفشّلش السحب نفسه.
+
+    `run_id` = الصف اللي اتفتح في `start_sync_run`؛ لو موجود بنقفله بدل ما
+    نضيف صف تاني.
+    """
     trigger = os.environ.get("SYNC_TRIGGER", "manual")
     details: Dict[str, Any] = {
         "addedIds": added_ids,
@@ -398,22 +451,24 @@ def log_sync_run(
     }
     if error:
         details["error"] = error
+    row = {
+        "started_at": started_at,
+        "finished_at": datetime.now(timezone.utc).isoformat(),
+        "mode": trigger,
+        "source": "camp",
+        "actor": trigger,
+        "found": found,
+        "added": len(added_ids),
+        "pending": 0,
+        "errors": 0 if ok else 1,
+        "ok": ok,
+        "details": details,
+    }
     try:
-        supabase.table("sync_runs").insert(
-            {
-                "started_at": started_at,
-                "finished_at": datetime.now(timezone.utc).isoformat(),
-                "mode": trigger,
-                "source": "camp",
-                "actor": trigger,
-                "found": found,
-                "added": len(added_ids),
-                "pending": 0,
-                "errors": 0 if ok else 1,
-                "ok": ok,
-                "details": details,
-            }
-        ).execute()
+        if run_id:
+            supabase.table("sync_runs").update(row).eq("id", run_id).execute()
+        else:
+            supabase.table("sync_runs").insert(row).execute()
     except Exception as exc:
         print(f"⚠️ تعذر تسجيل نتيجة السحب في sync_runs: {exc}")
     print("SYNC_SUMMARY " + json.dumps(details, ensure_ascii=False))
@@ -424,6 +479,10 @@ async def sync_all(concurrency: int = 2) -> None:
     await cache_manager.initialize()
 
     started_at = datetime.now(timezone.utc).isoformat()
+    # صف «جاري» من الأول: الشاشة بتقرا منه التقدّم، والإلغاء بيلاقي رقم التشغيل.
+    run_id = start_sync_run(supabase, started_at)
+    done = {"n": 0}
+    report_progress(supabase, run_id, "قراءة الأبطال الحاليين")
     try:
         before_rows = (
             supabase.table("heroes").select("id,name,tier,hero_title,pick_rate").execute().data or []
@@ -439,6 +498,7 @@ async def sync_all(concurrency: int = 2) -> None:
         before_meta = {}
         before_names = {}
 
+    report_progress(supabase, run_id, "أسماء الأبطال بالإنجليزي")
     en_name_map = await fetch_en_hero_names()
 
     api = HOKAPI(region=608, language="ar")
@@ -668,9 +728,15 @@ async def sync_all(concurrency: int = 2) -> None:
                 "updated_at": now_iso,
             }
             hero_rows.append(row)
+            done["n"] += 1
+            if done["n"] % 10 == 0 or done["n"] == len(heroes):
+                report_progress(
+                    supabase, run_id, "تفاصيل الأبطال", done=done["n"], total=len(heroes)
+                )
 
         await asyncio.gather(*(process_hero(h) for h in heroes))
 
+        report_progress(supabase, run_id, "رفع الأبطال", done=len(hero_rows), total=len(heroes))
         batch_size = 20
         for i in range(0, len(hero_rows), batch_size):
             chunk = hero_rows[i : i + batch_size]
@@ -694,6 +760,7 @@ async def sync_all(concurrency: int = 2) -> None:
             season_id=season_id,
             season_name=season_name,
             ok=True,
+            run_id=run_id,
         )
 
     except Exception as exc:
@@ -707,6 +774,7 @@ async def sync_all(concurrency: int = 2) -> None:
             season_name="",
             ok=False,
             error=str(exc),
+            run_id=run_id,
         )
         raise
 

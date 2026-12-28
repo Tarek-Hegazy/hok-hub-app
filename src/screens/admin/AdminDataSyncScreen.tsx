@@ -6,7 +6,11 @@
 // الشاشة بتنادي admin_request_sync(mode) اللي بيطلب من GitHub يشغّل نفس السحب:
 //   mode = check → فحص بس: بيقارن المصدر بالداتابيز ويكتب النتيجة في sync_runs.
 //   mode = apply → سحب فعلي.
-// زرار السحب الإجباري مقفول لحد ما الفحص يقول إن فيه تغييرات فعلية.
+// الزرارين منفصلين بقصد: الفحص بيكشف التغييرات، والسحب بيتفتح بعده لما يكون
+// فيه تغييرات فعلية — الفحص نفسه مابيسحبش ومابيكتبش داتا.
+//
+// التقدّم بيتقرا من الصف المفتوح في sync_runs (السكربت بيكتب الخطوة الحالية)،
+// والإلغاء بينادي admin_cancel_sync() اللي بيلغي تشغيل GitHub نفسه.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -28,8 +32,24 @@ import { userErrorMessage } from "../../lib/userMessages";
 import CustomHeader from "../../components/shared/CustomHeader";
 import { toLatinDigits } from "../../lib/format";
 
+interface SourceCheck {
+  sourceCount?: number;
+  dbCountBefore?: number;
+  matched?: number;
+  added?: number;
+  updated?: number;
+  unchanged?: number;
+  addedNames?: string[];
+  renames?: { id?: string; from?: string; to?: string }[];
+  attributesFixed?: { id: string; from: string[]; to: string[] }[];
+  priceFixed?: { id: string; from?: string; to?: string }[];
+  needsTranslation?: string[];
+  error?: string;
+}
+
 interface CheckDetails {
   hasChanges?: boolean;
+  changedRows?: number;
   newHeroes?: { id: string; name: string; role?: string; lane?: string }[];
   removedHeroes?: string[];
   seasonFrom?: string;
@@ -39,6 +59,16 @@ interface CheckDetails {
   numbersChanged?: number;
   sourceHeroCount?: number;
   dbHeroCount?: number;
+  sources?: Record<string, SourceCheck>;
+  heroBuilds?: { builds?: number; combos?: number; translated?: number; error?: string };
+  heroBuildsHokstats?: { rows?: number; heroes?: number; translated?: number };
+  translation?: Record<string, { translated?: number; needsTranslation?: number; error?: string }>;
+  translationPending?: number;
+  progress?: { step?: string; done?: number; total?: number };
+  running?: boolean;
+  cancelRequested?: boolean;
+  runId?: string;
+  error?: string;
 }
 
 interface SyncRun {
@@ -52,14 +82,7 @@ interface SyncRun {
   pending: number;
   errors: number;
   ok: boolean;
-  details:
-    | (CheckDetails & {
-        addedNames?: string[];
-        seasonName?: string;
-        runUrl?: string;
-        error?: string;
-      })
-    | null;
+  details: (CheckDetails & { addedNames?: string[]; seasonName?: string; runUrl?: string }) | null;
 }
 
 const MODE_LABEL: Record<string, string> = {
@@ -67,6 +90,12 @@ const MODE_LABEL: Record<string, string> = {
   "force-now": "سحب إجباري من الأدمن",
   check: "فحص تغييرات",
   manual: "سحب يدوي",
+};
+
+const SOURCE_LABEL: Record<string, string> = {
+  items: "معدات",
+  arcana: "أركانا",
+  spells: "تعويذات",
 };
 
 const formatDate = (value: string | null) => {
@@ -81,6 +110,12 @@ const formatDate = (value: string | null) => {
   );
 };
 
+const elapsedLabel = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return toLatinDigits(m ? `${m} د ${s} ث` : `${s} ث`);
+};
+
 const SELECT = "id,started_at,finished_at,mode,source,found,added,pending,errors,ok,details";
 
 export default function AdminDataSyncScreen() {
@@ -92,7 +127,12 @@ export default function AdminDataSyncScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"check" | "apply" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{ step?: string; done?: number; total?: number } | null>(
+    null,
+  );
+  const [elapsed, setElapsed] = useState(0);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase
@@ -112,8 +152,23 @@ export default function AdminDataSyncScreen() {
     load().finally(() => setLoading(false));
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
+      if (tickRef.current) clearInterval(tickRef.current);
     };
   }, [load]);
+
+  // عدّاد الزمن: بيبان طول ما فيه تشغيل شغال.
+  useEffect(() => {
+    if (tickRef.current) clearInterval(tickRef.current);
+    if (!busy) {
+      setElapsed(0);
+      return;
+    }
+    const started = Date.now();
+    tickRef.current = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+    };
+  }, [busy]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -121,39 +176,57 @@ export default function AdminDataSyncScreen() {
     setRefreshing(false);
   };
 
-  const waitForRun = (previousId: number, mode: "check" | "apply") => {
+  const stopPolling = () => {
     if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
+  };
+
+  const waitForRun = (previousId: number, mode: "check" | "apply") => {
+    stopPolling();
     const startedAt = Date.now();
     pollRef.current = setInterval(async () => {
       const { data } = await supabase
         .from("sync_runs")
         .select(SELECT)
         .order("started_at", { ascending: false })
-        .limit(1);
-      const latest = (data as SyncRun[] | null)?.[0];
-      const done = latest && latest.id > previousId;
-      const timedOut = Date.now() - startedAt > 5 * 60 * 1000;
-      if (done || timedOut) {
-        if (pollRef.current) clearInterval(pollRef.current);
-        pollRef.current = null;
-        setBusy(null);
-        await load();
-        if (!done) {
-          setNotice("الطلب اتبعت، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
-        } else if (mode === "check") {
-          setNotice(
-            latest?.details?.hasChanges ? "فيه تغييرات — السحب الإجباري اتفعّل." : "مفيش تغييرات.",
-          );
-        } else {
-          setNotice("تم السحب بنجاح.");
-        }
+        .limit(5);
+      const rows = (data as SyncRun[] | null) ?? [];
+      const open = rows.find((run) => !run.finished_at);
+      if (open) setProgress(open.details?.progress ?? null);
+      const finished = rows.find((run) => run.finished_at && run.id > previousId);
+      const timedOut = Date.now() - startedAt > 45 * 60 * 1000;
+      if (!finished && !timedOut) return;
+
+      stopPolling();
+      setBusy(null);
+      setProgress(null);
+      await load();
+      if (!finished) {
+        setNotice("الطلب اتبعت، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
+        return;
       }
-    }, 5000);
+      if (!finished.ok) {
+        setNotice(null);
+        return; // الخطأ بيظهر في كارت الخطأ تحت
+      }
+      if (mode === "check") {
+        setNotice(
+          finished.details?.hasChanges
+            ? "فيه تغييرات — زرار السحب اتفعّل."
+            : "مفيش تغييرات — الداتابيز مطابقة للمصدر.",
+        );
+      } else {
+        setNotice(
+          `تم السحب${finished.added ? ` — ${toLatinDigits(String(finished.added))} صف جديد` : ""}.`,
+        );
+      }
+    }, 4000);
   };
 
   const request = async (mode: "check" | "apply") => {
     setBusy(mode);
     setNotice(null);
+    setProgress(null);
     const { data: previous } = await supabase
       .from("sync_runs")
       .select("id")
@@ -181,7 +254,28 @@ export default function AdminDataSyncScreen() {
     waitForRun(previousId, mode);
   };
 
+  const cancel = async () => {
+    const { data, error: rpcError } = await supabase.rpc("admin_cancel_sync");
+    if (rpcError) {
+      setNotice(userErrorMessage(rpcError, "تعذر إرسال الإلغاء"));
+      return;
+    }
+    const result = data as { ok: boolean; error?: string } | null;
+    if (!result?.ok) {
+      setNotice(
+        result?.error === "no_running_run"
+          ? "مفيش تشغيل شغال دلوقتي — يمكن يكون خلص."
+          : result?.error === "missing_token"
+            ? "التوكن بتاع GitHub مش متظبط على السيرفر."
+            : "الإلغاء ما اتنفذش. جرّب تاني.",
+      );
+      return;
+    }
+    setNotice("اتطلب إلغاء التشغيل — بيقف عند أول خطوة جاية.");
+  };
+
   const latest = runs[0] ?? null;
+  const openRun = runs.find((run) => !run.finished_at) ?? null;
   const latestApply = runs.find((run) => run.mode !== "check") ?? null;
   const latestCheck = runs.find((run) => run.mode === "check") ?? null;
   // الفحص لازم يكون أحدث من آخر سحب: بعد سحب ناجح التغييرات اتطبقت خلاص،
@@ -193,6 +287,14 @@ export default function AdminDataSyncScreen() {
         new Date(latestApply?.started_at ?? 0).getTime());
   const hasChanges = checkIsFresh && latestCheck?.details?.hasChanges === true;
   const checkDetails = latestCheck?.details ?? null;
+  const runError =
+    latest && latest.finished_at && !latest.ok
+      ? latest.details?.error || "التشغيل فشل من غير رسالة — راجع سجل GitHub Actions."
+      : null;
+
+  const sourceChanges = Object.entries(checkDetails?.sources ?? {}).filter(
+    ([, value]) => value && (value.added || value.updated || value.error),
+  );
 
   return (
     <View style={styles.container}>
@@ -215,26 +317,68 @@ export default function AdminDataSyncScreen() {
               {latestApply ? (
                 <>
                   <Text style={styles.cardLine}>
-                    {MODE_LABEL[latest.mode] ?? latest.mode} · {formatDate(latest.started_at)}
+                    {MODE_LABEL[latestApply.mode] ?? latestApply.mode} ·{" "}
+                    {formatDate(latestApply.started_at)}
                   </Text>
                   <Text style={styles.cardLine}>
-                    أبطال في المصدر: {latest.found} · اتضاف: {latest.added} · أخطاء: {latest.errors}
+                    أبطال في المصدر: {toLatinDigits(String(latestApply.found))} · اتضاف:{" "}
+                    {toLatinDigits(String(latestApply.added))} · أخطاء:{" "}
+                    {toLatinDigits(String(latestApply.errors))}
                   </Text>
-                  {latest.details?.addedNames?.length ? (
+                  {latestApply.details?.addedNames?.length ? (
                     <Text style={styles.cardLine}>
-                      الجديد: {latest.details.addedNames.join("، ")}
+                      الجديد: {latestApply.details.addedNames.join("، ")}
                     </Text>
                   ) : null}
                   <Text
-                    style={[styles.cardLine, { color: latest.ok ? theme.success : theme.error }]}
+                    style={[
+                      styles.cardLine,
+                      { color: latestApply.ok ? theme.success : theme.error },
+                    ]}
                   >
-                    {latest.ok ? "آخر سحب نجح" : "آخر سحب فيه خطأ"}
+                    {latestApply.ok ? "آخر سحب نجح" : "آخر سحب فيه خطأ"}
                   </Text>
                 </>
               ) : (
                 <Text style={styles.cardLine}>مفيش سحب متسجل لحد دلوقتي.</Text>
               )}
             </View>
+
+            {runError ? (
+              <View style={styles.errorRow}>
+                <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
+                <Text style={styles.errorText}>{runError}</Text>
+              </View>
+            ) : null}
+
+            {busy || openRun ? (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>
+                  {busy === "check" ? "بيفحص…" : busy === "apply" ? "بيسحب…" : "تشغيل شغال"}
+                </Text>
+                <Text style={styles.cardLine}>
+                  الخطوة: {progress?.step ?? "بيبدأ"}
+                  {progress?.total
+                    ? ` · ${toLatinDigits(String(progress.done ?? 0))}/${toLatinDigits(String(progress.total))}`
+                    : ""}
+                </Text>
+                <Text style={styles.cardLine}>الوقت: {elapsedLabel(elapsed)}</Text>
+                {openRun?.details?.cancelRequested ? (
+                  <Text style={[styles.cardLine, { color: theme.error }]}>
+                    اتطلب إلغاء — بيقف عند أول خطوة جاية.
+                  </Text>
+                ) : null}
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={cancel}
+                  activeOpacity={0.85}
+                  disabled={Boolean(openRun?.details?.cancelRequested)}
+                >
+                  <Ionicons name="close-circle-outline" size={16} color={theme.error} />
+                  <Text style={styles.cancelText}>إلغاء التشغيل</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
 
             <View style={styles.card}>
               <Text style={styles.cardTitle}>هل في تغييرات؟</Text>
@@ -246,7 +390,9 @@ export default function AdminDataSyncScreen() {
                       { color: hasChanges ? theme.success : theme.textSecondary },
                     ]}
                   >
-                    {hasChanges ? "آه، فيه تغييرات في المصدر" : "لأ، الداتابيز مطابقة للمصدر"}
+                    {hasChanges
+                      ? `آه، فيه تغييرات${checkDetails.changedRows ? ` (${toLatinDigits(String(checkDetails.changedRows))} صف)` : ""}`
+                      : "لأ، الداتابيز مطابقة للمصدر"}
                   </Text>
                   <Text style={styles.cardLine}>
                     آخر فحص: {formatDate(latestCheck?.started_at ?? null)}
@@ -265,12 +411,63 @@ export default function AdminDataSyncScreen() {
                   ) : null}
                   {checkDetails.numbersChanged ? (
                     <Text style={styles.cardLine}>
-                      أرقام اتغيرت عند {checkDetails.numbersChanged} بطل
+                      أرقام اتغيرت عند {toLatinDigits(String(checkDetails.numbersChanged))} بطل
                     </Text>
                   ) : null}
                   {checkDetails.removedHeroes?.length ? (
                     <Text style={styles.cardLine}>
                       اتشالوا من المصدر: {checkDetails.removedHeroes.join("، ")}
+                    </Text>
+                  ) : null}
+                  {sourceChanges.map(([name, value]) => (
+                    <View key={name} style={styles.changeRow}>
+                      <Text style={styles.changeTitle}>
+                        {SOURCE_LABEL[name] ?? name}: جديد{" "}
+                        {toLatinDigits(String(value?.added ?? 0))} · اتغيّر{" "}
+                        {toLatinDigits(String(value?.updated ?? 0))} · من غير تغيير{" "}
+                        {toLatinDigits(String(value?.unchanged ?? 0))}
+                      </Text>
+                      {value?.addedNames?.length ? (
+                        <Text style={styles.changeDetail}>
+                          جديد: {value.addedNames.slice(0, 8).join("، ")}
+                        </Text>
+                      ) : null}
+                      {value?.renames?.length ? (
+                        <Text style={styles.changeDetail}>
+                          إعادة تسمية:{" "}
+                          {value.renames
+                            .slice(0, 5)
+                            .map((rename) => `${rename.from} ← ${rename.to}`)
+                            .join(" · ")}
+                        </Text>
+                      ) : null}
+                      {value?.attributesFixed?.length ? (
+                        <Text style={styles.changeDetail}>
+                          سمات اتصلحت: {toLatinDigits(String(value.attributesFixed.length))}
+                        </Text>
+                      ) : null}
+                      {value?.priceFixed?.length ? (
+                        <Text style={styles.changeDetail}>
+                          أسعار اتصلحت: {toLatinDigits(String(value.priceFixed.length))}
+                        </Text>
+                      ) : null}
+                      {value?.error ? (
+                        <Text style={[styles.changeDetail, { color: theme.error }]}>
+                          المصدر رجّع خطأ: {value.error}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ))}
+                  {checkDetails.heroBuilds ? (
+                    <Text style={styles.cardLine}>
+                      بيلدات/كومبوز: {toLatinDigits(String(checkDetails.heroBuilds.builds ?? 0))} ·{" "}
+                      {toLatinDigits(String(checkDetails.heroBuilds.combos ?? 0))}
+                    </Text>
+                  ) : null}
+                  {checkDetails.translationPending ? (
+                    <Text style={styles.cardLine}>
+                      نصوص لسه محتاجة ترجمة:{" "}
+                      {toLatinDigits(String(checkDetails.translationPending))}
                     </Text>
                   ) : null}
                 </>
@@ -280,7 +477,7 @@ export default function AdminDataSyncScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.buttonSecondary, busy === "check" && styles.buttonDisabled]}
+              style={[styles.buttonSecondary, busy !== null && styles.buttonDisabled]}
               onPress={() => request("check")}
               disabled={busy !== null}
               activeOpacity={0.85}
@@ -290,7 +487,7 @@ export default function AdminDataSyncScreen() {
               ) : (
                 <Ionicons name="search-outline" size={18} color={theme.primary} />
               )}
-              <Text style={styles.buttonSecondaryText}>هل في تغييرات؟</Text>
+              <Text style={styles.buttonSecondaryText}>فحص التغييرات</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -308,7 +505,7 @@ export default function AdminDataSyncScreen() {
             </TouchableOpacity>
             {!hasChanges ? (
               <Text style={styles.notice}>
-                السحب الإجباري بيتفعّل بعد ما الفحص يقول إن فيه تغييرات فعلية.
+                السحب بيتفعّل بعد ما الفحص يقول إن فيه تغييرات فعلية.
               </Text>
             ) : null}
 
@@ -319,9 +516,10 @@ export default function AdminDataSyncScreen() {
               <View key={run.id} style={styles.row}>
                 <Text style={styles.rowTitle}>{formatDate(run.started_at)}</Text>
                 <Text style={styles.rowMeta}>
-                  {MODE_LABEL[run.mode] ?? run.mode} · {run.found} بطل
-                  {run.mode === "check" ? "" : ` · +${run.added}`}
-                  {run.errors ? ` · ${run.errors} خطأ` : ""}
+                  {MODE_LABEL[run.mode] ?? run.mode} · {toLatinDigits(String(run.found))} بطل
+                  {run.mode === "check" ? "" : ` · +${toLatinDigits(String(run.added))}`}
+                  {run.errors ? ` · ${toLatinDigits(String(run.errors))} خطأ` : ""}
+                  {!run.finished_at ? " · شغال" : ""}
                 </Text>
               </View>
             ))}
@@ -347,6 +545,22 @@ const createStyles = (theme: ThemeColors) =>
     },
     cardTitle: { ...TYPOGRAPHY.h3, color: theme.primary, textAlign: "right" },
     cardLine: { ...TYPOGRAPHY.bodySmall, color: theme.textSecondary, textAlign: "right" },
+    changeRow: { gap: 2, paddingTop: 4 },
+    changeTitle: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, textAlign: "right" },
+    changeDetail: { ...TYPOGRAPHY.caption, color: theme.textSecondary, textAlign: "right" },
+    cancelButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.xs,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.errorBorder,
+      backgroundColor: theme.errorWash,
+      borderRadius: RADIUS.md,
+      paddingVertical: SPACING.sm,
+      marginTop: SPACING.xs,
+    },
+    cancelText: { ...TYPOGRAPHY.caption, color: theme.error },
     button: {
       flexDirection: "row-reverse",
       alignItems: "center",
