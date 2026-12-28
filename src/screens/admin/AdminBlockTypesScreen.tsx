@@ -1,6 +1,6 @@
 // src/screens/admin/AdminBlockTypesScreen.tsx
 //
-// «الأنواع اللي ينفع تتحظر»: قايمة بأنواع الحساب، وطارق بيفعّل أو يقفل أي نوع.
+// «الأنواع التي يمكن حظرها»: قايمة بأنواع الحساب، وطارق بيفعّل أو يقفل أي نوع.
 // الإعداد محفوظ في الداتابيز (blockable_account_types) وبيتحكم في زر الحظر
 // وفي القيد على السيرفر — ADMIN وMODERATOR مقفولين افتراضيًا.
 
@@ -84,7 +84,7 @@ export default function AdminBlockTypesScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="الأنواع اللي ينفع تتحظر" />
+      <CustomHeader title="الأنواع التي يمكن حظرها" />
       <ScrollView
         contentContainerStyle={styles.body}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

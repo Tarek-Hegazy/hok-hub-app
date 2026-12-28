@@ -55,7 +55,7 @@ function BannedScreen() {
     <View style={bannedStyles.container}>
       <Text style={bannedStyles.title}>تم حظر حسابك</Text>
       <Text style={bannedStyles.text}>
-        حسابك محظور من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.
+        حسابك محظور من استخدام التطبيق. وإن كنت ترى أن هذا خطأ فتواصل مع الإدارة.
       </Text>
       <TouchableOpacity style={bannedStyles.button} onPress={() => void signOut()}>
         <Text style={bannedStyles.buttonText}>تسجيل الخروج</Text>
@@ -371,7 +371,7 @@ export default function RootNavigator() {
         navigationRef.navigate("MainApp", { screen: "HeroesList" } as never);
         showAppAlert(
           "فيه بطل جديد",
-          "البطل ده نزل في تحديث بيانات اللعبة. اسحب قايمة الأبطال لتحت عشان تحدّثها وتلاقيه.",
+          "نزل هذا البطل في تحديث بيانات اللعبة. اسحب قائمة الأبطال لأسفل لتحديثها فتجدَه.",
         );
       })();
     },
@@ -615,7 +615,7 @@ export default function RootNavigator() {
       <ConfirmationModal
         visible={confirmVisible}
         title="الخروج من التطبيق"
-        message="هل أنت متأكد إنك عايز تخرج من التطبيق؟"
+        message="هل أنت متأكد من رغبتك في الخروج من التطبيق؟"
         confirmText="خروج"
         cancelText="إلغاء"
         destructive

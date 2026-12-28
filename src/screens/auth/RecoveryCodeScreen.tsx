@@ -129,8 +129,8 @@ export default function RecoveryCodeScreen() {
       const message = String(verifyError.message ?? "");
       if (/expired/i.test(message)) setError("الكود انتهت صلاحيته. اطلب كود جديد.");
       else if (/rate|too many|security/i.test(message))
-        setError("محاولات كتير. استنى شوية وجرّب تاني.");
-      else setError("الكود غلط. راجع الأرقام وجرّب تاني.");
+        setError("محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى.");
+      else setError("الكود غير صحيح. راجع الأرقام وحاول مرة أخرى.");
       return;
     }
     setPhase("password");
@@ -142,7 +142,7 @@ export default function RecoveryCodeScreen() {
     const { error: sendError } = await sendRecoveryCode(email);
     setBusy(false);
     if (sendError) {
-      setError("تعذّر إرسال كود جديد. جرّب بعد شوية.");
+      setError("تعذّر إرسال كود جديد. حاول بعد قليل.");
       return;
     }
     setDigits(Array(CODE_LENGTH).fill(""));
@@ -177,7 +177,7 @@ export default function RecoveryCodeScreen() {
       <AuthScaffold
         title="تم تغيير كلمة المرور"
         subtitle="تقدر تدخل بكلمة المرور الجديدة"
-        footer="لو مش إنت اللي طلبت التغيير، تواصل معنا فورًا"
+        footer="إذا لم تكن أنت من طلب هذا التغيير، فتواصل معنا فورًا"
       >
         <View style={styles.doneBox}>
           <Ionicons name="checkmark-circle" size={44} color={theme.primary} />

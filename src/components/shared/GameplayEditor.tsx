@@ -120,7 +120,7 @@ export default function GameplayEditor({
         ))}
       </View>
 
-      <Text style={styles.label}>أعلى رانك وصلت إليه</Text>
+      <Text style={styles.label}>أعلى تصنيف وصلت إليه</Text>
       <View style={styles.ranksContainer}>
         {ranks.map((rank) => {
           const selected = selectedRankId === rank.id;

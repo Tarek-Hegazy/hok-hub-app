@@ -31,7 +31,7 @@ export default function LoadErrorState({ message, onRetry, offline }: Props) {
         color={theme.textSecondary}
       />
       <Text style={styles.text}>
-        {offline ? "لا يوجد اتصال بالإنترنت. رجّع الشبكة وحاول تاني." : message}
+        {offline ? "لا يوجد اتصال بالإنترنت. رجّع الشبكة وحاول مرة أخرى." : message}
       </Text>
       <TouchableOpacity
         style={styles.retry}

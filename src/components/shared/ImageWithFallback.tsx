@@ -62,7 +62,7 @@ export default function ImageWithFallback({
     setHasLoadError(false);
   }, [uri]);
 
-  // رجوع النت = الصورة بتحاول تاني لوحدها.
+  // رجوع النت = الصورة بتحاول مرة أخرى لوحدها.
   useEffect(() => subscribeReconnect(() => setHasLoadError(false)), []);
 
   // الصورة المتخزنة محليًا بتغلب الرابط: أوفلاين بتظهر من الملف، وأونلاين

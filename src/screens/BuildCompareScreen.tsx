@@ -100,7 +100,7 @@ export default function BuildCompareScreen() {
     { match: /صحة|دفاع|امتصاص|استعادة الصحة/, text: "قتال طويل ومقاومة" },
     { match: /هجوم جسدي|سرعة الهجوم|حرجة/, text: "ضرر متواصل بالضربات" },
     { match: /هجوم سحري/, text: "ضرر مهارات قوي" },
-    { match: /تهدئة|مانا/, text: "مهارات أكتر في نفس الوقت" },
+    { match: /تهدئة|مانا/, text: "مهارات أكثر في الوقت نفسه" },
     { match: /سرعة الحركة/, text: "تنقّل ولحاق بالهدف" },
   ];
 
@@ -138,7 +138,7 @@ export default function BuildCompareScreen() {
     const parts: string[] = [];
     if (gains.length) parts.push(`أحسن في ${names(gains)}: ${pairs(gains)}.`);
     if (losses.length) parts.push(`بس هتتنازل عن ${names(losses)}: ${pairs(losses)}.`);
-    if (!gains.length && !losses.length) parts.push("نفس أرقام البيلد التاني بالظبط.");
+    if (!gains.length && !losses.length) parts.push("نفس أرقام البناء الآخر تمامًا.");
 
     const style = gains
       .map((row) => STYLE_BY_ATTRIBUTE.find((rule) => rule.match.test(row.name))?.text)
@@ -328,7 +328,7 @@ export default function BuildCompareScreen() {
               writingDirection: "rtl",
             }}
           >
-            كفّل البيلد عشان نلخصه
+            أكمل البناء لنلخصه
           </Text>
           <Text
             style={{

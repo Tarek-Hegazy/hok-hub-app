@@ -97,7 +97,7 @@ async function stampCheck(): Promise<void> {
   }
 }
 
-/** وقت آخر فحص للتحديثات (ms) — null لو لسه ما حصلش فحص. */
+/** وقت آخر فحص للتحديثات (ms) — null لو لم يحدث بعد فحص. */
 export async function getLastUpdateCheckAt(): Promise<number | null> {
   const at = await lastCheckAt();
   return at > 0 ? at : null;
@@ -131,7 +131,7 @@ async function resumeInterruptedDownload(): Promise<void> {
     if (result.isNew) setStatus("ready");
     else setStatus("idle");
   } catch {
-    // هنسيبه معلّم ونحاول تاني الفتحة الجاية.
+    // هنسيبه معلّم ونحاول مرة أخرى الفتحة الجاية.
     setStatus("error");
   }
 }

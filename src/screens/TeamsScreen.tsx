@@ -282,7 +282,7 @@ export default function TeamsScreen() {
       return;
     }
     if (tagStatus === "taken") {
-      Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
+      Toast.show({ type: "error", text1: "هذا التاج مستخدم بالفعل", text2: "اختر تاجًا آخر" });
       return;
     }
     setSaving(true);
@@ -343,7 +343,7 @@ export default function TeamsScreen() {
           : String((e as { message?: string } | null)?.message ?? "").includes("TEAM_NAME_TAKEN")
             ? "اسم الفريق مستخدم بالفعل"
             : String((e as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")
-              ? "التاج ده مستخدم بالفعل، اختار تاج تاني"
+              ? "هذا التاج مستخدم بالفعل، اختر تاجًا آخر"
               : "تعذر الحفظ",
       });
     } finally {
@@ -409,9 +409,9 @@ export default function TeamsScreen() {
             : String(error.message).includes("ALREADY_IN_TEAM")
               ? "أنت في فريق بالفعل"
               : String(error.message).includes("BLOCKED_TEAM")
-                ? "مش متاح تنضم للفريق ده"
+                ? "الانضمام إلى هذا الفريق غير متاح"
                 : String(error.message).includes("BLOCKED_WORD")
-                  ? "الرسالة فيها كلمة ممنوعة، عدّلها وابعت تاني"
+                  ? "الرسالة فيها كلمة ممنوعة، عدّلها وأرسلها مرة أخرى"
                   : "تعذر إرسال الطلب",
       });
       return;
@@ -614,7 +614,7 @@ export default function TeamsScreen() {
                       <Text style={styles.metaText}>
                         {rankLabel(item.required_rank_id)
                           ? `رانك ${rankLabel(item.required_rank_id)}+`
-                          : "بدون رانك مطلوب"}
+                          : "دون تصنيف مطلوب"}
                       </Text>
                     </View>
                   </View>
@@ -750,13 +750,13 @@ export default function TeamsScreen() {
             {tag.trim() && validateTeamTag(tag) ? (
               <Text style={styles.fieldError}>{validateTeamTag(tag)}</Text>
             ) : tagStatus === "taken" ? (
-              <Text style={styles.fieldError}>التاج ده مستخدم بالفعل، اختار تاج تاني</Text>
+              <Text style={styles.fieldError}>هذا التاج مستخدم بالفعل، اختر تاجًا آخر</Text>
             ) : tagStatus === "available" ? (
               <Text style={styles.fieldOk}>التاج متاح ✓</Text>
             ) : tagStatus === "checking" ? (
               <Text style={styles.fieldHint}>بنتأكد إن التاج متاح...</Text>
             ) : (
-              <Text style={styles.fieldHint}>التاج بيظهر جنب اسم اللاعب في الشات والأحداث.</Text>
+              <Text style={styles.fieldHint}>يظهر التاج بجوار اسم اللاعب في المحادثات والأحداث.</Text>
             )}
             <Text style={styles.label}>الأدوار المطلوبة</Text>
             <View style={styles.filterRow}>

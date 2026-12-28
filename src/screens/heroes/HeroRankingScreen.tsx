@@ -345,7 +345,7 @@ export default function HeroRankingScreen() {
               onPress={() => navigation.navigate("Auth" as never)}
             >
               <Ionicons name="log-in-outline" size={20} color={theme.onPrimaryFill} />
-              <Text style={styles.voteNowText}>سجّل دخول عشان تصوّت</Text>
+              <Text style={styles.voteNowText}>سجّل الدخول للتصويت</Text>
             </TouchableOpacity>
           )}
         </ScrollView>

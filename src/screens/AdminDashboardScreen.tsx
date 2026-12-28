@@ -139,7 +139,7 @@ export default function AdminDashboardScreen() {
           ) : null}
           {show("users.manage") ? (
             <AdminCard
-              title="الأنواع اللي ينفع تتحظر"
+              title="الأنواع التي يمكن حظرها"
               subtitle="تفعيل أو قفل الحظر لكل نوع حساب"
               icon="shield-half-outline"
               onPress={() => navigation.navigate("AdminBlockTypes")}
@@ -156,7 +156,7 @@ export default function AdminDashboardScreen() {
           {show("reports.manage") ? (
             <AdminCard
               title="سجل النشاط"
-              subtitle="مين عمل إيه وإمتى"
+              subtitle="من فعل ماذا ومتى"
               icon="time-outline"
               onPress={() => navigation.navigate("AdminActivityLog")}
             />
@@ -236,7 +236,7 @@ export default function AdminDashboardScreen() {
           {show("permissions.manage") ? (
             <AdminCard
               title="تعديل الصلاحيات"
-              subtitle="مين يقدر يعدّل إيه، لكل نوع حساب"
+              subtitle="من يمكنه تعديل ماذا، لكل نوع حساب"
               icon="key-outline"
               onPress={() => navigation.navigate("AdminPermissions")}
             />

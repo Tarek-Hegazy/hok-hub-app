@@ -120,7 +120,7 @@ export default function LiveTournamentScreen() {
           </View>
         ) : failed ? (
           <LoadErrorState
-            message="تعذر تحميل تفاصيل البطولة. جرّب تاني."
+            message="تعذر تحميل تفاصيل البطولة. حاول مرة أخرى."
             offline={isConnected === false}
             onRetry={() => {
               setLoading(true);

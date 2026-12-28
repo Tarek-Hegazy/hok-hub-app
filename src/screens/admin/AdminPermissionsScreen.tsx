@@ -593,7 +593,7 @@ export default function AdminPermissionsScreen() {
               <View style={styles.emptyBox}>
                 <Text style={styles.emptyText}>{loadError}</Text>
                 <TouchableOpacity style={styles.retryButton} onPress={() => void load(accountType)}>
-                  <Text style={styles.retryText}>حاول تاني</Text>
+                  <Text style={styles.retryText}>حاول مرة أخرى</Text>
                 </TouchableOpacity>
               </View>
             ) : groups.length === 0 ? (

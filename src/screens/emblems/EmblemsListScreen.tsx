@@ -109,7 +109,7 @@ export default function EmblemsListScreen() {
         />
         {status === "failed" ? (
           <LoadErrorState
-            message="تعذر تحميل الأركانا. جرّب تاني."
+            message="تعذر تحميل الأركانا. حاول مرة أخرى."
             offline={isConnected === false}
             onRetry={() => void dispatch(fetchEmblems(null))}
           />

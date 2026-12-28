@@ -85,7 +85,7 @@ export default function RedeemCodesSection() {
             paddingVertical: 12,
           }}
         >
-          مفيش أكواد متاحة دلوقتي — هنضيف الجديد هنا أول ما ينزل.
+          لا توجد أكواد متاحة الآن — سنضيف الجديد هنا بمجرد نزوله.
         </Text>
       ) : (
         codes.map((c) => (

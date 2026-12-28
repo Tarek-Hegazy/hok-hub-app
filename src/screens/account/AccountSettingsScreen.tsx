@@ -131,7 +131,7 @@ export default function AccountSettingsScreen() {
       Toast.show({
         type: "error",
         text1: "محتاج اتصال بالإنترنت",
-        text2: "تغيير الاسم مش هينفع من غير نت.",
+        text2: "لا يمكن تغيير الاسم بدون إنترنت.",
       });
       return;
     }
@@ -150,7 +150,7 @@ export default function AccountSettingsScreen() {
       const { error } = await supabase.rpc("change_username", { p_new_username: username });
       if (error) {
         if (error.message?.includes("USERNAME_COOLDOWN")) {
-          Toast.show({ type: "error", text1: "لسه بدري", text2: "تغيير الاسم كل 14 يوم." });
+          Toast.show({ type: "error", text1: "ما زال مبكرًا", text2: "تغيير الاسم كل 14 يوم." });
           return;
         }
         if (error.message?.includes("USERNAME_TAKEN")) {
@@ -269,7 +269,7 @@ export default function AccountSettingsScreen() {
       Toast.show({
         type: "error",
         text1: "التحديث ماحصلش",
-        text2: "اتأكد من النت وجرّب تاني.",
+        text2: "اتأكد من النت وحاول مرة أخرى.",
       });
     }
   }, [dispatch]);
@@ -319,7 +319,7 @@ export default function AccountSettingsScreen() {
             <ActionRow
               icon="shield-outline"
               label="المحظورين"
-              hint="الأعضاء اللي حظرتهم — ترجّع أي حد بضغطة"
+              hint="الأعضاء الذين حظرتهم — استرجع أي عضو بضغطة"
               onPress={() => navigation.navigate("BlockedUsers")}
             />
           </SectionCard>
@@ -374,7 +374,7 @@ export default function AccountSettingsScreen() {
                   Toast.show({
                     type: "error",
                     text1: "محتاج اتصال بالإنترنت",
-                    text2: "تغيير الخلفية مش هينفع من غير نت.",
+                    text2: "لا يمكن تغيير الخلفية بدون إنترنت.",
                   });
                   return;
                 }

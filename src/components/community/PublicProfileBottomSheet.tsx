@@ -79,7 +79,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
       wasBlocked ? "إلغاء الحظر" : "حظر العضو",
       wasBlocked
         ? "هترجع تشوف منشوراته ورسائله في شات الفريق."
-        : "مش هتشوف منشوراته ولا رسائله في شات الفريق، ومش هيقدر ينضم لفريقك. تقدر ترجّعه من هنا في أي وقت.",
+        : "لن ترى منشوراته ولا رسائله في محادثة الفريق، ولن يستطيع الانضمام إلى فريقك. ويمكنك إعادة حسابه من هنا في أي وقت.",
       [
         { text: "إلغاء", style: "cancel" },
         {
@@ -93,8 +93,8 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
               if (error) {
                 Toast.show({
                   type: "error",
-                  text1: wasBlocked ? "مقدرناش نلغي الحظر" : "مقدرناش نحظر العضو",
-                  text2: "حاول تاني",
+                  text1: wasBlocked ? "تعذّر إلغاء الحظر" : "تعذّر حظر العضو",
+                  text2: "حاول مرة أخرى",
                 });
                 return;
               }

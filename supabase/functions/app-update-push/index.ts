@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
       return json(
         {
           error: "table_missing",
-          hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين جرّب تاني.",
+          hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين حاول مرة أخرى.",
           detail: message,
         },
         409,
@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
         return json(
           {
             error: "table_missing",
-            hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين جرّب تاني.",
+            hint: "نفّذ supabase/migrations/20261263_app_updates.sql في SQL Editor الأول، وبعدين حاول مرة أخرى.",
             detail: message,
           },
           409,
