@@ -76,6 +76,7 @@ interface CheckDetails {
     nameAr?: string;
     reason?: string;
     lastSeen?: string;
+    duplicateOf?: string;
   }>;
 }
 
@@ -113,9 +114,8 @@ function cancelFailureMessage(httpStatus?: number, message?: string): string {
 
 const PRUNE_TYPE_LABEL: Record<string, string> = {
   equipment: "معدة",
-  emblem: "أركانا",
+  arcana: "أركانا",
   spell: "تعويذة",
-  hero: "بطل",
 };
 
 const PRUNE_REASON_LABEL: Record<string, string> = {
@@ -615,6 +615,8 @@ export default function AdminDataSyncScreen() {
                         <Text style={styles.cardLine}>
                           {PRUNE_TYPE_LABEL[row.type ?? ""] ?? row.type ?? "—"}
                           {row.reason ? ` · ${PRUNE_REASON_LABEL[row.reason] ?? row.reason}` : ""}
+                          {row.duplicateOf ? ` · مكرر لـ${row.duplicateOf}` : ""}
+                          {row.lastSeen ? ` · آخر ظهور ${row.lastSeen.slice(0, 10)}` : ""}
                         </Text>
                       </View>
                       <TouchableOpacity
