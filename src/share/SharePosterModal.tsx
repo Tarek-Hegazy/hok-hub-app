@@ -134,19 +134,65 @@ export default function SharePosterModal({ data, onClose }: Props) {
       // الشاشة قاست البلوكات بنفسها: كل كارت = بلوك كامل، مفيش أي قص.
       const wanted =
         data.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : data.blockRects.length;
-      data.blockRects
+      const blocks: Array<{ offset: number; height: number }> = data.blockRects
         .filter((block) => block.height >= 140)
         .slice(0, wanted)
-        .forEach((block) => {
-          cards.push({
-            captureIndex: 0,
-            offset: Math.max(0, Math.round(block.offset)),
-            height: Math.round(block.height),
-          });
+        .map((block) => ({
+          offset: Math.max(0, Math.round(block.offset)),
+          height: Math.round(block.height),
+        }));
+      // لو الشاشة عرفت أقل من عدد الكروت المطلوب، بنقسّم أكبر بلوك من الداخل
+      // عند حدود عناصر حقيقية (مش في نص عنصر) لحد ما نوصل للعدد.
+      const captureInfo = info[0];
+      const innerCandidates = captureInfo
+        ? Array.from(
+            new Set([
+              ...(captureInfo.capture.breaks ?? []),
+              ...(captureInfo.capture.innerBreaks ?? []),
+            ]),
+          )
+            .map((value) => Math.round(value) - (captureInfo.capture.skipTop ?? 0))
+            .filter((value) => value > 0)
+            .sort((a, b) => a - b)
+        : [];
+      while (blocks.length < wanted && blocks.length > 0) {
+        let target = 0;
+        blocks.forEach((block, index) => {
+          if (block.height > blocks[target].height) target = index;
         });
+        const block = blocks[target];
+        const middle = block.offset + block.height / 2;
+        const options = innerCandidates.filter(
+          (value) => value > block.offset + 100 && value < block.offset + block.height - 100,
+        );
+        if (!options.length) break;
+        let cut = options[0];
+        let bestDiff = Number.POSITIVE_INFINITY;
+        options.forEach((value) => {
+          const diff = Math.abs(value - middle);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            cut = value;
+          }
+        });
+        blocks.splice(
+          target,
+          1,
+          { offset: block.offset, height: cut - block.offset },
+          { offset: cut, height: block.offset + block.height - cut },
+        );
+      }
+      blocks.forEach((block) => cards.push({ captureIndex: 0, ...block }));
       const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
       if (tallest > 0) {
         cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
+      }
+      if (typeof window !== "undefined") {
+        (window as unknown as { __poster?: unknown }).__poster = {
+          mode: "blockRects",
+          cards: cards.map((card) => ({ o: card.offset, h: card.height })),
+          inner: innerCandidates.slice(0, 30),
+        };
       }
     } else if (data?.blockCards) {
       // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
