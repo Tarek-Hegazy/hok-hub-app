@@ -277,7 +277,19 @@ export default function AdminDataSyncScreen() {
   const latest = runs[0] ?? null;
   const openRun = runs.find((run) => !run.finished_at) ?? null;
   const latestApply = runs.find((run) => run.mode !== "check") ?? null;
-  const latestCheck = runs.find((run) => run.mode === "check") ?? null;
+  // الفحص بقى شامل: جوب الأبطال بيكتب صف check بمصدر camp، وجوب بيانات
+  // اللعبة بيكتب صف check بمصدر game_data — الزرار واحد والنتيجة بتتجمع.
+  const latestCheck =
+    runs.find((run) => run.mode === "check" && run.source === "game_data") ??
+    runs.find((run) => run.mode === "check") ??
+    null;
+  const latestCampCheck = runs.find((run) => run.mode === "check" && run.source === "camp") ?? null;
+  const latestDataCheck =
+    runs.find((run) => run.mode === "check" && run.source === "game_data") ?? null;
+  const checkStamp = (() => {
+    const stamps = [latestCampCheck?.started_at, latestDataCheck?.started_at].filter(Boolean) as string[];
+    return stamps.length ? stamps.sort().slice(-1)[0] : null;
+  })();
   // الفحص لازم يكون أحدث من آخر سحب: بعد سحب ناجح التغييرات اتطبقت خلاص،
   // فبنقفل الزرار لحد فحص جديد.
   const checkIsFresh =
@@ -285,7 +297,9 @@ export default function AdminDataSyncScreen() {
     (!latestApply ||
       new Date(latestCheck?.started_at ?? 0).getTime() >
         new Date(latestApply?.started_at ?? 0).getTime());
-  const hasChanges = checkIsFresh && latestCheck?.details?.hasChanges === true;
+  const hasChanges =
+    checkIsFresh &&
+    (latestCampCheck?.details?.hasChanges === true || latestDataCheck?.details?.hasChanges === true);
   const checkDetails = latestCheck?.details ?? null;
   const runError =
     latest && latest.finished_at && !latest.ok
@@ -394,8 +408,29 @@ export default function AdminDataSyncScreen() {
                       ? `آه، فيه تغييرات${checkDetails.changedRows ? ` (${toLatinDigits(String(checkDetails.changedRows))} صف)` : ""}`
                       : "لأ، الداتابيز مطابقة للمصدر"}
                   </Text>
+                  {latestDataCheck ? (
+                    <Text style={styles.cardLine}>
+                      بيانات اللعبة: جديد{" "}
+                      {toLatinDigits(String(
+                        Object.values(latestDataCheck.details?.sources ?? {}).reduce(
+                          (sum, item) => sum + Number(item?.added ?? 0),
+                          0,
+                        ),
+                      ))}{" "}
+                      · اتغيّر{" "}
+                      {toLatinDigits(String(
+                        Object.values(latestDataCheck.details?.sources ?? {}).reduce(
+                          (sum, item) => sum + Number(item?.updated ?? 0),
+                          0,
+                        ),
+                      ))}
+                      {latestDataCheck.details?.changedRows
+                        ? ` · إجمالي ${toLatinDigits(String(latestDataCheck.details.changedRows))}`
+                        : ""}
+                    </Text>
+                  ) : null}
                   <Text style={styles.cardLine}>
-                    آخر فحص: {formatDate(latestCheck?.started_at ?? null)}
+                    آخر فحص: {formatDate(checkStamp ?? latestCheck?.started_at ?? null)}
                     {latestCheck && !checkIsFresh ? " (قديم — افحص تاني)" : ""}
                   </Text>
                   {checkDetails.newHeroes?.length ? (
@@ -487,7 +522,7 @@ export default function AdminDataSyncScreen() {
               ) : (
                 <Ionicons name="search-outline" size={18} color={theme.primary} />
               )}
-              <Text style={styles.buttonSecondaryText}>فحص التغييرات</Text>
+              <Text style={styles.buttonSecondaryText}>فحص شامل (أبطال + بيانات)</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
