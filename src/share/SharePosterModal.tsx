@@ -721,11 +721,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
             )}
 
             {sectionsMode ? (
-              <View style={styles.grid}>
+              <View style={[styles.grid, { alignItems: "stretch" }]}>
                 {data.sections?.map((section: PosterSection, sectionIndex: number) => (
                   <View
                     key={`sec-${sectionIndex}`}
-                    style={[styles.sectionCard, { width: PANEL_WIDTH }]}
+                    style={[styles.sectionCard, { width: PANEL_WIDTH, flexGrow: 1 }]}
                   >
                     <View style={styles.sectionHead}>
                       <Text style={styles.sectionTitle}>{section.title}</Text>
