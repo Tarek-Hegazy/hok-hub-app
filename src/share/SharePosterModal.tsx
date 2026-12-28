@@ -204,19 +204,26 @@ export default function SharePosterModal({ data, onClose }: Props) {
         // بارتفاع واحد تقريبًا من غير ما نقطع صف أو عنصر في نصه.
         const equalCount = Math.max(1, Math.min(groupCount, segments.length));
         const boundaries: number[] = [];
+        const candidates = points.filter((value) => value > 60 && value < total - 60);
+        const used: number[] = [];
         for (let index = 1; index < equalCount; index += 1) {
           const target = (total * index) / equalCount;
           let best = -1;
-          let bestDiff = (total / equalCount) * 0.2;
-          points.forEach((value) => {
-            if (value <= 60 || value >= total - 60) return;
+          let bestDiff = Number.POSITIVE_INFINITY;
+          candidates.forEach((value) => {
+            if (used.includes(value)) return;
             const diff = Math.abs(value - target);
             if (diff < bestDiff) {
               bestDiff = diff;
               best = value;
             }
           });
-          boundaries.push(best >= 0 ? best : Math.round(target));
+          if (best >= 0) {
+            used.push(best);
+            boundaries.push(best);
+          } else {
+            boundaries.push(Math.round(target));
+          }
         }
         const edges = [0, ...Array.from(new Set(boundaries)).sort((a, b) => a - b), total];
         edges.slice(0, -1).forEach((top, index) => {
