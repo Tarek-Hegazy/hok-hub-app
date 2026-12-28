@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { HokRank } from "../../constants/ranks";
 import ImageWithFallback from "./ImageWithFallback";
 import { APP_FONT } from "../../theme/typography";
@@ -18,6 +17,8 @@ interface Props {
  */
 export default function RankBadge({ rank, size = 40 }: Props) {
   const { theme } = useTheme();
+  // لو صورة الرانك فشلت (رابط مقطوع/حجب)، منعرضش مربع مكسور — منرجع لشعار الرانك المرسوم.
+  const [imageFailed, setImageFailed] = useState(false);
 
   const border = 1;
   const padding = Math.max(2, Math.round(size * 0.1));
@@ -33,13 +34,14 @@ export default function RankBadge({ rank, size = 40 }: Props) {
     padding,
   };
 
-  if (rank.badge_url) {
+  if (rank.badge_url && !imageFailed) {
     return (
       <View style={[styles.ring, ring]}>
         <ImageWithFallback
           uri={rank.badge_url}
           style={{ width: inner, height: inner, borderRadius: inner / 2 }}
           contentFit="contain"
+          onError={() => setImageFailed(true)}
         />
       </View>
     );
@@ -59,7 +61,15 @@ export default function RankBadge({ rank, size = 40 }: Props) {
           },
         ]}
       >
-        <Ionicons name="shield" size={inner * 0.52} color={rank.accent_color} />
+        <View
+          style={{
+            width: inner * 0.52,
+            height: inner * 0.52,
+            borderRadius: inner * 0.26,
+            backgroundColor: rank.accent_color,
+            opacity: 0.9,
+          }}
+        />
         <Text
           style={[styles.order, { color: rank.accent_color, fontSize: Math.max(8, inner * 0.22) }]}
         >
