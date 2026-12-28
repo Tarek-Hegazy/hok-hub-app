@@ -12,6 +12,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
 import { BORDER, RADIUS } from "../../theme/layout";
+import { useSelector } from "react-redux";
+
+import { RootState } from "../../store/store";
 import { shareButtonsEnabled } from "../../share/shareFlag";
 
 type Props = {
@@ -34,8 +37,14 @@ export default function ShareFloatingButton({
   const { theme, mode } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, mode), [theme, mode]);
+  // الأدمن بيشوف الزرار دايمًا (قبل ما الشير يتفتح لكل المستخدمين): الفلاج
+  // العام لسه مقفول، والفتح للجميع بيحصل بأوتا لما الشكل يستقر (طلب طارق).
+  const accountType = useSelector(
+    (state: RootState) => state.profile.profile?.account_type ?? null,
+  );
+  const isAdmin = String(accountType || "").toUpperCase() === "ADMIN";
 
-  if (!shareButtonsEnabled || !ready) return null;
+  if (!(shareButtonsEnabled || isAdmin) || !ready) return null;
 
   return (
     <TouchableOpacity

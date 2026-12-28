@@ -33,6 +33,10 @@ import { getHeroWorldIcon, localizedText } from "../components/heroes/heroData";
 import PatchSeasonHeroes from "../components/patch/PatchSeasonHeroes";
 import { patchSourceNote } from "../components/patch/PatchChangeCard";
 import { usePatchNotes } from "../hooks/usePatchNotes";
+import ShareFloatingButton from "../components/share/ShareFloatingButton";
+import SharePosterModal from "../share/SharePosterModal";
+import { useSharePoster } from "../share/useSharePoster";
+import { useShareExpanded } from "../share/shareMode";
 import { useLatestAppUpdate } from "../hooks/useLatestAppUpdate";
 import {
   attachSeasonHeroes,
@@ -986,6 +990,14 @@ export default function UpdatesFeedScreen() {
     return named?.season_name ?? `الموسم ${seasonFilter}`;
   }, [allRows, seasonFilter]);
   const { seasons } = usePatchNotes();
+  // مشاركة شاشة التحديثات كبوستر: بنفتح القايمة كلها وقت التصوير عشان
+  // الـFlatList مايقصّرش المحتوى على العناصر المرسومة.
+  const share = useSharePoster({
+    title: "تحديثات الموسم",
+    subtitle: "آخر التحديثات والباتشات في هوك هاب",
+    tagline: "تابع تحديثات هوك هاب من التطبيق",
+  });
+  const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
   // القايمة الخفيفة فيها الاسم بس من غير مهارات، وأيقونة المهارة بتيجي من
   // تفاصيل البطل. فبنجيب تفاصيل أبطال الموسم مرة واحدة ونستخدمها في الربط.
@@ -1193,26 +1205,37 @@ export default function UpdatesFeedScreen() {
 
   return (
     <ScreenContainer>
-      <FlatList
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={listHeader}
-        ListEmptyComponent={listEmpty}
-        extraData={heroes}
-        contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refresh}
-            tintColor={theme.primary}
-            colors={[theme.primary]}
-          />
-        }
-        initialNumToRender={8}
-        windowSize={7}
-        removeClippedSubviews
-      />
+      <View
+        ref={share.contentRef}
+        collapsable={false}
+        onLayout={share.onContentLayout}
+        style={{ flex: 1 }}
+      >
+        <FlatList
+          data={data}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          extraData={heroes}
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={theme.primary}
+              colors={[theme.primary]}
+            />
+          }
+          // وقت تصوير البوستر بنرسم كل حاجة: القايمة كانت بتتصوّر بالعناصر
+          // اللي في الشاشة بس.
+          initialNumToRender={shareExpanded ? data.length : 8}
+          windowSize={shareExpanded ? 61 : 7}
+          removeClippedSubviews={!shareExpanded}
+        />
+      </View>
+      <ShareFloatingButton onPress={share.capture} busy={share.preparing} />
+      <SharePosterModal data={share.posterData} onClose={share.closePoster} />
     </ScreenContainer>
   );
 }
