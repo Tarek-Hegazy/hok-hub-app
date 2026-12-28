@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
   const title = "بطولة مباشرة الآن 🏆";
   const body = tournament
     ? `بث مباشر لـ${tournament} — ادخل شوف`
-    : (row.title ?? "").trim() || "البث شغال دلوقتي — ادخل شوف";
+    : (row.title ?? "").trim() || "البث يعمل الآن — ادخل شوف";
 
   const { data: tokens, error: tokenError } = await admin
     .from("device_tokens")

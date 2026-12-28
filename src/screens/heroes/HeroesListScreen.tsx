@@ -395,7 +395,7 @@ export default function HeroesListScreen() {
         <CustomHeader title="الأبطال" canGoBack={navigation.canGoBack()} />
         {status === "failed" ? (
           <LoadErrorState
-            message="تعذر تحميل الأبطال. جرّب تاني."
+            message="تعذر تحميل الأبطال. حاول مرة أخرى."
             offline={isConnected === false}
             onRetry={() => void dispatch(fetchHeroes(null))}
           />

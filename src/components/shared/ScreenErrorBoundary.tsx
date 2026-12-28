@@ -6,7 +6,7 @@
 // معناه إن الشجرة كلها بتتفكّ وتتبني من الأول — والمستخدم بيلاقي نفسه راجع
 // لأول شاشة (الهوم) من غير ما يفهم ليه. الحاجز ده بيلف محتوى **الشاشة**
 // (عن طريق screenLayout)، فالملاح يفضل زي ما هو، والخطأ يظهر في نفس الشاشة
-// بزرار «حاول تاني» بدل ما يرميه بره.
+// بزرار «حاول مرة أخرى» بدل ما يرميه بره.
 
 import React, { Component, ReactNode } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
@@ -65,7 +65,7 @@ export default class ScreenErrorBoundary extends Component<Props, State> {
           accessibilityRole="button"
           style={[styles.button, { backgroundColor: theme.primaryFill, borderColor: theme.primary }]}
         >
-          <Text style={[styles.buttonText, { color: theme.onPrimaryFill }]}>حاول تاني</Text>
+          <Text style={[styles.buttonText, { color: theme.onPrimaryFill }]}>حاول مرة أخرى</Text>
         </TouchableOpacity>
       </View>
     );

@@ -77,7 +77,7 @@ export async function createAccountType(input: {
     .replace(/[^A-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   if (!/^[A-Z][A-Z0-9_]{1,29}$/.test(key)) {
-    throw new Error("الاسم الإنجليزي لازم يبدأ بحرف، وحروف وأرقام ومسافات بس");
+    throw new Error("يجب أن يبدأ الاسم الإنجليزي بحرف، وأن يحتوي على حروف وأرقام ومسافات فقط");
   }
   const { data, error } = await supabase.rpc("admin_create_account_type", {
     p_key: key,

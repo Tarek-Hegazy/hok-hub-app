@@ -43,7 +43,7 @@ export default function ImageConfirmProvider({ children }: { children: React.Rea
   const [uri, setUri] = useState<string | null>(null);
   const [title, setTitle] = useState<string>("الصورة جاهزة");
   const [busy, setBusy] = useState(false);
-  const [busyLabel, setBusyLabel] = useState("بيتم الرفع…");
+  const [busyLabel, setBusyLabel] = useState("جارٍ الرفع…");
   const resolver = useRef<((ok: boolean) => void) | null>(null);
 
   const confirm = useCallback<ConfirmFn>((nextUri, nextTitle) => {

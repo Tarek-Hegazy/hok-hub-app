@@ -36,7 +36,7 @@ export function validateTeamTag(input: string): string | null {
   if (!value) return null;
   if (value.length < TEAM_TAG_MIN) return `التاج لازم يكون ${TEAM_TAG_MIN} حروف على الأقل`;
   if (value.length > TEAM_TAG_MAX) return `التاج لازم يكون ${TEAM_TAG_MAX} حروف على الأكثر`;
-  if (!TEAM_TAG_PATTERN.test(value)) return "التاج بيقبل حروف وأرقام بس";
+  if (!TEAM_TAG_PATTERN.test(value)) return "يقبل التاج حروفًا وأرقامًا فقط";
   return null;
 }
 

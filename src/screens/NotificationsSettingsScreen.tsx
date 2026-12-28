@@ -120,7 +120,7 @@ export default function NotificationsSettingsScreen() {
           <View style={styles.permissionCard}>
             <View style={styles.permissionTextWrap}>
               <Text style={styles.permissionTitle}>الإشعارات مقفولة من النظام</Text>
-              <Text style={styles.permissionBody}>فعّل الإشعارات عشان يوصلك اللي مختاره تحت.</Text>
+              <Text style={styles.permissionBody}>فعّل الإشعارات ليصلك ما اخترته أدناه.</Text>
             </View>
             <TouchableOpacity
               style={[styles.permissionButton, busy && styles.permissionButtonBusy]}
@@ -195,7 +195,7 @@ export default function NotificationsSettingsScreen() {
         <View style={styles.noteRow}>
           <Ionicons name="information-circle-outline" size={16} color={theme.textMuted} />
           <Text style={styles.note}>
-            التفضيلات بتتحفظ على جهازك، والإشعارات اللي بتيجي من نوع مقفول مش هتظهر.
+            تُحفظ التفضيلات على جهازك، والإشعارات من نوع مغلق لن تظهر.
           </Text>
         </View>
       </ScrollView>

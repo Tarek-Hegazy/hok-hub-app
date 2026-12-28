@@ -3,7 +3,7 @@
 // الشاشة التفصيلية لدليل واحد. كل دليل ليه تخطيطه اللي يناسب محتواه بدل ما
 // التلاتة يبقوا نفس قالب النصوص الطويل:
 //
-//  • البوسز: كارت لكل بوس بصورة كبيرة، توقيت ظهوره رقم كبير، وعناصره (مكانه،
+//  • الأهداف الكبيرة: كارت لكل بوس بصورة كبيرة، توقيت ظهوره رقم كبير، وعناصره (مكانه،
 //    بيديك إيه، إمتى تحاربه…) صفوف بأيقونة صغيرة. قواعد الأهداف والميكانيكا
 //    والأخطاء بتفضل كروت قابلة للفتح عشان الصفحة ماتبقاش طويلة.
 //  • المبتدئين: تايم لاين عمودي للماتش من 0 لـ20 دقيقة، كل مرحلة نقطة على
@@ -493,7 +493,7 @@ export default function GuideDetailScreen() {
     return (
       <ScreenContainer edges={["left", "right", "bottom"]}>
         <View style={styles.emptyWrap}>
-          <Text style={styles.emptyText}>الدليل ده مش موجود.</Text>
+          <Text style={styles.emptyText}>هذا الدليل غير موجود.</Text>
         </View>
       </ScreenContainer>
     );
@@ -519,7 +519,7 @@ export default function GuideDetailScreen() {
   const heroSections = guide.sections.filter((section) => heroArt(section.id) !== null);
   const heroIntro = guide.sections.filter((section) => heroArt(section.id) === null);
 
-  // شريط الأقسام: في دليل البوسز بيمسك الأقسام العامة بس (البوسز ليهم صفهم
+  // شريط الأقسام: في دليل الأهداف الكبيرة بيمسك الأقسام العامة بس (الأهداف الكبيرة ليهم صفهم
   // فوق)، وفي باقي الأدلة بيمسك كل قسم. اللابل من شارة القسم لو قصيرة،
   // وإلا من عنوانه — من غير أي نص جديد.
   const chipSections: GuideSection[] = isBossGuide ? sideSections : guide.sections;
@@ -542,7 +542,7 @@ export default function GuideDetailScreen() {
   const chipIds = new Set(chipItems.map((item) => item.id));
   const activeChipId = activeId || chipItems[0]?.id || "";
 
-  // الشريط اللي بيلزق فوق في الشاشة دي: صف البوسز في دليل البوسز، وشريط
+  // الشريط اللي بيلزق فوق في الشاشة دي: صف الأهداف الكبيرة في دليل الأهداف الكبيرة، وشريط
   // الأقسام في باقي الأدلة (شريط واحد بس بيلزق عشان الشاشة ماتتزحمش).
   const pinnedHeight = () =>
     isBossGuide ? stripH.current : chipsHidden ? 0 : barH.current;
@@ -675,7 +675,7 @@ export default function GuideDetailScreen() {
         {selectedBoss ? (
           <BossCard section={selectedBoss} />
         ) : (
-          <Text style={styles.emptyText}>مفيش بوسز في الدليل ده.</Text>
+          <Text style={styles.emptyText}>لا توجد أهداف كبيرة في هذا الدليل.</Text>
         )}
       </View>,
     );

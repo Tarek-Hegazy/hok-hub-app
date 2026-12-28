@@ -2,7 +2,7 @@
 //
 // آخر محطة لو صف البروفايل مااتعملش: المستخدم مسجل دخول بس مفيش صف في
 // profiles. بدل ما يتحول لزائر من غير ما يفهم، بنقوله إيه اللي حصل ويديه
-// زرار «حاول تاني» وزرار «تسجيل خروج».
+// زرار «حاول مرة أخرى» وزرار «تسجيل خروج».
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -39,7 +39,7 @@ export default function ProfileSetupScreen({ message, retrying, onRetry, onSignO
           disabled={retrying}
           accessibilityRole="button"
         >
-          <Text style={styles.primaryText}>{retrying ? "بنجرب..." : "حاول تاني"}</Text>
+          <Text style={styles.primaryText}>{retrying ? "بنجرب..." : "حاول مرة أخرى"}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.ghost} onPress={onSignOut} accessibilityRole="button">
           <Text style={styles.ghostText}>تسجيل خروج</Text>

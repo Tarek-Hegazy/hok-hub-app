@@ -34,7 +34,7 @@ export async function blockUser(blockedId: string): Promise<string | null> {
   const { data: session } = await supabase.auth.getUser();
   const me = session?.user?.id;
   if (!me) return "لازم تكون مسجل دخول";
-  if (me === blockedId) return "مش ممكن تحظر نفسك";
+  if (me === blockedId) return "لا يمكنك حظر نفسك";
   const { error } = await supabase
     .from("blocked_users")
     .upsert({ blocker_id: me, blocked_id: blockedId }, { onConflict: "blocker_id,blocked_id" });

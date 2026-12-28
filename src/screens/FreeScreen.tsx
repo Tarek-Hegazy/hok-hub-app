@@ -77,7 +77,7 @@ export default function FreeScreen() {
               <Text style={styles.emptyTitle}>لسه مفيش محتوى هنا</Text>
               <Text style={styles.emptyBody}>
                 {failed
-                  ? "مقدرناش نقرأ المحتوى دلوقتي. جرّب تاني بعد شوية."
+                  ? "مقدرناش نقرأ المحتوى دلوقتي. حاول مرة أخرى بعد قليل."
                   : "الأدمن بيضيف اللي بيظهر هنا، فارجع تاني بعد شوية."}
               </Text>
             </View>

@@ -110,28 +110,28 @@ export default function StoreScreen() {
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>١</Text>
             </View>
-            <Text style={styles.stepText}>اختار الموقع المعتمد اللي يناسبك.</Text>
+            <Text style={styles.stepText}>اختر الموقع المعتمد الذي يناسبك.</Text>
           </View>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>٢</Text>
             </View>
-            <Text style={styles.stepText}>بتتفتح صفحة الموقع في المتصفح بره التطبيق.</Text>
+            <Text style={styles.stepText}>تُفتح صفحة الموقع في المتصفح خارج التطبيق.</Text>
           </View>
           <View style={styles.stepRow}>
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>٣</Text>
             </View>
             <Text style={styles.stepText}>
-              بتدخل ID بتاعك وتشحن من عندهم — مفيش أي دفع جوه التطبيق.
+              تُدخل معرّفك وتشحن من عندهم — لا يوجد أي دفع داخل التطبيق.
             </Text>
           </View>
         </View>
 
         <View style={styles.info}>
-          <Text style={styles.infoTitle}>إزاي بنختار المواقع؟</Text>
+          <Text style={styles.infoTitle}>كيف نختار المواقع؟</Text>
           <Text style={styles.infoLine}>
-            موقع رسمي أو موزّع معتمد بس، وبنراجع أي موزّع قبل ما يظهر هنا.
+            موقع رسمي أو موزّع معتمد فقط، ونراجع أي موزّع قبل أن يظهر هنا.
           </Text>
         </View>
 

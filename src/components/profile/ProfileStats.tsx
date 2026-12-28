@@ -28,7 +28,7 @@ export default function ProfileStats({ profile, theme }: Props) {
   const roles = profile.tags?.roles ?? [];
 
   const cards = [
-    { label: "أعلى رانك", value: highestRank?.name_ar ?? "—" },
+    { label: "أعلى تصنيف", value: highestRank?.name_ar ?? "—" },
     { label: "البطل الرئيسي", value: favoriteHero?.name?.ar ?? "—" },
     { label: "الأدوار", value: roles.length ? roles.join(" · ") : "—" },
   ];

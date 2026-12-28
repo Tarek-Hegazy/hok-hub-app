@@ -159,7 +159,7 @@ export default function BuildCompareScreen() {
     { match: /صحة|دفاع|امتصاص|استعادة الصحة/, text: "قتال طويل ومقاومة" },
     { match: /هجوم جسدي|سرعة الهجوم|حرجة/, text: "ضرر متواصل بالضربات" },
     { match: /هجوم سحري/, text: "ضرر مهارات قوي" },
-    { match: /تهدئة|مانا/, text: "مهارات أكتر في نفس الوقت" },
+    { match: /تهدئة|مانا/, text: "مهارات أكثر في الوقت نفسه" },
     { match: /سرعة الحركة/, text: "تنقّل ولحاق بالهدف" },
   ];
 
@@ -392,7 +392,7 @@ export default function BuildCompareScreen() {
               writingDirection: "rtl",
             }}
           >
-            كفّل البيلد عشان نلخصه
+            أكمل البناء لنلخصه
           </Text>
           <Text
             style={{
@@ -452,7 +452,7 @@ export default function BuildCompareScreen() {
       >
         {(
           [
-            { key: "compare", label: "قارن بيلدين" },
+            { key: "compare", label: "قارن بناءين" },
             { key: "sim", label: "محاكي" },
           ] as const
         ).map((t) => {
@@ -746,7 +746,7 @@ export default function BuildCompareScreen() {
                 >
                   {draft.length
                     ? `تم — ${draft.length} من 6 معدات`
-                    : "تم — من غير معدات"}
+                    : "تم — دون معدات"}
                 </Text>
               </TouchableOpacity>
             </View>

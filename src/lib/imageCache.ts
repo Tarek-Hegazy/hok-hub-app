@@ -235,7 +235,7 @@ async function pumpViewQueue(): Promise<void> {
         const used = await getImageCacheBytes();
         await cacheImage(url, { bytesAlreadyUsed: used });
       } catch {
-        // الفشل هنا مش مهم: الصورة ظاهرة أصلًا، وهنحاول تاني لما تتعرض تاني.
+        // الفشل هنا مش مهم: الصورة ظاهرة أصلًا، وهنحاول مرة أخرى لما تتعرض تاني.
       } finally {
         viewRunning -= 1;
         void pumpViewQueue();

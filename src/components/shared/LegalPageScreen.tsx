@@ -41,7 +41,7 @@ export default function LegalPageScreen({ title, url }: Props) {
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>
-          الصفحة منشورة على موقع التطبيق، وبتتفتح في المتصفح عشان تفضل نسخة واحدة محدّثة.
+          الصفحة منشورة على موقع التطبيق وتُفتح في المتصفح لتبقى نسخة واحدة محدّثة.
         </Text>
         <TouchableOpacity
           style={styles.button}

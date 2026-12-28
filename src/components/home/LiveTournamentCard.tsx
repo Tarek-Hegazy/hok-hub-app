@@ -34,7 +34,7 @@ export default function LiveTournamentCard({ tournament, onPress }: Props) {
   }, [pulse]);
 
   const name = tournament.tournament_name ?? "بطولة مباشرة";
-  const line = tournament.title ?? "البث شغال دلوقتي";
+  const line = tournament.title ?? "البث يعمل الآن";
 
   return (
     <Pressable

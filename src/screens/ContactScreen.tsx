@@ -104,14 +104,14 @@ export default function ContactScreen() {
     try {
       await Linking.openURL(url);
     } catch {
-      Toast.show({ type: "error", text1: "مش قادر أفتح الرابط" });
+      Toast.show({ type: "error", text1: "تعذر فتح الرابط" });
     }
   };
 
   const pickImage = async () => {
     if (picking || submitting) return;
     if (!messageReady) {
-      Toast.show({ type: "error", text1: "اكتب رسالتك الأول", text2: "بعد كده تقدر تضيف صورة." });
+      Toast.show({ type: "error", text1: "اكتب رسالتك الأول", text2: "بعد ذلك يمكنك إضافة صورة." });
       return;
     }
     setPicking(true);
@@ -141,11 +141,11 @@ export default function ContactScreen() {
         if (size > 0 && size <= FEEDBACK_IMAGE_MAX_BYTES) {
           setAttachment({ uri: asset.uri, width: asset.width, height: asset.height, bytes: size });
         } else {
-          Toast.show({ type: "error", text1: "مش قادر أجهّز الصورة" });
+          Toast.show({ type: "error", text1: "تعذر تجهيز الصورة" });
         }
       }
     } catch {
-      Toast.show({ type: "error", text1: "مش قادر أجهّز الصورة" });
+      Toast.show({ type: "error", text1: "تعذر تجهيز الصورة" });
     } finally {
       setPicking(false);
     }
@@ -159,7 +159,7 @@ export default function ContactScreen() {
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      Toast.show({ type: "error", text1: "محتاج إيميل صحيح", text2: "عشان نقدر نرد عليك." });
+      Toast.show({ type: "error", text1: "محتاج إيميل صحيح", text2: "لنتمكن من الرد عليك." });
       return;
     }
     setSubmitting(true);
@@ -195,8 +195,8 @@ export default function ContactScreen() {
       const uploadFailed = error instanceof Error && error.message === "upload-timeout";
       Toast.show({
         type: "error",
-        text1: uploadFailed ? "الصورة ما اترفعتش" : "مش اتبعتت",
-        text2: uploadFailed ? "جرّب تاني، أو ابعت الرسالة من غير صورة." : "جرّب تاني بعد شوية.",
+        text1: uploadFailed ? "الصورة ما اترفعتش" : "لم تُرسل",
+        text2: uploadFailed ? "حاول مرة أخرى، أو أرسل الرسالة دون صورة." : "حاول مرة أخرى بعد قليل.",
       });
     } finally {
       setSubmitting(false);
@@ -351,7 +351,7 @@ export default function ContactScreen() {
           </View>
 
           {!messageReady ? (
-            <Text style={styles.attachHint}>اكتب رسالتك الأول عشان تضيف صورة.</Text>
+            <Text style={styles.attachHint}>اكتب رسالتك أولًا لتضيف صورة.</Text>
           ) : null}
 
           <View style={styles.emailRow}>

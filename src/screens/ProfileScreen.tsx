@@ -232,7 +232,7 @@ export default function ProfileScreen() {
       const { error } = await supabase.rpc("change_username", { p_new_username: username });
       if (error) {
         if (error.message?.includes("USERNAME_COOLDOWN")) {
-          Toast.show({ type: "error", text1: "لسه بدري", text2: "تغيير الاسم كل 14 يوم." });
+          Toast.show({ type: "error", text1: "ما زال مبكرًا", text2: "تغيير الاسم كل 14 يوم." });
           return;
         }
         if (error.message?.includes("USERNAME_TAKEN")) {

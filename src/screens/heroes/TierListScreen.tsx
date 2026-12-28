@@ -165,7 +165,7 @@ export default function TierListScreen() {
       </View>
       {heroes.length === 0 && heroesStatus === "failed" ? (
         <LoadErrorState
-          message="تعذر تحميل الأبطال. جرّب تاني."
+          message="تعذر تحميل الأبطال. حاول مرة أخرى."
           offline={isConnected === false}
           onRetry={() => void dispatch(fetchHeroes(null))}
         />

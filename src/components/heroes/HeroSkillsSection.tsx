@@ -504,7 +504,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
             )}
             {videoError && videoUri && (
               <View style={styles.videoFallback}>
-                <Text style={styles.videoFallbackText}>الفيديو ده مش متاح جوّه التطبيق.</Text>
+                <Text style={styles.videoFallbackText}>هذا الفيديو غير متاح داخل التطبيق.</Text>
                 <TouchableOpacity
                   onPress={() => void Linking.openURL(videoUri)}
                   accessibilityRole="button"
@@ -513,7 +513,7 @@ export default function HeroSkillsSection({ skills, hero }: Props) {
                   <Ionicons name="open-outline" size={16} color={theme.onPrimaryFill} />
                   <Text style={styles.videoFallbackButtonText}>فتح الفيديو</Text>
                 </TouchableOpacity>
-                <Text style={styles.videoFallbackHint}>هيفتح برّه التطبيق في المتصفح</Text>
+                <Text style={styles.videoFallbackHint}>سيُفتح خارج التطبيق في المتصفح</Text>
               </View>
             )}
           </View>

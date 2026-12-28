@@ -35,9 +35,9 @@ const APP_VERSION = nativeVersion ?? Constants.expoConfig?.version ?? "—";
  */
 const UPDATE_ID = Updates.updateId ? Updates.updateId.slice(0, 8) : null;
 
-/** وقت آخر فحص بشكل مقروء: «٢:٢٨ م» أو «لسه ما حصلش». */
+/** وقت آخر فحص بشكل مقروء: «٢:٢٨ م» أو «لم يحدث بعد». */
 function formatCheckTime(ms: number | null): string {
-  if (!ms) return "لسه ما حصلش";
+  if (!ms) return "لم يحدث بعد";
   const date = new Date(ms);
   const hours24 = date.getHours();
   const minutes = String(date.getMinutes()).padStart(2, "0");
@@ -77,26 +77,26 @@ type Section = {
 const SECTIONS: Section[] = [
   {
     key: "offline",
-    title: "إيه اللي بيتنزّل على جهازك؟",
+    title: "ما الذي يُنزَّل على جهازك؟",
     icon: "cloud-download-outline",
     tint: (theme) => theme.primary,
     lines: [
       "الأبطال: الأسماء والأدوار والمسارات والتير.",
       "المعدات والتعويذات والأركانا والشعارات.",
       "أكواد الاسترداد، وكروت أقسام الرئيسية.",
-      "بيتنزّل مرة، ولو اتغيّر على السيرفر بينزل الجديد ويتشال القديم لوحده.",
+      "يُنزَّل مرة واحدة، وإذا تغيّر على الخادم يُنزَّل الجديد ويُحذف القديم تلقائيًا.",
     ],
   },
   {
     key: "online",
-    title: "إيه اللي محتاج نت كل مرة؟",
+    title: "ما الذي يحتاج إنترنت في كل مرة؟",
     icon: "wifi-outline",
     tint: (theme) => theme.info,
     lines: [
       "شات الفرق: الرسايل لحظية بطبعها.",
       "الردود والتعليقات على البوستات.",
       "الأزياء (الاسكنات) وصور الأبطال الكبيرة.",
-      "مش بيتخزّنوا عن قصد: لو اتخزّنوا هيكلوا مساحة الجهاز.",
+      "لا تُخزَّن عن قصد: فلو خُزِّنت لاستهلكت مساحة الجهاز.",
     ],
   },
   {
@@ -106,7 +106,7 @@ const SECTIONS: Section[] = [
     tint: (theme) => theme.primary,
     lines: [
       "مهاراته وقصته وبيلداته وتيرّه.",
-      "التفاصيل بتتنزّل أول ما تفتح البطل، وبعدها بتفضل على جهازك.",
+      "تُنزَّل التفاصيل بمجرد أن تفتح البطل، ثم تبقى على جهازك.",
     ],
   },
   {
@@ -115,8 +115,8 @@ const SECTIONS: Section[] = [
     icon: "git-compare-outline",
     tint: (theme) => theme.success,
     lines: [
-      "اختار ٦ معدات لكل بيلد، وشوف الفرق في الخصائص والتكلفة الكلية.",
-      "الخانة الفاضية فيها «+» بتفتح قايمة المعدات على طول.",
+      "اختر ٦ معدات لكل بناء، وانظر الفرق في الخصائص والتكلفة الكلية.",
+      "الخانة الفارغة فيها «+» تفتح قائمة المعدات مباشرة.",
     ],
   },
   {
@@ -124,14 +124,14 @@ const SECTIONS: Section[] = [
     title: "تير ليست",
     icon: "podium-outline",
     tint: (theme) => theme.goldBright,
-    lines: ["ترتيب الأبطال في الموسم الحالي.", "بيتحدّث مع كل تعديل من غير ما تعمل حاجة."],
+    lines: ["ترتيب الأبطال في الموسم الحالي.", "يتحدث مع كل تعديل دون أن تفعل شيئًا."],
   },
   {
     key: "codes",
     title: "أكواد الاسترداد",
     icon: "gift-outline",
     tint: (theme) => theme.primary,
-    lines: ["الأكواد اللي لسه شغالة بس.", "الكود اللي بينتهي بيتشال من القايمة لوحده."],
+    lines: ["الأكواد التي ما زالت تعمل فقط.", "الكود الذي ينتهي يُحذف من القائمة تلقائيًا."],
   },
   {
     key: "account",
@@ -196,11 +196,11 @@ export default function AboutScreen() {
     updateState === "checking"
       ? "بيدوّر على تحديث…"
       : updateState === "downloading"
-        ? "بينزّل التحديث…"
+        ? "جارٍ تنزيل التحديث…"
         : updateState === "uptodate"
           ? "التطبيق محدّث بالفعل"
           : updateState === "error"
-            ? "تعذّر التحقق — جرّب تاني"
+            ? "تعذّر التحقق — حاول مرة أخرى"
             : "تحقق من التحديث";
   const navigation = useNavigation<{
     navigate: (name: string, params?: object) => void;
@@ -235,7 +235,7 @@ export default function AboutScreen() {
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>HOK Hub</Text>
             <Text style={styles.heroSub}>
-              كل حاجة عن هوك في مكان واحد: أبطال، معدات، بيلدات، وترتيب.
+              كل ما يخص هوك في مكان واحد: أبطال، ومعدات، وبنيات، وترتيب.
             </Text>
             <View style={styles.pillRow}>
               <View style={styles.versionPill}>
@@ -299,11 +299,11 @@ export default function AboutScreen() {
             <Text style={styles.feedbackTitle}>الحظر بين الأعضاء</Text>
           </View>
           <Text style={styles.feedbackBody}>
-            تقدر تحظر أي عضو من بروفايله. المحظور مش هتشوف منشوراته ولا رسائله في شات الفريق،
-            ومش هتقدر ترد على بوستاته، ومش هيقدر ينضم لفريق إنت مديره ولا يبعتلك رسالة خاصة.
+            يمكنك حظر أي عضو من ملفه. والمحظور لن ترى منشوراته ولا رسائله في محادثة الفريق، ولن تستطيع الرد على منشوراته،
+            ولن يستطيع الانضمام إلى فريق تديره ولا إرسال رسالة خاصة إليك.
           </Text>
           <Text style={styles.feedbackBody}>
-            تقدر ترجّع أي حد في أي وقت من «إعدادات الحساب» ← «المحظورين».
+            يمكنك إعادة أي شخص في أي وقت من «إعدادات الحساب» ← «المحظورون».
           </Text>
         </View>
 
@@ -312,12 +312,12 @@ export default function AboutScreen() {
             <View style={styles.feedbackIcon}>
               <Ionicons name="chatbubble-ellipses-outline" size={17} color={theme.goldBright} />
             </View>
-            <Text style={styles.feedbackTitle}>فيه حاجة غلط؟ قولنا</Text>
+            <Text style={styles.feedbackTitle}>هل هناك خطأ؟ أخبرنا</Text>
           </View>
           <Text style={styles.feedbackBody}>
-            باج، كلمة غلط، ترجمة مش مظبوطة، أو فكرة جديدة — ابعتهم من «تواصل معنا».
+            خطأ برمجي، أو كلمة خاطئة، أو ترجمة غير دقيقة، أو فكرة جديدة — أرسلها من «تواصل معنا».
           </Text>
-          <Text style={styles.feedbackBody}>الأفكار اللي تتنفّذ بنكتب اسم صاحبها في التطبيق.</Text>
+          <Text style={styles.feedbackBody}>الأفكار التي تُنفَّذ نكتب اسم صاحبها في التطبيق.</Text>
           <TouchableOpacity
             style={styles.feedbackButton}
             onPress={() => navigation.navigate("Contact")}

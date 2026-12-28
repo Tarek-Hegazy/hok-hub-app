@@ -49,8 +49,8 @@ function rawMessage(error: unknown): string {
 export const USER_MESSAGE_NETWORK = "لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى";
 export const USER_MESSAGE_AUTH = "انتهت الجلسة — سجّل الدخول من جديد";
 export const USER_MESSAGE_GENERIC = "حدث خطأ — حاول مرة أخرى";
-export const USER_MESSAGE_FORBIDDEN = "الصفحة دي للإدارة بس";
-export const USER_MESSAGE_NOT_ALLOWED = "مش مسموح لك بالإجراء ده";
+export const USER_MESSAGE_FORBIDDEN = "هذه الصفحة للإدارة فقط";
+export const USER_MESSAGE_NOT_ALLOWED = "هذا الإجراء غير مسموح لك";
 
 // ردود قاعدة البيانات اللي بتوصل خام زي «admin only» أو «permission denied»
 // بتتحوّل لجملة عربية، والتفاصيل التقنية بتتكتب في سجل الأخطاء بس.

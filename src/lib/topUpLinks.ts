@@ -39,7 +39,7 @@ export const TOP_UP_SITES: TopUpSite[] = [
   {
     id: "codashop",
     name: "Codashop",
-    description: "شحن مباشر بالـID من غير تسجيل دخول — متاح لمصر",
+    description: "شحن مباشر بالمعرّف دون تسجيل دخول — متاح لمصر",
     url: "https://www.codashop.com/en-eg/honor-of-kings",
     payments: ["Card Payment (Visa / Mastercard)"],
   },

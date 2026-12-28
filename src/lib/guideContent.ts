@@ -1,6 +1,6 @@
 // src/lib/guideContent.ts
 //
-// محتوى «دليل اللاعب»: تلات أدلة (البوسز، المبتدئين، أبطال تبدأ بيهم)، وكل
+// محتوى «دليل اللاعب»: تلات أدلة (الأهداف الكبيرة، المبتدئين، أبطال تبدأ بيهم)، وكل
 // دليل فيه أقسام وعناصر تفصيلية. المحتوى كله من ملف JSON في الريبو
 // (public/data/guides/guide.json) وبيتحدّث من غير build، والنسخة المدمجة تحت
 // بتشتغل أوفلاين ومن أول فتحة.
@@ -45,7 +45,7 @@ export const GUIDE_ART: Record<string, number> = {
   tile: require("../../src/assets/guides/guide-tile.png"),
 };
 
-/** صور البوسز الخمسة في دليل البوسز (أصول اللعبة، مقصوصة على الحفرة). */
+/** صور الأهداف الكبيرة الخمسة في دليل الأهداف الكبيرة (أصول اللعبة، مقصوصة على الحفرة). */
 export const BOSS_ART: Record<string, number> = {
   overlord: require("../../src/assets/guides/bosses/overlord.webp"),
   tyrant: require("../../src/assets/guides/bosses/tyrant.webp"),

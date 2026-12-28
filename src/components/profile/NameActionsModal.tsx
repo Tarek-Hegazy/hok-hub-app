@@ -80,7 +80,7 @@ export default function NameActionsModal({
     available: "الاسم متاح ✓",
     taken: "الاسم مكرر، اختر اسمًا آخر",
     invalid: `الاسم من 3 إلى ${USERNAME_MAX_LENGTH} حرفًا`,
-    same: "ده اسمك الحالي",
+    same: "هذا اسمك الحالي",
     error: "تعذر التحقق، حاول مرة أخرى",
   };
   const statusColor =
@@ -123,7 +123,7 @@ export default function NameActionsModal({
       <Text style={[styles.note, { color: inCooldown ? theme.error : theme.textSecondary }]}>
         {inCooldown
           ? `تقدر تغير اسمك تاني بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، التغيير كل 14 يوم.`
-          : "تغيير الاسم مجاني، وبعد التغيير ده تقدر تغيره تاني بعد 14 يوم."}
+          : "تغيير الاسم مجاني، وبعد هذا التغيير يمكنك تغييره مرة أخرى بعد 14 يومًا."}
       </Text>
       <View style={styles.actions}>
         <Pressable

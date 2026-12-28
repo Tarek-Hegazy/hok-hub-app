@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
     deeplink = "TierList";
   } else if (type === "compare") {
     kind = "heroes";
-    title = "قارن بيلدين ⚔️";
+    title = "قارن بناءين ⚔️";
     body = "قارن بين بيلدين وشوف الأنسب";
     deeplink = "BuildCompare";
   } else if (type === "updates") {

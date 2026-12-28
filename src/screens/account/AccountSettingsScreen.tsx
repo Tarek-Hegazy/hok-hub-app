@@ -138,7 +138,7 @@ export default function AccountSettingsScreen() {
       const { error } = await supabase.rpc("change_username", { p_new_username: username });
       if (error) {
         if (error.message?.includes("USERNAME_COOLDOWN")) {
-          Toast.show({ type: "error", text1: "لسه بدري", text2: "تغيير الاسم كل 14 يوم." });
+          Toast.show({ type: "error", text1: "ما زال مبكرًا", text2: "تغيير الاسم كل 14 يوم." });
           return;
         }
         if (error.message?.includes("USERNAME_TAKEN")) {
@@ -390,7 +390,7 @@ export default function AccountSettingsScreen() {
     setSigningOut(false);
     setConfirmSignOut(false);
     if (error) {
-      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: userErrorMessage(error, "حاول تاني بعد شوية") });
+      Toast.show({ type: "error", text1: "فشل تسجيل الخروج", text2: userErrorMessage(error, "حاول مرة أخرى بعد شوية") });
       return;
     }
     // بعد الخروج بنرمي المستخدم على الرئيسية فورًا: شاشة الإعدادات مش مكان

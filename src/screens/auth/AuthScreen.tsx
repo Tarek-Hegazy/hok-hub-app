@@ -51,7 +51,7 @@ function describeAuthError(message: string): { field: "email" | "password" | nul
   if (m.includes("user not found") || m.includes("no user found")) {
     return { field: "email", text: "هذا البريد الإلكتروني غير مسجل." };
   }
-  return { field: null, text: "تعذر تسجيل الدخول، حاول تاني." };
+  return { field: null, text: "تعذر تسجيل الدخول، حاول مرة أخرى." };
 }
 
 export default function AuthScreen() {

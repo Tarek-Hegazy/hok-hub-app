@@ -33,7 +33,7 @@ export default function GuideRow({ onPress }: Props) {
       </View>
       <View style={styles.text}>
         <Text style={styles.title}>دليل اللاعب</Text>
-        <Text style={styles.subtitle}>البوسز، خطة الماتش، وأبطال تبدأ بيهم</Text>
+        <Text style={styles.subtitle}>الأهداف الكبيرة، وخطة المباراة، وأبطال تبدأ بهم</Text>
       </View>
       <Ionicons name="chevron-back" size={15} color={theme.primary} />
     </TouchableOpacity>
