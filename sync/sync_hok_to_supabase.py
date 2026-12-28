@@ -426,7 +426,7 @@ async def sync_all(concurrency: int = 2) -> None:
     started_at = datetime.now(timezone.utc).isoformat()
     try:
         before_rows = (
-            supabase.table("heroes").select("id,name,tier,hero_title").execute().data or []
+            supabase.table("heroes").select("id,name,tier,hero_title,pick_rate").execute().data or []
         )
         before_ids = {str(r.get("id")) for r in before_rows}
         before_meta = {str(r.get("id")): r for r in before_rows}
@@ -550,6 +550,9 @@ async def sync_all(concurrency: int = 2) -> None:
             existing_row = before_meta.get(hero_id_str) or {}
             existing_title = str((existing_row.get("hero_title") or {}).get("ar") or "").strip()
             existing_tier = str(existing_row.get("tier") or "").strip() or None
+            # Camp بيبعت showRate لبعض الأبطال بس؛ اللي جاي منه هو اللي بيتكتب،
+            # واللي Camp ساكت عنه بيفضل زي ما هو بدل ما يتمسح null.
+            existing_pick_rate = existing_row.get("pick_rate")
 
             hero_title = (
                 world_meta.get("identity")
@@ -648,7 +651,11 @@ async def sync_all(concurrency: int = 2) -> None:
                 "stats": hero_stats,
                 # نسبة الاختيار كعمود مستقل: Camp بيسميها showRate (كسر من 1).
                 # لو مش موجودة بنسيبها زي ما هي (مفيش تخمين).
-                "pick_rate": _pick_rate(hero_stats),
+                "pick_rate": (
+                    _pick_rate(hero_stats)
+                    if _pick_rate(hero_stats) is not None
+                    else existing_pick_rate
+                ),
                 "patch_history": patch_history,
                 "arabic_comments": arabic_comments,
                 "hero_tags": auto_tags,
