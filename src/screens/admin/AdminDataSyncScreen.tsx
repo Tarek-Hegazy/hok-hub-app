@@ -69,6 +69,14 @@ interface CheckDetails {
   cancelRequested?: boolean;
   runId?: string;
   error?: string;
+  pruneCandidates?: Array<{
+    id?: string;
+    type?: string;
+    name?: string;
+    nameAr?: string;
+    reason?: string;
+    lastSeen?: string;
+  }>;
 }
 
 interface SyncRun {
@@ -102,6 +110,19 @@ function cancelFailureMessage(httpStatus?: number, message?: string): string {
   const suffix = httpStatus ? ` (${httpStatus})` : "";
   return `فشل الإلغاء${suffix}${message ? `: ${message.slice(0, 120)}` : ""}.`;
 }
+
+const PRUNE_TYPE_LABEL: Record<string, string> = {
+  equipment: "معدة",
+  emblem: "أركانا",
+  spell: "تعويذة",
+  hero: "بطل",
+};
+
+const PRUNE_REASON_LABEL: Record<string, string> = {
+  missing_from_source: "غايب عن المصدر",
+  removed_from_camp: "اتشال من Camp",
+  duplicate: "مكرر",
+};
 
 const MODE_LABEL: Record<string, string> = {
   schedule: "سحب أسبوعي تلقائي",
@@ -155,6 +176,9 @@ export default function AdminDataSyncScreen() {
     htmlUrl?: string;
   } | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [pruneSelected, setPruneSelected] = useState<Record<string, true>>({});
+  const [pruneDismissed, setPruneDismissed] = useState<Record<string, true>>({});
+  const [pruneBusy, setPruneBusy] = useState(false);
   const [progress, setProgress] = useState<{ step?: string; done?: number; total?: number } | null>(
     null,
   );
@@ -407,6 +431,51 @@ export default function AdminDataSyncScreen() {
     }
   };
 
+  const pruneCandidates = (() => {
+    const withList = runs.find((run) => (run.details?.pruneCandidates?.length ?? 0) > 0);
+    const list = withList?.details?.pruneCandidates ?? [];
+    return list.filter((row) => row?.id && !pruneDismissed[row.id]);
+  })();
+  const pruneApprovedIds = pruneCandidates
+    .filter((row) => row.id && pruneSelected[row.id])
+    .map((row) => String(row.id));
+
+  const approvePrune = async () => {
+    if (!pruneApprovedIds.length || pruneBusy) return;
+    setPruneBusy(true);
+    try {
+      const { data: queued, error: queueError } = await supabase.rpc("admin_request_prune", {
+        p_ids: pruneApprovedIds,
+        p_reason: "approved",
+      });
+      if (queueError) {
+        setNotice(userErrorMessage(queueError, "تعذر إرسال المسح"));
+        return;
+      }
+      const requestId = (queued as { requestId?: number; ok?: boolean } | null)?.requestId;
+      if (!requestId) {
+        setNotice("المسح مااتبعش لـGitHub. جرّب تاني.");
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+      const { data: result } = await supabase.rpc("admin_prune_result", {
+        p_request_id: requestId,
+      });
+      const parsed = result as { ok?: boolean; pending?: boolean; httpStatus?: number } | null;
+      if (parsed?.ok && !parsed?.pending) {
+        setNotice(`اتبع مسح ${toLatinDigits(String(pruneApprovedIds.length))} صف — GitHub قبله.`);
+        setPruneSelected({});
+      } else if (parsed?.pending) {
+        setNotice("المسح اتبعت لـGitHub، بيتأكد — راجع السجل بعد شوية.");
+        setPruneSelected({});
+      } else {
+        setNotice(cancelFailureMessage(parsed?.httpStatus));
+      }
+    } finally {
+      setPruneBusy(false);
+    }
+  };
+
   const latest = runs[0] ?? null;
   const openRun = runs.find((run) => !run.finished_at) ?? null;
   const latestApply = runs.find((run) => run.mode !== "check") ?? null;
@@ -525,6 +594,63 @@ export default function AdminDataSyncScreen() {
                 >
                   <Ionicons name="close-circle-outline" size={16} color={theme.error} />
                   <Text style={styles.cancelText}>إلغاء التشغيل</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
+            {pruneCandidates.length ? (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>مرشحين للمسح</Text>
+                <Text style={styles.cardLine}>
+                  صفوف موجودة عندنا ومش موجودة في المصدر. السحب العادي مابيحذفش حاجة —
+                  المسح بيتبعت بس للصفوف اللي توافق عليها.
+                </Text>
+                {pruneCandidates.map((row) => {
+                  const id = String(row.id);
+                  const picked = Boolean(pruneSelected[id]);
+                  return (
+                    <View key={id} style={styles.pruneRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.cardLine}>{row.nameAr || row.name || id}</Text>
+                        <Text style={styles.cardLine}>
+                          {PRUNE_TYPE_LABEL[row.type ?? ""] ?? row.type ?? "—"}
+                          {row.reason ? ` · ${PRUNE_REASON_LABEL[row.reason] ?? row.reason}` : ""}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        style={[styles.pruneAction, picked && styles.pruneActionPicked]}
+                        onPress={() =>
+                          setPruneSelected((current) => {
+                            const next = { ...current };
+                            if (next[id]) delete next[id];
+                            else next[id] = true;
+                            return next;
+                          })
+                        }
+                      >
+                        <Text style={styles.pruneActionText}>{picked ? "اتحدد" : "امسح"}</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.pruneAction}
+                        onPress={() => setPruneDismissed((current) => ({ ...current, [id]: true }))}
+                      >
+                        <Text style={styles.pruneActionText}>سيب</Text>
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={approvePrune}
+                  disabled={!pruneApprovedIds.length || pruneBusy}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="trash-outline" size={16} color={theme.error} />
+                  <Text style={styles.cancelText}>
+                    {pruneBusy
+                      ? "بيبعت…"
+                      : `امسح المحدد (${toLatinDigits(String(pruneApprovedIds.length))})`}
+                  </Text>
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -731,6 +857,23 @@ const createStyles = (theme: ThemeColors) =>
       marginTop: SPACING.xs,
     },
     cancelText: { ...TYPOGRAPHY.caption, color: theme.error },
+    pruneRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 8,
+      paddingVertical: 8,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.separator,
+    },
+    pruneAction: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: theme.separator,
+    },
+    pruneActionPicked: { borderColor: theme.error, backgroundColor: theme.error + "18" },
+    pruneActionText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
     button: {
       flexDirection: "row-reverse",
       alignItems: "center",
