@@ -1,7 +1,7 @@
 // src/components/shared/ImageConfirmSheet.tsx
 //
 // معاينة من عندنا بعد ما المستخدم يرجع من بيكر النظام: صورة كبيرة + زرار
-// «استخدم الصورة» بارز + «اختيار تاني». السبب إن بيكر النظام (iOS/أندرويد)
+// «استخدم الصورة» بارز + «اختيار آخر». السبب إن بيكر النظام (iOS/أندرويد)
 // بيحط زر التأكيد فوق الشمال بلون غامق ومحدش بيشوفه، وإحنا مش بنتحكم فيه.
 // JS/UI بس — مفيش أي مكتبة جديدة ولا حاجة محتاجة rebuild.
 
@@ -37,7 +37,7 @@ export default function ImageConfirmSheet({
   uri,
   title = "الصورة جاهزة",
   busy = false,
-  busyLabel = "بيتم الرفع…",
+  busyLabel = "جارٍ الرفع…",
   onUse,
   onRetry,
   onCancel,
@@ -50,7 +50,7 @@ export default function ImageConfirmSheet({
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.hint}>لو الصورة مش عاجباك اختار غيرها.</Text>
+          <Text style={styles.hint}>إن لم تعجبك الصورة فاختر غيرها.</Text>
 
           <View style={styles.previewWrap}>
             {uri ? <Image source={{ uri }} style={styles.preview} resizeMode="cover" /> : null}
@@ -82,10 +82,10 @@ export default function ImageConfirmSheet({
             onPress={onRetry}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel="اختيار تاني"
+            accessibilityLabel="اختيار آخر"
           >
             <Ionicons name="refresh-outline" size={15} color={theme.primary} />
-            <Text style={styles.secondaryText}>اختيار تاني</Text>
+            <Text style={styles.secondaryText}>اختيار آخر</Text>
           </TouchableOpacity>
         </View>
       </View>

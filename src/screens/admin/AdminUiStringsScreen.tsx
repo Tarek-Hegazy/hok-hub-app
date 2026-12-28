@@ -46,7 +46,7 @@ const DEFAULTS: { key: string; scope: string; label: string; value: string }[] =
     key: "explore.sub",
     scope: "screens",
     label: "سطر «استكشف المزيد»",
-    value: "كل حاجة في التطبيق",
+    value: "كل ما في التطبيق",
   },
   {
     key: "explore.more_soon",

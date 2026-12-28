@@ -92,7 +92,7 @@ export default function UpdateAvailableModal() {
             <Ionicons name="cloud-download-outline" size={26} color={theme.primary} />
           </View>
           <Text style={styles.title}>فيه تحديث جديد</Text>
-          <Text style={styles.body}>حدّث التطبيق عشان يوصلك الجديد.</Text>
+          <Text style={styles.body}>حدّث التطبيق ليصلك الجديد.</Text>
           <Text style={styles.version}>
             إصدارك {APP_VERSION} — المتاح {release.version}
           </Text>

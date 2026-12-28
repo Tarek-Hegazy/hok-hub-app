@@ -132,7 +132,7 @@ export default function ConnectionPill() {
     state === "offline"
       ? "لا يوجد اتصال"
       : state === "server"
-        ? "السيرفر مش بيرد"
+        ? "الخادم لا يستجيب"
         : state === "reconnecting"
           ? "جاري إعادة الاتصال…"
           : "تم الاتصال بالشبكة مرة أخرى";
@@ -182,16 +182,16 @@ export default function ConnectionPill() {
         {isAlert ? (
           <TouchableOpacity
             onPress={() => {
-              // «جرّب تاني» لازم يعيد فحص الاتصال نفسه كمان، مش بس يحاول
+              // «حاول مرة أخرى» لازم يعيد فحص الاتصال نفسه كمان، مش بس يحاول
               // تحميل الشاشة — قبل كده كان بيسيب الحالة «أوفلاين» زي ما هي.
               void checkInternet(true);
               runRetry();
             }}
             style={[styles.retry, { borderColor: contentColor }]}
             accessibilityRole="button"
-            accessibilityLabel="جرّب تاني"
+            accessibilityLabel="حاول مرة أخرى"
           >
-            <Text style={[styles.retryText, { color: contentColor }]}>جرّب تاني</Text>
+            <Text style={[styles.retryText, { color: contentColor }]}>حاول مرة أخرى</Text>
           </TouchableOpacity>
         ) : null}
         {isAlert ? (

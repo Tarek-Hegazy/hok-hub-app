@@ -209,7 +209,7 @@ export default function UserProfileHeader({
                 {highestRank && (
                   <View
                     style={styles.rankBadge}
-                    accessibilityLabel={`أعلى رانك: ${highestRank.name_ar}`}
+                    accessibilityLabel={`أعلى تصنيف: ${highestRank.name_ar}`}
                   >
                     <RankBadge rank={highestRank} size={16} />
                     <Text style={styles.rankBadgeText}>{highestRank.name_ar}</Text>

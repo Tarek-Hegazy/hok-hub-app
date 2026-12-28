@@ -383,7 +383,7 @@ export default function CommunityScreen({ route }: Props) {
       Toast.show({
         type: "error",
         text1: String(error).includes("BLOCKED_WORD")
-          ? "الرد فيه كلمة ممنوعة، عدّله وحاول تاني"
+          ? "الرد فيه كلمة ممنوعة، عدّله وحاول مرة أخرى"
           : "تعذر حفظ الرد",
         text2: formatCommunityError(error),
       });

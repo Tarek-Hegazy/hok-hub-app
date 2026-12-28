@@ -95,7 +95,7 @@ export default function LiveTournamentNotice() {
             البطولة بدأت
           </Text>
           <Text style={styles.line} numberOfLines={1}>
-            {tournament.tournament_name ?? tournament.title ?? "بث مباشر شغال دلوقتي"}
+            {tournament.tournament_name ?? tournament.title ?? "بث مباشر الآن"}
           </Text>
         </View>
         <Text style={styles.cta}>شوف</Text>

@@ -72,7 +72,7 @@ export function useAvatarUploader() {
       // معاينة من عندنا قبل الرفع: زر التأكيد بتاع النظام مش واضح.
       if (!(await confirmImage(image.uri, "صورة البروفايل"))) return { success: false };
       // سبينر على الصورة نفسها من هنا لحد ما الرفع يخلص.
-      beginBusy(image.uri, "بيتم رفع الصورة…");
+      beginBusy(image.uri, "جارٍ رفع الصورة…");
       setIsUploading(true);
       const fileExtension = (value?: string | null) =>
         value?.match(/\.([^.]+)$/)?.[1]?.toLowerCase();

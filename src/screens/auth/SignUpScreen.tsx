@@ -61,7 +61,7 @@ export default function SignUpScreen() {
         Toast.show({
           type: "success",
           text1: "بعتنا لينك تأكيد على بريدك",
-          text2: "فعّل حسابك من اللينك وبعدها سجّل الدخول.",
+          text2: "فعّل حسابك من الرابط ثم سجّل الدخول.",
         });
         navigation.navigate("Auth");
       }

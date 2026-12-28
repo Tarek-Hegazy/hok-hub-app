@@ -27,12 +27,12 @@ export const NOTIFICATION_KINDS: NotificationKindMeta[] = [
   {
     key: "teamMessages",
     label: "رسايل الفريق",
-    description: "لما حد يبعت رسالة في فريقك",
+    description: "عندما يرسل أحد رسالة في فريقك",
   },
   {
     key: "teamRequests",
     label: "طلبات الانضمام",
-    description: "لما حد يطلب ينضم لفريقك",
+    description: "عندما يطلب أحد الانضمام إلى فريقك",
   },
   {
     key: "events",

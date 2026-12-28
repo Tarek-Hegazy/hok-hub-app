@@ -41,7 +41,7 @@ export default function HeroGuideScreen() {
     return (
       <ScreenContainer edges={["left", "right", "bottom"]}>
         <View style={styles.emptyWrap}>
-          <Text style={styles.emptyText}>البطل ده مش موجود في الدليل.</Text>
+          <Text style={styles.emptyText}>هذا البطل غير موجود في الدليل.</Text>
         </View>
       </ScreenContainer>
     );

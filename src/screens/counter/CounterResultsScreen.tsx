@@ -242,7 +242,7 @@ export default function CounterResultsScreen() {
                           </View>
                           <Text style={styles.rowWhy} numberOfLines={1}>
                             {basis === "recommendation"
-                              ? "ترشيح على المسار (تير ونسبة فوز) — مفيش مواجهة مسجّلة بينه وبين اختيارك"
+                              ? "ترشيح على المسار (تير ونسبة فوز) — لا توجد مواجهة مسجّلة بينه وبين اختيارك"
                               : reasonFor(row, true)}
                           </Text>
                           {canExpand && !expanded ? (

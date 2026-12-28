@@ -40,7 +40,7 @@ export default function ResetPasswordScreen({ onDone }: { onDone: () => void }) 
     setError(null);
     const { error: updateError } = await updatePassword(password);
     if (updateError) {
-      setError("تعذّر حفظ كلمة المرور. اللينك ممكن يكون انتهى، اطلب لينك جديد.");
+      setError("تعذّر حفظ كلمة المرور. قد يكون الرابط منتهيًا، اطلب رابطًا جديدًا.");
       setBusy(false);
       return;
     }
@@ -53,7 +53,7 @@ export default function ResetPasswordScreen({ onDone }: { onDone: () => void }) 
       <AuthScaffold
         title="تم تغيير كلمة المرور"
         subtitle="تقدر تكمل في التطبيق بكلمة المرور الجديدة"
-        footer="لو مش إنت اللي طلبت التغيير، تواصل معنا فورًا"
+        footer="إذا لم تكن أنت من طلب هذا التغيير، فتواصل معنا فورًا"
       >
         <View style={styles.doneBox}>
           <Ionicons name="checkmark-circle" size={44} color={theme.primary} />

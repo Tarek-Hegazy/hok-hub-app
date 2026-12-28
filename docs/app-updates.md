@@ -38,7 +38,7 @@ echo 'SUPABASE_SERVICE_ROLE_KEY=<service_role key>' >> .env.local
 node scripts/announce-update.mjs \
   --version 1.4.0 \
   --title "دليل اللاعب وصل" \
-  --point "3 أدلة كاملة: البوسز والمبتدئين وأبطال تبدأ بيهم" \
+  --point "3 أدلة كاملة: الأهداف الكبيرة والمبتدئين وأبطال تبدأ بيهم" \
   --point "خطة الماتش من 0 لـ20 دقيقة على تايم لاين"
 ```
 

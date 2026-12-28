@@ -37,7 +37,7 @@ export default function LiveTournamentCard({ tournament, onPress }: Props) {
   const name = tournament.tournament_name ?? "بطولة Honor of Kings";
   const line = upcoming
     ? `${tournament.title ?? ""} ${formatTimeUntilStart(tournament.scheduled_start_at ?? "")}`.trim()
-    : (tournament.title ?? "البث شغال دلوقتي");
+    : (tournament.title ?? "البث يعمل الآن");
   const accent = upcoming ? theme.primary : theme.error;
 
   return (

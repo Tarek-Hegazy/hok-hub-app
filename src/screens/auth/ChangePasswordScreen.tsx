@@ -63,7 +63,7 @@ export default function ChangePasswordScreen() {
   const handleSave = async () => {
     if (busy) return;
     if (!email) {
-      setError("محتاج تكون مسجل دخول عشان تغيّر كلمة المرور.");
+      setError("يجب تسجيل الدخول لتغيير كلمة المرور.");
       return;
     }
     if (!current) {
@@ -96,7 +96,7 @@ export default function ChangePasswordScreen() {
     const { error: updateError } = await updatePassword(password);
     setBusy(false);
     if (updateError) {
-      setError("تعذّر حفظ كلمة المرور الجديدة. جرّب تاني.");
+      setError("تعذّر حفظ كلمة المرور الجديدة. حاول مرة أخرى.");
       return;
     }
     setDone(true);
@@ -115,7 +115,7 @@ export default function ChangePasswordScreen() {
       <AuthScaffold
         title="تم تغيير كلمة المرور"
         subtitle="استخدم كلمة المرور الجديدة في الدخول الجاي"
-        footer="لو مش إنت اللي طلبت التغيير، تواصل معنا فورًا"
+        footer="إذا لم تكن أنت من طلب هذا التغيير، فتواصل معنا فورًا"
       >
         <View style={styles.doneBox}>
           <Ionicons name="checkmark-circle" size={44} color={theme.primary} />

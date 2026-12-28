@@ -151,8 +151,8 @@ export async function resolveNotificationDestination(
         return {
           target: { kind: "tab", route: "الفرق" },
           notice: {
-            title: "مش عضو في الفريق ده",
-            message: "الإشعار ده جاي من فريق مش من ضمن أعضائه، فالشات مش متاح.",
+            title: "لست عضوًا في هذا الفريق",
+            message: "هذا الإشعار من فريق لست من أعضائه، لذا المحادثة غير متاحة.",
           },
         };
       }
@@ -162,8 +162,8 @@ export async function resolveNotificationDestination(
       return {
         target: { kind: "tab", route: "الفرق" },
         notice: {
-          title: "الفريق مش موجود",
-          message: "الفريق اللي الإشعار جاي منه اتحل أو اتمسح.",
+          title: "الفريق غير موجود",
+          message: "الفريق الذي جاء منه الإشعار قد حُلّ أو حُذف.",
         },
       };
     }

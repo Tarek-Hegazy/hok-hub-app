@@ -26,7 +26,7 @@ export const reportRequestResult = (ok: boolean) => {
     return;
   }
   consecutiveFailures += 1;
-  // ٢ فشل ورا بعض = السيرفر مش بيرد، مش نت عابر.
+  // ٢ فشل ورا بعض = الخادم لا يستجيب، مش نت عابر.
   if (!degraded && consecutiveFailures >= 2) {
     degraded = true;
     emit();
@@ -36,7 +36,7 @@ export const reportRequestResult = (ok: boolean) => {
 export const isServerDegraded = () => degraded;
 
 // الشاشة اللي على الشاشة دلوقتي بتسجّل دالة إعادة المحاولة بتاعتها هنا، والشريط
-// بيستخدمها في زرار «جرّب تاني». آخر شاشة تسجّل هي اللي بتكسب، وأي شاشة بتتشال
+// بيستخدمها في زرار «حاول مرة أخرى». آخر شاشة تسجّل هي اللي بتكسب، وأي شاشة بتتشال
 // بتفضّي التسجيل لو هي صاحبة التسجيل الحالي.
 type RetryHandler = () => void;
 let retryHandler: RetryHandler | null = null;

@@ -246,7 +246,7 @@ export default function AdminDataSyncScreen() {
       setNotice(
         result?.error === "missing_token"
           ? "التوكن بتاع GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
-          : "الطلب ما اتنفذش. جرّب تاني أو راجع إعدادات السيرفر.",
+          : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
       );
       return;
     }

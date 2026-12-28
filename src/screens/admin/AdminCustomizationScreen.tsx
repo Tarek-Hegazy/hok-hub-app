@@ -80,7 +80,7 @@ export default function AdminCustomizationScreen() {
       <AlertModal
         visible={leavePrompt}
         title="تغييرات مش محفوظة"
-        message="لو خرجت دلوقتي التغييرات اللي مش محفوظة هتضيع."
+        message="إذا خرجت الآن ستضيع التغييرات غير المحفوظة."
         confirmText="اخرج"
         cancelText="أكمل"
         destructive

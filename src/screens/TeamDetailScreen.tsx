@@ -131,7 +131,7 @@ export default function TeamDetailScreen() {
   const session = useSelector((s: RootState) => s.auth.session);
   const userId = session?.user?.id ?? "";
   const [team, setTeam] = useState<Team | null>(null);
-  // الفريق مش موجود في الداتا (اتحذف أو اللينك قديم): بنرجع لليستة
+  // الفريق غير موجود في الداتا (اتحذف أو اللينك قديم): بنرجع لليستة
   // الفرق بدل ما نعرض شات فاضي أو إعدادات من غير تحكم (٢٧ ديسمبر).
   const [teamGone, setTeamGone] = useState(false);
   const [members, setMembers] = useState<TeamMember[]>([]);
@@ -282,7 +282,7 @@ export default function TeamDetailScreen() {
       return;
     }
     if (tagStatus === "taken") {
-      Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
+      Toast.show({ type: "error", text1: "هذا التاج مستخدم بالفعل", text2: "اختر تاجًا آخر" });
       return;
     }
     setEditSaving(true);
@@ -311,7 +311,7 @@ export default function TeamDetailScreen() {
         if (
           String((extraError as { message?: string } | null)?.message ?? "").includes("TAG_TAKEN")
         ) {
-          Toast.show({ type: "error", text1: "التاج ده مستخدم بالفعل", text2: "اختار تاج تاني" });
+          Toast.show({ type: "error", text1: "هذا التاج مستخدم بالفعل", text2: "اختر تاجًا آخر" });
           setEditSaving(false);
           return;
         }
@@ -609,7 +609,7 @@ export default function TeamDetailScreen() {
         text1: String(error.message).includes("MUTED")
           ? "أنت في وضع كتم مؤقت"
           : String(error.message).includes("BLOCKED_WORD")
-            ? "الرسالة فيها كلمة ممنوعة، عدّلها وابعت تاني"
+            ? "الرسالة فيها كلمة ممنوعة، عدّلها وأرسلها مرة أخرى"
             : "تعذر إرسال الرسالة",
       });
       return;
@@ -794,7 +794,7 @@ export default function TeamDetailScreen() {
                 {editTag.trim() && validateTeamTag(editTag) ? (
                   <Text style={styles.fieldError}>{validateTeamTag(editTag)}</Text>
                 ) : tagStatus === "taken" ? (
-                  <Text style={styles.fieldError}>التاج ده مستخدم بالفعل، اختار تاج تاني</Text>
+                  <Text style={styles.fieldError}>هذا التاج مستخدم بالفعل، اختر تاجًا آخر</Text>
                 ) : tagStatus === "available" ? (
                   <Text style={styles.fieldOk}>التاج متاح ✓</Text>
                 ) : tagStatus === "checking" ? (
@@ -1264,7 +1264,7 @@ export default function TeamDetailScreen() {
               value={draft}
               onChangeText={setDraft}
               style={styles.composerInput}
-              placeholder={cooldown > 0 ? `تقدر تبعت تاني بعد ${cooldown}` : "اكتب رسالة للفريق..."}
+              placeholder={cooldown > 0 ? `يمكنك الإرسال مرة أخرى بعد ${cooldown}` : "اكتب رسالة للفريق..."}
               placeholderTextColor={theme.textMuted}
               multiline
               onFocus={() => setEmojiOpen(false)}

@@ -90,7 +90,7 @@ const HOME_SECTIONS_CACHE_KEY = "home:sections";
 
 const EXPLORE_STRINGS: Record<string, string> = {
   "explore.title": "استكشف المزيد",
-  "explore.sub": "كل حاجة في التطبيق",
+  "explore.sub": "كل ما في التطبيق",
   "explore.more_soon": "سيتم إضافة المزيد مع الوقت",
 };
 

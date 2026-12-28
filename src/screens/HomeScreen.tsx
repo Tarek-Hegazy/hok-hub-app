@@ -83,7 +83,7 @@ const HOME_STRINGS: Record<string, string> = {
   "home.sections_title": "استكشف الأقسام",
   "home.sections_sub": "كل ما تحتاجه للاحتراف",
   "home.more_button": "عرض المزيد",
-  "home.sections_empty": "مفيش أقسام معروضة دلوقتي. جرّب تحدّث الصفحة بعد شوية.",
+  "home.sections_empty": "لا توجد أقسام معروضة الآن. حاول تحديث الصفحة بعد قليل.",
 };
 
 const TOOL_ART: Record<string, ImageSourcePropType> = {
@@ -338,7 +338,7 @@ export default function HomeScreen() {
     dispatch(fetchHokFeed(null));
   }, [dispatch]);
 
-  // الشريط العلوي («السيرفر مش بيرد») بيستخدم الزرار ده لإعادة المحاولة على
+  // الشريط العلوي («الخادم لا يستجيب») بيستخدم الزرار ده لإعادة المحاولة على
   // الشاشة اللي المستخدم واقف عليها.
   useEffect(() => setRetryHandler(retryAll), [retryAll]);
 
@@ -541,7 +541,7 @@ export default function HomeScreen() {
             // كان بيشوف «تعذر تحميل الأقسام» بدل ما يشوف الأقسام.
             <View style={styles.sectionsErrorWrap}>
               <LoadErrorState
-                message="مشكلة في الإنترنت. تعذر تحميل الأقسام."
+                message="مشكلة في الاتصال بالإنترنت. تعذر تحميل الأقسام."
                 offline={!isConnected}
                 onRetry={retryAll}
               />

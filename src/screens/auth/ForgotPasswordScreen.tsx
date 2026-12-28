@@ -33,13 +33,13 @@ export default function ForgotPasswordScreen() {
     setError(null);
     const provider = await getCurrentAuthProvider();
     if (provider === "google") {
-      setError("حسابك مسجل بجوجل، ادخل بزرار «المتابعة باستخدام جوجل» ومش محتاج كلمة مرور.");
+      setError("حسابك مسجّل بجوجل، ادخل بزر «المتابعة باستخدام جوجل» ولا تحتاج كلمة مرور.");
       setBusy(false);
       return;
     }
     const { error: sendError } = await sendRecoveryLink(clean);
     if (sendError) {
-      setError("تعذّر إرسال الكود. راجع البريد وجرّب تاني.");
+      setError("تعذّر إرسال الكود. راجع البريد وحاول مرة أخرى.");
       setBusy(false);
       return;
     }

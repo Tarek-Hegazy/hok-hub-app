@@ -159,7 +159,7 @@ export default function EquipmentsListScreen() {
         />
         {status === "failed" ? (
           <LoadErrorState
-            message="تعذر تحميل المعدات. جرّب تاني."
+            message="تعذر تحميل المعدات. حاول مرة أخرى."
             offline={isConnected === false}
             onRetry={() => void dispatch(fetchEquipment(null))}
           />

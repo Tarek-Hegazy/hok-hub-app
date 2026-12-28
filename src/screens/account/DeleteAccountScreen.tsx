@@ -44,15 +44,15 @@ import {
 
 const DELETED_ITEMS = [
   "بيانات حسابك: الإيميل، الاسم، الصورة، ونبذة الحساب",
-  "الصور اللي رفعتها (الحساب، الفرق، العروض)",
+  "الصور التي رفعتها (الحساب، الفرق، العروض)",
   "رسايلك في الفرق",
-  "عروض الحسابات اللي نشرتها",
+  "عروض الحسابات التي نشرتها",
   "تصويتاتك وتقييماتك",
 ];
 
 const KEPT_ITEMS = [
-  "رسايل ناس تانية ردّت على كلامك: رسالتك بتتشال، وسياق المحادثة عندهم بيفضل",
-  "البلاغات اللي اتعملت عليك بتفضل مجهولة للمراجعة",
+  "رسائل أشخاص آخرين ردّوا على كلامك: رسالتك تُحذف، وسياق المحادثة عندهم يبقى",
+  "البلاغات التي قُدّمت عليك تبقى مجهولة للمراجعة",
 ];
 
 export default function DeleteAccountScreen() {
@@ -83,13 +83,13 @@ export default function DeleteAccountScreen() {
     switch (code) {
       case "invalid_token":
       case "missing_token":
-        return "جلسة الدخول انتهت. سجّل خروج وادخل تاني وبعدها احذف الحساب.";
+        return "انتهت جلسة الدخول. سجّل الخروج ثم ادخل مرة أخرى وبعدها احذف الحساب.";
       case "admin_account_protected":
-        return "حساب الأدمن مش بيتحذف من التطبيق. تواصل مع الدعم.";
+        return "لا يمكن حذف حساب المشرف من التطبيق. تواصل مع الدعم.";
       case "partial_delete":
-        return "اتحذف جزء من البيانات والباقي لأ. متسجّلش دخول تاني وكلّم الدعم فورًا.";
+        return "حُذف جزء من البيانات ولم يُحذف الباقي. لا تسجّل الدخول مرة أخرى وتواصل مع الدعم فورًا.";
       case "method_not_allowed":
-        return "حصلت مشكلة في الاتصال. جرّب تاني.";
+        return "حصلت مشكلة في الاتصال. حاول مرة أخرى.";
       default:
         return fallback;
     }
@@ -124,7 +124,7 @@ export default function DeleteAccountScreen() {
             code,
             /not found|404|Failed to send/i.test(error.message ?? "")
               ? "خدمة الحذف غير متاحة حاليًا. راسل الدعم."
-              : "مش قادر أكمل الحذف دلوقتي. جرّب تاني أو راسل الدعم.",
+              : "تعذّر إكمال الحذف الآن. حاول مرة أخرى أو راسل الدعم.",
           ),
         );
       }
@@ -136,7 +136,7 @@ export default function DeleteAccountScreen() {
       await signOut().catch(() => undefined);
       navigation.reset({ index: 0, routes: [{ name: "Auth" }] });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "حصلت مشكلة، جرّب تاني.";
+      const message = error instanceof Error ? error.message : "حصلت مشكلة، حاول مرة أخرى.";
       Toast.show({ type: "error", text1: "الحذف لم يكتمل", text2: message });
     } finally {
       setBusy(false);
@@ -153,7 +153,7 @@ export default function DeleteAccountScreen() {
     try {
       const ok = await verifyCurrentPassword(user.email, password);
       if (!ok) {
-        Toast.show({ type: "error", text1: "كلمة السر غلط", text2: "جرّب تاني." });
+        Toast.show({ type: "error", text1: "كلمة السر غلط", text2: "حاول مرة أخرى." });
         return;
       }
       setBusy(false);
@@ -162,8 +162,8 @@ export default function DeleteAccountScreen() {
       setBusy(false);
       Toast.show({
         type: "error",
-        text1: "مش قادر أتحقق",
-        text2: error instanceof Error ? error.message : "جرّب تاني.",
+        text1: "تعذّر التحقق",
+        text2: error instanceof Error ? error.message : "حاول مرة أخرى.",
       });
     }
   };
@@ -179,7 +179,7 @@ export default function DeleteAccountScreen() {
       Toast.show({
         type: "error",
         text1: "تأكيد جوجل فشل",
-        text2: error instanceof Error ? error.message : "جرّب تاني.",
+        text2: error instanceof Error ? error.message : "حاول مرة أخرى.",
       });
     }
   };
