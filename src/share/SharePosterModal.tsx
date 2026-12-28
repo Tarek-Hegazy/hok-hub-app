@@ -230,7 +230,12 @@ export default function SharePosterModal({ data, onClose }: Props) {
         }
         const edges = [0, ...Array.from(new Set(boundaries)).sort((a, b) => a - b), total];
         edges.slice(0, -1).forEach((top, index) => {
-          const height = edges[index + 1] - top;
+          let end = edges[index + 1];
+          // لو آخر الكارت واقع في فراغ بعد آخر عنصر، بنقصّه لأقرب حد عنصر
+          // تحته (بحد أقصى ٨٠dp) عشان مايفضلش شريط فاضي جوه الكارت.
+          const slack = candidates.filter((value) => value > top + 80 && value < end && end - value <= 80);
+          if (slack.length) end = Math.max(...slack);
+          const height = end - top;
           if (height <= 0) return;
           cards.push({ captureIndex, offset: top + skip, height });
         });
