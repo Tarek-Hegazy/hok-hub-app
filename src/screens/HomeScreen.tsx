@@ -34,7 +34,7 @@ import GuideRow from "../components/home/GuideRow";
 import SeasonalNotice from "../components/home/SeasonalNotice";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../navigation/types";
-import { supabase } from "../lib/supabaseClient";
+import { incrementView } from "../lib/viewCounters";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 
 // استيراد كل الـ actions بتاعة التحميل
@@ -556,12 +556,8 @@ export default function HomeScreen() {
                 subtitle={item.subtitle}
                 imageSource={SECTION_ART[item.key] ?? SECTION_ART.heroes}
                 onPress={() => {
-                  if (["heroes", "items", "spells", "emblems"].includes(item.key)) {
-                    void supabase.rpc("increment_section_view", { p_section_key: item.key }).then(
-                      () => undefined,
-                      () => undefined,
-                    );
-                  }
+                  // العداد محلي: بيتجمع على الجهاز وبيتبعت مرة واحدة في اليوم.
+                  incrementView(item.key);
                   navigation.navigate(item.route as never);
                 }}
               />

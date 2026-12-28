@@ -11,6 +11,7 @@ import React, { useEffect, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
+import { incrementView } from "../lib/viewCounters";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppNavigationProp } from "../navigation/types";
@@ -132,7 +133,11 @@ export default function ToolsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={tool.title}
                 style={styles.cardCell}
-                onPress={() => open.navigate(tool.route, tool.params)}
+                onPress={() => {
+                  // كل أداة ليها عدادها، محلي وبيتبعت مع الطلب اليومي.
+                  incrementView(`tool_${tool.key}`);
+                  open.navigate(tool.route, tool.params);
+                }}
               >
                 {/* كارت حقيقي: سطح أفتح من خلفية الشاشة + بوردر هايرلاين + حواف
                   مدورة، والصورة محبوسة جوه حدوده. */}

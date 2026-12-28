@@ -6,7 +6,7 @@ import SharePosterModal from "../share/SharePosterModal";
 import { useSharePoster } from "../share/useSharePoster";
 import { SPACING } from "../theme/layout";
 import RedeemCodesSection from "../components/shared/RedeemCodesSection";
-import { supabase } from "../lib/supabaseClient";
+import { incrementView } from "../lib/viewCounters";
 
 export default function RedeemCodesScreen() {
   // مشاركة أكواد الاسترداد كبوستر (الزرار مخفي ورا فلاج المشاركة).
@@ -16,10 +16,7 @@ export default function RedeemCodesScreen() {
     tagline: "جرّب أكواد الاسترداد من تطبيق هوك هاب",
   });
   useEffect(() => {
-    void supabase.rpc("increment_section_view", { p_section_key: "redeem_codes" }).then(
-      () => undefined,
-      () => undefined,
-    );
+    incrementView("redeem_codes");
   }, []);
 
   return (

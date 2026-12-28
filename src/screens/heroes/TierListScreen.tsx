@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { incrementView } from "../../lib/viewCounters";
 import { formatDate } from "../../lib/format";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import ShareFloatingButton from "../../components/share/ShareFloatingButton";
@@ -128,10 +129,7 @@ export default function TierListScreen() {
     };
   }, []);
   useEffect(() => {
-    void supabase.rpc("increment_section_view", { p_section_key: "tier_list" }).then(
-      () => undefined,
-      () => undefined,
-    );
+    incrementView("tier_list");
     // آخر مرة اتغيّر فيها أي بطل — السكربت بيكتب updated_at مع كل تحديث.
     void supabase
       .from("heroes")

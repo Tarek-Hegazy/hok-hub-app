@@ -8,7 +8,8 @@
 // المحتوى من ملف JSON في الريبو (بيتحدّث من غير build)، والصور من أصول اللعبة
 // الرسمية المدمجة مع التطبيق. كل الألوان من الثيم (دارك ولايت).
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
+import { incrementView } from "../lib/viewCounters";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import GuideCover, { hasComposedCover } from "../components/guides/GuideCover";
 import { Ionicons } from "@expo/vector-icons";
@@ -77,6 +78,10 @@ function GuideRow({ guide, onPress }: { guide: GuideDetail; onPress: () => void 
 }
 
 export default function GuideScreen() {
+  // شاشة الدليل نفسها ليها عدّاد (محلي، بيتبعت مع الطلب اليومي).
+  useEffect(() => {
+    incrementView("guide");
+  }, []);
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { content } = useGuideContent();

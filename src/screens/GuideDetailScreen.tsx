@@ -26,6 +26,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { incrementView } from "../lib/viewCounters";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import CustomHeader from "../components/shared/CustomHeader";
@@ -459,6 +460,10 @@ export default function GuideDetailScreen() {
   const route = useRoute();
   const navigation = useNavigation<AppNavigationProp>();
   const guideId = (route.params as { guideId?: string } | undefined)?.guideId ?? "";
+  // عدّاد كل شاشة دليل على حدة — محلي، وبيتبعت مع الطلب اليومي.
+  useEffect(() => {
+    if (guideId) incrementView(`guide_${guideId}`);
+  }, [guideId]);
   const guide = guideById(content, guideId);
 
   // أسماء أبطال الدليل بالعربي: الدليل مخزّن بالإنجليزي (title_ar = "Arthur")،

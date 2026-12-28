@@ -16,6 +16,7 @@
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
 import { markContentSynced, shouldSkipContentSync } from "./contentSyncGate";
+import { flushViewCounters } from "./viewCounters";
 
 export interface TableVersion {
   /** بيزيد مع أي INSERT/UPDATE/DELETE على الجدول. */
@@ -95,6 +96,9 @@ export async function getContentManifest(force = false): Promise<ContentManifest
       if (map) {
         void saveCache(MANIFEST_CACHE_KEY, map);
         void markContentSynced();
+        // نفس لحظة طلب «في جديد؟» اليومي: بنبعت عدادات المشاهدات اللي اتجمعت
+        // على الجهاز في طلب واحد صغير. مفيش أي كتابة على كل فتحة شاشة.
+        void flushViewCounters();
       }
       return map;
     })
