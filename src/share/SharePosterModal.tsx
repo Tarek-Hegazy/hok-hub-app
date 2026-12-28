@@ -155,32 +155,36 @@ export default function SharePosterModal({ data, onClose }: Props) {
             .filter((value) => value > 0)
             .sort((a, b) => a - b)
         : [];
-      while (blocks.length < wanted && blocks.length > 0) {
-        let target = 0;
-        blocks.forEach((block, index) => {
-          if (block.height > blocks[target].height) target = index;
+      if (blocks.length === 1 && wanted > 1) {
+        // بلوك واحد كبير: بنقسّمه لأجزاء متساوية والقطع عند أقرب حد عنصر
+        // حقيقي، فالأجزاء تطلع بنفس الطول تقريبًا ومفيش عنصر بيتقطع.
+        const block = blocks[0];
+        const targets: number[] = [];
+        for (let index = 1; index < wanted; index += 1) {
+          targets.push(block.offset + (block.height * index) / wanted);
+        }
+        const cuts: number[] = [];
+        targets.forEach((target) => {
+          let cut = -1;
+          let bestDiff = Number.POSITIVE_INFINITY;
+          innerCandidates.forEach((value) => {
+            if (value <= block.offset + 100 || value >= block.offset + block.height - 100) return;
+            if (cuts.includes(value)) return;
+            const diff = Math.abs(value - target);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              cut = value;
+            }
+          });
+          if (cut >= 0) cuts.push(cut);
         });
-        const block = blocks[target];
-        const middle = block.offset + block.height / 2;
-        const options = innerCandidates.filter(
-          (value) => value > block.offset + 100 && value < block.offset + block.height - 100,
-        );
-        if (!options.length) break;
-        let cut = options[0];
-        let bestDiff = Number.POSITIVE_INFINITY;
-        options.forEach((value) => {
-          const diff = Math.abs(value - middle);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            cut = value;
-          }
+        cuts.sort((a, b) => a - b);
+        const edges = [block.offset, ...cuts, block.offset + block.height];
+        blocks.length = 0;
+        edges.slice(0, -1).forEach((top, index) => {
+          const height = edges[index + 1] - top;
+          if (height >= 140) blocks.push({ offset: top, height });
         });
-        blocks.splice(
-          target,
-          1,
-          { offset: block.offset, height: cut - block.offset },
-          { offset: cut, height: block.offset + block.height - cut },
-        );
       }
       blocks.forEach((block) => cards.push({ captureIndex: 0, ...block }));
       const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
