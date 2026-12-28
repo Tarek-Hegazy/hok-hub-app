@@ -75,7 +75,7 @@ export function useSharePoster({
         viewportWidth: size.width || windowSize.width,
         ...(cardTarget ? { cardTarget } : {}),
         ...(headerScale ? { headerScale } : {}),
-        ...(intro ? { intro } : {}),
+        ...(intro !== undefined ? { intro } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");

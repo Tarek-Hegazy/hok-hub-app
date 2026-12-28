@@ -50,7 +50,7 @@ async function cropCard(
   uri: string,
   offset: number,
   height: number,
-  total: number,
+  pixelsPerDp: number,
 ): Promise<string | null> {
   if (Platform.OS !== "web") return null;
   try {
@@ -59,8 +59,8 @@ async function cropCard(
     await image.decode();
     const sourceHeight = image.naturalHeight;
     const sourceWidth = image.naturalWidth;
-    if (!sourceHeight || !sourceWidth || total <= 0) return null;
-    const ratio = sourceHeight / total;
+    if (!sourceHeight || !sourceWidth || pixelsPerDp <= 0) return null;
+    const ratio = pixelsPerDp;
     const sy = Math.max(0, Math.round(offset * ratio));
     const sh = Math.max(1, Math.min(Math.round(height * ratio), sourceHeight - sy));
     const canvas = document.createElement("canvas");
@@ -102,16 +102,27 @@ export default function SharePosterModal({ data, onClose }: Props) {
     const fallbackViewport = data.viewportHeight > 0 ? data.viewportHeight : 844;
     const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     const info = captures.map((capture) => {
+      // بكسل لكل dp: من ارتفاع الكابشر (بكسل) على ارتفاعه المنطقي. كل كابشر
+      // بيسجّل عرض النود بتاعه، فمقياس الكارت لازم يتحسب لكل كابشر لوحده —
+      // المقياس الموحّد كان بيكبّر الكارت اللي عرضه أضيق (~١.٣x) ويقطعه.
+      const pixelsPerDp =
+        capture.logicalHeight > 0 && capture.height > 0
+          ? capture.height / capture.logicalHeight
+          : 0;
+      const logicalWidth =
+        pixelsPerDp > 0 && capture.width > 0 ? capture.width / pixelsPerDp : contentWidth;
       // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout.
       const total =
-        capture.width > 0
-          ? (capture.height * contentWidth) / capture.width
-          : capture.logicalHeight || fallbackViewport;
+        pixelsPerDp > 0
+          ? capture.logicalHeight
+          : capture.width > 0
+            ? (capture.height * contentWidth) / capture.width
+            : capture.logicalHeight || fallbackViewport;
       const viewport =
         capture.viewportHeight && capture.viewportHeight > 0
           ? capture.viewportHeight
           : fallbackViewport;
-      return { capture, total, viewport };
+      return { capture, total, viewport, pixelsPerDp, logicalWidth };
     });
 
     type Card = { captureIndex: number; offset: number; height: number };
@@ -225,9 +236,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
       ...card,
       height: Math.min(Math.round(card.height), maxCard),
     }));
-    const imageScale = PANEL_WIDTH / contentWidth;
     return planRef.current.map((card, index) => {
       const item = info[card.captureIndex] ?? info[0];
+      const imageScale = PANEL_WIDTH / (item.logicalWidth > 0 ? item.logicalWidth : contentWidth);
       const key = `card-${index}`;
       const croppedUri = cropped[key];
       return {
@@ -240,6 +251,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         panelWidth: PANEL_WIDTH,
         cellHeight: card.height * imageScale,
         imageScale,
+        pixelsPerDp: item.pixelsPerDp > 0 ? item.pixelsPerDp : 0,
       };
     });
   }, [data, cropped]);
@@ -256,11 +268,13 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const card = cards[index];
         const capture = data.captures[card.captureIndex];
         if (!capture) continue;
-        const total =
-          capture.width > 0
-            ? (capture.height * contentWidth) / capture.width
-            : capture.logicalHeight;
-        const uri = await cropCard(capture.uri, card.offset, card.height, total);
+        const pixelsPerDp =
+          capture.logicalHeight > 0 && capture.height > 0
+            ? capture.height / capture.logicalHeight
+            : capture.width > 0
+              ? capture.width / contentWidth
+              : 0;
+        const uri = await cropCard(capture.uri, card.offset, card.height, pixelsPerDp);
         if (uri) entries[`card-${index}`] = uri;
       }
       if (!cancelled) setCropped(entries);
