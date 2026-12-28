@@ -37,7 +37,8 @@ type ToolCard = {
 };
 
 /** الترتيب اللي طارق كتبه بالحرف. */
-const TOOLS: ToolCard[] = [
+/** مسمّاة كمان لشاشة الأدمن (عدادات الأدوات). */
+export const TOOLS: ToolCard[] = [
   {
     key: "hero",
     title: "كونتر الهيرو",

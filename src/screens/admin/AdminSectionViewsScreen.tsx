@@ -17,6 +17,8 @@ import { supabase } from "../../lib/supabaseClient";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchSections } from "../../store/slices/sectionsSlice";
 import CustomHeader from "../../components/shared/CustomHeader";
+import { BUNDLED_GUIDE } from "../../lib/guideContent";
+import { TOOLS } from "../ToolsScreen";
 
 const SECTION_KEY_LABELS: Record<string, string> = {
   heroes: "الأبطال",
@@ -27,6 +29,14 @@ const SECTION_KEY_LABELS: Record<string, string> = {
   redeem_codes: "أكواد الاسترداد",
   build_compare: "قارن البيلد",
 };
+
+// أسماء شاشات الدليل والأدوات: من القايمة المدمجة نفسها (مفيش أي طلب شبكة).
+const GUIDE_KEY_LABELS: Record<string, string> = Object.fromEntries(
+  BUNDLED_GUIDE.guides.map((guide) => [`guide_${guide.id}`, guide.title]),
+);
+const TOOL_KEY_LABELS: Record<string, string> = Object.fromEntries(
+  TOOLS.map((tool) => [`tool_${tool.key}`, tool.title]),
+);
 
 interface SectionView {
   section_key: string;
@@ -73,11 +83,24 @@ export default function AdminSectionViewsScreen() {
   };
 
   const label = (key: string) => {
+    if (key === "guide") return "شاشة الدليل (القايمة)";
+    if (key.startsWith("guide_")) return GUIDE_KEY_LABELS[key] ?? key;
+    if (key.startsWith("tool_")) return TOOL_KEY_LABELS[key] ?? key;
     const match = sections.find((section) => section.key === key || section.id === key);
     return match?.title?.ar ?? SECTION_KEY_LABELS[key] ?? key;
   };
 
   const total = views.reduce((sum, item) => sum + (item.view_count ?? 0), 0);
+  // تلات مجموعات: الأقسام، شاشات الدليل، الأدوات. أي مفتاح مش معروف بيظهر
+  // بنصه في مجموعته بدل ما يختفي.
+  const isGuideKey = (key: string) => key === "guide" || key.startsWith("guide_");
+  const isToolKey = (key: string) => key.startsWith("tool_");
+  const byCount = (a: SectionView, b: SectionView) => (b.view_count ?? 0) - (a.view_count ?? 0);
+  const groups = [
+    { id: "sections", title: "الأقسام", rows: views.filter((v) => !isGuideKey(v.section_key) && !isToolKey(v.section_key)).sort(byCount) },
+    { id: "guide", title: "شاشات الدليل", rows: views.filter((v) => isGuideKey(v.section_key)).sort(byCount) },
+    { id: "tools", title: "الأدوات", rows: views.filter((v) => isToolKey(v.section_key)).sort(byCount) },
+  ].filter((group) => group.rows.length > 0);
   const top = views.length ? Math.max(...views.map((item) => item.view_count ?? 0)) : 0;
 
   return (
@@ -97,26 +120,39 @@ export default function AdminSectionViewsScreen() {
         ) : views.length === 0 ? (
           <Text style={styles.hint}>لا توجد مشاهدات مسجلة بعد.</Text>
         ) : (
-          <View style={styles.listCard}>
-            {views.map((item, index) => (
-              <View
-                key={item.section_key}
-                style={[styles.row, index < views.length - 1 && styles.rowDivider]}
-              >
-                <Text style={styles.rowLabel}>{label(item.section_key)}</Text>
-                <View style={styles.barTrack}>
-                  <View
-                    style={[
-                      styles.barFill,
-                      {
-                        width: `${top > 0 ? Math.max(6, Math.round(((item.view_count ?? 0) / top) * 100)) : 0}%`,
-                      },
-                    ]}
-                  />
+          <View>
+            {groups.map((group) => {
+              const groupTotal = group.rows.reduce((sum, item) => sum + (item.view_count ?? 0), 0);
+              return (
+                <View key={group.id} style={styles.groupBlock}>
+                  <View style={styles.groupHead}>
+                    <Text style={styles.groupTitle}>{group.title}</Text>
+                    <Text style={styles.groupTotal}>{groupTotal}</Text>
+                  </View>
+                  <View style={styles.listCard}>
+                    {group.rows.map((item, index) => (
+                      <View
+                        key={item.section_key}
+                        style={[styles.row, index < group.rows.length - 1 && styles.rowDivider]}
+                      >
+                        <Text style={styles.rowLabel}>{label(item.section_key)}</Text>
+                        <View style={styles.barTrack}>
+                          <View
+                            style={[
+                              styles.barFill,
+                              {
+                                width: `${top > 0 ? Math.max(6, Math.round(((item.view_count ?? 0) / top) * 100)) : 0}%`,
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text style={styles.rowValue}>{item.view_count}</Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
-                <Text style={styles.rowValue}>{item.view_count}</Text>
-              </View>
-            ))}
+              );
+            })}
           </View>
         )}
       </ScrollView>
@@ -129,6 +165,15 @@ const createStyles = (theme: ThemeColors) =>
     container: { flex: 1, backgroundColor: theme.background },
     content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
+    groupBlock: { marginBottom: SPACING.lg },
+    groupHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: SPACING.sm,
+    },
+    groupTitle: { ...TYPOGRAPHY.body, color: theme.textPrimary },
+    groupTotal: { ...TYPOGRAPHY.body, color: theme.textSecondary },
     listCard: {
       backgroundColor: theme.card,
       borderWidth: BORDER.hairline,
