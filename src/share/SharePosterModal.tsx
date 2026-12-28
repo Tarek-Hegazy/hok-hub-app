@@ -196,7 +196,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         for (let index = 1; index < equalCount; index += 1) {
           const target = (total * index) / equalCount;
           let best = -1;
-          let bestDiff = total * 0.15;
+          let bestDiff = (total / equalCount) * 0.2;
           points.forEach((value) => {
             if (value <= 60 || value >= total - 60) return;
             const diff = Math.abs(value - target);
@@ -533,10 +533,12 @@ export default function SharePosterModal({ data, onClose }: Props) {
                   {data.subtitle}
                 </Text>
               ) : null}
-              <Text style={[styles.posterIntro, { fontSize: TYPE.caption * headScale }]}>
-                {data.intro ??
-                  "أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد"}
-              </Text>
+              {data.intro === "" ? null : (
+                <Text style={[styles.posterIntro, { fontSize: TYPE.caption * headScale }]}>
+                  {data.intro ??
+                    "أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد"}
+                </Text>
+              )}
             </View>
 
             {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}

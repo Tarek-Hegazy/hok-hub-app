@@ -994,12 +994,12 @@ export default function UpdatesFeedScreen() {
   // الـFlatList مايقصّرش المحتوى على العناصر المرسومة.
   const share = useSharePoster({
     title: "تحديثات الموسم",
-    subtitle: "آخر التحديثات والباتشات في هوك هاب",
+    subtitle: "آخر تحديثات الموسم",
     tagline: "تابع تحديثات هوك هاب من التطبيق",
     // هيدر أصغر من القاعدة: عنوان «تحديثات الموسم» كان بيطغى على كروت
     // الشاشة، وسطر تعريفي قصير في سطر واحد بدل الطويل (مراجعة ٢٨ ديسمبر).
-    headerScale: 1.7,
-    intro: "كل تحديثات اللعبة في مكان واحد",
+    headerScale: 1.5,
+    intro: "",
   });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
