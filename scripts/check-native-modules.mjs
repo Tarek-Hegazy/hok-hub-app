@@ -51,6 +51,8 @@ function packageOf(spec) {
 }
 
 const STATIC_FROM = /from\s+["']([^"']+)["']/g;
+/** استيراد بمجرد الأثر: import "pkg"; — مابيتكتبش فيه from فكان بيفلت. */
+const STATIC_SIDE_EFFECT = /^\s*import\s+["']([^"']+)["']/gm;
 const STATIC_REQUIRE = /^require\(\s*["']([^"']+)["']\s*\)/gm;
 
 /** package → ملفات الاستيراد الاستاتيك. */
@@ -58,7 +60,7 @@ const staticImports = new Map();
 for (const file of sourceFiles()) {
   const text = readFileSync(file, "utf8");
   const rel = file.slice(root.length + 1);
-  for (const re of [STATIC_FROM, STATIC_REQUIRE]) {
+  for (const re of [STATIC_FROM, STATIC_SIDE_EFFECT, STATIC_REQUIRE]) {
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
