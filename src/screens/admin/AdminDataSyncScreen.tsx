@@ -517,6 +517,18 @@ export default function AdminDataSyncScreen() {
   const runningMode = busy ?? (openRun ? (openRun.mode === "check" ? "check" : "apply") : "apply");
   const cancelLabel = runningMode === "check" ? "إلغاء الفحص" : "إلغاء السحب";
 
+  // «أبطال في المصدر»: صفوف game_data بتسجل found = 0 (مش بيانات أبطال)، والرقم
+  // الحقيقي بيتكتب في صفوف camp. فبنقراه من آخر صف فيه رقم أبطال فعلي بدل ما
+  // ناخد آخر صف في الجدول على العميان.
+  const heroCountRow =
+    runs.find(
+      (run) =>
+        typeof run.details?.sourceHeroCount === "number" ||
+        (run.source === "camp" && typeof run.found === "number" && run.found > 0),
+    ) ?? null;
+  const sourceHeroCount =
+    heroCountRow?.details?.sourceHeroCount ?? heroCountRow?.found ?? latestApply?.found ?? 0;
+
   const sourceChanges = Object.entries(checkDetails?.sources ?? {}).filter(
     ([, value]) => value && (value.added || value.updated || value.error),
   );
@@ -546,7 +558,7 @@ export default function AdminDataSyncScreen() {
                     {formatDate(latestApply.started_at)}
                   </Text>
                   <Text style={styles.cardLine}>
-                    أبطال في المصدر: {toLatinDigits(String(latestApply.found))} · اتضاف:{" "}
+                    أبطال في المصدر: {toLatinDigits(String(sourceHeroCount))} · اتضاف:{" "}
                     {toLatinDigits(String(latestApply.added))} · أخطاء:{" "}
                     {toLatinDigits(String(latestApply.errors))}
                   </Text>
