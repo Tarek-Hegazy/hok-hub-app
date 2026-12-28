@@ -28,6 +28,8 @@ type Options = {
   intro?: string;
   /** يشيل سطر الدعوة الطويل اللي فوق الكروت. */
   hideCta?: boolean;
+  /** كروت = بلوكات كاملة من غير أي قص. */
+  blockCards?: boolean;
 };
 
 export function useSharePoster({
@@ -39,6 +41,7 @@ export function useSharePoster({
   headerScale,
   intro,
   hideCta,
+  blockCards,
 }: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
@@ -80,6 +83,7 @@ export function useSharePoster({
         ...(headerScale ? { headerScale } : {}),
         ...(intro !== undefined ? { intro } : {}),
         ...(hideCta ? { hideCta } : {}),
+        ...(blockCards ? { blockCards } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
@@ -97,6 +101,7 @@ export function useSharePoster({
     headerScale,
     intro,
     hideCta,
+    blockCards,
     windowSize.height,
     windowSize.width,
   ]);

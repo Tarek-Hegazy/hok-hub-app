@@ -125,11 +125,53 @@ export default function SharePosterModal({ data, onClose }: Props) {
       return { capture, total, viewport, pixelsPerDp, logicalWidth };
     });
 
-    type Card = { captureIndex: number; offset: number; height: number };
+    type Card = { captureIndex: number; offset: number; height: number; fillHeight?: number };
     let cards: Card[] = [];
     if (data.cards && data.cards.length) {
       // الشاشة حدّدت الكروت بنفسها (البطل: ٥ أقسام محددة).
       cards = data.cards;
+    } else if (data?.blockCards) {
+      // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
+      // أول حد قسم للي بعده، من غير أي قص جوه العنصر. الطول الموحّد بيتظبط
+      // بعدين بتمديد بسيط للصورة.
+      info.forEach((item, captureIndex) => {
+        const skip = Math.min(
+          Math.max(0, Math.round(item.capture.skipTop ?? 0)),
+          Math.max(0, item.total - 1),
+        );
+        const contentBottom = item.capture.contentBottom ?? 0;
+        const total =
+          contentBottom > 0
+            ? Math.max(120, Math.round(Math.min(item.total, contentBottom - skip + 4)))
+            : Math.max(120, Math.round(item.total - skip));
+        const cuts = Array.from(
+          new Set(
+            (item.capture.breaks ?? [])
+              .map((value) => Math.round(value) - skip)
+              .filter((value) => value > 60 && value < total - 60),
+          ),
+        ).sort((a, b) => a - b);
+        const edges = [0, ...cuts, total];
+        const blocks: number[] = [];
+        edges.slice(0, -1).forEach((top, index) => {
+          const height = edges[index + 1] - top;
+          if (height >= 140) blocks.push(top);
+        });
+        const wanted = data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : blocks.length;
+        const blockCap = Math.round(item.viewport * 2);
+        blocks.slice(0, wanted).forEach((top) => {
+          const next = edges[edges.indexOf(top) + 1] ?? total;
+          const height = next - top;
+          // بلوك أطول من سكرينين بنسيبه ونختار بلوك أقصر بدل ما نقصّه.
+          if (height > blockCap) return;
+          cards.push({ captureIndex, offset: top + skip, height });
+        });
+      });
+      // توحيد الطول: كل الكروت تاخد أطول بلوك، والصورة تتمدد شوية (مسموح).
+      const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
+      if (tallest > 0) {
+        cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
+      }
     } else {
       // تلقائي: كل بلوك (قسم صغير) بيبقى كارت لوحده. القطع عند حدود البلوكات
       // اللي الكابتشر قاسها، فمفيش صف بيتقطع في نصه، والبוסטر بيطلع عريض من
@@ -264,7 +306,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
         logicalHeight: croppedUri ? card.height : item.total,
         offset: croppedUri ? 0 : card.offset,
         panelWidth: PANEL_WIDTH,
-        cellHeight: card.height * imageScale,
+        // في وضع البلوكات الكاملة الطول الموحّد بيجي من fillHeight، والصورة
+        // بتتمدد على طول الخلية (مفيش قص، وفرق التمدد بسيط).
+        cellHeight: (card.fillHeight ?? card.height) * imageScale,
+        fill: card.fillHeight ? card.fillHeight * imageScale : 0,
         imageScale,
         pixelsPerDp: item.pixelsPerDp > 0 ? item.pixelsPerDp : 0,
       };
@@ -605,8 +650,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
                             source={{ uri: panel.uri }}
                             style={{
                               width: panel.panelWidth,
-                              height: panel.logicalHeight * scale,
-                              marginTop: -panel.offset * scale,
+                              height: panel.fill > 0 ? panel.fill : panel.logicalHeight * scale,
+                              marginTop: panel.fill > 0 ? 0 : -panel.offset * scale,
                             }}
                             resizeMode="stretch"
                           />

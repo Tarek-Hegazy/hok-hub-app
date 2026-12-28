@@ -1005,6 +1005,8 @@ export default function UpdatesFeedScreen() {
     // ٣ كروت: بوستر عرضي زي باقي البوسترات (الاختيار التلقائي كان بيوقع على
     // كارتين طوال فالبوستر يطلع طولي).
     cardTarget: 3,
+    // كل كارت بلوك كامل من أوله لآخره — مفيش قص جوه أي عنصر.
+    blockCards: true,
   });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
