@@ -75,6 +75,50 @@ async function cropCard(
   }
 }
 
+/**
+ * تقسيم أقسام الشاشة على الكروت: كل كارت بيبدأ وينتهي عند حد قسم، والتوزيع
+ * بيقلّل مجموع الفرق عن الطول المتوسط (بدل التجميع الجشع اللي كان بيسيب
+ * كارت طويل وكارت شريط). بترجّع عدد الأقسام في كل كارت.
+ */
+function partitionSections(heights: number[], groupCount: number, minHeight: number): number[] {
+  const count = heights.length;
+  if (!count) return [];
+  const groups = Math.max(1, Math.min(groupCount, count));
+  const prefix = [0];
+  heights.forEach((height, index) => prefix.push(prefix[index] + height));
+  const target = prefix[count] / groups;
+  const cost = (from: number, to: number) => {
+    const height = prefix[to] - prefix[from];
+    const short = height < minHeight ? (minHeight - height) * 4 : 0;
+    return Math.abs(height - target) + short;
+  };
+  const INF = Number.POSITIVE_INFINITY;
+  const dp: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(INF));
+  const cut: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(-1));
+  dp[0][0] = 0;
+  for (let group = 1; group <= groups; group += 1) {
+    for (let index = group; index <= count; index += 1) {
+      for (let previous = group - 1; previous < index; previous += 1) {
+        if (dp[group - 1][previous] === INF) continue;
+        const value = dp[group - 1][previous] + cost(previous, index);
+        if (value < dp[group][index]) {
+          dp[group][index] = value;
+          cut[group][index] = previous;
+        }
+      }
+    }
+  }
+  const sizes: number[] = [];
+  let index = count;
+  for (let group = groups; group >= 1; group -= 1) {
+    const previous = cut[group][index];
+    if (previous < 0) return [count];
+    sizes.unshift(index - previous);
+    index = previous;
+  }
+  return sizes;
+}
+
 type Props = {
   data: SharePosterData | null;
   onClose: () => void;
@@ -334,42 +378,21 @@ export default function SharePosterModal({ data, onClose }: Props) {
             }
           }
         }
-        // كروت متساوية: بنقسم الطول على عدد الكروت، وكل حد بنحرّكه لأقرب حد
-        // قسم حقيقي (في حدود ١٥٪ من طول الكارت) — الشكل بيطلع متوازن والكروت
-        // بارتفاع واحد تقريبًا من غير ما نقطع صف أو عنصر في نصه.
-        const equalCount = Math.max(1, Math.min(groupCount, segments.length));
-        const boundaries: number[] = [];
-        const candidates = points.filter((value) => value > 60 && value < total - 60);
-        const used: number[] = [];
-        for (let index = 1; index < equalCount; index += 1) {
-          const target = (total * index) / equalCount;
-          let best = -1;
-          let bestDiff = Number.POSITIVE_INFINITY;
-          candidates.forEach((value) => {
-            if (used.includes(value)) return;
-            const diff = Math.abs(value - target);
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              best = value;
-            }
+        const sizes = partitionSections(
+          segments.map((segment) => segment.height),
+          groupCount,
+          Math.max(160, item.viewport * 0.3),
+        );
+        let cursor = 0;
+        sizes.forEach((size) => {
+          const slice = segments.slice(cursor, cursor + size);
+          if (!slice.length) return;
+          cards.push({
+            captureIndex,
+            offset: slice[0].offset,
+            height: slice.reduce((sum, segment) => sum + segment.height, 0),
           });
-          if (best >= 0) {
-            used.push(best);
-            boundaries.push(best);
-          } else {
-            boundaries.push(Math.round(target));
-          }
-        }
-        const edges = [0, ...Array.from(new Set(boundaries)).sort((a, b) => a - b), total];
-        edges.slice(0, -1).forEach((top, index) => {
-          let end = edges[index + 1];
-          // لو آخر الكارت واقع في فراغ بعد آخر عنصر، بنقصّه لأقرب حد عنصر
-          // تحته (بحد أقصى ٨٠dp) عشان مايفضلش شريط فاضي جوه الكارت.
-          const slack = candidates.filter((value) => value > top + 80 && value < end && end - value <= 80);
-          if (slack.length) end = Math.max(...slack);
-          const height = end - top;
-          if (height <= 0) return;
-          cards.push({ captureIndex, offset: top + skip, height });
+          cursor += size;
         });
       });
     }
