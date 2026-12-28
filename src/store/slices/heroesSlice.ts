@@ -267,38 +267,64 @@ function normalizeHero(value: unknown): Hero | null {
   return record as unknown as Hero;
 }
 
+/**
+ * طلب واحد للأبطال في المرة الواحدة.
+ *
+ * تسع شاشات (الرئيسية، الأدوات، دليل اللاعب، الإعدادات، التنقّل، prewarm،
+ * إعادة الاتصال، الريال تايم، أول تشغيل) بتنادي fetchHeroes في أول ثانية من
+ * فتح التطبيق. من غير الحارس ده كل واحدة بتبدأ سحب كامل لوحدها لأن المخزن لسه
+ * فاضي (شرط «مفيش تغيير» بيتطلب صفوف موجودة) — وده سبب إن اللوج بيوري أبطال
+ * مسحوبة أكتر من مرة في الفتحة الواحدة.
+ */
+type HeroesFetchResult = {
+  heroes: Hero[];
+  overrides: Awaited<ReturnType<typeof fetchHeroOverrides>> | null;
+  version: string | null;
+  unchanged: boolean;
+  syncTime: string;
+};
+
+let inflightFetch: Promise<HeroesFetchResult> | null = null;
+
 export const fetchHeroes = createAsyncThunk(
   "heroes/fetchHeroes",
-  // الإصدار: بنسأل عن بصمة القايمة الأول، وبننزّلها بس لو اتغيّرت. المزامنة
-  // القديمة كانت بتجيب الجديد بس (gt updated_at) فاللي بيتحذف كان بيفضل على
-  // الجهاز للأبد — الاستبدال الكامل بيقفل الباب ده.
-  async (_lastSyncTimestamp: string | null, { getState }) => {
-    const current = (
-      getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
-    )["heroes"];
-    const load = await loadDeltaDataset<Hero>({
-      table: "heroes",
-      // تعديلات النصوص في جدول تاني: أي تعديل فيه لازم يحرّك الإصدار كمان،
-      // وإلا التعديل ماكانش هيوصل للجهاز لأن قايمة الأبطال نفسها ماتغيّرتش.
-      versionTables: [{ table: "heroes" }, { table: "hero_content_overrides" }],
-      select: HERO_LIST_COLUMNS,
-      knownRows: (current?.data as Hero[] | undefined) ?? [],
-      knownVersion: current?.datasetVersion ?? null,
-      idOf: (hero) => String(hero.id),
-      updatedAtOf: (hero) => hero.updated_at ?? null,
-      normalize: (rows) => rows.map(normalizeHero).filter((hero): hero is Hero => hero !== null),
-    });
-    // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.
-    const overrides = load.unchanged ? null : await fetchHeroOverrides();
-    return {
-      heroes: load.rows,
-      overrides,
-      version: load.version,
-      unchanged: load.unchanged,
-      syncTime: new Date().toISOString(),
-    };
+  async (_lastSyncTimestamp: string | null, { getState }): Promise<HeroesFetchResult> => {
+    if (inflightFetch) return inflightFetch;
+    inflightFetch = runFetchHeroes(getState as () => unknown);
+    try {
+      return await inflightFetch;
+    } finally {
+      inflightFetch = null;
+    }
   },
 );
+
+async function runFetchHeroes(getState: () => unknown): Promise<HeroesFetchResult> {
+  const current = (
+    getState() as Record<string, { datasetVersion: string | null; data: unknown[] }>
+  )["heroes"];
+  const load = await loadDeltaDataset<Hero>({
+    table: "heroes",
+    // تعديلات النصوص في جدول تاني: أي تعديل فيه لازم يحرّك الإصدار كمان،
+    // وإلا التعديل ماكانش هيوصل للجهاز لأن قايمة الأبطال نفسها ماتغيّرتش.
+    versionTables: [{ table: "heroes" }, { table: "hero_content_overrides" }],
+    select: HERO_LIST_COLUMNS,
+    knownRows: (current?.data as Hero[] | undefined) ?? [],
+    knownVersion: current?.datasetVersion ?? null,
+    idOf: (hero) => String(hero.id),
+    updatedAtOf: (hero) => hero.updated_at ?? null,
+    normalize: (rows) => rows.map(normalizeHero).filter((hero): hero is Hero => hero !== null),
+  });
+  // تعديلات النصوص اللي الأدمن/المشرف كتبها بتتقرا هنا وبتغلب الأصل.
+  const overrides = load.unchanged ? null : await fetchHeroOverrides();
+  return {
+    heroes: load.rows,
+    overrides,
+    version: load.version,
+    unchanged: load.unchanged,
+    syncTime: new Date().toISOString(),
+  };
+}
 
 export const fetchHeroDetail = createAsyncThunk(
   "heroes/fetchHeroDetail",
