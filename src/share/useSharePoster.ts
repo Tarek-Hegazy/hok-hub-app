@@ -9,7 +9,7 @@ import { LayoutChangeEvent, useWindowDimensions, View } from "react-native";
 
 import { captureView } from "./capture";
 import { setShareExpanded, wait } from "./shareMode";
-import type { SharePosterData } from "./types";
+import type { PosterSection, SharePosterData } from "./types";
 
 type Options = {
   /** عنوان البوستر (اسم البطل/المعدة/الأداة). */
@@ -32,6 +32,8 @@ type Options = {
   blockCards?: boolean;
   /** الشاشة بتقيس البلوكات بنفسها وترجّعها وقت الكابتشر. */
   getBlockRects?: () => Array<{ offset: number; height: number }>;
+  /** بوستر مرسوم من الداتا بدل سكرين شوت (مفيش كابتشر ولا قص). */
+  sections?: PosterSection[];
 };
 
 export function useSharePoster({
@@ -45,6 +47,7 @@ export function useSharePoster({
   hideCta,
   blockCards,
   getBlockRects,
+  sections,
 }: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
@@ -67,6 +70,22 @@ export function useSharePoster({
       setShareExpanded(true);
       await wait(450);
       const size = sizeRef.current;
+      if (sections && sections.length) {
+        // بوستر من الداتا: مفيش سكرين شوت خالص.
+        setPosterData({
+          title,
+          subtitle: subtitle ?? "",
+          tagline: tagline ?? `جرّب ${title} من تطبيق هوك هاب`,
+          captures: [],
+          viewportHeight: windowSize.height,
+          viewportWidth: size.width || windowSize.width,
+          sections,
+          ...(headerScale ? { headerScale } : {}),
+          ...(intro !== undefined ? { intro } : {}),
+          ...(hideCta ? { hideCta } : {}),
+        });
+        return;
+      }
       const image = await captureView(contentRef, size.width, size.height, 2);
       const blockRects = getBlockRects ? getBlockRects() : [];
       setPosterData({
@@ -108,6 +127,7 @@ export function useSharePoster({
     hideCta,
     blockCards,
     getBlockRects,
+    sections,
     windowSize.height,
     windowSize.width,
   ]);

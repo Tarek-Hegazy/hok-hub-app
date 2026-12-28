@@ -35,6 +35,21 @@ export type CapturedImage = {
   contentBottom?: number;
 };
 
+/** صف واحد في كارت البوستر المرسوم من الداتا. */
+export type PosterRow = {
+  label: string;
+  value?: string;
+  note?: string;
+  tone?: "up" | "down" | "flat" | "new";
+};
+
+/** كارت (قسم) في البوستر المرسوم من الداتا. */
+export type PosterSection = {
+  title: string;
+  meta?: string;
+  rows: PosterRow[];
+};
+
 /** سكرين شوت واحدة + اسم الشاشة/التاب اللي جت منه. */
 export type ShareCapture = CapturedImage & {
   label: string;
@@ -96,6 +111,11 @@ export type SharePosterData = {
   blockCards?: boolean;
   /** بلوكات جاهزة قاستها الشاشة بنفسها (dp من أول المحتوى). */
   blockRects?: Array<{ offset: number; height: number }>;
+  /**
+   * بوستر مرسوم من الداتا بدل سكرين شوت: كل قسم كارت فيه عنوان وصفوف.
+   * مستخدم في شاشة التحديثات (قرار ٢٨ ديسمبر) عشان مفيش أي قص.
+   */
+  sections?: PosterSection[];
 };
 
 /** أقصى عدد بكسلات للصورة الواحدة — حماية من الـOOM على الأجهزة الضعيفة. */

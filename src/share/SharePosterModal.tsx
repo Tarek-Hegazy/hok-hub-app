@@ -27,7 +27,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
-import { SharePosterData } from "./types";
+import { PosterSection, SharePosterData } from "./types";
 import { captureView, shareImage } from "./capture";
 
 /**
@@ -198,13 +198,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
       if (tallest > 0) {
         cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
       }
-      if (typeof window !== "undefined") {
-        (window as unknown as { __poster?: unknown }).__poster = {
-          mode: "blockRects",
-          cards: cards.map((card) => ({ o: card.offset, h: card.height })),
-          inner: innerCandidates.slice(0, 30),
-        };
-      }
     } else if (data?.blockCards) {
       // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
       // أوله لآخره، مفيش قص جوه أي عنصر. لو الشاشة مالهاش أقسام خارجية،
@@ -268,21 +261,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
       const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
       if (tallest > 0) {
         cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
-      }
-      if (typeof window !== "undefined") {
-        (window as unknown as { __poster?: unknown }).__poster = {
-          mode: "blockCards",
-          cards: cards.map((card) => ({ o: card.offset, h: card.height })),
-          captures: info.map((item) => ({
-            total: Math.round(item.total),
-            viewport: Math.round(item.viewport),
-            breaks: (item.capture.breaks ?? []).slice(0, 12),
-            inner: (item.capture.innerBreaks ?? []).slice(0, 40),
-            contentBottom: item.capture.contentBottom ?? 0,
-            skip: item.capture.skipTop ?? 0,
-            logicalHeight: item.capture.logicalHeight ?? 0,
-          })),
-        };
       }
     } else {
       // تلقائي: كل بلوك (قسم صغير) بيبقى كارت لوحده. القطع عند حدود البلوكات
@@ -430,6 +408,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
   useEffect(() => {
     if (!data || Platform.OS !== "web") return;
+    if (data.sections && data.sections.length) return;
     const cards = planRef.current;
     if (!cards.length) return;
     let cancelled = false;
@@ -497,6 +476,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
     [columns, panels],
   );
 
+  // وضع الداتا: البوستر مرسوم من أقسام، مش سكرين شوت — مفيش تصوير ولا قص.
+  const sectionsMode = Boolean(data?.sections && data.sections.length);
+
   const capturePoster = useCallback(async () => {
     if (!posterSize.width || !posterSize.height) return;
     try {
@@ -517,6 +499,10 @@ export default function SharePosterModal({ data, onClose }: Props) {
   // لما البوستر يترسم بمقاسه الكامل، بنصوّره بعد ما المقاس يهدى.
   useEffect(() => {
     if (!data || posterUri || !posterSize.height) return;
+    if (data.sections && data.sections.length) {
+      void capturePoster();
+      return;
+    }
     const timer = setTimeout(() => {
       void capturePoster();
     }, 600);
@@ -730,6 +716,53 @@ export default function SharePosterModal({ data, onClose }: Props) {
               </Text>
             )}
 
+            {sectionsMode ? (
+              <View style={styles.grid}>
+                {data.sections?.map((section: PosterSection, sectionIndex: number) => (
+                  <View
+                    key={`sec-${sectionIndex}`}
+                    style={[styles.sectionCard, { width: PANEL_WIDTH }]}
+                  >
+                    <View style={styles.sectionHead}>
+                      <Text style={styles.sectionTitle}>{section.title}</Text>
+                      {section.meta ? (
+                        <Text style={styles.sectionMeta}>{section.meta}</Text>
+                      ) : null}
+                    </View>
+                    {section.rows.map((row, rowIndex) => (
+                      <View key={`row-${rowIndex}`} style={styles.sectionRow}>
+                        <View style={styles.sectionRowTop}>
+                          <Text style={styles.sectionRowLabel} numberOfLines={2}>
+                            {row.label}
+                          </Text>
+                          {row.value ? (
+                            <Text
+                              style={[
+                                styles.sectionRowValue,
+                                row.tone === "up"
+                                  ? { color: theme.successBright }
+                                  : row.tone === "down"
+                                    ? { color: theme.dangerDeep }
+                                    : row.tone === "new"
+                                      ? { color: theme.primary }
+                                      : null,
+                              ]}
+                            >
+                              {row.value}
+                            </Text>
+                          ) : null}
+                        </View>
+                        {row.note ? (
+                          <Text style={styles.sectionRowNote} numberOfLines={2}>
+                            {row.note}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            ) : (
             <View style={styles.grid}>
               {columns.map((column, columnIndex) => {
                 const columnHeight =
@@ -820,6 +853,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 );
               })}
             </View>
+            )}
           </View>
         </View>
       ) : null}
@@ -1069,6 +1103,69 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
     posterSubtitle: {
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.label,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sectionCard: {
+      backgroundColor: theme.surface,
+      borderRadius: RADIUS.lg,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      gap: 6,
+    },
+    sectionHead: {
+      alignItems: "flex-end",
+      gap: 2,
+      paddingBottom: 6,
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.goldHairline,
+    },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      color: theme.text,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sectionMeta: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9.5,
+      color: theme.textSecondary,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sectionRow: {
+      borderBottomWidth: BORDER.hairline,
+      borderBottomColor: theme.goldHairline,
+      paddingBottom: 5,
+      gap: 2,
+    },
+    sectionRowTop: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 6,
+    },
+    sectionRowLabel: {
+      flexShrink: 1,
+      fontFamily: APP_FONT.semibold,
+      fontSize: 10.5,
+      color: theme.text,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    sectionRowValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 10.5,
+      color: theme.primary,
+      textAlign: "left",
+    },
+    sectionRowNote: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 9,
       color: theme.textSecondary,
       textAlign: "right",
       writingDirection: "rtl",

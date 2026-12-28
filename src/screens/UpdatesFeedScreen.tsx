@@ -42,8 +42,11 @@ import {
   attachSeasonHeroes,
   changeCountLabel,
   heroCountLabel,
+  skillCountLabel,
+  skillRoleLabel,
   totalChanges,
 } from "../lib/patchNotes";
+import type { PosterSection } from "../share/types";
 import { formatDate } from "../lib/format";
 import { prefetchHeroDetails } from "../store/slices/heroesSlice";
 
@@ -992,53 +995,6 @@ export default function UpdatesFeedScreen() {
   const { seasons } = usePatchNotes();
   // مشاركة شاشة التحديثات كبوستر: بنفتح القايمة كلها وقت التصوير عشان
   // الـFlatList مايقصّرش المحتوى على العناصر المرسومة.
-  // قياس البلوكات: طارق عايز كل كارت بلوك كامل من أوله لآخره، فبنقيس
-  // كارت الموسم وكل عنصر في اللستة ونحسب مواضعهم من أول المحتوى.
-  const headerHeightRef = useRef(0);
-  const seasonBlockRef = useRef<{ y: number; height: number } | null>(null);
-  const itemHeightsRef = useRef<Array<{ id: string; height: number }>>([]);
-  const getBlockRects = useCallback(() => {
-    const blocks: Array<{ offset: number; height: number }> = [];
-    const seasonBlock = seasonBlockRef.current;
-    if (seasonBlock && seasonBlock.height > 0) {
-      blocks.push({
-        offset: SCREEN_TOP_GAP + seasonBlock.y,
-        height: seasonBlock.height,
-      });
-    }
-    let y = SCREEN_TOP_GAP + headerHeightRef.current + SPACING.md;
-    itemHeightsRef.current.forEach((entry) => {
-      if (entry.height > 0) blocks.push({ offset: y, height: entry.height });
-      y += entry.height + SPACING.md;
-    });
-    if (typeof window !== "undefined") {
-      (window as unknown as { __blocks?: unknown }).__blocks = {
-        blocks,
-        header: headerHeightRef.current,
-        season: seasonBlockRef.current,
-        items: itemHeightsRef.current.length,
-      };
-    }
-    return blocks;
-  }, []);
-
-  const share = useSharePoster({
-    title: "تحديثات الموسم",
-    subtitle: "آخر تحديثات الموسم",
-    tagline: "تابع تحديثات هوك هاب من التطبيق",
-    // هيدر أصغر من القاعدة: عنوان «تحديثات الموسم» كان بيطغى على كروت
-    // الشاشة، وسطر تعريفي قصير في سطر واحد بدل الطويل (مراجعة ٢٨ ديسمبر).
-    headerScale: 1.5,
-    intro: "",
-    // طارق: الجملة الطويلة فوق الكروت تتشال — الكروت بتحكي لوحدها.
-    hideCta: true,
-    // ٣ كروت: بوستر عرضي زي باقي البوسترات (الاختيار التلقائي كان بيوقع على
-    // كارتين طوال فالبوستر يطلع طولي).
-    cardTarget: 3,
-    // كل كارت بلوك كامل من أوله لآخره — مفيش قص جوه أي عنصر.
-    blockCards: true,
-    getBlockRects,
-  });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
   // القايمة الخفيفة فيها الاسم بس من غير مهارات، وأيقونة المهارة بتيجي من
@@ -1055,6 +1011,89 @@ export default function UpdatesFeedScreen() {
     const enriched = heroes.map((hero) => heroDetails[String(hero.id)] ?? hero);
     return seasons.map((season) => attachSeasonHeroes(season, enriched));
   }, [seasons, heroes, heroDetails]);
+
+  // بوستر شاشة التحديثات بقى مرسوم من الداتا (قرار طارق ٢٨ ديسمبر): ٣ كروت
+  // كاملة من غير أي قص، كل كارت عنوان وصفوف بأرقام الموسم.
+  const posterSections = useMemo<PosterSection[]>(() => {
+    const season = seasonCards[0];
+    if (!season) return [];
+    const heroes = season.heroes ?? [];
+    const changes = totalChanges(season);
+    const published = season.publishedAt ? new Date(season.publishedAt) : null;
+    const dateText =
+      published && !Number.isNaN(published.getTime()) ? formatDate(published) : "";
+    const heroChangeCount = (hero: (typeof heroes)[number]) =>
+      hero.skills.reduce((sum, skill) => sum + skill.changes.length, 0) + hero.general.length;
+    const sections: PosterSection[] = [
+      {
+        title: `الموسم ${season.season ?? 17}`,
+        meta: season.seasonName || undefined,
+        rows: [
+          ...(dateText ? [{ label: "تاريخ التحديث", value: dateText }] : []),
+          { label: "أبطال اتغيروا", value: heroCountLabel(heroes.length) },
+          { label: "إجمالي التعديلات", value: changeCountLabel(changes) },
+          ...heroes.slice(0, 4).map((hero) => ({
+            label: hero.nameAr || hero.nameEn || "",
+            value: changeCountLabel(heroChangeCount(hero)),
+          })),
+        ],
+      },
+    ];
+    // كارت التعديلات: أول بطل عنده تغييرات على مهاراته، بأرقام قبل/بعد.
+    const detailed = heroes.find((hero) => hero.skills.some((skill) => skill.changes.length));
+    if (detailed) {
+      const rows: PosterSection["rows"] = [];
+      detailed.skills.forEach((skill, index) => {
+        skill.changes.slice(0, 2).forEach((change) => {
+          rows.push({
+            label: `${skillRoleLabel(skill, index)} · ${change.field}`,
+            value:
+              change.before && change.after ? `${change.before} → ${change.after}` : change.after,
+            tone: change.kind === "buff" ? "up" : change.kind === "nerf" ? "down" : "flat",
+            note: change.note ? change.note.slice(0, 90) : undefined,
+          });
+        });
+      });
+      detailed.general.slice(0, 2).forEach((change) => {
+        rows.push({
+          label: change.field,
+          value:
+            change.before && change.after ? `${change.before} → ${change.after}` : change.after,
+          tone: change.kind === "buff" ? "up" : change.kind === "nerf" ? "down" : "flat",
+        });
+      });
+      sections.push({
+        title: detailed.nameAr || detailed.nameEn || "تعديلات الأرقام",
+        meta: "أرقام قبل وبعد التعديل",
+        rows: rows.slice(0, 7),
+      });
+    }
+    // كارت الأبطال: كل بطل وعدد مهاراته وتعديلاته.
+    sections.push({
+      title: "تعديلات الأبطال",
+      meta: `${heroCountLabel(heroes.length)} في الموسم`,
+      rows: heroes.slice(0, 7).map((hero) => ({
+        label: hero.nameAr || hero.nameEn || "",
+        value: skillCountLabel(hero.skills.length),
+        note: changeCountLabel(heroChangeCount(hero)) || undefined,
+      })),
+    });
+    return sections;
+  }, [seasonCards]);
+
+  const share = useSharePoster({
+    title: "تحديثات الموسم",
+    subtitle: "آخر تحديثات الموسم",
+    tagline: "تابع تحديثات هوك هاب من التطبيق",
+    // هيدر أصغر من القاعدة: عنوان «تحديثات الموسم» كان بيطغى على كروت
+    // الشاشة، وسطر تعريفي قصير في سطر واحد بدل الطويل (مراجعة ٢٨ ديسمبر).
+    headerScale: 1.5,
+    intro: "",
+    // طارق: الجملة الطويلة فوق الكروت تتشال — الكروت بتحكي لوحدها.
+    hideCta: true,
+    sections: posterSections,
+  });
+
   const lastSync = typeof feedState?.lastSync === "string" ? feedState.lastSync : null;
   // كان "loading" أو "idle" بس — يعني الفشل كان بيظهر كأنه «لا توجد تحديثات».
   const status =
@@ -1094,27 +1133,13 @@ export default function UpdatesFeedScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: HokFeedItem }) => (
-      <View
-        onLayout={(event) => {
-          const height = event.nativeEvent.layout.height;
-          const list = itemHeightsRef.current;
-          const found = list.find((entry) => entry.id === item.id);
-          if (found) found.height = height;
-          else list.push({ id: item.id, height });
-        }}
-      >
-        <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
-      </View>
+      <MemoizedFeedItemCard item={item} heroes={heroes} styles={styles} />
     ),
     [heroes, styles],
   );
   const listHeader = useMemo(
     () => (
-      <View
-        onLayout={(event) => {
-          headerHeightRef.current = event.nativeEvent.layout.height;
-        }}
-      >
+      <View>
         {latestUpdate ? (
           <View style={styles.appUpdateCard}>
             <View style={styles.appUpdateHead}>
@@ -1158,16 +1183,6 @@ export default function UpdatesFeedScreen() {
             <View
               key={`season-card-${season.season ?? index}`}
               style={styles.seasonCard}
-              onLayout={
-                index === 0
-                  ? (event) => {
-                      seasonBlockRef.current = {
-                        y: event.nativeEvent.layout.y,
-                        height: event.nativeEvent.layout.height,
-                      };
-                    }
-                  : undefined
-              }
             >
               <Pressable
                 accessibilityRole="button"
