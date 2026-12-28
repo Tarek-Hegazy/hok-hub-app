@@ -27,7 +27,7 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT, TYPE } from "../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../theme/layout";
-import { PosterSection, SharePosterData } from "./types";
+import { SharePosterData } from "./types";
 import { captureView, shareImage } from "./capture";
 
 /**
@@ -38,7 +38,7 @@ import { captureView, shareImage } from "./capture";
  */
 /** عرض الكارت الواحد في البوستر (dp) — كل الكروت بنفس المقاس. */
 const PANEL_WIDTH = 259;
-const POSTER_PAD = 26;
+const POSTER_PAD = 16;
 const GRID_GAP = 10;
 
 /**
@@ -50,7 +50,7 @@ async function cropCard(
   uri: string,
   offset: number,
   height: number,
-  pixelsPerDp: number,
+  total: number,
 ): Promise<string | null> {
   if (Platform.OS !== "web") return null;
   try {
@@ -59,8 +59,8 @@ async function cropCard(
     await image.decode();
     const sourceHeight = image.naturalHeight;
     const sourceWidth = image.naturalWidth;
-    if (!sourceHeight || !sourceWidth || pixelsPerDp <= 0) return null;
-    const ratio = pixelsPerDp;
+    if (!sourceHeight || !sourceWidth || total <= 0) return null;
+    const ratio = sourceHeight / total;
     const sy = Math.max(0, Math.round(offset * ratio));
     const sh = Math.max(1, Math.min(Math.round(height * ratio), sourceHeight - sy));
     const canvas = document.createElement("canvas");
@@ -146,166 +146,23 @@ export default function SharePosterModal({ data, onClose }: Props) {
     const fallbackViewport = data.viewportHeight > 0 ? data.viewportHeight : 844;
     const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     const info = captures.map((capture) => {
-      // بكسل لكل dp من العرض (مش الطول): عرض الكابشر (بكسل) على عرض المحتوى
-      // (dp). الطول مش مقياس صالح لأن ارتفاع النود المنطقي بيساوي ارتفاع
-      // المحتوى المرسوم + بادنج، فكان بيطلّع قص مزحوط لكارت في نص الشاشة.
-      const pixelsPerDp =
-        capture.width > 0 && contentWidth > 0 ? capture.width / contentWidth : 0;
-      const logicalWidth = contentWidth;
       // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout.
       const total =
-        pixelsPerDp > 0
-          ? capture.logicalHeight
-          : capture.width > 0
-            ? (capture.height * contentWidth) / capture.width
-            : capture.logicalHeight || fallbackViewport;
+        capture.width > 0
+          ? (capture.height * contentWidth) / capture.width
+          : capture.logicalHeight || fallbackViewport;
       const viewport =
         capture.viewportHeight && capture.viewportHeight > 0
           ? capture.viewportHeight
           : fallbackViewport;
-      return { capture, total, viewport, pixelsPerDp, logicalWidth };
+      return { capture, total, viewport };
     });
 
-    type Card = { captureIndex: number; offset: number; height: number; fillHeight?: number };
+    type Card = { captureIndex: number; offset: number; height: number };
     let cards: Card[] = [];
     if (data.cards && data.cards.length) {
       // الشاشة حدّدت الكروت بنفسها (البطل: ٥ أقسام محددة).
       cards = data.cards;
-    } else if (data?.blockRects && data.blockRects.length) {
-      // الشاشة قاست البلوكات بنفسها: كل كارت = بلوك كامل، مفيش أي قص.
-      const wanted =
-        data.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : data.blockRects.length;
-      const blocks: Array<{ offset: number; height: number }> = data.blockRects
-        .filter((block) => block.height >= 140)
-        .slice(0, wanted)
-        .map((block) => ({
-          offset: Math.max(0, Math.round(block.offset)),
-          height: Math.round(block.height),
-        }));
-      // لو الشاشة عرفت أقل من عدد الكروت المطلوب، بنقسّم أكبر بلوك من الداخل
-      // عند حدود عناصر حقيقية (مش في نص عنصر) لحد ما نوصل للعدد.
-      const captureInfo = info[0];
-      const innerCandidates = captureInfo
-        ? Array.from(
-            new Set([
-              ...(captureInfo.capture.breaks ?? []),
-              ...(captureInfo.capture.innerBreaks ?? []),
-            ]),
-          )
-            .map((value) => Math.round(value) - (captureInfo.capture.skipTop ?? 0))
-            .filter((value) => value > 0)
-            .sort((a, b) => a - b)
-        : [];
-      if (blocks.length === 1 && wanted > 1) {
-        // بلوك واحد كبير: بنقسّمه لأجزاء متساوية والقطع عند أقرب حد عنصر
-        // حقيقي، فالأجزاء تطلع بنفس الطول تقريبًا ومفيش عنصر بيتقطع.
-        const block = blocks[0];
-        // آخر حد عنصر حقيقي: تحته فراغ (البادنج بتاع الكارت) — مش محتوى،
-        // فبنقص البلوك عنده عشان مايطلعش كارت فاضي في البوستر.
-        const lastInner = innerCandidates.length
-          ? innerCandidates[innerCandidates.length - 1]
-          : 0;
-        const contentEnd =
-          lastInner > block.offset + 200
-            ? Math.min(block.offset + block.height, lastInner + 60)
-            : block.offset + block.height;
-        const usable = contentEnd - block.offset;
-        const targets: number[] = [];
-        for (let index = 1; index < wanted; index += 1) {
-          targets.push(block.offset + (usable * index) / wanted);
-        }
-        const cuts: number[] = [];
-        targets.forEach((target) => {
-          let cut = -1;
-          let bestDiff = Number.POSITIVE_INFINITY;
-          innerCandidates.forEach((value) => {
-            if (value <= block.offset + 100 || value >= contentEnd - 100) return;
-            if (cuts.includes(value)) return;
-            const diff = Math.abs(value - target);
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              cut = value;
-            }
-          });
-          if (cut >= 0) cuts.push(cut);
-        });
-        cuts.sort((a, b) => a - b);
-        const edges = [block.offset, ...cuts, contentEnd];
-        blocks.length = 0;
-        edges.slice(0, -1).forEach((top, index) => {
-          const height = edges[index + 1] - top;
-          if (height >= 140) blocks.push({ offset: top, height });
-        });
-      }
-      blocks.forEach((block) => cards.push({ captureIndex: 0, ...block }));
-      const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
-      if (tallest > 0) {
-        cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
-      }
-    } else if (data?.blockCards) {
-      // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
-      // أوله لآخره، مفيش قص جوه أي عنصر. لو الشاشة مالهاش أقسام خارجية،
-      // بنقسّم العناصر نفسها لمجموعات متساوية والقطع بيقع بين عنصرين.
-      info.forEach((item, captureIndex) => {
-        const skip = Math.min(
-          Math.max(0, Math.round(item.capture.skipTop ?? 0)),
-          Math.max(0, item.total - 1),
-        );
-        const contentBottom = item.capture.contentBottom ?? 0;
-        const total =
-          contentBottom > 0
-            ? Math.max(120, Math.round(Math.min(item.total, contentBottom - skip + 4)))
-            : Math.max(120, Math.round(item.total - skip));
-        const wanted =
-          data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : 3;
-        const normalize = (values: number[] | undefined) =>
-          Array.from(
-            new Set(
-              (values ?? [])
-                .map((value) => Math.round(value) - skip)
-                .filter((value) => value > 60 && value < total - 60),
-            ),
-          ).sort((a, b) => a - b);
-        const outer = normalize(item.capture.breaks);
-        let cuts: number[];
-        if (outer.length >= wanted - 1) {
-          cuts = outer.slice(0, wanted - 1);
-        } else {
-          // مفيش أقسام واضحة: بنقسم عند حدود العناصر نفسها (أقرب حد للهدف).
-          const items = normalize(item.capture.innerBreaks);
-          const points = [0, ...items, total];
-          cuts = [];
-          for (let index = 1; index < wanted; index += 1) {
-            const target = (total * index) / wanted;
-            let best = -1;
-            let bestDiff = Number.POSITIVE_INFINITY;
-            points.forEach((value) => {
-              if (value <= 60 || value >= total - 60 || cuts.includes(value)) return;
-              const diff = Math.abs(value - target);
-              if (diff < bestDiff) {
-                bestDiff = diff;
-                best = value;
-              }
-            });
-            if (best >= 0) cuts.push(best);
-          }
-          cuts.sort((a, b) => a - b);
-        }
-        const edges = [0, ...cuts, total];
-        const blockCap = Math.round(item.viewport * 2);
-        edges.slice(0, -1).forEach((top, index) => {
-          const next = edges[index + 1];
-          const height = next - top;
-          // بلوك أطول من سكرينين بنسيبه بدل ما نقصّه.
-          if (height < 140 || height > blockCap) return;
-          cards.push({ captureIndex, offset: top + skip, height });
-        });
-      });
-      // توحيد الطول: كل الكروت تاخد أطول بلوك، والصورة تتمدد شوية (مسموح).
-      const tallest = cards.reduce((max, card) => Math.max(max, card.height), 0);
-      if (tallest > 0) {
-        cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
-      }
     } else {
       // تلقائي: كل بلوك (قسم صغير) بيبقى كارت لوحده. القطع عند حدود البلوكات
       // اللي الكابتشر قاسها، فمفيش صف بيتقطع في نصه، والبוסטر بيطلع عريض من
@@ -325,11 +182,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const total = Math.max(120, Math.round(usable));
         // حدود الأقسام الخارجية لو موجودة؛ ولو الشاشة مالهاش أقسام خارجية
         // (قوايم زي التيير ليست والأركانا) بنستخدم حدود البلوكات الأدق.
-        // كل حدود البلوكات (أقسام + بلوكات داخلية) مرشحة للقطع، عشان أقرب
-        // حد للهدف يبقى قريب جدًا والكروت تطلع متساوية من غير قص جوه عنصر.
-        const cutSource = Array.from(
-          new Set([...(item.capture.breaks ?? []), ...(item.capture.innerBreaks ?? [])]),
-        );
+        const sectionCuts = item.capture.breaks ?? [];
+        const cutSource = sectionCuts.length ? sectionCuts : (item.capture.innerBreaks ?? []);
         const cuts = Array.from(
           new Set(
             cutSource
@@ -378,6 +232,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
             }
           }
         }
+        // حدود الكروت: كل كارت بيبدأ وينتهي عند حد قسم كامل، والتوزيع بيقلّل
+        // الفرق بين أطوال الكروت (التجميع الجشع كان بيسيب كارت طويل وكارت شريط).
         const sizes = partitionSections(
           segments.map((segment) => segment.height),
           groupCount,
@@ -406,9 +262,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
       ...card,
       height: Math.min(Math.round(card.height), maxCard),
     }));
+    const imageScale = PANEL_WIDTH / contentWidth;
     return planRef.current.map((card, index) => {
       const item = info[card.captureIndex] ?? info[0];
-      const imageScale = PANEL_WIDTH / (item.logicalWidth > 0 ? item.logicalWidth : contentWidth);
       const key = `card-${index}`;
       const croppedUri = cropped[key];
       return {
@@ -419,12 +275,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
         logicalHeight: croppedUri ? card.height : item.total,
         offset: croppedUri ? 0 : card.offset,
         panelWidth: PANEL_WIDTH,
-        // في وضع البلوكات الكاملة الطول الموحّد بيجي من fillHeight، والصورة
-        // بتتمدد على طول الخلية (مفيش قص، وفرق التمدد بسيط).
-        cellHeight: (card.fillHeight ?? card.height) * imageScale,
-        fill: card.fillHeight ? card.fillHeight * imageScale : 0,
+        cellHeight: card.height * imageScale,
         imageScale,
-        pixelsPerDp: item.pixelsPerDp > 0 ? item.pixelsPerDp : 0,
       };
     });
   }, [data, cropped]);
@@ -442,9 +294,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const card = cards[index];
         const capture = data.captures[card.captureIndex];
         if (!capture) continue;
-        const pixelsPerDp =
-          capture.width > 0 && contentWidth > 0 ? capture.width / contentWidth : 0;
-        const uri = await cropCard(capture.uri, card.offset, card.height, pixelsPerDp);
+        const total =
+          capture.width > 0
+            ? (capture.height * contentWidth) / capture.width
+            : capture.logicalHeight;
+        const uri = await cropCard(capture.uri, card.offset, card.height, total);
         if (uri) entries[`card-${index}`] = uri;
       }
       if (!cancelled) setCropped(entries);
@@ -499,9 +353,6 @@ export default function SharePosterModal({ data, onClose }: Props) {
     [columns, panels],
   );
 
-  // وضع الداتا: البوستر مرسوم من أقسام، مش سكرين شوت — مفيش تصوير ولا قص.
-  const sectionsMode = Boolean(data?.sections && data.sections.length);
-
   const capturePoster = useCallback(async () => {
     if (!posterSize.width || !posterSize.height) return;
     try {
@@ -522,13 +373,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   // لما البوستر يترسم بمقاسه الكامل، بنصوّره بعد ما المقاس يهدى.
   useEffect(() => {
     if (!data || posterUri || !posterSize.height) return;
-    if (data.sections && data.sections.length) {
-      void capturePoster();
-      return;
-    }
     const timer = setTimeout(() => {
       void capturePoster();
-    }, 600);
+    }, data.sections && data.sections.length ? 200 : 600);
     return () => clearTimeout(timer);
   }, [data, posterUri, posterSize.height, capturePoster]);
 
@@ -560,10 +407,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
-  // عدد الأعمدة: كروت السكرين شوت، أو أقسام البوستر المرسوم من الداتا.
-  const columnCount = sectionsMode
-    ? (data?.sections?.length ?? 0)
-    : columns.length;
+  // وضع الداتا: البوستر مرسوم من أقسام، مش سكرين شوت — مفيش تصوير ولا قص.
+  const sectionsMode = Boolean(data?.sections && data.sections.length);
+  const columnCount = sectionsMode ? (data?.sections?.length ?? 0) : columns.length;
   const posterWidth =
     columnCount * PANEL_WIDTH + POSTER_PAD * 2 + GRID_GAP * Math.max(0, columnCount - 1);
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
@@ -737,15 +583,13 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}
-            {data.hideCta ? null : (
-              <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
-                فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
-              </Text>
-            )}
+            <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
+              فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
+            </Text>
 
             {sectionsMode ? (
               <View style={[styles.grid, { alignItems: "stretch" }]}>
-                {data.sections?.map((section: PosterSection, sectionIndex: number) => (
+                {data.sections?.map((section, sectionIndex) => (
                   <View
                     key={`sec-${sectionIndex}`}
                     style={[styles.sectionCard, { width: PANEL_WIDTH, flexGrow: 1 }]}
@@ -758,33 +602,33 @@ export default function SharePosterModal({ data, onClose }: Props) {
                     </View>
                     <View style={styles.sectionRows}>
                       {section.rows.map((row, rowIndex) => (
-                      <View key={`row-${rowIndex}`} style={styles.sectionRow}>
-                        <View style={styles.sectionRowTop}>
-                          <Text style={styles.sectionRowLabel} numberOfLines={2}>
-                            {row.label}
-                          </Text>
-                          {row.value ? (
-                            <Text
-                              style={[
-                                styles.sectionRowValue,
-                                row.tone === "up"
-                                  ? { color: theme.successBright }
-                                  : row.tone === "down"
-                                    ? { color: theme.dangerDeep }
-                                    : row.tone === "new"
-                                      ? { color: theme.primary }
-                                      : null,
-                              ]}
-                            >
-                              {row.value}
+                        <View key={`row-${rowIndex}`} style={styles.sectionRow}>
+                          <View style={styles.sectionRowTop}>
+                            <Text style={styles.sectionRowLabel} numberOfLines={2}>
+                              {row.label}
+                            </Text>
+                            {row.value ? (
+                              <Text
+                                style={[
+                                  styles.sectionRowValue,
+                                  row.tone === "up"
+                                    ? { color: theme.successBright }
+                                    : row.tone === "down"
+                                      ? { color: theme.dangerDeep }
+                                      : row.tone === "new"
+                                        ? { color: theme.primary }
+                                        : null,
+                                ]}
+                              >
+                                {row.value}
+                              </Text>
+                            ) : null}
+                          </View>
+                          {row.note ? (
+                            <Text style={styles.sectionRowNote} numberOfLines={2}>
+                              {row.note}
                             </Text>
                           ) : null}
-                        </View>
-                        {row.note ? (
-                          <Text style={styles.sectionRowNote} numberOfLines={2}>
-                            {row.note}
-                          </Text>
-                        ) : null}
                         </View>
                       ))}
                     </View>
@@ -820,8 +664,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
                             source={{ uri: panel.uri }}
                             style={{
                               width: panel.panelWidth,
-                              height: panel.fill > 0 ? panel.fill : panel.logicalHeight * scale,
-                              marginTop: panel.fill > 0 ? 0 : -panel.offset * scale,
+                              height: panel.logicalHeight * scale,
+                              marginTop: -panel.offset * scale,
                             }}
                             resizeMode="stretch"
                           />
