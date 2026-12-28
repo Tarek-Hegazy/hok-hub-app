@@ -89,18 +89,10 @@ export default function AdminDashboardScreen() {
           ) : null}
           {accountType === "ADMIN" ? (
             <AdminCard
-              title="بيانات اللعبة"
-              subtitle="سحب الأبطال والموسم من المصدر الرسمي"
+              title="داتا التطبيق"
+              subtitle="فحص وسحب: الأبطال + المعدات + الأركانا + التعويذات"
               icon="cloud-download-outline"
               onPress={() => navigation.navigate("AdminDataSync")}
-            />
-          ) : null}
-          {accountType === "ADMIN" ? (
-            <AdminCard
-              title="المعدات والأركانا والتعويذات"
-              subtitle="فحص وسحب من كتالوج اللعبة"
-              icon="albums-outline"
-              onPress={() => navigation.navigate("AdminGameData")}
             />
           ) : null}
           {show("stats.view") ? (

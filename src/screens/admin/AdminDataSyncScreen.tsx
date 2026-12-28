@@ -522,7 +522,7 @@ export default function AdminDataSyncScreen() {
               ) : (
                 <Ionicons name="search-outline" size={18} color={theme.primary} />
               )}
-              <Text style={styles.buttonSecondaryText}>فحص شامل (أبطال + بيانات)</Text>
+              <Text style={styles.buttonSecondaryText}>فحص داتا التطبيق</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -536,7 +536,7 @@ export default function AdminDataSyncScreen() {
               ) : (
                 <Ionicons name="cloud-download-outline" size={18} color={theme.background} />
               )}
-              <Text style={styles.buttonText}>سحب إجباري الآن</Text>
+              <Text style={styles.buttonText}>سحب داتا التطبيق</Text>
             </TouchableOpacity>
             {!hasChanges ? (
               <Text style={styles.notice}>
