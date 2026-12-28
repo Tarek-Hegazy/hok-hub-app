@@ -102,15 +102,12 @@ export default function SharePosterModal({ data, onClose }: Props) {
     const fallbackViewport = data.viewportHeight > 0 ? data.viewportHeight : 844;
     const contentWidth = data.viewportWidth > 0 ? data.viewportWidth : 390;
     const info = captures.map((capture) => {
-      // بكسل لكل dp: من ارتفاع الكابشر (بكسل) على ارتفاعه المنطقي. كل كابشر
-      // بيسجّل عرض النود بتاعه، فمقياس الكارت لازم يتحسب لكل كابشر لوحده —
-      // المقياس الموحّد كان بيكبّر الكارت اللي عرضه أضيق (~١.٣x) ويقطعه.
+      // بكسل لكل dp من العرض (مش الطول): عرض الكابشر (بكسل) على عرض المحتوى
+      // (dp). الطول مش مقياس صالح لأن ارتفاع النود المنطقي بيساوي ارتفاع
+      // المحتوى المرسوم + بادنج، فكان بيطلّع قص مزحوط لكارت في نص الشاشة.
       const pixelsPerDp =
-        capture.logicalHeight > 0 && capture.height > 0
-          ? capture.height / capture.logicalHeight
-          : 0;
-      const logicalWidth =
-        pixelsPerDp > 0 && capture.width > 0 ? capture.width / pixelsPerDp : contentWidth;
+        capture.width > 0 && contentWidth > 0 ? capture.width / contentWidth : 0;
+      const logicalWidth = contentWidth;
       // ارتفاع المحتوى من الصورة نفسها (بكسل ÷ المقياس) — أدق من onLayout.
       const total =
         pixelsPerDp > 0
@@ -444,11 +441,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const capture = data.captures[card.captureIndex];
         if (!capture) continue;
         const pixelsPerDp =
-          capture.logicalHeight > 0 && capture.height > 0
-            ? capture.height / capture.logicalHeight
-            : capture.width > 0
-              ? capture.width / contentWidth
-              : 0;
+          capture.width > 0 && contentWidth > 0 ? capture.width / contentWidth : 0;
         const uri = await cropCard(capture.uri, card.offset, card.height, pixelsPerDp);
         if (uri) entries[`card-${index}`] = uri;
       }
