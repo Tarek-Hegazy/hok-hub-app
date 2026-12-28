@@ -80,7 +80,7 @@ import { fontsAreEmbedded } from "./src/theme/embeddedFonts";
 if (Platform.OS !== "web") {
   void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 }
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { store, persistor, AppDispatch, RootState } from "./src/store/store";
 import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
@@ -126,6 +126,14 @@ const SPLASH_MIN_HOLD_MS = 2000;
  * تحميله في الخلفية (والرول بيتحدّث أول ما يوصل).
  */
 const AUTH_DECISION_FALLBACK_MS = 1200;
+
+/**
+ * أقصى مدة يقدر الغطا يفضل شايلها بعد الجاهزية (مللي).
+ *
+ * محسوبة من لحظة `ready` مش من أول تركيب التطبيق: قبل كده كانت ٢٥٠٠ من أول
+ * التركيب، فلو الجاهزية اتأخرت شوية كان الغطا بيتشال قبل ما الوجهة ترسم.
+ */
+const SPLASH_COVER_MAX_MS = 4000;
 
 import { fetchActiveEvents } from "./src/store/slices/eventsSlice";
 import { fetchHokFeed } from "./src/store/slices/hokFeedSlice";
@@ -295,7 +303,7 @@ export default function App() {
  * يقدر التطبيق يعلّق فيها على شاشة فاضية للأبد (ده كان بيحصله ويحتاج ريستارت).
  */
 function AppShell() {
-  const { themeReady } = useTheme();
+  const { themeReady, theme } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
 
   // أول رسم فعلي للشل: لو الفتحة وقفت قبل كده يبان إن المشكلة قبل الرسم
@@ -476,28 +484,46 @@ function AppShell() {
     };
   }, [ready]);
 
-  // شاشة الافتتاح بتفضل مغطية بعد الجاهزية لحد ما وجهة الإشعار تترسم:
-  // من غير كده التطبيق كان بيرسم الهوم فريم أو اتنين وبعدها يتنقل.
-  const [splashCovering, setSplashCovering] = useState(true);
-  useEffect(() => onInitialNavigationSettled(() => setSplashCovering(false)), []);
+  // ⬇️ شاشة افتتاح واحدة متواصلة.
+  //
+  // قبل كده كان فيه `return <StartupSplash/>` مبكر للجاهزية، وبعده نفس
+  // المكوّن بيتركّب تاني جوه overlay — مكانين مختلفين في الشجرة، يعني React
+  // بيعمل unmount لواحد وmount للتاني في نفس اللحظة: اللوجو بيتعاد تركيبه
+  // والنص بيعمل فيد من الأول، وعلى الجهاز بيبان كأن اللودر اختفى ورجع.
+  // دلوقتي الشجرة ثابتة: StartupSplash في نفس المكان من أول فتحة لحد الهوم،
+  // والغطا بيتشال لما الوجهة النهائية ترسم — مش لما التنقل يبقى «جاهز» بس.
+  const [navSettled, setNavSettled] = useState(false);
+  useEffect(() => onInitialNavigationSettled(() => setNavSettled(true)), []);
+  // الوجهة مش نهائية طول ما فيه جلسة وصفّها لسه ماوصلش: الراوتر في الحالة دي
+  // بيعرض شاشة الافتتاح بتاعته (راوت Splash)، فلو شيلنا الغطا بدري بتظهر
+  // شاشة تحميل تانية بعد الأولى.
+  const destinationReady = !session?.user || Boolean(profile);
+  // سقف أمان محسوب من الجاهزية: لو التنقل أو البروفايل اتأخر، الغطا مايفضلش
+  // قافل التطبيق للأبد.
+  const [coverExpired, setCoverExpired] = useState(false);
   useEffect(() => {
-    // سقف أمان: لو التنقل الأول اتأخر لأي سبب، الشاشة ماتفضلش مغطية.
-    const timer = setTimeout(() => setSplashCovering(false), 2500);
+    if (!ready) return;
+    const timer = setTimeout(() => setCoverExpired(true), SPLASH_COVER_MAX_MS);
     return () => clearTimeout(timer);
-  }, []);
-
-  if (!ready) return <StartupSplash />;
+  }, [ready]);
+  const splashCovering = !coverExpired && (!navSettled || !destinationReady);
 
   return (
-    <SafeAreaProvider>
-      {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
-      <HeroPrefetch />
-      <ImageConfirmProvider>
-        <AppContent />
-      </ImageConfirmProvider>
-      <UpdatePill />
-      {splashCovering ? (
-        <View style={StyleSheet.absoluteFill}>
+    // initialMetrics: من غيرها الـSafeAreaProvider بيرسم فريم فاضي لحد ما
+    // يقيس الحواف، والفريم ده بيبان فراغ بين اللودر والمحتوى.
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      {ready ? (
+        <>
+          {/* تحميل تفاصيل الأبطال في الخلفية (مالوش واجهة). */}
+          <HeroPrefetch />
+          <ImageConfirmProvider>
+            <AppContent />
+          </ImageConfirmProvider>
+          <UpdatePill />
+        </>
+      ) : null}
+      {!ready || splashCovering ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]}>
           <StartupSplash />
         </View>
       ) : null}

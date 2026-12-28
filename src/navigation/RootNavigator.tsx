@@ -40,7 +40,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { clearLastRoute, consumeWarmReload, readLastRoute, saveLastRoute } from "../lib/lastRoute";
 import { FIRST_RUN_DONE_KEY } from "../components/shared/FirstRunPreload";
 import SplashScreen from "../screens/SplashScreen";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, InteractionManager } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { useThemedScreenLayout } from "../components/shared/ThemedScreenLayout";
 import { ThemeColors } from "../theme/theme";
@@ -422,8 +422,12 @@ export default function RootNavigator() {
         const tap = await consumePrimedTap();
         if (!cancelled && tap && session?.user?.id) await handleNotificationTap(tap);
       } finally {
-        // فريم واحد: الوجهة تترسم تحت شاشة الافتتاح قبل ما نشيلها.
-        requestAnimationFrame(() => markInitialNavigationSettled());
+        // الوجهة تترسم تحت شاشة الافتتاح قبل ما نشيلها: بنستنى التفاعلات
+        // (تركيب الشاشة الأولى وتحميل صورها) وبعدها فريمين — الفريم الواحد
+        // كان بيوصل قبل ما الهوم يتقفل، فبيبان فراغ بين اللودر والمحتوى.
+        InteractionManager.runAfterInteractions(() => {
+          requestAnimationFrame(() => requestAnimationFrame(() => markInitialNavigationSettled()));
+        });
       }
     })();
     return () => {
