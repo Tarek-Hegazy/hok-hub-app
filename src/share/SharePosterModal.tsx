@@ -132,8 +132,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
       cards = data.cards;
     } else if (data?.blockCards) {
       // وضع البلوكات الكاملة (طلب طارق ٢٨ ديسمبر): كل كارت = بلوك كامل من
-      // أول حد قسم للي بعده، من غير أي قص جوه العنصر. الطول الموحّد بيتظبط
-      // بعدين بتمديد بسيط للصورة.
+      // أوله لآخره، مفيش قص جوه أي عنصر. لو الشاشة مالهاش أقسام خارجية،
+      // بنقسّم العناصر نفسها لمجموعات متساوية والقطع بيقع بين عنصرين.
       info.forEach((item, captureIndex) => {
         const skip = Math.min(
           Math.max(0, Math.round(item.capture.skipTop ?? 0)),
@@ -144,26 +144,48 @@ export default function SharePosterModal({ data, onClose }: Props) {
           contentBottom > 0
             ? Math.max(120, Math.round(Math.min(item.total, contentBottom - skip + 4)))
             : Math.max(120, Math.round(item.total - skip));
-        const cuts = Array.from(
-          new Set(
-            (item.capture.breaks ?? [])
-              .map((value) => Math.round(value) - skip)
-              .filter((value) => value > 60 && value < total - 60),
-          ),
-        ).sort((a, b) => a - b);
+        const wanted =
+          data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : 3;
+        const normalize = (values: number[] | undefined) =>
+          Array.from(
+            new Set(
+              (values ?? [])
+                .map((value) => Math.round(value) - skip)
+                .filter((value) => value > 60 && value < total - 60),
+            ),
+          ).sort((a, b) => a - b);
+        const outer = normalize(item.capture.breaks);
+        let cuts: number[];
+        if (outer.length >= wanted - 1) {
+          cuts = outer.slice(0, wanted - 1);
+        } else {
+          // مفيش أقسام واضحة: بنقسم عند حدود العناصر نفسها (أقرب حد للهدف).
+          const items = normalize(item.capture.innerBreaks);
+          const points = [0, ...items, total];
+          cuts = [];
+          for (let index = 1; index < wanted; index += 1) {
+            const target = (total * index) / wanted;
+            let best = -1;
+            let bestDiff = Number.POSITIVE_INFINITY;
+            points.forEach((value) => {
+              if (value <= 60 || value >= total - 60 || cuts.includes(value)) return;
+              const diff = Math.abs(value - target);
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                best = value;
+              }
+            });
+            if (best >= 0) cuts.push(best);
+          }
+          cuts.sort((a, b) => a - b);
+        }
         const edges = [0, ...cuts, total];
-        const blocks: number[] = [];
-        edges.slice(0, -1).forEach((top, index) => {
-          const height = edges[index + 1] - top;
-          if (height >= 140) blocks.push(top);
-        });
-        const wanted = data?.cardTarget && data.cardTarget > 0 ? Math.round(data.cardTarget) : blocks.length;
         const blockCap = Math.round(item.viewport * 2);
-        blocks.slice(0, wanted).forEach((top) => {
-          const next = edges[edges.indexOf(top) + 1] ?? total;
+        edges.slice(0, -1).forEach((top, index) => {
+          const next = edges[index + 1];
           const height = next - top;
-          // بلوك أطول من سكرينين بنسيبه ونختار بلوك أقصر بدل ما نقصّه.
-          if (height > blockCap) return;
+          // بلوك أطول من سكرينين بنسيبه بدل ما نقصّه.
+          if (height < 140 || height > blockCap) return;
           cards.push({ captureIndex, offset: top + skip, height });
         });
       });
