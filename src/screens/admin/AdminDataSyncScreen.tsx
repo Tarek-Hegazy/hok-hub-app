@@ -508,6 +508,15 @@ export default function AdminDataSyncScreen() {
       ? latest.details?.error || "التشغيل فشل من غير رسالة — راجع سجل GitHub Actions."
       : null;
 
+  // زرار الإلغاء بيظهر بس لما فيه تشغيل شغال فعلًا على GitHub (queued/in_progress)،
+  // ونصه بيتبع نوع العملية: فحص ولا سحب.
+  const runIsLive = Boolean(
+    liveRun?.status &&
+      ["queued", "in_progress", "waiting", "requested", "pending"].includes(liveRun.status),
+  );
+  const runningMode = busy ?? (openRun ? (openRun.mode === "check" ? "check" : "apply") : "apply");
+  const cancelLabel = runningMode === "check" ? "إلغاء الفحص" : "إلغاء السحب";
+
   const sourceChanges = Object.entries(checkDetails?.sources ?? {}).filter(
     ([, value]) => value && (value.added || value.updated || value.error),
   );
@@ -586,15 +595,6 @@ export default function AdminDataSyncScreen() {
                     {liveRun.runId ? ` · #${toLatinDigits(liveRun.runId)}` : ""}
                   </Text>
                 ) : null}
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={cancel}
-                  activeOpacity={0.85}
-                  disabled={cancelBusy}
-                >
-                  <Ionicons name="close-circle-outline" size={16} color={theme.error} />
-                  <Text style={styles.cancelText}>إلغاء التشغيل</Text>
-                </TouchableOpacity>
               </View>
             ) : null}
 
@@ -805,6 +805,22 @@ export default function AdminDataSyncScreen() {
               <Text style={styles.notice}>
                 السحب بيتفعّل بعد ما الفحص يقول إن فيه تغييرات فعلية.
               </Text>
+            ) : null}
+
+            {runIsLive ? (
+              <TouchableOpacity
+                style={[styles.cancelButton, cancelBusy && styles.buttonDisabled]}
+                onPress={cancel}
+                disabled={cancelBusy}
+                activeOpacity={0.85}
+              >
+                {cancelBusy ? (
+                  <ActivityIndicator color={theme.error} size="small" />
+                ) : (
+                  <Ionicons name="close-circle-outline" size={16} color={theme.error} />
+                )}
+                <Text style={styles.cancelText}>{cancelBusy ? "بيلغي…" : cancelLabel}</Text>
+              </TouchableOpacity>
             ) : null}
 
             {notice ? <Text style={styles.notice}>{notice}</Text> : null}
