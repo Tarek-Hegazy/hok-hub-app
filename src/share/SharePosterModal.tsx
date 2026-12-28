@@ -212,6 +212,21 @@ export default function SharePosterModal({ data, onClose }: Props) {
       if (tallest > 0) {
         cards = cards.map((card) => ({ ...card, fillHeight: tallest }));
       }
+      if (typeof window !== "undefined") {
+        (window as unknown as { __poster?: unknown }).__poster = {
+          mode: "blockCards",
+          cards: cards.map((card) => ({ o: card.offset, h: card.height })),
+          captures: info.map((item) => ({
+            total: Math.round(item.total),
+            viewport: Math.round(item.viewport),
+            breaks: (item.capture.breaks ?? []).slice(0, 12),
+            inner: (item.capture.innerBreaks ?? []).slice(0, 40),
+            contentBottom: item.capture.contentBottom ?? 0,
+            skip: item.capture.skipTop ?? 0,
+            logicalHeight: item.capture.logicalHeight ?? 0,
+          })),
+        };
+      }
     } else {
       // تلقائي: كل بلوك (قسم صغير) بيبقى كارت لوحده. القطع عند حدود البلوكات
       // اللي الكابتشر قاسها، فمفيش صف بيتقطع في نصه، والبוסטر بيطلع عريض من
