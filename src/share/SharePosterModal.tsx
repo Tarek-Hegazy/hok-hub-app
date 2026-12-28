@@ -733,7 +733,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
                         <Text style={styles.sectionMeta}>{section.meta}</Text>
                       ) : null}
                     </View>
-                    {section.rows.map((row, rowIndex) => (
+                    <View style={styles.sectionRows}>
+                      {section.rows.map((row, rowIndex) => (
                       <View key={`row-${rowIndex}`} style={styles.sectionRow}>
                         <View style={styles.sectionRowTop}>
                           <Text style={styles.sectionRowLabel} numberOfLines={2}>
@@ -761,8 +762,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
                             {row.note}
                           </Text>
                         ) : null}
-                      </View>
-                    ))}
+                        </View>
+                      ))}
+                    </View>
                   </View>
                 ))}
               </View>
@@ -1118,6 +1120,11 @@ const createStyles = (theme: ThemeColors, _mode: "light" | "dark") =>
       borderColor: theme.goldHairline,
       paddingHorizontal: 10,
       paddingVertical: 8,
+      gap: 6,
+    },
+    sectionRows: {
+      flexGrow: 1,
+      justifyContent: "space-between",
       gap: 6,
     },
     sectionHead: {
