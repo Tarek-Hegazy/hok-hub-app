@@ -149,8 +149,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
         const total = Math.max(120, Math.round(usable));
         // حدود الأقسام الخارجية لو موجودة؛ ولو الشاشة مالهاش أقسام خارجية
         // (قوايم زي التيير ليست والأركانا) بنستخدم حدود البلوكات الأدق.
-        const sectionCuts = item.capture.breaks ?? [];
-        const cutSource = sectionCuts.length ? sectionCuts : (item.capture.innerBreaks ?? []);
+        // كل حدود البلوكات (أقسام + بلوكات داخلية) مرشحة للقطع، عشان أقرب
+        // حد للهدف يبقى قريب جدًا والكروت تطلع متساوية من غير قص جوه عنصر.
+        const cutSource = Array.from(
+          new Set([...(item.capture.breaks ?? []), ...(item.capture.innerBreaks ?? [])]),
+        );
         const cuts = Array.from(
           new Set(
             cutSource
@@ -563,9 +566,11 @@ export default function SharePosterModal({ data, onClose }: Props) {
             </View>
 
             {/* سطر الدعوة للتحميل — بديل السطر القديم اللي كان تحت البوستر. */}
-            <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
-              فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
-            </Text>
+            {data.hideCta ? null : (
+              <Text style={[styles.posterCtaLine, { fontSize: TYPE.caption * headScale }]}>
+                فيه تفاصيل كتيرة عن اللعبة مش باينة هنا، حمّل التطبيق عشان تتصفح كل المعلومات
+              </Text>
+            )}
 
             <View style={styles.grid}>
               {columns.map((column, columnIndex) => {

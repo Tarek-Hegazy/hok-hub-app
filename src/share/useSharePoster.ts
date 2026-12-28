@@ -26,6 +26,8 @@ type Options = {
   headerScale?: number;
   /** سطر تعريفي قصير تحت العنوان بدل السطر الطويل الافتراضي. */
   intro?: string;
+  /** يشيل سطر الدعوة الطويل اللي فوق الكروت. */
+  hideCta?: boolean;
 };
 
 export function useSharePoster({
@@ -36,6 +38,7 @@ export function useSharePoster({
   cardTarget,
   headerScale,
   intro,
+  hideCta,
 }: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
@@ -76,6 +79,7 @@ export function useSharePoster({
         ...(cardTarget ? { cardTarget } : {}),
         ...(headerScale ? { headerScale } : {}),
         ...(intro !== undefined ? { intro } : {}),
+        ...(hideCta ? { hideCta } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
@@ -92,6 +96,7 @@ export function useSharePoster({
     cardTarget,
     headerScale,
     intro,
+    hideCta,
     windowSize.height,
     windowSize.width,
   ]);
