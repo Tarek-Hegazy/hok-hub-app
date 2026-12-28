@@ -1000,6 +1000,9 @@ export default function UpdatesFeedScreen() {
     // الشاشة، وسطر تعريفي قصير في سطر واحد بدل الطويل (مراجعة ٢٨ ديسمبر).
     headerScale: 1.5,
     intro: "",
+    // ٣ كروت: بوستر عرضي زي باقي البوسترات (الاختيار التلقائي كان بيوقع على
+    // كارتين طوال فالبوستر يطلع طولي).
+    cardTarget: 3,
   });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
