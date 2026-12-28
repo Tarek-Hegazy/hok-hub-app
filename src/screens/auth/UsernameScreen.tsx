@@ -161,7 +161,7 @@ export default function UsernameScreen() {
 
     if (!user) {
       // ممنوع السكوت: لو الجلسة مش جاهزة بنقول للمستخدم بدل ما الزرار يبان ميت.
-      setValidationError("الجلسة مش جاهزة. اقفل التطبيق وافتحه تاني وجرب.");
+      setValidationError("الجلسة غير جاهزة. أغلق التطبيق وافتحه مرة أخرى وحاول.");
       return;
     }
 

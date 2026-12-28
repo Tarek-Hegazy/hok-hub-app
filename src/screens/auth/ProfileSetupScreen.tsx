@@ -29,7 +29,7 @@ export default function ProfileSetupScreen({ message, retrying, onRetry, onSignO
         <Ionicons name="person-circle-outline" size={34} color={theme.primary} />
         <Text style={styles.title}>مش قادرين نجهّز حسابك</Text>
         <Text style={styles.body}>
-          سجلت دخول تمام، بس صف البروفايل بتاعك ماتعملش. جرّب تاني، ولو المشكلة كملت ابعت الرسالة
+          سجلت دخول تمام، بس صف البروفايل بتاعك ماتعملش. حاول مرة أخرى، ولو المشكلة كملت ابعت الرسالة
           اللي تحت للإدارة.
         </Text>
         {!!message && <Text style={styles.detail}>{message}</Text>}
@@ -39,7 +39,7 @@ export default function ProfileSetupScreen({ message, retrying, onRetry, onSignO
           disabled={retrying}
           accessibilityRole="button"
         >
-          <Text style={styles.primaryText}>{retrying ? "بنجرب..." : "حاول مرة أخرى"}</Text>
+          <Text style={styles.primaryText}>{retrying ? "جارٍ المحاولة..." : "حاول مرة أخرى"}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.ghost} onPress={onSignOut} accessibilityRole="button">
           <Text style={styles.ghostText}>تسجيل خروج</Text>

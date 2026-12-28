@@ -25,7 +25,7 @@ export { SUPABASE_URL, SUPABASE_ANON_KEY };
 // إنشاء وتصدير الـ client الخاص بـ Supabase
 // هذا هو المتغير الذي سنستخدمه في جميع أنحاء التطبيق للتواصل مع Supabase
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  // بنلفّ fetch عشان نعرف نفرّق بين «النت مقطوع» و«السيرفر مش بيرد».
+  // بنلفّ fetch عشان نعرف نفرّق بين «النت مقطوع» و«الخادم لا يستجيب».
   global: { fetch: trackedFetch },
   auth: {
     // تحديد AsyncStorage كوسيلة لتخزين بيانات جلسة المستخدم (session)

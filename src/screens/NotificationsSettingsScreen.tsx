@@ -170,7 +170,7 @@ export default function NotificationsSettingsScreen() {
                         <Text style={styles.rowLabel}>{meta.label}</Text>
                         <Text style={styles.rowDescription}>
                           {prefs[kind] === false
-                            ? `مش هيوصلك: ${meta.description}`
+                            ? `لن يصلك: ${meta.description}`
                             : meta.description}
                         </Text>
                       </View>

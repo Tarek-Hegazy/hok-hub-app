@@ -1210,7 +1210,7 @@ export default function TeamDetailScreen() {
               value={draft}
               onChangeText={setDraft}
               style={styles.composerInput}
-              placeholder={cooldown > 0 ? `تقدر تبعت تاني بعد ${cooldown}` : "اكتب رسالة للفريق..."}
+              placeholder={cooldown > 0 ? `يمكنك الإرسال مرة أخرى بعد ${cooldown}` : "اكتب رسالة للفريق..."}
               placeholderTextColor={theme.textMuted}
               multiline
               onFocus={() => setEmojiOpen(false)}

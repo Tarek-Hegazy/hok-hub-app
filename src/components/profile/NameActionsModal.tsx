@@ -122,7 +122,7 @@ export default function NameActionsModal({
       </View>
       <Text style={[styles.note, { color: inCooldown ? theme.error : theme.textSecondary }]}>
         {inCooldown
-          ? `تقدر تغير اسمك تاني بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، التغيير كل 14 يوم.`
+          ? `يمكنك تغيير اسمك مرة أخرى بعد ${cooldownDaysLeft} ${cooldownDaysLeft === 1 ? "يوم" : "أيام"}، والتغيير كل 14 يومًا.`
           : "تغيير الاسم مجاني، وبعد هذا التغيير يمكنك تغييره مرة أخرى بعد 14 يومًا."}
       </Text>
       <View style={styles.actions}>

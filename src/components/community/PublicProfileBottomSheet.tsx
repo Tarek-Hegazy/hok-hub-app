@@ -78,7 +78,7 @@ export default function PublicProfileBottomSheet({ visible, author, onClose }: P
               if (error) {
                 Toast.show({
                   type: "error",
-                  text1: wasBlocked ? "مقدرناش نلغي الحظر" : "مقدرناش نحظر العضو",
+                  text1: wasBlocked ? "تعذّر إلغاء الحظر" : "تعذّر حظر العضو",
                   text2: "حاول مرة أخرى",
                 });
                 return;

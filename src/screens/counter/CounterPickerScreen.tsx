@@ -336,7 +336,7 @@ export default function CounterPickerScreen() {
       {filledCount > 0 ? (
         <Text style={styles.hint}>
           {allFilled
-            ? "كل المسارات مليانة — اضغط على أي بطل عشان تبدّل بطل مساره"
+            ? "كل المسارات ممتلئة — اضغط على أي بطل لتبديل بطل مساره"
             : "اضغط على أي بطل يحلّ في أي مسار"}
         </Text>
       ) : null}
@@ -371,8 +371,8 @@ export default function CounterPickerScreen() {
               {status === "loading"
                 ? "بنحمّل الأبطال…"
                 : status === "failed"
-                  ? "قائمة الأبطال لا تُحمَّل، جرّب تفتح الشاشة تاني"
-                  : "مفيش أبطال في الفلاتر دي"}
+                  ? "قائمة الأبطال لا تُحمَّل، حاول فتح الشاشة مرة أخرى"
+                  : "لا يوجد أبطال في هذه الفلاتر"}
             </Text>
           }
           renderItem={({ item }) => {

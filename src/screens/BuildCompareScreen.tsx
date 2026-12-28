@@ -194,7 +194,7 @@ export default function BuildCompareScreen() {
     const parts: string[] = [];
     if (gains.length) parts.push(`أحسن في ${names(gains)}: ${pairs(gains)}.`);
     if (losses.length) parts.push(`بس هتتنازل عن ${names(losses)}: ${pairs(losses)}.`);
-    if (!gains.length && !losses.length) parts.push("نفس أرقام البيلد التاني بالظبط.");
+    if (!gains.length && !losses.length) parts.push("نفس أرقام البناء الآخر تمامًا.");
 
     const style = gains
       .map((row) => STYLE_BY_ATTRIBUTE.find((rule) => rule.match.test(row.name))?.text)

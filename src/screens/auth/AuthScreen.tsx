@@ -34,10 +34,10 @@ function describeAuthError(message: string): { field: "email" | "password" | nul
     return { field: "password", text: "كلمة المرور أو البريد الإلكتروني غير صحيح." };
   }
   if (m.includes("email not confirmed")) {
-    return { field: "email", text: "لازم تأكد بريدك الإلكتروني الأول من الرسالة اللي بعتناها." };
+    return { field: "email", text: "يجب تأكيد بريدك الإلكتروني أولًا من الرسالة التي أرسلناها." };
   }
   if (m.includes("captcha") || m.includes("turnstile")) {
-    return { field: null, text: "التحقق الأمني مكتملش. جرّب تاني بعد لحظة." };
+    return { field: null, text: "لم يكتمل التحقق الأمني. حاول مرة أخرى بعد لحظة." };
   }
   if (
     m.includes("network") ||
@@ -46,7 +46,7 @@ function describeAuthError(message: string): { field: "email" | "password" | nul
     m.includes("connection") ||
     m.includes("offline")
   ) {
-    return { field: null, text: "مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني." };
+    return { field: null, text: "لا يوجد اتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." };
   }
   if (m.includes("user not found") || m.includes("no user found")) {
     return { field: "email", text: "هذا البريد الإلكتروني غير مسجل." };

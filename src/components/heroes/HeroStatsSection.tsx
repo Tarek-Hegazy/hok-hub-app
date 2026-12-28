@@ -98,8 +98,8 @@ export default function HeroStatsSection({ baseStats }: Props) {
           <Ionicons name="information-circle-outline" size={18} color={theme.textMuted} />
           <Text style={styles.emptyText}>
             {result.state === "no_published"
-              ? "مفيش ستات أساسية منشورة للبطل ده، فمفيش أرقام نعرضها."
-              : "ستات البطل الأساسية لسه ماتحمّلتش، وهتظهر أول ما توصل."}
+              ? "لا توجد إحصائيات أساسية منشورة لهذا البطل، فلا توجد أرقام نعرضها."
+              : "إحصائيات البطل الأساسية لم تُحمَّل بعد، وستظهر بمجرد وصولها."}
           </Text>
         </View>
       )}

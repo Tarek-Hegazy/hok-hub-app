@@ -58,7 +58,7 @@ export default class ScreenErrorBoundary extends Component<Props, State> {
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <Text style={[styles.title, { color: theme.textPrimary }]}>الشاشة ما فتحتش</Text>
         <Text style={[styles.text, { color: theme.textSecondary }]}>
-          حصل خطأ وده مش بسببك. جرّب تاني، ولو كرر معاك ارجع خطوة وافتحها من الأول.
+          حصل خطأ وده مش بسببك. حاول مرة أخرى، ولو كرر معاك ارجع خطوة وافتحها من الأول.
         </Text>
         <TouchableOpacity
           onPress={this.retry}

@@ -111,15 +111,15 @@ export function sectionCountLabel(count: number): string {
   if (count <= 0) return "";
   if (count === 1) return "قسم واحد";
   if (count === 2) return "قسمان";
-  return `${count} أقسام`;
+  return count <= 10 ? `${count} أقسام` : `${count} قسمًا`;
 }
 
 /** «6 دقايق قراءة». */
 export function readMinutesLabel(minutes: number): string {
   if (minutes <= 0) return "";
   if (minutes === 1) return "دقيقة قراءة";
-  if (minutes === 2) return "دقيقتين قراءة";
-  return `${minutes} دقايق قراءة`;
+  if (minutes === 2) return "دقيقتان قراءة";
+  return minutes <= 10 ? `${minutes} دقائق قراءة` : `${minutes} دقيقة قراءة`;
 }
 
 const LRI = "\u2066";

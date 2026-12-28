@@ -43,7 +43,7 @@ export default function BlockedUsersScreen() {
     const error = await unblock(row.blocked_id);
     setBusyId(null);
     if (error) {
-      Toast.show({ type: "error", text1: "مقدرناش نرجّعه", text2: userErrorMessage(error) });
+      Toast.show({ type: "error", text1: "تعذّر استرجاعه", text2: userErrorMessage(error) });
       return;
     }
     setRows((current) => current.filter((item) => item.blocked_id !== row.blocked_id));
@@ -52,7 +52,7 @@ export default function BlockedUsersScreen() {
 
   return (
     <View style={styles.screen}>
-      <CustomHeader title="المحظورين" subtitle="الأعضاء اللي حظرتهم" canGoBack />
+      <CustomHeader title="المحظورين" subtitle="الأعضاء الذين حظرتهم" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}
         showsVerticalScrollIndicator={false}

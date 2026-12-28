@@ -119,7 +119,7 @@ export default function AccountSettingsScreen() {
       Toast.show({
         type: "error",
         text1: "محتاج اتصال بالإنترنت",
-        text2: "تغيير الاسم مش هينفع من غير نت.",
+        text2: "لا يمكن تغيير الاسم بدون إنترنت.",
       });
       return;
     }
@@ -265,7 +265,7 @@ export default function AccountSettingsScreen() {
             <ActionRow
               icon="shield-outline"
               label="المحظورين"
-              hint="الأعضاء اللي حظرتهم — ترجّع أي حد بضغطة"
+              hint="الأعضاء الذين حظرتهم — استرجع أي عضو بضغطة"
               onPress={() => navigation.navigate("BlockedUsers")}
             />
           </SectionCard>
@@ -320,7 +320,7 @@ export default function AccountSettingsScreen() {
                   Toast.show({
                     type: "error",
                     text1: "محتاج اتصال بالإنترنت",
-                    text2: "تغيير الخلفية مش هينفع من غير نت.",
+                    text2: "لا يمكن تغيير الخلفية بدون إنترنت.",
                   });
                   return;
                 }

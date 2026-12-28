@@ -1100,7 +1100,7 @@ export default function UpdatesFeedScreen() {
     if (status === "failed") {
       return (
         <LoadErrorState
-          message="تعذر تحميل التحديثات. جرّب تاني."
+          message="تعذر تحميل التحديثات. حاول مرة أخرى."
           offline={isConnected === false}
           onRetry={() => void dispatch(fetchHokFeed(null))}
         />

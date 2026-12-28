@@ -27,8 +27,8 @@ const STORE_STRINGS: Record<string, string> = {
   "store.sites_desc": "مواقع رسمية موثوقة — بتتفتح في المتصفح بره التطبيق",
   "store.dist_title": "عروض الشحن من الموزعين المعتمدين",
   "store.dist_desc": "موزعين عرب بنراجعهم واحد واحد قبل ما يظهروا هنا",
-  "store.dist_note": "فاضية دلوقتي — بنستقبل طلبات الاعتماد",
-  "store.how_title": "إزاي بتشحن؟",
+  "store.dist_note": "فارغة الآن — نستقبل طلبات الاعتماد",
+  "store.how_title": "كيف تشحن؟",
   "store.disclaimer": "تطبيق مجتمع غير رسمي وغير تابع لـ Tencent",
 };
 

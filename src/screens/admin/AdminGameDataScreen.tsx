@@ -214,7 +214,7 @@ export default function AdminGameDataScreen() {
       setNotice(
         result?.error === "missing_token"
           ? "توكن GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
-          : "الطلب ما اتنفذش. جرّب تاني أو راجع إعدادات السيرفر.",
+          : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
       );
       return;
     }
