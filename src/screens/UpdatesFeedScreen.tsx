@@ -1011,6 +1011,14 @@ export default function UpdatesFeedScreen() {
       if (entry.height > 0) blocks.push({ offset: y, height: entry.height });
       y += entry.height + SPACING.md;
     });
+    if (typeof window !== "undefined") {
+      (window as unknown as { __blocks?: unknown }).__blocks = {
+        blocks,
+        header: headerHeightRef.current,
+        season: seasonBlockRef.current,
+        items: itemHeightsRef.current.length,
+      };
+    }
     return blocks;
   }, []);
 
