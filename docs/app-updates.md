@@ -51,3 +51,6 @@ node scripts/announce-update.mjs \
 - نوع الإشعار المسجل `events` (شاشة التحديثات)، فمين قافل تفضيل «الأحداث» مش
   هيوصله — ده مقصود: الإشعار مش إداري إجباري.
 - كل إرسال بيتسجل صف في `push_broadcasts` (نفس سجل `send-push`) للرجوع ليه.
+
+## متركن لبيلد APK الجاي (مش في الأوتا)
+- `react-native-get-random-values`: بوليفيل نيتيف مش موجود في الـAPK الحالي (versionCode 7). اتشال من App.tsx ومكانه مولّد UUID بـJS في `src/lib/storage.ts`. لما نبني APK جديد (versionCode 8) نرجّعه ونشيل المولّد اليدوي.
