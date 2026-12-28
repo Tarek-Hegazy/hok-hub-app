@@ -159,16 +159,26 @@ export default function SharePosterModal({ data, onClose }: Props) {
         // بلوك واحد كبير: بنقسّمه لأجزاء متساوية والقطع عند أقرب حد عنصر
         // حقيقي، فالأجزاء تطلع بنفس الطول تقريبًا ومفيش عنصر بيتقطع.
         const block = blocks[0];
+        // آخر حد عنصر حقيقي: تحته فراغ (البادنج بتاع الكارت) — مش محتوى،
+        // فبنقص البلوك عنده عشان مايطلعش كارت فاضي في البوستر.
+        const lastInner = innerCandidates.length
+          ? innerCandidates[innerCandidates.length - 1]
+          : 0;
+        const contentEnd =
+          lastInner > block.offset + 200
+            ? Math.min(block.offset + block.height, lastInner + 60)
+            : block.offset + block.height;
+        const usable = contentEnd - block.offset;
         const targets: number[] = [];
         for (let index = 1; index < wanted; index += 1) {
-          targets.push(block.offset + (block.height * index) / wanted);
+          targets.push(block.offset + (usable * index) / wanted);
         }
         const cuts: number[] = [];
         targets.forEach((target) => {
           let cut = -1;
           let bestDiff = Number.POSITIVE_INFINITY;
           innerCandidates.forEach((value) => {
-            if (value <= block.offset + 100 || value >= block.offset + block.height - 100) return;
+            if (value <= block.offset + 100 || value >= contentEnd - 100) return;
             if (cuts.includes(value)) return;
             const diff = Math.abs(value - target);
             if (diff < bestDiff) {
@@ -179,7 +189,7 @@ export default function SharePosterModal({ data, onClose }: Props) {
           if (cut >= 0) cuts.push(cut);
         });
         cuts.sort((a, b) => a - b);
-        const edges = [block.offset, ...cuts, block.offset + block.height];
+        const edges = [block.offset, ...cuts, contentEnd];
         blocks.length = 0;
         edges.slice(0, -1).forEach((top, index) => {
           const height = edges[index + 1] - top;
