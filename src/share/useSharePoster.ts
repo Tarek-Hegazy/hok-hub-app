@@ -22,9 +22,21 @@ type Options = {
   errorText?: string;
   /** عدد كروت البوستر المطلوب (التيير ليست: ٢). */
   cardTarget?: number;
+  /** مقياس هيدر البوستر لو الشاشة عايزاه أصغر/أكبر من القاعدة. */
+  headerScale?: number;
+  /** سطر تعريفي قصير تحت العنوان بدل السطر الطويل الافتراضي. */
+  intro?: string;
 };
 
-export function useSharePoster({ title, subtitle, tagline, errorText, cardTarget }: Options) {
+export function useSharePoster({
+  title,
+  subtitle,
+  tagline,
+  errorText,
+  cardTarget,
+  headerScale,
+  intro,
+}: Options) {
   const windowSize = useWindowDimensions();
   const contentRef = useRef<View>(null);
   const sizeRef = useRef({ width: 0, height: 0 });
@@ -62,6 +74,8 @@ export function useSharePoster({ title, subtitle, tagline, errorText, cardTarget
         viewportHeight: windowSize.height,
         viewportWidth: size.width || windowSize.width,
         ...(cardTarget ? { cardTarget } : {}),
+        ...(headerScale ? { headerScale } : {}),
+        ...(intro ? { intro } : {}),
       });
     } catch {
       setError(errorText ?? "تعذر تجهيز البوستر. جرّب تاني.");
@@ -76,6 +90,8 @@ export function useSharePoster({ title, subtitle, tagline, errorText, cardTarget
     tagline,
     errorText,
     cardTarget,
+    headerScale,
+    intro,
     windowSize.height,
     windowSize.width,
   ]);

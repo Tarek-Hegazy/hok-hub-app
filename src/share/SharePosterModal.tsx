@@ -38,7 +38,7 @@ import { captureView, shareImage } from "./capture";
  */
 /** عرض الكارت الواحد في البوستر (dp) — كل الكروت بنفس المقاس. */
 const PANEL_WIDTH = 259;
-const POSTER_PAD = 16;
+const POSTER_PAD = 26;
 const GRID_GAP = 10;
 
 /**
@@ -73,50 +73,6 @@ async function cropCard(
   } catch {
     return null;
   }
-}
-
-/**
- * تقسيم أقسام الشاشة على الكروت: كل كارت بيبدأ وينتهي عند حد قسم، والتوزيع
- * بيقلّل مجموع الفرق عن الطول المتوسط (بدل التجميع الجشع اللي كان بيسيب
- * كارت طويل وكارت شريط). بترجّع عدد الأقسام في كل كارت.
- */
-function partitionSections(heights: number[], groupCount: number, minHeight: number): number[] {
-  const count = heights.length;
-  if (!count) return [];
-  const groups = Math.max(1, Math.min(groupCount, count));
-  const prefix = [0];
-  heights.forEach((height, index) => prefix.push(prefix[index] + height));
-  const target = prefix[count] / groups;
-  const cost = (from: number, to: number) => {
-    const height = prefix[to] - prefix[from];
-    const short = height < minHeight ? (minHeight - height) * 4 : 0;
-    return Math.abs(height - target) + short;
-  };
-  const INF = Number.POSITIVE_INFINITY;
-  const dp: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(INF));
-  const cut: number[][] = Array.from({ length: groups + 1 }, () => new Array(count + 1).fill(-1));
-  dp[0][0] = 0;
-  for (let group = 1; group <= groups; group += 1) {
-    for (let index = group; index <= count; index += 1) {
-      for (let previous = group - 1; previous < index; previous += 1) {
-        if (dp[group - 1][previous] === INF) continue;
-        const value = dp[group - 1][previous] + cost(previous, index);
-        if (value < dp[group][index]) {
-          dp[group][index] = value;
-          cut[group][index] = previous;
-        }
-      }
-    }
-  }
-  const sizes: number[] = [];
-  let index = count;
-  for (let group = groups; group >= 1; group -= 1) {
-    const previous = cut[group][index];
-    if (previous < 0) return [count];
-    sizes.unshift(index - previous);
-    index = previous;
-  }
-  return sizes;
 }
 
 type Props = {
@@ -232,23 +188,30 @@ export default function SharePosterModal({ data, onClose }: Props) {
             }
           }
         }
-        // حدود الكروت: كل كارت بيبدأ وينتهي عند حد قسم كامل، والتوزيع بيقلّل
-        // الفرق بين أطوال الكروت (التجميع الجشع كان بيسيب كارت طويل وكارت شريط).
-        const sizes = partitionSections(
-          segments.map((segment) => segment.height),
-          groupCount,
-          Math.max(160, item.viewport * 0.3),
-        );
-        let cursor = 0;
-        sizes.forEach((size) => {
-          const slice = segments.slice(cursor, cursor + size);
-          if (!slice.length) return;
-          cards.push({
-            captureIndex,
-            offset: slice[0].offset,
-            height: slice.reduce((sum, segment) => sum + segment.height, 0),
+        // كروت متساوية: بنقسم الطول على عدد الكروت، وكل حد بنحرّكه لأقرب حد
+        // قسم حقيقي (في حدود ١٥٪ من طول الكارت) — الشكل بيطلع متوازن والكروت
+        // بارتفاع واحد تقريبًا من غير ما نقطع صف أو عنصر في نصه.
+        const equalCount = Math.max(1, Math.min(groupCount, segments.length));
+        const boundaries: number[] = [];
+        for (let index = 1; index < equalCount; index += 1) {
+          const target = (total * index) / equalCount;
+          let best = -1;
+          let bestDiff = total * 0.15;
+          points.forEach((value) => {
+            if (value <= 60 || value >= total - 60) return;
+            const diff = Math.abs(value - target);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              best = value;
+            }
           });
-          cursor += size;
+          boundaries.push(best >= 0 ? best : Math.round(target));
+        }
+        const edges = [0, ...Array.from(new Set(boundaries)).sort((a, b) => a - b), total];
+        edges.slice(0, -1).forEach((top, index) => {
+          const height = edges[index + 1] - top;
+          if (height <= 0) return;
+          cards.push({ captureIndex, offset: top + skip, height });
         });
       });
     }
@@ -413,7 +376,9 @@ export default function SharePosterModal({ data, onClose }: Props) {
   // وبلوك التحميل جنب بعض: بنصغّر الهيدر عشان مايحصلش تراكب.
   // الهيدر بيكبر مع عرض البوستر، فالشكل يبقى واحد في كل البوسترات (بطل /
   // معدات / تيير ليست). طارق طلب الهيدر يبقى الضعف وواضح (٢٧ ديسمبر).
-  const headScale = Math.min(2.6, Math.max(1.2, posterWidth / 400));
+  const headScale = data?.headerScale
+    ? data.headerScale
+    : Math.min(2.6, Math.max(1.2, posterWidth / 400));
 
   return (
     <Modal visible={Boolean(data)} animationType="slide" transparent onRequestClose={onClose}>
@@ -569,7 +534,8 @@ export default function SharePosterModal({ data, onClose }: Props) {
                 </Text>
               ) : null}
               <Text style={[styles.posterIntro, { fontSize: TYPE.caption * headScale }]}>
-                أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد
+                {data.intro ??
+                  "أبطال · معدات · تعاويذ · أرواح · أدلة وبوسز — كل حاجة عن هوك في مكان واحد"}
               </Text>
             </View>
 

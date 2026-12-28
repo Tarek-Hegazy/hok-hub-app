@@ -996,6 +996,10 @@ export default function UpdatesFeedScreen() {
     title: "تحديثات الموسم",
     subtitle: "آخر التحديثات والباتشات في هوك هاب",
     tagline: "تابع تحديثات هوك هاب من التطبيق",
+    // هيدر أصغر من القاعدة: عنوان «تحديثات الموسم» كان بيطغى على كروت
+    // الشاشة، وسطر تعريفي قصير في سطر واحد بدل الطويل (مراجعة ٢٨ ديسمبر).
+    headerScale: 1.7,
+    intro: "كل تحديثات اللعبة في مكان واحد",
   });
   const shareExpanded = useShareExpanded();
   const latestUpdate = useLatestAppUpdate();
