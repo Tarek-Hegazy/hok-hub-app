@@ -61,7 +61,6 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 }
 
 import "react-native-gesture-handler";
-import "react-native-get-random-values";
 import React, { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // 🔹 1. استيراد دال>ة التنقل والـ Ref

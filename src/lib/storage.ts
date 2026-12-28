@@ -6,9 +6,21 @@
 // 🔹 2. خلي السطر ده بس
 import * as FileSystem from "expo-file-system/legacy";
 import { decode } from "base64-arraybuffer";
-import { v4 as uuidv4 } from "uuid";
 import { supabase } from "./supabaseClient";
 import { SUPABASE_URL } from "@env";
+
+/**
+ * مولّد UUID v4 بسيط بـJS — من غير crypto.getRandomValues.
+ * السبب: بوليفيل react-native-get-random-values موديول نيتيف مش في الـAPK الحالي،
+ * واستيراده بيكسر باندل الأوتا. بديل JS كفاية لأسماء ملفات الصور.
+ * (لو رجعنا للبوليفيل في بيلد APK جديد، نرجّع مكتبة uuid ونشيل الدالة دي.)
+ */
+const uuidv4 = (): string =>
+  "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 
 /**
  * دالة لرفع صورة واحدة لأي Bucket
