@@ -537,8 +537,12 @@ export default function SharePosterModal({ data, onClose }: Props) {
 
   const aspect = posterSize.width && posterSize.height ? posterSize.height / posterSize.width : 1.6;
   // عرض البوستر = مجموع عروض الكروت (كلها بنفس العرض) + الفواصل والهوامش.
+  // عدد الأعمدة: كروت السكرين شوت، أو أقسام البوستر المرسوم من الداتا.
+  const columnCount = sectionsMode
+    ? (data?.sections?.length ?? 0)
+    : columns.length;
   const posterWidth =
-    columns.length * PANEL_WIDTH + POSTER_PAD * 2 + GRID_GAP * Math.max(0, columns.length - 1);
+    columnCount * PANEL_WIDTH + POSTER_PAD * 2 + GRID_GAP * Math.max(0, columnCount - 1);
   // الهيدر والفوتر بيكبروا مع عرض البوستر عشان مايبقوش سطر صغير في ركنه.
   // بوستر بعمود واحد (زي شاشة المعدة) أضيق من إن الهيدر ياخد اسم العنصر
   // وبلوك التحميل جنب بعض: بنصغّر الهيدر عشان مايحصلش تراكب.
