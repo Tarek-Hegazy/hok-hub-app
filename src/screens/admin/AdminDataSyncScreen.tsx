@@ -85,6 +85,24 @@ interface SyncRun {
   details: (CheckDetails & { addedNames?: string[]; seasonName?: string; runUrl?: string }) | null;
 }
 
+const GITHUB_STATUS_LABEL: Record<string, string> = {
+  queued: "في الطابور",
+  in_progress: "شغال دلوقتي",
+  waiting: "مستني",
+  requested: "اتطلب",
+  pending: "مستني",
+  completed: "خلص",
+  none: "مفيش تشغيل",
+};
+
+function cancelFailureMessage(httpStatus?: number, message?: string): string {
+  if (httpStatus === 403) return "فشل الإلغاء: توكن GitHub مالوش صلاحية Actions (403).";
+  if (httpStatus === 404) return "فشل الإلغاء: التشغيل مش موجود على GitHub (404).";
+  if (httpStatus === 409) return "فشل الإلغاء: التشغيل خلص خلاص (409).";
+  const suffix = httpStatus ? ` (${httpStatus})` : "";
+  return `فشل الإلغاء${suffix}${message ? `: ${message.slice(0, 120)}` : ""}.`;
+}
+
 const MODE_LABEL: Record<string, string> = {
   schedule: "سحب أسبوعي تلقائي",
   "force-now": "سحب إجباري من الأدمن",
@@ -127,6 +145,16 @@ export default function AdminDataSyncScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"check" | "apply" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // حالة التشغيل الحقيقية من GitHub نفسه (مش من صف sync_runs اللي السكربت
+  // بيكتبه). بتتقرأ بنداءين: واحد بيحط طلب القراءة على طابور pg_net، والتاني
+  // بنفس requestId بيقرا الرد.
+  const [liveRun, setLiveRun] = useState<{
+    runId?: string;
+    status?: string;
+    conclusion?: string;
+    htmlUrl?: string;
+  } | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [progress, setProgress] = useState<{ step?: string; done?: number; total?: number } | null>(
     null,
   );
@@ -254,24 +282,129 @@ export default function AdminDataSyncScreen() {
     waitForRun(previousId, mode);
   };
 
+  // قراءة الحالة الحقيقية من GitHub كل ٦ ثواني طول ما الشاشة مفتوحة.
+  useEffect(() => {
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const poll = async () => {
+      try {
+        const { data: queued } = await supabase.rpc("admin_sync_run_status", {
+          p_request_id: null,
+        });
+        const requestId = (queued as { requestId?: number } | null)?.requestId;
+        if (requestId) {
+          await new Promise((resolve) => setTimeout(resolve, 1600));
+          const { data } = await supabase.rpc("admin_sync_run_status", {
+            p_request_id: requestId,
+          });
+          const parsed = data as {
+            ok?: boolean;
+            pending?: boolean;
+            runId?: string;
+            status?: string;
+            conclusion?: string;
+            htmlUrl?: string;
+          } | null;
+          if (alive && parsed?.ok && !parsed.pending) {
+            setLiveRun({
+              runId: parsed.runId ?? undefined,
+              status: parsed.status ?? undefined,
+              conclusion: parsed.conclusion ?? undefined,
+              htmlUrl: parsed.htmlUrl ?? undefined,
+            });
+          }
+        }
+      } catch {
+        // فشل قراءة الحالة مايوقفش الشاشة.
+      }
+      if (alive) timer = setTimeout(poll, 6000);
+    };
+    void poll();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
   const cancel = async () => {
-    const { data, error: rpcError } = await supabase.rpc("admin_cancel_sync");
-    if (rpcError) {
-      setNotice(userErrorMessage(rpcError, "تعذر إرسال الإلغاء"));
+    const runId = liveRun?.runId ?? null;
+    if (!runId) {
+      setNotice("مش لاقي رقم التشغيل على GitHub — استنى ثانية وجرّب تاني.");
       return;
     }
-    const result = data as { ok: boolean; error?: string } | null;
-    if (!result?.ok) {
-      setNotice(
-        result?.error === "no_running_run"
-          ? "مفيش تشغيل شغال دلوقتي — يمكن يكون خلص."
-          : result?.error === "missing_token"
-            ? "التوكن بتاع GitHub مش متظبط على السيرفر."
-            : "الإلغاء ما اتنفذش. جرّب تاني.",
-      );
-      return;
+    if (cancelBusy) return;
+    setCancelBusy(true);
+    try {
+      const { data: queued, error: queueError } = await supabase.rpc("admin_cancel_sync", {
+        p_run_id: runId,
+        p_request_id: null,
+      });
+      if (queueError) {
+        setNotice(userErrorMessage(queueError, "تعذر إرسال الإلغاء"));
+        return;
+      }
+      const requestId = (queued as { requestId?: number } | null)?.requestId;
+      if (!requestId) {
+        setNotice("الإلغاء مااتبعش لـGitHub. جرّب تاني.");
+        return;
+      }
+      // pg_net مش فوري: بنقرا رد GitHub في نداء تاني بعد مهلة قصيرة.
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+      const { data: result, error: resultError } = await supabase.rpc("admin_cancel_sync", {
+        p_run_id: runId,
+        p_request_id: requestId,
+      });
+      if (resultError) {
+        setNotice(userErrorMessage(resultError, "تعذر قراءة رد GitHub"));
+        return;
+      }
+      const outcome = result as {
+        ok?: boolean;
+        accepted?: boolean;
+        httpStatus?: number;
+        message?: string;
+      } | null;
+      if (!outcome?.ok) {
+        setNotice(cancelFailureMessage(outcome?.httpStatus, outcome?.message));
+        return;
+      }
+      setNotice("GitHub قبل الإلغاء — بتأكد الحالة…");
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const { data: queuedStatus } = await supabase.rpc("admin_sync_run_status", {
+          p_request_id: null,
+        });
+        const statusRequest = (queuedStatus as { requestId?: number } | null)?.requestId;
+        if (!statusRequest) break;
+        await new Promise((resolve) => setTimeout(resolve, 1600));
+        const { data: statusData } = await supabase.rpc("admin_sync_run_status", {
+          p_request_id: statusRequest,
+        });
+        const parsed = statusData as {
+          ok?: boolean;
+          pending?: boolean;
+          status?: string;
+          conclusion?: string;
+        } | null;
+        if (parsed?.ok && !parsed.pending) {
+          setLiveRun((current) => ({
+            ...(current ?? {}),
+            status: parsed.status,
+            conclusion: parsed.conclusion,
+          }));
+          if (parsed.conclusion === "cancelled") {
+            setNotice("اتلغى التشغيل — GitHub أكد الحالة cancelled.");
+            return;
+          }
+          if (parsed.status === "completed") {
+            setNotice(`التشغيل خلص قبل الإلغاء (${parsed.conclusion || "بدون نتيجة"}).`);
+            return;
+          }
+        }
+      }
+      setNotice("الإلغاء اتبعت لـGitHub، لسه بيتنفذ — الحالة هتتحدّث لوحدها.");
+    } finally {
+      setCancelBusy(false);
     }
-    setNotice("اتطلب إلغاء التشغيل — بيقف عند أول خطوة جاية.");
   };
 
   const latest = runs[0] ?? null;
@@ -377,16 +510,18 @@ export default function AdminDataSyncScreen() {
                     : ""}
                 </Text>
                 <Text style={styles.cardLine}>الوقت: {elapsedLabel(elapsed)}</Text>
-                {openRun?.details?.cancelRequested ? (
-                  <Text style={[styles.cardLine, { color: theme.error }]}>
-                    اتطلب إلغاء — بيقف عند أول خطوة جاية.
+                {liveRun?.status ? (
+                  <Text style={styles.cardLine}>
+                    حالة GitHub: {GITHUB_STATUS_LABEL[liveRun.status] ?? liveRun.status}
+                    {liveRun.conclusion ? ` · ${liveRun.conclusion}` : ""}
+                    {liveRun.runId ? ` · #${toLatinDigits(liveRun.runId)}` : ""}
                   </Text>
                 ) : null}
                 <TouchableOpacity
                   style={styles.cancelButton}
                   onPress={cancel}
                   activeOpacity={0.85}
-                  disabled={Boolean(openRun?.details?.cancelRequested)}
+                  disabled={cancelBusy}
                 >
                   <Ionicons name="close-circle-outline" size={16} color={theme.error} />
                   <Text style={styles.cancelText}>إلغاء التشغيل</Text>
