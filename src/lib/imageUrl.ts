@@ -19,6 +19,29 @@ const IMAGE_PAIRS: readonly (readonly [string, string])[] = [
   ["cover_webp_url", "cover_image_url"],
 ];
 
+/**
+ * أصل بديل لنفس الصورة.
+ *
+ * كل الصور بقت بتتقدّم من worker واحد (hokhub-images.tarek95506.workers.dev).
+ * لو الشبكة اللي الجهاز عليها بتمنع الدومين ده، كل الصور في التطبيق بتقع على
+ * الفول باك — وده اللي حصل مع مستخدم بيقول إن كل الصور لوجو. نفس الملفات
+ * موجودة في bucket `images` على Supabase Storage، فالبديل بيتحسب من نفس المسار.
+ */
+const IMAGE_PRIMARY_HOST = "hokhub-images.tarek95506.workers.dev";
+const IMAGE_FALLBACK_ORIGIN =
+  "https://tyfarmbivssjluzjaubn.supabase.co/storage/v1/object/public/images";
+
+export function fallbackImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.host !== IMAGE_PRIMARY_HOST) return null;
+    return `${IMAGE_FALLBACK_ORIGIN}${parsed.pathname}`;
+  } catch {
+    return null;
+  }
+}
+
 /** بيرجّع صف فيه اللينكات الداخلية لو موجودة، أو نفس الصف من غير نسخ. */
 export function withWebpImages<T extends Record<string, unknown>>(row: T): T {
   let next: Record<string, unknown> | null = null;

@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
+import { fallbackImageUrl } from "../../lib/imageUrl";
 import {
   cacheImageOnView,
   evictImage,
   getCachedImageUri,
   getCachedImageUriSync,
+  noteLocalImageFailure,
 } from "../../lib/imageCache";
 import { subscribeReconnect } from "../../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
@@ -61,10 +63,15 @@ export default function ImageWithFallback({
   // expo-image على الويب مابيبلّغش دايمًا بفشل التحميل، فبنعتبر الصورة فشلت لو
   // النت مقطوع ومحصلش تحميل خلال مهلة قصيرة (الكاش بيحمّل فورًا).
   const [loadedOnce, setLoadedOnce] = useState(false);
+  // لو الأصل الأساسي فشل، بنجرّب الأصل البديل (نفس الملف على Supabase Storage)
+  // قبل ما نعرض الفول باك. ده اللي بيخلي الصور تظهر على شبكة بتمنع دومين
+  // الصور الأساسي.
+  const [usingFallbackOrigin, setUsingFallbackOrigin] = useState(false);
   const { theme } = useTheme();
 
   useEffect(() => {
     setHasLoadError(false);
+    setUsingFallbackOrigin(false);
   }, [uri]);
 
   // رجوع النت = الصورة بتحاول مرة أخرى لوحدها.
@@ -93,7 +100,22 @@ export default function ImageWithFallback({
     };
   }, [uri]);
 
-  const resolvedUri = cachedUri ?? uri;
+  const resolvedUri =
+    usingFallbackOrigin && !cachedUri ? (fallbackImageUrl(uri) ?? uri) : (cachedUri ?? uri);
+
+  // بعض الأجهزة مابتبلّغش بفشل الملف المحلي (onError مابيتنادىش أصلًا)، فالصورة
+  // تفضل فاضية للأبد. هنا بنعتبر أي ملف محلي ماوصلش لـonLoad في ٢.٥ ثانية
+  // فاشل: بنمسحه وبنرجع للرابط الأصلي، بنفس مسار الإصلاح.
+  useEffect(() => {
+    if (!cachedUri || loadedOnce) return;
+    const timer = setTimeout(() => {
+      noteLocalImageFailure();
+      if (uri) void evictImage(uri).catch(() => undefined);
+      setCachedUri(null);
+      setAttempt((value) => value + 1);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [cachedUri, uri, attempt, loadedOnce]);
 
   // على الويب بنسأل كاش الـservice worker نفسه: الصورة موجودة = بتتعرض عادي،
   // مش موجودة والنت مقطوع = البديل. ده أصدق من الاعتماد على حدث فشل التحميل
@@ -138,8 +160,15 @@ export default function ImageWithFallback({
           // الصورة من الرابط الأصلي مرة واحدة، وبكده أي جهاز بكاش قديم
           // بيصلّح نفسه بدل ما يفضل فول باك. لو الرابط نفسه فشل، بنعرض البديل.
           if (cachedUri) {
+            noteLocalImageFailure();
             if (uri) void evictImage(uri).catch(() => undefined);
             setCachedUri(null);
+            setAttempt((value) => value + 1);
+            return;
+          }
+          // الأصل الأساسي فشل: جرّب الأصل البديل مرة واحدة قبل الفول باك.
+          if (!usingFallbackOrigin && fallbackImageUrl(uri)) {
+            setUsingFallbackOrigin(true);
             setAttempt((value) => value + 1);
             return;
           }

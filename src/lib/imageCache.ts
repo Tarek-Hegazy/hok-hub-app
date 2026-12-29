@@ -12,6 +12,7 @@
 
 import { Platform } from "react-native";
 import { getItem, getKeys, removeItem, setItem } from "./offlineStore";
+import { fallbackImageUrl } from "./imageUrl";
 
 const INDEX_PREFIX = "imgidx:";
 const BLOB_PREFIX = "imgblob:";
@@ -121,7 +122,32 @@ function nativeFs(): Promise<NativeFs | null> {
   return nativeFsPromise;
 }
 
+/**
+ * امتداد الملف من الرابط نفسه.
+ *
+ * الملف كان بيتخزن من غير امتداد (هاش بس). التحميل بيعدي، لكن القارئ بعد كده
+ * ممكن مايعرفش يفك الملف من غير امتداد — فالصورة تظهر أول مرة (من الشبكة)
+ * وبعدها تفضل فول باك (من الملف). ده بالظبط اللي المستخدم وصفه.
+ */
+function extensionFor(url: string): string {
+  try {
+    const pathname = new URL(url).pathname.toLowerCase();
+    const match = pathname.match(/\.(webp|png|jpe?g|gif|avif)$/);
+    if (match) return match[1] === "jpeg" ? ".jpg" : `.${match[1]}`;
+  } catch {
+    // رابط مش صالح: الامتداد الافتراضي.
+  }
+  return ".img";
+}
+
 async function nativePath(url: string): Promise<string | null> {
+  const fs = await nativeFs();
+  if (!fs?.documentDirectory) return null;
+  return `${fs.documentDirectory}${NATIVE_IMAGE_DIR}/${hashUrl(url)}${extensionFor(url)}`;
+}
+
+/** المسار القديم (من غير امتداد) — بيتشال مع الصورة عشان مايفضلش زبالة. */
+async function legacyNativePath(url: string): Promise<string | null> {
   const fs = await nativeFs();
   if (!fs?.documentDirectory) return null;
   return `${fs.documentDirectory}${NATIVE_IMAGE_DIR}/${hashUrl(url)}`;
@@ -243,8 +269,14 @@ export async function cacheImage(
   if (!fs || !path) return false;
   try {
     await fs.deleteAsync(path, { idempotent: true });
-    const result = await fs.downloadAsync(url, path);
-    if (result.status && result.status >= 400) return false;
+    let result = await fs.downloadAsync(url, path);
+    if ((result.status && result.status >= 400) || !result.status) {
+      // نفس الملف متاح على أصل بديل — لو الشبكة بتمنع دومين الصور الأساسي.
+      const alternate = fallbackImageUrl(url);
+      if (!alternate) return false;
+      result = await fs.downloadAsync(alternate, path);
+      if (result.status && result.status >= 400) return false;
+    }
     const info = await fs.getInfoAsync(path);
     if (!info.exists) return false;
     const bytes = info.size ?? 0;
@@ -272,6 +304,50 @@ export async function listCachedImages(): Promise<ImageIndexEntry[]> {
   return entries.filter((entry): entry is ImageIndexEntry => !!entry && !!entry.url);
 }
 
+// ---- إصلاح جماعي ----
+// لو جهاز طلع منه كذا صورة تالفة في نفس الجلسة، المشكلة مش صورة واحدة —
+// الكاش كله تالف (تنزيلات اتقطعت، مساحة، نسخة قديمة). بنمسح الكاش كله مرة
+// واحدة والصور بتتنزّل من جديد وهي بتتعرض، فالشاشة بتصلّح نفسها بدل ما تفضل
+// فول باك للأبد. مرة واحدة في الجلسة، وعشان مايحصلش حلقة مسح/تنزيل.
+const BULK_FAILURE_THRESHOLD = 6;
+let localFailures = 0;
+let bulkResetDone = false;
+let bulkResetPromise: Promise<void> | null = null;
+
+/** بتتسجل لما صورة من ملف محلي تفشل في الرسم. */
+export function noteLocalImageFailure(): void {
+  localFailures += 1;
+  if (localFailures < BULK_FAILURE_THRESHOLD || bulkResetDone) return;
+  bulkResetDone = true;
+  void resetImageCache();
+}
+
+/** بتمسح كل الصور المتخزنة والفهرس — الصور هتتنزّل تاني وهي بتتعرض. */
+export function resetImageCache(): Promise<void> {
+  if (bulkResetPromise) return bulkResetPromise;
+  bulkResetPromise = (async () => {
+    try {
+      const keys = await getKeys(INDEX_PREFIX);
+      await Promise.all(keys.map((key) => removeItem(key)));
+      resolvedLocalUris.clear();
+      if (!isWeb) {
+        const fs = await nativeFs();
+        if (fs?.documentDirectory) {
+          const dir = `${fs.documentDirectory}${NATIVE_IMAGE_DIR}/`;
+          await fs.deleteAsync(dir, { idempotent: true }).catch(() => {});
+          await fs.makeDirectoryAsync(dir, { intermediates: true }).catch(() => {});
+        }
+      }
+      localFailures = 0;
+    } catch {
+      // فشل المسح مش مشكلة: كل صورة بتتعامل لوحدها في أسوأ حالة.
+    } finally {
+      bulkResetPromise = null;
+    }
+  })();
+  return bulkResetPromise;
+}
+
 /** بتمسح صورة متخزنة (لما الرابط يتغيّر أو المستخدم يمسح البيانات). */
 export async function evictImage(url: string): Promise<void> {
   resolvedLocalUris.delete(url);
@@ -281,6 +357,8 @@ export async function evictImage(url: string): Promise<void> {
     const fs = await nativeFs();
     const path = await nativePath(url);
     if (fs && path) await fs.deleteAsync(path, { idempotent: true }).catch(() => {});
+    const legacy = await legacyNativePath(url);
+    if (fs && legacy) await fs.deleteAsync(legacy, { idempotent: true }).catch(() => {});
   }
 }
 
