@@ -69,13 +69,62 @@ export const subscribeNetworkHealth = (listener: Listener) => {
  * بالحرف، فمفيش أي تغيير في السلوك لأي طلب.
  */
 export const trackedFetch: typeof fetch = async (input, init) => {
+  // عدّادات الجلسة: بتتحسب هنا لأن كل طلبات Supabase بتعدي من البوابة دي.
+  sessionCounters.requests += 1;
+  const sent = bodySize(init?.body);
+  sessionCounters.bytesOut += sent;
   try {
     const response = await fetch(input, init);
     // 5xx = السيرفر نفسه في مشكلة. 4xx خطأ طلب (صلاحيات/بيانات) ومش دليل تعطّل.
     reportRequestResult(response.status < 500);
+    const length = Number(response.headers.get("content-length") ?? 0);
+    if (Number.isFinite(length) && length > 0) {
+      sessionCounters.bytesIn += length;
+      if (isImageUrl(urlOf(input))) sessionCounters.imagesBytes += length;
+    }
     return response;
   } catch (error) {
     reportRequestResult(false);
     throw error;
   }
 };
+
+// ---- عدّادات الجلسة (تليمترية) ----
+// بتتقرأ مرة واحدة في نهاية الجلسة، ومابتعملش أي طلب زيادة.
+export interface SessionCounters {
+  requests: number;
+  bytesIn: number;
+  bytesOut: number;
+  imagesBytes: number;
+}
+
+const sessionCounters: SessionCounters = { requests: 0, bytesIn: 0, bytesOut: 0, imagesBytes: 0 };
+
+export const getSessionCounters = (): SessionCounters => ({ ...sessionCounters });
+
+export const resetSessionCounters = () => {
+  sessionCounters.requests = 0;
+  sessionCounters.bytesIn = 0;
+  sessionCounters.bytesOut = 0;
+  sessionCounters.imagesBytes = 0;
+};
+
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.toString();
+  return (input as Request)?.url ?? "";
+}
+
+function bodySize(body: BodyInit | null | undefined): number {
+  if (!body) return 0;
+  if (typeof body === "string") return body.length;
+  if (typeof Blob !== "undefined" && body instanceof Blob) return body.size;
+  if (body instanceof ArrayBuffer) return body.byteLength;
+  if (ArrayBuffer.isView(body)) return body.byteLength;
+  return 0;
+}
+
+function isImageUrl(url: string): boolean {
+  if (!url) return false;
+  return /\.(png|jpe?g|webp|gif|avif)(\?|#|$)/i.test(url) || /\/storage\/v1\/object\//i.test(url);
+}
