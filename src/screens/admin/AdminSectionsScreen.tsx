@@ -55,7 +55,7 @@ const SECTIONS: SectionDef[] = [
     editKey: "ui.edit_carousel",
     editorRoute: "AdminCarousel",
     title: "كاروسيل الرئيسية",
-    description: "الصور والباندجات اللي بتتحرك فوق في الرئيسية",
+    description: "الصور والباندجات المتحركة في أعلى الرئيسية",
     icon: "images-outline",
   },
   {
@@ -78,7 +78,7 @@ const SECTIONS: SectionDef[] = [
     permissionKey: "ui.edit_sections",
     editKey: "ui.edit_sections",
     title: "الأقسام",
-    description: "كروت «استكشف الأقسام» اللي في الرئيسية",
+    description: "كروت «استكشف الأقسام» في الرئيسية",
     icon: "grid-outline",
   },
 ];
@@ -227,13 +227,13 @@ function HomeSectionsPanel() {
       <View style={styles.panelHead}>
         <Text style={styles.panelTitle}>ظهور وترتيب الأقسام</Text>
         <Text style={styles.rowDesc}>
-          كل الأقسام بتتقرا من نفس جدول «استكشف الأقسام» — شغّل اللي تحبه، خبّي اللي مش عايزه، وحرّك
+          تُقرأ كل الأقسام من جدول «استكشف الأقسام» نفسه — شغّل ما تريده، وأخفِ ما لا تريده، وحرّك
           الترتيب.
         </Text>
       </View>
 
       {groups.length === 0 ? (
-        <Text style={styles.panelEmpty}>الجدول لسه مش متظبط على السيرفر.</Text>
+        <Text style={styles.panelEmpty}>الجدول غير مهيأ بعد على السيرفر.</Text>
       ) : null}
 
       {groups.map((group, groupIndex) => (
@@ -310,7 +310,7 @@ export default function AdminSectionsScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="تعديل الأقسام" subtitle="اللي بيتعدّل من التطبيق" canGoBack />
+      <CustomHeader title="تعديل الأقسام" subtitle="ما يُعدَّل من التطبيق" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.xxl }]}
         showsVerticalScrollIndicator={false}
@@ -318,8 +318,7 @@ export default function AdminSectionsScreen() {
         <View style={styles.noteBanner}>
           <Ionicons name="information-circle-outline" size={16} color={theme.primary} />
           <Text style={styles.noteText}>
-            السويتشات بتتظبط من «تعديل الصلاحيات». هنا بتشوف الأقسام اللي التعديل فيها متاح لك وتفتح
-            محررها.
+            تُضبط المفاتيح من «تعديل الصلاحيات». هنا ترى الأقسام المتاح لك تعديلها وتفتح محررها.
           </Text>
         </View>
 

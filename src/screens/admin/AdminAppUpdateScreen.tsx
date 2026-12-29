@@ -64,7 +64,7 @@ export default function AdminAppUpdateScreen() {
       Toast.show({
         type: "success",
         text1: "تم الحفظ",
-        text2: "الإعدادات دي بيقراها فحص التحديث على طول.",
+        text2: "هذه الإعدادات يقرأها فحص التحديث مباشرة.",
       });
     } finally {
       setSaving(false);
@@ -86,8 +86,9 @@ export default function AdminAppUpdateScreen() {
             <Text style={styles.readonlyValue}>{version || "لا يوجد إصدار مسجل بعد"}</Text>
           </View>
           <Text style={styles.hint}>
-            الرقم ده بيتسجل لوحده: أي نسخة من التطبيق بتفتح بتبعت إصدارها، والسيرفر بيحتفظ بالأعلى
-            بس ومستحيل ينزل. إصدار التطبيق على الجهاز ده {APP_VERSION}. مش محتاج تكتب حاجة هنا.
+            يُسجَّل هذا الرقم تلقائيًا: أي نسخة من التطبيق عند فتحها ترسل إصدارها، ويحتفظ السيرفر
+            بالأعلى فقط ولا ينخفض أبدًا. إصدار التطبيق على هذا الجهاز {APP_VERSION}. لا تحتاج إلى
+            كتابة شيء هنا.
           </Text>
         </View>
 
@@ -128,8 +129,8 @@ export default function AdminAppUpdateScreen() {
             <View style={styles.warnRow}>
               <Ionicons name="alert-circle-outline" size={16} color={theme.error} />
               <Text style={styles.warnText}>
-                الإجباري محتاج لينك متجر، وإلا المستخدم هيتقفل عليه. لحد ما تحط اللينك، المودال
-                هيتقفل عادي.
+                الإجباري يحتاج رابط متجر، وإلا يُقفل التطبيق على المستخدم. وإلى أن تضع الرابط، تُغلق
+                النافذة عاديًا.
               </Text>
             </View>
           ) : null}

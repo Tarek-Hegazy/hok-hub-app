@@ -431,7 +431,7 @@ export default function AdminPermissionsScreen() {
                   style={styles.typeInput}
                   value={newTypeAr}
                   onChangeText={setNewTypeAr}
-                  placeholder="الاسم بالعربي (بيظهر كبادج)"
+                  placeholder="الاسم بالعربي (يظهر كشارة)"
                   placeholderTextColor={theme.textMuted}
                   accessibilityLabel="اسم النوع بالعربي"
                 />
@@ -547,7 +547,7 @@ export default function AdminPermissionsScreen() {
                     <View style={styles.colorWarning}>
                       <Ionicons name="warning-outline" size={13} color={theme.warning} />
                       <Text style={styles.colorWarningText}>
-                        اللون مش مقروء على {weak.join(" و ")} — أقل من 4.5:1
+                        اللون غير مقروء على {weak.join(" و ")} — أقل من 4.5:1
                       </Text>
                     </View>
                   );
@@ -674,8 +674,8 @@ export default function AdminPermissionsScreen() {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.hintText}>
-                  اللي بتفتحه هنا لمستخدم واحد بس، فوق قيمة نوع حسابه. تحت كل مفتاح مكتوب مفتاح نوع
-                  حسابه (مفتوح ولا مقفول).
+                  ما تفتحه هنا لمستخدم واحد فقط، فوق قيمة نوع حسابه. وتحت كل مفتاح مكتوب مفتاح نوع
+                  حسابه (مفتوح أو مقفول).
                 </Text>
                 {grantsLoading ? (
                   <View style={styles.center}>

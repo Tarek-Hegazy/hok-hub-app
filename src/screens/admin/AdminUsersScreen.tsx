@@ -293,7 +293,7 @@ export default function AdminUsersScreen() {
         message={
           banTarget?.is_banned
             ? `فك حظر ${banTarget?.username}؟`
-            : `حظر ${banTarget?.username}؟ مش هيقدر يكمل في التطبيق.`
+            : `حظر ${banTarget?.username}؟ لن يتمكن من المتابعة في التطبيق.`
         }
         confirmText={banTarget?.is_banned ? "فك الحظر" : "حظر"}
         cancelText="إلغاء"

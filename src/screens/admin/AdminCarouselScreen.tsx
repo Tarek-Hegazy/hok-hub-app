@@ -198,7 +198,7 @@ export default function AdminCarouselScreen() {
   const remove = async (item: CarouselItem) => {
     const { error: deleteError } = await supabase.from("carousel_items").delete().eq("id", item.id);
     if (deleteError) {
-      Toast.show({ type: "error", text1: "مش اتحذف", text2: deleteError.message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحذف", text2: deleteError.message.slice(0, 90) });
       return;
     }
     await load();
@@ -323,8 +323,8 @@ export default function AdminCarouselScreen() {
                 ) : null}
               </View>
               <Text style={styles.hint}>
-                اسحب الزرار على الصورة عشان تحدّد مكانه. المكان بيتحفظ بنسبة من الكارت، فبيتظبط على
-                أي مقاس شاشة.
+                اسحب الزر على الصورة لتحديد موضعه. يُحفظ الموضع كنسبة من الكارت، فيضبط على أي مقاس
+                شاشة.
               </Text>
             </>
           ) : null}

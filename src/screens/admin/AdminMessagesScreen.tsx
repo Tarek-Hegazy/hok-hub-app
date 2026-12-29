@@ -100,7 +100,7 @@ export default function AdminMessagesScreen() {
   };
 
   const confirmDelete = (item: AdminFeedback) => {
-    showAppAlert("حذف الرسالة", "الرسالة هتتشال، ولو فيها صورة هتتمسح من التخزين كمان.", [
+    showAppAlert("حذف الرسالة", "ستُحذف الرسالة، وإذا كانت بها صورة ستُمسح من التخزين أيضًا.", [
       { text: "إلغاء", style: "cancel" },
       {
         text: "حذف",
@@ -194,7 +194,7 @@ export default function AdminMessagesScreen() {
                     <Image source={{ uri: signedUrls[item.id] }} style={styles.imageThumb} />
                     <View style={styles.imageText}>
                       <Text style={styles.imageTitle}>صورة مرفقة</Text>
-                      <Text style={styles.imageHint}>دوس تفتحها بالحجم الكامل</Text>
+                      <Text style={styles.imageHint}>اضغط لفتحها بالحجم الكامل</Text>
                     </View>
                     <Ionicons name="open-outline" size={15} color={theme.primary} />
                   </TouchableOpacity>

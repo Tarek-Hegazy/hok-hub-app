@@ -118,8 +118,8 @@ export default function AdminSpellCategoriesScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.intro}>
-            اختار تصنيف كل تعويذة — شاشة التعويذات بتتقسم مجموعات على الأساس ده، والتغيير بيظهر من
-            غير تحديث للتطبيق.
+            اختر تصنيف كل تعويذة — تنقسم شاشة التعويذات إلى مجموعات على هذا الأساس، ويظهر التغيير
+            دون تحديث التطبيق.
           </Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {rows.map((row) => (

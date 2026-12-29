@@ -68,7 +68,7 @@ export default function AdminCustomizationScreen() {
         {anyDirty ? (
           <View style={styles.warnBanner}>
             <Ionicons name="alert-circle-outline" size={16} color={theme.warning} />
-            <Text style={styles.warnText}>فيه تغييرات مش محفوظة — اضغط «حفظ» في القسم</Text>
+            <Text style={styles.warnText}>توجد تغييرات غير محفوظة — اضغط «حفظ» في القسم</Text>
           </View>
         ) : null}
 
@@ -79,7 +79,7 @@ export default function AdminCustomizationScreen() {
 
       <AlertModal
         visible={leavePrompt}
-        title="تغييرات مش محفوظة"
+        title="تغييرات غير محفوظة"
         message="إذا خرجت الآن ستضيع التغييرات غير المحفوظة."
         confirmText="اخرج"
         cancelText="أكمل"

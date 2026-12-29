@@ -78,7 +78,7 @@ export default function AdminModerationWordsScreen() {
     });
     setBusy(false);
     if (rpcError) {
-      Toast.show({ type: "error", text1: "مش اتدخلت", text2: rpcError.message });
+      Toast.show({ type: "error", text1: "لم تُضف", text2: rpcError.message });
       return;
     }
     if (data === "exists") {

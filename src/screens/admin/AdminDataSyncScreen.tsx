@@ -100,7 +100,7 @@ const GITHUB_STATUS_LABEL: Record<string, string> = {
   waiting: "مستني",
   requested: "اتطلب",
   pending: "مستني",
-  completed: "خلص",
+  completed: "انتهى",
   none: "لا يوجد تشغيل",
 };
 
@@ -301,7 +301,7 @@ export default function AdminDataSyncScreen() {
       setNotice(
         result?.error === "missing_token"
           ? "توكن GitHub غير مهيأ على السيرفر — يحتاج إلى إضافته مرة واحدة."
-          : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
+          : "لم يُنفَّذ الطلب. أعد المحاولة أو راجع إعدادات السيرفر.",
       );
       return;
     }
@@ -358,7 +358,7 @@ export default function AdminDataSyncScreen() {
   const cancel = async () => {
     const runId = liveRun?.runId ?? null;
     if (!runId) {
-      setNotice("مش لاقي رقم التشغيل على GitHub — استنى ثانية وجرّب تاني.");
+      setNotice("لا أجد رقم التشغيل على GitHub — انتظر لحظة وأعد المحاولة.");
       return;
     }
     if (cancelBusy) return;
@@ -425,7 +425,7 @@ export default function AdminDataSyncScreen() {
             return;
           }
           if (parsed.status === "completed") {
-            setNotice(`التشغيل خلص قبل الإلغاء (${parsed.conclusion || "بدون نتيجة"}).`);
+            setNotice(`انتهى التشغيل قبل الإلغاء (${parsed.conclusion || "بدون نتيجة"}).`);
             return;
           }
         }
@@ -599,7 +599,11 @@ export default function AdminDataSyncScreen() {
             {busy || openRun ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>
-                  {busy === "check" ? "بيفحص…" : busy === "apply" ? "بيسحب…" : "تشغيل شغال"}
+                  {busy === "check"
+                    ? "جارٍ الفحص…"
+                    : busy === "apply"
+                      ? "جارٍ السحب…"
+                      : "تشغيل قيد التنفيذ"}
                 </Text>
                 <Text style={styles.cardLine}>
                   الخطوة: {progress?.step ?? "بيبدأ"}
@@ -622,8 +626,8 @@ export default function AdminDataSyncScreen() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>مرشحين للمسح</Text>
                 <Text style={styles.cardLine}>
-                  صفوف موجودة عندنا ومش موجودة في المصدر. السحب العادي مابيحذفش حاجة — المسح بيتبعت
-                  بس للصفوف اللي توافق عليها.
+                  صفوف موجودة عندنا وغير موجودة في المصدر. السحب العادي لا يحذف شيئًا — يُرسل المسح
+                  فقط للصفوف التي توافق عليها.
                 </Text>
                 {pruneCandidates.map((row) => {
                   const id = String(row.id);
@@ -856,7 +860,7 @@ export default function AdminDataSyncScreen() {
                   {MODE_LABEL[run.mode] ?? run.mode} · {toLatinDigits(String(run.found))} بطل
                   {run.mode === "check" ? "" : ` · +${toLatinDigits(String(run.added))}`}
                   {run.errors ? ` · ${toLatinDigits(String(run.errors))} خطأ` : ""}
-                  {!run.finished_at ? " · شغال" : ""}
+                  {!run.finished_at ? " · قيد التنفيذ" : ""}
                 </Text>
               </View>
             ))}

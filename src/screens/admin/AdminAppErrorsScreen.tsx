@@ -118,7 +118,7 @@ export default function AdminAppErrorsScreen() {
   };
 
   const confirmDelete = (row: AppErrorRow) => {
-    showAppAlert("حذف الخطأ", "الصف هيتشال من السجل، ولو فيه صورة هتتمسح من التخزين كمان.", [
+    showAppAlert("حذف الخطأ", "سيُحذف الصف من السجل، وإذا كانت به صورة ستُمسح من التخزين أيضًا.", [
       { text: "إلغاء", style: "cancel" },
       {
         text: "حذف",

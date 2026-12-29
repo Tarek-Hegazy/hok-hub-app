@@ -90,7 +90,7 @@ export default function AdminBlockTypesScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <Text style={styles.hint}>
-          لو النوع مقفول، زر الحظر مايظهرش للحساب ده، والسيرفر بيرفض أي محاولة حظر له.
+          إذا كان النوع مقفولًا، فلا يظهر زر الحظر لهذا الحساب، ويرفض السيرفر أي محاولة حظر له.
         </Text>
         {loading ? (
           <ActivityIndicator style={{ marginTop: SPACING.lg }} color={theme.primary} />

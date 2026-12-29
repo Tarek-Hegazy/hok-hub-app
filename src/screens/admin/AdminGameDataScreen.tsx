@@ -199,7 +199,7 @@ export default function AdminGameDataScreen() {
     // الصفر أو نعرض «لا يوجد جديد» والتشغيل لسه شغال.
     const pending = pendingRun;
     if (pending && Date.now() - pending.startedAt < TIMEOUT_MS) {
-      setNotice(pending.mode === "check" ? "جارٍ فحص المصدر…" : "السحب شغال على السيرفر…");
+      setNotice(pending.mode === "check" ? "جارٍ فحص المصدر…" : "جارٍ تنفيذ السحب على السيرفر…");
       waitForRun(pending.baselineId, pending.mode, pending.startedAt);
     }
     return () => stopPolling();
@@ -237,8 +237,8 @@ export default function AdminGameDataScreen() {
       pendingRun = null;
       setNotice(
         result?.error === "missing_token"
-          ? "توكن GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
-          : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
+          ? "توكن GitHub غير مهيأ على السيرفر — يحتاج إلى إضافته مرة واحدة."
+          : "لم يُنفَّذ الطلب. أعد المحاولة أو راجع إعدادات السيرفر.",
       );
       return;
     }
@@ -381,7 +381,7 @@ export default function AdminGameDataScreen() {
               </Text>
               {busy ? (
                 <Text style={[styles.cardLine, { color: theme.primary }]}>
-                  فيه تشغيل قيد التنفيذ الآن — النتيجة هتظهر هنا لوحدها.
+                  هناك تشغيل قيد التنفيذ الآن — ستظهر النتيجة هنا تلقائيًا.
                 </Text>
               ) : null}
               {lastRun ? (
@@ -409,7 +409,7 @@ export default function AdminGameDataScreen() {
             {categoryKeys.length > 0 ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>
-                  {hasChanges ? "اللي اتغيّر بالفئة" : "المصدر بالفئة"}
+                  {hasChanges ? "ما تغيّر بالفئة" : "المصدر بالفئة"}
                 </Text>
                 {categoryKeys.map((key) => {
                   const counts = categories[key] ?? {};

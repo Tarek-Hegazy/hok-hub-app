@@ -494,7 +494,7 @@ export default function AdminHeroContentScreen() {
         <View style={styles.lockedBox}>
           <Ionicons name="lock-closed-outline" size={22} color={theme.textMuted} />
           <Text style={styles.lockedText}>
-            نوع حسابك مش عنده صلاحية ui.edit_heroes. الإدارة تقدر تفتحها من «تعديل الصلاحيات».
+            نوع حسابك لا يملك صلاحية ui.edit_heroes. ويمكن للإدارة فتحها من «تعديل الصلاحيات».
           </Text>
         </View>
       </View>
@@ -525,7 +525,7 @@ export default function AdminHeroContentScreen() {
             <View style={styles.grantBanner}>
               <Ionicons name="key-outline" size={14} color={theme.primary} />
               <Text style={styles.grantBannerText}>
-                المفتاح ده مفتوح لك انت — منح شخصي من الإدارة.
+                هذا المفتاح مفتوح لك أنت — منح شخصي من الإدارة.
               </Text>
             </View>
           ) : null}
@@ -651,7 +651,7 @@ export default function AdminHeroContentScreen() {
             <Text style={styles.sectionTitle}>المهارات ({skills.length})</Text>
           </View>
           {skills.length === 0 ? (
-            <Text style={styles.hint}>البطل ده مفيهوش مهارات مسجلة.</Text>
+            <Text style={styles.hint}>لا توجد مهارات مسجلة لهذا البطل.</Text>
           ) : (
             skills.map((skill, index) => {
               const resolvedSkillDesc = resolveText(rawSkillDesc[index] ?? "", skill.descAr);

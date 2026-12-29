@@ -112,7 +112,7 @@ export default function AdminReportsScreen() {
                 <Text style={styles.date}>{formatDateTime(item.created_at)}</Text>
               </View>
               <Text style={styles.meta}>
-                آيدي {item.reported_short_id ?? "-"} · بلاغ من {item.reporter_username ?? "-"}
+                معرّف {item.reported_short_id ?? "-"} · بلاغ من {item.reporter_username ?? "-"}
                 {item.reason ? ` · ${item.reason}` : ""}
               </Text>
               {item.message_text ? (

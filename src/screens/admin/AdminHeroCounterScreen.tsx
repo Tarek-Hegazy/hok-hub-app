@@ -157,7 +157,7 @@ export default function AdminHeroCounterScreen() {
           <TextInput
             value={draftTips}
             onChangeText={setDraftTips}
-            placeholder="اكتب النصايح اللي بتتقال للاعب قبل ما يواجه البطل ده"
+            placeholder="اكتب النصائح التي تُقال للاعب قبل أن يواجه هذا البطل"
             placeholderTextColor={theme.placeholder}
             multiline
             style={styles.textarea}
@@ -323,7 +323,7 @@ export default function AdminHeroCounterScreen() {
                   </Text>
                   <Text style={styles.meta} numberOfLines={1}>
                     {row?.tips
-                      ? `نصايح مكتوبة · ${counters.length > 0 ? `${counters.length} بطل مسجّل` : "المحرّك هو اللي بيحدد"}`
+                      ? `نصايح مكتوبة · ${counters.length > 0 ? `${counters.length} بطل مسجّل` : "المحرك هو الذي يحدد"}`
                       : "لا توجد نصائح بعد — المحرك هو الذي يحدد"}
                   </Text>
                 </View>

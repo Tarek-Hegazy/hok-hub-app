@@ -157,7 +157,7 @@ export default function AdminPushScreen() {
     if (activeDestination?.needsPick && !picked) {
       Toast.show({
         type: "error",
-        text1: activeDestination.needsPick === "hero" ? "اختار البطل الأول" : "اختار المعدة الأول",
+        text1: activeDestination.needsPick === "hero" ? "اختر البطل أولًا" : "اختر المعدة أولًا",
       });
       return;
     }
@@ -207,7 +207,7 @@ export default function AdminPushScreen() {
       if (adminDevices === 0) {
         void logAppError({
           errorType: "push_send",
-          message: "إشعار جماعي: جهاز الأدمن نفسه مش مسجل للإشعارات — الإشعار مش هيوصلك للتأكيد",
+          message: "إشعار جماعي: جهاز الأدمن نفسه غير مسجل للإشعارات — لن يصلك الإشعار للتأكيد",
           screen: "AdminPush",
         });
       }
@@ -280,8 +280,8 @@ export default function AdminPushScreen() {
 
         <Text style={styles.label}>الإشعار يفتح فين؟</Text>
         <Text style={styles.hint}>
-          اختار الشاشة اللي هتفتح لما حد يدوس على الإشعار. لو اخترت «بطل معيّن» أو «معدة معيّنة»
-          هتختار البطل أو المعدة من القايمة، والإشعار هيفتح صفحته على طول.
+          اختر الشاشة التي ستفتح عند الضغط على الإشعار. وإذا اخترت «بطل معيّن» أو «معدة معيّنة» ستختار
+          البطل أو المعدة من القائمة، وسيفتح الإشعار صفحته مباشرة.
         </Text>
         <View style={styles.chips}>
           {DESTINATIONS.map((item) => {

@@ -138,7 +138,7 @@ export default function AdminUiStringsScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="نصوص الواجهة" subtitle="اللي بيتكتب في التطبيق" canGoBack />
+      <CustomHeader title="نصوص الواجهة" subtitle="ما يُكتب في التطبيق" canGoBack />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}

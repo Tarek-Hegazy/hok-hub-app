@@ -153,7 +153,7 @@ export default function AdminFreeScreen() {
       await moveFreeBlock(blocks, block.id, direction);
       await load();
     } catch {
-      Toast.show({ type: "error", text1: "مش اتحرك" });
+      Toast.show({ type: "error", text1: "لم يتم التحريك" });
     }
   };
 
@@ -162,7 +162,7 @@ export default function AdminFreeScreen() {
       await deleteFreeBlock(block.id);
       await load();
     } catch {
-      Toast.show({ type: "error", text1: "مش اتحذف" });
+      Toast.show({ type: "error", text1: "لم يتم الحذف" });
     }
   };
 
