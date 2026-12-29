@@ -420,33 +420,37 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* تبويبات البروفايل: «الملف» و«مساحة التخزين» — الاتنين متاحين
-              للمسجل والزائر، لأن الكاش بيتحمّل للاتنين. */}
-          <View style={styles.tabBar}>
-            {(
-              [
-                { key: "profile", label: "الملف" },
-                { key: "storage", label: "مساحة التخزين" },
-              ] as const
-            ).map((item) => {
-              const active = profileTab === item.key;
-              return (
-                <TouchableOpacity
-                  key={item.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={item.label}
-                  onPress={() => setProfileTab(item.key)}
-                  style={[styles.tabItem, active ? styles.tabItemActive : null]}
-                >
-                  <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+              للمسجل والزائر، لأن الكاش بيتحمّل للاتنين.
+              على الويب مابنعرضهاش: قياس الملفات هناك مش متاح (الصور في
+              service worker)، فكانت هتطلع أصفار مضللة. */}
+          {Platform.OS === "web" ? null : (
+            <View style={styles.tabBar}>
+              {(
+                [
+                  { key: "profile", label: "الملف" },
+                  { key: "storage", label: "مساحة التخزين" },
+                ] as const
+              ).map((item) => {
+                const active = profileTab === item.key;
+                return (
+                  <TouchableOpacity
+                    key={item.key}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={item.label}
+                    onPress={() => setProfileTab(item.key)}
+                    style={[styles.tabItem, active ? styles.tabItemActive : null]}
+                  >
+                    <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
-          {profileTab === "storage" ? (
+          {profileTab === "storage" && Platform.OS !== "web" ? (
             <View style={styles.storageCard}>
               <View style={styles.storageRow}>
                 <Text style={styles.storageLabel}>صور</Text>
