@@ -37,6 +37,13 @@ function normalizeRank(row: RankRow): HokRank {
   };
 }
 
+/**
+ * hok_ranks مالوش trigger على updated_at، فمفيش بصمة نسخة موثوقة. بدل ما ينزل
+ * مع كل شاشة (الحساب، الإعدادات، الألعاب)، بينزل مرة واحدة في الفتحة: أول
+ * شاشة تطلبه بتنزّله، والباقي بيقرا من المخزن.
+ */
+let ranksFetchedThisSession = false;
+
 export const fetchRanks = createAsyncThunk(
   "ranks/fetchRanks",
   // بإصدار: بصمة الرتب الأول، وتنزيل بس لو اتغيّرت، واستبدال كامل — الرتبة
@@ -46,6 +53,10 @@ export const fetchRanks = createAsyncThunk(
     const current = (
       getState() as Record<string, { datasetVersion: string | null; items: unknown[] }>
     )["ranks"];
+    if (ranksFetchedThisSession && (current?.items?.length ?? 0) > 0) {
+      return { items: current.items as never[], version: current.datasetVersion, unchanged: true };
+    }
+    ranksFetchedThisSession = true;
     try {
       const load = await loadVersionedDataset<HokRank>({
         table: "hok_ranks",

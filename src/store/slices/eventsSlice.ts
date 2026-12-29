@@ -27,6 +27,12 @@ const initialState: EventsState = {
 };
 
 // 3. دالة لجلب الأحداث النشطة فقط
+/**
+ * app_promotions مفيهوش updated_at ولا trigger، فمفيش بصمة نسخة: بينزل مرة
+ * واحدة في الفتحة بدل كل ما شاشة/إعادة اتصال تطلبه.
+ */
+let eventsFetchedThisSession = false;
+
 export const fetchActiveEvents = createAsyncThunk(
   "events/fetchActive",
   // بإصدار: بصمة الأحداث المفعلة، وتنزيل بس لو اتغيّرت، واستبدال كامل.
@@ -34,6 +40,14 @@ export const fetchActiveEvents = createAsyncThunk(
     const current = (
       getState() as Record<string, { datasetVersion: string | null; activeEvents: unknown[] }>
     )["events"];
+    if (eventsFetchedThisSession && (current?.activeEvents?.length ?? 0) > 0) {
+      return {
+        events: current.activeEvents as never[],
+        version: current.datasetVersion,
+        unchanged: true,
+      };
+    }
+    eventsFetchedThisSession = true;
     const load = await loadVersionedDataset<AppEvent>({
       table: "app_promotions",
       select: "*",
