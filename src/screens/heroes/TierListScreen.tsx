@@ -26,6 +26,7 @@ import HeroName from "../../components/heroes/HeroName";
 import { RADIUS } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabaseClient";
+import { cachedFetch } from "../../lib/ttlCache";
 import { SITE_ORIGIN } from "../../config/site";
 
 // قايمة التير بقت من مصدر حقيقي (hokstats) لكل مسار على حدة، مش مستنتجة من
@@ -79,11 +80,20 @@ export default function TierListScreen() {
   // الريبو بقى احتياطي بس لو الجدول فاضي (أول تشغيل أو النت مقطوع).
   useEffect(() => {
     let cancelled = false;
-    void supabase
-      .from("tier_lists")
-      .select("lane,lane_name_ar,tier,hero_id,position,source_updated")
-      .order("position", { ascending: true })
-      .then(({ data }: { data: Array<Record<string, any>> | null }) => {
+    // جدول tier_lists مالوش رقم نسخة على السيرفر، فبيتقرا بوقت صلاحية (٦ ساعات)
+    // بدل ما يتنزّل كامل (26.7 ك.ب) مع كل فتحة للشاشة.
+    void cachedFetch<Array<Record<string, any>>>(
+      "tier-lists",
+      6 * 60 * 60 * 1000,
+      async () => {
+        const { data } = await supabase
+          .from("tier_lists")
+          .select("lane,lane_name_ar,tier,hero_id,position,source_updated")
+          .order("position", { ascending: true });
+        return (data ?? []) as Array<Record<string, any>>;
+      },
+    )
+      .then((data) => {
         if (cancelled || !data || data.length === 0) return;
         const lanes = new Map<string, any>();
         let sourceUpdated: string | null = null;
@@ -130,23 +140,17 @@ export default function TierListScreen() {
   }, []);
   useEffect(() => {
     incrementView("tier_list");
-    // آخر مرة اتغيّر فيها أي بطل — السكربت بيكتب updated_at مع كل تحديث.
-    void supabase
-      .from("heroes")
-      .select("updated_at")
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(
-        ({ data }: { data: { updated_at: string } | null }) => {
-          if (!data?.updated_at) return;
-          const date = new Date(data.updated_at);
-          if (Number.isNaN(date.getTime())) return;
-          setLastUpdated(formatDate(date));
-        },
-        () => undefined,
-      );
-  }, []);
+    // آخر تحديث للداتا من مخزن الأبطال اللي محمّل أصلًا — من غير أي طلب.
+    // قبل كده كان بيتبعت استعلام للسيرفر عشان صف واحد.
+    const newest = heroes.reduce<string | null>((latest, hero) => {
+      const stamp = hero.updated_at ?? null;
+      if (!stamp) return latest;
+      return !latest || Date.parse(stamp) > Date.parse(latest) ? stamp : latest;
+    }, null);
+    if (!newest) return;
+    const date = new Date(newest);
+    if (!Number.isNaN(date.getTime())) setLastUpdated(formatDate(date));
+  }, [heroes]);
   const laneOf = (h: Hero) => {
     try {
       const r = typeof h.role === "string" ? JSON.parse(h.role) : h.role;
