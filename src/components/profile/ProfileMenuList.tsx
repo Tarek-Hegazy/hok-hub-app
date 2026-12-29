@@ -25,6 +25,12 @@ const LINKS = [
   },
   { route: "Contact", labelKey: "profile.contact", label: "تواصل معنا", icon: "mail-outline" },
   {
+    route: "StorageManagement",
+    labelKey: "profile.storage",
+    label: "إدارة التخزين",
+    icon: "server-outline",
+  },
+  {
     route: "PrivacyPolicy",
     labelKey: "profile.privacy",
     label: "سياسة الخصوصية",
