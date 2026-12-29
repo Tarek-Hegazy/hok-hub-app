@@ -103,6 +103,7 @@ import { onInitialNavigationSettled, primeNotificationTap } from "./src/lib/pend
 primeNotificationTap();
 import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import { runStartupPrewarm } from "./src/lib/startupPrewarm";
+import { flushSessionTelemetry, startSessionTelemetry } from "./src/lib/sessionTelemetry";
 import { sweepImageCache } from "./src/lib/imageCache";
 import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
@@ -251,10 +252,14 @@ function AppContent() {
     // تسخين كاش الأوفلاين مرة واحدة لكل تحديث: عشان أول فتحة أونلاين بعد أي
     // OTA تملّي الكاش من غير ما المستخدم يفتح الشاشات بنفسه.
     void runStartupPrewarm(dispatch, isConnected);
+    // تليمترية الجلسة: بتبدأ العدّ من هنا وبتتكتب مرة واحدة عند الخروج.
+    startSessionTelemetry();
     // رجوع التطبيق من الخلفية = أول ما نعرف لو فيه محتوى جديد: بنصفّر النسخة
     // اللي في الذاكرة، فأول شاشة تسأل بتعمل طلب نسخة واحد.
     const appStateSub = AppState.addEventListener("change", (state) => {
       if (state === "active") resetContentManifest();
+      // خروج للخلفية = نهاية الجلسة: بنكتب صف التليمترية الوحيد (مرة واحدة).
+      if (state === "background" || state === "inactive") void flushSessionTelemetry();
     });
     return () => appStateSub.remove();
     dispatch(fetchActiveEvents()); // ✨ إضافة
@@ -397,7 +402,8 @@ function AppShell() {
   const isInitialized = useSelector((state: RootState) => state.auth.isInitialized);
   const session = useSelector((state: RootState) => state.auth.session);
   const profile = useSelector((state: RootState) => state.profile.profile);
-  const [authDecision, setAuthDecision] = useState(false);  useEffect(() => {
+  const [authDecision, setAuthDecision] = useState(false);
+  useEffect(() => {
     if (authDecision) return;
     if (isInitialized && (!session || profile)) {
       setAuthDecision(true);
