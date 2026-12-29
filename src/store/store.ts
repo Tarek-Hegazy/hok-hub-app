@@ -23,7 +23,8 @@ import talentsReducer from "./slices/talentsSlice";
 import favoritesReducer from "./slices/favoritesSlice";
 import sectionsReducer from "./slices/sectionsSlice"; // <-- 1. استيراد
 import authReducer from "./slices/authSlice"; // <-- 1. استيراد
-import profileReducer from "./slices/profileSlice"; // <-- 1. استيراد
+import profileReducer from "./slices/profileSlice";
+import profilesReducer from "./slices/profilesSlice"; // <-- 1. استيراد
 import onboardingReducer from "./slices/onboardingSlice";
 import videoViewsReducer from "./slices/videoViewsSlice"; // استيراد
 import sectionViewsReducer from "./slices/sectionViewsSlice";
@@ -69,6 +70,8 @@ const persistConfig = {
     "favorites",
     "sections",
     "profile",
+    // البروفايلات العامة: بتفتح أوفلاين بأسماء وصور صح، ومسقوفة بـ300 صف.
+    "profiles",
     "backgrounds",
     "videoViews", // ✨ أضف هذا السطر فقط ✨
     "sectionViews",
@@ -92,6 +95,7 @@ const rootReducer = combineReducers({
   sections: sectionsReducer, // <-- 3. إضافة
   auth: authReducer, // <-- 3. إضافة
   profile: profileReducer, // <-- 3. إضافة
+  profiles: profilesReducer,
   onboarding: onboardingReducer,
   videoViews: videoViewsReducer, // ✅ إضافة
   sectionViews: sectionViewsReducer, // ✅ إضافة
