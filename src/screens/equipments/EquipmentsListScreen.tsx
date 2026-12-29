@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useDispatch, useSelector } from "react-redux"; // 1. استيراد useDispatch
 import { useNavigation } from "@react-navigation/native";
 import { AppDispatch, RootState } from "../../store/store"; // 1. استيراد AppDispatch
 import { fetchEquipment } from "../../store/slices/equipmentSlice"; // 1. استيراد fetchEquipment
+import { fetchRecipeComponents } from "../../store/slices/recipeComponentsSlice";
 import ScreenContainer from "../../components/shared/ScreenContainer";
 import ShareFloatingButton from "../../components/share/ShareFloatingButton";
 import SharePosterModal from "../../share/SharePosterModal";
@@ -83,10 +84,14 @@ export default function EquipmentsListScreen() {
     // lastSync,
   } = useSelector((state: RootState) => state.equipment);
 
-  // // 3. إضافة useEffect لتحميل البيانات
-  // useEffect(() => {
-  //   dispatch(fetchEquipment(lastSync));
-  // }, [dispatch]);
+  // الشاشة بتسأل عن نسخة المعدات (والوصفات اللي بتيجي جواها) أول ما تفتح:
+  // لو مفيش تغيير على السيرفر مفيش تنزيل، ولو فيه بنستبدل في المخزن المشترك.
+  // قبل كده السحب كان معلّق على فتح الرئيسية، فالمعدة الجديدة ماكانتش توصل
+  // غير لما المستخدم يفتح الرئيسية الأول.
+  useEffect(() => {
+    void dispatch(fetchEquipment(null));
+    void dispatch(fetchRecipeComponents(null));
+  }, [dispatch]);
 
   const categories = useMemo(() => {
     const allCategoryNames = allItems.flatMap((item) => getArabicCategories(item.category));
