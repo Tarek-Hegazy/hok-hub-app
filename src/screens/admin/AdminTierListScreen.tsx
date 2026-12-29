@@ -123,7 +123,7 @@ export default function AdminTierListScreen() {
       .eq("id", hero.id);
     if (updateError) {
       setHeroes((current) => current.map((row) => (row.id === hero.id ? previous : row)));
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: updateError.message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: updateError.message.slice(0, 90) });
     }
     setSavingId(null);
   };
@@ -147,7 +147,7 @@ export default function AdminTierListScreen() {
       .eq("id", hero.id);
     if (updateError) {
       setHeroes((current) => current.map((row) => (row.id === hero.id ? previous : row)));
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: updateError.message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: updateError.message.slice(0, 90) });
     }
     setSavingId(null);
   };
@@ -190,7 +190,7 @@ export default function AdminTierListScreen() {
             <ActivityIndicator color={theme.primary} />
           </View>
         ) : filtered.length === 0 ? (
-          <Text style={styles.warnText}>مفيش أبطال مطابقين.</Text>
+          <Text style={styles.warnText}>لا يوجد أبطال مطابقون.</Text>
         ) : (
           filtered.map((hero) => (
             <View key={hero.id} style={styles.row}>

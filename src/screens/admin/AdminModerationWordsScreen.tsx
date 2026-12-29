@@ -82,7 +82,7 @@ export default function AdminModerationWordsScreen() {
       return;
     }
     if (data === "exists") {
-      Toast.show({ type: "info", text1: "موجودة بالفعل", text2: `الكلمة «${value}» مضافة قبل كده` });
+      Toast.show({ type: "info", text1: "موجودة بالفعل", text2: `الكلمة «${value}» مضافة من قبل` });
       return;
     }
     setDraft("");
@@ -97,7 +97,9 @@ export default function AdminModerationWordsScreen() {
         text: "حذف",
         style: "destructive",
         onPress: async () => {
-          const { error: rpcError } = await supabase.rpc("moderation_word_delete", { p_id: row.id });
+          const { error: rpcError } = await supabase.rpc("moderation_word_delete", {
+            p_id: row.id,
+          });
           if (rpcError) {
             Toast.show({ type: "error", text1: "فشل الحذف", text2: rpcError.message });
             return;
@@ -169,7 +171,7 @@ export default function AdminModerationWordsScreen() {
                 </TouchableOpacity>
               </View>
             ))}
-            {words.length === 0 ? <Text style={styles.empty}>مفيش كلمات لسه</Text> : null}
+            {words.length === 0 ? <Text style={styles.empty}>لا توجد كلمات بعد</Text> : null}
           </View>
         )}
       </ScrollView>
@@ -236,5 +238,10 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 6,
     },
     tagText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
-    empty: { ...TYPOGRAPHY.caption, color: theme.textMuted, textAlign: "center", marginTop: SPACING.md },
+    empty: {
+      ...TYPOGRAPHY.caption,
+      color: theme.textMuted,
+      textAlign: "center",
+      marginTop: SPACING.md,
+    },
   });

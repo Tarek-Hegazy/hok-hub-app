@@ -3,7 +3,7 @@
 // «تعديل الصلاحيات» بشقين:
 // ١) حسب نوع الحساب: تختار نوع، تشوف كل مفتاح في permissions_catalog متجمّع
 //    بالكاتيجوري، وتشغّل/تقفل سويتش. كل سويتش بيتحفظ فورًا في
-//    account_type_permissions، فمفيش زرار حفظ ومفيش تغييرات معلّقة.
+//    account_type_permissions، فمفيش زرار حفظ ولا يوجد تغييرات معلّقة.
 // ٢) لمستخدم بعينه: تبحث باسم المستخدم، تختاره، وتفتح له مفتاح معيّن فوق نوع
 //    حسابه في profile_permission_grants. المفتاح اللي بيتفتح هنا بيبان لصاحبه
 //    في شاشته على طول (الشاشات بتسأل effective_permission).
@@ -217,7 +217,7 @@ export default function AdminPermissionsScreen() {
       await setAccountTypePermission(accountType, row.key, next);
     } catch {
       setValues((current) => ({ ...current, [row.key]: previous }));
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: "الصلاحية رجعت زي ما كانت." });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: "أُعيدت الصلاحية كما كانت." });
     } finally {
       setSavingKey(null);
     }
@@ -258,7 +258,7 @@ export default function AdminPermissionsScreen() {
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "مش اتحفظ",
+        text1: "لم يتم الحفظ",
         text2: String((error as { message?: string } | null)?.message ?? "").slice(0, 90),
       });
     } finally {
@@ -535,7 +535,9 @@ export default function AdminPermissionsScreen() {
                     ? contrastRatio(newTypeLight, lightColors.card)
                     : null;
                   const weak = [
-                    darkRatio !== null && darkRatio < 4.5 ? `الداكن ${darkRatio.toFixed(1)}:1` : null,
+                    darkRatio !== null && darkRatio < 4.5
+                      ? `الداكن ${darkRatio.toFixed(1)}:1`
+                      : null,
                     lightRatio !== null && lightRatio < 4.5
                       ? `الفاتح ${lightRatio.toFixed(1)}:1`
                       : null,
@@ -596,7 +598,7 @@ export default function AdminPermissionsScreen() {
               </View>
             ) : groups.length === 0 ? (
               <View style={styles.emptyBox}>
-                <Text style={styles.emptyText}>مفيش صلاحيات متسجلة لسه.</Text>
+                <Text style={styles.emptyText}>لا توجد صلاحيات مسجلة بعد.</Text>
               </View>
             ) : (
               renderSwitchList(
@@ -631,7 +633,7 @@ export default function AdminPermissionsScreen() {
                   </View>
                 ) : userResults.length === 0 ? (
                   <View style={styles.emptyBox}>
-                    <Text style={styles.emptyText}>مفيش مستخدم مطابق.</Text>
+                    <Text style={styles.emptyText}>لا يوجد مستخدم مطابق.</Text>
                   </View>
                 ) : (
                   userResults.map((user) => (
@@ -681,7 +683,7 @@ export default function AdminPermissionsScreen() {
                   </View>
                 ) : groups.length === 0 ? (
                   <View style={styles.emptyBox}>
-                    <Text style={styles.emptyText}>مفيش صلاحيات متسجلة لسه.</Text>
+                    <Text style={styles.emptyText}>لا توجد صلاحيات مسجلة بعد.</Text>
                   </View>
                 ) : (
                   renderSwitchList(
@@ -786,7 +788,13 @@ const createStyles = (theme: ThemeColors) =>
       backgroundColor: theme.background,
       paddingHorizontal: 8,
     },
-    colorSwatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: theme.border },
+    colorSwatch: {
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
     colorInput: {
       flex: 1,
       minWidth: 0,

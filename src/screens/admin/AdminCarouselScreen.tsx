@@ -181,7 +181,7 @@ export default function AdminCarouselScreen() {
     setSaving(false);
     if (!saveError) setPriorityText(null);
     if (saveError) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: saveError.message.slice(0, 90) });
       return;
     }
     setDraft(null);
@@ -203,14 +203,14 @@ export default function AdminCarouselScreen() {
       .update({ is_active: !item.is_active })
       .eq("id", item.id);
     if (updateError) {
-      Toast.show({ type: "error", text1: "مش اتحفظ" });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ" });
       return;
     }
     await load();
   };
 
   const destinationLabel = useMemo(() => {
-    if (!draft?.action_value) return "مفيش وجهة";
+    if (!draft?.action_value) return "لا توجد وجهة";
     const resolved = resolveDestination(draft.action_value);
     return resolved?.route ? draft.action_value : draft.action_value;
   }, [draft?.action_value]);
@@ -441,8 +441,8 @@ export default function AdminCarouselScreen() {
         <View style={styles.noteBanner}>
           <Ionicons name="information-circle-outline" size={15} color={theme.primary} />
           <Text style={styles.noteText}>
-            الشرائح بتتحفظ هنا، والرئيسية دلوقتي بتعرض ثلاث شرائح مصمّمة جوه التطبيق. تشغيل الشرائح
-            دي على الرئيسية قرار منفصل.
+            تُحفظ الشرائح هنا، وتعرض الرئيسية حاليًا ثلاث شرائح مصممة داخل التطبيق. تشغيل هذه الشرائح
+            على الرئيسية قرار منفصل.
           </Text>
         </View>
 
@@ -461,7 +461,7 @@ export default function AdminCarouselScreen() {
         ) : error ? (
           <Text style={styles.warnText}>{error}</Text>
         ) : items.length === 0 ? (
-          <Text style={styles.warnText}>مفيش شرائح متسجلة.</Text>
+          <Text style={styles.warnText}>لا توجد شرائح مسجلة.</Text>
         ) : (
           items.map((item) => (
             <View key={item.id} style={styles.card}>

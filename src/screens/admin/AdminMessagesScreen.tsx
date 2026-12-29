@@ -201,7 +201,7 @@ export default function AdminMessagesScreen() {
                 ) : (
                   <View style={styles.imageRow}>
                     <Ionicons name="image-outline" size={15} color={theme.textMuted} />
-                    <Text style={styles.imageHint}>صورة مرفقة — اللينك مش متاح دلوقتي</Text>
+                    <Text style={styles.imageHint}>صورة مرفقة — الرابط غير متاح الآن</Text>
                   </View>
                 )
               ) : null}

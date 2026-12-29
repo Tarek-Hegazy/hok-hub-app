@@ -65,7 +65,9 @@ export default function AdminPostsScreen() {
     setError(null);
     const { data, error: loadError } = await supabase
       .from("community_events")
-      .select("id,title,description,event_label,created_at,is_active,is_pinned,is_official,is_hidden")
+      .select(
+        "id,title,description,event_label,created_at,is_active,is_pinned,is_official,is_hidden",
+      )
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(200);
@@ -103,7 +105,7 @@ export default function AdminPostsScreen() {
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "مش اتحفظ",
+        text1: "لم يتم الحفظ",
         text2: String((error as Error)?.message ?? "").slice(0, 80),
       });
     } finally {
@@ -149,11 +151,11 @@ export default function AdminPostsScreen() {
         ),
       );
       setEditId(null);
-      Toast.show({ type: "success", text1: "اتحفظ", text2: "التعديل ظاهر في التطبيق" });
+      Toast.show({ type: "success", text1: "تم الحفظ", text2: "التعديل ظاهر في التطبيق" });
     } catch (saveError) {
       Toast.show({
         type: "error",
-        text1: "مش اتحفظ",
+        text1: "لم يتم الحفظ",
         text2: String((saveError as Error)?.message ?? "").slice(0, 80),
       });
     } finally {
@@ -191,7 +193,7 @@ export default function AdminPostsScreen() {
         ) : error ? (
           <Text style={styles.warnText}>{error}</Text>
         ) : filtered.length === 0 ? (
-          <Text style={styles.warnText}>مفيش بوستات.</Text>
+          <Text style={styles.warnText}>لا توجد منشورات.</Text>
         ) : (
           filtered.map((post) => (
             <View key={post.id} style={[styles.card, post.is_hidden === true && styles.cardHidden]}>
@@ -305,7 +307,7 @@ export default function AdminPostsScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>تعديل نص البوست</Text>
             <Text style={styles.modalHint}>
-              الحفظ بيوصل لشاشة المجتمع على طول — نفس الصف، مفيش نسخة تانية.
+              يظهر الحفظ في شاشة المجتمع مباشرة — الصف نفسه، ولا توجد نسخة أخرى.
             </Text>
 
             <Text style={styles.fieldLabel}>العنوان</Text>

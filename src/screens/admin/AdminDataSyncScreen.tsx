@@ -139,7 +139,9 @@ export default function AdminDataSyncScreen() {
           setNotice("الطلب اتبعت، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
         } else if (mode === "check") {
           setNotice(
-            latest?.details?.hasChanges ? "فيه تغييرات — السحب الإجباري اتفعّل." : "مفيش تغييرات.",
+            latest?.details?.hasChanges
+              ? "فيه تغييرات — السحب الإجباري اتفعّل."
+              : "لا يوجد تغييرات.",
           );
         } else {
           setNotice("تم السحب بنجاح.");
@@ -169,12 +171,14 @@ export default function AdminDataSyncScreen() {
       setBusy(null);
       setNotice(
         result?.error === "missing_token"
-          ? "التوكن بتاع GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
+          ? "توكن GitHub غير مهيأ على السيرفر — يحتاج إلى إضافته مرة واحدة."
           : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
       );
       return;
     }
-    setNotice(mode === "check" ? "بيفحص التغييرات…" : "السحب اتبعت لـGitHub وشغّال دلوقتي…");
+    setNotice(
+      mode === "check" ? "جارٍ فحص التغييرات…" : "تم إرسال السحب إلى GitHub وهو قيد التنفيذ الآن…",
+    );
     waitForRun(previousId, mode);
   };
 
@@ -229,7 +233,7 @@ export default function AdminDataSyncScreen() {
                   </Text>
                 </>
               ) : (
-                <Text style={styles.cardLine}>مفيش سحب متسجل لحد دلوقتي.</Text>
+                <Text style={styles.cardLine}>لا توجد عمليات سحب مسجلة حتى الآن.</Text>
               )}
             </View>
 
