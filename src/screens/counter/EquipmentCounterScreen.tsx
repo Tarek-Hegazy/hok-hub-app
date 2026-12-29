@@ -461,13 +461,14 @@ const createStyles = (theme: ThemeColors) =>
     slotsRow: {
       flexDirection: "row-reverse",
       alignItems: "flex-start",
-      gap: 6,
-      paddingHorizontal: 2,
+      gap: 8,
+      paddingHorizontal: 4,
       paddingBottom: 2,
     },
-    buildCell: { width: 56, alignItems: "center" },
-    buildArtWrap: { width: 50, height: 50 },
-    buildArt: { width: 50, height: 50, borderRadius: 25 },
+    // خلية أوسع شوية عشان الاسم يلف جوّه الخلية مش يزحف على اللي جنبه.
+    buildCell: { width: 68, alignItems: "center" },
+    buildArtWrap: { width: 54, height: 54 },
+    buildArt: { width: 54, height: 54, borderRadius: 27 },
     removeBadge: {
       position: "absolute",
       top: -4,
@@ -483,6 +484,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buildName: {
       marginTop: 4,
+      width: 68,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
       lineHeight: 13,
