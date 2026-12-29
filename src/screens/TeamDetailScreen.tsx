@@ -1,3 +1,4 @@
+import * as Clipboard from "expo-clipboard";
 import { orderMessagesAscending } from "../lib/chat";
 import { userErrorMessage } from "../lib/userMessages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -6,6 +7,10 @@ import { isAppActive } from "../lib/appLifecycle";
 
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
 const OLDER_PAGE_SIZE = 50;
+
+/** أرقام طويلة جوه نص الرسالة بتشبه الـID: 6 خانات أو أكتر، عربي أو لاتيني. */
+const ID_REGEX_SOURCE = "[\\d\u0660-\u0669]{6,}";
+const ID_ONLY = new RegExp(`^${ID_REGEX_SOURCE}$`);
 import {
   Pressable,
   ActivityIndicator,
@@ -163,6 +168,11 @@ export default function TeamDetailScreen() {
   const [emojiTab, setEmojiTab] = useState(0);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [kickTarget, setKickTarget] = useState<string | null>(null);
+  const copyToClipboard = useCallback(async (value: string, note: string) => {
+    await Clipboard.setStringAsync(value);
+    Toast.show({ type: "success", text1: note });
+  }, []);
+
   const [reportTarget, setReportTarget] = useState<Message | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [deleteText, setDeleteText] = useState("");
@@ -1122,7 +1132,11 @@ export default function TeamDetailScreen() {
                     </Text>
                   ) : (
                     <Text selectable style={[styles.messageText, mine && styles.myMessageText]}>
-                      {item.message}
+                      {renderMessageBody(
+                        item.message,
+                        mine,
+                        (value) => void copyToClipboard(value, "اتنسخ الرقم"),
+                      )}
                     </Text>
                   )}
                   <Text style={[styles.messageTime, mine && styles.myMessageText]}>
@@ -1264,7 +1278,9 @@ export default function TeamDetailScreen() {
               value={draft}
               onChangeText={setDraft}
               style={styles.composerInput}
-              placeholder={cooldown > 0 ? `يمكنك الإرسال مرة أخرى بعد ${cooldown}` : "اكتب رسالة للفريق..."}
+              placeholder={
+                cooldown > 0 ? `يمكنك الإرسال مرة أخرى بعد ${cooldown}` : "اكتب رسالة للفريق..."
+              }
               placeholderTextColor={theme.textMuted}
               multiline
               onFocus={() => setEmojiOpen(false)}
@@ -1292,9 +1308,18 @@ export default function TeamDetailScreen() {
             <Text selectable style={styles.requestMessage}>
               {reportTarget.message}
             </Text>
-            <TouchableOpacity style={styles.approveButton} onPress={() => void report()}>
-              <Text style={styles.approveText}>إرسال البلاغ</Text>
-            </TouchableOpacity>
+            <View style={styles.sheetActions}>
+              <TouchableOpacity
+                style={[styles.approveButton, styles.copyButton]}
+                onPress={() => void copyToClipboard(reportTarget.message, "اتنسخت الرسالة كاملة")}
+              >
+                <Ionicons name="copy-outline" size={16} color={theme.textPrimary} />
+                <Text style={styles.copyText}>نسخ</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.approveButton} onPress={() => void report()}>
+                <Text style={styles.approveText}>إرسال البلاغ</Text>
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity style={styles.closeRow} onPress={() => setReportTarget(null)}>
               <Text style={styles.meta}>إلغاء</Text>
             </TouchableOpacity>
@@ -1315,6 +1340,80 @@ export default function TeamDetailScreen() {
     </ScreenContainer>
   );
 }
+
+/** حروف/رموز لو لازقت الرقم تبقى مش ID: تاريخ أو وقت أو سعر أو جزء من كلمة. */
+const BAD_ID_NEIGHBOR = /[A-Za-z\u0600-\u06FF+\-/:.,،٬()_]/;
+/** عملات: رقم جنبها يبقى سعر مش ID. */
+const CURRENCY_WORDS = [
+  "جنيه",
+  "ريال",
+  "دولار",
+  "درهم",
+  "ج.م",
+  "EGP",
+  "SAR",
+  "USD",
+  "AED",
+  "EUR",
+  "$",
+  "€",
+  "£",
+];
+
+/**
+ * هل السلسلة دي ID/رقم يستاهل أيقونة نسخ؟
+ * قاعدة محافظة: ٦ خانات أو أكتر، متصلة من غير أي فاصل، مش ملازقة حرف أو رمز
+ * (تاريخ/وقت/سعر)، ومش جنب كلمة عملة. أي شك = نص عادي.
+ */
+const isCopyableId = (text: string, start: number, value: string): boolean => {
+  if (value.length < 6) return false;
+  const before = text.slice(start - 1, start);
+  const after = text.slice(start + value.length, start + value.length + 1);
+  if (before && BAD_ID_NEIGHBOR.test(before)) return false;
+  if (after && BAD_ID_NEIGHBOR.test(after)) return false;
+  const head = text.slice(Math.max(0, start - 10), start).trim();
+  const tail = text.slice(start + value.length, start + value.length + 10).trim();
+  const touchesCurrency = (chunk: string): boolean =>
+    CURRENCY_WORDS.some((word) => chunk.startsWith(word) || chunk.endsWith(word));
+  if (touchesCurrency(head) || touchesCurrency(tail)) return false;
+  return true;
+};
+
+/** نص الرسالة زي ما هو، بس الـID ورقم الهاتف بيتضغطوا ويتنسخوا بضغطة (الرقم لوحده). */
+const renderMessageBody = (
+  text: string,
+  mine: boolean,
+  onCopyId: (value: string) => void,
+): React.ReactNode[] => {
+  const nodes: React.ReactNode[] = [];
+  const pattern = new RegExp(ID_REGEX_SOURCE, "g");
+  let last = 0;
+  let key = 0;
+  let match: RegExpExecArray | null = pattern.exec(text);
+  while (match) {
+    const value = match[0];
+    if (isCopyableId(text, match.index, value)) {
+      if (match.index > last) {
+        nodes.push(<Text key={`t-${key++}`}>{text.slice(last, match.index)}</Text>);
+      }
+      nodes.push(
+        <Text
+          key={`id-${key++}`}
+          onPress={() => onCopyId(value)}
+          style={[styles.inlineId, mine && styles.inlineIdMine]}
+        >
+          {value} نسخ
+        </Text>,
+      );
+      last = match.index + value.length;
+    }
+    match = pattern.exec(text);
+  }
+  if (last < text.length) {
+    nodes.push(<Text key={`t-${key++}`}>{text.slice(last)}</Text>);
+  }
+  return nodes;
+};
 
 const startOfLocalDay = (value: Date): Date => {
   const day = new Date(value);
@@ -1581,6 +1680,22 @@ const createStyles = (theme: ThemeColors) =>
     },
     leaveRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
     closeRow: { minHeight: 46, alignItems: "center", justifyContent: "center" },
+    sheetActions: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+    copyButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: theme.card,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+    },
+    copyText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary },
+    inlineId: {
+      color: theme.primary,
+      fontFamily: APP_FONT.semibold,
+      textDecorationLine: "underline",
+    },
+    inlineIdMine: { color: theme.onPrimaryFill },
     reportSheet: {
       gap: 8,
       padding: 16,
