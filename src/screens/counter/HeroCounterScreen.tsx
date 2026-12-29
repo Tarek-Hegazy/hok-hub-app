@@ -26,6 +26,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { fetchHeroes, Hero } from "../../store/slices/heroesSlice";
 import { RootStackParamList } from "../../navigation/types";
 import { supabase } from "../../lib/supabaseClient";
+import { cachedFetch } from "../../lib/ttlCache";
 import { useTheme } from "../../context/ThemeContext";
 import HeroName from "../../components/heroes/HeroName";
 import { ThemeColors } from "../../theme/theme";
@@ -97,6 +98,7 @@ export default function HeroCounterScreen() {
   const route = useRoute<Route>();
 
   const heroes = useSelector((state: RootState) => state.heroes.data);
+  const heroDetails = useSelector((state: RootState) => state.heroes.details);
   const status = useSelector((state: RootState) => state.heroes.status);
 
   const [pool, setPool] = useState<Hero[] | null>(null);
@@ -134,13 +136,21 @@ export default function HeroCounterScreen() {
     setGuide(null);
     let alive = true;
     void (async () => {
-      const { data } = await supabase
-        .from("heroes")
-        .select("id,weaknesses,playstyle_tips")
-        .eq("id", heroId)
-        .maybeSingle();
-      if (!alive) return;
-      const row = (data ?? {}) as { weaknesses?: unknown; playstyle_tips?: unknown };
+      // نقاط الضعف وأسلوب اللعب بييجوا مع تفاصيل البطل المخزنة، فبنقرا من
+      // المخزن الأول؛ الاستعلام بيحصل بس لو البطل لسه ماوصلتش تفاصيله.
+      const cachedDetail = heroDetails[String(heroId)] as
+        | { weaknesses?: unknown; playstyle_tips?: unknown }
+        | undefined;
+      let row: { weaknesses?: unknown; playstyle_tips?: unknown } = cachedDetail ?? {};
+      if (cachedDetail?.weaknesses == null && cachedDetail?.playstyle_tips == null) {
+        const { data } = await supabase
+          .from("heroes")
+          .select("id,weaknesses,playstyle_tips")
+          .eq("id", heroId)
+          .maybeSingle();
+        if (!alive) return;
+        row = (data ?? {}) as { weaknesses?: unknown; playstyle_tips?: unknown };
+      }
       const list = Array.isArray(row.weaknesses)
         ? (row.weaknesses as unknown[]).map((entry) => String(entry)).filter(Boolean)
         : [];
@@ -150,13 +160,21 @@ export default function HeroCounterScreen() {
 
       // hero_counter_guides بقى للنصايح المكتوبة بس — قايمة الكونتر اتشالت
       // من الشاشة، والمصدر الوحيد هو أعمدة الأبطال اللي السحب بيكتبها.
-      const { data: guideRow } = await supabase
-        .from("hero_counter_guides")
-        .select("tips,is_visible")
-        .eq("hero_id", heroId)
-        .maybeSingle();
+      // جدول النصايح مالوش رقم نسخة، فبيتقرا بوقت صلاحية (٦ ساعات) لكل بطل
+      // بدل استعلام كل ما الشاشة تفتح.
+      const guideData = await cachedFetch<{ tips?: string | null; is_visible?: boolean } | null>(
+        `counter-guide:${heroId}`,
+        6 * 60 * 60 * 1000,
+        async () => {
+          const { data } = await supabase
+            .from("hero_counter_guides")
+            .select("tips,is_visible")
+            .eq("hero_id", heroId)
+            .maybeSingle();
+          return (data as { tips?: string | null; is_visible?: boolean } | null) ?? null;
+        },
+      );
       if (!alive) return;
-      const guideData = guideRow as { tips?: string | null; is_visible?: boolean } | null;
       if (!guideData || guideData.is_visible === false) {
         setGuide(null);
       } else {
