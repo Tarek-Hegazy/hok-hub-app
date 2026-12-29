@@ -184,9 +184,9 @@ export default function AdminGameDataScreen() {
         pendingRun = null;
         setBusy(null);
         if (!done) {
-          setNotice("الطلب اتبعت، بس لسه ما خلصش. اضغط «فحص» بعد شوية تشوف النتيجة.");
+          setNotice("تم إرسال الطلب، لكنه لم ينتهِ بعد. اضغط «فحص» بعد قليل لترى النتيجة.");
         } else {
-          setNotice(mode === "check" ? "الفحص خلص." : "السحب خلص.");
+          setNotice(mode === "check" ? "انتهى الفحص." : "انتهى السحب.");
         }
       }, POLL_MS);
     },
@@ -199,7 +199,7 @@ export default function AdminGameDataScreen() {
     // الصفر أو نعرض «لا يوجد جديد» والتشغيل لسه شغال.
     const pending = pendingRun;
     if (pending && Date.now() - pending.startedAt < TIMEOUT_MS) {
-      setNotice(pending.mode === "check" ? "بيفحص المصدر…" : "السحب شغال على السيرفر…");
+      setNotice(pending.mode === "check" ? "جارٍ فحص المصدر…" : "السحب شغال على السيرفر…");
       waitForRun(pending.baselineId, pending.mode, pending.startedAt);
     }
     return () => stopPolling();
@@ -244,10 +244,10 @@ export default function AdminGameDataScreen() {
     }
     setNotice(
       mode === "check"
-        ? "بيفحص المصدر…"
+        ? "جارٍ فحص المصدر…"
         : mode === "translate"
-          ? "بيترجم الصفوف اللي لسه إنجليزي…"
-          : "السحب اشتغل على السيرفر…",
+          ? "جارٍ ترجمة الصفوف التي ما زالت بالإنجليزية…"
+          : "جارٍ تنفيذ السحب على السيرفر…",
     );
     const startedAt = Date.now();
     pendingRun = { mode, startedAt, baselineId: previousId };
@@ -313,7 +313,7 @@ export default function AdminGameDataScreen() {
                   flex: 1,
                 }}
               >
-                فيه صفوف لسه بالإنجليزي ومحتاجة ترجمة
+                توجد صفوف ما زالت بالإنجليزية وتحتاج ترجمة
               </Text>
             </View>
             <Text
@@ -440,13 +440,14 @@ export default function AdminGameDataScreen() {
                 <Text style={styles.cardTitle}>محتاج متابعة</Text>
                 {pendingTotal > 0 ? (
                   <Text style={styles.cardLine}>
-                    {pendingTotal} عنصر في اللعبة الرسمية ولسه مش في المصدر العالمي — مسجّل ومستني،
-                    مش بيتكتب في التطبيق.
+                    {pendingTotal} عنصر في اللعبة الرسمية وليس بعد في المصدر العالمي — مسجّل ومعلّق،
+                    ولا يُكتب في التطبيق.
                   </Text>
                 ) : null}
                 {needsTranslationTotal > 0 ? (
                   <Text style={styles.cardLine}>
-                    {needsTranslationTotal} نص محتاج ترجمة (الاسم الإنجليزي موجود والعربي لسه).
+                    {needsTranslationTotal} نص يحتاج ترجمة (الاسم الإنجليزي موجود والعربي لم يُضف
+                    بعد).
                   </Text>
                 ) : null}
               </View>

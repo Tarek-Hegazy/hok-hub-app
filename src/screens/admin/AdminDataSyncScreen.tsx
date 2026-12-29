@@ -105,9 +105,9 @@ const GITHUB_STATUS_LABEL: Record<string, string> = {
 };
 
 function cancelFailureMessage(httpStatus?: number, message?: string): string {
-  if (httpStatus === 403) return "فشل الإلغاء: توكن GitHub مالوش صلاحية Actions (403).";
-  if (httpStatus === 404) return "فشل الإلغاء: التشغيل مش موجود على GitHub (404).";
-  if (httpStatus === 409) return "فشل الإلغاء: التشغيل خلص خلاص (409).";
+  if (httpStatus === 403) return "فشل الإلغاء: توكن GitHub لا يملك صلاحية Actions (403).";
+  if (httpStatus === 404) return "فشل الإلغاء: التشغيل غير موجود على GitHub (404).";
+  if (httpStatus === 409) return "فشل الإلغاء: التشغيل انتهى بالفعل (409).";
   const suffix = httpStatus ? ` (${httpStatus})` : "";
   return `فشل الإلغاء${suffix}${message ? `: ${message.slice(0, 120)}` : ""}.`;
 }
@@ -257,7 +257,7 @@ export default function AdminDataSyncScreen() {
       setProgress(null);
       await load();
       if (!finished) {
-        setNotice("الطلب اتبعت، بس لسه ما خلصش. اسحب الشاشة لتحت بعد شوية.");
+        setNotice("تم إرسال الطلب، لكنه لم ينتهِ بعد. اسحب الشاشة للأسفل بعد قليل.");
         return;
       }
       if (!finished.ok) {
@@ -430,7 +430,7 @@ export default function AdminDataSyncScreen() {
           }
         }
       }
-      setNotice("الإلغاء اتبعت لـGitHub، لسه بيتنفذ — الحالة هتتحدّث لوحدها.");
+      setNotice("تم إرسال الإلغاء إلى GitHub وهو قيد التنفيذ — ستتحدث الحالة تلقائيًا.");
     } finally {
       setCancelBusy(false);
     }
@@ -788,8 +788,7 @@ export default function AdminDataSyncScreen() {
                   ) : null}
                   {checkDetails.translationPending ? (
                     <Text style={styles.cardLine}>
-                      نصوص لسه محتاجة ترجمة:{" "}
-                      {toLatinDigits(String(checkDetails.translationPending))}
+                      نصوص تحتاج ترجمة: {toLatinDigits(String(checkDetails.translationPending))}
                     </Text>
                   ) : null}
                 </>
