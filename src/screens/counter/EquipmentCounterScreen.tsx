@@ -251,13 +251,9 @@ export default function EquipmentCounterScreen() {
                   style={styles.slotsScrim}
                 />
               ) : null}
-              {/* صف أفقي بيتسحب: المعدات جنب بعضها من اليمين للشمال، والأسماء
-                تحت الأيقونة. على الشاشات الضيقة بيتسحب بدل ما يتقص أو ينزل عمود. */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.slotsRow}
-              >
+              {/* شبكة أفقية: المعدات في صفوف من اليمين للشمال، كل صف 4 معدات،
+                والأسماء تحت الأيقونة. مفيش سكرول = مفيش معدة تتقص على حرف الشاشة. */}
+              <View style={styles.slotsRow}>
                 {build.map((item) => (
                   <TouchableOpacity
                     key={item.id}
@@ -277,7 +273,7 @@ export default function EquipmentCounterScreen() {
                     </Text>
                   </TouchableOpacity>
                 ))}
-              </ScrollView>
+              </View>
             </View>
           ) : (
             <Text style={styles.empty}>البيلد فاضي — اختار معدات عشان نحسب.</Text>
@@ -440,7 +436,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     // صف واحد بـ٦ خانات: 6×56 + 5×4 = 356 جوّه 362 متاحين على 390.
     slotsBar: {
-      // البار نفسه مش صف: جواه ScrollView أفقي، فمفيش هوامش سالبة ولا قص.
+      // البار مش صف بنفسه: جواه شبكة (slotsRow) بصفوف أفقية، فمفيش هوامش سالبة ولا قص.
       paddingHorizontal: 0,
       paddingTop: SPACING.xs,
       paddingBottom: SPACING.sm,
@@ -460,14 +456,13 @@ const createStyles = (theme: ThemeColors) =>
     slotsScrim: { position: "absolute", left: 0, right: 0, bottom: -18, height: 18 },
     slotsRow: {
       flexDirection: "row-reverse",
+      flexWrap: "wrap",
       alignItems: "flex-start",
-      gap: 6,
-      paddingHorizontal: 2,
+      rowGap: 10,
       paddingBottom: 2,
     },
-    // 6 معدات كحد أقصى: 6×56 + المسافات = 366، بتدخل في شاشة 380 من غير قص،
-    // وعلى أي شاشة أضيق الشريط بيتسحب بدل ما يتقص.
-    buildCell: { width: 56, alignItems: "center" },
+    // 4 معدات في الصف (25% من العرض)، فالستة بيدخلوا في صفين من غير قص.
+    buildCell: { width: "25%", alignItems: "center" },
     buildArtWrap: { width: 50, height: 50 },
     buildArt: { width: 50, height: 50, borderRadius: 25 },
     removeBadge: {
@@ -485,7 +480,8 @@ const createStyles = (theme: ThemeColors) =>
     },
     buildName: {
       marginTop: 4,
-      width: 56,
+      width: "100%",
+      paddingHorizontal: 2,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
       lineHeight: 13,
