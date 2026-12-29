@@ -563,12 +563,10 @@ async function pumpViewQueue(): Promise<void> {
 // بيسيب وراه ملف يتيم (الفهرس القديم مكنش بيتنضّف). النتيجة: مساحة بيانات
 // المستخدم بقت أكبر من كل صور التطبيق مرة واتنين.
 //
-// التنظيف بيمشي مرة واحدة لكل إصدار: بيقرا محتويات مجلد الصور، يشيل أي ملف
-// مش متوقّع من الفهرس (يتيم، أو نسخة قديمة من غير امتداد، أو ملف صفر بايت)،
-// ويشيل من الفهرس أي صورة ملفها مش موجود أو قديمة بقالها أكتر من ٦٠ يوم.
-// الصور اللي المستخدم شايفها دلوقتي مابيتلمسش، لأنها موجودة في الفهرس بامتدادها.
+// التنظيف بيمشي مرة واحدة لكل إصدار: بيقرا محتويات مجلد الصور، ويشيل أي ملف
+// مش موجود في الفهرس (يتيم، أو نسخة قديمة من غير امتداد). الصور المخزنة
+// السليمة مابيتلمسش خالص — القاعدة اللي طارق حددها: الكاش الشغال مايتمسحش.
 const SWEEP_FLAG_KEY = "imgclean:v1";
-const STALE_ENTRY_MS = 60 * 24 * 60 * 60 * 1000;
 const USER_PREVIEW_PREFIX = "hokhub-";
 
 export interface ImageCacheSweepReport {
@@ -578,7 +576,6 @@ export interface ImageCacheSweepReport {
   filesDeleted: number;
   bytesDeleted: number;
   entriesPruned: number;
-  stalePruned: number;
   previewFiles: number;
   previewBytes: number;
 }
@@ -609,19 +606,13 @@ export async function sweepImageCache(force = false): Promise<ImageCacheSweepRep
   }
   const present = new Set(names);
 
-  // ١) الفهرس: نشيل اللي ملفه مش موجود، واللي قديم بقاله أكتر من ٦٠ يوم.
+  // ١) الفهرس: نشيل بس اللي ملفه مش موجود (تنزيل ناقص أو ملف اتمسح).
+  //     الصور المتخزنة السليمة مابنلمسهاش — لا بالقدم ولا بالحجم.
   let entriesPruned = 0;
-  let stalePruned = 0;
   const expected = new Set<string>();
   const now = Date.now();
   for (const [key, entry] of Object.entries(map)) {
     const name = `${key}${extensionFor(entry.url)}`;
-    const savedAt = entry.savedAt ?? 0;
-    if (savedAt > 0 && now - savedAt > STALE_ENTRY_MS) {
-      delete map[key];
-      stalePruned += 1;
-      continue;
-    }
     if (!present.has(name)) {
       delete map[key];
       entriesPruned += 1;
@@ -671,7 +662,6 @@ export async function sweepImageCache(force = false): Promise<ImageCacheSweepRep
     filesDeleted,
     bytesDeleted,
     entriesPruned,
-    stalePruned,
     previewFiles,
     previewBytes,
   };

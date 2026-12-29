@@ -8,13 +8,12 @@
 // اتنزّلت تاني بامتداد وفضلت القديمة من غير امتداد. الملفات دي بتتحسب على
 // المستخدم ومش بيستخدمها حد.
 //
-// القاعدة اللي بنمشي عليها:
-// - **كاش الصور** (مجلد images) + **الملفات المؤقتة** (صور نزّلها المستخدم من
-//   شاشة قصة البطل) = بيتقاسوا وبيتمسحوا.
-// - **المحتوى المخزن** (offlineStore: تفاصيل الأبطال والجداول والبروفايل) =
-//   بيتقاس للعرض بس، **عمره ما بيتمسح** من هنا. الحساب كذلك.
+// القاعدة اللي بنمشي عليها (طارق، ٢٩ ديسمبر): **الكاش الشغال مايتمسحش**.
+// - بيتشال: الملفات اليتيمة (مش في الفهرس)، النسخ المكررة، والملفات المؤقتة.
+// - مابيتلمسش: الصور المخزنة السليمة، ولا المحتوى المخزن (offlineStore)، ولا
+//   الحساب. الزرار بيقيس قبل وبعد ويقول اتمسح كام وفاضل كام.
 import { Platform } from "react-native";
-import { cachedImageFileNames, getImageCacheBytes, resetImageCache } from "./imageCache";
+import { cachedImageFileNames, getImageCacheBytes, sweepImageCache } from "./imageCache";
 
 const isWeb = Platform.OS === "web";
 const IMAGE_DIR = "images";
@@ -129,8 +128,10 @@ export async function measureStorage(): Promise<StorageBreakdown> {
 }
 
 /**
- * بيمسح كاش الصور + الملفات اليتيمة + المؤقتة.
- * المحتوى المخزن (offlineStore) والحساب مش داخلين هنا خالص.
+ * بيمسح الملفات اليتيمة والمكررة والمؤقتة بس.
+ *
+ * الصور المخزنة السليمة والفهرس والمحتوى المخزن (offlineStore) والحساب
+ * مابيتلمسوش خالص — القاعدة: الكاش الشغال مايتمسحش.
  */
 export async function clearStorageCache(): Promise<{
   before: StorageBreakdown;
@@ -139,19 +140,14 @@ export async function clearStorageCache(): Promise<{
 }> {
   const before = await measureStorage();
 
-  // كاش الصور والفهرس: الدالة دي بتمسح مجلد الصور كله وتعيد إنشاءه.
-  await resetImageCache();
+  // الـsweep بيشيل أي ملف في مجلد الصور مش موجود في الفهرس (يتيم أو نسخة
+  // قديمة بامتداد تاني)، ومابيمسحش أي صورة موجودة في الفهرس.
+  if (!isWeb) await sweepImageCache(true).catch(() => null);
 
   if (!isWeb) {
     const fs = await nativeFs();
     if (fs?.documentDirectory) {
-      const dir = `${fs.documentDirectory}${IMAGE_DIR}/`;
-      // أي ملف فضل في المجلد بعد resetImageCache = يتيم أو مقفول وقت المسح.
-      for (const name of await listDir(fs, dir)) {
-        await fs.deleteAsync(`${dir}${name}`, { idempotent: true }).catch(() => undefined);
-      }
-      await fs.makeDirectoryAsync(dir, { intermediates: true }).catch(() => undefined);
-      // الملفات المؤقتة اللي المستخدم نزّلها.
+      // الملفات المؤقتة اللي المستخدم نزّلها من شاشة قصة البطل.
       for (const name of await listDir(fs, fs.documentDirectory)) {
         if (!name.startsWith(TEMP_PREFIX)) continue;
         await fs.deleteAsync(`${fs.documentDirectory}${name}`, { idempotent: true }).catch(
