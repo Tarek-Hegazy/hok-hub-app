@@ -318,7 +318,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
         ) : (
           <Text style={[styles.ratioText, weak && styles.ratioWeak]}>
             التباين على الخلفية {ratio !== null ? ratio.toFixed(1) : "-"}:1
-            {weak ? " — ضعيف، الاسم مش هيبان كويس" : ""}
+            {weak ? " — ضعيف، الاسم لن يظهر بوضوح" : ""}
           </Text>
         )}
         {openPalette === fieldKey ? (
@@ -440,7 +440,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
                   <View style={styles.previewWarning}>
                     <Ionicons name="warning-outline" size={14} color={theme.warning} />
                     <Text style={styles.previewWarningText}>
-                      اللون مش مقروء على {parts.join(" و ")} — أقل من 4.5:1
+                      اللون غير مقروء على {parts.join(" و ")} — أقل من 4.5:1
                     </Text>
                   </View>
                 );
@@ -480,7 +480,7 @@ export default function AccountColorsSection({ onDirtyChange }: Props) {
               >
                 <Text style={styles.resetButtonText}>تراجع</Text>
               </TouchableOpacity>
-              <Text style={styles.dirtyHint}>فيه تغييرات مش محفوظة</Text>
+              <Text style={styles.dirtyHint}>توجد تغييرات غير محفوظة</Text>
             </View>
           ) : null}
         </>

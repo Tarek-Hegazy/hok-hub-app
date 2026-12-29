@@ -57,9 +57,9 @@ export default function AdminRouteGuard({ permissionKey, children }: Props) {
   if (state === "denied") {
     return (
       <View style={styles.center}>
-        <Text style={styles.title}>الصفحة دي للإدارة</Text>
+        <Text style={styles.title}>هذه الصفحة للإدارة</Text>
         <Text style={styles.body}>
-          حسابك مش عنده صلاحية الوصول للصفحة دي. لو ده غلط، كلّم الإدارة.
+          حسابك لا يملك صلاحية الوصول إلى هذه الصفحة. وإذا كان ذلك خطأً، فتواصل مع الإدارة.
         </Text>
       </View>
     );

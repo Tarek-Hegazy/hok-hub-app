@@ -110,7 +110,7 @@ export default function DestinationPicker({ visible, value, onClose, onPick }: P
                 })}
               </View>
             ))}
-            {groups.length === 0 ? <Text style={styles.empty}>مفيش نتيجة مطابقة.</Text> : null}
+            {groups.length === 0 ? <Text style={styles.empty}>لا توجد نتيجة مطابقة.</Text> : null}
           </ScrollView>
         </View>
       </View>
