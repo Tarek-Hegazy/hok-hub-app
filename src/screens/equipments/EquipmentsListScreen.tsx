@@ -245,14 +245,13 @@ export default function EquipmentsListScreen() {
               }
             >
               <View style={styles.itemImageWrap}>
+                {/* صف الشارة محجوز لكل الكروت (فاضي لغير الموسمي): الشارة جوّه
+                  الكارت فوق الصورة — مش راكبة على الصورة ولا طالعة برّه الحدود،
+                  وصفوف الشبكة بتفضل مستوية. */}
+                <View style={styles.seasonBadgeRow}>
+                  {isSeasonal(item) ? <SeasonalBadge size="small" /> : null}
+                </View>
                 <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
-                {/* شارة «موسمي» فوق صورة المعدة نفسها: مبتزودش ارتفاع الكارت
-                  فصفوف الشبكة تفضل مستوية. */}
-                {isSeasonal(item) ? (
-                  <View style={styles.seasonBadge}>
-                    <SeasonalBadge size="small" />
-                  </View>
-                ) : null}
               </View>
 
               {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
@@ -368,8 +367,13 @@ const createStyles = (theme: ThemeColors) =>
       borderColor: `${theme.primary}BF`,
       backgroundColor: theme.surfaceElevated,
     },
-    itemImageWrap: { width: 60, height: 60 },
-    seasonBadge: { position: "absolute", top: -4, left: -10 },
+    itemImageWrap: { width: 64, alignItems: "center" },
+    seasonBadgeRow: {
+      height: 15,
+      marginBottom: 3,
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
     itemName: {
       fontFamily: APP_FONT.semibold,

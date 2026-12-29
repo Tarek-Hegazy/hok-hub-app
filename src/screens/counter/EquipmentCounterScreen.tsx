@@ -434,9 +434,12 @@ const createStyles = (theme: ThemeColors) =>
     slotsBar: {
       flexDirection: "row-reverse",
       alignItems: "flex-start",
+      // بيلف على سطر تاني بدل ما يتقص على حرف الشاشة (كان بيزنق العمود برّه
+      // الشاشة على الموبايلات الضيقة بسبب الهوامش السالبة والعرض الثابت).
+      flexWrap: "wrap",
       gap: 4,
-      marginHorizontal: -(SPACING.md + 2),
-      paddingHorizontal: SPACING.md + 2,
+      rowGap: 8,
+      paddingHorizontal: 0,
       paddingTop: SPACING.xs,
       paddingBottom: SPACING.sm,
       backgroundColor: theme.background,
