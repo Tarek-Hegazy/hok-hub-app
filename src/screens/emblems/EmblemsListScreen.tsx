@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import ScreenContainer from "../../components/shared/ScreenContainer";
@@ -47,9 +47,11 @@ export default function EmblemsListScreen() {
 
   const allArcana = useSelector((state: RootState) => state.talents.data);
 
-  // useEffect(() => {
-  //   dispatch(fetchEmblems(lastSync));
-  // }, [dispatch]);
+  // نفس فكرة المعدات: الشاشة بتسأل عن نسخة الأركانا أول ما تفتح، والتنزيل
+  // بيحصل بس لو النسخة اتغيّرت — مفيش اعتماد على فتح الرئيسية.
+  useEffect(() => {
+    void dispatch(fetchEmblems(null));
+  }, [dispatch]);
 
   const redArcana = useMemo(
     () => allArcana.filter((item) => item.arcana_color === "red"),
