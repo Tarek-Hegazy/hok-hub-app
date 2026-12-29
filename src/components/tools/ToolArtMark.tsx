@@ -27,13 +27,13 @@ interface Props {
 }
 
 const ART: Record<ToolArtKey, number> = {
-  hero: require("../../../assets/images/tools/hero.png"),
-  team: require("../../../assets/images/tools/team.png"),
-  versus: require("../../../assets/images/tools/versus.png"),
-  sim: require("../../../assets/images/tools/sim.png"),
-  equip: require("../../../assets/images/tools/equip.png"),
-  compare: require("../../../assets/images/tools/compare.png"),
-  arcana: require("../../../assets/images/tools/arcana.png"),
+  hero: require("../../../assets/images/tools/hero.webp"),
+  team: require("../../../assets/images/tools/team.webp"),
+  versus: require("../../../assets/images/tools/versus.webp"),
+  sim: require("../../../assets/images/tools/sim.webp"),
+  equip: require("../../../assets/images/tools/equip.webp"),
+  compare: require("../../../assets/images/tools/compare.webp"),
+  arcana: require("../../../assets/images/tools/arcana.webp"),
 };
 
 function ToolArtMark({ tool, aspect }: Props) {
