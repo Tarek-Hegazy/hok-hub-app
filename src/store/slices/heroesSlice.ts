@@ -174,6 +174,10 @@ export const HERO_LIST_COLUMNS = [
  * فبيتجابوا وقت فتح الشاشة (fetchHeroDetail بـselect *) ويتخزنوا في كاشها.
  * الصفوف اللي بتتخزن بالطريقة دي بتتعلم بـdetail_core عشان شاشة البطل تعرف
  * إنها ناقصة وتجيب الصف الكامل أول ما تفتح.
+ *
+ * كمان مابنخزّنش hero_story (0.26 م.ب لكل الأبطال) ولا matchupReasons
+ * (0.44 م.ب): الأول بيتقرا في قسم القصة بس، والتاني كاش المواجهات شايله
+ * بالفعل. الاتنين بييجوا مع الصف الكامل لما شاشة البطل تفتح (fetchHeroDetail).
  */
 export const HERO_DETAIL_COLUMNS = [
   "id",
@@ -196,7 +200,6 @@ export const HERO_DETAIL_COLUMNS = [
   "guideVideos",
   "heartsCount",
   "hero_title",
-  "hero_story",
   "difficulty",
   "hero_tags",
   "strengths",
@@ -214,7 +217,6 @@ export const HERO_DETAIL_COLUMNS = [
   "tier_locked",
   "tier_locked_at",
   "base_stats",
-  "matchupReasons",
   "pick_rate",
 ].join(",");
 
