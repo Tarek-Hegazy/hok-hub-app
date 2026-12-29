@@ -33,8 +33,7 @@ import { BORDER, RADIUS, SPACING, TAB_BAR_HEIGHT } from "../../theme/layout";
 import ItemPickerModal from "../../components/shared/ItemPickerModal";
 import HeroPickerModal from "../../components/shared/HeroPickerModal";
 import ImageWithFallback from "../../components/shared/ImageWithFallback";
-import { arabicDigits, heroRole } from "../../lib/heroMatchups";
-import { supabase } from "../../lib/supabaseClient";
+import { arabicDigits, fetchHeroBaseStatsRaw, heroRole } from "../../lib/heroMatchups";
 import { applyItemsToHero, readHeroBaseStats, HeroStatsResult } from "../../lib/heroBaseStats";
 import {
   BuildItem,
@@ -105,19 +104,10 @@ export default function BuildSimulatorTab({
     let alive = true;
     setStatsState({ loading: true, result: null });
     void (async () => {
-      // العمود ده ممكن مايكونش موجود في البيئة (لسه بيتضاف)، فبنمسك الخطأ
-      // وبنعتبره «مفيش داتا» بدل ما الشاشة تقع.
-      const { data, error } = await supabase
-        .from("heroes")
-        .select("id,base_stats")
-        .eq("id", hero.id)
-        .maybeSingle();
+      // base_stats موجود في داتا الأبطال اللي التطبيق بينزّلها أصلًا (تفاصيل
+      // الأبطال + كاش المواجهات)، فبنقراه من الكاش بدل استعلام لكل بطل.
+      const raw = await fetchHeroBaseStatsRaw(String(hero.id)).catch(() => null);
       if (!alive) return;
-      if (error) {
-        setStatsState({ loading: false, result: { state: "missing" } });
-        return;
-      }
-      const raw = (data as { base_stats?: unknown } | null)?.base_stats ?? null;
       setStatsState({ loading: false, result: readHeroBaseStats(raw) });
     })();
     return () => {
