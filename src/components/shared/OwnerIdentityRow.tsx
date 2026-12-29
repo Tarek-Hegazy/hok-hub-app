@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../store/store";
+import { ensureProfiles, selectProfileRow } from "../../store/slices/profilesSlice";
 import Toast from "react-native-toast-message";
 import { useTheme } from "../../context/ThemeContext";
 import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
@@ -57,9 +58,13 @@ export default function OwnerIdentityRow({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [author, setAuthor] = useState<CommunityAuthor | null>(null);
   const navigation = useNavigation<{ navigate: (name: string, params?: object) => void }>();
+  const dispatch = useDispatch<AppDispatch>();
   const myId = useSelector(
     (state: RootState) => state.auth.session?.user?.id ?? state.profile.profile?.id ?? null,
   );
+  // صف البروفايل من المخزن المشترك (لو موجود): الضغط على اسم حد تاني مرة
+  // مابيعملش أي طلب.
+  const cachedProfile = useSelector((state: RootState) => selectProfileRow(state, ownerId));
 
   const admin = showAdminFrame && isAdminAccount(accountType);
 
@@ -69,36 +74,40 @@ export default function OwnerIdentityRow({
       navigation.navigate("الحساب");
       return;
     }
-    const { data, error } = await supabase
-      .from("community_author_profiles")
-      .select(
-        "id, username, avatar_url, account_type, short_id, tags, highest_rank_id, active_background_id",
-      )
-      .eq("id", ownerId)
-      .maybeSingle();
-    if (error || !data) {
+    // المخزن المشترك الأول: لو البروفايل ده مقروء من أقل من ٥ دقايق مفيش أي
+    // طلب — نفس الشخص بيتفتح من الأحداث والفرق والشات من غير ما يتقرأ تاني.
+    let row = cachedProfile;
+    if (!row) {
+      try {
+        const rows = await dispatch(ensureProfiles([ownerId])).unwrap();
+        row = rows.find((item) => String(item.id) === String(ownerId)) ?? null;
+      } catch {
+        row = null;
+      }
+    }
+    if (!row) {
       Toast.show({ type: "error", text1: "تعذر فتح البروفايل" });
       return;
     }
-    const { data: rankRow } = data.highest_rank_id
+    const { data: rankRow } = row.highest_rank_id
       ? await supabase
           .from("hok_ranks")
           .select("id,name_ar,name_en,badge_url,tier_order,accent_color")
-          .eq("id", data.highest_rank_id)
+          .eq("id", row.highest_rank_id)
           .maybeSingle()
       : { data: null };
     setAuthor({
-      id: data.id,
-      username: data.username,
-      avatar_url: data.avatar_url,
-      account_type: data.account_type,
-      short_id: data.short_id,
-      tags: data.tags,
-      highest_rank_id: data.highest_rank_id,
-      active_background_id: data.active_background_id,
+      id: row.id,
+      username: row.username,
+      avatar_url: row.avatar_url,
+      account_type: row.account_type,
+      short_id: row.short_id ?? null,
+      tags: row.tags as CommunityAuthor["tags"],
+      highest_rank_id: row.highest_rank_id ?? null,
+      active_background_id: row.active_background_id as CommunityAuthor["active_background_id"],
       rank: (rankRow
         ? { ...rankRow, rank_key: "community" }
-        : (FALLBACK_RANKS.find((r) => r.rank_key === data.highest_rank_id) ??
+        : (FALLBACK_RANKS.find((r) => r.rank_key === row?.highest_rank_id) ??
           null)) as unknown as CommunityAuthor["rank"],
       favorite_hero: null,
     });
