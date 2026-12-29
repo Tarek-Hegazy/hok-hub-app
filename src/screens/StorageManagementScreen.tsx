@@ -185,6 +185,55 @@ export default function StorageManagementScreen() {
                 {`اتمسح ${formatBytes(lastFreed)} — فاضل ${formatBytes(storage.clearableBytes)}.`}
               </Text>
             ) : null}
+
+            {/* تفصيل كل حاجة على الجهاز: مجلدات documentDirectory + قاعدة
+                AsyncStorage — عشان الأرقام اللي في إعدادات النظام تتفسّر. */}
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>مجلدات التطبيق</Text>
+              {storage.directories.length === 0 ? (
+                <Text style={styles.cardHint}>مفيش مجلدات تانية.</Text>
+              ) : (
+                storage.directories.map((dir) => (
+                  <View key={dir.name} style={styles.smallRow}>
+                    <Text style={styles.smallLabel}>{dir.name}</Text>
+                    <Text style={styles.smallValue}>{formatBytes(dir.bytes)}</Text>
+                  </View>
+                ))
+              )}
+              <View style={styles.smallRow}>
+                <Text style={styles.smallLabel}>صور (مجلد images)</Text>
+                <Text style={styles.smallValue}>
+                  {formatBytes(storage.imagesBytes + storage.tempBytes)}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>قاعدة البيانات (AsyncStorage)</Text>
+              <View style={styles.smallRow}>
+                <Text style={styles.smallLabel}>{`${storage.asyncKeyCount} مفتاح`}</Text>
+                <Text style={styles.smallValue}>{formatBytes(storage.asyncStorageBytes)}</Text>
+              </View>
+              {storage.asyncTopKeys.map((item) => (
+                <View key={item.key} style={styles.smallRow}>
+                  <Text style={styles.smallLabel} numberOfLines={1}>
+                    {item.key}
+                  </Text>
+                  <Text style={styles.smallValue}>{formatBytes(item.bytes)}</Text>
+                </View>
+              ))}
+              <Text style={styles.cardHint}>
+                المساحة الفاضية في القاعدة بتترجع للاستخدام مع الكتابة الجديدة؛ ضغطها محتاج تحديث
+                native.
+              </Text>
+            </View>
+
+            <View style={[styles.card, styles.totalCard]}>
+              <View style={styles.smallRow}>
+                <Text style={styles.totalLabel}>إجمالي اللي اتقاس على الجهاز</Text>
+                <Text style={styles.totalValue}>{formatBytes(storage.totalAppBytes)}</Text>
+              </View>
+            </View>
           </>
         )}
       </ScrollView>
@@ -255,6 +304,39 @@ const createStyles = (theme: ThemeColors) =>
     },
     cleanButtonOff: { opacity: 0.45 },
     cleanText: { fontFamily: APP_FONT.bold, fontSize: 14, color: theme.primary },
+    sectionTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13.5,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+      marginBottom: 4,
+    },
+    smallRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingVertical: 3,
+    },
+    smallLabel: {
+      flexShrink: 1,
+      fontFamily: APP_FONT.regular,
+      fontSize: 12,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    smallValue: { fontFamily: APP_FONT.semibold, fontSize: 12, color: theme.textPrimary },
+    totalCard: { borderColor: theme.primary },
+    totalLabel: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13,
+      color: theme.primary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    totalValue: { fontFamily: APP_FONT.bold, fontSize: 14, color: theme.primary },
     lastFreed: {
       fontFamily: APP_FONT.semibold,
       fontSize: 12.5,
