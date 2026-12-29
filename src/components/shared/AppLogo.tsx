@@ -1,6 +1,6 @@
 // src/components/shared/AppLogo.tsx
 //
-// شعار التطبيق من ملف واحد (assets/logo.png). أي مكان عايز اللوجو بيستخدم
+// شعار التطبيق من ملف واحد (assets/logo.webp) — WebP بنفس الجودة وحجم أقل. أي مكان عايز اللوجو بيستخدم
 // المكوّن ده بحجم، فلو الصورة اتغيرت بتتغير في كل الشاشات مرة واحدة.
 
 import React from "react";
@@ -19,7 +19,7 @@ export default function AppLogo({ size = 76, style }: Props) {
       style={[{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }, style]}
     >
       <Image
-        source={require("../../../assets/logo.png")}
+        source={require("../../../assets/logo.webp")}
         style={[styles.image, { width: size, height: size, borderRadius: size / 2 }]}
         resizeMode="contain"
         accessibilityLabel="شعار HOK Hub"
