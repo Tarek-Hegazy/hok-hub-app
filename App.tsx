@@ -103,6 +103,7 @@ import { onInitialNavigationSettled, primeNotificationTap } from "./src/lib/pend
 primeNotificationTap();
 import { hydrateHomeSectionsCache } from "./src/screens/HomeScreen";
 import { runStartupPrewarm } from "./src/lib/startupPrewarm";
+import { sweepImageCache } from "./src/lib/imageCache";
 import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import HeroPrefetch from "./src/components/shared/HeroPrefetch";
 import { setSession } from "./src/store/slices/authSlice";
@@ -477,9 +478,16 @@ function AppShell() {
     const timer = setTimeout(() => {
       void runUpdateCycle();
     }, 2500);
+    // تنظيف ملفات الصور اليتيمة: مرة واحدة لكل إصدار، بعد ما المحتوى يظهر
+    // (مش في الـboot). بيشيل النسخ القديمة من غير امتداد والملفات اللي
+    // فاضية من الفهرس، ومابيمسحش أي صورة مستخدمها شايفها.
+    const sweepTimer = setTimeout(() => {
+      void sweepImageCache().catch(() => undefined);
+    }, 6000);
     const unbind = bindAutoApply();
     return () => {
       clearTimeout(timer);
+      clearTimeout(sweepTimer);
       unbind();
     };
   }, [ready]);
