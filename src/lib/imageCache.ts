@@ -54,6 +54,110 @@ function hashUrl(url: string): string {
 const indexKey = (url: string) => `${INDEX_PREFIX}${hashUrl(url)}`;
 const blobKey = (url: string) => `${BLOB_PREFIX}${hashUrl(url)}`;
 
+/**
+ * الفهرس المجمّع: مفتاح واحد فيه كل الصور بدل مفتاح AsyncStorage لكل صورة.
+ *
+ * قبل كده كان لكل صورة مفتاح (imgidx:<hash>) — ١,٧٠٥ صورة = ١,٧٠٥ مفتاح،
+ * وقراءة الحجم الكلي كانت بتقرأهم كلهم في كل مرة. دلوقتي الفهرس كله في الذاكرة
+ * ومحفوظ في مفتاح واحد، والكتابة بتتجمّع (debounce) عشان التنزيل المتوازي
+ * مايكتبش الملف مئات المرات.
+ *
+ * الترحيل آمن: أول قراءة لو مفيش المفتاح المجمّع، بنقرا المفاتيح القديمة مرة
+ * واحدة، نبني منها الخريطة، نكتب المجمّع، ونمسح القديمة. ملفات الصور نفسها
+ * مابتتلمسش خالص، فمفيش صورة بتضيع في الترحيل.
+ */
+const INDEX_ALL_KEY = "imgindex:v2";
+/** تأجيل الكتابة: التنزيل بيمشي دفعات، مش عايزين كتابة لكل صورة. */
+const INDEX_FLUSH_DELAY_MS = 1500;
+
+type ImageIndex = Record<string, ImageIndexEntry>;
+
+let indexMap: ImageIndex | null = null;
+let indexBytes = 0;
+let indexLoading: Promise<ImageIndex> | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function computeBytes(map: ImageIndex): number {
+  let total = 0;
+  for (const entry of Object.values(map)) total += entry.bytes ?? 0;
+  return total;
+}
+
+/** بتحمّل الفهرس المجمّع (و بترحّل من الصيغة القديمة لو لزم). */
+async function loadImageIndex(): Promise<ImageIndex> {
+  if (indexMap) return indexMap;
+  if (indexLoading) return indexLoading;
+  indexLoading = (async () => {
+    const stored = await getItem<ImageIndex>(INDEX_ALL_KEY);
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+      indexMap = stored;
+      indexBytes = computeBytes(stored);
+      return stored;
+    }
+    // ترحيل: الفهرس القديم كان مفتاح لكل صورة.
+    const legacyKeys = await getKeys(INDEX_PREFIX);
+    const migrated: ImageIndex = {};
+    if (legacyKeys.length) {
+      const entries = await Promise.all(legacyKeys.map((key) => getItem<ImageIndexEntry>(key)));
+      for (const entry of entries) {
+        if (!entry?.url) continue;
+        migrated[hashUrl(entry.url)] = { ...entry, savedAt: entry.savedAt ?? 0 };
+      }
+      await Promise.all(legacyKeys.map((key) => removeItem(key).catch(() => undefined)));
+    }
+    indexMap = migrated;
+    indexBytes = computeBytes(migrated);
+    await setItem(INDEX_ALL_KEY, migrated);
+    return migrated;
+  })().finally(() => {
+    indexLoading = null;
+  });
+  return indexLoading;
+}
+
+/** كتابة الفهرس المجمّع فورًا (بعد الترحيل أو المسح). */
+async function flushImageIndexNow(): Promise<void> {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (!indexMap) return;
+  await setItem(INDEX_ALL_KEY, indexMap);
+}
+
+function scheduleIndexFlush(): void {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    void flushImageIndexNow();
+  }, INDEX_FLUSH_DELAY_MS);
+}
+
+async function readIndexEntry(url: string): Promise<ImageIndexEntry | null> {
+  const map = await loadImageIndex();
+  return map[hashUrl(url)] ?? null;
+}
+
+async function writeIndexEntry(url: string, entry: ImageIndexEntry): Promise<void> {
+  const map = await loadImageIndex();
+  const key = hashUrl(url);
+  const previous = map[key];
+  if (previous) indexBytes -= previous.bytes ?? 0;
+  map[key] = entry;
+  indexBytes += entry.bytes ?? 0;
+  scheduleIndexFlush();
+}
+
+async function deleteIndexEntry(url: string): Promise<void> {
+  const map = await loadImageIndex();
+  const key = hashUrl(url);
+  const previous = map[key];
+  if (!previous) return;
+  indexBytes -= previous.bytes ?? 0;
+  delete map[key];
+  scheduleIndexFlush();
+}
+
 const isWeb = Platform.OS === "web";
 
 /**
@@ -89,7 +193,7 @@ export async function primeImageCacheIndex(urls: (string | null | undefined)[]):
   await Promise.all(
     unique.map(async (url) => {
       if (resolvedLocalUris.has(url)) return;
-      const entry = await getItem<ImageIndexEntry>(indexKey(url));
+      const entry = await readIndexEntry(url);
       if (!entry) return;
       const path = await nativePath(url);
       if (!path) return;
@@ -164,7 +268,7 @@ async function legacyNativePath(url: string): Promise<string | null> {
 /** بترجّع URI محلي للصورة لو متخزنة، أو null. */
 export async function getCachedImageUri(url: string | null | undefined): Promise<string | null> {
   if (!url) return null;
-  const entry = await getItem<ImageIndexEntry>(indexKey(url));
+  const entry = await readIndexEntry(url);
   if (!entry) {
     resolvedLocalUris.delete(url);
     return null;
@@ -232,13 +336,12 @@ async function evictOldestTo(targetBytes: number): Promise<void> {
 
 /** إجمالي حجم الصور المتخزنة بالبايت. */
 export async function getImageCacheBytes(): Promise<number> {
-  const keys = await getKeys(INDEX_PREFIX);
-  const entries = await Promise.all(keys.map((key) => getItem<ImageIndexEntry>(key)));
-  return entries.reduce((total, entry) => total + (entry?.bytes ?? 0), 0);
+  await loadImageIndex();
+  return indexBytes;
 }
 
 export async function isImageCached(url: string, updatedAt?: string | null): Promise<boolean> {
-  const entry = await getItem<ImageIndexEntry>(indexKey(url));
+  const entry = await readIndexEntry(url);
   if (!entry) return false;
   if (updatedAt && entry.updatedAt && entry.updatedAt !== updatedAt) return false;
   if (isWeb) return true;
@@ -285,7 +388,7 @@ export async function cacheImage(
     const loaded = await warmWebImage(url);
     if (!loaded) return false;
     const bytes = webTransferSize(url);
-    await setItem(indexKey(url), {
+    await writeIndexEntry(url, {
       url,
       updatedAt: options.updatedAt ?? null,
       bytes,
@@ -320,7 +423,7 @@ export async function cacheImage(
         return false;
       }
     }
-    await setItem(indexKey(url), {
+    await writeIndexEntry(url, {
       url,
       updatedAt: options.updatedAt ?? null,
       bytes,
@@ -336,9 +439,8 @@ export async function cacheImage(
 
 /** كل الصور المتخزنة (الفهرس بس، من غير البيانات). */
 export async function listCachedImages(): Promise<ImageIndexEntry[]> {
-  const keys = await getKeys(INDEX_PREFIX);
-  const entries = await Promise.all(keys.map((key) => getItem<ImageIndexEntry>(key)));
-  return entries.filter((entry): entry is ImageIndexEntry => !!entry && !!entry.url);
+  const map = await loadImageIndex();
+  return Object.values(map).filter((entry): entry is ImageIndexEntry => !!entry && !!entry.url);
 }
 
 // ---- إصلاح جماعي ----
@@ -366,6 +468,10 @@ export function resetImageCache(): Promise<void> {
     try {
       const keys = await getKeys(INDEX_PREFIX);
       await Promise.all(keys.map((key) => removeItem(key)));
+      // الفهرس المجمّع: بنمسحه من التخزين ومن الذاكرة.
+      indexMap = {};
+      indexBytes = 0;
+      await removeItem(INDEX_ALL_KEY);
       resolvedLocalUris.clear();
       if (!isWeb) {
         const fs = await nativeFs();
@@ -389,6 +495,8 @@ export function resetImageCache(): Promise<void> {
 export async function evictImage(url: string): Promise<void> {
   resolvedLocalUris.delete(url);
   await removeItem(blobKey(url));
+  await deleteIndexEntry(url);
+  // مفتاح الصيغة القديمة (لو لسه موجود من ترحيل فاشل).
   await removeItem(indexKey(url));
   if (!isWeb) {
     const fs = await nativeFs();
