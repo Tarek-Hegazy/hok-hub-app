@@ -119,10 +119,10 @@ export default function AdminUiStringsScreen() {
     const error = await saveUiString(key, values[key] ?? "", scope);
     setBusy(null);
     if (error) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: error.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: error.slice(0, 90) });
       return;
     }
-    Toast.show({ type: "success", text1: "اتحفظ" });
+    Toast.show({ type: "success", text1: "تم الحفظ" });
     await load();
   };
 

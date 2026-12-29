@@ -291,7 +291,7 @@ export default function AdminAppErrorsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Ionicons name="checkmark-circle-outline" size={34} color={theme.textMuted} />
-              <Text style={styles.emptyText}>مفيش أخطاء مسجلة</Text>
+              <Text style={styles.emptyText}>لا توجد أخطاء مسجلة</Text>
               <Text style={styles.emptyHint}>
                 أي كراش أو خطأ غير معالج في التطبيق هيظهر هنا لوحده.
               </Text>

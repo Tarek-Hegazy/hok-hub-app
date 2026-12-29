@@ -119,8 +119,8 @@ function SectionRow({ section }: { section: SectionDef }) {
       <AlertModal
         visible={noticeOpen}
         title={section.title}
-        message="المحرر بتاع القسم ده هيتفتح من هنا في المرحلة الجاية. السويتش شغال، والشاشة دي جاهزة تستقبله."
-        confirmText="تمام"
+        message="سيُفتح محرر هذا القسم من هنا في المرحلة القادمة. المفتاح يعمل، وهذه الشاشة جاهزة لاستقباله."
+        confirmText="حسنًا"
         onClose={() => setNoticeOpen(false)}
         onConfirm={() => setNoticeOpen(false)}
       />
@@ -204,7 +204,7 @@ function HomeSectionsPanel() {
     const error = await setSectionVisibility(section.key, visible);
     setBusy(null);
     if (error) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: error.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: error.slice(0, 90) });
       return;
     }
     await load();
@@ -216,7 +216,7 @@ function HomeSectionsPanel() {
     const error = await moveSection(rows, section.key, direction);
     setBusy(null);
     if (error) {
-      Toast.show({ type: "error", text1: "مش اتحفظ الترتيب", text2: error.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم حفظ الترتيب", text2: error.slice(0, 90) });
       return;
     }
     await load();
@@ -326,7 +326,7 @@ export default function AdminSectionsScreen() {
         {visibleSections.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.rowDesc}>
-              مفيش أقسام مفعّلة لحسابك. الإدارة بتفتحها من «تعديل الصلاحيات».
+              لا توجد أقسام مفعّلة لحسابك. تُفعّلها الإدارة من «تعديل الصلاحيات».
             </Text>
           </View>
         ) : null}

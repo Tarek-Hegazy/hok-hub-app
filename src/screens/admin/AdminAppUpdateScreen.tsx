@@ -63,7 +63,7 @@ export default function AdminAppUpdateScreen() {
       }
       Toast.show({
         type: "success",
-        text1: "اتحفظ",
+        text1: "تم الحفظ",
         text2: "الإعدادات دي بيقراها فحص التحديث على طول.",
       });
     } finally {
@@ -83,7 +83,7 @@ export default function AdminAppUpdateScreen() {
         <View style={styles.card}>
           <Text style={styles.label}>أعلى إصدار مسجل</Text>
           <View style={styles.readonlyBox}>
-            <Text style={styles.readonlyValue}>{version || "لسه مفيش إصدار مسجل"}</Text>
+            <Text style={styles.readonlyValue}>{version || "لا يوجد إصدار مسجل بعد"}</Text>
           </View>
           <Text style={styles.hint}>
             الرقم ده بيتسجل لوحده: أي نسخة من التطبيق بتفتح بتبعت إصدارها، والسيرفر بيحتفظ بالأعلى
@@ -104,7 +104,8 @@ export default function AdminAppUpdateScreen() {
             textAlign="right"
           />
           <Text style={styles.hint}>
-            فاضي = مفيش زرار تنزيل، والمودال بيتقفل عادي. املاه بعد ما التطبيق ينشر على جوجل بلاي.
+            اتركه فارغًا = لا يظهر زر تنزيل، وتُغلق النافذة عاديًا. املأه بعد نشر التطبيق على Google
+            Play.
           </Text>
         </View>
 
@@ -118,8 +119,8 @@ export default function AdminAppUpdateScreen() {
             <View style={styles.switchText}>
               <Text style={styles.label}>إيقاف الإجبار (طوارئ)</Text>
               <Text style={styles.hint}>
-                الإجبار شغال افتراضيًا ومفيش علامة إغلاق. شغّل المفتاح ده بس لو حصلت مشكلة وعايز تسمح
-                للناس تقفل المودال وتكمّل.
+                الإجبار مفعّل افتراضيًا ولا توجد علامة إغلاق. شغّل هذا المفتاح فقط عند حدوث مشكلة وتريد
+                السماح للمستخدمين بإغلاق النافذة والمتابعة.
               </Text>
             </View>
           </View>

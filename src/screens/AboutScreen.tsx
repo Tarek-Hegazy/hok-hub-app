@@ -298,7 +298,7 @@ export default function AboutScreen() {
             <Text style={styles.feedbackTitle}>الحظر بين الأعضاء</Text>
           </View>
           <Text style={styles.feedbackBody}>
-            تقدر تحظر أي عضو من بروفايله. المحظور مش هتشوف منشوراته ولا رسائله في شات الفريق، ومش
+            يمكنك حظر أي عضو من ملفه. والمحظور لن ترى منشوراته ولا رسائله في محادثة الفريق، ولن تستطيع الرد على منشوراته، ومش
             هتقدر ترد على بوستاته، ومش هيقدر ينضم لفريق إنت مديره ولا يبعتلك رسالة خاصة.
           </Text>
           <Text style={styles.feedbackBody}>

@@ -137,7 +137,7 @@ export default function AdminHeroCounterScreen() {
     }
     setGuides((current) => ({ ...current, [openHero]: payload as GuideRow }));
     setOpenHero(null);
-    Toast.show({ type: "success", text1: "اتحفظ" });
+    Toast.show({ type: "success", text1: "تم الحفظ" });
   };
 
   const pickerList = useMemo(() => {
@@ -165,10 +165,10 @@ export default function AdminHeroCounterScreen() {
           />
 
           <Text style={styles.label}>مين يغلبه</Text>
-          <Text style={styles.hint}>سيبها فاضية والشاشة هتكمل على محرّك المواجهات زي ما هو.</Text>
+          <Text style={styles.hint}>اتركها فارغة وستكمل الشاشة على محرك المواجهات كما هو.</Text>
           <View style={styles.counterList}>
             {draftCounters.length === 0 ? (
-              <Text style={styles.hint}>مفيش أبطال مختارين.</Text>
+              <Text style={styles.hint}>لم يتم اختيار أبطال.</Text>
             ) : (
               draftCounters.map((id) => (
                 <View key={id} style={styles.counterRow}>
@@ -324,7 +324,7 @@ export default function AdminHeroCounterScreen() {
                   <Text style={styles.meta} numberOfLines={1}>
                     {row?.tips
                       ? `نصايح مكتوبة · ${counters.length > 0 ? `${counters.length} بطل مسجّل` : "المحرّك هو اللي بيحدد"}`
-                      : "لسه مفيش نصايح — المحرّك هو اللي بيحدد"}
+                      : "لا توجد نصائح بعد — المحرك هو الذي يحدد"}
                   </Text>
                 </View>
                 <Ionicons name="chevron-back" size={15} color={theme.textMuted} />

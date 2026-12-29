@@ -50,7 +50,7 @@ export default function AdminEquipmentTranslationsScreen() {
     if (queryError) {
       setError(
         queryError.code === MISSING_COLUMN
-          ? "عمود needs_translation لسه مش موجود في جدول equipment، فمفيش تقرير يتقرأ."
+          ? "عمود needs_translation غير موجود بعد في جدول equipment، فلا يوجد تقرير للقراءة."
           : queryError.message,
       );
       return;
@@ -90,7 +90,7 @@ export default function AdminEquipmentTranslationsScreen() {
               <Text style={styles.count}>{`${rows.length} معدة محتاجة ترجمة`}</Text>
             ) : null
           }
-          ListEmptyComponent={<Text style={styles.hint}>مفيش معدات محتاجة ترجمة دلوقتي.</Text>}
+          ListEmptyComponent={<Text style={styles.hint}>لا توجد معدات تحتاج ترجمة الآن.</Text>}
           renderItem={({ item }) => {
             const nameAr = decodeUnicodeEscapes(item.name?.ar ?? "");
             const nameEn = decodeUnicodeEscapes(item.name?.en ?? "");

@@ -97,9 +97,23 @@ export default function AdminSectionViewsScreen() {
   const isToolKey = (key: string) => key.startsWith("tool_");
   const byCount = (a: SectionView, b: SectionView) => (b.view_count ?? 0) - (a.view_count ?? 0);
   const groups = [
-    { id: "sections", title: "الأقسام", rows: views.filter((v) => !isGuideKey(v.section_key) && !isToolKey(v.section_key)).sort(byCount) },
-    { id: "guide", title: "شاشات الدليل", rows: views.filter((v) => isGuideKey(v.section_key)).sort(byCount) },
-    { id: "tools", title: "الأدوات", rows: views.filter((v) => isToolKey(v.section_key)).sort(byCount) },
+    {
+      id: "sections",
+      title: "الأقسام",
+      rows: views
+        .filter((v) => !isGuideKey(v.section_key) && !isToolKey(v.section_key))
+        .sort(byCount),
+    },
+    {
+      id: "guide",
+      title: "شاشات الدليل",
+      rows: views.filter((v) => isGuideKey(v.section_key)).sort(byCount),
+    },
+    {
+      id: "tools",
+      title: "الأدوات",
+      rows: views.filter((v) => isToolKey(v.section_key)).sort(byCount),
+    },
   ].filter((group) => group.rows.length > 0);
   const top = views.length ? Math.max(...views.map((item) => item.view_count ?? 0)) : 0;
 

@@ -122,7 +122,7 @@ const TIMEOUT_MS = 8 * 60 * 1000;
 
 // التشغيل الجاري بيتسجل على مستوى الموديول مش الشاشة: السحب بياخد ثواني،
 // ولو المستخدم طلع من الشاشة ورجع أثناء التشغيل لازم يلاقي «شغال» مش
-// «مفيش جديد». الإلغاء بيحصل بس لما التشغيل يخلص أو يعدّي السقف.
+// «لا يوجد جديد». الإلغاء بيحصل بس لما التشغيل يخلص أو يعدّي السقف.
 type PendingRun = { mode: "check" | "apply" | "translate"; startedAt: number; baselineId: number };
 let pendingRun: PendingRun | null = null;
 
@@ -196,7 +196,7 @@ export default function AdminGameDataScreen() {
   useEffect(() => {
     void load().finally(() => setLoading(false));
     // رجوع للشاشة أثناء تشغيل جاري: بنكمّل من نفس نقطة البداية بدل ما نبدأ من
-    // الصفر أو نعرض «مفيش جديد» والتشغيل لسه شغال.
+    // الصفر أو نعرض «لا يوجد جديد» والتشغيل لسه شغال.
     const pending = pendingRun;
     if (pending && Date.now() - pending.startedAt < TIMEOUT_MS) {
       setNotice(pending.mode === "check" ? "بيفحص المصدر…" : "السحب شغال على السيرفر…");
@@ -377,11 +377,11 @@ export default function AdminGameDataScreen() {
               <Text
                 style={[styles.summary, { color: hasChanges ? theme.primary : theme.textPrimary }]}
               >
-                {status?.summary ?? "مفيش بيانات من السيرفر."}
+                {status?.summary ?? "لا توجد بيانات من السيرفر."}
               </Text>
               {busy ? (
                 <Text style={[styles.cardLine, { color: theme.primary }]}>
-                  فيه تشغيل شغال دلوقتي — النتيجة هتظهر هنا لوحدها.
+                  فيه تشغيل قيد التنفيذ الآن — النتيجة هتظهر هنا لوحدها.
                 </Text>
               ) : null}
               {lastRun ? (
@@ -402,7 +402,7 @@ export default function AdminGameDataScreen() {
                   </Text>
                 </>
               ) : status?.hasRun ? (
-                <Text style={styles.cardLine}>مفيش تفاصيل للتشغيل الأخير.</Text>
+                <Text style={styles.cardLine}>لا توجد تفاصيل للتشغيل الأخير.</Text>
               ) : null}
             </View>
 
@@ -427,7 +427,7 @@ export default function AdminGameDataScreen() {
                       <Text style={styles.categoryName}>{CATEGORY_LABEL[key] ?? key}</Text>
                       <Text style={styles.categoryMeta}>
                         {typeof counts.source === "number" ? `المصدر ${counts.source} · ` : ""}
-                        {details.length ? details.join(" · ") : "مفيش تغيير"}
+                        {details.length ? details.join(" · ") : "لا يوجد تغيير"}
                       </Text>
                     </View>
                   );

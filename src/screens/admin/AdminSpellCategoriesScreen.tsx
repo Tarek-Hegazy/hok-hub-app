@@ -99,7 +99,7 @@ export default function AdminSpellCategoriesScreen() {
       Toast.show({ type: "error", text1: "ماحفظش التصنيف", text2: saveError.message });
       return;
     }
-    Toast.show({ type: "success", text1: "اتحفظ التصنيف" });
+    Toast.show({ type: "success", text1: "تم حفظ التصنيف" });
   };
 
   return (

@@ -437,7 +437,7 @@ export default function AdminHeroContentScreen() {
     const saveError = await saveHeroOverrides(String(selected.id), toSave);
     if (saveError) {
       setSaving(false);
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: saveError.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: saveError.slice(0, 90) });
       return;
     }
     if (toClear.length) {
@@ -446,7 +446,7 @@ export default function AdminHeroContentScreen() {
         setSaving(false);
         Toast.show({
           type: "error",
-          text1: "اتحفظ لكن ممسحش التعديلات القديمة",
+          text1: "تم الحفظ، لكن لم تُمسح التعديلات القديمة",
           text2: clearError.slice(0, 90),
         });
         return;
@@ -455,7 +455,7 @@ export default function AdminHeroContentScreen() {
     setSaving(false);
     Toast.show({
       type: "success",
-      text1: toSave ? "اتحفظ" : "مفيش تغيير",
+      text1: toSave ? "تم الحفظ" : "لا يوجد تغيير",
       text2: toSave ? "هيظهر في التطبيق بعد إعادة التحميل." : undefined,
     });
     setSelected(null);
@@ -530,7 +530,7 @@ export default function AdminHeroContentScreen() {
             </View>
           ) : null}
           <Text style={styles.hint}>
-            التعديلات بتتحفظ في جدول التعديلات وبتتقرأ فوق النص الأصلي — الأصل ما بيتلمسش.
+            تُحفظ التعديلات في جدول التعديلات وتُقرأ فوق النص الأصلي — الأصل لا يُمس.
             {overrideCount > 0 ? ` فيه ${overrideCount} حقل معدّل على البطل ده.` : ""}
           </Text>
 
@@ -569,7 +569,7 @@ export default function AdminHeroContentScreen() {
           />
           {hasColorTag(resolvedDescAr) && (
             <View style={styles.previewBox}>
-              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <Text style={styles.previewLabel}>معاينة كما تظهر في التطبيق</Text>
               <ColorPreview text={resolvedDescAr} style={styles.preview} />
             </View>
           )}
@@ -590,7 +590,7 @@ export default function AdminHeroContentScreen() {
           />
           {hasColorTag(resolvedDescEn) && (
             <View style={styles.previewBox}>
-              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <Text style={styles.previewLabel}>معاينة كما تظهر في التطبيق</Text>
               <ColorPreview text={resolvedDescEn} style={[styles.preview, styles.ltrInput]} />
             </View>
           )}
@@ -606,7 +606,7 @@ export default function AdminHeroContentScreen() {
           />
           {hasColorTag(resolvedPlaystyle) && (
             <View style={styles.previewBox}>
-              <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+              <Text style={styles.previewLabel}>معاينة كما تظهر في التطبيق</Text>
               <ColorPreview text={resolvedPlaystyle} style={styles.preview} />
             </View>
           )}
@@ -690,7 +690,7 @@ export default function AdminHeroContentScreen() {
                   />
                   {hasColorTag(resolvedSkillDesc) && (
                     <View style={styles.previewBox}>
-                      <Text style={styles.previewLabel}>المعاينة زي ما بتظهر في التطبيق</Text>
+                      <Text style={styles.previewLabel}>معاينة كما تظهر في التطبيق</Text>
                       <ColorPreview text={resolvedSkillDesc} style={styles.preview} />
                     </View>
                   )}
@@ -752,7 +752,7 @@ export default function AdminHeroContentScreen() {
             <Text style={styles.sectionTitle}>التلميحات والنصوص الإضافية</Text>
           </View>
           <Text style={styles.hint}>
-            كل سطر بيتحول لعنصر لوحده في صفحة البطل. سيب الحقل فاضي لو مش عايزه يظهر.
+            يتحول كل سطر إلى عنصر مستقل في صفحة البطل. اترك الحقل فارغًا إن لم ترده أن يظهر.
           </Text>
           {LIST_FIELDS.map((field) => (
             <View key={field.key} style={styles.listField}>
@@ -796,7 +796,9 @@ export default function AdminHeroContentScreen() {
               <ActivityIndicator color={theme.textPrimary} />
             ) : (
               <Text style={styles.ghostText}>
-                {confirmReset ? "متأكد؟ اضغط تاني لمسح كل التعديلات" : "رجوع للأصل (مسح التعديلات)"}
+                {confirmReset
+                  ? "متأكد؟ اضغط مرة أخرى لمسح كل التعديلات"
+                  : "رجوع للأصل (مسح التعديلات)"}
               </Text>
             )}
           </TouchableOpacity>

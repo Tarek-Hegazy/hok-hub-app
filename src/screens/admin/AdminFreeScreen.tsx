@@ -84,10 +84,10 @@ export default function AdminFreeScreen() {
       (await saveAppSetting(FREE_SCREEN_BANNER_SUBTITLE, bannerSubtitle));
     setSavingBanner(false);
     if (firstError) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: firstError.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: firstError.slice(0, 90) });
       return;
     }
-    Toast.show({ type: "success", text1: "اتحفظ", text2: "عنوان البانر اتحدث." });
+    Toast.show({ type: "success", text1: "تم الحفظ", text2: "تم تحديث عنوان البانر." });
   };
 
   const load = useCallback(async () => {
@@ -133,7 +133,7 @@ export default function AdminFreeScreen() {
       await load();
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : String(saveError);
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: message.slice(0, 90) });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: message.slice(0, 90) });
     } finally {
       setSaving(false);
     }
@@ -144,7 +144,7 @@ export default function AdminFreeScreen() {
       await setFreeBlockVisible(block.id, !block.is_visible);
       await load();
     } catch {
-      Toast.show({ type: "error", text1: "مش اتحفظ" });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ" });
     }
   };
 
@@ -214,7 +214,7 @@ export default function AdminFreeScreen() {
                 value={draft.body ?? ""}
                 onChangeText={(value) => setDraft({ ...draft, body: value })}
                 style={[styles.input, styles.multiline]}
-                placeholder="اكتب اللي عايزه"
+                placeholder="اكتب ما تريده"
                 placeholderTextColor={theme.textMuted}
                 multiline
                 maxLength={600}
@@ -318,8 +318,8 @@ export default function AdminFreeScreen() {
           <View style={styles.bannerCard}>
             <Text style={styles.bannerHeading}>عنوان بانر الرئيسية</Text>
             <Text style={styles.bannerHint}>
-              البانر بيختفي من الرئيسية لو مفيش ولا بلوك ظاهر. لو سبت العنوان فاضي، بيظهر «الشاشة
-              الحرّة».
+              يختفي البانر من الرئيسية إن لم يكن هناك أي بلوك ظاهر. وإذا تركت العنوان فارغًا تظهر
+              «الشاشة الحرّة».
             </Text>
             <TextInput
               value={bannerTitle}
@@ -428,7 +428,7 @@ export default function AdminFreeScreen() {
           ))}
 
           {blocks.length === 0 && !error && (
-            <Text style={styles.emptyText}>مفيش بلوكات لسه. ابدأ بـ«بلوك جديد».</Text>
+            <Text style={styles.emptyText}>لا توجد بلوكات بعد. ابدأ بـ«بلوك جديد».</Text>
           )}
         </ScrollView>
       )}

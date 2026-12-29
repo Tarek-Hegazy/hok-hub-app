@@ -219,7 +219,7 @@ export default function AdminActivityLogScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           ListEmptyComponent={
             <Text style={styles.empty}>
-              {error ? `تعذر تحميل السجل: ${error}` : "مفيش عمليات مسجلة في الفترة دي"}
+              {error ? `تعذر تحميل السجل: ${error}` : "لا توجد عمليات مسجلة في هذه الفترة"}
             </Text>
           }
         />

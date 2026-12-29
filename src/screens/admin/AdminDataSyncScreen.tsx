@@ -96,12 +96,12 @@ interface SyncRun {
 
 const GITHUB_STATUS_LABEL: Record<string, string> = {
   queued: "في الطابور",
-  in_progress: "شغال دلوقتي",
+  in_progress: "قيد التنفيذ الآن",
   waiting: "مستني",
   requested: "اتطلب",
   pending: "مستني",
   completed: "خلص",
-  none: "مفيش تشغيل",
+  none: "لا يوجد تشغيل",
 };
 
 function cancelFailureMessage(httpStatus?: number, message?: string): string {
@@ -216,7 +216,10 @@ export default function AdminDataSyncScreen() {
       return;
     }
     const started = Date.now();
-    tickRef.current = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    tickRef.current = setInterval(
+      () => setElapsed(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    );
     return () => {
       if (tickRef.current) clearInterval(tickRef.current);
     };
@@ -265,7 +268,7 @@ export default function AdminDataSyncScreen() {
         setNotice(
           finished.details?.hasChanges
             ? "فيه تغييرات — زرار السحب اتفعّل."
-            : "مفيش تغييرات — الداتابيز مطابقة للمصدر.",
+            : "لا توجد تغييرات — قاعدة البيانات مطابقة للمصدر.",
         );
       } else {
         setNotice(
@@ -297,12 +300,14 @@ export default function AdminDataSyncScreen() {
       setBusy(null);
       setNotice(
         result?.error === "missing_token"
-          ? "التوكن بتاع GitHub مش متظبط على السيرفر — محتاج يتضاف مرة واحدة."
+          ? "توكن GitHub غير مهيأ على السيرفر — يحتاج إلى إضافته مرة واحدة."
           : "الطلب ما اتنفذش. حاول مرة أخرى أو راجع إعدادات السيرفر.",
       );
       return;
     }
-    setNotice(mode === "check" ? "بيفحص التغييرات…" : "السحب اتبعت لـGitHub وشغّال دلوقتي…");
+    setNotice(
+      mode === "check" ? "جارٍ فحص التغييرات…" : "تم إرسال السحب إلى GitHub وهو قيد التنفيذ الآن…",
+    );
     waitForRun(previousId, mode);
   };
 
@@ -489,7 +494,9 @@ export default function AdminDataSyncScreen() {
   const latestDataCheck =
     runs.find((run) => run.mode === "check" && run.source === "game_data") ?? null;
   const checkStamp = (() => {
-    const stamps = [latestCampCheck?.started_at, latestDataCheck?.started_at].filter(Boolean) as string[];
+    const stamps = [latestCampCheck?.started_at, latestDataCheck?.started_at].filter(
+      Boolean,
+    ) as string[];
     return stamps.length ? stamps.sort().slice(-1)[0] : null;
   })();
   // الفحص لازم يكون أحدث من آخر سحب: بعد سحب ناجح التغييرات اتطبقت خلاص،
@@ -501,7 +508,8 @@ export default function AdminDataSyncScreen() {
         new Date(latestApply?.started_at ?? 0).getTime());
   const hasChanges =
     checkIsFresh &&
-    (latestCampCheck?.details?.hasChanges === true || latestDataCheck?.details?.hasChanges === true);
+    (latestCampCheck?.details?.hasChanges === true ||
+      latestDataCheck?.details?.hasChanges === true);
   const checkDetails = latestCheck?.details ?? null;
   const runError =
     latest && latest.finished_at && !latest.ok
@@ -512,7 +520,7 @@ export default function AdminDataSyncScreen() {
   // ونصه بيتبع نوع العملية: فحص ولا سحب.
   const runIsLive = Boolean(
     liveRun?.status &&
-      ["queued", "in_progress", "waiting", "requested", "pending"].includes(liveRun.status),
+    ["queued", "in_progress", "waiting", "requested", "pending"].includes(liveRun.status),
   );
   const runningMode = busy ?? (openRun ? (openRun.mode === "check" ? "check" : "apply") : "apply");
   const cancelLabel = runningMode === "check" ? "إلغاء الفحص" : "إلغاء السحب";
@@ -577,7 +585,7 @@ export default function AdminDataSyncScreen() {
                   </Text>
                 </>
               ) : (
-                <Text style={styles.cardLine}>مفيش سحب متسجل لحد دلوقتي.</Text>
+                <Text style={styles.cardLine}>لا توجد عمليات سحب مسجلة حتى الآن.</Text>
               )}
             </View>
 
@@ -614,8 +622,8 @@ export default function AdminDataSyncScreen() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>مرشحين للمسح</Text>
                 <Text style={styles.cardLine}>
-                  صفوف موجودة عندنا ومش موجودة في المصدر. السحب العادي مابيحذفش حاجة —
-                  المسح بيتبعت بس للصفوف اللي توافق عليها.
+                  صفوف موجودة عندنا ومش موجودة في المصدر. السحب العادي مابيحذفش حاجة — المسح بيتبعت
+                  بس للصفوف اللي توافق عليها.
                 </Text>
                 {pruneCandidates.map((row) => {
                   const id = String(row.id);
@@ -686,19 +694,23 @@ export default function AdminDataSyncScreen() {
                   {latestDataCheck ? (
                     <Text style={styles.cardLine}>
                       بيانات اللعبة: جديد{" "}
-                      {toLatinDigits(String(
-                        Object.values(latestDataCheck.details?.sources ?? {}).reduce(
-                          (sum, item) => sum + Number(item?.added ?? 0),
-                          0,
+                      {toLatinDigits(
+                        String(
+                          Object.values(latestDataCheck.details?.sources ?? {}).reduce(
+                            (sum, item) => sum + Number(item?.added ?? 0),
+                            0,
+                          ),
                         ),
-                      ))}{" "}
+                      )}{" "}
                       · اتغيّر{" "}
-                      {toLatinDigits(String(
-                        Object.values(latestDataCheck.details?.sources ?? {}).reduce(
-                          (sum, item) => sum + Number(item?.updated ?? 0),
-                          0,
+                      {toLatinDigits(
+                        String(
+                          Object.values(latestDataCheck.details?.sources ?? {}).reduce(
+                            (sum, item) => sum + Number(item?.updated ?? 0),
+                            0,
+                          ),
                         ),
-                      ))}
+                      )}
                       {latestDataCheck.details?.changedRows
                         ? ` · إجمالي ${toLatinDigits(String(latestDataCheck.details.changedRows))}`
                         : ""}
@@ -782,7 +794,7 @@ export default function AdminDataSyncScreen() {
                   ) : null}
                 </>
               ) : (
-                <Text style={styles.cardLine}>لسه ما اتعملش فحص.</Text>
+                <Text style={styles.cardLine}>لم يتم الفحص بعد.</Text>
               )}
             </View>
 

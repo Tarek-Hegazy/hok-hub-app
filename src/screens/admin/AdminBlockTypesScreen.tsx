@@ -67,7 +67,7 @@ export default function AdminBlockTypesScreen() {
     });
     setBusyType(null);
     if (rpcError) {
-      Toast.show({ type: "error", text1: "مش اتحفظ", text2: rpcError.message });
+      Toast.show({ type: "error", text1: "لم يتم الحفظ", text2: rpcError.message });
       return;
     }
     setRows((prev) =>
@@ -77,7 +77,7 @@ export default function AdminBlockTypesScreen() {
     );
     Toast.show({
       type: "success",
-      text1: next ? "بقى ينفع يتحظر" : "مش هينفع يتحظر",
+      text1: next ? "أصبح الحظر متاحًا" : "الحظر غير متاح",
       text2: labelFor(row.account_type),
     });
   };

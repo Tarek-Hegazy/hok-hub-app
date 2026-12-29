@@ -194,7 +194,7 @@ export default function AdminPushScreen() {
       if (targeted === 0) {
         void logAppError({
           errorType: "push_send",
-          message: "إشعار جماعي: مفيش أجهزة مسجلة — الإشعار مابعتش لأي حد",
+          message: "إشعار جماعي: لا توجد أجهزة مسجلة — لم يُرسل الإشعار إلى أي مستخدم",
           screen: "AdminPush",
         });
       } else if (failed > 0) {
@@ -351,7 +351,7 @@ export default function AdminPushScreen() {
                       </TouchableOpacity>
                     ))}
                     {visiblePickerRows.length === 0 && (
-                      <Text style={styles.pickerEmpty}>مفيش نتايج</Text>
+                      <Text style={styles.pickerEmpty}>لا توجد نتائج</Text>
                     )}
                   </ScrollView>
                 )}

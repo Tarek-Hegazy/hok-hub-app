@@ -85,7 +85,7 @@ export default function AdminModerationWordsScreen() {
       Toast.show({
         type: "info",
         text1: "موجودة بالفعل",
-        text2: `الكلمة «${value}» مضافة قبل كده`,
+        text2: `الكلمة «${value}» مضافة من قبل`,
       });
       return;
     }
@@ -175,7 +175,7 @@ export default function AdminModerationWordsScreen() {
                 </TouchableOpacity>
               </View>
             ))}
-            {words.length === 0 ? <Text style={styles.empty}>مفيش كلمات لسه</Text> : null}
+            {words.length === 0 ? <Text style={styles.empty}>لا توجد كلمات بعد</Text> : null}
           </View>
         )}
       </ScrollView>
