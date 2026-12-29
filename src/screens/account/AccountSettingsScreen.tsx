@@ -6,7 +6,7 @@
 // «الحساب» (طارق 18 ديسمبر: مكانه جوه الإعدادات اللي بتفتح من الترس، مش زرار
 // في آخر صفحة البروفايل).
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -35,12 +35,6 @@ import {
 } from "../../lib/contentSyncGate";
 import { AppNavigationProp } from "../../navigation/types";
 import { supabase } from "../../lib/supabaseClient";
-import {
-  clearStorageCache,
-  formatBytes,
-  measureStorage,
-  type StorageBreakdown,
-} from "../../lib/storageMaintenance";
 import CustomHeader from "../../components/shared/CustomHeader";
 import NameActionsModal from "../../components/profile/NameActionsModal";
 import AvatarActionsModal from "../../components/profile/AvatarActionsModal";
@@ -280,41 +274,6 @@ export default function AccountSettingsScreen() {
     }
   }, [dispatch]);
 
-  // «تنظيف المساحة»: بيقيس كاش الصور والملفات اليتيمة والمؤقتة، ويمسحها.
-  // المحتوى المخزن (offlineStore) والحساب مش داخلين في المسح خالص.
-  const [storage, setStorage] = useState<StorageBreakdown | null>(null);
-  const [lastFreed, setLastFreed] = useState<number | null>(null);
-  const [cleaning, setCleaning] = useState(false);
-
-  const refreshStorage = useCallback(() => {
-    void measureStorage()
-      .then(setStorage)
-      .catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
-    refreshStorage();
-  }, [refreshStorage]);
-
-  const handleCleanCache = useCallback(() => {
-    if (cleaning) return;
-    setCleaning(true);
-    void clearStorageCache()
-      .then(({ after, freedBytes }) => {
-        setStorage(after);
-        setLastFreed(freedBytes);
-        Toast.show({
-          type: "success",
-          text1: "تم التنظيف",
-          text2: `اتمسح ${formatBytes(freedBytes)}، فاضل ${formatBytes(after.cacheBytes)}.`,
-        });
-      })
-      .catch(() => {
-        Toast.show({ type: "error", text1: "التنظيف ماحصلش", text2: "حاول مرة أخرى." });
-      })
-      .finally(() => setCleaning(false));
-  }, [cleaning]);
-
   const renderTab = () => {
     if (tab === "account") {
       return (
@@ -355,33 +314,6 @@ export default function AccountSettingsScreen() {
               />
             </SectionCard>
           ) : null}
-
-          <SectionCard title="مساحة التخزين">
-            <Row label="صور" value={formatBytes(storage?.imagesBytes ?? 0)} />
-            <Row label="داتا" value={formatBytes(storage?.dataBytes ?? 0)} />
-            <Row
-              label="مؤقت ويتيم"
-              value={formatBytes((storage?.tempBytes ?? 0) + (storage?.orphanBytes ?? 0))}
-            />
-            <Row
-              label="الإجمالي"
-              value={formatBytes(
-                (storage?.imagesBytes ?? 0) +
-                  (storage?.dataBytes ?? 0) +
-                  (storage?.tempBytes ?? 0) +
-                  (storage?.orphanBytes ?? 0),
-              )}
-            />
-            {lastFreed != null ? (
-              <Row label="اتمسح آخر مرة" value={formatBytes(lastFreed)} />
-            ) : null}
-            <ActionRow
-              icon="trash-outline"
-              label={cleaning ? "بيتمسح…" : "تنظيف"}
-              hint="بيشيل المؤقت والمكرر واليتيم — الصور المخزنة والداتا بيفضلوا زي ما هما"
-              onPress={handleCleanCache}
-            />
-          </SectionCard>
 
           <SectionCard title="الخصوصية">
             <ActionRow
