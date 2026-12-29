@@ -23,6 +23,7 @@
 
 import { supabase } from "./supabaseClient";
 import { readCache, saveCache } from "./offlineCache";
+import { dedupeFetch } from "./fetchGateway";
 import { withWebpImages } from "./imageUrl";
 import {
   getContentManifest,
@@ -118,7 +119,7 @@ export interface VersionedLoad<T> {
  * مفيش نسخة محلية أصلًا). بترمي لو التنزيل فشل، عشان الشاشة تفضل على اللي
  * معاها بدل ما تتمسح.
  */
-export async function loadVersionedDataset<T>(options: {
+async function loadVersionedDatasetInner<T>(options: {
   table: string;
   /** جداول إضافية بتدخل في بصمة الإصدار (زي جدول تعديلات النصوص). */
   versionTables?: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[];
@@ -227,7 +228,7 @@ export async function saveVersionedCache<T>(
  * تحديث كاش مغلّف بالإصدار: بيسأل عن البصمة، ولو مطابقة للكاش مابننزّلش حاجة،
  * وإلا بينزّل النسخة الجديدة وبيستبدل القديمة في مكانها.
  */
-export async function refreshVersionedCache<T>(options: {
+async function refreshVersionedCacheInner<T>(options: {
   key: string;
   table: string;
   visibleOnly?: boolean;
@@ -270,7 +271,7 @@ export async function refreshVersionedCache<T>(options: {
  * الحذف مابيسيبش أثر في updated_at، فلو عدد صفوف الجدول على السيرفر اتغيّر عن
  * آخر تنزيل كامل، بنعمل استبدال كامل مرة واحدة (نادر: حذف بطل/معدة).
  */
-export async function loadDeltaDataset<T>(options: {
+async function loadDeltaDatasetInner<T>(options: {
   table: string;
   select: string;
   knownRows: T[];
@@ -334,4 +335,75 @@ export async function loadDeltaDataset<T>(options: {
   }
   await saveSyncMeta(options.table, { watermark, count: probe?.count ?? rows.length });
   return { rows, version, unchanged: false };
+}
+
+/* ------------------------------------------------------------------------- */
+/* بوابة واحدة للتحميل                                                        */
+/* ------------------------------------------------------------------------- */
+/**
+ * مفتاح التحميل: الجدول + الفلتر. نفس المفتاح = نفس الطلب، فالنداء المتزامن
+ * التاني بيستنى الأول بدل ما يبدأ تنزيل تاني لنفس الصفوف.
+ */
+function datasetKey(
+  table: string,
+  options: { visibleOnly?: boolean; filters?: DatasetFilter[] },
+): string {
+  const filters = (options.filters ?? [])
+    .map((filter) => `${filter.column}=${String(filter.value)}`)
+    .sort()
+    .join("|");
+  return `dataset:${table}:${options.visibleOnly ? "visible" : "all"}:${filters}`;
+}
+
+/**
+ * تحميل داتاسة بإصدار — بيمر من البوابة، فنداءين متزامنين لنفس الجدول
+ * (زي الرئيسية والإعدادات والتحميل المسبق) بيعملوا تنزيل واحد بس.
+ */
+export function loadVersionedDataset<T>(options: {
+  table: string;
+  /** جداول إضافية بتدخل في بصمة الإصدار (زي جدول تعديلات النصوص). */
+  versionTables?: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[];
+  select: string;
+  knownVersion: string | null;
+  knownRows: number;
+  fingerprint?: "updated_at" | "none";
+  visibleOnly?: boolean;
+  filters?: DatasetFilter[];
+  order?: { column: string; ascending?: boolean };
+  normalize?: (rows: Record<string, unknown>[]) => T[];
+}): Promise<VersionedLoad<T>> {
+  return dedupeFetch(datasetKey(options.table, options), () =>
+    loadVersionedDatasetInner<T>(options),
+  );
+}
+
+/** تحميل بدلتا — نفس البوابة، فمستحيل يبقى فيه دلتا شغالة مرتين لنفس الجدول. */
+export function loadDeltaDataset<T>(options: {
+  table: string;
+  select: string;
+  knownRows: T[];
+  knownVersion: string | null;
+  versionTables?: { table: string; visibleOnly?: boolean; filters?: DatasetFilter[] }[];
+  visibleOnly?: boolean;
+  filters?: DatasetFilter[];
+  normalize?: (rows: Record<string, unknown>[]) => T[];
+  idOf: (row: T) => string;
+  updatedAtOf: (row: T) => string | null;
+}): Promise<VersionedLoad<T>> {
+  return dedupeFetch(datasetKey(options.table, options), () => loadDeltaDatasetInner<T>(options));
+}
+
+/**
+ * تحديث كاش مغلّف بالإصدار — البوابة هنا بمفتاح الكاش، لأن الجداول اللي
+ * بتمشي على الطريق ده (نصوص الواجهة، إعدادات، أقسام الرئيسية، أكواد) ليها
+ * مفتاح خاص بيها مش اسم الجدول.
+ */
+export function refreshVersionedCache<T>(options: {
+  key: string;
+  table: string;
+  visibleOnly?: boolean;
+  filters?: DatasetFilter[];
+  fetchRows: () => Promise<T[]>;
+}): Promise<{ rows: T[]; changed: boolean }> {
+  return dedupeFetch(`cache:${options.key}`, () => refreshVersionedCacheInner<T>(options));
 }
