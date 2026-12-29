@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { userErrorMessage } from "../lib/userMessages";
-import { View, Text, ScrollView, StyleSheet, Platform } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Platform, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { StatusBar } from "react-native";
@@ -41,6 +42,12 @@ import {
 } from "../utils/username";
 import { GAMEPLAY_ROLE_OPTIONS } from "../components/shared/GameplayEditor";
 import { fetchRanks } from "../store/slices/ranksSlice";
+import {
+  clearStorageCache,
+  formatBytes,
+  measureStorage,
+  type StorageBreakdown,
+} from "../lib/storageMaintenance";
 
 // A guest renders the same screen as a signed-in user, with placeholder values
 // in place of the account's own. One layout, two data states.
@@ -345,6 +352,43 @@ export default function ProfileScreen() {
     }
   };
 
+  // قسم «مساحة التخزين»: بيقيس الصور والداتا والمؤقت/اليتيم، وبيسمح بمسح
+  // اللي آمن للمسح بس — الكاش الشغال والداتا المخزنة مابيتلمسوش.
+  const [storage, setStorage] = useState<StorageBreakdown | null>(null);
+  const [lastFreed, setLastFreed] = useState<number | null>(null);
+  const [cleaning, setCleaning] = useState(false);
+
+  useEffect(() => {
+    // الزائر مالوش ملف ولا تخزين — مفيش داعي نقيس حاجة.
+    if (!session) return;
+    void measureStorage()
+      .then(setStorage)
+      .catch(() => undefined);
+  }, [session]);
+
+  const handleCleanStorage = async () => {
+    if (cleaning) return;
+    setCleaning(true);
+    try {
+      const { after, freedBytes } = await clearStorageCache();
+      setStorage(after);
+      setLastFreed(freedBytes);
+      Toast.show({
+        type: "success",
+        text1: "تم التنظيف",
+        text2: `اتمسح ${formatBytes(freedBytes)}، فاضل ${formatBytes(after.cacheBytes)}.`,
+      });
+    } catch {
+      Toast.show({ type: "error", text1: "التنظيف ماحصلش", text2: "حاول مرة أخرى." });
+    } finally {
+      setCleaning(false);
+    }
+  };
+
+  const safeBytes = (storage?.orphanBytes ?? 0) + (storage?.tempBytes ?? 0);
+  const storageTotal =
+    (storage?.imagesBytes ?? 0) + (storage?.dataBytes ?? 0) + safeBytes;
+
   return (
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       {/* أيقونات الستاتس بار حسب الثيم — كانت أبيض على اللايت فمش باينة. */}
@@ -389,6 +433,61 @@ export default function ProfileScreen() {
             </View>
           </View>
           <ProfileMenuList theme={theme} />
+
+          {/* قسم المساحة للمسجلين بس — الزائر ميشوفهوش خالص. */}
+          {session ? (
+            <>
+          <View style={styles.storageHead}>
+            <View style={styles.sectionHeadRight}>
+              <View style={styles.sectionRule} />
+              <View>
+                <Text style={styles.sectionTitle}>مساحة التخزين</Text>
+                <Text style={styles.sectionSub}>الصور المؤقتة والملفات اللي ملهاش لزمة</Text>
+              </View>
+            </View>
+          </View>
+          <View style={styles.storageCard}>
+            <View style={styles.storageRow}>
+              <Text style={styles.storageLabel}>صور</Text>
+              <Text style={styles.storageValue}>{formatBytes(storage?.imagesBytes ?? 0)}</Text>
+            </View>
+            <View style={styles.storageRow}>
+              <Text style={styles.storageLabel}>داتا</Text>
+              <Text style={styles.storageValue}>{formatBytes(storage?.dataBytes ?? 0)}</Text>
+            </View>
+            <View style={styles.storageRow}>
+              <Text style={styles.storageLabel}>مؤقت ويتيم</Text>
+              <Text style={styles.storageValue}>{formatBytes(safeBytes)}</Text>
+            </View>
+            <View style={styles.storageRow}>
+              <Text style={styles.storageLabel}>الإجمالي</Text>
+              <Text style={styles.storageValue}>{formatBytes(storageTotal)}</Text>
+            </View>
+            {lastFreed != null ? (
+              <View style={styles.storageRow}>
+                <Text style={styles.storageLabel}>اتمسح آخر مرة</Text>
+                <Text style={styles.storageValue}>{formatBytes(lastFreed)}</Text>
+              </View>
+            ) : null}
+            <View style={styles.safeBlock}>
+              <Text style={styles.safeTitle}>{`آمن للمسح: ${formatBytes(safeBytes)}`}</Text>
+              <Text style={styles.safeHint}>
+                ملفات ملهاش لزمة أو مكررة أو مؤقتة. الصور المخزنة والداتا مش داخلة هنا.
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="تنظيف"
+                disabled={cleaning}
+                onPress={() => void handleCleanStorage()}
+                style={styles.cleanButton}
+              >
+                <Ionicons name="trash-outline" size={18} color={theme.primary} />
+                <Text style={styles.cleanText}>{cleaning ? "بيتمسح…" : "تنظيف"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+            </>
+          ) : null}
         </ScrollView>
       </View>
 
@@ -489,6 +588,80 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: -1,
+    },
+    storageHead: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "flex-start",
+      marginTop: 14,
+      marginBottom: 6,
+      paddingHorizontal: 15,
+    },
+    storageCard: {
+      marginHorizontal: 15,
+      marginBottom: 8,
+      backgroundColor: theme.surface,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    storageRow: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingVertical: 6,
+    },
+    storageLabel: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 13.5,
+      color: theme.textPrimary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    storageValue: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 13.5,
+      color: theme.textMuted,
+    },
+    safeBlock: {
+      marginTop: 8,
+      marginBottom: 4,
+      borderWidth: 1,
+      borderColor: theme.primary,
+      borderRadius: 12,
+      padding: 10,
+      gap: 6,
+    },
+    safeTitle: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 14,
+      color: theme.primary,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    safeHint: {
+      fontFamily: APP_FONT.regular,
+      fontSize: 12,
+      lineHeight: 18,
+      color: theme.textMuted,
+      writingDirection: "rtl",
+      textAlign: "right",
+    },
+    cleanButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      paddingVertical: 8,
+      borderRadius: 10,
+      backgroundColor: theme.background,
+    },
+    cleanText: {
+      fontFamily: APP_FONT.bold,
+      fontSize: 14,
+      color: theme.primary,
     },
     lowerContent: { flex: 1, backgroundColor: theme.background },
     lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 48 },
