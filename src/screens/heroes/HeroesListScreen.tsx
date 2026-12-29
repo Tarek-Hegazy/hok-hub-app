@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { View, StyleSheet, FlatList, Text, TouchableOpacity, RefreshControl } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -160,6 +160,20 @@ export default function HeroesListScreen() {
       alive = false;
     };
   }, [allHeroes.length, dispatch]);
+  // صور الأبطال: القايمة اللي على الجهاز ممكن تكون من نسخة قديمة من غير روابط
+  // الصور، وساعتها الشاشة كانت بتفضل من غير أي صورة للأبد. هنا بنصلّحها مرة
+  // واحدة في الجلسة: لو فيه أبطال بلا رابط صورة والنت موجود، بنجيب القايمة مرة
+  // واحدة والكاش بيتكتب من جديد بالروابط.
+  const refreshedMissingImages = useRef(false);
+  useEffect(() => {
+    if (refreshedMissingImages.current) return;
+    if (isConnected !== true || allHeroes.length === 0) return;
+    const missing = allHeroes.filter((hero) => !hero.image_url).length;
+    if (missing === 0) return;
+    refreshedMissingImages.current = true;
+    void dispatch(fetchHeroes(null));
+  }, [allHeroes, isConnected, dispatch]);
+
   const session = useSelector((state: RootState) => state.auth.session);
 
   useEffect(() => {
