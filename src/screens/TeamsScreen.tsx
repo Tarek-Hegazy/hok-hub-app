@@ -17,6 +17,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { subscribeReconnect } from "../lib/reconnectBus";
+import { cachedFetch } from "../lib/ttlCache";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenContainer from "../components/shared/ScreenContainer";
@@ -164,10 +165,16 @@ export default function TeamsScreen() {
 
   const load = useCallback(async () => {
     try {
-      const [list, mine] = await Promise.all([
-        fetchTeams(),
-        userId ? fetchMyTeamId(userId) : Promise.resolve(null),
-      ]);
+      // قايمة الفرق بتحتاج ٣ استعلامات (فرق + كل العضويات + بروفايلات القادة)،
+      // وكانت بتتنفّذ مع كل رجوع للتاب. بقت بوقت صلاحية دقيقة: الرجوع السريع
+      // للتاب مابيعملش أي طلب، وأي تغيير حقيقي (فريق جديد/انضمام) بيوصل خلال
+      // دقيقة على الأكثر — والشات والطلبات فضلوا لايف زي ما هما.
+      const list = await cachedFetch<Team[]>(
+        `teams-list:${userId ?? "guest"}`,
+        60 * 1000,
+        () => fetchTeams(),
+      );
+      const mine = userId ? await fetchMyTeamId(userId) : null;
       setTeams(list);
       // آخر قايمة ناجحة بتتحفظ عشان تتعرض من غير نت.
       void saveCache(CACHE_KEYS.teams(userId), list);
