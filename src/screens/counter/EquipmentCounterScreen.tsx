@@ -461,14 +461,15 @@ const createStyles = (theme: ThemeColors) =>
     slotsRow: {
       flexDirection: "row-reverse",
       alignItems: "flex-start",
-      gap: 8,
-      paddingHorizontal: 4,
+      gap: 6,
+      paddingHorizontal: 2,
       paddingBottom: 2,
     },
-    // خلية أوسع شوية عشان الاسم يلف جوّه الخلية مش يزحف على اللي جنبه.
-    buildCell: { width: 68, alignItems: "center" },
-    buildArtWrap: { width: 54, height: 54 },
-    buildArt: { width: 54, height: 54, borderRadius: 27 },
+    // 6 معدات كحد أقصى: 6×56 + المسافات = 366، بتدخل في شاشة 380 من غير قص،
+    // وعلى أي شاشة أضيق الشريط بيتسحب بدل ما يتقص.
+    buildCell: { width: 56, alignItems: "center" },
+    buildArtWrap: { width: 50, height: 50 },
+    buildArt: { width: 50, height: 50, borderRadius: 25 },
     removeBadge: {
       position: "absolute",
       top: -4,
@@ -484,7 +485,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     buildName: {
       marginTop: 4,
-      width: 68,
+      width: 56,
       fontFamily: APP_FONT.regular,
       fontSize: TYPE.caption,
       lineHeight: 13,
