@@ -209,7 +209,11 @@ export async function primeImageCacheIndex(urls: (string | null | undefined)[]):
 
 type NativeFs = {
   documentDirectory: string | null;
-  getInfoAsync: (path: string) => Promise<{ exists: boolean; size?: number }>;
+  getInfoAsync: (path: string) => Promise<{
+    exists: boolean;
+    size?: number;
+    modificationTime?: number;
+  }>;
   readDirectoryAsync: (path: string) => Promise<string[]>;
   makeDirectoryAsync: (path: string, options?: { intermediates?: boolean }) => Promise<void>;
   downloadAsync: (url: string, path: string) => Promise<{ uri?: string; status?: number }>;
@@ -568,6 +572,8 @@ async function pumpViewQueue(): Promise<void> {
 // السليمة مابيتلمسش خالص — القاعدة اللي طارق حددها: الكاش الشغال مايتمسحش.
 const SWEEP_FLAG_KEY = "imgclean:v1";
 const USER_PREVIEW_PREFIX = "hokhub-";
+/** صور «تحميل» الأقدم من كده بتتشال في التنظيف التلقائي (قابلة للتنزيل تاني). */
+const PREVIEW_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface ImageCacheSweepReport {
   ranAt: number;
@@ -578,12 +584,14 @@ export interface ImageCacheSweepReport {
   entriesPruned: number;
   previewFiles: number;
   previewBytes: number;
+  /** صور تحميل قديمة (أقدم من ٧ أيام) اتشالت في التنظيف. */
+  oldPreviewsDeleted: number;
 }
 
 async function sizeOf(fs: NativeFs, path: string): Promise<number> {
   try {
     const info = await fs.getInfoAsync(path);
-    return info.exists ? info.size ?? 0 : 0;
+    return info.exists ? (info.size ?? 0) : 0;
   } catch {
     return 0;
   }
@@ -636,15 +644,26 @@ export async function sweepImageCache(force = false): Promise<ImageCacheSweepRep
     }
   }
 
-  // ٣) صور المستخدم اللي نزّلها بنفسه (hokhub-*) — بنقيسها بس ومابنمسحهاش.
+  // ٣) صور المستخدم اللي نزّلها بنفسه (hokhub-*) — بنقيسها، وبنمسح الأقدم من
+  //    ٧ أيام بس (قابلة للتنزيل تاني من نفس الشاشة).
   let previewFiles = 0;
   let previewBytes = 0;
+  let oldPreviewsDeleted = 0;
   try {
     const root = await fs.readDirectoryAsync(fs.documentDirectory);
     for (const name of root) {
       if (!name.startsWith(USER_PREVIEW_PREFIX)) continue;
+      const path = `${fs.documentDirectory}${name}`;
+      const info = await fs.getInfoAsync(path).catch(() => null);
+      if (!info?.exists) continue;
+      const age = now - (info.modificationTime ? info.modificationTime * 1000 : now);
+      if (age > PREVIEW_MAX_AGE_MS) {
+        await fs.deleteAsync(path, { idempotent: true }).catch(() => undefined);
+        oldPreviewsDeleted += 1;
+        continue;
+      }
       previewFiles += 1;
-      previewBytes += await sizeOf(fs, `${fs.documentDirectory}${name}`);
+      previewBytes += info.size ?? 0;
     }
   } catch {
     // مفيش صلاحية قراءة للمجلد الجذري: منقيسش، مفيش مشكلة.
@@ -664,6 +683,7 @@ export async function sweepImageCache(force = false): Promise<ImageCacheSweepRep
     entriesPruned,
     previewFiles,
     previewBytes,
+    oldPreviewsDeleted,
   };
   return report;
 }

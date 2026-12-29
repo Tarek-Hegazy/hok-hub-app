@@ -12,6 +12,7 @@
 // ٢. داتا متراكمة — صفوف مخزنة بقيت ملهاش لزمة (بطل اتشال من الداتا مثلًا).
 // ٣. ملفات مؤقتة ويتيمة — ملفات مش في الفهرس + صور نزّلها المستخدم مؤقتًا.
 // ٤. الداتا الأساسية — المحتوى المخزن والحساب. **للعلم بس، مابيتلمسش.**
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { cachedImageFileNames, getImageCacheBytes, resetImageCache } from "./imageCache";
 
@@ -46,6 +47,18 @@ function nativeFs(): Promise<NativeFs | null> {
   return fsPromise;
 }
 
+export interface DirUsage {
+  /** اسم المجلد (أو اسم ملف في جذر documentDirectory). */
+  name: string;
+  bytes: number;
+  files: number;
+}
+
+export interface KeyUsage {
+  key: string;
+  bytes: number;
+}
+
 export interface StorageBreakdown {
   /** كاش الصور المتخزنة فعلاً (موجودة في الفهرس). */
   imagesBytes: number;
@@ -57,6 +70,15 @@ export interface StorageBreakdown {
   coreDataBytes: number;
   /** إجمالي اللي المستخدم يقدر يمسحه. */
   clearableBytes: number;
+  /** مجلدات documentDirectory التانية (offline, SQLite, ExponentExperienceData…). */
+  directories: DirUsage[];
+  /** كل اللي اتقاس على الجهاز: صور + مجلدات + قاعدة AsyncStorage. */
+  totalAppBytes: number;
+  /** حجم قاعدة AsyncStorage المنطقي (مفاتيح + قيم). */
+  asyncStorageBytes: number;
+  asyncKeyCount: number;
+  /** أكبر مفاتيح AsyncStorage. */
+  asyncTopKeys: KeyUsage[];
 }
 
 const EMPTY: StorageBreakdown = {
@@ -65,7 +87,61 @@ const EMPTY: StorageBreakdown = {
   tempBytes: 0,
   coreDataBytes: 0,
   clearableBytes: 0,
+  directories: [],
+  totalAppBytes: 0,
+  asyncStorageBytes: 0,
+  asyncKeyCount: 0,
+  asyncTopKeys: [],
 };
+
+/** حد أقصى للملفات اللي بنمشي عليها — القياس مايعلقش الشاشة لو المجلد ضخم. */
+const WALK_FILE_LIMIT = 6000;
+
+async function walkDir(fs: NativeFs, path: string, counter: { files: number }): Promise<number> {
+  let total = 0;
+  for (const name of await listDir(fs, path)) {
+    if (counter.files >= WALK_FILE_LIMIT) break;
+    const child = `${path}${name}`;
+    const info = await fs.getInfoAsync(child).catch(() => ({ exists: false }));
+    if (info.exists && (info.size ?? 0) > 0 && (info as { isDirectory?: boolean }).isDirectory) {
+      total += await walkDir(fs, `${child}/`, counter);
+      continue;
+    }
+    if (info.exists && (info as { isDirectory?: boolean }).isDirectory) {
+      total += await walkDir(fs, `${child}/`, counter);
+      continue;
+    }
+    counter.files += 1;
+    total += info.size ?? 0;
+  }
+  return total;
+}
+
+/** بيقيس قاعدة AsyncStorage: الحجم المنطقي وأكبر المفاتيح. */
+async function measureAsyncStorage(): Promise<{
+  bytes: number;
+  count: number;
+  top: KeyUsage[];
+}> {
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    if (!keys.length) return { bytes: 0, count: 0, top: [] };
+    const usage: KeyUsage[] = [];
+    for (let i = 0; i < keys.length; i += 200) {
+      const chunk = keys.slice(i, i + 200);
+      const pairs = await AsyncStorage.multiGet(chunk);
+      for (const [key, value] of pairs) {
+        // كل حرف في JS نص = ٢ بايت تقريبًا في التخزين.
+        usage.push({ key, bytes: (key.length + (value?.length ?? 0)) * 2 });
+      }
+    }
+    usage.sort((a, b) => b.bytes - a.bytes);
+    const bytes = usage.reduce((sum, item) => sum + item.bytes, 0);
+    return { bytes, count: keys.length, top: usage.slice(0, 5) };
+  } catch {
+    return { bytes: 0, count: 0, top: [] };
+  }
+}
 
 async function sizeOf(fs: NativeFs, path: string): Promise<number> {
   try {
@@ -93,7 +169,16 @@ async function listDir(fs: NativeFs, path: string): Promise<string[]> {
 export async function measureStorage(knownHeroIds?: Set<string>): Promise<StorageBreakdown> {
   if (isWeb) {
     const images = await getImageCacheBytes();
-    return { ...EMPTY, imagesBytes: images, clearableBytes: images };
+    const async = await measureAsyncStorage();
+    return {
+      ...EMPTY,
+      imagesBytes: images,
+      clearableBytes: images,
+      asyncStorageBytes: async.bytes,
+      asyncKeyCount: async.count,
+      asyncTopKeys: async.top,
+      totalAppBytes: images + async.bytes,
+    };
   }
   const fs = await nativeFs();
   if (!fs?.documentDirectory) return EMPTY;
@@ -123,12 +208,40 @@ export async function measureStorage(knownHeroIds?: Set<string>): Promise<Storag
     else coreDataBytes += size;
   }
 
+  // كل مجلد تاني تحت documentDirectory (offline / SQLite / ExponentExperienceData…).
+  const counter = { files: 0 };
+  const directories: DirUsage[] = [];
+  for (const name of await listDir(fs, fs.documentDirectory)) {
+    if (counter.files >= WALK_FILE_LIMIT) break;
+    if (name === IMAGE_DIR) continue;
+    const path = `${fs.documentDirectory}${name}`;
+    const info = await fs.getInfoAsync(path).catch(() => ({ exists: false }));
+    if (!info.exists) continue;
+    if ((info as { isDirectory?: boolean }).isDirectory) {
+      const before = counter.files;
+      const bytes = await walkDir(fs, `${path}/`, counter);
+      directories.push({ name: `${name}/`, bytes, files: counter.files - before });
+    } else {
+      counter.files += 1;
+      directories.push({ name, bytes: info.size ?? 0, files: 1 });
+    }
+  }
+  directories.sort((a, b) => b.bytes - a.bytes);
+
+  const async = await measureAsyncStorage();
+  const dirBytes = directories.reduce((sum, dir) => sum + dir.bytes, 0);
+
   return {
     imagesBytes,
     staleDataBytes,
     tempBytes,
     coreDataBytes,
     clearableBytes: imagesBytes + staleDataBytes + tempBytes,
+    directories,
+    totalAppBytes: imagesBytes + tempBytes + dirBytes + async.bytes,
+    asyncStorageBytes: async.bytes,
+    asyncKeyCount: async.count,
+    asyncTopKeys: async.top,
   };
 }
 
