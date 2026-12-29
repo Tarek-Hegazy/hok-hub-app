@@ -210,6 +210,7 @@ export async function primeImageCacheIndex(urls: (string | null | undefined)[]):
 type NativeFs = {
   documentDirectory: string | null;
   getInfoAsync: (path: string) => Promise<{ exists: boolean; size?: number }>;
+  readDirectoryAsync: (path: string) => Promise<string[]>;
   makeDirectoryAsync: (path: string, options?: { intermediates?: boolean }) => Promise<void>;
   downloadAsync: (url: string, path: string) => Promise<{ uri?: string; status?: number }>;
   deleteAsync: (path: string, options?: { idempotent?: boolean }) => Promise<void>;
@@ -461,6 +462,17 @@ export function noteLocalImageFailure(): void {
   void resetImageCache();
 }
 
+/**
+ * أسماء ملفات الصور المتخزنة فعلاً (هاش + امتداد).
+ *
+ * شاشة الإعدادات بتقارن بيها محتويات المجلد عشان تفرّق بين الصور الحقيقية
+ * والملفات اليتيمة، وتقيس كل واحدة لوحدها.
+ */
+export async function cachedImageFileNames(): Promise<Set<string>> {
+  const map = await loadImageIndex();
+  return new Set(Object.keys(map).map((key) => `${key}${extensionFor(map[key].url)}`));
+}
+
 /** بتمسح كل الصور المتخزنة والفهرس — الصور هتتنزّل تاني وهي بتتعرض. */
 export function resetImageCache(): Promise<void> {
   if (bulkResetPromise) return bulkResetPromise;
@@ -541,4 +553,127 @@ async function pumpViewQueue(): Promise<void> {
       }
     })();
   }
+}
+
+// ---- تنظيف لمرة واحدة ----
+//
+// المشكلة اللي بيحلها: الملفات بتتسمّى بالهاش + الامتداد. قبل إصلاح الامتداد
+// كانت بتتخزن بالهاش بس، وبعد الإصلاح اتنزّلت تاني بالامتداد — فالملف القديم
+// فضل على الجهاز من غير ما حد يمسحه. وكمان أي رابط صورة اتغيّر على السيرفر
+// بيسيب وراه ملف يتيم (الفهرس القديم مكنش بيتنضّف). النتيجة: مساحة بيانات
+// المستخدم بقت أكبر من كل صور التطبيق مرة واتنين.
+//
+// التنظيف بيمشي مرة واحدة لكل إصدار: بيقرا محتويات مجلد الصور، يشيل أي ملف
+// مش متوقّع من الفهرس (يتيم، أو نسخة قديمة من غير امتداد، أو ملف صفر بايت)،
+// ويشيل من الفهرس أي صورة ملفها مش موجود أو قديمة بقالها أكتر من ٦٠ يوم.
+// الصور اللي المستخدم شايفها دلوقتي مابيتلمسش، لأنها موجودة في الفهرس بامتدادها.
+const SWEEP_FLAG_KEY = "imgclean:v1";
+const STALE_ENTRY_MS = 60 * 24 * 60 * 60 * 1000;
+const USER_PREVIEW_PREFIX = "hokhub-";
+
+export interface ImageCacheSweepReport {
+  ranAt: number;
+  beforeBytes: number;
+  afterBytes: number;
+  filesDeleted: number;
+  bytesDeleted: number;
+  entriesPruned: number;
+  stalePruned: number;
+  previewFiles: number;
+  previewBytes: number;
+}
+
+async function sizeOf(fs: NativeFs, path: string): Promise<number> {
+  try {
+    const info = await fs.getInfoAsync(path);
+    return info.exists ? info.size ?? 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function sweepImageCache(force = false): Promise<ImageCacheSweepReport | null> {
+  if (isWeb) return null;
+  const fs = await nativeFs();
+  if (!fs?.documentDirectory) return null;
+  if (!force && typeof (await getItem<number>(SWEEP_FLAG_KEY)) === "number") return null;
+
+  const map = await loadImageIndex();
+  const beforeBytes = indexBytes;
+  const dir = `${fs.documentDirectory}${NATIVE_IMAGE_DIR}/`;
+  let names: string[] = [];
+  try {
+    names = await fs.readDirectoryAsync(dir);
+  } catch {
+    names = [];
+  }
+  const present = new Set(names);
+
+  // ١) الفهرس: نشيل اللي ملفه مش موجود، واللي قديم بقاله أكتر من ٦٠ يوم.
+  let entriesPruned = 0;
+  let stalePruned = 0;
+  const expected = new Set<string>();
+  const now = Date.now();
+  for (const [key, entry] of Object.entries(map)) {
+    const name = `${key}${extensionFor(entry.url)}`;
+    const savedAt = entry.savedAt ?? 0;
+    if (savedAt > 0 && now - savedAt > STALE_ENTRY_MS) {
+      delete map[key];
+      stalePruned += 1;
+      continue;
+    }
+    if (!present.has(name)) {
+      delete map[key];
+      entriesPruned += 1;
+      continue;
+    }
+    expected.add(name);
+  }
+
+  // ٢) الملفات: أي ملف مش متوقّع بيتشال.
+  let filesDeleted = 0;
+  let bytesDeleted = 0;
+  for (const name of names) {
+    if (expected.has(name)) continue;
+    const size = await sizeOf(fs, `${dir}${name}`);
+    try {
+      await fs.deleteAsync(`${dir}${name}`, { idempotent: true });
+      filesDeleted += 1;
+      bytesDeleted += size;
+    } catch {
+      // ملف مقفول أو اتشال في نفس اللحظة: مش مشكلة، هنحاول في التنظيف الجاي.
+    }
+  }
+
+  // ٣) صور المستخدم اللي نزّلها بنفسه (hokhub-*) — بنقيسها بس ومابنمسحهاش.
+  let previewFiles = 0;
+  let previewBytes = 0;
+  try {
+    const root = await fs.readDirectoryAsync(fs.documentDirectory);
+    for (const name of root) {
+      if (!name.startsWith(USER_PREVIEW_PREFIX)) continue;
+      previewFiles += 1;
+      previewBytes += await sizeOf(fs, `${fs.documentDirectory}${name}`);
+    }
+  } catch {
+    // مفيش صلاحية قراءة للمجلد الجذري: منقيسش، مفيش مشكلة.
+  }
+
+  indexBytes = computeBytes(map);
+  await flushImageIndexNow();
+  await setItem(SWEEP_FLAG_KEY, now);
+  resolvedLocalUris.clear();
+
+  const report: ImageCacheSweepReport = {
+    ranAt: now,
+    beforeBytes,
+    afterBytes: indexBytes,
+    filesDeleted,
+    bytesDeleted,
+    entriesPruned,
+    stalePruned,
+    previewFiles,
+    previewBytes,
+  };
+  return report;
 }
