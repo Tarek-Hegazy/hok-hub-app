@@ -306,7 +306,7 @@ export default function AccountSettingsScreen() {
         Toast.show({
           type: "success",
           text1: "تم التنظيف",
-          text2: `اتمسح ${formatBytes(freedBytes)} — المحتوى المخزن زي ما هو.`,
+          text2: `اتمسح ${formatBytes(freedBytes)}، فاضل ${formatBytes(after.cacheBytes)}.`,
         });
       })
       .catch(() => {
@@ -356,18 +356,29 @@ export default function AccountSettingsScreen() {
             </SectionCard>
           ) : null}
 
-          <SectionCard title="المساحة">
-            <Row label="كاش الصور" value={formatBytes(storage?.imagesBytes ?? 0)} />
-            <Row label="ملفات يتيمة" value={formatBytes(storage?.orphanBytes ?? 0)} />
-            <Row label="ملفات مؤقتة" value={formatBytes(storage?.tempBytes ?? 0)} />
-            <Row label="المحتوى المخزن (بيفضل)" value={formatBytes(storage?.dataBytes ?? 0)} />
+          <SectionCard title="مساحة التخزين">
+            <Row label="صور" value={formatBytes(storage?.imagesBytes ?? 0)} />
+            <Row label="داتا" value={formatBytes(storage?.dataBytes ?? 0)} />
+            <Row
+              label="مؤقت ويتيم"
+              value={formatBytes((storage?.tempBytes ?? 0) + (storage?.orphanBytes ?? 0))}
+            />
+            <Row
+              label="الإجمالي"
+              value={formatBytes(
+                (storage?.imagesBytes ?? 0) +
+                  (storage?.dataBytes ?? 0) +
+                  (storage?.tempBytes ?? 0) +
+                  (storage?.orphanBytes ?? 0),
+              )}
+            />
             {lastFreed != null ? (
               <Row label="اتمسح آخر مرة" value={formatBytes(lastFreed)} />
             ) : null}
             <ActionRow
               icon="trash-outline"
-              label={cleaning ? "بيتمسح…" : "تنظيف المساحة"}
-              hint="بيمسح كاش الصور والملفات المؤقتة — الحساب والمحتوى المخزن بيفضلوا"
+              label={cleaning ? "بيتمسح…" : "تنظيف"}
+              hint="بيشيل المؤقت والمكرر واليتيم — الصور المخزنة والداتا بيفضلوا زي ما هما"
               onPress={handleCleanCache}
             />
           </SectionCard>
