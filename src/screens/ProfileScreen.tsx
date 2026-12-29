@@ -2,8 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { userErrorMessage } from "../lib/userMessages";
-import { View, Text, ScrollView, StyleSheet, Platform, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text, ScrollView, StyleSheet, Platform } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import ScreenContainer from "../components/shared/ScreenContainer";
 import { StatusBar } from "react-native";
@@ -42,12 +41,6 @@ import {
 } from "../utils/username";
 import { GAMEPLAY_ROLE_OPTIONS } from "../components/shared/GameplayEditor";
 import { fetchRanks } from "../store/slices/ranksSlice";
-import {
-  clearStorageCache,
-  formatBytes,
-  measureStorage,
-  type StorageBreakdown,
-} from "../lib/storageMaintenance";
 
 // A guest renders the same screen as a signed-in user, with placeholder values
 // in place of the account's own. One layout, two data states.
@@ -352,42 +345,6 @@ export default function ProfileScreen() {
     }
   };
 
-  // قسم «مساحة التخزين»: بيقيس الصور والداتا والمؤقت/اليتيم، وبيسمح بمسح
-  // اللي آمن للمسح بس — الكاش الشغال والداتا المخزنة مابيتلمسوش.
-  const [storage, setStorage] = useState<StorageBreakdown | null>(null);
-  const [lastFreed, setLastFreed] = useState<number | null>(null);
-  const [cleaning, setCleaning] = useState(false);
-  const [profileTab, setProfileTab] = useState<"profile" | "storage">("profile");
-
-  // الكاش بيتحمّل للمسجل والزائر، فالقسم متاح للاتنين.
-  useEffect(() => {
-    void measureStorage()
-      .then(setStorage)
-      .catch(() => undefined);
-  }, []);
-
-  const handleCleanStorage = async () => {
-    if (cleaning) return;
-    setCleaning(true);
-    try {
-      const { after, freedBytes } = await clearStorageCache();
-      setStorage(after);
-      setLastFreed(freedBytes);
-      Toast.show({
-        type: "success",
-        text1: "تم التنظيف",
-        text2: `اتمسح ${formatBytes(freedBytes)}، فاضل ${formatBytes(after.cacheBytes)}.`,
-      });
-    } catch {
-      Toast.show({ type: "error", text1: "التنظيف ماحصلش", text2: "حاول مرة أخرى." });
-    } finally {
-      setCleaning(false);
-    }
-  };
-
-  const safeBytes = (storage?.orphanBytes ?? 0) + (storage?.tempBytes ?? 0);
-  const storageTotal = (storage?.imagesBytes ?? 0) + (storage?.dataBytes ?? 0) + safeBytes;
-
   return (
     <ScreenContainer withImage={false} edges={["top", "bottom", "left", "right"]}>
       {/* أيقونات الستاتس بار حسب الثيم — كانت أبيض على اللايت فمش باينة. */}
@@ -419,95 +376,19 @@ export default function ProfileScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* تبويبات البروفايل: «الملف» و«مساحة التخزين» — الاتنين متاحين
-              للمسجل والزائر، لأن الكاش بيتحمّل للاتنين.
-              على الويب مابنعرضهاش: قياس الملفات هناك مش متاح (الصور في
-              service worker)، فكانت هتطلع أصفار مضللة. */}
-          {Platform.OS === "web" ? null : (
-            <View style={styles.tabBar}>
-              {(
-                [
-                  { key: "profile", label: "الملف" },
-                  { key: "storage", label: "مساحة التخزين" },
-                ] as const
-              ).map((item) => {
-                const active = profileTab === item.key;
-                return (
-                  <TouchableOpacity
-                    key={item.key}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={item.label}
-                    onPress={() => setProfileTab(item.key)}
-                    style={[styles.tabItem, active ? styles.tabItemActive : null]}
-                  >
-                    <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>
-                      {item.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-
-          {profileTab === "storage" && Platform.OS !== "web" ? (
-            <View style={styles.storageCard}>
-              <View style={styles.storageRow}>
-                <Text style={styles.storageLabel}>صور</Text>
-                <Text style={styles.storageValue}>{formatBytes(storage?.imagesBytes ?? 0)}</Text>
-              </View>
-              <View style={styles.storageRow}>
-                <Text style={styles.storageLabel}>داتا</Text>
-                <Text style={styles.storageValue}>{formatBytes(storage?.dataBytes ?? 0)}</Text>
-              </View>
-              <View style={styles.storageRow}>
-                <Text style={styles.storageLabel}>مؤقت ويتيم</Text>
-                <Text style={styles.storageValue}>{formatBytes(safeBytes)}</Text>
-              </View>
-              <View style={styles.storageRow}>
-                <Text style={styles.storageLabel}>الإجمالي</Text>
-                <Text style={styles.storageValue}>{formatBytes(storageTotal)}</Text>
-              </View>
-              {lastFreed != null ? (
-                <View style={styles.storageRow}>
-                  <Text style={styles.storageLabel}>اتمسح آخر مرة</Text>
-                  <Text style={styles.storageValue}>{formatBytes(lastFreed)}</Text>
-                </View>
-              ) : null}
-              <View style={styles.safeBlock}>
-                <Text style={styles.safeTitle}>{`آمن للمسح: ${formatBytes(safeBytes)}`}</Text>
-                <Text style={styles.safeHint}>
-                  ملفات ملهاش لزمة أو مكررة أو مؤقتة. الصور المخزنة والداتا مش داخلة هنا.
-                </Text>
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="تنظيف"
-                  disabled={cleaning}
-                  onPress={() => void handleCleanStorage()}
-                  style={styles.cleanButton}
-                >
-                  <Ionicons name="trash-outline" size={18} color={theme.primary} />
-                  <Text style={styles.cleanText}>{cleaning ? "بيتمسح…" : "تنظيف"}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ) : (
-            <>
-              <View style={styles.profileTopBlock}>
-                <ProfileStats profile={profile ?? GUEST_PROFILE} theme={theme} />
-                <View style={styles.sectionHead}>
-                  <View style={styles.sectionHeadRight}>
-                    <View style={styles.sectionRule} />
-                    <View>
-                      <Text style={styles.sectionTitle}>إعدادات الحساب</Text>
-                      <Text style={styles.sectionSub}>المظهر والتفضيلات</Text>
-                    </View>
-                  </View>
+          <View style={styles.profileTopBlock}>
+            <ProfileStats profile={profile ?? GUEST_PROFILE} theme={theme} />
+            <View style={styles.sectionHead}>
+              <View style={styles.sectionHeadRight}>
+                <View style={styles.sectionRule} />
+                <View>
+                  <Text style={styles.sectionTitle}>إعدادات الحساب</Text>
+                  <Text style={styles.sectionSub}>المظهر والتفضيلات</Text>
                 </View>
               </View>
-              <ProfileMenuList theme={theme} />
-            </>
-          )}
+            </View>
+          </View>
+          <ProfileMenuList theme={theme} />
         </ScrollView>
       </View>
 
@@ -608,98 +489,6 @@ const createStyles = (theme: ThemeColors) =>
       writingDirection: "rtl",
       textAlign: "right",
       marginTop: -1,
-    },
-    tabBar: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: 8,
-      marginHorizontal: 15,
-      marginTop: 12,
-      marginBottom: 4,
-    },
-    tabItem: {
-      flex: 1,
-      alignItems: "center",
-      paddingVertical: 9,
-      borderRadius: 12,
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    tabItemActive: { backgroundColor: theme.primary + "18", borderColor: theme.primary },
-    tabText: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 13,
-      color: theme.textMuted,
-      writingDirection: "rtl",
-    },
-    tabTextActive: { color: theme.primary, fontFamily: APP_FONT.bold },
-    storageCard: {
-      marginTop: 10,
-      marginHorizontal: 15,
-      marginBottom: 8,
-      backgroundColor: theme.surface,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: theme.border,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    storageRow: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 6,
-    },
-    storageLabel: {
-      fontFamily: APP_FONT.semibold,
-      fontSize: 13.5,
-      color: theme.textPrimary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    storageValue: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 13.5,
-      color: theme.textMuted,
-    },
-    safeBlock: {
-      marginTop: 8,
-      marginBottom: 4,
-      borderWidth: 1,
-      borderColor: theme.primary,
-      borderRadius: 12,
-      padding: 10,
-      gap: 6,
-    },
-    safeTitle: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 14,
-      color: theme.primary,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    safeHint: {
-      fontFamily: APP_FONT.regular,
-      fontSize: 12,
-      lineHeight: 18,
-      color: theme.textMuted,
-      writingDirection: "rtl",
-      textAlign: "right",
-    },
-    cleanButton: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 8,
-      borderRadius: 10,
-      backgroundColor: theme.background,
-    },
-    cleanText: {
-      fontFamily: APP_FONT.bold,
-      fontSize: 14,
-      color: theme.primary,
     },
     lowerContent: { flex: 1, backgroundColor: theme.background },
     lowerContentInner: { flexGrow: 1, backgroundColor: theme.background, paddingBottom: 48 },
