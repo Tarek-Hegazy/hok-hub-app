@@ -251,25 +251,33 @@ export default function EquipmentCounterScreen() {
                   style={styles.slotsScrim}
                 />
               ) : null}
-              {build.map((item) => (
-                <TouchableOpacity
-                  key={item.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`شيل ${itemName(item)}`}
-                  style={styles.buildCell}
-                  onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
-                >
-                  <View style={styles.buildArtWrap}>
-                    <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
-                    <View style={styles.removeBadge}>
-                      <Ionicons name="close" size={12} color={theme.onSelectedFill} />
+              {/* صف أفقي بيتسحب: المعدات جنب بعضها من اليمين للشمال، والأسماء
+                تحت الأيقونة. على الشاشات الضيقة بيتسحب بدل ما يتقص أو ينزل عمود. */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.slotsRow}
+              >
+                {build.map((item) => (
+                  <TouchableOpacity
+                    key={item.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`شيل ${itemName(item)}`}
+                    style={styles.buildCell}
+                    onPress={() => setPicked((current) => current.filter((id) => id !== item.id))}
+                  >
+                    <View style={styles.buildArtWrap}>
+                      <ImageWithFallback uri={item.image_url} style={styles.buildArt} />
+                      <View style={styles.removeBadge}>
+                        <Ionicons name="close" size={12} color={theme.onSelectedFill} />
+                      </View>
                     </View>
-                  </View>
-                  <Text numberOfLines={2} style={styles.buildName}>
-                    {itemName(item)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text numberOfLines={2} style={styles.buildName}>
+                      {itemName(item)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
           ) : (
             <Text style={styles.empty}>البيلد فاضي — اختار معدات عشان نحسب.</Text>
@@ -432,13 +440,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     // صف واحد بـ٦ خانات: 6×56 + 5×4 = 356 جوّه 362 متاحين على 390.
     slotsBar: {
-      flexDirection: "row-reverse",
-      alignItems: "flex-start",
-      // بيلف على سطر تاني بدل ما يتقص على حرف الشاشة (كان بيزنق العمود برّه
-      // الشاشة على الموبايلات الضيقة بسبب الهوامش السالبة والعرض الثابت).
-      flexWrap: "wrap",
-      gap: 4,
-      rowGap: 8,
+      // البار نفسه مش صف: جواه ScrollView أفقي، فمفيش هوامش سالبة ولا قص.
       paddingHorizontal: 0,
       paddingTop: SPACING.xs,
       paddingBottom: SPACING.sm,
@@ -456,6 +458,13 @@ const createStyles = (theme: ThemeColors) =>
     },
     // سكريم رفيع تحت الشريط لما يلزق، عشان يبان إن تحته محتوى بيمر.
     slotsScrim: { position: "absolute", left: 0, right: 0, bottom: -18, height: 18 },
+    slotsRow: {
+      flexDirection: "row-reverse",
+      alignItems: "flex-start",
+      gap: 6,
+      paddingHorizontal: 2,
+      paddingBottom: 2,
+    },
     buildCell: { width: 56, alignItems: "center" },
     buildArtWrap: { width: 50, height: 50 },
     buildArt: { width: 50, height: 50, borderRadius: 25 },
