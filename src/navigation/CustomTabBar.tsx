@@ -137,7 +137,13 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 
   useEffect(() => {
     let cancelled = false;
-    const check = async () => {
+    // الشارة بتتحسب بأربع استعلامات صغيرة. التنقل بين التابات كان بيعيدها كل
+    // مرة، فبقى فيه حد أدنى ٢٠ ثانية بين الحسابات — والحدث اللحظي
+    // (onTeamBadgesChanged) بيتخطى الحد ده عشان العلامة تتشال فورًا.
+    let lastCheckAt = 0;
+    const check = async (force = false) => {
+      if (!force && Date.now() - lastCheckAt < 20000) return;
+      lastCheckAt = Date.now();
       if (!session?.user.id) {
         if (!cancelled) setHasTeamRequests(false);
         return;
@@ -195,7 +201,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     }, 120000);
     // Reading the chat or the requests screen must clear the dot immediately,
     // not on the next 30s tick.
-    const unsubscribe = onTeamBadgesChanged(() => void check());
+    const unsubscribe = onTeamBadgesChanged(() => void check(true));
     return () => {
       cancelled = true;
       clearInterval(timer);
