@@ -9,6 +9,7 @@ import { fetchTalents } from "../../store/slices/talentsSlice";
 import { fetchSpells } from "../../store/slices/spellsSlice";
 import { fetchEmblems } from "../../store/slices/emblemsSlice";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
+import { prefetchTopImages } from "../../lib/topImagesPrefetch";
 
 /**
  * مالوش واجهة: بيرجّع تفاصيل الأبطال المتخزنة محليًا عند الفتح، وبعدها بيكمّل
@@ -35,6 +36,16 @@ export default function HeroPrefetch() {
     if (spells.length === 0) void dispatch(fetchSpells(null));
     if (emblems.length === 0) void dispatch(fetchEmblems(null));
   }, [isConnected, equipment.length, talents.length, spells.length, emblems.length, dispatch]);
+
+  // أهم الصور بدري: الكاروسيل وأول ٢٠ أيقونة بطل، بعد ~٢.٥ ثانية من الفتح.
+  // مش بتعطّل أي حاجة، واللي متخزن بيتخطى فمفيش تحميل متكرر.
+  useEffect(() => {
+    if (isConnected === false) return;
+    const timer = setTimeout(() => {
+      void prefetchTopImages();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isConnected]);
 
   useHeroPrefetch();
   useHeroImagePrefetch();
