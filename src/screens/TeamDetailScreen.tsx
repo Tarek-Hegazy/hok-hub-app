@@ -44,7 +44,8 @@ import AppLoader from "../components/shared/AppLoader";
 import { ThemeColors } from "../theme/theme";
 import { TYPOGRAPHY, APP_FONT } from "../theme/typography";
 import { RADIUS, BORDER, SPACING, headerTopBreathing } from "../theme/layout";
-import { RootState } from "../store/store";
+import { RootState, store } from "../store/store";
+import { ensureProfiles, selectProfileRow } from "../store/slices/profilesSlice";
 import { supabase } from "../lib/supabaseClient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { notifyTeamBadgesChanged } from "../lib/teamBadges";
@@ -79,12 +80,39 @@ interface Message {
   account_type?: string | null;
 }
 
-// صفوف author من الـVIEW، عشان فرع «مفيش ids» يبقى بنفس الشكل بدل any.
-interface AuthorRow {
-  id: string;
-  username: string | null;
-  avatar_url: string | null;
-  account_type: string | null;
+/**
+ * كتّاب الرسائل والطلبات من المخزن المشترك.
+ *
+ * مفيش استعلام إلا للصفوف اللي مش موجودة في المخزن (أو عدّت ٥ دقايق)، وكلهم
+ * في طلب واحد. رسالة جديدة من نفس الشخص = صفر طلبات.
+ */
+async function authorsFromStore(ids: (string | null | undefined)[]): Promise<
+  Map<string, { username: string | null; avatar_url: string | null; account_type: string | null }>
+> {
+  const unique = [...new Set(ids.filter((id): id is string => typeof id === "string" && !!id))];
+  if (unique.length) {
+    try {
+      await store.dispatch(ensureProfiles(unique)).unwrap();
+    } catch {
+      // من المخزن باللي موجود.
+    }
+  }
+  const state = store.getState();
+  const map = new Map<
+    string,
+    { username: string | null; avatar_url: string | null; account_type: string | null }
+  >();
+  for (const id of unique) {
+    const row = selectProfileRow(state, id);
+    if (row) {
+      map.set(id, {
+        username: row.username ?? null,
+        avatar_url: row.avatar_url ?? null,
+        account_type: row.account_type ?? null,
+      });
+    }
+  }
+  return map;
 }
 
 interface JoinRequest {
@@ -378,14 +406,7 @@ export default function TeamDetailScreen() {
       .order("created_at", { ascending: false })
       .limit(200);
     const rows = orderMessagesAscending(data);
-    const ids = [...new Set(rows.map((m) => m.sender_id))];
-    const { data: authors } = ids.length
-      ? await supabase
-          .from("community_author_profiles")
-          .select("id, username, avatar_url, account_type")
-          .in("id", ids)
-      : { data: [] as AuthorRow[] };
-    const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
+    const byId = await authorsFromStore(rows.map((m) => m.sender_id));
     const hydrated = rows.map((m) => ({
       ...m,
       username: byId.get(m.sender_id)?.username ?? null,
@@ -439,12 +460,7 @@ export default function TeamDetailScreen() {
       const rows = orderMessagesAscending(data);
       setHasOlder(rows.length >= OLDER_PAGE_SIZE);
       if (rows.length === 0) return;
-      const ids = [...new Set(rows.map((m) => m.sender_id))];
-      const { data: authors } = await supabase
-        .from("community_author_profiles")
-        .select("id, username, avatar_url, account_type")
-        .in("id", ids);
-      const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
+      const byId = await authorsFromStore(rows.map((m) => m.sender_id));
       const hydrated = rows.map((m) => ({
         ...m,
         username: byId.get(m.sender_id)?.username ?? null,
@@ -469,13 +485,7 @@ export default function TeamDetailScreen() {
         .eq("status", "pending")
         .order("created_at", { ascending: true });
       const ids = ((data ?? []) as { user_id: string }[]).map((r) => r.user_id);
-      const { data: authors } = ids.length
-        ? await supabase
-            .from("community_author_profiles")
-            .select("id, username, avatar_url, account_type")
-            .in("id", ids)
-        : { data: [] as AuthorRow[] };
-      const byId = new Map((authors ?? []).map((a: AuthorRow) => [a.id, a]));
+      const byId = await authorsFromStore(ids);
       const { data: memberRows } = ids.length
         ? await supabase.from("team_members").select("user_id, team_id").in("user_id", ids)
         : { data: [] as { user_id: string; team_id: string }[] };
@@ -532,12 +542,7 @@ export default function TeamDetailScreen() {
         account_type?: string | null;
       } | null = null;
       try {
-        const { data } = await supabase
-          .from("community_author_profiles")
-          .select("id, username, avatar_url, account_type")
-          .eq("id", row.sender_id)
-          .maybeSingle();
-        author = data ?? null;
+        author = (await authorsFromStore([row.sender_id])).get(row.sender_id) ?? null;
       } catch {
         author = null;
       }
