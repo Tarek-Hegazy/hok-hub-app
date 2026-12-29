@@ -24,7 +24,8 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Splash: undefined;
   MainApp:
-    { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> } | undefined;
+    | { screen?: "HeroesList" | "Tabs"; params?: NavigatorScreenParams<AppTabParamList> }
+    | undefined;
   // جذر ستاك الزائر: اسم مختلف عن MainApp عشان الـcontainer ميمسكش نفس الـroute
   GuestApp: undefined;
 
@@ -120,6 +121,7 @@ export type RootStackParamList = {
 
   // الشاشات التي كانت في الدرج (زي ما كانت)
   About: undefined;
+  StorageManagement: undefined;
   Contact: undefined;
   Suggestions: undefined;
   PrivacyPolicy: undefined;

@@ -8,6 +8,7 @@ import CustomHeader from "../components/shared/CustomHeader";
 
 // 1. استيراد شاشات الدرج هنا أيضًا
 import AboutScreen from "../screens/AboutScreen";
+import StorageManagementScreen from "../screens/StorageManagementScreen";
 import NotificationsSettingsScreen from "../screens/NotificationsSettingsScreen";
 
 import ContactScreen from "../screens/ContactScreen";
@@ -152,6 +153,11 @@ export default function StackNavigator() {
 
           {/* 2. إضافة شاشات الدرج هنا كشاشات عادية في الـ Stack */}
           <Stack.Screen name="About" component={AboutScreen} options={{ headerShown: false }} />
+          <Stack.Screen
+            name="StorageManagement"
+            component={StorageManagementScreen}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="NotificationsSettings"
             component={NotificationsSettingsScreen}
