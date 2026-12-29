@@ -145,8 +145,11 @@ export async function getCachedImageUri(url: string | null | undefined): Promise
   const fs = await nativeFs();
   if (!fs) return null;
   const info = await fs.getInfoAsync(path);
-  if (!info.exists) {
+  // ملف بصفر بايت = تنزيل اتقطع (التطبيق اتقفل في النص مثلًا). كان بيتعامل
+  // كأنه متخزن، فالصورة بتتحاول تترسم من ملف تالف وتفشل → فول باك للأبد.
+  if (!info.exists || (info.size ?? 0) <= 0) {
     resolvedLocalUris.delete(url);
+    if (info.exists) await evictImage(url);
     return null;
   }
   resolvedLocalUris.set(url, path);
@@ -186,6 +189,22 @@ export async function isImageCached(url: string, updatedAt?: string | null): Pro
   const entry = await getItem<ImageIndexEntry>(indexKey(url));
   if (!entry) return false;
   if (updatedAt && entry.updatedAt && entry.updatedAt !== updatedAt) return false;
+  if (isWeb) return true;
+  // الفهرس بيقول «متخزن» مش كفاية: لو الملف اتقطع أو اتمسح من النظام، لازم
+  // نعتبره مش موجود عشان يتنزّل تاني مرة واحدة (بدل ما يفضل مكسور للأبد).
+  const path = await nativePath(url);
+  if (!path) return false;
+  const fs = await nativeFs();
+  if (!fs) return false;
+  try {
+    const info = await fs.getInfoAsync(path);
+    if (!info.exists || (info.size ?? 0) <= 0) {
+      await evictImage(url);
+      return false;
+    }
+  } catch {
+    return false;
+  }
   return true;
 }
 

@@ -2,7 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
-import { cacheImageOnView, getCachedImageUri, getCachedImageUriSync } from "../../lib/imageCache";
+import {
+  cacheImageOnView,
+  evictImage,
+  getCachedImageUri,
+  getCachedImageUriSync,
+} from "../../lib/imageCache";
 import { subscribeReconnect } from "../../lib/reconnectBus";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -129,6 +134,15 @@ export default function ImageWithFallback({
           setHasLoadError(false);
         }}
         onError={(event) => {
+          // الفشل جاي من الملف المحلي؟ يبقى الملف تالف/ناقص: بنمسحه وبنرسم
+          // الصورة من الرابط الأصلي مرة واحدة، وبكده أي جهاز بكاش قديم
+          // بيصلّح نفسه بدل ما يفضل فول باك. لو الرابط نفسه فشل، بنعرض البديل.
+          if (cachedUri) {
+            if (uri) void evictImage(uri).catch(() => undefined);
+            setCachedUri(null);
+            setAttempt((value) => value + 1);
+            return;
+          }
           setHasLoadError(true);
           onError?.(event);
         }}
