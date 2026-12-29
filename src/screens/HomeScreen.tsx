@@ -38,12 +38,6 @@ import { incrementView } from "../lib/viewCounters";
 import { SKELETON_DEFAULTS, readSkeletonCounts, saveSkeletonCounts } from "../lib/skeletonCounts";
 
 // استيراد كل الـ actions بتاعة التحميل
-import { fetchHeroes } from "../store/slices/heroesSlice";
-import { fetchEmblems } from "../store/slices/emblemsSlice";
-import { fetchEquipment } from "../store/slices/equipmentSlice";
-import { fetchRecipeComponents } from "../store/slices/recipeComponentsSlice";
-import { fetchSpells } from "../store/slices/spellsSlice";
-import { fetchTalents } from "../store/slices/talentsSlice";
 import { fetchCarousel } from "../store/slices/carouselSlice";
 import { getItem, setItem } from "../lib/offlineStore";
 import { subscribeReconnect } from "../lib/reconnectBus";
@@ -64,7 +58,6 @@ import { LoadingBadge } from "../components/shared/ScreenSkeletons";
 import { subscribeContent } from "../lib/contentRefresh";
 import LiveTournamentCard from "../components/home/LiveTournamentCard";
 import { LiveTournament, fetchLiveTournament } from "../services/liveTournament";
-import { fetchHokFeed } from "../store/slices/hokFeedSlice";
 import { fetchSectionViews } from "../store/slices/sectionViewsSlice";
 
 // صور كروت الأقسام مربوطة بمفتاح القسم (الترتيب والظهور من home_sections).
@@ -228,17 +221,6 @@ export default function HomeScreen() {
     return () => sub.remove();
   }, [loadLiveTournament]);
 
-  // سحب كل تواريخ المزامنة
-  const { lastSync: heroesLastSync } = useSelector((state: RootState) => state.heroes);
-  const { lastSync: emblemsLastSync } = useSelector((state: RootState) => state.emblems);
-  const { lastSync: equipmentLastSync } = useSelector((state: RootState) => state.equipment);
-
-  const { lastSync: recipeComponentsLastSync } = useSelector(
-    (state: RootState) => state.recipeComponents,
-  );
-
-  const { lastSync: spellsLastSync } = useSelector((state: RootState) => state.spells);
-  const { lastSync: talentsLastSync } = useSelector((state: RootState) => state.talents);
   // بانر «الشاشة الحرّة» بيظهر بس لما يبقى فيه بلوكات ظاهرة في الجدول،
   // وعنوانه وسطره من app_settings (الأدمن هو اللي بيكتبهم).
   const [freeBanner, setFreeBanner] = useState<{ title: string; subtitle: string } | null>(null);
@@ -276,7 +258,6 @@ export default function HomeScreen() {
     data: carouselSlides,
     status: carouselStatus,
   } = useSelector((state: RootState) => state.carousel);
-  const { lastSync: feedLastSync } = useSelector((state: RootState) => state.hokFeed);
   const { status: sectionViewsStatus } = useSelector((state: RootState) => state.sectionViews);
 
   useEffect(() => {
@@ -285,17 +266,14 @@ export default function HomeScreen() {
     }
   }, [dispatch, sectionViewsStatus]);
 
+  // الرئيسية بتسحب اللي بتعرضه بس: الكاروسيل. باقي الأقسام (الأبطال، المعدات،
+  // التعويذات، الأركانا، الوصفات، التحديثات) بقت مسؤولية الشاشة اللي بتعرضها،
+  // وكل واحدة بتسأل عن نسختها أول ما تفتح. قبل كده الرئيسية كانت بتطلق ٨
+  // تحميلات وهي مش بتعرضهم، فكانت بتنزّل داتا شاشات تانية على حساب سرعة فتحها.
   useEffect(() => {
-    dispatch(fetchHeroes(heroesLastSync));
-    dispatch(fetchEmblems(emblemsLastSync));
-    dispatch(fetchEquipment(equipmentLastSync));
-    dispatch(fetchRecipeComponents(recipeComponentsLastSync));
-    dispatch(fetchSpells(spellsLastSync));
-    dispatch(fetchTalents(talentsLastSync));
     dispatch(fetchCarousel(carouselLastSync));
-    dispatch(fetchHokFeed(feedLastSync));
-    // المزامنة بتتشغّل مرة عند فتح الرئيسية. لو حطينا الـ*LastSync هنا، كل ما
-    // مصدر يزامن بنغيّر الوقت اللي بيعيد تشغيل الإيفكت نفسه (حلقة طلبات).
+    // المزامنة بتتشغّل مرة عند فتح الرئيسية. لو حطينا carouselLastSync في
+    // الاعتماديات، كل مزامنة بتغيّر الوقت اللي بيعيد تشغيل الإيفكت (حلقة طلبات).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
@@ -327,16 +305,11 @@ export default function HomeScreen() {
     if (carouselReady) homeCarouselReadyMemory = true;
   }, [carouselReady]);
 
+  // إعادة المحاولة على الرئيسية: اللي الرئيسية بتعرضه بس (الكاروسيل والأقسام).
   const retryAll = useCallback(() => {
-    dispatch(fetchHeroes(null));
-    dispatch(fetchEmblems(null));
-    dispatch(fetchEquipment(null));
-    dispatch(fetchRecipeComponents(null));
-    dispatch(fetchSpells(null));
-    dispatch(fetchTalents(null));
     dispatch(fetchCarousel(null));
-    dispatch(fetchHokFeed(null));
-  }, [dispatch]);
+    void loadHomeSections();
+  }, [dispatch, loadHomeSections]);
 
   // الشريط العلوي («الخادم لا يستجيب») بيستخدم الزرار ده لإعادة المحاولة على
   // الشاشة اللي المستخدم واقف عليها.
