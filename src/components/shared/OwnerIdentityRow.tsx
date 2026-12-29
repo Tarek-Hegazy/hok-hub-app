@@ -10,7 +10,6 @@ import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
 import { RADIUS } from "../../theme/layout";
 import { ThemeColors } from "../../theme/theme";
 import { CommunityAuthor } from "../../constants/communityRoles";
-import { supabase } from "../../lib/supabaseClient";
 import { FALLBACK_RANKS } from "../../constants/ranks";
 import UserAvatar from "../profile/UserAvatar";
 import UserName from "./UserName";
@@ -65,6 +64,7 @@ export default function OwnerIdentityRow({
   // صف البروفايل من المخزن المشترك (لو موجود): الضغط على اسم حد تاني مرة
   // مابيعملش أي طلب.
   const cachedProfile = useSelector((state: RootState) => selectProfileRow(state, ownerId));
+  const ranks = useSelector((state: RootState) => state.ranks.items);
 
   const admin = showAdminFrame && isAdminAccount(accountType);
 
@@ -89,13 +89,11 @@ export default function OwnerIdentityRow({
       Toast.show({ type: "error", text1: "تعذر فتح البروفايل" });
       return;
     }
-    const { data: rankRow } = row.highest_rank_id
-      ? await supabase
-          .from("hok_ranks")
-          .select("id,name_ar,name_en,badge_url,tier_order,accent_color")
-          .eq("id", row.highest_rank_id)
-          .maybeSingle()
-      : { data: null };
+    // الرتبة من مخزن الرتب: مفيش استعلام لكل ضغطة، ولو الرتبة مش موجودة
+    // بنرجع للقايمة الاحتياطية اللي في التطبيق.
+    const rankRow = row.highest_rank_id
+      ? (ranks.find((item) => String(item.id) === String(row.highest_rank_id)) ?? null)
+      : null;
     setAuthor({
       id: row.id,
       username: row.username,
