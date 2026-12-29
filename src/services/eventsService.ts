@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import { supabase } from "../lib/supabaseClient";
+import { store } from "../store/store";
+import { ensureProfiles, selectProfileRow } from "../store/slices/profilesSlice";
 import { CommunityAuthor } from "../constants/communityRoles";
 import { getProfileBackgroundId } from "../constants/profileBackgrounds";
 
@@ -90,70 +92,60 @@ async function getViewerKey(): Promise<string> {
   return key;
 }
 
+/**
+ * بيانات كتّاب الأحداث.
+ *
+ * مفيش أي طلب هنا غير لصفوف البروفايل الناقصة في المخزن المشترك. الرتب
+ * والأبطال بيتقروا من مخازنهم المحلية (ranks/heroes) من غير أي طلب — قبل كده
+ * كانت كل صفحة أحداث بتنزّل 121 بطل كاملين عشان اسم بطل واحد، وده اتشال خالص.
+ */
 async function hydrateAuthors(ids: string[]): Promise<Map<string, CommunityAuthor>> {
   const unique = [...new Set(ids)];
   if (!unique.length) return new Map();
-  const { data, error } = await supabase
-    .from("community_author_profiles")
-    .select("*")
-    .in("id", unique);
-  if (error) throw error;
-  // صفوف سوبابيز من غير types مولّدة: بنوصّف الحقول اللي بنقراها بس.
-  type AuthorRow = {
-    id: string;
-    highest_rank_id?: string | null;
-    tags?: { main_hero_id?: string | null } | null;
-    active_background_id?: unknown;
-  };
-  const rows = (data ?? []) as AuthorRow[];
-  const rankIds = rows
-    .map((row) => row.highest_rank_id)
-    .filter((value): value is string => typeof value === "string");
-  const heroIds = rows
-    .map((row) => row.tags?.main_hero_id)
-    .filter((value): value is string => typeof value === "string");
-  const [ranksResult, heroesResult] = await Promise.all([
-    rankIds.length
-      ? supabase
-          .from("hok_ranks")
-          .select("id,name_ar,name_en,badge_url,tier_order,accent_color")
-          .in("id", rankIds)
-      : Promise.resolve({ data: [], error: null }),
-    heroIds.length
-      ? supabase.from("heroes").select("id,name").in("id", heroIds)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  const lookupError = ranksResult.error ?? heroesResult.error;
-  if (lookupError) throw lookupError;
-  const ranks = new Map(
-    ((ranksResult.data ?? []) as { id: string; [key: string]: unknown }[]).map((row) => [
-      String(row.id),
-      row,
-    ]),
+  try {
+    await store.dispatch(ensureProfiles(unique)).unwrap();
+  } catch {
+    // فشل قراءة (شبكة مثلًا): بنكمّل باللي في المخزن، والأحداث بتتعرض عادي.
+  }
+  const state = store.getState();
+  // الرتب والأبطال من المخزن: مفيش أي طلب، ولو مش موجودين بيظهر من غيرهم.
+  const rankById = new Map<
+    string,
+    {
+      id: string;
+      name_ar: string;
+      name_en: string;
+      badge_url: string | null;
+      tier_order: number;
+      accent_color: string;
+    }
+  >(state.ranks.items.map((rank) => [String(rank.id), rank]));
+  const heroById = new Map<string, { id: string; name?: { ar?: string; en?: string } }>(
+    state.heroes.data.map((hero) => [String(hero.id), hero]),
   );
-  const heroes = new Map(
-    ((heroesResult.data ?? []) as { id: string; name: unknown }[]).map((row) => [
-      String(row.id),
-      row,
-    ]),
-  );
-  return new Map(
-    rows.map((row) => {
-      const rank = ranks.get(String(row.highest_rank_id));
-      const hero = heroes.get(String(row.tags?.main_hero_id));
-      return [
-        String(row.id),
-        {
-          ...row,
-          active_background_id: getProfileBackgroundId(
-            typeof row.active_background_id === "string" ? row.active_background_id : null,
-          ),
-          rank: rank ? { ...rank } : null,
-          favorite_hero: hero ? { id: String(hero.id), name: hero.name } : null,
-        } as CommunityAuthor,
-      ];
-    }),
-  );
+  const result = new Map<string, CommunityAuthor>();
+  for (const id of unique) {
+    const row = selectProfileRow(state, id);
+    if (!row) continue;
+    const heroId = (row.tags as { main_hero_id?: string | null } | null | undefined)?.main_hero_id;
+    const rank = row.highest_rank_id ? rankById.get(String(row.highest_rank_id)) : null;
+    const hero = heroId ? heroById.get(String(heroId)) : null;
+    result.set(String(row.id), {
+      id: String(row.id),
+      username: row.username ?? "عضو",
+      avatar_url: row.avatar_url ?? null,
+      active_background_id: getProfileBackgroundId(
+        typeof row.active_background_id === "string" ? row.active_background_id : null,
+      ),
+      account_type: row.account_type ?? null,
+      short_id: row.short_id ?? null,
+      tags: (row.tags as CommunityAuthor["tags"]) ?? null,
+      highest_rank_id: row.highest_rank_id ?? null,
+      rank: rank ? { ...rank } : null,
+      favorite_hero: hero ? { id: String(hero.id), name: hero.name } : null,
+    });
+  }
+  return result;
 }
 
 export async function fetchCommunityEvents(
