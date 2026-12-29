@@ -8,9 +8,6 @@ import { isAppActive } from "../lib/appLifecycle";
 /** عدد الرسائل في دفعة «تحميل الأقدم». */
 const OLDER_PAGE_SIZE = 50;
 
-/** أرقام طويلة جوه نص الرسالة بتشبه الـID: 6 خانات أو أكتر، عربي أو لاتيني. */
-const ID_REGEX_SOURCE = "[\\d\u0660-\u0669]{6,}";
-const ID_ONLY = new RegExp(`^${ID_REGEX_SOURCE}$`);
 import {
   Pressable,
   ActivityIndicator,
@@ -1341,8 +1338,15 @@ export default function TeamDetailScreen() {
   );
 }
 
-/** حروف/رموز لو لازقت الرقم تبقى مش ID: تاريخ أو وقت أو سعر أو جزء من كلمة. */
-const BAD_ID_NEIGHBOR = /[A-Za-z\u0600-\u06FF+\-/:.,،٬()_]/;
+/**
+ * أيقونة النسخ تظهر على أي سلسلة أرقام فيها أكتر من ٧ أرقام (٨ وأكتر).
+ * المسافات والشرطات والـ+ جوه الرقم مسموحة (أرقام موبايل أجنبية)، والنسخ بياخد
+ * الرقم كامل زي ما هو مكتوب. التواريخ (٨ أرقام) والأسعار والأرقام القصيرة مستبعدة.
+ */
+const ID_SPAN_SOURCE = "\\+?[\\d\u0660-\u0669](?:[ \\-+()]*[\\d\u0660-\u0669])*";
+const ID_MIN_DIGITS = 8;
+/** رموز تاريخ/وقت/نسخة لو لازقت الرقم تبقى مش ID. */
+const BAD_ID_NEIGHBOR = /[A-Za-z\u0600-\u06FF/:.]/;
 /** عملات: رقم جنبها يبقى سعر مش ID. */
 const CURRENCY_WORDS = [
   "جنيه",
@@ -1360,13 +1364,17 @@ const CURRENCY_WORDS = [
   "£",
 ];
 
-/**
- * هل السلسلة دي ID/رقم يستاهل أيقونة نسخ؟
- * قاعدة محافظة: ٦ خانات أو أكتر، متصلة من غير أي فاصل، مش ملازقة حرف أو رمز
- * (تاريخ/وقت/سعر)، ومش جنب كلمة عملة. أي شك = نص عادي.
- */
+const digitCount = (value: string): number => value.replace(/\D/g, "").length;
+
+/** تاريخ بشرطات (2026-12-29 أو 29-12-2026) مش رقم واحد، حتى لو عدّى حد الأرقام. */
+const DATE_WITH_DASHES = /^(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4})$/;
+/** تاريخ متصل زي 20261229 مش ID كمان. */
+const COMPACT_DATE = /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/;
+
+/** هل السلسلة دي ID/رقم موبايل يستاهل أيقونة نسخ؟ أي شك = نص عادي. */
 const isCopyableId = (text: string, start: number, value: string): boolean => {
-  if (value.length < 6) return false;
+  if (digitCount(value) < ID_MIN_DIGITS) return false;
+  if (DATE_WITH_DASHES.test(value) || COMPACT_DATE.test(value)) return false;
   const before = text.slice(start - 1, start);
   const after = text.slice(start + value.length, start + value.length + 1);
   if (before && BAD_ID_NEIGHBOR.test(before)) return false;
@@ -1379,20 +1387,20 @@ const isCopyableId = (text: string, start: number, value: string): boolean => {
   return true;
 };
 
-/** نص الرسالة زي ما هو، بس الـID ورقم الهاتف بيتضغطوا ويتنسخوا بضغطة (الرقم لوحده). */
+/** نص الرسالة زي ما هو، بس الأرقام الطويلة بتتضغط وتتنسخ بضغطة (الرقم لوحده). */
 const renderMessageBody = (
   text: string,
   mine: boolean,
   onCopyId: (value: string) => void,
 ): React.ReactNode[] => {
   const nodes: React.ReactNode[] = [];
-  const pattern = new RegExp(ID_REGEX_SOURCE, "g");
+  const pattern = new RegExp(ID_SPAN_SOURCE, "g");
   let last = 0;
   let key = 0;
   let match: RegExpExecArray | null = pattern.exec(text);
   while (match) {
-    const value = match[0];
-    if (isCopyableId(text, match.index, value)) {
+    const value = match[0].trim();
+    if (value && isCopyableId(text, match.index, value)) {
       if (match.index > last) {
         nodes.push(<Text key={`t-${key++}`}>{text.slice(last, match.index)}</Text>);
       }
@@ -1405,7 +1413,7 @@ const renderMessageBody = (
           {value} نسخ
         </Text>,
       );
-      last = match.index + value.length;
+      last = match.index + match[0].length;
     }
     match = pattern.exec(text);
   }
