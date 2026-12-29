@@ -43,7 +43,7 @@ const EXPLORE_ITEMS = [
     title: "التعويذات",
     subtitle: "اختر تعويذاتك",
     route: "SpellsList",
-    img: require("../assets/images/cards/spells.jpg"),
+    img: require("../assets/images/cards/spells.webp"),
   },
   {
     key: "emblems",
@@ -72,7 +72,7 @@ const EXPLORE_ITEMS = [
 const EXPLORE_ART: Record<string, ImageSourcePropType> = {
   heroes: require("../assets/images/cards/heroes.webp"),
   items: require("../assets/images/cards/items.webp"),
-  spells: require("../assets/images/cards/spells.jpg"),
+  spells: require("../assets/images/cards/spells.webp"),
   emblems: require("../assets/images/cards/emblems.webp"),
   updates: require("../assets/images/cards/season.jpg"),
   vote: require("../assets/images/cards/tier.jpg"),
