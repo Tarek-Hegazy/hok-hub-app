@@ -16,13 +16,18 @@ import { fallbackImageUrl } from "./imageUrl";
 
 const INDEX_PREFIX = "imgidx:";
 const BLOB_PREFIX = "imgblob:";
-/** سقف أمان تقني لكل الصور المتخزنة (١ جيجا) — مش حد اقتصادي. */
 /**
- * سقف أمان عالي بس (مش حد اقتصادي): الأزياء مستثناة من الكاش تمامًا، والباقي
- * (أبطال/معدات/أركان/تعويذات) بيتنزّل كله. الرقم ده موجود عشان أي حلقة
- * تحميل غلط ما تملاش ذاكرة الجهاز.
+ * سقف كاش الصور: ٢٥٠ ميجا (قرار طارق ٢٩ ديسمبر).
+ *
+ * كان جيجا — أكبر بكتير من حجم كل صور التطبيق (≈٣٨ ميجا مقاسة)، يعني مفيش سقف
+ * فعلي، وأي حلقة تحميل غلط كانت بتقدر تملأ الجهاز. ٢٥٠ ميجا سقف مريح جدًا
+ * للاستخدام الحقيقي (كل الصور + نسخ إضافية) وفي نفس الوقت بيحمي التخزين.
+ *
+ * لما السقف يتعدّى بنشيل الأقدم (LRU) لحد ٨٥٪ منه، فمفيش صورة جديدة بتترفض.
  */
-export const MAX_TOTAL_BYTES = 1024 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 250 * 1024 * 1024;
+/** النسبة اللي بننزل لها لما نطرد: مساحة تتنفّس قبل الطرد اللي بعده. */
+const EVICT_TO_RATIO = 0.85;
 const NATIVE_IMAGE_DIR = "images";
 
 export interface ImageIndexEntry {
@@ -31,6 +36,8 @@ export interface ImageIndexEntry {
   updatedAt?: string | null;
   bytes: number;
   mime?: string | null;
+  /** وقت التنزيل (ملي ثانية) — أساس طرد الأقدم لما السقف يتعدّى. */
+  savedAt?: number;
 }
 
 function hashUrl(url: string): string {
@@ -204,6 +211,24 @@ function webTransferSize(url: string): number {
   }
 }
 
+/**
+ * طرد الأقدم لحد ما نوصل للنسبة المستهدفة. بيتنادى بس لما السقف يتعدّى،
+ * وبيرتّب بالفهرس (سعر الطرد = قراءة كل المفاتيح، فمابنحصلش كل مرة).
+ */
+async function evictOldestTo(targetBytes: number): Promise<void> {
+  const entries = await listCachedImages();
+  if (entries.length === 0) return;
+  let total = entries.reduce((sum, entry) => sum + (entry.bytes ?? 0), 0);
+  if (total <= targetBytes) return;
+  // الأقدم الأول؛ اللي مالهوش savedAt (فهرس قديم) بيعتبر الأقدم.
+  entries.sort((a, b) => (a.savedAt ?? 0) - (b.savedAt ?? 0));
+  for (const entry of entries) {
+    if (total <= targetBytes) break;
+    await evictImage(entry.url);
+    total -= entry.bytes ?? 0;
+  }
+}
+
 /** إجمالي حجم الصور المتخزنة بالبايت. */
 export async function getImageCacheBytes(): Promise<number> {
   const keys = await getKeys(INDEX_PREFIX);
@@ -246,8 +271,12 @@ export async function cacheImage(
   const already = await isImageCached(url, options.updatedAt);
   if (already) return true;
 
-  const used = options.bytesAlreadyUsed ?? (await getImageCacheBytes());
-  if (used >= MAX_TOTAL_BYTES) return false;
+  let used = options.bytesAlreadyUsed ?? (await getImageCacheBytes());
+  if (used >= MAX_TOTAL_BYTES) {
+    // السقف اتعدّى: بنطرد الأقدم ونكمّل بدل ما نرفض الصورة الجديدة.
+    await evictOldestTo(MAX_TOTAL_BYTES * EVICT_TO_RATIO);
+    used = await getImageCacheBytes();
+  }
 
   if (isWeb) {
     // على الويب مبنقدرش نقرا بايتات الصورة (السيرفر مابيبعتش CORS)، فبنحمّلها
@@ -260,6 +289,7 @@ export async function cacheImage(
       updatedAt: options.updatedAt ?? null,
       bytes,
       mime: null,
+      savedAt: Date.now(),
     } satisfies ImageIndexEntry);
     return true;
   }
@@ -281,14 +311,20 @@ export async function cacheImage(
     if (!info.exists) return false;
     const bytes = info.size ?? 0;
     if (used + bytes > MAX_TOTAL_BYTES) {
-      await fs.deleteAsync(path, { idempotent: true });
-      return false;
+      // الصورة دي أكبر من المساحة الفاضية: بنطرد الأقدم ونسيب مكان ليها.
+      await evictOldestTo(Math.max(0, MAX_TOTAL_BYTES * EVICT_TO_RATIO - bytes));
+      const after = await getImageCacheBytes();
+      if (after + bytes > MAX_TOTAL_BYTES) {
+        await fs.deleteAsync(path, { idempotent: true });
+        return false;
+      }
     }
     await setItem(indexKey(url), {
       url,
       updatedAt: options.updatedAt ?? null,
       bytes,
       mime: null,
+      savedAt: Date.now(),
     } satisfies ImageIndexEntry);
     resolvedLocalUris.set(url, path);
     return true;
