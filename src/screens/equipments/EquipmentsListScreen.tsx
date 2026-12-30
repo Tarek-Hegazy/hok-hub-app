@@ -408,14 +408,15 @@ const createStyles = (theme: ThemeColors) =>
       lineHeight: 14,
       color: theme.barActive,
     },
+    // نفس مسافة شاشة الأبطال بالظبط (٥ فوق، والبحث بيلغي الـ٥ الداخلية).
     searchRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
       gap: 8,
       paddingHorizontal: 15,
-      marginTop: 12,
+      marginTop: 5,
     },
-    searchField: { flex: 1, marginHorizontal: -15, marginTop: -12 },
+    searchField: { flex: 1, marginHorizontal: -15, marginTop: -5 },
     filterRow: {
       flexDirection: "row-reverse",
       alignItems: "center",
@@ -427,10 +428,10 @@ const createStyles = (theme: ThemeColors) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       justifyContent: "space-between",
-      // الفراغ بين الفلتر وعنوان القسم = SPACING.xs (فوق) + SPACING.sm (تحت)
-      // = 12، نفس القيمة في شاشة الأركانا.
-      marginTop: SPACING.sm,
-      marginBottom: 9,
+      // نفس صف التييرات في شاشة الأبطال: ٤ فوق و٣ تحت، عشان المسافة بين
+      // البحث والهيدر وبين الهيدر وأول صف تبقى متطابقة في الشاشتين.
+      marginTop: 4,
+      marginBottom: 3,
       paddingHorizontal: 15,
     },
     sectionHeadRight: {
@@ -471,12 +472,10 @@ const createStyles = (theme: ThemeColors) =>
     chipBarWrap: { paddingHorizontal: 15, marginTop: 2 },
     stickySection: {
       backgroundColor: theme.navbar,
-
-      // paddingTop: 4,
-
-      paddingBottom: 8,
-
-      marginBottom: 8,
+      // مفيش هوامش تحت: المسافة لأول صف بتيجي من paddingTop بتاع القايمة (٨)
+      // + marginBottom الهيدر (٣) = ١١، نفس شاشة الأبطال.
+      paddingBottom: 0,
+      marginBottom: 0,
     },
 
     chipsWrap: { position: "relative" },
