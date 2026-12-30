@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Platform, View, StyleSheet, StyleProp, ViewStyle, Pressable, Text } from "react-native";
 import { Image, ImageProps, ImageContentFit } from "expo-image";
 import { isInvalidAvatarUrl } from "../../utils/avatar";
@@ -46,6 +46,8 @@ interface Props extends Omit<ImageProps, "style" | "source"> {
    * صور الأزياء أونلاين بس: بتتعرض عادي لكن مش بتتحفظ على الجهاز.
    */
   noCache?: boolean;
+  /** بدائل إضافية قبل الفول باك العام — بتتجرّب بالترتيب لو الأصل فشل. */
+  fallbackUris?: string[];
 }
 
 export default function ImageWithFallback({
@@ -55,6 +57,7 @@ export default function ImageWithFallback({
   onError,
   offlineHint = false,
   noCache = false,
+  fallbackUris,
   ...props
 }: Props) {
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -66,12 +69,14 @@ export default function ImageWithFallback({
   // لو الأصل الأساسي فشل، بنجرّب الأصل البديل (نفس الملف على Supabase Storage)
   // قبل ما نعرض الفول باك. ده اللي بيخلي الصور تظهر على شبكة بتمنع دومين
   // الصور الأساسي.
-  const [usingFallbackOrigin, setUsingFallbackOrigin] = useState(false);
+  // خطوة البديل الحالية: 0 = الأصل، وبعدها بدائل الكاروسيل، وآخر خطوة
+  // هي الـfallback العام (نفس الملف على bucket images).
+  const [fallbackStep, setFallbackStep] = useState(0);
   const { theme } = useTheme();
 
   useEffect(() => {
     setHasLoadError(false);
-    setUsingFallbackOrigin(false);
+    setFallbackStep(0);
   }, [uri]);
 
   // رجوع النت = الصورة بتحاول مرة أخرى لوحدها.
@@ -100,8 +105,17 @@ export default function ImageWithFallback({
     };
   }, [uri]);
 
+  // سلسلة البدائل: الأصل → بدائل الكاروسيل → الفول باك العام.
+  const fallbackChain = useMemo(() => {
+    const chain: string[] = [];
+    for (const extra of fallbackUris ?? []) if (extra) chain.push(extra);
+    const generic = fallbackImageUrl(uri);
+    if (generic) chain.push(generic);
+    return chain;
+  }, [uri, fallbackUris]);
+
   const resolvedUri =
-    usingFallbackOrigin && !cachedUri ? (fallbackImageUrl(uri) ?? uri) : (cachedUri ?? uri);
+    cachedUri ?? (fallbackStep > 0 ? (fallbackChain[fallbackStep - 1] ?? uri) : uri);
 
   // بعض الأجهزة مابتبلّغش بفشل الملف المحلي (onError مابيتنادىش أصلًا)، فالصورة
   // تفضل فاضية للأبد. هنا بنعتبر أي ملف محلي ماوصلش لـonLoad في ٢.٥ ثانية
@@ -166,9 +180,9 @@ export default function ImageWithFallback({
             setAttempt((value) => value + 1);
             return;
           }
-          // الأصل الأساسي فشل: جرّب الأصل البديل مرة واحدة قبل الفول باك.
-          if (!usingFallbackOrigin && fallbackImageUrl(uri)) {
-            setUsingFallbackOrigin(true);
+          // الأصل فشل: جرّب البديل اللي بعده في السلسلة قبل الفول باك.
+          if (fallbackStep < fallbackChain.length) {
+            setFallbackStep((step) => step + 1);
             setAttempt((value) => value + 1);
             return;
           }
