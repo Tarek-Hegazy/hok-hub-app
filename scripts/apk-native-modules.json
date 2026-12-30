@@ -22,6 +22,7 @@
     "expo-image-manipulator",
     "expo-image-picker",
     "expo-linear-gradient",
+    "expo-linking",
     "expo-navigation-bar",
     "expo-notifications",
     "expo-sharing",
