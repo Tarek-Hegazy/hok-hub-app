@@ -75,6 +75,13 @@ export function withWebpImages<T extends Record<string, unknown>>(row: T): T {
     const value = row[webpKey];
     if (typeof value === "string" && value.length > 0) {
       next ??= { ...row };
+      // الأصل بيتحفظ جنب النسخة الداخلية: لو نسخة WebP مش موجودة في البَكِت
+      // (زي formless_artifact اللي كانت صورتها بتطلع فاضية عند المختبر)،
+      // الكومبوننت بيجرّب الأصل قبل ما يستسلم.
+      const original = row[key];
+      if (typeof original === "string" && original.length > 0 && original !== value) {
+        next[`${key}_fallback`] = original;
+      }
       next[key] = value;
     }
   }
