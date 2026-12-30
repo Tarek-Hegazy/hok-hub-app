@@ -196,7 +196,9 @@ export default function ContactScreen() {
       Toast.show({
         type: "error",
         text1: uploadFailed ? "الصورة ما اترفعتش" : "لم تُرسل",
-        text2: uploadFailed ? "حاول مرة أخرى، أو أرسل الرسالة دون صورة." : "حاول مرة أخرى بعد قليل.",
+        text2: uploadFailed
+          ? "حاول مرة أخرى، أو أرسل الرسالة دون صورة."
+          : "حاول مرة أخرى بعد قليل.",
       });
     } finally {
       setSubmitting(false);
@@ -262,7 +264,7 @@ export default function ContactScreen() {
               </View>
               <View style={styles.linkText}>
                 <Text style={styles.linkTitle}>صفحة هوك هب على فيسبوك</Text>
-                <Text style={styles.linkSub}>HOKHubArab@</Text>
+                <Text style={styles.linkSub}>HOKHubArab</Text>
               </View>
               <Ionicons name="chevron-back" size={14} color={theme.textMuted} />
             </TouchableOpacity>

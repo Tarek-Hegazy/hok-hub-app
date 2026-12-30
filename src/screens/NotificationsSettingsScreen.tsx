@@ -155,48 +155,50 @@ export default function NotificationsSettingsScreen() {
                   accessibilityState={{ checked: groupOn }}
                 />
               </View>
-              <View style={styles.list}>
-                {group.kinds.map((kind) => {
-                  const meta = NOTIFICATION_KINDS.find((item) => item.key === kind);
-                  if (!meta) return null;
-                  const isLast = kind === group.kinds[group.kinds.length - 1];
-                  return (
-                    <View
-                      key={kind}
-                      style={[styles.row, isLast && styles.rowLast]}
-                      accessibilityState={{ checked: prefs[kind] }}
-                    >
-                      <View style={styles.rowTextWrap}>
-                        <Text style={styles.rowLabel}>{meta.label}</Text>
-                        <Text style={styles.rowDescription}>
-                          {prefs[kind] === false
-                            ? `لن يصلك: ${meta.description}`
-                            : meta.description}
-                        </Text>
-                      </View>
-                      <Switch
-                        value={prefs[kind]}
-                        onValueChange={(value) => toggle(kind, value)}
-                        trackColor={{ false: theme.border, true: `${theme.primary}80` }}
-                        thumbColor={prefs[kind] ? theme.primary : theme.surfaceElevated}
-                        ios_backgroundColor={theme.border}
-                        accessibilityRole="switch"
-                        accessibilityLabel={meta.label}
+              {/* مجموعة بمفتاح واحد (زي «الشحن»): العنوان والمفتاح هما الصف
+                  نفسه، فمفيش صف جوّه صف بنفس الوصف. */}
+              {group.kinds.length > 1 ? (
+                <View style={styles.list}>
+                  {group.kinds.map((kind) => {
+                    const meta = NOTIFICATION_KINDS.find((item) => item.key === kind);
+                    if (!meta) return null;
+                    const isLast = kind === group.kinds[group.kinds.length - 1];
+                    return (
+                      <View
+                        key={kind}
+                        style={[styles.row, isLast && styles.rowLast]}
                         accessibilityState={{ checked: prefs[kind] }}
-                      />
-                    </View>
-                  );
-                })}
-              </View>
+                      >
+                        <View style={styles.rowTextWrap}>
+                          <Text style={styles.rowLabel}>{meta.label}</Text>
+                          <Text style={styles.rowDescription}>
+                            {prefs[kind] === false
+                              ? `لن يصلك: ${meta.description}`
+                              : meta.description}
+                          </Text>
+                        </View>
+                        <Switch
+                          value={prefs[kind]}
+                          onValueChange={(value) => toggle(kind, value)}
+                          trackColor={{ false: theme.border, true: `${theme.primary}80` }}
+                          thumbColor={prefs[kind] ? theme.primary : theme.surfaceElevated}
+                          ios_backgroundColor={theme.border}
+                          accessibilityRole="switch"
+                          accessibilityLabel={meta.label}
+                          accessibilityState={{ checked: prefs[kind] }}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : null}
             </View>
           );
         })}
 
         <View style={styles.noteRow}>
           <Ionicons name="information-circle-outline" size={16} color={theme.textMuted} />
-          <Text style={styles.note}>
-            تُحفظ التفضيلات على جهازك، والإشعارات من نوع مغلق لن تظهر.
-          </Text>
+          <Text style={styles.note}>تُحفظ التفضيلات على جهازك، والإشعارات من نوع مغلق لن تظهر.</Text>
         </View>
       </ScrollView>
     </ScreenContainer>
