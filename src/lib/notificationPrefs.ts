@@ -105,9 +105,11 @@ export const NOTIFICATION_GROUPS: NotificationKindGroup[] = [
     description: "رسايل فريقك وطلبات الانضمام",
     kinds: ["teamMessages", "teamRequests"],
   },
+  // «المتجر» اتشال (طلب طارق ٣٠ ديسمبر): كان صف مكرر بنفس وصف «الشحن».
+  // الشحن نفسه لسه موجود — مجموعة بمفتاح واحد، وبتتعرض كصف واحد بمفتاحه.
   {
-    key: "store",
-    label: "المتجر",
+    key: "shipping",
+    label: "الشحن",
     description: "تذكير بطرق الشحن الرسمية الموثقة",
     kinds: ["partners"],
   },
