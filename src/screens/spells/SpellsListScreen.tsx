@@ -214,7 +214,8 @@ const createStyles = (theme: ThemeColors) =>
     grid: {
       flexDirection: "row-reverse",
       flexWrap: "wrap",
-      justifyContent: "center",
+      // RTL: أول كارت يلزق في حد اليمين والسطر يتكمّل ناحية الشمال — مش في نص الصف.
+      justifyContent: "flex-start",
       gap: GRID_CARD.gap,
       paddingHorizontal: 5,
     },
