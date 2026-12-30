@@ -17,7 +17,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useNetworkStatus } from "../../hooks/useNetworkStatus";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY, APP_FONT, SECTION_TYPE } from "../../theme/typography";
-import { SPACING } from "../../theme/layout";
+import { SPACING, GRID_CARD } from "../../theme/layout";
 import { AppNavigationProp } from "../../navigation/types";
 import CustomHeader from "../../components/shared/CustomHeader";
 import SkeletonPlaceholder from "../../components/shared/SkeletonPlaceholder";
@@ -348,26 +348,26 @@ const createStyles = (theme: ThemeColors) =>
 
     columnWrapper: {
       justifyContent: "center",
-      gap: 6,
+      gap: GRID_CARD.gap,
       paddingHorizontal: 15,
     },
 
     itemCard: {
-      width: "23%",
+      width: GRID_CARD.width,
       alignItems: "center",
       marginBottom: 12,
       paddingVertical: 8,
       paddingHorizontal: 2,
-      borderRadius: 12,
+      borderRadius: GRID_CARD.radius,
       borderWidth: 1,
       borderColor: theme.goldHairline,
       backgroundColor: theme.card,
     },
 
     itemImage: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: GRID_CARD.image,
+      height: GRID_CARD.image,
+      borderRadius: GRID_CARD.image / 2,
       borderWidth: 1.5,
       borderColor: `${theme.primary}BF`,
       backgroundColor: theme.surfaceElevated,
