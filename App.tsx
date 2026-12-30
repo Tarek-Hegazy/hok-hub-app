@@ -44,6 +44,18 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
         background: #000;
         box-shadow: 0 0 0 1px rgba(231, 194, 122, 0.18), 0 18px 60px rgba(0, 0, 0, 0.45);
       }
+      /* سكرول بار دارك موحّد: المتصفح بيرسم السكرول بار الأبيض native، وده كان
+         بيطلع في ٤ شاشات أدمن + تعديل الفريق. عرض ١٠px، تراك دارك، والمقبض ذهبي. */
+      * { scrollbar-width: thin; scrollbar-color: rgba(231, 194, 122, 0.45) #141416; }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: #141416; }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(231, 194, 122, 0.45);
+        border-radius: 999px;
+        border: 2px solid #141416;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(231, 194, 122, 0.7); }
+      ::-webkit-scrollbar-corner { background: #141416; }
       /* react-native-web بيرسم المودال في portal على body برّه #root، فبنحصوره في نفس الفريم. */
       body > div:has([role="dialog"]) {
         position: fixed;
