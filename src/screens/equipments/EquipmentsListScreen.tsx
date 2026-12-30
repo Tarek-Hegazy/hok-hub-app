@@ -375,7 +375,7 @@ const createStyles = (theme: ThemeColors) =>
     },
     itemImageWrap: { width: 64, alignItems: "center" },
     seasonBadgeRow: {
-      height: 15,
+      minHeight: 15,
       marginTop: 6,
       marginBottom: 1,
       alignItems: "center",
