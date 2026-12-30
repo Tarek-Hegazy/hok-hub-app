@@ -137,15 +137,23 @@ const SOURCE_LABEL: Record<string, string> = {
   spells: "تعويذات",
 };
 
+// التاريخ كنص واحد بصيغة واحدة في الشاشة كلها: الشهر بالاسم والسنة معاه.
+// الأرقام المقسومة بـ/ أو - كانت بتتقلب في الـRTL (29/12 تظهر 12/29)،
+// وكانت من غير سنة، وكان في صيغة ISO تانية بتظهر 24-12-2026.
 const formatDate = (value: string | null) => {
   if (!value) return "—";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "—";
   return toLatinDigits(
-    new Date(value).toLocaleString("ar-EG", {
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    parsed
+      .toLocaleString("ar-EG", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+      .replace("،", " ·"),
   );
 };
 
@@ -640,7 +648,7 @@ export default function AdminDataSyncScreen() {
                           {PRUNE_TYPE_LABEL[row.type ?? ""] ?? row.type ?? "—"}
                           {row.reason ? ` · ${PRUNE_REASON_LABEL[row.reason] ?? row.reason}` : ""}
                           {row.duplicateOf ? ` · مكرر لـ${row.duplicateOf}` : ""}
-                          {row.lastSeen ? ` · آخر ظهور ${row.lastSeen.slice(0, 10)}` : ""}
+                          {row.lastSeen ? ` · آخر ظهور ${formatDate(row.lastSeen)}` : ""}
                         </Text>
                       </View>
                       <TouchableOpacity

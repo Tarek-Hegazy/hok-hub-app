@@ -10,7 +10,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from "react-native";
@@ -21,6 +20,7 @@ import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, RADIUS, SPACING } from "../../theme/layout";
 import { supabase } from "../../lib/supabaseClient";
 import CustomHeader from "../../components/shared/CustomHeader";
+import AppSwitch from "../../components/shared/AppSwitch";
 import { getAccountTypeDisplayLabel } from "../../constants/communityRoles";
 
 interface TypeRow {
@@ -84,7 +84,7 @@ export default function AdminBlockTypesScreen() {
 
   return (
     <View style={styles.container}>
-      <CustomHeader title="الأنواع التي يمكن حظرها" />
+      <CustomHeader title="الأنواع التي يمكن حظرها" canGoBack />
       <ScrollView
         contentContainerStyle={styles.body}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -106,11 +106,10 @@ export default function AdminBlockTypesScreen() {
               {busyType === row.account_type ? (
                 <ActivityIndicator color={theme.primary} />
               ) : (
-                <Switch
+                <AppSwitch
                   value={row.allowed}
                   onValueChange={(next) => void toggle(row, next)}
-                  trackColor={{ true: theme.primary, false: theme.border }}
-                  thumbColor={row.allowed ? theme.onPrimaryFill : undefined}
+                  accessibilityLabel={labelFor(row.account_type)}
                 />
               )}
             </View>

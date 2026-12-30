@@ -29,6 +29,7 @@ const SECTION_KEY_LABELS: Record<string, string> = {
   tier_list: "تير ليست",
   redeem_codes: "أكواد الاسترداد",
   build_compare: "قارن البيلد",
+  updates: "التحديثات",
 };
 
 // أسماء شاشات الدليل والأدوات: من القايمة المدمجة نفسها (مفيش أي طلب شبكة).

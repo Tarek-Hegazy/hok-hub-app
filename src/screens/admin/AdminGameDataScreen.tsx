@@ -97,15 +97,22 @@ const MODE_LABEL: Record<string, string> = {
   manual: "سحب يدوي",
 };
 
+// نفس صيغة شاشة «بيانات اللعبة»: شهر بالاسم + سنة في نص واحد، عشان أرقام
+// التاريخ ما تتقلبش في الـRTL (29/12 كانت تظهر 12/29).
 const formatDate = (value: string | null | undefined) => {
   if (!value) return "—";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "—";
   return toLatinDigits(
-    new Date(value).toLocaleString("ar-EG", {
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    parsed
+      .toLocaleString("ar-EG", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+      .replace("،", " ·"),
   );
 };
 
