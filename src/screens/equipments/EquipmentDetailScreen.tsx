@@ -249,7 +249,10 @@ export default function EquipmentDetailScreen() {
             <EquipmentTags tags={item.tags} category={item.category} />
             {/* الوصف بعد الإحصائيات والتصنيفات وقبل القدرات — أقرب مكان لطبيعي
               في القراءة، والمكوّن نفسه بيختفي لو مفيش وصف. */}
-            <EquipmentDescription description={item.short_description} />
+            <EquipmentDescription
+              description={item.short_description}
+              attributes={item.attributes}
+            />
           </View>
           <View ref={groupBRef} collapsable={false}>
             {seasonal ? null : <EquipmentPassives passives={item.passives} />}
