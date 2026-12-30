@@ -162,7 +162,7 @@ const createStyles = (theme: ThemeColors, compact: boolean) =>
       flexDirection: "row-reverse",
       alignItems: "center",
       backgroundColor: theme.card,
-      borderRadius: RADIUS.md,
+      borderRadius: RADIUS.control,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       minHeight: 42,

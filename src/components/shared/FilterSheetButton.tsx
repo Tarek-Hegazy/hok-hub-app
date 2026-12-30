@@ -148,7 +148,7 @@ const createStyles = (theme: ThemeColors) =>
       gap: 6,
       minHeight: MIN_TOUCH_TARGET,
       paddingHorizontal: 14,
-      borderRadius: RADIUS.pill,
+      borderRadius: RADIUS.control,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
       backgroundColor: theme.surface,
