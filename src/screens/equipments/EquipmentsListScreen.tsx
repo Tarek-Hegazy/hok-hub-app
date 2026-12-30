@@ -250,7 +250,11 @@ export default function EquipmentsListScreen() {
               }
             >
               <View style={styles.itemImageWrap}>
-                <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+                <ImageWithFallback
+                  uri={item.image_url}
+                  fallbackUris={item.image_url_fallback ? [item.image_url_fallback] : undefined}
+                  style={styles.itemImage}
+                />
               </View>
 
               {/* الشارة تحت الصورة مش فوقها (شكوى طارق ٣٠ ديسمبر: كانت راكبة على
