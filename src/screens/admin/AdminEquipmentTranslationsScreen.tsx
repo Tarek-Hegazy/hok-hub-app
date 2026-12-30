@@ -5,10 +5,21 @@
 // public.equipment.needs_translation (boolean): true = محتاج ترجمة،
 // false = عربي حقيقي أو مفيش وصف أصلًا.
 //
-// الشاشة قراءة بس — مفيش تعديل ولا كتابة من هنا.
+// التعديل الوحيد المسموح من هنا: «إدراج النص العربي» — بيكتب الوصف العربي في
+// equipment.short_description ويشيل علم needs_translation، فالوصف الإنجليزي
+// اللي كان نازل كـfallback بيتشال ويتحل محله العربي في نفس المكان.
 
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  RefreshControl,
+  ActivityIndicator,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ThemeColors } from "../../theme/theme";
@@ -39,6 +50,14 @@ export default function AdminEquipmentTranslationsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // حالة «إدراج النص العربي»: صف واحد مفتوح للكتابة في المرة.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // العربي اللي اتكتب: بيتعرض مكان الإنجليزي في نفس المكان بنفس الستايل.
+  const [replaced, setReplaced] = useState<Record<string, string>>({});
+  const [doneId, setDoneId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data, error: queryError } = await supabase
@@ -62,6 +81,42 @@ export default function AdminEquipmentTranslationsScreen() {
   useEffect(() => {
     load().finally(() => setLoading(false));
   }, [load]);
+
+  const startInsert = (id: string) => {
+    setEditingId(id);
+    setDraft("");
+    setSaveError(null);
+    setDoneId(null);
+  };
+
+  const cancelInsert = () => {
+    setEditingId(null);
+    setDraft("");
+    setSaveError(null);
+  };
+
+  const saveArabic = async (id: string) => {
+    const value = draft.trim();
+    if (!value) {
+      setSaveError("اكتب النص العربي الأول.");
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    const { error: updateError } = await supabase
+      .from("equipment")
+      .update({ short_description: value, needs_translation: false })
+      .eq("id", id);
+    setSaving(false);
+    if (updateError) {
+      setSaveError(updateError.message);
+      return;
+    }
+    setReplaced((prev) => ({ ...prev, [id]: value }));
+    setEditingId(null);
+    setDraft("");
+    setDoneId(id);
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -109,12 +164,67 @@ export default function AdminEquipmentTranslationsScreen() {
                   </View>
                 </View>
 
-                {text ? (
+                {replaced[item.id] ? (
+                  <Text selectable style={styles.body}>
+                    {replaced[item.id]}
+                  </Text>
+                ) : text ? (
                   <Text selectable style={[styles.body, !hasArabic(text) && styles.bodyLtr]}>
                     {text}
                   </Text>
                 ) : (
                   <Text style={styles.bodyEmpty}>الوصف فاضي في الداتا.</Text>
+                )}
+
+                {editingId === item.id ? (
+                  <View style={styles.insertBox}>
+                    <TextInput
+                      style={styles.input}
+                      value={draft}
+                      onChangeText={setDraft}
+                      placeholder="اكتب النص العربي هنا"
+                      placeholderTextColor={theme.textMuted}
+                      multiline
+                      textAlign="right"
+                      writingDirection="rtl"
+                      autoFocus
+                    />
+                    {saveError ? <Text style={styles.saveError}>{saveError}</Text> : null}
+                    <View style={styles.insertActions}>
+                      <TouchableOpacity
+                        style={[styles.insertConfirm, saving && styles.insertBusy]}
+                        onPress={() => saveArabic(item.id)}
+                        disabled={saving}
+                        accessibilityRole="button"
+                      >
+                        {saving ? (
+                          <ActivityIndicator size="small" color={theme.onPrimaryFill} />
+                        ) : (
+                          <Text style={styles.insertConfirmText}>موافق</Text>
+                        )}
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.insertCancel}
+                        onPress={cancelInsert}
+                        disabled={saving}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.insertCancelText}>إلغاء</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <View style={styles.insertRow}>
+                    <TouchableOpacity
+                      style={styles.insertButton}
+                      onPress={() => startInsert(item.id)}
+                      accessibilityRole="button"
+                    >
+                      <Ionicons name="create-outline" size={15} color={theme.primary} />
+                      <Text style={styles.insertButtonText}>إدراج النص العربي</Text>
+                    </TouchableOpacity>
+                    {doneId === item.id ? <Text style={styles.doneText}>تم</Text> : null}
+                  </View>
                 )}
               </View>
             );
@@ -200,4 +310,55 @@ const createStyles = (theme: ThemeColors) =>
       padding: SPACING.md,
     },
     errorText: { ...TYPOGRAPHY.bodySmall, color: theme.error, textAlign: "right", flex: 1 },
+    insertRow: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    insertButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: 6,
+      minHeight: 34,
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.control,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    insertButtonText: { ...TYPOGRAPHY.caption, color: theme.textPrimary },
+    doneText: { ...TYPOGRAPHY.caption, color: theme.goldBright },
+    insertBox: { gap: SPACING.sm },
+    input: {
+      ...TYPOGRAPHY.bodySmall,
+      color: theme.textPrimary,
+      backgroundColor: theme.surface,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      borderRadius: RADIUS.control,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      minHeight: 64,
+      textAlignVertical: "top",
+    },
+    saveError: { ...TYPOGRAPHY.caption, color: theme.error, textAlign: "right" },
+    insertActions: { flexDirection: "row-reverse", alignItems: "center", gap: SPACING.sm },
+    insertConfirm: {
+      minHeight: 34,
+      minWidth: 84,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: SPACING.lg,
+      borderRadius: RADIUS.control,
+      backgroundColor: theme.primaryFill,
+    },
+    insertBusy: { opacity: 0.7 },
+    insertConfirmText: { ...TYPOGRAPHY.button, color: theme.onPrimaryFill },
+    insertCancel: {
+      minHeight: 34,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.control,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.goldHairline,
+      backgroundColor: theme.surface,
+    },
+    insertCancelText: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
   });
