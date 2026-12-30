@@ -61,7 +61,13 @@ export const carouselHeightFor = (boxWidth: number) => Math.round(boxWidth / CAR
 // زي الأصل على أي عرض شاشة، من غير قص ولا أشرطة فاضية.
 export const CAROUSEL_ART_RATIO = 1074 / 444;
 /** القيمة الافتراضية (شاشة الموبايل) — بتستخدمها السكلتونات قبل القياس. */
-export const CAROUSEL_HEIGHT = Math.round(FALLBACK_WIDTH / CAROUSEL_ART_RATIO);
+/**
+ * ارتفاع شريط الزرار تحت الفن: زرار الشريحة والدوتس بيقعدوا فيه، فمش بيغطوا
+ * الصورة خالص (شكوى طارق ٣٠ ديسمبر: الزرار كان راكب على نص الصورة).
+ */
+export const CAROUSEL_FOOTER_HEIGHT = 44;
+export const CAROUSEL_HEIGHT =
+  Math.round(FALLBACK_WIDTH / CAROUSEL_ART_RATIO) + CAROUSEL_FOOTER_HEIGHT;
 
 // The designed slides ship as artwork: the hero art is baked into the image,
 // and the card draws the copy, the CTA and the pagination on top. Their
@@ -393,6 +399,21 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     } catch {}
   };
 
+  // زرار الشريحة اللي على الشاشة: نصه وهدفه، بيتحسب مرة واحدة للشريط اللي تحت.
+  const activeCta = useMemo(() => {
+    const current = slides[activeIndex];
+    if (!current) return null;
+    if (current.kind === "baked") {
+      return { label: current.cta, press: () => handlePress(current) };
+    }
+    const label = (current.item.button_text ?? "").trim();
+    if (!label || current.item.action_type === "none") return null;
+    return {
+      label: decodeUnicodeEscapes(label),
+      press: () => handlePress({ kind: "remote", id: current.item.id, item: current.item }),
+    };
+  }, [slides, activeIndex]);
+
   // حالة السيرفر: بتستقر أول ما تخرج من loading/idle، وماتنزلش تاني. لو
   // الستور مابيعملش fetch أصلًا (idle) بنعتبرها مستقرة بعد لحظة قصيرة.
   useEffect(() => {
@@ -502,28 +523,6 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           </View>
         </>
       ) : null}
-
-      <Pressable
-        onPress={() => handlePress(slide)}
-        accessibilityRole="button"
-        accessibilityLabel={slide.cta}
-        style={styles.bakedCtaHit}
-      >
-        <LinearGradient
-          colors={theme.ctaGradientOnImage}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.bakedCta}
-        >
-          <Text style={styles.bakedCtaText}>{slide.cta}</Text>
-          <Ionicons
-            name="chevron-back"
-            size={12}
-            color={theme.onPrimaryFill}
-            style={styles.bakedCtaArrow}
-          />
-        </LinearGradient>
-      </Pressable>
     </View>
   );
 
@@ -601,34 +600,6 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
             ))}
           </View>
         ) : null}
-
-        {item.button_text && item.action_type !== "none" ? (
-          <Pressable
-            onPress={() => handlePress({ kind: "remote", id: item.id, item })}
-            accessibilityRole="button"
-            accessibilityLabel={decodeUnicodeEscapes(item.button_text)}
-            // مكان واحد مشترك لكل الشرائح: نفس المسافة من تحت ونفس الحشو
-            // الأفقي. قبل كده الشرائح اللي من الجدول كانت بتاخد top/left
-            // بالنسبة المئوية من الصف، فالزرار كان بيقف على ارتفاع مختلف في
-            // كل شريحة (طلب طارق ٢٧ ديسمبر).
-            style={styles.bakedCtaHit}
-          >
-            <LinearGradient
-              colors={theme.ctaGradientOnImage}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.bakedCta}
-            >
-              <Text style={styles.bakedCtaText}>{decodeUnicodeEscapes(item.button_text)}</Text>
-              <Ionicons
-                name="chevron-back"
-                size={12}
-                color={theme.onPrimaryFill}
-                style={styles.bakedCtaArrow}
-              />
-            </LinearGradient>
-          </Pressable>
-        ) : null}
       </View>
     );
   };
@@ -654,11 +625,35 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
           }
         />
 
-        {/* الدوتس رجعت جوه حدود الكارت على الحد السفلي، مرفوعة ٨، وعلى خلفية
-          غامقة شفافة بتغطي الدوتس بس (مش الصورة كلها) عشان تبان على الفن.
-          absolute عشان الكارت ياخد المساحة اللي كانت الدوتس واخداها تحته. */}
-        <View style={styles.dotsOverlay} pointerEvents="none">
-          <View style={styles.dotsPill}>
+        {/* شريط تحت الفن: الزرار على الشمال والدوتس على اليمين — بره الصورة
+          خالص، فمفيش حاجة بتغطي الفن (شكوى طارق ٣٠ ديسمبر). */}
+        <View style={styles.footer}>
+          {activeCta ? (
+            <Pressable
+              onPress={activeCta.press}
+              accessibilityRole="button"
+              accessibilityLabel={activeCta.label}
+              style={styles.footerCtaHit}
+            >
+              <LinearGradient
+                colors={theme.ctaGradientOnImage}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.bakedCta}
+              >
+                <Text style={styles.bakedCtaText}>{activeCta.label}</Text>
+                <Ionicons
+                  name="chevron-back"
+                  size={12}
+                  color={theme.onPrimaryFill}
+                  style={styles.bakedCtaArrow}
+                />
+              </LinearGradient>
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          <View style={styles.dotsPill} pointerEvents="none">
             {slides.map((slide, index) => (
               <View
                 key={slide.id}
@@ -697,6 +692,9 @@ const createStyles = (
       height: boxHeight,
       overflow: "hidden",
       borderRadius: RADIUS.lg,
+      // الشريط اللي تحت بيكمّل الكارت، فالزوايا السفلية بتاعته هي اللي مستديرة.
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
       borderWidth: 1,
       borderColor: theme.goldRimStrong,
       backgroundColor: theme.surface,
@@ -864,14 +862,23 @@ const createStyles = (
       position: "absolute",
     },
 
-    bakedCtaHit: {
-      position: "absolute",
-      left: SPACING.lg,
-      // نفس مسافة الدوتس من تحت السلايد بالظبط (dotsOverlay.bottom = 8)،
-      // فالمسافة السفلية واحدة في السلايدات التلاتة (طلب طارق ٢٣ ديسمبر).
-      bottom: 8,
-      borderRadius: RADIUS.pill,
+    // شريط تحت الكارت: امتداد للكارت نفسه (نفس العرض والحدود والزوايا السفلية).
+    footer: {
+      width: boxWidth,
+      height: CAROUSEL_FOOTER_HEIGHT,
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: SPACING.lg,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderTopWidth: 0,
+      borderColor: theme.goldRimStrong,
+      borderBottomLeftRadius: RADIUS.lg,
+      borderBottomRightRadius: RADIUS.lg,
+      marginTop: -1,
     },
+    footerCtaHit: { borderRadius: RADIUS.pill },
 
     bakedCta: {
       // زرار الشريحة: صف أفقي واحد (نص + سهم) بيتمركز رأسيًا بالـalignItems،
