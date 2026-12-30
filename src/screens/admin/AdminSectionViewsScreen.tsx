@@ -10,6 +10,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "../../context/ThemeContext";
+import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { ThemeColors } from "../../theme/theme";
 import { TYPOGRAPHY } from "../../theme/typography";
 import { BORDER, MIN_TOUCH_TARGET, RADIUS, SPACING, SCREEN_TOP_GAP } from "../../theme/layout";
@@ -56,6 +57,7 @@ export default function AdminSectionViewsScreen() {
   }, [dispatch]);
   const [views, setViews] = useState<SectionView[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const bottomPadding = useBottomSafeAreaPadding();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -121,7 +123,11 @@ export default function AdminSectionViewsScreen() {
     <View style={styles.container}>
       <CustomHeader title="مشاهدات الأقسام" subtitle={`${total} مشاهدة إجمالًا`} canGoBack />
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          // ٢٠ على الأقل تحت آخر قسم، وفوقها منطقة الأمان لو أكبر.
+          { paddingBottom: Math.max(SPACING.xl, bottomPadding) },
+        ]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {loading ? (
@@ -177,6 +183,8 @@ export default function AdminSectionViewsScreen() {
 const createStyles = (theme: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.background },
+    // بادينج سفلي من التوكِن (٢٠) عشان نهاية آخر قسم تبان ومتتقصّش
+    // (طلب طارق ٣٠ ديسمبر). بياخد الأكبر بين التوكِن ومنطقة الأمان.
     content: { padding: SPACING.lg, paddingTop: SCREEN_TOP_GAP },
     loader: { marginTop: SPACING.xxxl },
     groupBlock: { marginBottom: SPACING.lg },
