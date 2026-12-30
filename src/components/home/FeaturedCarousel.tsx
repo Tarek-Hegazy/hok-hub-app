@@ -1,3 +1,4 @@
+import { carouselFallbackUrls } from "../../lib/imageUrl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 import {
@@ -549,7 +550,11 @@ export default function FeaturedCarousel({ width }: { width?: number } = {}) {
     const hasText = Boolean(title || subtitle || bullets.length);
     return (
       <View style={styles.card}>
-        <ImageWithFallback uri={item.image_url} style={styles.image} />
+        <ImageWithFallback
+          uri={item.image_url}
+          fallbackUris={carouselFallbackUrls(item.image_url)}
+          style={styles.image}
+        />
 
         {hasText ? (
           <LinearGradient
