@@ -16,8 +16,8 @@ import { useBottomSafeAreaPadding } from "../../hooks/useBottomSafeAreaPadding";
 import { AppDispatch, RootState } from "../../store/store";
 import { fetchSpells, Spell } from "../../store/slices/spellsSlice";
 import { ThemeColors } from "../../theme/theme";
-import { TYPOGRAPHY } from "../../theme/typography";
-import { RADIUS, BORDER, SPACING } from "../../theme/layout";
+import { APP_FONT, TYPOGRAPHY } from "../../theme/typography";
+import { RADIUS, BORDER, SPACING, GRID_CARD } from "../../theme/layout";
 
 const SPELL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -141,28 +141,31 @@ export default function SpellsListScreen() {
                 <View style={styles.groupLine} />
                 <Text style={styles.groupCount}>{group.items.length}</Text>
               </View>
-              {group.items.map((item) => (
-                <TouchableOpacity
-                  key={item.id}
-                  activeOpacity={0.85}
-                  style={styles.spellRow}
-                  onPress={() => setSelectedItem(item)}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.name?.ar || item.name?.en || "تعويذة"}
-                >
-                  {/* النص الأول والصورة بعدها: تحت row-reverse أول عنصر بيقعد على
-                    اليمين، فالنص على اليمين والصورة على الشمال (عكس اللي كان). */}
-                  <View style={styles.spellInfo}>
-                    <Text style={styles.spellName} numberOfLines={1}>
+              {/* شبكة ٤ كروت في الصف زي المعدات بالظبط: الصورة والاسم بس،
+                  والضغط على الكارت بيفتح التفاصيل. ١٢ تعويذة بتظهر كلها من
+                  غير سكرول طويل. */}
+              <View style={styles.grid}>
+                {group.items.map((item) => (
+                  <TouchableOpacity
+                    key={item.id}
+                    activeOpacity={0.85}
+                    style={styles.card}
+                    onPress={() => setSelectedItem(item)}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.name?.ar || item.name?.en || "تعويذة"}
+                  >
+                    <ImageWithFallback uri={item.image_url} style={styles.cardImage} />
+                    <Text
+                      style={styles.cardName}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                    >
                       {item.name?.ar || item.name?.en || "تعويذة"}
                     </Text>
-                    <Text style={styles.spellDescription} numberOfLines={1}>
-                      {item.summary?.ar || item.summary?.en || ""}
-                    </Text>
-                  </View>
-                  <ImageWithFallback uri={item.image_url} style={styles.spellImage} />
-                </TouchableOpacity>
-              ))}
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
           ))}
         </ScrollView>
@@ -207,36 +210,41 @@ const createStyles = (theme: ThemeColors) =>
     groupTitle: { ...TYPOGRAPHY.bigCaption, color: theme.textPrimary, writingDirection: "rtl" },
     groupLine: { flex: 1, height: BORDER.hairline, backgroundColor: theme.goldHairline },
     groupCount: { ...TYPOGRAPHY.caption, color: theme.textSecondary },
-    spellRow: {
+    // الشبكة: نفس أبعاد كارت المعدات من التوكِنز (٤ في الصف).
+    grid: {
       flexDirection: "row-reverse",
+      flexWrap: "wrap",
+      justifyContent: "center",
+      gap: GRID_CARD.gap,
+      paddingHorizontal: 5,
+    },
+    card: {
+      width: GRID_CARD.width,
       alignItems: "center",
-      backgroundColor: theme.surface,
-      borderRadius: RADIUS.card,
+      marginBottom: 12,
+      paddingVertical: 8,
+      paddingHorizontal: 2,
+      borderRadius: GRID_CARD.radius,
       borderWidth: BORDER.hairline,
       borderColor: theme.goldHairline,
-      padding: 9,
-      minHeight: 60,
+      backgroundColor: theme.card,
     },
-    spellImage: {
-      width: 36,
-      height: 36,
-      borderRadius: RADIUS.pill,
-      borderWidth: BORDER.focus,
-      borderColor: theme.primary,
+    cardImage: {
+      width: GRID_CARD.image,
+      height: GRID_CARD.image,
+      borderRadius: GRID_CARD.image / 2,
+      borderWidth: BORDER.control,
+      borderColor: `${theme.primary}BF`,
+      backgroundColor: theme.surfaceElevated,
     },
-    // marginLeft (مش يمين): النص بقى على اليمين والصورة على شماله.
-    spellInfo: { flex: 1, minWidth: 0, marginLeft: 12 },
-    spellName: {
-      ...TYPOGRAPHY.bigCaption,
+    cardName: {
+      fontFamily: APP_FONT.semibold,
+      fontSize: 11,
+      lineHeight: 15,
+      minHeight: 30,
       color: theme.textPrimary,
-      textAlign: "right",
+      textAlign: "center",
       writingDirection: "rtl",
-    },
-    spellDescription: {
-      ...TYPOGRAPHY.chip,
-      color: theme.textSecondary,
-      marginTop: 2,
-      textAlign: "right",
-      writingDirection: "rtl",
+      marginTop: 6,
     },
   });
