@@ -886,27 +886,44 @@ export default function TeamDetailScreen() {
             <Text style={styles.sectionTitle}>الأعضاء</Text>
             {members.map((member) => (
               <View key={member.user_id} style={styles.memberRow}>
-                <OwnerIdentityRow
-                  ownerId={member.user_id}
-                  username={member.username}
-                  avatarUrl={member.avatar_url}
-                  accountType={member.account_type}
-                  size={32}
-                  showAdminFrame
-                  adminVariant="b"
-                />
-                <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
+                <View style={styles.memberMain}>
+                  <OwnerIdentityRow
+                    ownerId={member.user_id}
+                    username={member.username}
+                    avatarUrl={member.avatar_url}
+                    accountType={member.account_type}
+                    size={32}
+                    showAdminFrame
+                    adminVariant="b"
+                  />
+                  <Text style={styles.memberRole}>{member.role === "leader" ? "القائد" : "عضو"}</Text>
+                </View>
                 {isLeader && member.role === "member" && kickTarget !== member.user_id ? (
-                  <TouchableOpacity onPress={() => setKickTarget(member.user_id)}>
-                    <Text style={styles.kickText}>حذف</Text>
+                  <TouchableOpacity
+                    style={styles.kickButton}
+                    onPress={() => setKickTarget(member.user_id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`حذف ${member.username ?? "العضو"}`}
+                  >
+                    <Ionicons name="trash-outline" size={13} color={theme.onError} />
+                    <Text style={styles.kickButtonText}>حذف</Text>
                   </TouchableOpacity>
                 ) : null}
                 {isLeader && kickTarget === member.user_id ? (
-                  <View style={{ flexDirection: "row", gap: 10 }}>
-                    <TouchableOpacity onPress={() => void kick(member)}>
-                      <Text style={styles.kickText}>تأكيد الحذف</Text>
+                  <View style={styles.kickConfirm}>
+                    <TouchableOpacity
+                      style={styles.kickButton}
+                      onPress={() => void kick(member)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`تأكيد حذف ${member.username ?? "العضو"}`}
+                    >
+                      <Text style={styles.kickButtonText}>تأكيد الحذف</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setKickTarget(null)}>
+                    <TouchableOpacity
+                      style={styles.kickCancel}
+                      onPress={() => setKickTarget(null)}
+                      accessibilityRole="button"
+                    >
                       <Text style={styles.meta}>إلغاء</Text>
                     </TouchableOpacity>
                   </View>
@@ -1539,8 +1556,28 @@ const createStyles = (theme: ThemeColors) =>
       paddingHorizontal: 12,
       paddingVertical: 8,
     },
+    memberMain: { flex: 1, flexDirection: "row-reverse", alignItems: "center", gap: 10 },
     memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
     kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontFamily: APP_FONT.bold },
+    kickButton: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+      backgroundColor: theme.error,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 14,
+      minWidth: 68,
+      minHeight: 34,
+    },
+    kickButtonText: { ...TYPOGRAPHY.caption, color: theme.onError, fontFamily: APP_FONT.bold },
+    kickConfirm: { flexDirection: "row-reverse", alignItems: "center", gap: 8 },
+    kickCancel: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 8,
+      minHeight: 34,
+    },
     approveButton: {
       backgroundColor: theme.primaryFill,
       borderRadius: RADIUS.pill,
