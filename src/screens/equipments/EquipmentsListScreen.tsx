@@ -250,13 +250,14 @@ export default function EquipmentsListScreen() {
               }
             >
               <View style={styles.itemImageWrap}>
-                {/* صف الشارة محجوز لكل الكروت (فاضي لغير الموسمي): الشارة جوّه
-                  الكارت فوق الصورة — مش راكبة على الصورة ولا طالعة برّه الحدود،
-                  وصفوف الشبكة بتفضل مستوية. */}
-                <View style={styles.seasonBadgeRow}>
-                  {isSeasonal(item) ? <SeasonalBadge size="small" /> : null}
-                </View>
                 <ImageWithFallback uri={item.image_url} style={styles.itemImage} />
+              </View>
+
+              {/* الشارة تحت الصورة مش فوقها (شكوى طارق ٣٠ ديسمبر: كانت راكبة على
+                صورة المعدة وبتغطيها). الصف محجوز لكل الكروت — فاضي لغير
+                الموسمي — عشان صفوف الشبكة تفضل مستوية. */}
+              <View style={styles.seasonBadgeRow}>
+                {isSeasonal(item) ? <SeasonalBadge size="small" /> : null}
               </View>
 
               {/* سطرين بدل سطر: في الشبكة الرباعية أسماء المعدات كانت بتتقص
@@ -375,7 +376,8 @@ const createStyles = (theme: ThemeColors) =>
     itemImageWrap: { width: 64, alignItems: "center" },
     seasonBadgeRow: {
       height: 15,
-      marginBottom: 3,
+      marginTop: 6,
+      marginBottom: 1,
       alignItems: "center",
       justifyContent: "center",
     },
