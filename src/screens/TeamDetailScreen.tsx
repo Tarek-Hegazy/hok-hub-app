@@ -869,18 +869,27 @@ export default function TeamDetailScreen() {
                   placeholder="سؤال للمنضمين (اختياري)"
                   placeholderTextColor={theme.textMuted}
                 />
-                <TouchableOpacity
-                  style={styles.leaveRow}
-                  disabled={editSaving}
-                  onPress={() => void saveEdit()}
-                >
-                  <Text style={[styles.kickText, { color: theme.primary }]}>
-                    {editSaving ? "جاري الحفظ..." : "حفظ التعديل"}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.closeRow} onPress={() => setEditOpen(false)}>
-                  <Text style={styles.meta}>إلغاء</Text>
-                </TouchableOpacity>
+                <View style={styles.editActions}>
+                  <TouchableOpacity
+                    style={[styles.saveButton, editSaving ? { opacity: 0.6 } : null]}
+                    disabled={editSaving}
+                    onPress={() => void saveEdit()}
+                    accessibilityRole="button"
+                    accessibilityLabel="حفظ التعديل"
+                  >
+                    <Text style={styles.saveButtonText}>
+                      {editSaving ? "جاري الحفظ..." : "حفظ التعديل"}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.cancelButton}
+                    onPress={() => setEditOpen(false)}
+                    accessibilityRole="button"
+                    accessibilityLabel="إلغاء تعديل الفريق"
+                  >
+                    <Text style={styles.cancelButtonText}>إلغاء</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ) : null}
             <Text style={styles.sectionTitle}>الأعضاء</Text>
@@ -1557,6 +1566,26 @@ const createStyles = (theme: ThemeColors) =>
       paddingVertical: 8,
     },
     memberMain: { flex: 1, flexDirection: "row-reverse", alignItems: "center", gap: 10 },
+    editActions: { flexDirection: "row-reverse", alignItems: "center", gap: 10 },
+    saveButton: {
+      backgroundColor: theme.primaryFill,
+      borderRadius: RADIUS.pill,
+      paddingHorizontal: 18,
+      minHeight: 34,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    saveButtonText: { ...TYPOGRAPHY.bodySmall, color: theme.onPrimaryFill, fontFamily: APP_FONT.bold },
+    cancelButton: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 16,
+      minHeight: 34,
+      borderRadius: RADIUS.pill,
+      borderWidth: BORDER.hairline,
+      borderColor: theme.border,
+    },
+    cancelButtonText: { ...TYPOGRAPHY.bodySmall, color: theme.textPrimary, fontFamily: APP_FONT.bold },
     memberRole: { ...TYPOGRAPHY.caption, color: theme.primary, fontFamily: APP_FONT.bold },
     kickText: { ...TYPOGRAPHY.bodySmall, color: theme.error, fontFamily: APP_FONT.bold },
     kickButton: {

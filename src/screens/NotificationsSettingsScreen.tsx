@@ -1,9 +1,10 @@
 // src/screens/NotificationsSettingsScreen.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Switch, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenContainer from "../components/shared/ScreenContainer";
+import AppSwitch from "../components/shared/AppSwitch";
 import { useTheme } from "../context/ThemeContext";
 import { ThemeColors } from "../theme/theme";
 import { APP_FONT } from "../theme/typography";
@@ -144,13 +145,9 @@ export default function NotificationsSettingsScreen() {
                   <Text style={styles.groupDescription}>{group.description}</Text>
                 </View>
                 {/* مفتاح رئيسي للمجموعة: بيقفل أو بيفتح كل أنواعها مع بعض. */}
-                <Switch
+                <AppSwitch
                   value={groupOn}
                   onValueChange={(value) => toggleGroup(group.kinds, value)}
-                  trackColor={{ false: theme.border, true: `${theme.primary}80` }}
-                  thumbColor={groupOn ? theme.primary : theme.surfaceElevated}
-                  ios_backgroundColor={theme.border}
-                  accessibilityRole="switch"
                   accessibilityLabel={`كل ${group.label}`}
                   accessibilityState={{ checked: groupOn }}
                 />
@@ -177,13 +174,9 @@ export default function NotificationsSettingsScreen() {
                               : meta.description}
                           </Text>
                         </View>
-                        <Switch
+                        <AppSwitch
                           value={prefs[kind]}
                           onValueChange={(value) => toggle(kind, value)}
-                          trackColor={{ false: theme.border, true: `${theme.primary}80` }}
-                          thumbColor={prefs[kind] ? theme.primary : theme.surfaceElevated}
-                          ios_backgroundColor={theme.border}
-                          accessibilityRole="switch"
                           accessibilityLabel={meta.label}
                           accessibilityState={{ checked: prefs[kind] }}
                         />
