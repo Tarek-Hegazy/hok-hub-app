@@ -222,7 +222,11 @@ export default function EquipmentDetailScreen() {
             >
               <Ionicons name="share-social-outline" size={22} color={theme.primaryFill} />
             </TouchableOpacity>
-            <ImageWithFallback uri={item.image_url} style={styles.headerImage} />
+            <ImageWithFallback
+              uri={item.image_url}
+              fallbackUris={item.image_url_fallback ? [item.image_url_fallback] : undefined}
+              style={styles.headerImage}
+            />
           </View>
         }
       />
