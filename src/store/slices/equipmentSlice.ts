@@ -60,6 +60,8 @@ export interface Equipment extends SeasonalFields {
   tips: string | null;
 
   image_url: string | null;
+  /** اللينك الأصلي (قبل نسخة WebP) — بديل لو النسخة الداخلية مش موجودة. */
+  image_url_fallback?: string | null;
 
   category: { ar: string; en: string }[] | null;
 
