@@ -31,6 +31,32 @@ const IMAGE_PRIMARY_HOST = "hokhub-images.tarek95506.workers.dev";
 const IMAGE_FALLBACK_ORIGIN =
   "https://tyfarmbivssjluzjaubn.supabase.co/storage/v1/object/public/images";
 
+/** صور الكاروسيل متخزنة في bucket community-posts باسمها الأصلي (jpg/png). */
+const COMMUNITY_ORIGIN =
+  "https://tyfarmbivssjluzjaubn.supabase.co/storage/v1/object/public/community-posts";
+
+/**
+ * بدائل صور الكاروسيل: نفس الصورة في bucket community-posts.
+ *
+ * الـworker بيقدّم `/carousel/<name>.webp`، والملف ده مش موجود في bucket
+ * `images` (فالـfallback العام بيرجع 400). الأصل موجود في community-posts
+ * بامتداد jpg أو png، فبنجرّب الاتنين ورا بعض — وبكده الكاروسيل بيظهر على أي
+ * شبكة بتمنع دومين الصور الأساسي بدل ما يفضل فاضي.
+ */
+export function carouselFallbackUrls(url: string | null | undefined): string[] {
+  if (!url) return [];
+  try {
+    const parsed = new URL(url);
+    if (parsed.host !== IMAGE_PRIMARY_HOST) return [];
+    const match = parsed.pathname.match(/^\/carousel\/(.+)\.webp$/i);
+    if (!match) return [];
+    const name = match[1];
+    return [`${COMMUNITY_ORIGIN}/carousel/${name}.jpg`, `${COMMUNITY_ORIGIN}/carousel/${name}.png`];
+  } catch {
+    return [];
+  }
+}
+
 export function fallbackImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
