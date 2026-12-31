@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from "react";
 import { LayoutChangeEvent, useWindowDimensions, View } from "react-native";
 
 import { captureView } from "./capture";
+import { SHARE_POSTER_ENABLED, showShareComingSoon } from "./shareComingSoon";
 import { setShareExpanded, wait } from "./shareMode";
 import type { PosterSection, SharePosterData } from "./types";
 
@@ -62,6 +63,12 @@ export function useSharePoster({
   }, []);
 
   const capture = useCallback(async () => {
+    // الشير متوقف مؤقتًا (طلب طارق ٣١ ديسمبر): توست بدل الكابتشر. قبل كده أي
+    // زرار شير كان بيسيب الشاشة على أوفرلاي التجهيز وبعدها شاشة بيضا فاضية.
+    if (!SHARE_POSTER_ENABLED) {
+      showShareComingSoon();
+      return;
+    }
     if (preparing) return;
     setPreparing(true);
     setError(null);
