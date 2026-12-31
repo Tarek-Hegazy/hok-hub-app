@@ -4,11 +4,15 @@
 // حقيقي. باقي نقاط الشير (البوستر/الهيدر/الزرار العايم) بتطلّع توست
 // «الخاصية دي في التحديث القادم» من shareComingSoon.
 //
-// - أندرويد/iOS: Share.share من react-native بيفتح شيت النظام، واللينك جوه النص.
-// - الويب: navigator.share مش موجود في المتصفحات المكتبية؛ لو رفض بننسخ اللينك
-//   ونقول للمستخدم — مفيش تعليق ولا شاشة فاضية في أي حالة.
-// - اللينك من storeLink (نفس الباكدج com.hokhub.app)، فبيفضل صح في الاختبار
-//   المغلق وبعد النشر، ومش مكتوب هنا تاني.
+// الترتيب (طلب طارق ٣١ ديسمبر):
+//   ١) موبايل: Share.share من react-native → شيت النظام.
+//   ٢) ويب: navigator.share (Web Share API) → شيت النظام على كروم أندرويد
+//      وSafari/iOS. قبل كده كان النسخ بياخد الدور على الويب.
+//   ٣) آخر حل بس: نسخ اللينك، وبنتكلم بصراحة إنه بديل لأن المتصفح مش بيدعم
+//      المشاركة — مش بنقول «اللينك اتنسخ» كأنها النتيجة الطبيعية.
+//
+// اللينك من storeLink (نفس الباكدج com.hokhub.app)، فبيفضل صح في الاختبار
+// المغلق وبعد النشر، ومش مكتوب هنا تاني.
 
 import { Platform, Share } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -21,38 +25,74 @@ export const APP_SHARE_TITLE = "HOK Hub";
 export const APP_SHARE_TEXT = "جرّب HOK Hub — كل ما يخص هوك في مكان واحد";
 export const APP_SHARE_MESSAGE = `${APP_SHARE_TEXT}\n${PLAY_STORE_WEB_URL}`;
 
+type WebShareNavigator = Navigator & {
+  share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>;
+};
+
 /**
- * بيفتح share sheet بلينك التطبيق. مابيرميش استثناء أبدًا: أي فشل بيتحوّل
- * لنسخ اللينك + توست، عشان الضغط ما يعلّقش التطبيق.
+ * Web Share API. بيرجّع true لو الشيت فتح واتقفل (أو المستخدم لغى)،
+ * وfalse لو المتصفح مش بيدعمها أو الشيت فشل — ساعتها بنكمّل للنسخ.
+ */
+async function webShare(): Promise<boolean> {
+  const nav = typeof navigator !== "undefined" ? (navigator as WebShareNavigator) : null;
+  if (!nav || typeof nav.share !== "function") return false;
+  try {
+    await nav.share({ title: APP_SHARE_TITLE, text: APP_SHARE_TEXT, url: PLAY_STORE_WEB_URL });
+    return true;
+  } catch (error) {
+    // إلغاء المستخدم للشيت بنفسه مش فشل، ومش عايزين نطلّع نسخ وراه.
+    const name = (error as { name?: string } | null)?.name;
+    return name === "AbortError";
+  }
+}
+
+/** آخر حل: نسخ اللينك بنص واضح إنه بديل. */
+async function copyFallback(): Promise<void> {
+  try {
+    await Clipboard.setStringAsync(PLAY_STORE_WEB_URL);
+    Toast.show({
+      type: "info",
+      text1: "المتصفح ده مش بيدعم المشاركة",
+      text2: "اللينك اتنسخ — تقدر تلصقه في أي مكان.",
+    });
+  } catch {
+    Toast.show({
+      type: "error",
+      text1: "مش قادر أشارك اللينك",
+      text2: "جرّب تاني بعد لحظة.",
+    });
+  }
+}
+
+/**
+ * بيفتح share sheet بلينك التطبيق. مابيرميش استثناء أبدًا، ومابيسيبش الشاشة
+ * معلّقة في أي حالة.
  */
 export async function shareApp(): Promise<void> {
-  try {
-    const result = await Share.share(
-      {
-        message: APP_SHARE_MESSAGE,
-        title: APP_SHARE_TITLE,
-        // iOS بياخد اللينك في حقل لوحده عشان يظهر كمعاينة، وأندرويد بياخده
-        // جوّه الرسالة (السلوك الافتراضي).
-        ...(Platform.OS === "ios" ? { url: PLAY_STORE_WEB_URL } : {}),
-      },
-      { dialogTitle: APP_SHARE_TITLE },
-    );
-    if (result.action === Share.dismissedAction) return;
-  } catch {
-    // مفيش share sheet متاح (متصفح مكتبي، أو جهاز من غير تطبيق شير).
+  // ١) موبايل: شيت النظام من react-native.
+  if (Platform.OS !== "web") {
     try {
-      await Clipboard.setStringAsync(PLAY_STORE_WEB_URL);
-      Toast.show({
-        type: "info",
-        text1: "اللينك اتنسخ",
-        text2: "ابعت اللينك لأي حد تحبه.",
-      });
+      const result = await Share.share(
+        {
+          message: APP_SHARE_MESSAGE,
+          title: APP_SHARE_TITLE,
+          // iOS بياخد اللينك في حقل لوحده عشان يظهر كمعاينة، وأندرويد بياخده
+          // جوّه الرسالة (السلوك الافتراضي).
+          ...(Platform.OS === "ios" ? { url: PLAY_STORE_WEB_URL } : {}),
+        },
+        { dialogTitle: APP_SHARE_TITLE },
+      );
+      if (result.action === Share.dismissedAction) return;
+      return;
     } catch {
-      Toast.show({
-        type: "error",
-        text1: "مش قادر أفتح الشير",
-        text2: "جرّب تاني بعد لحظة.",
-      });
+      await copyFallback();
+      return;
     }
   }
+
+  // ٢) ويب: Web Share API الأول — دي اللي بتطلّع شيت النظام على الموبايل.
+  if (await webShare()) return;
+
+  // ٣) آخر حل: نسخ بنص بيقول إنه بديل.
+  await copyFallback();
 }
