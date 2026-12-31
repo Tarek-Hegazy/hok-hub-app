@@ -43,6 +43,7 @@ import SharePosterModal from "../../share/SharePosterModal";
 import { captureView } from "../../share/capture";
 import { setShareExpanded, wait } from "../../share/shareMode";
 import type { ShareCapture, SharePosterData } from "../../share/types";
+import { SHARE_POSTER_ENABLED, showShareComingSoon } from "../../share/shareComingSoon";
 import Toast from "react-native-toast-message";
 import { isSeasonal, seasonNameAr } from "../../lib/seasonal";
 
@@ -97,6 +98,12 @@ export default function EquipmentDetailScreen() {
   };
 
   const handleSharePress = async () => {
+    // الشير متوقف مؤقتًا (طلب طارق ٣١ ديسمبر): توست بدل الكابتشر اللي كان
+    // بيسيب الشاشة على أوفرلاي التجهيز وبعدها شاشة فاضية.
+    if (!SHARE_POSTER_ENABLED) {
+      showShareComingSoon();
+      return;
+    }
     if (preparingShare || !item) return;
     setPreparingShare(true);
     let shot: ShareCapture | null = null;
