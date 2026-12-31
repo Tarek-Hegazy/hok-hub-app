@@ -21,8 +21,15 @@ import Toast from "react-native-toast-message";
 import { PLAY_STORE_WEB_URL } from "../lib/storeLink";
 
 export const APP_SHARE_TITLE = "HOK Hub";
-/** الجملة اللي بتتشارك مع اللينك. */
-export const APP_SHARE_TEXT = "جرّب HOK Hub — كل ما يخص هوك في مكان واحد";
+/**
+ * نص المشاركة (اتفق عليه طارق ٣١ ديسمبر): اسم التطبيق + سطر تعريف + دعوة
+ * التحميل، وبعده اللينك. السطر الأخير مقصود قبل اللينك عشان الشيت يقراه
+ * كجملة واحدة.
+ */
+export const APP_SHARE_TEXT =
+  "HOK Hub — أول مجتمع عربي لـ Honor of Kings\n" +
+  "أبطال ومعدات وبيلدات وتير ليست وأدوات مقارنة، كل حاجة في مكان واحد.\n" +
+  "حمّله من هنا:";
 export const APP_SHARE_MESSAGE = `${APP_SHARE_TEXT}\n${PLAY_STORE_WEB_URL}`;
 
 type WebShareNavigator = Navigator & {
@@ -37,6 +44,8 @@ async function webShare(): Promise<boolean> {
   const nav = typeof navigator !== "undefined" ? (navigator as WebShareNavigator) : null;
   if (!nav || typeof nav.share !== "function") return false;
   try {
+    // النص بدون اللينك + اللينك في حقل url: كده تطبيقات المشاركة بتحط
+    // اللينك مرة واحدة بدل ما يتكرر.
     await nav.share({ title: APP_SHARE_TITLE, text: APP_SHARE_TEXT, url: PLAY_STORE_WEB_URL });
     return true;
   } catch (error) {
