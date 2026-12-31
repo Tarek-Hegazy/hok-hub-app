@@ -51,6 +51,7 @@ import SharePosterModal from "../../share/SharePosterModal";
 import { captureView } from "../../share/capture";
 import { setShareExpanded, wait } from "../../share/shareMode";
 import type { ShareCapture, SharePosterData } from "../../share/types";
+import { SHARE_POSTER_ENABLED, showShareComingSoon } from "../../share/shareComingSoon";
 import { heroLane, heroRole } from "../../lib/heroMatchups";
 import { getHeroBuilds, getHeroVideos, localizedText } from "../../components/heroes/heroData";
 import { supabase } from "../../lib/supabaseClient";
@@ -238,6 +239,12 @@ export default function HeroDetailScreen() {
   const [matchupHeroes, setMatchupHeroes] = useState<Hero[] | null>(null);
 
   const handleSharePress = async () => {
+    // الشير متوقف مؤقتًا (طلب طارق ٣١ ديسمبر): قبل كده كان بيدخل في كابتشر
+    // ٥ تابات، والشاشة تفضل على أوفرلاي التجهيز وتطلع بيضا فاضية.
+    if (!SHARE_POSTER_ENABLED) {
+      showShareComingSoon();
+      return;
+    }
     if (preparingShare || !hero) return;
     setPreparingShare(true);
     const previousTab = activeTab;
