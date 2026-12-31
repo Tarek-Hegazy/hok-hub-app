@@ -20,6 +20,7 @@ import CollapsibleSection from "../components/shared/CollapsibleSection";
 import Constants from "expo-constants";
 import { APP_VERSION as nativeVersion } from "../lib/appVersion";
 import { LAST_UPDATE_NAME } from "../lib/releaseNotes";
+import { shareApp } from "../share/shareApp";
 import {
   applyUpdateNow,
   getLastUpdateCheckAt,
@@ -348,6 +349,18 @@ export default function AboutScreen() {
               <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
             </TouchableOpacity>
           ))}
+          {/* شير التطبيق نفسه: المسار الوحيد اللي بيفتح share sheet حقيقي
+              (لينك Play). باقي نقاط الشير توست «في التحديث القادم». */}
+          <TouchableOpacity
+            onPress={() => void shareApp()}
+            accessibilityRole="button"
+            accessibilityLabel="شارك التطبيق"
+            style={[styles.linkRow, styles.linkRowDivider]}
+          >
+            <Ionicons name="share-social-outline" size={16} color={theme.primary} />
+            <Text style={styles.linkLabel}>شارك التطبيق</Text>
+            <Ionicons name="chevron-back" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
